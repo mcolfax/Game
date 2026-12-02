@@ -1260,6 +1260,36 @@
    "id": "corners",
    "name": "The Warden",
    "subject": "a warden's iron key ring"
+  },
+  {
+   "kind": "collector",
+   "id": "parrot",
+   "name": "The Parrot",
+   "subject": "a green parrot with a sly look perched on a perch"
+  },
+  {
+   "kind": "collector",
+   "id": "miser",
+   "name": "The Miser",
+   "subject": "a greedy old miser's hands clutching a locked money chest"
+  },
+  {
+   "kind": "collector",
+   "id": "hawker",
+   "name": "The Hawker",
+   "subject": "a market hawker's wooden tray with a loud brass bell"
+  },
+  {
+   "kind": "collector",
+   "id": "juggler",
+   "name": "The Juggler",
+   "subject": "a sinister jester's hat with three juggling knives"
+  },
+  {
+   "kind": "collector",
+   "id": "star_eater",
+   "name": "The Star Eater",
+   "subject": "a dark purple monster mouth swallowing a glowing star"
   }
  ],
  "model": "recraftv4",

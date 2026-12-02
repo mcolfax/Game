@@ -1,9 +1,11 @@
 import { KIND_LABEL } from '../game/unlocks';
+import { CHALLENGE_BY_ID } from '../game/challenges';
 import type { BestTally, HourLog, PackOption, RunState, ShopItem, Tile } from '../game/types';
 import {
   activeBoss, isSealed, openCells, handSize, titheFor, targetFor, sellPrice, canSell, trinketSlots, spirits, spiritSlots,
   checkBuy, price, spiritSellPrice, spiritUpgradeCost, MAX_SPIRIT_LEVEL, HOUR_NAMES, NIGHTS, ERASER_COST,
   checkFortune, checkPick, fortuneSlots, itemCost, interestCap, PACKS, FORTUNE_SELL, checkCharter, canSkip, charterCost,
+  canTally,
 } from '../game/run';
 import { FORTUNE_BY_ID } from '../game/fortunes';
 import { SEALS, SEAL_IDS } from '../game/seals';
@@ -201,6 +203,7 @@ function tonightCard(r: RunState): string {
 function runInfoCard(r: RunState): string {
   const sat = SATCHEL_BY_ID[r.satchelId];
   return `<section class="side-card run-info">
+    ${r.challenge ? `<div><span>Challenge</span><b data-tip="challenge:${r.challenge}">${CHALLENGE_BY_ID[r.challenge]?.name ?? ''}</b></div>` : ''}
     <div><span>Satchel</span><b>${sat.name}</b></div>
     <div title="${esc2(DEBTS[r.debt - 1].desc)}"><span>Debt</span><b>${r.debt}</b></div>
     <div><span>Seed</span><b class="mono">${r.daily ? `<span class="daily-tag">Daily · ${prettyDay(r.daily)}</span>` : r.seedText}</b></div>
@@ -282,7 +285,7 @@ function handBar(r: RunState): string {
     dealt.add(t.id);
     return tileHtml(t, { hidden: boss?.hideSuits, cls: `in-hand ${sel} ${held} ${fresh}`, attrs: `data-act="hand" data-id="${t.id}" data-hand-tile="${t.id}" draggable="true" data-i="${i}" style="--i:${i}"` });
   }).join('');
-  const placed = r.grid.some((g) => g !== null);
+  const placed = canTally(r);
   const canBurn = !busy && r.burnsLeft > 0 && S.ui.selected.length > 0;
   const open = openCells(r).length;
   const fOpen = S.ui.fortune >= 0 ? FORTUNE_BY_ID[r.fortunes[S.ui.fortune]] : undefined;
@@ -517,7 +520,7 @@ function spiritShelf(r: RunState): string {
   const selId = S.ui.ware?.startsWith('sp:') ? Number(S.ui.ware.slice(3)) : -1;
   const cells = Array.from({ length: slots }, (_, i) => {
     const t = sp[i];
-    const lean = `style="--o:${(i - (slots - 1) / 2).toFixed(2)}"`;
+    const lean = '';
     if (!t) return `<div class="table-slot empty" ${lean}></div>`;
     const d = SPIRIT_BY_ID[t.spirit!.id];
     return `<div class="table-slot rar-${d.rarity} ${t.id === selId ? 'sel' : ''}" ${lean} role="button" tabindex="0" data-act="ware" data-i="sp:${t.id}" title="${esc2(d.name)}">

@@ -2,7 +2,7 @@ import type { RunState } from '../game/types';
 import { loadProfile, type Profile, type UnlockNote } from '../game/profile';
 import type { Inbox } from './playtest';
 
-export type Screen = 'menu' | 'setup' | 'game' | 'training' | 'collection' | 'records';
+export type Screen = 'menu' | 'setup' | 'game' | 'training' | 'collection' | 'records' | 'challenges';
 export type Modal = null | 'bag' | 'eraser' | 'help' | 'welcome' | 'abandon' | 'patterns' | 'feedback';
 export type CollectionTab = 'achievements' | 'spirits' | 'trinkets' | 'collectors' | 'variants' | 'satchels' | 'unlocks' | 'fortunes';
 
@@ -28,6 +28,8 @@ export const S = {
     music: true,
     shake: true,
     seedInput: '',
+    /** A challenge waiting for the player to abandon their saved run. */
+    pendingChallenge: null as string | null,
     openTrinket: -1,
     /** Market item whose details are open ('0'..'n' for stalls, 'charter'). */
     ware: null as string | null,

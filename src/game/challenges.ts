@@ -1,0 +1,84 @@
+// Challenge runs: fixed rule sets played at Debt 1 on a set satchel. Each one bends a single
+// system hard so the run plays differently. Unlocked once the player reaches Night 4.
+import type { PackKind, RunMods, RunState } from './types';
+import { gainFortune } from './fortunes';
+
+export interface ChallengeDef {
+  id: string;
+  name: string;
+  glyph: string;
+  /** One line for the card. */
+  blurb: string;
+  /** The rules, shown as a list. */
+  rules: string[];
+  satchelId: string;
+  mods?: Partial<RunMods>;
+  /** Starting gold (replaces the satchel's). */
+  gold?: number;
+  /** Patterns always score at level 1 (and nothing that levels them is offered). */
+  flatLevels?: boolean;
+  /** Booster pack kinds that never appear. */
+  noPacks?: PackKind[];
+  /** Charters never offered. */
+  noCharters?: string[];
+  /** Spirit Tiles and trinkets that never appear. */
+  noItems?: string[];
+  /** Fortunes that never appear. */
+  noFortunes?: string[];
+  /** Skip Tags never offered. */
+  noTags?: string[];
+  /** Runs after the bag is built, before the first hand is drawn. */
+  setup?(run: RunState): void;
+}
+
+export const CHALLENGES: ChallengeDef[] = [
+  {
+    id: 'ashless', name: 'Ashless', glyph: '✧',
+    blurb: 'No Burns, ever. Play the hand you are dealt.',
+    rules: ['You have no Burns in any round.', '+1 hand size to make up for it.', 'Burn Charters are never offered.'],
+    satchelId: 'plain', mods: { burns: -99, handSize: 1 }, noCharters: ['kindling', 'bonfire'],
+  },
+  {
+    id: 'spirits_only', name: 'Spirits Only', glyph: '✺',
+    blurb: 'The trinket stalls are shut. Your Spirit Tiles must carry you.',
+    rules: ['No trinkets are sold in the Night Market.', 'A third Spirit stall, and +2 Spirit slots.', 'Start with a random common Spirit Tile.', 'Every debt is 15% lighter.'],
+    satchelId: 'lantern', mods: { trinketStalls: -2, spiritStalls: 1, spiritSlots: 2, targetMult: 0.85 }, noCharters: ['night_bazaar'], noTags: ['coupon'],
+  },
+  {
+    id: 'paper_moon', name: 'Paper Moon', glyph: '◯',
+    blurb: 'Patterns never level up. Win on tiles, Spirits and trinkets.',
+    rules: ['Every pattern always scores at level 1.', 'No Constellations or Star Packs are sold.', 'Every debt is 20% lighter.'],
+    satchelId: 'plain', mods: { starStalls: -1, targetMult: 0.8 }, flatLevels: true, noPacks: ['star'],
+    noCharters: ['star_chart', 'observatory'], noTags: ['stars'],
+    noItems: ['star_chart', 'lucky_koi'], noFortunes: ['star_shower'],
+  },
+  {
+    id: 'penny_pincher', name: 'Penny Pincher', glyph: '¤',
+    blurb: 'Start broke and earn no interest. Every coin is earned.',
+    rules: ['Start with $0.', 'No interest, ever.', 'Every cleared round pays $1 more.', 'Every debt is 10% heavier.'],
+    satchelId: 'plain', gold: 0, mods: { interestCap: 0, payAdd: 1, targetMult: 1.1 }, noCharters: ['savings_jar', 'moneylender'], noTags: ['interest'],
+  },
+  {
+    id: 'glass_loom', name: 'Glass Loom', glyph: '◇',
+    blurb: 'Every tile is Glass: huge Mult, but your bag breaks as you play.',
+    rules: ['Every starting tile is Glass (×1.5 Mult, may shatter when it scores).', 'Market tiles are always Glass too.'],
+    satchelId: 'plain',
+    setup: (run) => { for (const t of run.bag) if (!t.spirit && t.suit !== 'omen') t.enh = 'glass'; },
+  },
+  {
+    id: 'fortunes_fool', name: "Fortune's Fool", glyph: '❦',
+    blurb: 'A Fortune for every Night, but a smaller hand.',
+    rules: ['+2 Fortune slots, and start with 2 Fortunes.', 'Gain a Fortune at the start of every Night.', 'Hand size −1.', 'Every debt is 25% heavier.'],
+    satchelId: 'plain', mods: { fortuneSlots: 2, nightFortune: 1, handSize: -1, targetMult: 1.25 }, noCharters: ['crystal_ball'],
+    setup: (run) => { gainFortune(run); gainFortune(run); },
+  },
+];
+
+export const CHALLENGE_BY_ID: Record<string, ChallengeDef> = Object.fromEntries(CHALLENGES.map((c) => [c.id, c]));
+
+export function challengeOf(run: RunState): ChallengeDef | undefined {
+  return run.challenge ? CHALLENGE_BY_ID[run.challenge] : undefined;
+}
+
+/** Challenges open once the player has reached this Night in any run. */
+export const CHALLENGE_UNLOCK_NIGHT = 4;

@@ -1560,6 +1560,36 @@
  },
  {
   "kind": "collector",
+  "id": "parrot",
+  "name": "The Parrot",
+  "desc": "Each pattern scores only once per Tally: repeats score nothing. Asks for 25% less."
+ },
+ {
+  "kind": "collector",
+  "id": "miser",
+  "name": "The Miser",
+  "desc": "No interest after this round, and nothing pays gold while scoring."
+ },
+ {
+  "kind": "collector",
+  "id": "hawker",
+  "name": "The Hawker",
+  "desc": "You can only Tally a full Loom. Hand size +1."
+ },
+ {
+  "kind": "collector",
+  "id": "juggler",
+  "name": "The Juggler",
+  "desc": "Hand size +2, but one fewer Tally. Asks for 10% less."
+ },
+ {
+  "kind": "collector",
+  "id": "star_eater",
+  "name": "The Star Eater",
+  "desc": "Your highest-level pattern scores at level 1. Asks for 15% less."
+ },
+ {
+  "kind": "collector",
   "id": "moon_herself",
   "name": "The Moon Herself",
   "desc": "Lines that scored in your last Tally rest for the next one. Asks for 25% less."

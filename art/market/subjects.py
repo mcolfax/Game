@@ -220,4 +220,9 @@ K = {  # collectors (bosses): menacing masks
  "eclipse": "a black eclipsed sun with a glowing ring",
  "blood_moon": "a red blood moon",
  "corners": "a warden's iron key ring",
+ "parrot": "a green parrot with a sly look perched on a perch",
+ "miser": "a greedy old miser's hands clutching a locked money chest",
+ "hawker": "a market hawker's wooden tray with a loud brass bell",
+ "juggler": "a sinister jester's hat with three juggling knives",
+ "star_eater": "a dark purple monster mouth swallowing a glowing star",
 }

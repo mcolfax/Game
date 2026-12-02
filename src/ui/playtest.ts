@@ -11,7 +11,8 @@
 import type { RunState } from '../game/types';
 import { HOUR_NAMES } from '../game/run';
 
-export const GAME_VERSION = 'v0.8';
+/** Version label from package.json plus build date and commit (see vite.config.ts). */
+export const GAME_VERSION = typeof __APP_VERSION__ === 'string' ? `v${__APP_VERSION__} · ${__BUILD__}` : 'dev';
 
 /* eslint-disable @typescript-eslint/no-explicit-any */
 type Db = any;
@@ -76,7 +77,7 @@ async function write(kind: 'runs' | 'notes', body: Record<string, unknown>): Pro
 /** What the run looked like, in plain data (no names or personal details). */
 export function runContext(r: RunState): Record<string, unknown> {
   return {
-    seed: r.seedText, daily: r.daily ?? null, satchel: r.satchelId, debt: r.debt, endless: r.endless,
+    seed: r.seedText, daily: r.daily ?? null, satchel: r.satchelId, debt: r.debt, challenge: r.challenge ?? null, endless: r.endless,
     night: r.night, round: HOUR_NAMES[r.hour], phase: r.phase, boss: r.bossId,
   };
 }

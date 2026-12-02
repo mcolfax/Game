@@ -1,6 +1,7 @@
 // Fortunes: one-shot consumables. Most change tiles you select (permanently, since tiles are
 // shared between your hand and your bag); others act on the whole run. Hold a few at a time.
 import type { Enh, PatternId, RealSuit, RunState, Seal, Tile } from './types';
+import { CHALLENGE_BY_ID } from './challenges';
 import { int, pick } from './rng';
 import { PATTERN_ORDER } from './patterns';
 import { SPIRITS, SPIRIT_BY_ID } from './spirits';
@@ -164,7 +165,8 @@ function newSpiritTile(run: RunState, id: string): Tile {
 }
 
 export function randomFortune(run: RunState, exclude: string[] = []): string {
-  return pick(run.rng, FORTUNES.filter((f) => !exclude.includes(f.id))).id;
+  const banned = run.challenge ? CHALLENGE_BY_ID[run.challenge]?.noFortunes ?? [] : [];
+  return pick(run.rng, FORTUNES.filter((f) => !exclude.includes(f.id) && !banned.includes(f.id))).id;
 }
 
 /** Add a fortune if there is room. Returns true if it was added. */

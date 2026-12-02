@@ -19,6 +19,11 @@ const RAW: BossDef[] = [
   { id: 'ferryman', name: 'The Ferryman', glyph: '⚓\uFE0E', desc: 'Every Burn costs $2 (if you can pay).', burnToll: 2 },
   { id: 'wanderer', name: 'The Wanderer', glyph: '⇝', desc: 'Hand size −1 and one fewer Burn this round.', handSizeMod: -1, burnsMod: -1 },
   { id: 'toll_keeper', name: 'The Toll Keeper', glyph: '⚖', desc: 'Pay $2 every Tally (if you can).', tallyToll: 2 },
+  { id: 'parrot', name: 'The Parrot', glyph: '❧', desc: 'Each pattern scores only once per Tally: repeats score nothing.', uniquePatterns: true },
+  { id: 'miser', name: 'The Miser', glyph: '⛀', desc: 'No interest after this round, and nothing pays gold while scoring.', miser: true },
+  { id: 'hawker', name: 'The Hawker', glyph: '⚑', desc: 'You can only Tally a full Loom. Hand size +1.', fullLoom: true, handSizeMod: 1 },
+  { id: 'juggler', name: 'The Juggler', glyph: '◎', desc: 'Hand size +2, but one fewer Tally.', handSizeMod: 2, talliesMod: -1 },
+  { id: 'star_eater', name: 'The Star Eater', glyph: '✶', desc: 'Your highest-level pattern scores at level 1.', eatsTopPattern: true },
   // Final Collectors: one of these comes for the last Night instead.
   {
     id: 'moon_herself', name: 'The Moon Herself', glyph: '◯', finale: true, restLines: true,
@@ -43,6 +48,9 @@ const TARGET_MULT: Record<string, number> = {
   ox: 0.85, // 0.70×
   glutton: 0.85, // 0.74×
   gate: 0.5, // same shape as the Crooked Mirror
+  parrot: 0.75, // first guesses, checked with scripts/boss-probe.ts
+  juggler: 0.9,
+  star_eater: 0.85,
   // Build counters: tuned from deaths in docs/balance-report.md (the probe's starting bag has no build).
   ink_thief: 0.7,
   sleeper: 0.75,
@@ -82,5 +90,10 @@ export const BOSS_TIPS: Record<string, string> = {
   tide: 'Whatever you hold is washed away after each Tally, so held Spirits and saved pairs do not survive. Play what you have, and Burn freely: the next hand is fresh anyway.',
   ferryman: 'Burns cost $2 each. Keep a little gold spare, or plan to Burn less and lean on Fortunes and bigger hands this round.',
   wanderer: 'One fewer tile in hand and one fewer Burn. Hand size and Burn Charters (Deep Pocket, Kindling) cancel it out; otherwise fill lines from what you are dealt.',
+  parrot: 'Repeated patterns score nothing, so a Loom of three Pairs pays for one. Mix patterns: a Triad, a Stair and a Thread beat three of the same.',
+  miser: 'No interest and no gold while scoring this round. Spend before it, not after: arrive with the tithe covered and little else banked.',
+  hawker: 'Every Tally needs a full Loom. Fill all nine cells, use the extra tile in hand to plan, and Burn early for tiles that complete lines.',
+  juggler: 'A bigger hand but one fewer Tally: take time to build each Loom, since each Tally has to count.',
+  star_eater: 'Your best-levelled pattern drops to level 1. Keep a second pattern levelled as a backup, or lean on flat Chips and ×Mult this round.',
   corners: 'One corner is sealed. Corners sit on three lines each, so do not hinge the round on corner-only effects; the edges and center still connect.',
 };

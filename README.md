@@ -51,6 +51,18 @@ tile placement where one tile can count toward up to four scoring lines at once.
 - **A new achievement,** By Royal Charter (33 in total).
 - **Fix:** the Night Market no longer runs off the side of phone screens.
 
+**v0.9 adds:**
+- **Challenges:** six fixed-rule runs, unlocked by reaching Night 4: Ashless (no Burns), Spirits Only (no trinkets), Paper Moon (patterns never level), Penny Pincher (no interest, start broke), Glass Loom (every tile is Glass) and Fortune's Fool (more Fortunes, smaller hand). Wins are kept in Records.
+- **Skip Tags:** skip Dusk or Midnight before doing anything in it, giving up that round's pay and market for a Tag (10 kinds: gold, Fortunes, pattern levels, Gilded tiles, seals, double interest, free market items, free rerolls, a cheaper Charter, a free Spirit Pack).
+- **5 new Collectors** (23 regular, 3 finales): the Parrot (each pattern scores once per Tally), the Miser (no interest, no gold while scoring), the Hawker (only full Looms can be tallied), the Juggler (bigger hand, one fewer Tally) and the Star Eater (your best pattern drops to level 1).
+- **A gentler Debt 1:** Collector rounds on Debt 1 are 15% lighter. Debt 2 and up are unchanged.
+- **Night Market redesign:** select a card to see what it does, then buy. Trinkets and Spirits are framed by rarity, booster packs look like foil packs, the Charter is gilded, and your Spirit Tiles sit on a slate table.
+- **Pack opening:** choose a card, then use or keep it, with Fortune targets dealt underneath.
+- **Paced scoring:** each Tally starts slow and speeds up, with a pause before trinkets fire and the trinket's name shown as it triggers.
+- **Music:** a recorded theme, "Smoky Shuffle", on a seamless loop. It goes muffled and woozy when a run is lost.
+- **Version label** on the title screen (also attached to playtest feedback), e.g. `v0.9.0 · 2026-12-02 · abc1234`.
+- **Desktop and controller groundwork:** a Tauri wrapper (`npm run desktop`), bundled fonts, and full gamepad support.
+
 The full design doc is in **[DESIGN.md](DESIGN.md)**.
 
 ## Run it
@@ -66,17 +78,24 @@ npm run dev        # http://localhost:5173
 | `npm run build` | Type-check and build static files to `dist/` |
 | `npm test` | Unit tests for patterns, scoring, unlocks, Fortunes, packs and seals |
 | `npm run sim` | Quick placement-only simulator (greedy bot vs. target curve) |
+| `npx tsx scripts/challenge-probe.ts` | Bot win rate for each challenge against a plain Debt 1 run |
+| `npx tsx scripts/boss-probe.ts [ids]` | How much each Collector's rule cuts a typical round's score |
+| `npm run build:single` | Build one self-contained HTML file (fonts, music and art inlined) |
+| `npm run desktop` | Run the Tauri desktop wrapper (needs Rust) |
 | `npm run balance` | Full-run bot across every satchel and Debt; writes `docs/balance-report.md` (`-- --only plain --debts 1,6` for quick experiments) |
 
 ## Controls
 - **Mouse:** click a hand tile, then an empty cell (or drag it there). Select several tiles and press **Burn** to redraw.
 - **Keyboard:** `1`–`9` select a hand tile · `Q W E / A S D / Z X C` place it on the grid · `B` burn · `Space` tally · `P` patterns · `V` bag (tiles left to draw).
+- **Gamepad** (Xbox, PlayStation, Switch Pro, Steam Deck): D-pad or left stick moves a highlight between everything on screen, `A` presses, `B` backs out, `X` Burns, `Y` Tallies, `LB`/`RB` step through your hand, `Start` opens the rules.
 
 ## Project layout
 ```
 src/game/   pure game logic (no DOM): rng, patterns, scoring, spirits, editions, seals, fortunes, satchels/debts, unlocks,
             trinkets, bosses, profile (meta save), run state machine
-src/ui/     views (menu, game, market, collection), tutorial engine, components, icons, audio
+src/ui/     views (menu, game, market, collection), tutorial engine, components, icons, audio, gamepad, art hook
+src/assets/ bundled fonts, the music track, and item art (see src/assets/art/README.md for file naming)
+src-tauri/  desktop wrapper
 src/main.ts controller: render loop, input, tooltips, toasts and the scoring animation
 tests/      vitest unit tests
 scripts/    balance tools: bot.ts (full-run bot), balance.ts (report), boss-probe.ts, sim.ts
@@ -85,5 +104,6 @@ The game logic is DOM-free and seeded, so runs can be reproduced from a seed. It
 and you can swap the renderer (for example to PixiJS) later without touching the rules.
 
 ## Shipping to Steam later
-The build is a static web app with relative asset paths. Wrap it with Tauri or Electron (with
-`steamworks.js` for achievements and cloud saves). See the roadmap in DESIGN.md.
+The build is a static web app with relative asset paths and bundled fonts, so it runs offline. `src-tauri/`
+wraps it as a desktop app (`npm run desktop`, `npm run desktop:build`). Steam achievements and cloud saves
+still need a Steamworks binding. See the roadmap in DESIGN.md.
