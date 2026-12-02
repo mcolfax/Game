@@ -11,6 +11,7 @@ export function initInputSensing(onChange: () => void): void {
   if (!matchMedia('(hover: none) and (pointer: coarse)').matches) return;
   root.classList.add('no-kbd');
   const onKey = (e: KeyboardEvent) => {
+    if (!e.isTrusted) return; // gamepad shortcuts are synthetic key presses
     const t = e.target as HTMLElement | null;
     if (t && (t.closest('input, textarea, select, [contenteditable]'))) return;
     root.classList.remove('no-kbd');

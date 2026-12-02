@@ -975,7 +975,10 @@ button.brand:hover .brand-moon { text-shadow: 0 0 12px var(--gold); }
 .side-btn small { color: var(--muted); font-size: 0.75rem; line-height: 1.35; }
 .sb-head { display: flex; align-items: baseline; gap: 8px; }
 .sb-head b { color: var(--gold2); font-size: 1rem; }
-.no-kbd kbd, .no-kbd .kbd-only { display: none !important; }
+.no-kbd kbd, .no-kbd .kbd-only, .no-kbd .cell .key { display: none !important; }
+/* Gamepad highlight */
+.pad .pad-focus { outline: 3px solid var(--gold2) !important; outline-offset: 3px; box-shadow: 0 0 0 6px #e8b04a33, 0 0 24px #e8b04a66 !important; border-radius: 12px; position: relative; z-index: 5; }
+.pad .cell.pad-focus { outline-offset: -3px; }
 .sb-head kbd { margin-left: auto; font-family: var(--mono); font-size: 0.65rem; color: var(--muted); border: 1px solid var(--line); border-radius: 4px; padding: 0 5px; }
 .bag-num { font-family: var(--mono); font-size: 1.15rem; font-weight: 700; font-variant-numeric: tabular-nums; }
 .bag-num small { font-size: 0.75rem; color: var(--muted); }

@@ -23,6 +23,7 @@ import { menuView, setupView, trainingView, collectionView, recordsView } from '
 import { coachHtml, tutAdvance, tutEvent, tutNext, tutHighlight, startLesson } from './ui/tutorial';
 import { tipContent } from './ui/components';
 import { initInputSensing } from './ui/input';
+import { initGamepad, padAfterRender } from './ui/gamepad';
 import { initPlaytest, isPlaytestOwner, loadInbox, noteRunStart, sendFeedback, sendRunSummary } from './ui/playtest';
 
 setMuted(S.ui.muted);
@@ -209,6 +210,7 @@ function render() {
     runHints(r);
     if (r.phase === 'reward') playMoonLedger(`${r.seedText}|${r.night}|${r.hour}`);
   }
+  padAfterRender();
   renderCoach();
 }
 
@@ -839,6 +841,7 @@ window.addEventListener('keydown', (e) => {
 
 // Keyboard hints only where there is a keyboard; playtest feedback only on the hosted page.
 initInputSensing(render);
+initGamepad();
 initPlaytest(render);
 
 // First launch: offer the training grounds.
