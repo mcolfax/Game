@@ -117,6 +117,10 @@ export interface TrinketDef {
   onFortune?(run: RunState, t: TrinketInst): number | void;
   onNightEnd?(run: RunState, t: TrinketInst): void;
   onRoundEnd?(run: RunState, t: TrinketInst): number;
+  /** After a Burn (tiles already discarded). Returns gold earned, if any. */
+  onBurn?(run: RunState, t: TrinketInst, burned: Tile[]): number | void;
+  /** Raises the interest cap. */
+  interestCap?: number;
   liveDesc?(t: TrinketInst, run: RunState): string;
 }
 
@@ -266,7 +270,7 @@ export interface RunState {
   daily?: string;
   /** Set when a finished daily run beat the player's best for that day. */
   dailyNewBest?: boolean;
-  /** Lines resting this Tally (the Full Moon). */
+  /** Lines resting this Tally (the Moon Herself). */
   restLines?: string[];
 }
 

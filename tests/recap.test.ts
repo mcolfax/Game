@@ -65,11 +65,11 @@ describe('final Collectors', () => {
     }
   });
 
-  it('the Full Moon rests lines that just scored', () => {
+  it('the Moon Herself rests lines that just scored', () => {
     const run = newRun('FULLMOON');
     run.trinkets = [];
     run.hour = 2;
-    run.bossId = 'full_moon';
+    run.bossId = 'moon_herself';
     run.talliesLeft = 3;
     run.target = 1e9;
     fill(run);

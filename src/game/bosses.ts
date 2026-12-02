@@ -17,7 +17,7 @@ const RAW: BossDef[] = [
   { id: 'toll_keeper', name: 'The Toll Keeper', glyph: '⚖', desc: 'Pay $2 every Tally (if you can).', tallyToll: 2 },
   // Final Collectors: one of these comes for the last Night instead.
   {
-    id: 'full_moon', name: 'The Full Moon', glyph: '◯', finale: true, restLines: true,
+    id: 'moon_herself', name: 'The Moon Herself', glyph: '◯', finale: true, restLines: true,
     desc: 'Lines that scored in your last Tally rest for the next one.',
     lineDisabled: (l, run) => !!run.restLines?.includes(l.id),
   },
@@ -42,7 +42,7 @@ const TARGET_MULT: Record<string, number> = {
   ink_thief: 0.7,
   sleeper: 0.75,
   // Final Collectors: the last Night's debt is already the largest.
-  full_moon: 0.6,
+  moon_herself: 0.6,
   eclipse: 0.4,
   blood_moon: 0.65,
 };

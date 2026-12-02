@@ -156,7 +156,7 @@ export const TRINKETS: TrinketDef[] = [
   },
   // ---- v0.5: fortunes, packs & seals
   {
-    id: 'cookie_jar', name: 'Fortune Cookie Jar', glyph: '⊚', rarity: 'common', cost: 4,
+    id: 'cookie_jar', name: 'Fortune Cookie Jar', glyph: '⌾', rarity: 'common', cost: 4,
     desc: '+1 Fortune slot.', fortuneSlots: 1,
   },
   {
@@ -174,7 +174,7 @@ export const TRINKETS: TrinketDef[] = [
     desc: 'Booster packs in the Night Market cost $2 less.', packDiscount: 2,
   },
   {
-    id: 'stamp_album', name: 'Stamp Album', glyph: '▤', rarity: 'uncommon', cost: 6,
+    id: 'stamp_album', name: 'Stamp Album', glyph: '⧉', rarity: 'uncommon', cost: 6,
     desc: '×1.25 Mult for each different kind of Wax Seal on the Loom.',
     onEnd: (c, t) => {
       if (c.plain) return;
@@ -186,6 +186,165 @@ export const TRINKETS: TrinketDef[] = [
     id: 'lucky_envelope', name: 'Lucky Red Envelope', glyph: '✉', rarity: 'rare', cost: 6,
     desc: 'At the end of each Night, create a random Fortune (needs room).',
     onNightEnd: (run) => { gainFortune(run); },
+  },
+  // ---- v0.6: a wider rack
+  // Suits and numbers
+  {
+    id: 'brass_coin', name: 'Brass Coin', glyph: '⊕', rarity: 'common', cost: 4,
+    desc: 'Coin tiles give +8 Chips when scored.',
+    onTile: (c, t, _tile, f) => { if (f.suit === 'coin') c.addChips(8, { trinketUid: t.uid }); },
+  },
+  {
+    id: 'silver_thread', name: 'Silver Thread', glyph: '⌒', rarity: 'common', cost: 5,
+    desc: 'Moon tiles give +2 Mult when scored.',
+    onTile: (c, t, _tile, f) => { if (f.suit === 'moon') c.addMult(2, { trinketUid: t.uid }); },
+  },
+  {
+    id: 'red_thread', name: 'Red Thread', glyph: '⚯', rarity: 'common', cost: 4,
+    desc: 'Lines with both a Knot and a Moon give +3 Mult.',
+    onLine: (c, t, l) => { if (l.faces.some((f) => f.suit === 'knot') && l.faces.some((f) => f.suit === 'moon')) c.addMult(3, { trinketUid: t.uid }); },
+  },
+  {
+    id: 'odd_sock', name: 'Odd Sock', glyph: '⁑', rarity: 'common', cost: 4,
+    desc: 'Odd-numbered tiles (1, 3, 5, 7, 9) give +1 Mult when scored.',
+    onTile: (c, t, _tile, f) => { if (f.rank % 2 === 1) c.addMult(1, { trinketUid: t.uid }); },
+  },
+  {
+    id: 'even_scales', name: 'Even Scales', glyph: '♎', rarity: 'common', cost: 4,
+    desc: 'Even-numbered tiles (2, 4, 6, 8) give +6 Chips when scored.',
+    onTile: (c, t, _tile, f) => { if (f.rank % 2 === 0) c.addChips(6, { trinketUid: t.uid }); },
+  },
+  {
+    id: 'fox_mask', name: 'Fox Mask', glyph: '⟡', rarity: 'common', cost: 4,
+    desc: 'Omen tiles give +15 Chips and +2 Mult when scored.',
+    onTile: (c, t, tile) => { if (tile.suit === 'omen') { c.addChips(15, { trinketUid: t.uid }); c.addMult(2, { trinketUid: t.uid }); } },
+  },
+  // Lines and the Loom
+  {
+    id: 'rice_bowl', name: 'Rice Bowl', glyph: '◓', rarity: 'common', cost: 4,
+    desc: '+12 Chips for each scoring line.',
+    onLine: (c, t) => c.addChips(12, { trinketUid: t.uid }),
+  },
+  {
+    id: 'middle_path', name: 'Middle Path', glyph: '╋', rarity: 'common', cost: 4,
+    desc: 'The middle row and middle column give +4 Mult each when they score.',
+    onLine: (c, t, l) => { if (l.line.id === 'r1' || l.line.id === 'c1') c.addMult(4, { trinketUid: t.uid }); },
+  },
+  {
+    id: 'weavers_comb', name: "Weaver's Comb", glyph: '⋿', rarity: 'uncommon', cost: 7,
+    desc: 'Rows add their pattern value twice.',
+    retriggerLine: (l) => (l.line.kind === 'row' ? 1 : 0),
+  },
+  {
+    id: 'shuttle', name: 'Shuttle', glyph: '⇅', rarity: 'uncommon', cost: 7,
+    desc: 'Columns add their pattern value twice.',
+    retriggerLine: (l) => (l.line.kind === 'col' ? 1 : 0),
+  },
+  {
+    id: 'stone_stair', name: 'Stone Stair', glyph: '⌸', rarity: 'uncommon', cost: 6,
+    desc: '×1.5 Mult for each Stair scored.',
+    onLine: (c, t, l) => { if (l.pattern === 'stair') c.xMult(1.5, { trinketUid: t.uid }); },
+  },
+  {
+    id: 'old_compass', name: 'Old Compass', glyph: '✥', rarity: 'rare', cost: 7,
+    desc: '×2 Mult if both diagonals score.',
+    onEnd: (c, t) => { if (c.lines.filter((l) => l.line.kind === 'diag').length === 2) c.xMult(2, { trinketUid: t.uid }); },
+  },
+  {
+    id: 'kaleidoscope', name: 'Kaleidoscope', glyph: '❂', rarity: 'rare', cost: 8,
+    desc: '×1.25 Mult for each different pattern scored this Tally.',
+    onEnd: (c, t) => {
+      const kinds = new Set(c.lines.map((l) => l.pattern)).size;
+      if (kinds) c.xMult(Math.round(Math.pow(1.25, kinds) * 100) / 100, { trinketUid: t.uid });
+    },
+  },
+  {
+    id: 'jade_abacus', name: 'Jade Abacus', glyph: '⁘', rarity: 'rare', cost: 8,
+    desc: '×1.1 Mult for each scoring line.',
+    onEnd: (c, t) => { if (c.lines.length) c.xMult(Math.round(Math.pow(1.1, c.lines.length) * 100) / 100, { trinketUid: t.uid }); },
+  },
+  // Tile modifiers
+  {
+    id: 'ember_pot', name: 'Ember Pot', glyph: '⚶', rarity: 'common', cost: 4,
+    desc: 'Ember tiles give an extra +4 Mult when scored.',
+    onTile: (c, t, tile) => { if (tile.enh === 'ember' && !c.plain) c.addMult(4, { trinketUid: t.uid }); },
+  },
+  {
+    id: 'ink_stone', name: 'Ink Stone', glyph: '⬬', rarity: 'common', cost: 4,
+    desc: 'Inked tiles give an extra +25 Chips when scored.',
+    onTile: (c, t, tile) => { if (tile.enh === 'inked' && !c.plain) c.addChips(25, { trinketUid: t.uid }); },
+  },
+  {
+    id: 'glass_eye', name: 'Glass Eye', glyph: '◍', rarity: 'uncommon', cost: 6,
+    desc: 'Glass tiles give an extra ×1.25 Mult when scored.',
+    onTile: (c, t, tile) => { if (tile.enh === 'glass' && !c.plain) c.xMult(1.25, { trinketUid: t.uid }); },
+  },
+  {
+    id: 'gilded_frame', name: 'Gilded Frame', glyph: '▣', rarity: 'common', cost: 5,
+    desc: 'Tiles with an Edition give +3 Mult when scored.',
+    onTile: (c, t, tile) => { if (tile.edition !== 'base' && !c.plain) c.addMult(3, { trinketUid: t.uid }); },
+  },
+  // Timing
+  {
+    id: 'moon_dial', name: 'Moon Dial', glyph: '◔', rarity: 'common', cost: 4,
+    desc: '+6 Mult on the first Tally of each round.',
+    onEnd: (c, t) => { if (c.run.score === 0) c.addMult(6, { trinketUid: t.uid }); },
+  },
+  {
+    id: 'collectors_ledger', name: "Collector's Ledger", glyph: '⍟', rarity: 'uncommon', cost: 6,
+    desc: '×1.5 Mult during Collector rounds.',
+    onEnd: (c, t) => { if (c.run.hour === 2) c.xMult(1.5, { trinketUid: t.uid }); },
+  },
+  {
+    id: 'snowball', name: 'Snowball', glyph: '❄', rarity: 'uncommon', cost: 6,
+    desc: 'Gains +1 Mult for good every Tally that scores 6 or more lines.',
+    liveDesc: (t) => `Gains +1 Mult for good every Tally that scores 6 or more lines. Currently +${t.n} Mult.`,
+    onEnd: (c, t) => {
+      if (c.lines.length >= 6) { t.n += 1; c.note('Snowball grows', { trinketUid: t.uid }); }
+      if (t.n > 0) c.addMult(t.n, { trinketUid: t.uid });
+    },
+  },
+  {
+    id: 'star_chart', name: 'Star Chart', glyph: '✶', rarity: 'uncommon', cost: 5,
+    desc: '+1 Mult for every pattern level you have gained.',
+    liveDesc: (_t, run) => `+1 Mult for every pattern level you have gained. Currently +${Object.values(run.levels).reduce((a, l) => a + l - 1, 0)} Mult.`,
+    onEnd: (c, t) => { const m = Object.values(c.run.levels).reduce((a, l) => a + l - 1, 0); if (m > 0) c.addMult(m, { trinketUid: t.uid }); },
+  },
+  // Bag size
+  {
+    id: 'magpie', name: 'Magpie', glyph: '✤', rarity: 'uncommon', cost: 5,
+    desc: '+4 Chips for each tile in your bag above 27.',
+    liveDesc: (_t, run) => `+4 Chips for each tile in your bag above 27. Currently +${4 * Math.max(0, run.bag.length - 27)} Chips.`,
+    onEnd: (c, t) => { const n = c.run.bag.length - 27; if (n > 0) c.addChips(4 * n, { trinketUid: t.uid }); },
+  },
+  {
+    id: 'pruning_shears', name: 'Pruning Shears', glyph: '✂', rarity: 'uncommon', cost: 6,
+    desc: '+2 Mult for each tile your bag is below 27.',
+    liveDesc: (_t, run) => `+2 Mult for each tile your bag is below 27. Currently +${2 * Math.max(0, 27 - run.bag.length)} Mult.`,
+    onEnd: (c, t) => { const n = 27 - c.run.bag.length; if (n > 0) c.addMult(2 * n, { trinketUid: t.uid }); },
+  },
+  // Burns and gold
+  {
+    id: 'teacup', name: 'Teacup', glyph: '◚', rarity: 'common', cost: 4,
+    desc: 'Earn $1 every time you Burn.',
+    onBurn: () => 1,
+  },
+  {
+    id: 'tip_jar', name: 'Tip Jar', glyph: '⍽', rarity: 'common', cost: 4,
+    desc: 'Earn $1 for each Burn you have left when a round ends.',
+    onRoundEnd: (run) => run.burnsLeft,
+  },
+  {
+    id: 'clay_pig', name: 'Clay Pig', glyph: '⊖', rarity: 'common', cost: 5,
+    desc: 'Raises the interest cap by $2.', interestCap: 2,
+  },
+  {
+    id: 'rabbit_mortar', name: "Rabbit's Mortar", glyph: '⚗', rarity: 'uncommon', cost: 5,
+    desc: '+3 Chips for each tile you have Burned this Night.',
+    liveDesc: (t) => `+3 Chips for each tile you have Burned this Night. Currently +${3 * t.n} Chips.`,
+    resetEachNight: true,
+    onBurn: (_run, t, burned) => { t.n += burned.length; },
+    onEnd: (c, t) => { if (t.n > 0) c.addChips(3 * t.n, { trinketUid: t.uid }); },
   },
 ];
 

@@ -141,7 +141,7 @@ export function handSize(run: RunState): number {
 }
 
 export function interestCap(run: RunState): number {
-  return run.mods.interestCap + spiritSum(run, 'interestBonus');
+  return run.mods.interestCap + spiritSum(run, 'interestBonus') + activeTrinkets(run).reduce((a, t) => a + (TRINKET_BY_ID[t.id].interestCap ?? 0), 0);
 }
 
 function targetBase(night: number): number {
@@ -244,6 +244,10 @@ export function burn(run: RunState, handIdxs: number[]): boolean {
   run.hand = run.hand.filter((_, i) => !set.has(i));
   run.discard.push(...burned);
   run.burnsLeft--;
+  for (const t of activeTrinkets(run)) {
+    const gold = TRINKET_BY_ID[t.id].onBurn?.(run, t, burned);
+    if (gold) { run.gold += gold; run.stats.goldEarned += gold; run.log.push(`${TRINKET_BY_ID[t.id].name}: +$${gold}`); }
+  }
   if (!activeBoss(run)?.plainTiles) {
     for (const t of burned) {
       if (t.seal === 'jade' && gainFortune(run)) run.log.push('Jade Seal: a Fortune appears');
@@ -823,7 +827,7 @@ export function deathCause(run: RunState): string {
       why = lv.length ? `The Sleeper scored every pattern at level 1, undoing your ${listAnd(lv.slice(0, 3))}.` : 'The Sleeper scored every pattern at level 1.';
       break;
     }
-    case 'full_moon': why = 'The Full Moon rested every line that scored, so each Tally had to find new lines.'; break;
+    case 'moon_herself': why = 'The Moon Herself rested every line that scored, so each Tally had to find new lines.'; break;
     case 'eclipse': why = 'The Eclipse sealed the center cell and hid the suits in your hand.'; break;
     case 'blood_moon': {
       const t = run.trinkets[0];
