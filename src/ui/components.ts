@@ -92,7 +92,7 @@ export function spiritInfoHtml(d: SpiritDef, level: number, edition: Edition, n 
 }
 
 /** Spirit tooltip for a specific tile (adds its seal, if stamped). */
-function spiritTileInfo(t: Tile): string {
+export function spiritTileInfo(t: Tile): string {
   const html = spiritInfoHtml(SPIRIT_BY_ID[t.spirit!.id], t.spirit!.level, t.edition, t.spirit!.n);
   return t.seal ? html.replace(/<\/div>\s*$/, `${sealLine(t)}</div>`) : html;
 }

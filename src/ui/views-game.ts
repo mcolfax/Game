@@ -17,9 +17,9 @@ import { EDITIONS } from '../game/editions';
 import { S } from './store';
 import { suitSvg } from './icons';
 import { CHARTER_BY_ID } from '../game/charters';
-import { charterChips, tagChips, charterInfoHtml } from './components';
+import { charterChips, tagChips, charterInfoHtml, spiritTileInfo } from './components';
 import { TAG_BY_ID } from '../game/tags';
-import { tileHtml, trinketInfoHtml, trinketSlotHtml, spiritInfoHtml, editionTag, ENH_INFO, SUIT_NAME, tileName, g, fortuneInfoHtml } from './components';
+import { tileHtml, trinketInfoHtml, trinketSlotHtml, spiritInfoHtml, ENH_INFO, SUIT_NAME, tileName, g, fortuneInfoHtml } from './components';
 import { moonArt, moonPhaseSvg } from './icons';
 import { dailyReach, prettyDay } from './views-menu';
 import { touchUI } from './input';
@@ -359,7 +359,7 @@ function wareFace(item: ShopItem, r: RunState): { art: string; name: string; kin
     const opts = k.options + (item.big ? 2 : 0);
     const picks = item.big && item.packKind !== 'spirit' ? 2 : 1;
     return {
-      art: `<span class="ware-glyph pack-${item.packKind}">${g(k.glyph)}</span>`, name: `${item.big ? 'Big ' : ''}${k.name}`, kind: `Pick ${picks} of ${opts}`,
+      art: `<span class="pack-glyph">${g(k.glyph)}</span>`, name: `${item.big ? 'Big ' : ''}${k.name}`, kind: `Pick ${picks} of ${opts}`,
       cls: `pack-card pack-${item.packKind} ${item.big ? 'big' : ''}`, tip: '',
       detail: `<div class="info"><b>${item.big ? 'Big ' : ''}${k.name}</b><p>${k.desc} <b>Pick ${picks} of ${opts}.</b></p></div>`,
     };
@@ -509,27 +509,33 @@ function packOverlay(r: RunState): string {
   </div></div>`;
 }
 
+/** Your Spirit Tiles laid out on a felt table, one slot each; tap one to upgrade or sell it. */
 function spiritShelf(r: RunState): string {
   const sp = spirits(r);
-  const cards = sp.map((t) => {
+  const slots = Math.max(spiritSlots(r), sp.length);
+  const selId = S.ui.ware?.startsWith('sp:') ? Number(S.ui.ware.slice(3)) : -1;
+  const cells = Array.from({ length: slots }, (_, i) => {
+    const t = sp[i];
+    if (!t) return '<div class="table-slot empty"></div>';
     const d = SPIRIT_BY_ID[t.spirit!.id];
-    const lvl = t.spirit!.level;
-    const upCost = spiritUpgradeCost(t, r.mods.priceAdd);
-    return `<div class="shelf-item rar-${d.rarity}">
-      ${tileHtml(t, { cls: 'shelf-tile' })}
-      <div class="shelf-body">
-        <b>${d.name}</b> <small>Lv ${lvl}</small> ${editionTag(t.edition)}
-        <p>${d.desc(lvl, t.spirit!.n)}</p>
-        <div class="shelf-actions">
-          ${lvl < MAX_SPIRIT_LEVEL ? `<button class="mini up" data-act="upgrade" data-id="${t.id}" ${r.gold >= upCost ? '' : 'disabled'} title="Lv ${lvl + 1}: ${esc2(d.desc(lvl + 1, t.spirit!.n))}">Upgrade $${upCost}</button>` : '<span class="maxed">Max level</span>'}
-          <button class="mini sell" data-act="sell-spirit" data-id="${t.id}">Sell $${spiritSellPrice(t)}</button>
-        </div>
-      </div>
-    </div>`;
+    return `<div class="table-slot rar-${d.rarity} ${t.id === selId ? 'sel' : ''}" role="button" tabindex="0" data-act="ware" data-i="sp:${t.id}" title="${esc2(d.name)}">
+      ${tileHtml(t, { cls: 'table-tile' })}<span class="slot-lv">Lv ${t.spirit!.level}</span></div>`;
   }).join('');
+  const sel = sp.find((t) => t.id === selId);
+  let detail = `<p class="table-hint">${sp.length ? 'Tap a Spirit Tile to upgrade or sell it.' : 'No Spirit Tiles yet. Buy one from a stall: buying a copy of one you own merges it to the next level.'}</p>`;
+  if (sel) {
+    const lvl = sel.spirit!.level;
+    const upCost = spiritUpgradeCost(sel, r.mods.priceAdd);
+    detail = `<div class="table-detail">${spiritTileInfo(sel)}
+      <div class="pack-actions">
+        ${lvl < MAX_SPIRIT_LEVEL ? `<button class="btn ${r.gold >= upCost ? 'primary' : ''}" data-act="upgrade" data-id="${sel.id}" ${r.gold >= upCost ? '' : 'disabled'}>Upgrade to Lv ${lvl + 1} · $${upCost}</button>` : '<button class="btn" disabled>Max level</button>'}
+        <button class="btn" data-act="sell-spirit" data-id="${sel.id}">Sell $${spiritSellPrice(sel)}</button>
+      </div></div>`;
+  }
   return `<section class="spirit-shelf">
     <div class="shelf-head"><h3>Your Spirit Tiles</h3><span>${sp.length}/${spiritSlots(r)} slots</span></div>
-    ${cards || '<p class="muted">No Spirit Tiles yet. Buy one from a stall — buying a copy of one you own merges it to the next level.</p>'}
+    <div class="spirit-table"><div class="table-top">${cells}</div></div>
+    ${detail}
   </section>`;
 }
 

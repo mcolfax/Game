@@ -1248,3 +1248,122 @@ button.brand:hover .brand-moon { text-shadow: 0 0 12px var(--gold); }
 }
 .callout.below { transform: translate(-50%, 0); animation: callout-below 1.5s ease-out forwards; }
 @keyframes callout-below { 0% { opacity: 0; transform: translate(-50%, -6px) scale(0.7); } 15% { opacity: 1; transform: translate(-50%, 2px) scale(1.08); } 25% { transform: translate(-50%, 0) scale(1); } 80% { opacity: 1; } 100% { opacity: 0; } }
+
+/* ---- Market cards, framed: each card wears its kind's colour (--kc) as a double border. */
+.ware { --kc: var(--rar-common); }
+.ware.rarity-uncommon, .ware.rar-uncommon { --kc: var(--rar-uncommon); }
+.ware.rarity-rare, .ware.rar-rare { --kc: var(--rar-rare); }
+.ware.rar-legendary { --kc: var(--rar-legendary); }
+.ware.tile-card { --kc: #e08a4a; }
+.ware.star-card { --kc: #6f8fff; }
+.ware.fortune-card { --kc: #b77cff; }
+.ware.charter-card { --kc: var(--gold); }
+.ware {
+  min-height: 170px; border-radius: 12px;
+  border: 2px solid color-mix(in srgb, var(--kc) 75%, #000);
+  background:
+    radial-gradient(120% 60% at 50% 0%, color-mix(in srgb, var(--kc) 30%, transparent), transparent 65%),
+    linear-gradient(180deg, color-mix(in srgb, var(--kc) 12%, var(--panel2)), var(--bg2));
+  box-shadow: inset 0 0 0 3px #0006, inset 0 0 0 4px color-mix(in srgb, var(--kc) 40%, transparent), 0 6px 14px #0007;
+}
+.ware:hover { border-color: var(--kc); }
+.ware-slot.open .ware { border-color: var(--gold2); box-shadow: inset 0 0 0 3px #0006, inset 0 0 0 4px color-mix(in srgb, var(--kc) 40%, transparent), 0 0 0 2px var(--gold2), 0 10px 26px #0008; }
+.ware .ware-glyph { border-color: var(--kc); background: radial-gradient(circle, color-mix(in srgb, var(--kc) 30%, #0008), #000a 75%); box-shadow: 0 0 14px color-mix(in srgb, var(--kc) 35%, transparent); color: color-mix(in srgb, var(--kc) 45%, #fff); }
+.ware .ware-name { text-shadow: 0 1px 0 #000; }
+.ware-art .tile { box-shadow: 0 3px 0 var(--tile-edge), 0 5px 0 var(--tile-deep), 0 8px 14px #0009, 0 0 0 2px color-mix(in srgb, var(--kc) 70%, transparent); }
+
+/* Booster packs: a crimped foil pouch. */
+.ware-slot:has(.pack-card) { filter: drop-shadow(0 8px 12px #000a); }
+.ware.pack-card {
+  --kc: #9b6fd6; --s: 9px;
+  border: none; border-radius: 3px; min-height: 178px; padding-top: 18px; padding-bottom: 16px; justify-content: center;
+  background:
+    linear-gradient(180deg, #0000 0 10px, #ffffff10 10px 12px, #0000 12px calc(100% - 12px), #ffffff10 calc(100% - 12px) calc(100% - 10px), #0000 0),
+    linear-gradient(115deg, #0000 30%, #ffffff22 42%, #0000 50%),
+    radial-gradient(1px 1px at 20% 30%, #fff9 50%, #0000 51%), radial-gradient(1px 1px at 70% 22%, #fff7 50%, #0000 51%),
+    radial-gradient(1.5px 1.5px at 80% 64%, #fff8 50%, #0000 51%), radial-gradient(1px 1px at 30% 75%, #fff6 50%, #0000 51%),
+    radial-gradient(120% 80% at 50% 40%, color-mix(in srgb, var(--kc) 70%, #000) 0%, color-mix(in srgb, var(--kc) 30%, #05030c) 70%);
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--kc) 60%, #fff3);
+  mask:
+    conic-gradient(from 135deg at top, #0000, #000 1deg 89deg, #0000 90deg) top / var(--s) 51% repeat-x,
+    conic-gradient(from -45deg at bottom, #0000, #000 1deg 89deg, #0000 90deg) bottom / var(--s) 51% repeat-x;
+}
+.ware.pack-card.pack-tile { --kc: #d48a3a; }
+.ware.pack-card.pack-star { --kc: #6f6bff; }
+.ware.pack-card.pack-spirit { --kc: #2fb7d6; }
+.ware.pack-card.big { min-height: 190px; }
+.ware.pack-card:hover { transform: translateY(-3px) rotate(-1deg); }
+.ware-slot.open .ware.pack-card { box-shadow: inset 0 0 0 2px var(--gold2); }
+.pack-glyph { font-size: 2.6rem; line-height: 1; color: #fff; text-shadow: 0 0 14px var(--kc), 0 0 30px var(--kc); }
+.pack-card .ware-kind { color: #ffffffaa; }
+
+/* The Charter: a gilded certificate with a dial ring. */
+.ware.charter-card {
+  border: 2px solid var(--gold);
+  background:
+    radial-gradient(circle at 50% 38%, #e8b04a22, #0000 55%),
+    linear-gradient(180deg, #3d2f14, #1d1708 70%, #120d05);
+  box-shadow: inset 0 0 0 3px #120d05, inset 0 0 0 4px #e8b04a99, 0 0 22px #e8b04a33, 0 6px 14px #0008;
+}
+.ware.charter-card .ware-glyph {
+  position: relative; border-radius: 50%; width: 66px; height: 66px; border: 2px solid var(--gold); color: var(--gold2);
+  background: radial-gradient(circle, #3a2a0e 55%, #1a1206);
+}
+.ware.charter-card .ware-glyph::before {
+  content: ''; position: absolute; inset: -7px; border-radius: 50%;
+  background: repeating-conic-gradient(#e8b04aaa 0 2deg, #0000 2deg 15deg);
+  mask: radial-gradient(circle, #0000 calc(50% - 4px), #000 calc(50% - 3px));
+}
+.ware.charter-card .ware-kind { color: var(--gold); }
+
+/* Spirit Tiles on a felt table. */
+.spirit-shelf {
+  position: relative; padding: 14px 18px 16px; border: 1px solid #e8b04a55;
+  background:
+    linear-gradient(var(--gold), var(--gold)) top 6px left 6px / 18px 2px no-repeat,
+    linear-gradient(var(--gold), var(--gold)) top 6px left 6px / 2px 18px no-repeat,
+    linear-gradient(var(--gold), var(--gold)) top 6px right 6px / 18px 2px no-repeat,
+    linear-gradient(var(--gold), var(--gold)) top 6px right 6px / 2px 18px no-repeat,
+    linear-gradient(var(--gold), var(--gold)) bottom 6px left 6px / 18px 2px no-repeat,
+    linear-gradient(var(--gold), var(--gold)) bottom 6px left 6px / 2px 18px no-repeat,
+    linear-gradient(var(--gold), var(--gold)) bottom 6px right 6px / 18px 2px no-repeat,
+    linear-gradient(var(--gold), var(--gold)) bottom 6px right 6px / 2px 18px no-repeat,
+    linear-gradient(180deg, var(--panel), var(--bg2));
+}
+.spirit-shelf .shelf-head { padding: 0 14px; }
+.spirit-shelf .shelf-head h3 { margin-bottom: 4px; }
+.spirit-table { perspective: 900px; padding: 4px 0 2px; }
+.table-top {
+  display: flex; justify-content: center; gap: 14px; flex-wrap: wrap; padding: 22px 18px 26px;
+  transform: rotateX(24deg); transform-origin: 50% 100%;
+  border-radius: 18px; border: 10px solid #2b1d14;
+  background:
+    radial-gradient(ellipse at 50% 30%, #2f4a3e, #18291f 75%),
+    repeating-linear-gradient(45deg, #ffffff05 0 2px, #0000 2px 5px);
+  box-shadow: inset 0 0 0 1px #e8b04a44, inset 0 10px 30px #0009, 0 1px 0 #4a3424, 0 14px 0 -4px #140c07, 0 22px 30px #000a;
+}
+.table-slot {
+  position: relative; width: 74px; height: 82px; border-radius: 10px; display: grid; place-items: center;
+  border: 2px dashed #e8b04a55; background: #0002; --ts: 58px;
+}
+.table-slot.empty { box-shadow: inset 0 0 12px #0006; }
+.table-slot:not(.empty) { border-style: solid; border-color: var(--rar-common); background: #0003; cursor: pointer; transition: transform 0.12s; }
+.table-slot.rar-uncommon { border-color: var(--rar-uncommon); }
+.table-slot.rar-rare { border-color: var(--rar-rare); }
+.table-slot.rar-legendary { border-color: var(--rar-legendary); }
+.table-slot:not(.empty):hover { transform: translateY(-4px); }
+.table-slot.sel { box-shadow: 0 0 0 3px var(--gold2), 0 0 20px var(--gold); transform: translateY(-6px); }
+.table-slot .tile { --ts: 56px; box-shadow: 0 3px 0 var(--tile-edge), 0 5px 0 var(--tile-deep), 0 10px 10px #0009; }
+.slot-lv { position: absolute; bottom: -9px; left: 50%; transform: translateX(-50%); font-family: var(--mono); font-size: 0.6rem; font-weight: 700; background: #1a1206; color: var(--gold2); border: 1px solid var(--gold); border-radius: 6px; padding: 0 5px; white-space: nowrap; }
+.table-hint { text-align: center; color: var(--muted); font-size: 0.88rem; margin: 10px 0 0; }
+.table-detail { margin-top: 12px; background: var(--bg2); border: 1px solid var(--gold); border-radius: 14px; padding: 12px 14px; display: flex; flex-direction: column; gap: 10px; animation: fade 0.15s; }
+@media (max-width: 640px) {
+  .spirit-shelf { padding: 12px 10px 14px; }
+  .table-top { gap: 6px; padding: 14px 8px 18px; border-width: 6px; transform: rotateX(18deg); }
+  .table-slot { width: 48px; height: 56px; }
+  .table-slot .tile { --ts: 38px; }
+  .spirit-shelf .shelf-head { padding: 0 12px; }
+  .ware { min-height: 150px; }
+  .ware.pack-card { min-height: 150px; }
+  .pack-glyph { font-size: 2rem; }
+}
