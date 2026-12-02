@@ -1418,3 +1418,32 @@ button.brand:hover .brand-moon { text-shadow: 0 0 12px var(--gold); }
 @media (max-width: 640px) {
   .table-slot { width: 50px; height: 66px; }
 }
+
+/* ---- Spirit table v3: a lighter slate top seen at a low angle; slots and tiles lie on it and
+   lean toward the middle, so the row reads as laid on the table. */
+.spirit-table { perspective: 520px; perspective-origin: 50% 0%; padding: 0 0 4px; }
+.table-top {
+  transform: rotateX(38deg); transform-origin: 50% 100%; transform-style: preserve-3d;
+  padding: 26px 24px 30px; gap: 16px; border-radius: 18px; border: 7px solid #59647f;
+  background:
+    linear-gradient(180deg, #ffffff1a, #0000 35%),
+    radial-gradient(ellipse at 50% 35%, #56607c, #3a425a 55%, #2b3146 100%);
+  box-shadow:
+    0 0 0 1px #9aa6c8, inset 0 0 0 1px #ffffff26, inset 0 10px 24px #0006,
+    0 16px 0 -5px #1b1f30, 0 17px 0 -4px #7c87a866, 0 30px 34px #000c;
+}
+.table-slot {
+  transform-style: preserve-3d;
+  transform: rotateZ(calc(var(--o, 0) * -1.5deg));
+  border: 1.5px solid #f2c97a99; background: #20263a88;
+  box-shadow: inset 0 0 0 4px #0000, inset 0 0 0 5px #f2c97a2e, inset 0 0 14px #0007;
+}
+.table-slot:not(.empty) { background: #1c2236aa; }
+.table-slot .tile { transform: translateZ(10px); box-shadow: 0 3px 0 var(--tile-edge), 0 5px 0 var(--tile-deep), 0 14px 12px #000a; }
+.table-slot:not(.empty):hover { transform: rotateZ(calc(var(--o, 0) * -1.5deg)) translateZ(10px); }
+.table-slot.sel { transform: rotateZ(calc(var(--o, 0) * -1.5deg)) translateZ(16px); }
+.slot-lv { transform: translateX(-50%) translateZ(12px); }
+@media (max-width: 640px) {
+  .spirit-table { perspective: 380px; }
+  .table-top { transform: rotateX(32deg); padding: 18px 10px 22px; gap: 7px; border-width: 5px; }
+}
