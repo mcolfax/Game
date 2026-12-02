@@ -5,12 +5,31 @@ import { BOSSES } from '../game/bosses';
 import { EDITIONS } from '../game/editions';
 import { HOUR_NAMES } from '../game/run';
 import { fmt } from '../game/scoring';
-import { loadRun } from '../game/profile';
+import { loadRun, type Profile } from '../game/profile';
+import { UNLOCKS, isUnlocked, unlockFor, unlockKey, unlockName, unlockGlyph, KIND_LABEL, type UnlockDef } from '../game/unlocks';
 import type { Edition } from '../game/types';
 import { S, type CollectionTab } from './store';
 import { g, spiritInfoHtml, trinketInfoHtml, ENH_INFO } from './components';
 import { moonArt, suitSvg } from './icons';
 import { LESSONS } from './tutorial';
+
+/** Small progress bar for an unlock condition, if it tracks progress. */
+function progressHtml(u: UnlockDef, p: Profile): string {
+  if (!u.progress) return '';
+  const [cur, goal] = u.progress(p);
+  return `<span class="u-prog"><i style="width:${Math.round((100 * cur) / goal)}%"></i></span><small class="u-num">${cur.toLocaleString()} / ${goal.toLocaleString()}</small>`;
+}
+
+/** Moon stickers showing the highest Debt won with a satchel (like stake stickers). */
+function debtSticker(p: Profile, satchelId: string): string {
+  const won = p.satchelWins[satchelId] ?? 0;
+  if (!won) return '';
+  return `<span class="sticker d${won}" title="Won with this satchel up to Debt ${won}">☾︎ ${won}</span>`;
+}
+
+function lockedCard(u: UnlockDef, p: Profile): string {
+  return `<div class="coll-card locked-card"><div class="info"><div class="info-head"><span class="info-glyph">⊘</span><div><b>Locked ${KIND_LABEL[u.kind]}</b><small>Unlock: ${u.cond}</small></div></div>${progressHtml(u, p)}</div></div>`;
+}
 
 function backBar(title: string): string {
   return `<header class="menu-bar"><button class="btn" data-act="menu">← Menu</button><h1>${title}</h1><span></span></header>`;
@@ -20,6 +39,7 @@ export function menuView(): string {
   const saved = loadRun();
   const p = S.profile;
   const lessonsLeft = LESSONS.length - p.lessonsDone.length;
+  const unlocked = UNLOCKS.filter((u) => p.unlocks.includes(unlockKey(u))).length;
   return `<div class="screen title">
     <div class="title-inner">
       ${moonArt()}
@@ -30,12 +50,12 @@ export function menuView(): string {
         <button class="btn ${saved ? '' : 'primary'} big" data-act="setup">New Run</button>
         <button class="btn big" data-act="training">Training ${lessonsLeft > 0 ? `<small>${lessonsLeft} lesson${lessonsLeft > 1 ? 's' : ''} to go</small>` : '<small>all lessons complete ✓</small>'}</button>
         <div class="menu-row">
-          <button class="btn" data-act="collection">Collection</button>
+          <button class="btn" data-act="collection">Collection <small>${unlocked}/${UNLOCKS.length} unlocked</small></button>
           <button class="btn" data-act="records">Records</button>
           <button class="btn" data-act="help">Rules</button>
         </div>
       </nav>
-      <p class="fine">Prototype v0.2 · ${p.runs} runs · ${p.wins} wins · keyboard: 1–9 select · Q W E / A S D / Z X C place · B burn · Space tally</p>
+      <p class="fine">Prototype v0.3 · ${p.runs} runs · ${p.wins} wins · keyboard: 1–9 select · Q W E / A S D / Z X C place · B burn · Space tally</p>
     </div>
   </div>`;
 }
@@ -44,11 +64,14 @@ export function setupView(): string {
   const p = S.profile;
   const st = S.ui.setup;
   const satchels = SATCHELS.map((s) => {
-    const open = s.unlocked(p);
+    const open = isUnlocked(p, 'satchel', s.id);
+    const u = unlockFor('satchel', s.id);
     return `<button class="satchel ${open ? '' : 'locked'} ${st.satchelId === s.id ? 'chosen' : ''}" ${open ? `data-act="pick-satchel" data-id="${s.id}"` : 'disabled'}>
-      <span class="sat-glyph">${open ? g(s.glyph) : '🔒︎'}</span>
-      <b>${s.name}</b>
-      <p>${open ? s.desc : `Locked — ${s.unlockText}`}</p>
+      ${open ? debtSticker(p, s.id) : ''}
+      <span class="sat-glyph">${open ? g(s.glyph) : '⊘'}</span>
+      <b>${open ? s.name : '???'}</b>
+      <p>${open ? s.desc : `Locked: ${u?.cond ?? ''}`}</p>
+      ${!open && u ? progressHtml(u, p) : ''}
     </button>`;
   }).join('');
   const debts = DEBTS.map((d) => {
@@ -61,7 +84,7 @@ export function setupView(): string {
     ${backBar('New Run')}
     <section class="setup">
       <h2>Choose a Satchel</h2>
-      <p class="sub">Your starting bag of tiles. Reach new nights and win runs to unlock more.</p>
+      <p class="sub">Your starting bag of tiles. Win with a satchel to unlock a new one. The ☾ sticker shows the highest Debt you have won with it.</p>
       <div class="satchels">${satchels}</div>
       <h2>Choose your Debt</h2>
       <p class="sub">Higher Debts stack extra rules. Win at your highest Debt to unlock the next.</p>
@@ -108,23 +131,36 @@ export function trainingView(): string {
 export function collectionView(): string {
   const p = S.profile;
   const tab = S.ui.collectionTab;
-  const tabs: [CollectionTab, string][] = [['spirits', `Spirit Tiles ${p.seen.spirits.length}/${SPIRITS.length}`], ['trinkets', `Trinkets ${p.seen.trinkets.length}/${TRINKETS.length}`], ['collectors', `Collectors ${p.seen.bosses.length}/${BOSSES.length}`], ['variants', 'Editions & Enhancements'], ['satchels', 'Satchels']];
+  const unlockedCount = UNLOCKS.filter((u) => p.unlocks.includes(unlockKey(u))).length;
+  const tabs: [CollectionTab, string][] = [['unlocks', `Unlocks ${unlockedCount}/${UNLOCKS.length}`], ['spirits', `Spirit Tiles ${p.seen.spirits.length}/${SPIRITS.length}`], ['trinkets', `Trinkets ${p.seen.trinkets.length}/${TRINKETS.length}`], ['collectors', `Collectors ${p.seen.bosses.length}/${BOSSES.length}`], ['variants', 'Editions & Enhancements'], ['satchels', 'Satchels']];
   let body = '';
   if (tab === 'spirits') {
     const lvl = S.ui.collectionLevel;
     body = `<div class="lv-toggle">Preview level: ${[1, 2, 3].map((l) => `<button class="mini ${l === lvl ? 'on' : ''}" data-act="col-level" data-lv="${l}">Lv ${l}</button>`).join('')}</div>
       <div class="coll-grid">${(['common', 'uncommon', 'rare', 'legendary'] as const).map((rar) =>
-        SPIRITS.filter((s) => s.rarity === rar).map((s) => `<div class="coll-card ${p.seen.spirits.includes(s.id) ? '' : 'unseen'}">${spiritInfoHtml(s, lvl, 'base')}${p.seen.spirits.includes(s.id) ? '' : '<span class="unseen-tag">Not yet found</span>'}</div>`).join('')).join('')}</div>`;
+        SPIRITS.filter((s) => s.rarity === rar).map((s) => !isUnlocked(p, 'spirit', s.id) ? lockedCard(unlockFor('spirit', s.id)!, p) : `<div class="coll-card ${p.seen.spirits.includes(s.id) ? '' : 'unseen'}">${spiritInfoHtml(s, lvl, 'base')}${p.seen.spirits.includes(s.id) ? '' : '<span class="unseen-tag">Not yet found</span>'}</div>`).join('')).join('')}</div>`;
   } else if (tab === 'trinkets') {
-    body = `<div class="coll-grid">${TRINKETS.map((t) => `<div class="coll-card ${p.seen.trinkets.includes(t.id) ? '' : 'unseen'}">${trinketInfoHtml({ id: t.id, edition: 'base' }, null)}${p.seen.trinkets.includes(t.id) ? '' : '<span class="unseen-tag">Not yet found</span>'}</div>`).join('')}</div>`;
+    body = `<div class="coll-grid">${TRINKETS.map((t) => !isUnlocked(p, 'trinket', t.id) ? lockedCard(unlockFor('trinket', t.id)!, p) : `<div class="coll-card ${p.seen.trinkets.includes(t.id) ? '' : 'unseen'}">${trinketInfoHtml({ id: t.id, edition: 'base' }, null)}${p.seen.trinkets.includes(t.id) ? '' : '<span class="unseen-tag">Not yet found</span>'}</div>`).join('')}</div>`;
   } else if (tab === 'collectors') {
     body = `<div class="coll-grid">${BOSSES.map((b) => `<div class="coll-card ${p.seen.bosses.includes(b.id) ? '' : 'unseen'}"><div class="info"><div class="info-head"><span class="info-glyph boss-g">${g(b.glyph)}</span><div><b>${b.name}</b><small>Collector</small></div></div><p>${b.desc}</p></div>${p.seen.bosses.includes(b.id) ? '' : '<span class="unseen-tag">Not yet met</span>'}</div>`).join('')}</div>`;
   } else if (tab === 'variants') {
     const sample = (cls: string, label: string, desc: string) => `<div class="coll-card"><div class="variant-demo"><div class="tile suit-moon ${cls}"><span class="rank">5</span><span class="glyph">${suitSvg('moon')}</span></div></div><div class="info"><b>${label}</b><p>${desc}</p></div></div>`;
     body = `<h3>Editions <small>(rare variants on tiles, Spirit Tiles and trinkets)</small></h3><div class="coll-grid">${(['gilt', 'lacquer', 'moonlit', 'eclipse'] as Edition[]).map((e) => sample(`ed-${e}`, EDITIONS[e].name, `On a tile: ${EDITIONS[e].tileDesc} On a trinket: ${EDITIONS[e].trinketDesc}`)).join('')}</div>
       <h3>Enhancements <small>(on plain tiles)</small></h3><div class="coll-grid">${(['gilded', 'inked', 'ember', 'glass'] as const).map((e) => sample(`enh-${e}`, ENH_INFO[e].label, ENH_INFO[e].desc)).join('')}</div>`;
+  } else if (tab === 'unlocks') {
+    const done = (u: UnlockDef) => p.unlocks.includes(unlockKey(u));
+    const row = (u: UnlockDef) => `<li class="unlock-row ${done(u) ? 'done' : ''}">
+        <span class="u-glyph">${done(u) ? g(unlockGlyph(u)) : '⊘'}</span>
+        <div><small>${KIND_LABEL[u.kind]}</small><b>${done(u) ? unlockName(u) : '???'}</b></div>
+        <div class="u-cond">${u.cond}${done(u) ? '' : progressHtml(u, p)}</div>
+        <span class="u-state">${done(u) ? 'Unlocked' : 'Locked'}</span></li>`;
+    body = `<p class="sub">Wins and milestones unlock new satchels, Spirit Tiles and trinkets for every future run. Locked items never appear in the Night Market. Each satchel you win with unlocks another.</p>
+      ${(['satchel', 'spirit', 'trinket'] as const).map((k) => `<h3>${KIND_LABEL[k]}s</h3><ul class="unlock-list">${UNLOCKS.filter((u) => u.kind === k).map(row).join('')}</ul>`).join('')}`;
   } else {
-    body = `<div class="coll-grid">${SATCHELS.map((s) => `<div class="coll-card ${s.unlocked(p) ? '' : 'unseen'}"><div class="info"><div class="info-head"><span class="info-glyph">${g(s.glyph)}</span><div><b>${s.name}</b><small>${s.unlocked(p) ? 'Unlocked' : s.unlockText}</small></div></div><p>${s.desc}</p></div></div>`).join('')}</div>`;
+    body = `<div class="coll-grid">${SATCHELS.map((s) => {
+      const open = isUnlocked(p, 'satchel', s.id);
+      return `<div class="coll-card ${open ? '' : 'unseen'}">${open ? debtSticker(p, s.id) : ''}<div class="info"><div class="info-head"><span class="info-glyph">${g(s.glyph)}</span><div><b>${s.name}</b><small>${open ? (p.satchelWins[s.id] ? `Won up to Debt ${p.satchelWins[s.id]}` : 'Unlocked · not yet won') : `Unlock: ${unlockFor('satchel', s.id)?.cond}`}</small></div></div><p>${s.desc}</p></div></div>`;
+    }).join('')}</div>`;
   }
   return `<div class="screen menu-screen">
     ${backBar('Collection')}

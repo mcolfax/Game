@@ -26,6 +26,8 @@ export interface NewRunOptions {
   seedText: string;
   satchelId?: string;
   debt?: number;
+  /** Spirit/trinket ids still locked on the player's profile (see unlocks.ts). */
+  locked?: string[];
 }
 
 export function newRun(opts: NewRunOptions | string): RunState {
@@ -44,6 +46,7 @@ export function newRun(opts: NewRunOptions | string): RunState {
     debt,
     endless: false,
     mods,
+    locked: [...(o.locked ?? [])],
     night: 1,
     hour: 0,
     phase: 'play',
@@ -63,17 +66,17 @@ export function newRun(opts: NewRunOptions | string): RunState {
     bossId: '',
     nextId: 1,
     shop: [],
-    rerollCost: 2,
+    rerollCost: mods.rerollFlat || 2,
     eraserUsed: false,
     reward: null,
     gameOverReason: '',
     log: [],
     stats: { bestTally: 0, tallies: 0, bestLines: 0, goldEarned: 0, spiritsBought: 0 },
   };
-  for (const [suit, rank] of satchel.tiles) run.bag.push(makeTile(run, suit, rank));
+  for (const [suit, rank] of satchel.tiles) run.bag.push(makeTile(run, suit, rank, suit === 'omen' ? 'none' : satchel.enh ?? 'none'));
   for (const id of satchel.trinkets ?? []) run.trinkets.push(makeTrinket(run, id));
   if (satchel.spirit) {
-    const pool = SPIRITS.filter((s) => s.rarity === satchel.spirit!.rarity);
+    const pool = SPIRITS.filter((s) => s.rarity === satchel.spirit!.rarity && !run.locked.includes(s.id));
     run.bag.push(makeSpiritTile(run, pick(run.rng, pool).id, satchel.spirit.edition ?? 'base'));
   }
   run.bossId = pick(run.rng, BOSSES).id;
@@ -247,8 +250,9 @@ export function applyTally(run: RunState, res: ScoreResult): void {
 export function computeReward(run: RunState): Reward {
   const lines = [{ label: `${HOUR_NAMES[run.hour]} cleared`, amount: HOUR_PAY[run.hour] }];
   if (run.talliesLeft > 0) lines.push({ label: `Unused Tallies ×${run.talliesLeft}`, amount: run.talliesLeft });
-  const interest = Math.min(5, Math.floor(run.gold / 5));
-  if (interest > 0) lines.push({ label: 'Interest ($1 per $5, max 5)', amount: interest });
+  const cap = run.mods.interestCap;
+  const interest = Math.min(cap, Math.floor(run.gold / 5));
+  if (interest > 0) lines.push({ label: `Interest ($1 per $5, max ${cap})`, amount: interest });
   for (const t of run.trinkets) {
     const def = TRINKET_BY_ID[t.id];
     const g = def.onRoundEnd?.(run, t) ?? 0;
@@ -295,7 +299,7 @@ function nextNight(run: RunState) {
 
 function openShop(run: RunState) {
   run.reward = null;
-  run.rerollCost = 2;
+  run.rerollCost = run.mods.rerollFlat || 2;
   run.eraserUsed = false;
   run.shop = rollShop(run);
   run.phase = 'shop';
@@ -315,19 +319,20 @@ const TRINKET_WEIGHT = { common: 60, uncommon: 30, rare: 10 };
 const SPIRIT_WEIGHT = { common: 55, uncommon: 30, rare: 12, legendary: 3 };
 
 function rollTrinketOffer(run: RunState, exclude: Set<string>): ShopItem | null {
-  const pool = TRINKETS.filter((t) => !exclude.has(t.id));
+  const pool = TRINKETS.filter((t) => !exclude.has(t.id) && !run.locked.includes(t.id));
   if (!pool.length) return null;
   const def = weighted(run.rng, pool, (t) => TRINKET_WEIGHT[t.rarity]);
   exclude.add(def.id);
-  const edition = rollEdition(run.rng);
+  const edition = rollEdition(run.rng, run.mods.editionBoost);
   return { kind: 'trinket', trinketId: def.id, edition, cost: price(run, def.cost + EDITIONS[edition].costAdd), sold: false };
 }
 
 function rollSpiritOffer(run: RunState, exclude: Set<string>): ShopItem {
-  const pool = SPIRITS.filter((s) => !exclude.has(s.id) && (s.rarity !== 'legendary' || run.night >= 3));
-  const def = weighted(run.rng, pool.length ? pool : SPIRITS, (s) => SPIRIT_WEIGHT[s.rarity]);
+  const open = SPIRITS.filter((s) => !run.locked.includes(s.id));
+  const pool = open.filter((s) => !exclude.has(s.id) && (s.rarity !== 'legendary' || run.night >= 3));
+  const def = weighted(run.rng, pool.length ? pool : open, (s) => SPIRIT_WEIGHT[s.rarity]);
   exclude.add(def.id);
-  const edition = rollEdition(run.rng);
+  const edition = rollEdition(run.rng, run.mods.editionBoost);
   const tile = makeSpiritTile(run, def.id, edition);
   return { kind: 'spirit', tile, edition, cost: price(run, def.cost + EDITIONS[edition].costAdd), sold: false };
 }
@@ -338,7 +343,7 @@ function rollTileOffer(run: RunState): ShopItem {
   }
   const enhs: Enh[] = ['gilded', 'inked', 'ember', 'glass'];
   const enh = chance(run.rng, 0.3) ? 'none' : enhs[int(run.rng, 4)];
-  const edition = rollEdition(run.rng, 1.5);
+  const edition = rollEdition(run.rng, 1.5 * run.mods.editionBoost);
   const tile = makeTile(run, pick(run.rng, REAL_SUITS), 1 + int(run.rng, 9), enh, edition);
   return { kind: 'tile', tile, edition, cost: price(run, (enh === 'none' ? 2 : 3) + EDITIONS[edition].costAdd), sold: false };
 }
@@ -351,7 +356,7 @@ function rollStock(run: RunState): ShopItem[] {
     const o = rollTrinketOffer(run, ownedTrinkets);
     if (o) items.push(o);
   }
-  items.push(rollSpiritOffer(run, seenSpirits), rollSpiritOffer(run, seenSpirits));
+  for (let i = 0; i < 2 + run.mods.spiritStalls; i++) items.push(rollSpiritOffer(run, seenSpirits));
   items.push(rollTileOffer(run));
   return items;
 }
@@ -460,7 +465,7 @@ export function moveTrinket(run: RunState, uid: number, dir: -1 | 1): void {
 export function reroll(run: RunState): boolean {
   if (run.gold < run.rerollCost || run.phase !== 'shop') return false;
   run.gold -= run.rerollCost;
-  run.rerollCost++;
+  if (!run.mods.rerollFlat) run.rerollCost++;
   const keep = run.shop.filter((s) => s.kind === 'star');
   run.shop = [...rollStock(run), ...keep];
   return true;

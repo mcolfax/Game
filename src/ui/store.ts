@@ -1,9 +1,9 @@
 import type { RunState } from '../game/types';
-import { loadProfile, type Profile } from '../game/profile';
+import { loadProfile, type Profile, type UnlockNote } from '../game/profile';
 
 export type Screen = 'menu' | 'setup' | 'game' | 'training' | 'collection' | 'records';
 export type Modal = null | 'bag' | 'eraser' | 'help' | 'welcome' | 'abandon';
-export type CollectionTab = 'spirits' | 'trinkets' | 'collectors' | 'variants' | 'satchels';
+export type CollectionTab = 'spirits' | 'trinkets' | 'collectors' | 'variants' | 'satchels' | 'unlocks';
 
 export interface TutState {
   lessonId: string;
@@ -17,7 +17,7 @@ export const S = {
   run: null as RunState | null,
   profile: loadProfile() as Profile,
   tut: null as TutState | null,
-  unlockedNow: [] as string[],
+  unlockedNow: [] as UnlockNote[],
   ui: {
     selected: [] as number[],
     animating: false,

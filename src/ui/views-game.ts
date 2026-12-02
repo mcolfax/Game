@@ -1,3 +1,4 @@
+import { KIND_LABEL } from '../game/unlocks';
 import type { RunState, ShopItem } from '../game/types';
 import {
   activeBoss, isSealed, openCells, handSize, titheFor, targetFor, sellPrice, canSell, trinketSlots, spirits, spiritSlots,
@@ -281,7 +282,8 @@ export function endView(r: RunState): string {
       ${moonArt()}
       <h1>${won ? 'Dawn, Debt-Free' : r.endless ? 'The Endless Night Ends' : 'The Moon Collects'}</h1>
       <p class="sub">${won ? 'Eight nights paid in full. The Moon tips its hat.' : r.gameOverReason}</p>
-      ${S.unlockedNow.length ? `<div class="unlocks"><b>Unlocked!</b>${S.unlockedNow.map((u) => `<span>${u}</span>`).join('')}</div>` : ''}
+      ${S.unlockedNow.length ? `<div class="unlocks"><h3>Unlocked for every future run</h3><div class="unlock-cards">${S.unlockedNow.map((u) => `<div class="unlock-card k-${u.kind}">
+          <span class="u-glyph">${g(u.glyph)}</span><small>${u.kind === 'debt' ? 'Debt level' : KIND_LABEL[u.kind]}</small><b>${u.name}</b><p>${u.cond}</p></div>`).join('')}</div></div>` : ''}
       <ul class="stats">
         <li><span>Reached</span><b>Night ${r.night} · ${HOUR_NAMES[r.hour]}</b></li>
         <li><span>Satchel · Debt</span><b>${sat.name} · ${r.debt}</b></li>

@@ -2,7 +2,19 @@
 // Everything is wrapped so the game still works when storage is unavailable.
 import type { RunState } from './types';
 import { RUN_VERSION } from './run';
-import { DEBTS, SATCHELS, type UnlockStats } from './satchels';
+import { DEBTS, baseMods } from './satchels';
+import { evaluateUnlocks, unlockGlyph, unlockName, type UnlockDef, type UnlockKind } from './unlocks';
+
+/** Something just earned, ready to display. */
+export interface UnlockNote {
+  kind: UnlockKind | 'debt';
+  id: string;
+  name: string;
+  glyph: string;
+  cond: string;
+}
+
+const toNote = (u: UnlockDef): UnlockNote => ({ kind: u.kind, id: u.id, name: unlockName(u), glyph: unlockGlyph(u), cond: u.cond });
 
 export interface RunSummary {
   date: number;
@@ -16,9 +28,19 @@ export interface RunSummary {
   endless: boolean;
 }
 
-export interface Profile extends UnlockStats {
+export interface Profile {
   version: 1;
   runs: number;
+  wins: number;
+  furthestNight: number;
+  /** Highest Debt level won on, across all satchels. */
+  maxDebtWon: number;
+  /** Highest Debt won with each satchel (only satchels with a win appear). */
+  satchelWins: Record<string, number>;
+  /** Spirit Tiles bought across all finished runs. */
+  spiritsBought: number;
+  /** Permanent unlock keys, e.g. "satchel:tide" or "spirit:kirin". */
+  unlocks: string[];
   bestTally: number;
   onboarded: boolean; // saw the first-launch welcome
   lessonsDone: string[];
@@ -34,7 +56,7 @@ const RUN_KEY = 'dttm.run';
 
 export function defaultProfile(): Profile {
   return {
-    version: 1, runs: 0, wins: 0, bestTally: 0, furthestNight: 0, maxDebtWon: 0, maxDebt: 1,
+    version: 1, runs: 0, wins: 0, bestTally: 0, furthestNight: 0, maxDebtWon: 0, maxDebt: 1, satchelWins: {}, spiritsBought: 0, unlocks: [],
     onboarded: false, lessonsDone: [], hintsSeen: [], seen: { spirits: [], trinkets: [], bosses: [] }, history: [],
   };
 }
@@ -45,6 +67,10 @@ export function loadProfile(): Profile {
     if (!raw) return defaultProfile();
     const p = { ...defaultProfile(), ...JSON.parse(raw) } as Profile;
     p.seen = { ...defaultProfile().seen, ...p.seen };
+    p.satchelWins ??= {};
+    p.unlocks ??= [];
+    // Older profiles: grant anything their stats already earned.
+    if (evaluateUnlocks({ p }).length) saveProfile(p);
     return p;
   } catch {
     return defaultProfile();
@@ -61,30 +87,43 @@ export function markSeen(p: Profile, kind: keyof Profile['seen'], id: string): b
   return true;
 }
 
-/** Record that the current run reached a point (furthest night) even before it ends. */
-export function noteProgress(p: Profile, run: RunState): void {
-  p.furthestNight = Math.max(p.furthestNight, run.night);
-  p.bestTally = Math.max(p.bestTally, run.stats.bestTally);
+/** Profile-only checks (e.g. after finishing a lesson). Returns anything newly unlocked. */
+export function checkProfileUnlocks(p: Profile): UnlockNote[] {
+  return evaluateUnlocks({ p }).map(toNote);
 }
 
-/** Returns names of things newly unlocked by this result. */
-export function recordRunEnd(p: Profile, run: RunState): string[] {
-  const before = new Set(SATCHELS.filter((s) => s.unlocked(p)).map((s) => s.id));
+/**
+ * Record how far the current run has got, before it ends. Returns anything unlocked
+ * mid-run (e.g. holding $40), so it can be announced straight away.
+ */
+export function noteProgress(p: Profile, run: RunState): UnlockNote[] {
+  p.furthestNight = Math.max(p.furthestNight, run.night);
+  p.bestTally = Math.max(p.bestTally, run.stats.bestTally);
+  return evaluateUnlocks({ p, run, live: true }).map(toNote);
+}
+
+/** Returns everything newly unlocked by this result. */
+export function recordRunEnd(p: Profile, run: RunState): UnlockNote[] {
   const beforeDebt = p.maxDebt;
   if (run.endless) {
     // The win was recorded at victory; an endless run only extends that entry.
-    noteProgress(p, run);
+    p.furthestNight = Math.max(p.furthestNight, run.night);
+    p.bestTally = Math.max(p.bestTally, run.stats.bestTally);
     const h = p.history[0];
     if (h && h.seed === run.seedText) Object.assign(h, { night: run.night, hour: run.hour, bestTally: run.stats.bestTally, endless: true });
+    const fresh = evaluateUnlocks({ p, run }).map(toNote);
     saveProfile(p);
-    return [];
+    return fresh;
   }
   const won = run.phase === 'victory';
   p.runs++;
-  noteProgress(p, run);
+  p.furthestNight = Math.max(p.furthestNight, run.night);
+  p.bestTally = Math.max(p.bestTally, run.stats.bestTally);
+  p.spiritsBought += run.stats.spiritsBought;
   if (won) {
     p.wins++;
     p.maxDebtWon = Math.max(p.maxDebtWon, run.debt);
+    p.satchelWins[run.satchelId] = Math.max(p.satchelWins[run.satchelId] ?? 0, run.debt);
     p.maxDebt = Math.min(DEBTS.length, Math.max(p.maxDebt, run.debt + 1));
   }
   p.history.unshift({
@@ -92,8 +131,11 @@ export function recordRunEnd(p: Profile, run: RunState): string[] {
     night: run.night, hour: run.hour, bestTally: run.stats.bestTally, endless: run.endless,
   });
   p.history = p.history.slice(0, 25);
-  const unlocked = SATCHELS.filter((s) => s.unlocked(p) && !before.has(s.id)).map((s) => s.name);
-  if (p.maxDebt > beforeDebt) unlocked.push(`Debt ${p.maxDebt}: ${DEBTS[p.maxDebt - 1].name}`);
+  const unlocked = evaluateUnlocks({ p, run }).map(toNote);
+  if (p.maxDebt > beforeDebt) {
+    const d = DEBTS[p.maxDebt - 1];
+    unlocked.push({ kind: 'debt', id: String(d.level), name: `Debt ${d.level}: ${d.name}`, glyph: '☾', cond: `Win on Debt ${d.level - 1}` });
+  }
   saveProfile(p);
   return unlocked;
 }
@@ -108,6 +150,9 @@ export function loadRun(): RunState | null {
     if (!raw) return null;
     const run = JSON.parse(raw) as RunState;
     if (run.version !== RUN_VERSION) return null;
+    // Saves from before unlocks existed.
+    run.mods = { ...baseMods(), ...run.mods };
+    run.locked ??= [];
     return run;
   } catch {
     return null;

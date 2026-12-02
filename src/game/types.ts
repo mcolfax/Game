@@ -154,6 +154,13 @@ export interface RunMods {
   titheMult: number;
   titheAdd: number;
   priceAdd: number;
+  /** Extra Spirit stalls in the Night Market. */
+  spiritStalls: number;
+  /** Multiplier on Edition chances. */
+  editionBoost: number;
+  interestCap: number;
+  /** If > 0, rerolls always cost this much. */
+  rerollFlat: number;
 }
 
 export interface RunState {
@@ -164,6 +171,8 @@ export interface RunState {
   debt: number;
   endless: boolean;
   mods: RunMods;
+  /** Spirit and trinket ids not yet unlocked on this profile; they never appear in this run. */
+  locked: string[];
   night: number;
   hour: number;
   phase: Phase;

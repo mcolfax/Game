@@ -175,18 +175,7 @@ Editions are rare cosmetic finishes that also add power. They appear on Tiles, S
 - **A run** lasts 8 Nights, and each Night has 3 hours: Dusk, Midnight, and a Collector boss.
   - The Moon's Tithe is due after each Collector.
   - Beating Night 8 wins the run. You can then keep going into **Endless** mode, where targets keep scaling.
-- **Satchels** (starting bags) are unlocked through play:
-
-| Satchel | Unlock | Twist |
-|---|---|---|
-| Plain | always | the standard 27-tile bag |
-| Lantern | reach Night 2 | starts with a common spirit; +1 spirit slot |
-| Tide | reach Night 3 | no Knots; two of every Moon |
-| Merchant's Purse | reach Night 4 | start with $14; tithe +$3 |
-| Gambler's Pouch | reach Night 5 | +3 Omens and Stray Cat; hand −1 |
-| Ascetic's Bowl | win once | only tiles 1–6; +1 Tally every hour |
-| Eclipse | win on Debt 2+ | starts with an Eclipse uncommon spirit; targets ×1.2 |
-
+- **Satchels** are starting bags. Most are earned through the permanent unlocks below.
 - **Debts** are difficulty levels. Each one includes the rules of every level below it.
   - Debt 1: no extra rules.
   - Debt 2: Collector hours need 25% more.
@@ -201,6 +190,63 @@ Editions are rare cosmetic finishes that also add power. They appear on Tiles, S
   - Spirits, trinkets and Collectors stay greyed out until you've seen them in a run.
   - Spirits can be previewed at any level.
 - **Seeds:** you can enter a seed to replay a run with the same draws.
+
+## Permanent unlocks
+Like Balatro's decks and jokers, wins and milestones permanently unlock new content. Locked spirits and
+trinkets never appear in the Night Market, so every unlock adds to the pool for all future runs. The
+Collection has an **Unlocks** tab listing every entry with its condition and a progress bar. New unlocks
+appear as cards on the end screen, or as a toast the moment they happen mid-run.
+
+**Satchels.** The first six are unlocked by milestones. After that, winning with a satchel unlocks the next one:
+
+| Satchel | Unlock | Twist |
+|---|---|---|
+| Plain | always | the standard 27-tile bag |
+| Lantern | reach Night 2 | starts with a common spirit; +1 spirit slot |
+| Tide | reach Night 3 | no Knots; two of every Moon |
+| Merchant's Purse | reach Night 4 | start with $14; tithe +$3 |
+| Gambler's Pouch | reach Night 5 | +3 Omens and Stray Cat; hand −1 |
+| Ascetic's Bowl | win once | only tiles 1–6; +1 Tally every hour |
+| Eclipse | win on Debt 2+ | starts with an Eclipse uncommon spirit; targets ×1.2 |
+| Scribe's Case | win with Plain | every starting tile is Inked; targets ×1.15 |
+| Festival | win with Lantern | a third Spirit stall in the market; +1 spirit slot |
+| Pearl | win with Tide | Editions are 3× as common |
+| Pawnbroker's Chest | win with Merchant's Purse | start with $0; interest capped at $10 instead of $5 |
+| Fool's Cup | win with Gambler's Pouch | rerolls always cost $1; +1 Omen |
+| Collector's Box | win on Debt 4+ | starts with a random Rare spirit; −1 Burn |
+
+**Debt stickers.** Each satchel card shows a ☾ sticker with the highest Debt you have won with it, like
+Balatro's stake stickers. The sticker changes colour as the Debt rises.
+
+**Spirit Tiles (10 locked at the start)**
+
+| Spirit | How to unlock |
+|---|---|
+| Bell Ringer | finish every Training lesson |
+| Weeping Willow | own 5 spirits at once |
+| The Moon's Clerk | buy 15 spirits across all runs |
+| Paper Tiger | score 50,000 in one Tally |
+| Star Chart | raise a pattern to level 5 in one run |
+| The Debt Collector | hold $40 at once |
+| Hollow Mask | reach Night 6 |
+| Thunder Kirin | win a run |
+| The Old Moon | win on Debt 3+ |
+| Lady of Lanterns | win with 3 different satchels |
+
+**Trinkets (4 locked at the start)**
+
+| Trinket | How to unlock |
+|---|---|
+| Loaded Die | play 5 runs |
+| Full Moon | score all 8 lines in one Tally |
+| Lone Lamp | win with 2 or fewer trinkets |
+| Hourglass | win with Ascetic's Bowl |
+
+**Implementation.** All unlock rules live in a single registry in `src/game/unlocks.ts`. Each entry has a
+condition that is checked against the profile and the current or finished run. Unlocks are stored as keys
+in `profile.unlocks` and are never taken away. A new run takes a snapshot of what is still locked, so a seed
+replays the same way until you unlock something new. Older profiles are given anything their existing
+stats already earned the first time they load.
 
 ## Onboarding and Training
 - **Welcome:** on first launch, a modal offers the first lesson or lets you skip straight to a run.

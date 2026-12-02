@@ -7,7 +7,8 @@ import {
 import { scoreTally, fmt, type ScoreResult } from './game/scoring';
 import { PATTERNS, patternValue } from './game/patterns';
 import { randomSeedText } from './game/rng';
-import { saveProfile, saveRun, loadRun, clearRun, recordRunEnd, markSeen, noteProgress, defaultProfile } from './game/profile';
+import { saveProfile, saveRun, loadRun, clearRun, recordRunEnd, markSeen, noteProgress, defaultProfile, checkProfileUnlocks, type UnlockNote } from './game/profile';
+import { lockedContent, isUnlocked, KIND_LABEL } from './game/unlocks';
 import { sfx, setMuted } from './ui/audio';
 import { S, saveSettings, type CollectionTab, type Screen } from './ui/store';
 import { playView, shopView, endView, modalHtml } from './ui/views-game';
@@ -34,7 +35,7 @@ const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));
 
 // ---------------------------------------------------------------- toasts & hints
 
-function toast(html: string, kind: 'info' | 'hint' | 'ability' = 'info', ms = 4500, onGone?: () => void) {
+function toast(html: string, kind: 'info' | 'hint' | 'ability' | 'unlock' = 'info', ms = 4500, onGone?: () => void) {
   const el = document.createElement('div');
   el.className = `toast t-${kind}`;
   el.innerHTML = `<div>${html}</div><button class="x" aria-label="Dismiss">✕</button>`;
@@ -85,6 +86,14 @@ function runHints(r: RunState) {
 
 let recordedKey = '';
 
+/** Toast for anything unlocked outside the end screen (mid-run or after a lesson). */
+function announceUnlocks(list: UnlockNote[]) {
+  for (const u of list) {
+    sfx.win();
+    toast(`<b>Unlocked: ${u.name}</b><br><small>${u.kind === 'debt' ? 'Debt level' : KIND_LABEL[u.kind]} · ${u.cond}. Available from your next run.</small>`, 'unlock', 6000);
+  }
+}
+
 /** Bookkeeping that must happen before drawing: run end, saves, collection discovery. */
 function syncRun(r: RunState) {
   if (r.tutorial) return;
@@ -106,7 +115,7 @@ function syncRun(r: RunState) {
     else saveRun(r);
   } else {
     saveRun(r);
-    noteProgress(S.profile, r);
+    announceUnlocks(noteProgress(S.profile, r));
     changed = true;
   }
   if (changed) saveProfile(S.profile);
@@ -116,7 +125,7 @@ function render() {
   const r = S.run;
   if (S.screen === 'game' && r) {
     syncRun(r);
-    if (S.tut && r.tutorial && tutAdvance()) { saveProfile(S.profile); sfx.win(); }
+    if (S.tut && r.tutorial && tutAdvance()) { announceUnlocks(checkProfileUnlocks(S.profile)); saveProfile(S.profile); sfx.win(); }
   }
   let html = '';
   switch (S.screen) {
@@ -184,7 +193,8 @@ function startRun(seed?: string) {
   const text = (seed ?? S.ui.seedInput).trim().toUpperCase() || randomSeedText();
   S.ui.seedInput = '';
   clearRun();
-  S.run = newRun({ seedText: text, satchelId: S.ui.setup.satchelId, debt: S.ui.setup.debt });
+  if (!isUnlocked(S.profile, 'satchel', S.ui.setup.satchelId)) S.ui.setup.satchelId = 'plain';
+  S.run = newRun({ seedText: text, satchelId: S.ui.setup.satchelId, debt: S.ui.setup.debt, locked: lockedContent(S.profile) });
   S.tut = null;
   S.unlockedNow = [];
   S.ui.selected = [];
@@ -371,12 +381,18 @@ function act(name: string, el: HTMLElement, e: Event) {
     case 'menu': leaveLesson(); go('menu'); break;
     case 'setup':
       leaveLesson();
-      if (loadRun()) { S.ui.modal = 'abandon'; render(); break; }
+      {
+        const saved = loadRun();
+        // A finished (won) run waiting at the endless prompt is already recorded: just let it go.
+        if (saved?.phase === 'victory') clearRun();
+        else if (saved) { S.ui.modal = 'abandon'; render(); break; }
+      }
       go('setup');
       break;
     case 'abandon-confirm': {
       const saved = loadRun();
-      if (saved) { saved.phase = 'gameover'; recordRunEnd(S.profile, saved); clearRun(); }
+      if (saved && saved.phase !== 'victory') { saved.phase = 'gameover'; recordRunEnd(S.profile, saved); }
+      clearRun();
       S.run = null;
       go('setup');
       break;

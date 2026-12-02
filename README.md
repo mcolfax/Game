@@ -13,6 +13,12 @@ tile placement where one tile can count toward up to four scoring lines at once.
 - **Persistence:** run save/continue, Endless mode, Records and a Collection.
 - **Training Grounds:** 7 guided lessons, available from the main menu at any time.
 
+**v0.3 adds permanent unlocks**, like Balatro's deck and joker unlocks:
+- Winning with a satchel unlocks the next one. There are 13 satchels in total, 6 of them new.
+- Milestones unlock 10 locked Spirit Tiles and 4 locked trinkets. Until then, they never appear in the market.
+- Each satchel shows a ☾ sticker for the highest Debt you have won with it.
+- An Unlocks tab in the Collection lists every condition with a progress bar.
+
 The full design doc is in **[DESIGN.md](DESIGN.md)**.
 
 ## Run it
@@ -35,7 +41,7 @@ npm run dev        # http://localhost:5173
 
 ## Project layout
 ```
-src/game/   pure game logic (no DOM): rng, patterns, scoring, spirits, editions, satchels/debts,
+src/game/   pure game logic (no DOM): rng, patterns, scoring, spirits, editions, satchels/debts, unlocks,
             trinkets, bosses, profile (meta save), run state machine
 src/ui/     views (menu, game, market, collection), tutorial engine, components, icons, audio
 src/main.ts controller: render loop, input, tooltips, toasts and the scoring animation
