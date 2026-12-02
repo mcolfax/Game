@@ -108,4 +108,5 @@ and you can swap the renderer (for example to PixiJS) later without touching the
 ## Shipping to Steam later
 The build is a static web app with relative asset paths and bundled fonts, so it runs offline. `src-tauri/`
 wraps it as a desktop app (`npm run desktop`, `npm run desktop:build`). Steam achievements and cloud saves
-still need a Steamworks binding. See the roadmap in DESIGN.md.
+still need a Steamworks binding. See the roadmap in DESIGN.md, and [docs/desktop.md](docs/desktop.md) for
+step-by-step setup on Windows, macOS and Linux.
