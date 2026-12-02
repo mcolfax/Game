@@ -517,7 +517,7 @@ function spiritShelf(r: RunState): string {
   const selId = S.ui.ware?.startsWith('sp:') ? Number(S.ui.ware.slice(3)) : -1;
   const cells = Array.from({ length: slots }, (_, i) => {
     const t = sp[i];
-    const lean = `style="--o:${(i - (slots - 1) / 2).toFixed(2)}"`;
+    const lean = '';
     if (!t) return `<div class="table-slot empty" ${lean}></div>`;
     const d = SPIRIT_BY_ID[t.spirit!.id];
     return `<div class="table-slot rar-${d.rarity} ${t.id === selId ? 'sel' : ''}" ${lean} role="button" tabindex="0" data-act="ware" data-i="sp:${t.id}" title="${esc2(d.name)}">

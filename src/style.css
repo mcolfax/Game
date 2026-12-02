@@ -1447,3 +1447,59 @@ button.brand:hover .brand-moon { text-shadow: 0 0 12px var(--gold); }
   .spirit-table { perspective: 380px; }
   .table-top { transform: rotateX(32deg); padding: 18px 10px 22px; gap: 7px; border-width: 5px; }
 }
+
+/* ---- Spirit table v4 (closer to the inspiration): a wide, flat slate tray seen at a gentle
+   angle, with a thick front lip, and large card-shaped slots with chamfered gold outlines spread
+   evenly across it. */
+.spirit-table { perspective: 1100px; perspective-origin: 50% 0%; padding: 6px 0 18px; }
+.table-top {
+  transform: rotateX(16deg); justify-content: space-evenly; flex-wrap: nowrap;
+  padding: 26px 4% 30px; gap: 12px; border-radius: 20px; border: 5px solid #4b5571;
+  background:
+    linear-gradient(180deg, #ffffff0d, #0000 30%),
+    linear-gradient(180deg, #2c3346, #232a3b);
+  box-shadow:
+    0 0 0 1px #8d98b8, inset 0 0 0 1px #ffffff1f, inset 0 0 0 9px #0000, inset 0 0 0 10px #ffffff0c, inset 0 14px 26px #0007,
+    0 10px 0 -1px #2a3043, 0 11px 0 -1px #6b769677, 0 18px 0 -2px #171b28, 0 34px 34px #000c;
+}
+.table-slot, .table-slot:not(.empty), .table-slot.rar-uncommon:not(.empty), .table-slot.rar-rare:not(.empty), .table-slot.rar-legendary:not(.empty) {
+  --cut: 12px;
+  width: 96px; height: 126px; flex: 0 1 96px; border: none; border-radius: 0; box-shadow: none;
+  background: var(--line);
+  clip-path: polygon(var(--cut) 0, calc(100% - var(--cut)) 0, 100% var(--cut), 100% calc(100% - var(--cut)), calc(100% - var(--cut)) 100%, var(--cut) 100%, 0 calc(100% - var(--cut)), 0 var(--cut));
+  transform: none;
+}
+.table-slot::before {
+  content: ''; position: absolute; inset: 1.5px; z-index: 0;
+  background: radial-gradient(circle at 50% 45%, #2f374c, #1f2534 80%);
+  clip-path: polygon(var(--cut) 0, calc(100% - var(--cut)) 0, 100% var(--cut), 100% calc(100% - var(--cut)), calc(100% - var(--cut)) 100%, var(--cut) 100%, 0 calc(100% - var(--cut)), 0 var(--cut));
+}
+.table-slot::after {
+  content: ''; position: absolute; inset: 7px; z-index: 0; border: 1px solid #c9a25c33;
+  clip-path: polygon(8px 0, calc(100% - 8px) 0, 100% 8px, 100% calc(100% - 8px), calc(100% - 8px) 100%, 8px 100%, 0 calc(100% - 8px), 0 8px);
+}
+.table-slot { transform-style: flat; }
+.table-slot > * { position: relative; z-index: 1; }
+.table-slot { --line: #c9a25ccc; }
+.table-slot:not(.empty) { --line: #e8c27a; }
+.table-slot.rar-uncommon:not(.empty) { --line: var(--rar-uncommon); }
+.table-slot.rar-rare:not(.empty) { --line: var(--rar-rare); }
+.table-slot.rar-legendary:not(.empty) { --line: var(--rar-legendary); }
+.table-slot:not(.empty)::before { inset: 2px; }
+.table-slot:not(.empty):hover { transform: translateY(-4px); }
+.table-slot.sel:not(.empty) { --line: var(--gold2); transform: translateY(-6px); filter: drop-shadow(0 0 10px #e8b04a); }
+.table-slot .tile { --ts: 70px; transform: none; }
+.slot-lv { position: absolute; bottom: 9px; left: 50%; transform: translateX(-50%); }
+@media (max-width: 640px) {
+  .spirit-table { perspective: 700px; }
+  .table-top { transform: rotateX(14deg); padding: 16px 8px 20px; gap: 6px; border-width: 4px; }
+  .table-slot, .table-slot:not(.empty), .table-slot.rar-uncommon:not(.empty), .table-slot.rar-rare:not(.empty), .table-slot.rar-legendary:not(.empty) { --cut: 8px; width: 54px; height: 72px; flex-basis: 54px; }
+  .table-slot::after { inset: 5px; }
+  .table-slot .tile { --ts: 40px; }
+  .slot-lv { bottom: 4px; font-size: 0.5rem; }
+}
+
+/* ---- Center every market shelf's contents (no dead space to the right). */
+.mkt-shelf .ware-row { justify-content: center; }
+.mkt-shelf h3 { justify-content: flex-start; }
+.mkt-lower > .mkt-shelf { height: 100%; box-sizing: border-box; }
