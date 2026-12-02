@@ -11,7 +11,7 @@ tile placement where one tile can count toward up to four scoring lines at once.
 - **Editions** (Gilt, Lacquered, Moonlit, Eclipse) on tiles, spirits and trinkets.
 - **Run options:** 7 unlockable Satchels and 6 Debt levels.
 - **Persistence:** run save/continue, Endless mode, Records and a Collection.
-- **Training Grounds:** 7 guided lessons, available from the main menu at any time.
+- **Training Grounds:** 8 guided lessons, available from the main menu at any time.
 
 **v0.3 adds permanent unlocks**, like Balatro's deck and joker unlocks:
 - Winning with a satchel unlocks the next one. There are 13 satchels in total, 6 of them new.
@@ -28,7 +28,15 @@ tile placement where one tile can count toward up to four scoring lines at once.
 - **Training:** an 8th Training lesson.
 - **Live projection:** the left panel shows what the Loom would score if you tallied now. Hover an empty cell with a tile picked to preview that placement.
 - **Phone layout:** on portrait phones, a compact status strip sits above a full-width Loom, with the hand pinned to the bottom.
-- **Run recap:** the end screen charts your score against each hour's debt. It also breaks your best Tally down line by line, shows your final bag, and says exactly why the run ended (for example, which tiles the Ink Thief silenced).
+- **Run recap:** the end screen charts your score against each round's debt. It also breaks your best Tally down line by line, shows your final bag, and says exactly why the run ended (for example, which tiles the Ink Thief silenced).
+
+**v0.6 adds:**
+- **Daily Moon:** one seed per day, the same run for everyone, with your best result for each day.
+- **Final Collectors:** Night 8 brings the Moon Herself, the Eclipse or the Blood Moon.
+- **28 new trinkets** (62 in total), including trinkets that react to Burns and bag size.
+- **A fuller right panel:** tonight's three rounds with their debts, the Collector, the dawn tithe, and your satchel, debt and seed.
+- **Wording:** each Night now has three *rounds* (Dusk, Midnight, the Collector). These were called hours before.
+- **Fixes:** Reset progress now asks for confirmation inside the game, so it works on the shared link. The Tax Man is a little easier.
 
 The full design doc is in **[DESIGN.md](DESIGN.md)**.
 

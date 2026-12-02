@@ -7,7 +7,7 @@
 You owe the Moon. Every night you sit at the **Loom**, a 3×3 grid, and weave tiles drawn from your bag.
 When the Loom fills, all **eight lines** (3 rows, 3 columns, 2 diagonals) are read like slot-machine
 paylines. Each line scores a mahjong-flavoured **pattern**, and every scoring line pours its Chips and Mult
-into one shared pool, so the score multiplies. Clear three hours a night, pay the Moon's **tithe** at dawn,
+into one shared pool, so the score multiplies. Clear three rounds a night, pay the Moon's **tithe** at dawn,
 and survive eight nights.
 
 ## What it takes from its inspirations (and what it does differently)
@@ -28,12 +28,12 @@ Night (×8)
  └─ The Collector → boss rule + biggest target   → earn gold → PAY TITHE → Night Market
 ```
 
-### One hour (round)
+### One round
 1. Draw up to **5 tiles** (hand size).
 2. Place tiles one at a time into empty Loom cells. You draw back up after each placement.
-3. **Burn** (2 per hour): discard any selected hand tiles and redraw.
+3. **Burn** (2 per round): discard any selected hand tiles and redraw.
 4. When the Loom is full it auto-**Tallies**. You may Tally early; partial lines just don't score.
-5. Reach the hour's **debt** (target score) within **3 Tallies** or the run ends.
+5. Reach the round's **debt** (target score) within **3 Tallies** or the run ends.
 
 ### Scoring
 For each of the 8 lines, in order (rows, columns, diagonals):
@@ -67,13 +67,13 @@ The starting bag has 27 tiles: Coins, Moons and Knots numbered 1–9. Echo needs
 - **Omen** (special tile): wild. It counts as whatever makes each line best, and can count as a different tile in each line.
 
 ### Economy and the Tithe
-- Hour payouts: $3 / $4 / $6, plus $1 per unused Tally, plus interest of $1 per $5 held (max $5).
+- Round payouts: $3 / $4 / $6, plus $1 per unused Tally, plus interest of $1 per $5 held (max $5).
 - **Tithe** due after each Collector: $4, 6, 8, 11, 14, 17, 21, 25. If you can't pay, the run ends.
 - This is the CloverPit tension: interest rewards saving, the tithe punishes broke builds, and the market
   tempts you to spend.
 
 ### Night Market (shop)
-Between hours you visit the Night Market. It has eight stalls:
+Between rounds you visit the Night Market. It has eight stalls:
 - 2 **Trinkets**, which are passive powers on your rack. You get 5 slots, order matters, and you can sell them for half. They can come with an Edition.
 - 2 **Spirit Tiles** (see below). Legendary spirits only appear from Night 3.
 - 1 **Tile** for your bag. These are often enhanced, sometimes have an Edition, and are sometimes an Omen.
@@ -90,13 +90,18 @@ v0.5 adds five Collectors that each counter a build rather than the board: The H
 abilities do nothing), The Ink Thief (enhancements, Editions and Seals do nothing), The Gatekeeper (no columns),
 The Sleeper (every pattern scores at level 1) and The Toll Keeper (pay $2 each Tally). Tonight's Collector is shown from Dusk on, so you can plan for it.
 
+**Final Collectors (v0.6).** Night 8 always brings one of three final Collectors instead, so a winning run ends on a climax:
+- **The Moon Herself:** lines that scored in your last Tally rest for the next one, so each Tally has to find new lines (debt ×0.6).
+- **The Eclipse:** the center cell is sealed and the suits in your hand are hidden (debt ×0.4).
+- **The Blood Moon:** every pattern scores at level 1 and your leftmost trinket does nothing (debt ×0.65).
+
 Collectors that remove lines also ask for a smaller debt, so every Collector is about equally dangerous. The
-reductions are measured by `scripts/boss-probe.ts`, which compares a typical hour's score with and without
+reductions are measured by `scripts/boss-probe.ts`, which compares a typical round's score with and without
 each rule:
 
 | Collector | Score under its rule | Debt multiplier |
 |---|---|---|
-| The Tax Man | 26% | ×0.35 |
+| The Tax Man | 26% | ×0.32 (was the deadliest at ×0.35) |
 | The Warden | 38% | ×0.45 |
 | The Crooked Mirror | 38% | ×0.5 |
 | The Weaver | 63% | ×0.7 |
@@ -106,9 +111,9 @@ each rule:
 | The Ink Thief | build counter (tuned from bot deaths) | ×0.7 |
 | The Sleeper | build counter (tuned from bot deaths) | ×0.75 |
 
-Each multiplier is set slightly above the measured score, so a Collector hour is still a little harder than a normal one.
+Each multiplier is set slightly above the measured score, so a Collector round is still a little harder than a normal one.
 
-### Trinkets (34 in the prototype)
+### Trinkets (62 in the prototype)
 These are grouped into build archetypes so runs have identity:
 - **Suit builds:** Jade Frog (Coins), Tide Jar (Moons, fills during a Night, empties at dawn), Knotted Rope (Knots), Spindle, Loaded Die
 - **Geometry builds:** Paper Lantern (center scores twice), Cracked Mirror (diagonals), Tin Crown (corners), Full Moon (all 8 lines)
@@ -118,6 +123,14 @@ These are grouped into build archetypes so runs have identity:
 - **Economy:** Coin Purse, Pawn Ticket, Old Ledger, Gilded tiles
 - **Rules:** Blank Domino (+hand), Spare Match (+burn), Hourglass (+tally)
 - **Fortunes & seals (v0.5):** Fortune Cookie Jar (+1 Fortune slot), Paper Charm ($2 per Fortune used), Pack Mule (packs $2 cheaper), Lucky Red Envelope (a Fortune each dawn), Wax Seal (sealed tiles +5 Mult), Stamp Album (×1.25 per kind of seal on the Loom)
+
+v0.6 adds 28 more:
+- **Suits and numbers:** Brass Coin (Coins +8 Chips), Silver Thread (Moons +2 Mult), Red Thread (Knot and Moon in a line +3 Mult), Odd Sock (odd tiles +1 Mult), Even Scales (even tiles +6 Chips), Fox Mask (Omens +15 Chips +2 Mult)
+- **Lines and the Loom:** Rice Bowl (+12 Chips per line), Middle Path (middle row and column +4 Mult), Weaver's Comb (rows add their pattern twice), Shuttle (columns add their pattern twice), Stone Stair (×1.5 per Stair), Old Compass (×2 if both diagonals score), Kaleidoscope (×1.25 per different pattern), Jade Abacus (×1.1 per line)
+- **Tile modifiers:** Ember Pot (Ember +4 more Mult), Ink Stone (Inked +25 more Chips), Glass Eye (Glass ×1.25 more), Gilded Frame (Edition tiles +3 Mult)
+- **Timing:** Moon Dial (+6 Mult on a round's first Tally), Collector's Ledger (×1.5 in Collector rounds), Snowball (+1 Mult for good per 6-line Tally), Star Chart (+1 Mult per pattern level gained)
+- **Bag size:** Magpie (+4 Chips per tile above 27), Pruning Shears (+2 Mult per tile below 27)
+- **Burns and gold:** Teacup ($1 per Burn), Tip Jar ($1 per unused Burn at round end), Clay Pig (interest cap +$2), Rabbit's Mortar (+3 Chips per tile Burned this Night)
 
 ## Spirit Tiles (the Joker layer)
 Spirit Tiles are named tiles with abilities. They go into your bag and get drawn like any other tile, so
@@ -141,7 +154,7 @@ so it also counts toward patterns.
 | On the Loom | A passive effect while the spirit sits on the grid: an aura on nearby tiles, an effect per line, or one at the end of the Tally. |
 | On place | Fires once, the moment you place the spirit. Example: dyeing or inking neighboring tiles permanently. |
 | While held | Only works if the spirit stays **in your hand** when you Tally. You give up a cell to use it. |
-| End of hour | Pays out at the reward screen. |
+| End of round | Pays out at the reward screen. |
 | Passive | Changes what the tile counts as (wilds). |
 
 **Impact types:** these say *what* an ability does. The types are Chips, Mult, ×Mult, Retrigger,
@@ -207,7 +220,7 @@ Three systems that give the Night Market more decisions and let you reshape your
 | Indigo | When placed, +1 hand size until the next Tally |
 
 **Fortunes** are one-shot consumables. You hold 2 (more with the Cookie Jar or the Nine-Tailed Fox) and can
-use them during an hour or in the market. Unused ones sell for $1. Most target tiles you select, and the
+use them during an round or in the market. Unused ones sell for $1. Most target tiles you select, and the
 change is permanent because tiles in your hand are the same tiles as in your bag. There are 21:
 - **Brushes** (enhancements): Ink Brush, Ember Coal, Glass Bead, Gold Leaf.
 - **Dyes** (suits): Moon, Coin and Knot Dye.
@@ -236,13 +249,13 @@ Big packs cost $2 more.
 | Legendary | Jade Emperor (sealed tiles give ×Mult), Nine-Tailed Fox (×Mult grows with every Fortune used this run) |
 
 ## Run structure and meta-progression
-- **A run** lasts 8 Nights, and each Night has 3 hours: Dusk, Midnight, and a Collector boss.
+- **A run** lasts 8 Nights, and each Night has 3 rounds: Dusk, Midnight, and a Collector boss.
   - The Moon's Tithe is due after each Collector.
   - Beating Night 8 wins the run. You can then keep going into **Endless** mode, where targets keep scaling.
 - **Satchels** are starting bags. Most are earned through the permanent unlocks below.
 - **Debts** are difficulty levels. Each one includes the rules of every level below it.
   - Debt 1: no extra rules.
-  - Debt 2: Collector hours need 15% more.
+  - Debt 2: Collector rounds need 15% more.
   - Debt 3: one fewer Burn.
   - Debt 4: the tithe is ×1.5.
   - Debt 5: interest is capped at $3.
@@ -254,6 +267,12 @@ Big packs cost $2 more.
   - Spirits, trinkets and Collectors stay greyed out until you've seen them in a run.
   - Spirits can be previewed at any level.
 - **Seeds:** you can enter a seed to replay a run with the same draws.
+- **Daily Moon (v0.6):** one seed per calendar day, the same for every player. It always uses the Plain Satchel,
+  Debt 1 and the starting collection (no unlocks), so everyone faces the same run. Your best result each day is
+  kept: furthest round first, then total debt paid, then best Tally. Records lists the last two weeks. Daily runs
+  still count toward unlocks. A shared leaderboard can later rank the same three numbers.
+- **Run recap:** the end screen charts each round's score against its debt, breaks the best Tally down by line,
+  shows the final bag, and says in plain words why the run ended.
 
 ## Permanent unlocks
 Like Balatro's decks and jokers, wins and milestones permanently unlock new content. Locked spirits and
@@ -358,8 +377,8 @@ Balance is tested with a bot that plays complete runs: `npm run balance`, about 
 
 **Targets the tuning aims for (bot at Debt 1)**
 - About a 20–25% win rate, with deaths spread across Nights 4–8 and almost none on Nights 1–2.
-- Each hour's median score should be about 2× the target on Night 1, falling to about 1.1–1.4× on Night 8.
-- Each Debt level should cost the bot roughly 1–2 hours of survival.
+- Each round's median score should be about 2× the target on Night 1, falling to about 1.1–1.4× on Night 8.
+- Each Debt level should cost the bot roughly 1–2 rounds of survival.
 - Every Collector should cause a similar share of deaths.
 
 **Changes made in the first tuning pass**
@@ -385,10 +404,10 @@ Balance is tested with a bot that plays complete runs: `npm run balance`, about 
 
 ## Roadmap to Steam
 1. **Feel pass** (first version done in v0.4):
-   - **Done:** glowing line traces, spirit name callouts with a bell, screen shake and a short pause on big ×Mult hits, an "on fire" glow once a Tally covers the rest of the hour, a PAID stamp with a coin burst, a count-up that runs longer for bigger Tallies, and generated music with different moods for the menu, the hour and the market. Music, sound and screen shake can each be turned off, and screen shake also respects the system's reduced-motion setting.
+   - **Done:** glowing line traces, spirit name callouts with a bell, screen shake and a short pause on big ×Mult hits, an "on fire" glow once a Tally covers the rest of the round, a PAID stamp with a coin burst, a count-up that runs longer for bigger Tallies, and generated music with different moods for the menu, the round and the market. Music, sound and screen shake can each be turned off, and screen shake also respects the system's reduced-motion setting.
    - **Next:** recorded music, and polish for drag-and-drop.
-2. **Content:** ~~seals, Fortunes, booster packs~~ (done in v0.5, along with 16 spirits, 5 Collectors and 6 trinkets). Next: about 60 trinkets in total, and a daily seeded run.
-3. **Meta:** ~~run save/resume, unlockable satchels, Debts, run history~~ (done in v0.2). Next: achievements, daily seeded run, more spirits (target ~80).
+2. **Content:** ~~seals, Fortunes, booster packs~~ (done in v0.5, along with 16 spirits, 5 Collectors and 6 trinkets). ~~About 60 trinkets, a final Collector~~ (done in v0.6: 62 trinkets, 3 final Collectors). Next: more spirits (target ~80).
+3. **Meta:** ~~run save/resume, unlockable satchels, Debts, run history~~ (done in v0.2). ~~Daily seeded run~~ (done in v0.6). Next: achievements, a shared daily leaderboard.
 4. **Art:** commission or paint final tile and trinket art, Collector portraits, an animated Moon on the HUD.
 5. **Ship:** wrap the web build with **Tauri** (small binaries) or **Electron + steamworks.js** (simplest
    Steam API path for achievements and cloud saves). The Vite build uses relative paths for this reason.
