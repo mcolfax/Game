@@ -1,9 +1,12 @@
 import { KIND_LABEL } from '../game/unlocks';
-import type { RunState, ShopItem } from '../game/types';
+import type { PackOption, RunState, ShopItem, Tile } from '../game/types';
 import {
   activeBoss, isSealed, openCells, handSize, titheFor, targetFor, sellPrice, canSell, trinketSlots, spirits, spiritSlots,
   checkBuy, price, spiritSellPrice, spiritUpgradeCost, MAX_SPIRIT_LEVEL, HOUR_NAMES, NIGHTS, ERASER_COST,
+  checkFortune, checkPick, fortuneSlots, itemCost, interestCap, PACKS, FORTUNE_SELL,
 } from '../game/run';
+import { FORTUNE_BY_ID } from '../game/fortunes';
+import { SEALS, SEAL_IDS } from '../game/seals';
 import { previewLines, fmt } from '../game/scoring';
 import { PATTERNS, PATTERN_ORDER, patternValue } from '../game/patterns';
 import { TRINKET_BY_ID } from '../game/trinkets';
@@ -12,7 +15,7 @@ import { BOSS_BY_ID } from '../game/bosses';
 import { SATCHEL_BY_ID, DEBTS } from '../game/satchels';
 import { EDITIONS } from '../game/editions';
 import { S } from './store';
-import { tileHtml, trinketInfoHtml, trinketSlotHtml, spiritInfoHtml, editionTag, ENH_INFO, SUIT_NAME, tileName, g } from './components';
+import { tileHtml, trinketInfoHtml, trinketSlotHtml, spiritInfoHtml, editionTag, ENH_INFO, SUIT_NAME, tileName, g, fortuneInfoHtml } from './components';
 import { moonArt } from './icons';
 
 function rackHtml(r: RunState, inShop: boolean): string {
@@ -82,7 +85,35 @@ function leftPanel(r: RunState): string {
       <div><label>Purse</label><b class="c-gold" id="gold">$${r.gold}</b></div>
     </div>
     <div class="tithe">Tithe due at dawn: <b>$${titheFor(r, r.night)}</b></div>
+    ${fortuneTray(r)}
   </aside>`;
+}
+
+/** Ids of tiles currently selected as Fortune targets. */
+export function fortuneSelection(r: RunState): number[] {
+  return r.phase === 'play' ? S.ui.selected : S.ui.packSel;
+}
+
+/** Held Fortunes: click one to open it, then Use (on selected tiles) or Sell. */
+export function fortuneTray(r: RunState): string {
+  const n = fortuneSlots(r);
+  const slots: string[] = [];
+  for (let i = 0; i < Math.max(n, r.fortunes.length); i++) {
+    const id = r.fortunes[i];
+    if (!id) { slots.push('<div class="fortune empty" title="Empty Fortune slot"></div>'); continue; }
+    const f = FORTUNE_BY_ID[id];
+    slots.push(`<button class="fortune grp-${f.group.toLowerCase()} ${S.ui.fortune === i ? 'open' : ''}" data-act="fortune" data-i="${i}" data-tip="fortune:${id}"><span class="fg">${g(f.glyph)}</span><span class="fn">${f.name}</span></button>`);
+  }
+  const open = S.ui.fortune >= 0 && r.fortunes[S.ui.fortune] ? S.ui.fortune : -1;
+  let panel = '';
+  if (open >= 0) {
+    const f = FORTUNE_BY_ID[r.fortunes[open]];
+    const chk = checkFortune(r, open, fortuneSelection(r));
+    panel = `<div class="fortune-panel"><p><b>${f.name}</b> ${f.desc}</p>
+      <div class="row-actions"><button class="btn ${chk.ok ? 'primary' : ''}" data-act="use-fortune" data-i="${open}" ${chk.ok ? '' : 'disabled'}>${chk.label || 'Use'}</button>
+      <button class="mini sell" data-act="sell-fortune" data-i="${open}">Sell $${FORTUNE_SELL}</button></div></div>`;
+  }
+  return `<div class="fortune-tray"><div class="ft-head"><label>Fortunes</label><small>${r.fortunes.length}/${n}</small></div><div class="ft-slots">${slots.join('')}</div>${panel}</div>`;
 }
 
 function rightPanel(r: RunState): string {
@@ -145,11 +176,12 @@ function handBar(r: RunState): string {
   const placed = r.grid.some((g) => g !== null);
   const canBurn = !busy && r.burnsLeft > 0 && S.ui.selected.length > 0;
   const open = openCells(r).length;
+  const fOpen = S.ui.fortune >= 0 ? FORTUNE_BY_ID[r.fortunes[S.ui.fortune]] : undefined;
   return `<footer class="handbar">
     <button class="btn burn" data-act="burn" ${canBurn ? '' : 'disabled'} title="Discard selected tiles and redraw (B)">Burn<small>${S.ui.selected.length ? `${S.ui.selected.length} selected` : 'select tiles'}</small></button>
     <div class="hand" style="--n:${r.hand.length}">${tiles}</div>
     <button class="btn primary tally" data-act="tally" ${!busy && placed ? '' : 'disabled'} title="Score the Loom now (Space)">Tally<small>${open ? `${open} open` : 'full'}</small></button>
-    <div class="hand-hint">${S.ui.selected.length ? 'Click an empty cell to place your last-picked tile' : `Hand ${r.hand.length}/${handSize(r)} · pick a tile, then a cell · hover tiles to inspect`}</div>
+    <div class="hand-hint">${fOpen?.target ? `${fOpen.name}: select ${fOpen.target.min === fOpen.target.max ? fOpen.target.min : `up to ${fOpen.target.max}`} tile${fOpen.target.max > 1 ? 's' : ''}, then Use` : S.ui.selected.length ? 'Click an empty cell to place your last-picked tile' : `Hand ${r.hand.length}/${handSize(r)} · pick a tile, then a cell · hover tiles to inspect`}</div>
   </footer>`;
 }
 
@@ -201,10 +233,19 @@ function shopCard(item: ShopItem, i: number, r: RunState): string {
       <div class="tags"><span class="tag">${d.trigger}</span><span class="tag imp">${d.impact}</span>${editionTag(t.edition)}</div>
       <p>${d.desc(1, 0)}</p>${btn}</div>`;
   }
+  if (item.kind === 'pack') {
+    const k = PACKS[item.packKind!];
+    const opts = k.options + (item.big ? 2 : 0);
+    const picks = item.big && item.packKind !== 'spirit' ? 2 : 1;
+    const cost = itemCost(r, item);
+    return `<div class="card pack-card pack-${item.packKind} ${item.big ? 'big' : ''} ${item.sold ? 'sold' : ''}">
+      <div class="card-kind">Booster pack${cost < item.cost ? ' · discounted' : ''}</div>
+      <div class="big-glyph">${g(k.glyph)}</div><h4>${item.big ? 'Big ' : ''}${k.name}</h4>
+      <p>${k.desc} <b>Pick ${picks} of ${opts}.</b></p>${item.sold ? '<button class="btn" disabled>Opened</button>' : btn}</div>`;
+  }
   if (item.kind === 'tile') {
     const t = item.tile!;
-    const desc = t.suit === 'omen' ? 'Wild. Counts as whatever tile makes each line best. Gives 5 Chips.'
-      : [t.enh !== 'none' ? ENH_INFO[t.enh].desc : 'A plain tile. More copies of a number make Triads likelier.', t.edition !== 'base' ? `${EDITIONS[t.edition].name}: ${EDITIONS[t.edition].tileDesc}` : ''].filter(Boolean).join(' ');
+    const desc = tileDesc(t);
     return `<div class="card tile-card ${item.sold ? 'sold' : ''}">
       <div class="card-kind">Tile for your bag</div>
       <div class="tile-wrap">${tileHtml(t)}</div><h4>${tileName(t)}${t.enh !== 'none' ? ` · ${ENH_INFO[t.enh].label}` : ''}</h4>
@@ -218,6 +259,59 @@ function shopCard(item: ShopItem, i: number, r: RunState): string {
     <div class="card-kind">Constellation</div>
     <div class="big-glyph star">✦</div><h4>${p.star}</h4>
     <p>Raise <b>${p.name}</b> to level ${lv + 1}<br><span class="c">${now.chips}→${nxt.chips}</span> × <span class="m">${now.mult}→${nxt.mult}</span></p>${btn}</div>`;
+}
+
+function tileDesc(t: Tile): string {
+  if (t.suit === 'omen') return 'Wild. Counts as whatever tile makes each line best. Gives 5 Chips.';
+  return [
+    t.enh !== 'none' ? ENH_INFO[t.enh].desc : 'A plain tile. More copies of a number make Triads likelier.',
+    t.edition !== 'base' ? `${EDITIONS[t.edition].name}: ${EDITIONS[t.edition].tileDesc}` : '',
+    t.seal ? `${SEALS[t.seal].name}: ${SEALS[t.seal].desc}` : '',
+  ].filter(Boolean).join(' ');
+}
+
+function packOptionHtml(r: RunState, o: PackOption, i: number): string {
+  const p = r.pack!;
+  const taken = p.taken.includes(i);
+  const button = (keep: boolean) => {
+    const chk = checkPick(r, i, keep, S.ui.packSel);
+    return `<button class="btn ${chk.ok ? 'primary' : ''}" data-act="pack-pick" data-i="${i}" data-keep="${keep ? 1 : 0}" ${chk.ok && !taken ? '' : 'disabled'}>${taken ? 'Taken' : chk.label}</button>`;
+  };
+  let body = '';
+  if (o.kind === 'fortune') {
+    const f = FORTUNE_BY_ID[o.fortuneId!];
+    body = `${fortuneInfoHtml(f)}<div class="row-actions">${f.playOnly ? '' : button(false)}${button(true)}</div>`;
+  } else if (o.kind === 'tile') {
+    body = `<div class="tile-wrap">${tileHtml(o.tile!)}</div><h4>${tileName(o.tile!)}${o.tile!.enh !== 'none' ? ` · ${ENH_INFO[o.tile!.enh].label}` : ''}</h4><p>${tileDesc(o.tile!)}</p>${button(false)}`;
+  } else if (o.kind === 'star') {
+    const pt = PATTERNS[o.pattern!];
+    const lv = r.levels[o.pattern!];
+    const now = patternValue(o.pattern!, lv);
+    const nxt = patternValue(o.pattern!, lv + 1);
+    body = `<div class="big-glyph star">✦</div><h4>${pt.star}</h4><p>Raise <b>${pt.name}</b> to level ${lv + 1}<br><span class="c">${now.chips}→${nxt.chips}</span> × <span class="m">${now.mult}→${nxt.mult}</span></p>${button(false)}`;
+  } else {
+    const t = o.tile!;
+    const d = SPIRIT_BY_ID[t.spirit!.id];
+    body = `<div class="tile-wrap">${tileHtml(t)}</div><h4>${d.name}</h4><div class="tags"><span class="tag">${d.trigger}</span><span class="tag imp">${d.impact}</span>${editionTag(t.edition)}</div><p>${d.desc(1, 0)}</p>${button(false)}`;
+  }
+  return `<div class="card pack-opt ${taken ? 'sold' : ''}">${body}</div>`;
+}
+
+function packOverlay(r: RunState): string {
+  const p = r.pack!;
+  const left = p.picks - p.taken.length;
+  const dealt = p.dealt.length
+    ? `<div class="pack-dealt"><h4>Tiles from your bag <small>select targets for tile Fortunes — changes are permanent</small></h4>
+        <div class="bag-tiles">${p.dealt.map((t) => tileHtml(t, { cls: `mini-tile ${S.ui.packSel.includes(t.id) ? 'sel' : ''}`, attrs: `data-act="pack-tile" data-id="${t.id}"` })).join('')}</div></div>`
+    : '';
+  return `<div class="overlay pack-overlay"><div class="sheet pack-sheet pack-${p.kind}">
+    <h2>${p.name}</h2>
+    <p class="sub">Choose ${left} more${p.kind === 'fortune' ? '. Use a Fortune now on the tiles below, or Keep it for later.' : '.'}</p>
+    ${dealt}
+    <div class="pack-options">${p.options.map((o, i) => packOptionHtml(r, o, i)).join('')}</div>
+    ${p.dealt.length && r.fortunes.length ? fortuneTray(r) : ''}
+    <div class="row-actions"><button class="btn" data-act="pack-skip">${p.taken.length ? 'Done' : 'Skip pack'}</button></div>
+  </div></div>`;
 }
 
 function spiritShelf(r: RunState): string {
@@ -255,7 +349,7 @@ export function shopView(r: RunState): string {
           <h1>The Night Market</h1>
           <p class="sub">Lanterns sway. Everything has a price.</p>
         </div>
-        <div class="purse">$${r.gold}</div>
+        <div class="market-right">${fortuneTray(r)}<div class="purse" title="Interest: $1 per $5 held, up to $${interestCap(r)}">$${r.gold}</div></div>
       </div>
       <div class="next-up">
         <span>Next: <b>Night ${r.night} · ${HOUR_NAMES[r.hour]}</b></span>
@@ -272,6 +366,7 @@ export function shopView(r: RunState): string {
         <button class="btn primary big" data-act="leave">${r.hour === 2 ? 'Face the Collector' : r.hour === 0 ? `Begin Night ${r.night}` : `Into ${HOUR_NAMES[r.hour]}`} →</button>
       </div>
     </div>
+    ${r.pack ? packOverlay(r) : ''}
   </div>`;
 }
 
@@ -315,6 +410,9 @@ export function rulesHtml(): string {
     <li><b>Spirit Tiles</b> are named tiles with abilities. Some fire when scored, some when placed, some only while kept in hand, some change the whole Loom. Level them up to 3 by merging duplicates or upgrading.</li>
     <li><b>Trinkets</b> sit on your rack and fire left to right. Put ×Mult trinkets last.</li>
     <li>Each night: Dusk, Midnight and a <b>Collector</b> who bends the rules. After the Collector you pay the Moon's <b>tithe</b> in gold — if you can't, the run ends.</li>
+    <li><b>Fortunes</b> are one-shot consumables you hold in a few slots. Most change tiles you select (permanently): enhance them, dye their suit, stamp a seal. Others level patterns, give gold or extra Tallies.</li>
+    <li><b>Booster packs</b> in the Night Market let you choose one item (two from a Big pack): Fortunes, tiles, pattern levels or a Spirit Tile.</li>
+    <li><b>Wax Seals</b> sit on a tile: ${SEAL_IDS.map((k) => `<b>${SEALS[k].name.split(' ')[0]}</b> (${SEALS[k].desc.replace(/\.$/, '')})`).join(', ')}.</li>
     <li><b>Editions</b> are rare variants of tiles and trinkets: Gilt (+40 Chips), Lacquered (+8 Mult), Moonlit (×1.5 Mult), Eclipse (scores again / +1 trinket slot).</li>
   </ol>
   <h3>Patterns</h3>
@@ -335,7 +433,7 @@ export function modalHtml(): string {
       ${moonArt()}
       <h2>Welcome to the Night Market</h2>
       <p>You owe the Moon. You pay it back by weaving tiles on the Loom.</p>
-      <p>New here? The <b>Training</b> grounds teach the whole game in seven short, hands-on lessons (about 10 minutes). You can open them any time from the main menu.</p>
+      <p>New here? The <b>Training</b> grounds teach the whole game in eight short, hands-on lessons (about 10 minutes). You can open them any time from the main menu.</p>
       <div class="row-actions col">
         <button class="btn primary big" data-act="start-lesson" data-id="basics">Start Training (recommended)</button>
         <button class="btn" data-act="skip-welcome">Skip — I'll learn by playing</button>

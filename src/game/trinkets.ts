@@ -2,6 +2,7 @@ import type { TrinketDef } from './types';
 import { int, pick } from './rng';
 import { REAL_SUITS } from './patterns';
 import { trinketSlots } from './run';
+import { gainFortune } from './fortunes';
 
 const CORNERS = [0, 2, 6, 8];
 
@@ -152,6 +153,39 @@ export const TRINKETS: TrinketDef[] = [
     id: 'moth_wing', name: 'Moth Wing', glyph: '⌇', rarity: 'uncommon', cost: 5,
     desc: '+25 Mult on any Tally that scores 3 lines or fewer.',
     onEnd: (c, t) => { if (c.lines.length > 0 && c.lines.length <= 3) c.addMult(25, { trinketUid: t.uid }); },
+  },
+  // ---- v0.5: fortunes, packs & seals
+  {
+    id: 'cookie_jar', name: 'Fortune Cookie Jar', glyph: '⊚', rarity: 'common', cost: 4,
+    desc: '+1 Fortune slot.', fortuneSlots: 1,
+  },
+  {
+    id: 'wax_seal', name: 'Wax Seal', glyph: '✾', rarity: 'common', cost: 5,
+    desc: 'Sealed tiles give +5 Mult when scored.',
+    onTile: (c, t, tile) => { if (tile.seal && !c.plain) c.addMult(5, { trinketUid: t.uid }); },
+  },
+  {
+    id: 'paper_charm', name: 'Paper Charm', glyph: '⌬', rarity: 'common', cost: 4,
+    desc: 'Earn $2 every time you use a Fortune.',
+    onFortune: () => 2,
+  },
+  {
+    id: 'pack_mule', name: 'Pack Mule', glyph: '♞', rarity: 'uncommon', cost: 5,
+    desc: 'Booster packs in the Night Market cost $2 less.', packDiscount: 2,
+  },
+  {
+    id: 'stamp_album', name: 'Stamp Album', glyph: '▤', rarity: 'uncommon', cost: 6,
+    desc: '×1.25 Mult for each different kind of Wax Seal on the Loom.',
+    onEnd: (c, t) => {
+      if (c.plain) return;
+      const kinds = new Set(c.run.grid.map((g) => g?.seal).filter(Boolean)).size;
+      if (kinds) c.xMult(Math.round(Math.pow(1.25, kinds) * 100) / 100, { trinketUid: t.uid });
+    },
+  },
+  {
+    id: 'lucky_envelope', name: 'Lucky Red Envelope', glyph: '✉', rarity: 'rare', cost: 6,
+    desc: 'At the end of each Night, create a random Fortune (needs room).',
+    onNightEnd: (run) => { gainFortune(run); },
   },
 ];
 

@@ -51,6 +51,7 @@ interface Setup {
   hour?: number;
   bossId?: string;
   trinkets?: string[];
+  fortunes?: string[];
 }
 
 function lessonRun(id: string, s: Setup): RunState {
@@ -70,6 +71,7 @@ function lessonRun(id: string, s: Setup): RunState {
   run.burnsLeft = s.burns ?? 0;
   run.gold = s.gold ?? 4;
   run.trinkets = (s.trinkets ?? []).map((id) => makeTrinket(run, id));
+  run.fortunes = [...(s.fortunes ?? [])];
   return run;
 }
 
@@ -195,6 +197,23 @@ export const LESSONS: Lesson[] = [
     ],
     done: (c) => c.run.phase === 'play',
     outro: 'Reroll stalls when nothing fits your build, and use the Eraser to thin out tiles you do not want.',
+  },
+  {
+    id: 'fortunes', title: 'Fortunes, Seals & Packs', blurb: 'One-shot consumables that reshape your tiles, and the Wax Seals they stamp.',
+    build: () => lessonRun('fortunes', {
+      hand: ['c7', 'm7', 'k7', 'c4', 'm2'],
+      draws: ['k5', 'c6', 'm6', 'k3', 'c5', 'm5', 'k6', 'c3', 'm4', 'k4'],
+      target: 1400, tallies: 3, fortunes: ['vermilion_stamp', 'ink_brush'],
+    }),
+    steps: [
+      { text: 'These are <b>Fortunes</b>: one-shot consumables. You hold a few at a time, and they come from booster packs, seals and some Spirits. Hover one to read it.', hl: '.fortune-tray' },
+      { text: 'Click the <b>Vermilion Stamp</b>, select <b>one 7</b> in your hand, then press <b>Use</b>.', hl: '.fortune-tray, .hand', until: (c) => c.run.stats.fortunesUsed >= 1 },
+      { text: 'That 7 now carries a <b>Vermilion Seal</b> (the red wax dot): it scores one extra time, every time. Tiles keep Fortune changes for the rest of the run. Hover it to check.', hl: '.hand' },
+      { text: 'Now the <b>Ink Brush</b>: select up to two tiles and Use it to make them Inked (+20 Chips each time they score).', hl: '.fortune-tray, .hand', until: (c) => c.run.stats.fortunesUsed >= 2 },
+      { text: 'Weave a Triad of 7s with your sealed tile in the middle row or column, then Tally and clear the debt.', hl: '.loom', until: cleared },
+    ],
+    done: cleared,
+    outro: 'In the Night Market, booster packs offer Fortunes, sealed tiles, pattern levels and Spirits. There are four seals: Vermilion, Gold, Jade and Indigo.',
   },
   {
     id: 'collectors', title: 'Collectors & the Tithe', blurb: 'Boss hours bend the rules; then the Moon wants its gold.',

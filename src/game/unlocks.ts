@@ -25,7 +25,7 @@ export interface UnlockDef {
   progress?(p: Profile): [number, number];
 }
 
-const LESSON_COUNT = 7;
+export const LESSON_COUNT = 8;
 const satchelWon = (p: Profile, id: string) => (p.satchelWins[id] ?? 0) >= 1;
 const winsWith = (id: string, name: string): Pick<UnlockDef, 'cond' | 'check' | 'progress'> => ({
   cond: `Win a run with the ${name}`,
@@ -35,6 +35,8 @@ const winsWith = (id: string, name: string): Pick<UnlockDef, 'cond' | 'check' | 
 const runStat = (c: UnlockCtx, f: (r: RunState) => boolean) => !!c.run && !c.run.tutorial && f(c.run);
 const maxLevel = (r: RunState) => Math.max(...Object.values(r.levels));
 const spiritCount = (r: RunState) => r.bag.filter((t) => t.spirit).length;
+const sealCount = (r: RunState) => r.bag.filter((t) => t.seal).length;
+const sealKinds = (r: RunState) => new Set(r.bag.map((t) => t.seal).filter(Boolean)).size;
 
 export const UNLOCKS: UnlockDef[] = [
   // ---------------------------------------------------------------- satchels
@@ -83,6 +85,19 @@ export const UNLOCKS: UnlockDef[] = [
     check: ({ p }) => Object.keys(p.satchelWins).length >= 3,
     progress: (p) => [Math.min(3, Object.keys(p.satchelWins).length), 3],
   },
+  {
+    kind: 'spirit', id: 'fox_spirit', cond: 'Hold 4 Fortunes at once',
+    check: (c) => runStat(c, (r) => r.fortunes.length >= 4),
+  },
+  {
+    kind: 'spirit', id: 'jade_emperor', cond: 'Have 6 sealed tiles in your bag',
+    check: (c) => runStat(c, (r) => sealCount(r) >= 6),
+  },
+  {
+    kind: 'spirit', id: 'nine_tails', cond: 'Use 30 Fortunes (across all runs)',
+    check: (c) => c.p.fortunesUsed + (c.live && c.run ? c.run.stats.fortunesUsed : 0) >= 30,
+    progress: (p) => [Math.min(30, p.fortunesUsed), 30],
+  },
 
   // ---------------------------------------------------------------- trinkets
   { kind: 'trinket', id: 'loaded_die', cond: 'Play 5 runs', check: ({ p }) => p.runs >= 5, progress: (p) => [Math.min(5, p.runs), 5] },
@@ -93,6 +108,14 @@ export const UNLOCKS: UnlockDef[] = [
   {
     kind: 'trinket', id: 'lone_lamp', cond: 'Win a run with 2 or fewer trinkets',
     check: (c) => runStat(c, (r) => r.phase === 'victory' && r.trinkets.length <= 2),
+  },
+  {
+    kind: 'trinket', id: 'stamp_album', cond: 'Have all 4 kinds of Wax Seal in your bag',
+    check: (c) => runStat(c, (r) => sealKinds(r) >= 4),
+  },
+  {
+    kind: 'trinket', id: 'lucky_envelope', cond: 'Use 8 Fortunes in one run',
+    check: (c) => runStat(c, (r) => r.stats.fortunesUsed >= 8),
   },
   { kind: 'trinket', id: 'hourglass', ...winsWith('ascetic', "Ascetic's Bowl") },
 ];

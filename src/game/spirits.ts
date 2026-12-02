@@ -4,6 +4,8 @@
 import type { Face, LineResult, Rarity, RunState, ScoreCtx, Suit, Tile } from './types';
 import { int } from './rng';
 import { REAL_SUITS } from './patterns';
+import { SEAL_IDS } from './seals';
+import { gainFortune } from './fortunes';
 
 export type Impact = 'Chips' | 'Mult' | '×Mult' | 'Economy' | 'Retrigger' | 'Transform' | 'Hand' | 'Scaling' | 'Wild';
 
@@ -31,6 +33,14 @@ export interface SpiritDef {
   onHeld?(c: ScoreCtx, self: Tile): void;
   onHourEnd?(run: RunState, self: Tile): number;
   protectsGlass?: boolean;
+  /** Passive (anywhere in your bag): after you Burn tiles. */
+  onBurn?(run: RunState, self: Tile, burned: Tile[]): string | void;
+  /** Passive (anywhere in your bag): after you use a Fortune. */
+  onFortune?(run: RunState, self: Tile): string | void;
+  /** Passive bonuses while the spirit is in your bag. */
+  handBonus?(lv: number): number;
+  interestBonus?(lv: number): number;
+  fortuneSlots?(lv: number): number;
 }
 
 /** Pick the value for a spirit's level (1-3). */
@@ -290,6 +300,132 @@ export const SPIRITS: SpiritDef[] = [
     impact: 'Retrigger', trigger: 'On the Loom', flavor: 'It only appears when three agree.',
     desc: (l) => `While on the Loom, every Triad and Echo adds its pattern value ${lv(l, [2, 3, 4])} times.`,
     lineTimes: (s, _sc, line) => (line.pattern === 'triad' || line.pattern === 'echo' ? L(s, [2, 3, 4]) - 1 : 0),
+  },
+  // ------------------------------------------------------------------ v0.5: seals & fortunes
+  {
+    id: 'herbalist', name: 'The Herbalist', glyph: '☘', rarity: 'common', cost: 4, suit: 'moon', rank: 4,
+    impact: 'Mult', trigger: 'When scored', flavor: 'A remedy for every omen, and a price for each.',
+    desc: (l) => `Each time it scores: +${lv(l, [3, 5, 8])} Mult for each Fortune you are holding.`,
+    onScored: (c, s, cell) => { const n = c.run.fortunes.length; if (n) c.addMult(n * L(s, [3, 5, 8]), { cell }); },
+  },
+  {
+    id: 'seal_carver', name: 'Seal Carver', glyph: '✿', rarity: 'common', cost: 5, suit: 'coin', rank: 5,
+    impact: 'Transform', trigger: 'On place', flavor: 'Red wax, steady hands, no questions.',
+    desc: (l) => `When placed: ${l >= 3 ? 'two' : 'one'} neighboring tile${l >= 3 ? 's get' : ' gets'} a random Wax Seal${l === 1 ? ' (1 in 2 chance)' : ''}.`,
+    onPlace: (run, s, cell) => {
+      const l = s.spirit!.level;
+      if (l === 1 && int(run.rng, 2)) return;
+      const n = transformNeighbors(run, cell, l >= 3 ? 2 : 1, (t) => (t.seal ? false : ((t.seal = SEAL_IDS[int(run.rng, SEAL_IDS.length)]), true)));
+      return n ? `Seal Carver stamped ${n} tile${n > 1 ? 's' : ''}` : undefined;
+    },
+  },
+  {
+    id: 'dumpling_seller', name: 'Dumpling Seller', glyph: '◓', rarity: 'common', cost: 4, suit: 'knot', rank: 6,
+    impact: 'Mult', trigger: 'When scored', flavor: 'Folded with a little wax-red ribbon.',
+    desc: (l) => `Each time it scores: +${lv(l, [5, 8, 12])} Mult if a sealed tile shares its line.`,
+    onScored: (c, s, cell, line) => { if (line.tiles.some((t) => t !== s && t.seal)) c.addMult(L(s, [5, 8, 12]), { cell }); },
+  },
+  {
+    id: 'street_sweeper', name: 'Street Sweeper', glyph: '⌯', rarity: 'common', cost: 4, suit: 'moon', rank: 1,
+    impact: 'Scaling', trigger: 'Passive', flavor: 'Everything you throw away, she keeps.',
+    desc: (l, n) => `Every time you Burn, gains +${lv(l, [1, 2, 3])} Mult (forever). When scored: +Mult it has gained (now +${n}).`,
+    onBurn: (_r, s) => { s.spirit!.n += L(s, [1, 2, 3]); },
+    onScored: (c, s, cell) => { if (s.spirit!.n) c.addMult(s.spirit!.n, { cell }); },
+  },
+  {
+    id: 'cricket', name: 'Fortune Cricket', glyph: '⌘', rarity: 'common', cost: 5, suit: 'coin', rank: 2,
+    impact: 'Economy', trigger: 'While held', flavor: 'It chirps once for luck, twice for trouble.',
+    desc: (l) => `If it is still in your hand when you Tally: 1 in ${lv(l, [4, 3, 2])} chance to create a random Fortune (needs room).`,
+    onHeld: (c, s) => {
+      const run = c.run;
+      if (int(run.rng, L(s, [4, 3, 2])) !== 0 || !gainFortune(run)) return;
+      c.note('The cricket chirps: a Fortune!', { handTileId: s.id });
+    },
+  },
+  {
+    id: 'oracle', name: 'The Oracle', glyph: '◉', rarity: 'uncommon', cost: 6, suit: 'moon', rank: 7,
+    impact: 'Scaling', trigger: 'Passive', flavor: 'She has already read the leaves you are about to pour.',
+    desc: (l, n) => `Every Fortune you use gives it +${lv(l, [2, 3, 5])} Mult (forever). When scored: +Mult it has gained (now +${n}).`,
+    onFortune: (_r, s) => { s.spirit!.n += L(s, [2, 3, 5]); },
+    onScored: (c, s, cell) => { if (s.spirit!.n) c.addMult(s.spirit!.n, { cell }); },
+  },
+  {
+    id: 'calligrapher', name: 'The Calligrapher', glyph: '✍', rarity: 'uncommon', cost: 6, suit: 'knot', rank: 4,
+    impact: 'Chips', trigger: 'On the Loom', flavor: 'Each stroke is a debt repaid in ink.',
+    desc: (l) => `While on the Loom, Inked tiles give an extra +${lv(l, [25, 40, 60])} Chips and +${lv(l, [1, 2, 3])} Mult.`,
+    aura: (c, s, _sc, t, cell) => { if (t.enh === 'inked' && !c.plain) { c.addChips(L(s, [25, 40, 60]), { cell }); c.addMult(L(s, [1, 2, 3]), { cell }); } },
+  },
+  {
+    id: 'banker', name: 'The Banker', glyph: '⛁', rarity: 'uncommon', cost: 6, suit: 'coin', rank: 9,
+    impact: 'Economy', trigger: 'Passive', flavor: 'Patient money is the loudest money.',
+    desc: (l) => `Interest cap +${lv(l, [3, 5, 8])}. When scored: +1 Mult for every $5 you hold.`,
+    interestBonus: (l) => lv(l, [3, 5, 8]),
+    onScored: (c, _s, cell) => { const m = Math.floor(c.run.gold / 5); if (m) c.addMult(m, { cell }); },
+  },
+  {
+    id: 'juggler', name: 'The Juggler', glyph: '⚬', rarity: 'uncommon', cost: 7, suit: 'knot', rank: 3,
+    impact: 'Hand', trigger: 'Passive', flavor: 'Always one more in the air than you think.',
+    desc: (l) => `+${lv(l, [1, 1, 2])} hand size while it is in your bag.${l >= 2 ? ' When scored: +4 Mult.' : ''}`,
+    handBonus: (l) => lv(l, [1, 1, 2]),
+    onScored: (c, s, cell) => { if (s.spirit!.level >= 2) c.addMult(4, { cell }); },
+  },
+  {
+    id: 'firework_maker', name: 'Firework Maker', glyph: '✹', rarity: 'uncommon', cost: 7, suit: 'coin', rank: 6,
+    impact: '×Mult', trigger: 'On the Loom', flavor: 'Saves the biggest rocket for the busiest sky.',
+    desc: (l) => `On the Loom at Tally: ×${lv(l, [1.5, 2, 2.5])} Mult if 4 or more lines scored.`,
+    onEnd: (c, s, sc) => { if (c.lines.length >= 4) c.xMult(L(s, [1.5, 2, 2.5]), { cell: sc }); },
+  },
+  {
+    id: 'tailor', name: 'The Tailor', glyph: '✂', rarity: 'uncommon', cost: 6, suit: 'moon', rank: 5,
+    impact: 'Transform', trigger: 'On place', flavor: 'Hems, patches, and a little gold thread.',
+    desc: (l) => `When placed: ${tri([1, 2, 3])} neighboring plain tiles gain a random Enhancement permanently.`,
+    onPlace: (run, s, cell) => {
+      const enhs = ['inked', 'ember', 'gilded'] as const;
+      const n = transformNeighbors(run, cell, L(s, [1, 2, 3]), (t) => (t.enh === 'none' ? ((t.enh = enhs[int(run.rng, 3)]), true) : false));
+      return n ? `The Tailor stitched ${n} tile${n > 1 ? 's' : ''}` : undefined;
+    },
+  },
+  {
+    id: 'mountain_monk', name: 'Mountain Monk', glyph: '⛰', rarity: 'rare', cost: 8, suit: 'moon', rank: 9,
+    impact: 'Retrigger', trigger: 'On the Loom', flavor: 'He bows once to every seal he passes.',
+    desc: (l) => `While on the Loom, sealed tiles score ${l >= 3 ? 'two more times' : 'one more time'}.${l >= 2 ? ' Sealed tiles also give +3 Mult.' : ''}`,
+    retrigger: (s, _sc, t) => (t.seal ? (s.spirit!.level >= 3 ? 2 : 1) : 0),
+    aura: (c, s, _sc, t, cell) => { if (t.seal && s.spirit!.level >= 2 && !c.plain) c.addMult(3, { cell }); },
+  },
+  {
+    id: 'fox_spirit', name: 'Fox of Many Tails', glyph: '♆', rarity: 'rare', cost: 8, suit: 'knot', rank: 9,
+    impact: 'Economy', trigger: 'Passive', flavor: 'It returns every gift, slightly altered.',
+    desc: (l) => `After you use a Fortune: 1 in ${lv(l, [4, 3, 2])} chance to get a random Fortune back (needs room).`,
+    onFortune: (run, s) => {
+      if (int(run.rng, L(s, [4, 3, 2])) !== 0 || !gainFortune(run)) return;
+      return 'The Fox returns a Fortune';
+    },
+  },
+  {
+    id: 'ghost_gambler', name: 'Ghost Gambler', glyph: '♠', rarity: 'rare', cost: 8, suit: 'coin', rank: 7,
+    impact: '×Mult', trigger: 'On the Loom', flavor: 'Died owing the Moon. Still plays every night.',
+    desc: (l) => `On the Loom at Tally: 1 in ${lv(l, [3, 3, 2])} chance for ×${lv(l, [3, 4, 4])} Mult. Otherwise +$1.`,
+    onEnd: (c, s, sc) => {
+      if (int(c.run.rng, L(s, [3, 3, 2])) === 0) c.xMult(L(s, [3, 4, 4]), { cell: sc });
+      else c.addGold(1, { cell: sc });
+    },
+  },
+  // ------------------------------------------------------------------ legendary (v0.5)
+  {
+    id: 'jade_emperor', name: 'The Jade Emperor', glyph: '♛', rarity: 'legendary', cost: 10, suit: 'knot', rank: 1,
+    impact: '×Mult', trigger: 'On the Loom', flavor: 'Every seal in the land bears his mark.',
+    desc: (l) => `While on the Loom, sealed tiles give ×${lv(l, [1.25, 1.4, 1.6])} Mult when scored.`,
+    aura: (c, s, _sc, t, cell) => { if (t.seal && !c.plain) c.xMult(L(s, [1.25, 1.4, 1.6]), { cell }); },
+  },
+  {
+    id: 'nine_tails', name: 'Nine-Tailed Fox', glyph: '❦', rarity: 'legendary', cost: 10, suit: 'moon', rank: 9,
+    impact: '×Mult', trigger: 'When scored', flavor: 'Each tail is a fortune it has already spent.',
+    desc: (l, _n) => `+1 Fortune slot. When scored: ×Mult of 1 + ${lv(l, [0.1, 0.15, 0.2])} for each Fortune used this run.`,
+    fortuneSlots: () => 1,
+    onScored: (c, s, cell) => {
+      const x = Math.round((1 + c.run.stats.fortunesUsed * L(s, [0.1, 0.15, 0.2])) * 100) / 100;
+      if (x > 1) c.xMult(x, { cell });
+    },
   },
 ];
 

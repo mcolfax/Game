@@ -39,6 +39,8 @@ export interface Profile {
   satchelWins: Record<string, number>;
   /** Spirit Tiles bought across all finished runs. */
   spiritsBought: number;
+  /** Fortunes used across all finished runs. */
+  fortunesUsed: number;
   /** Permanent unlock keys, e.g. "satchel:tide" or "spirit:kirin". */
   unlocks: string[];
   bestTally: number;
@@ -56,7 +58,7 @@ const RUN_KEY = 'dttm.run';
 
 export function defaultProfile(): Profile {
   return {
-    version: 1, runs: 0, wins: 0, bestTally: 0, furthestNight: 0, maxDebtWon: 0, maxDebt: 1, satchelWins: {}, spiritsBought: 0, unlocks: [],
+    version: 1, runs: 0, wins: 0, bestTally: 0, furthestNight: 0, maxDebtWon: 0, maxDebt: 1, satchelWins: {}, spiritsBought: 0, fortunesUsed: 0, unlocks: [],
     onboarded: false, lessonsDone: [], hintsSeen: [], seen: { spirits: [], trinkets: [], bosses: [] }, history: [],
   };
 }
@@ -120,6 +122,7 @@ export function recordRunEnd(p: Profile, run: RunState): UnlockNote[] {
   p.furthestNight = Math.max(p.furthestNight, run.night);
   p.bestTally = Math.max(p.bestTally, run.stats.bestTally);
   p.spiritsBought += run.stats.spiritsBought;
+  p.fortunesUsed += run.stats.fortunesUsed ?? 0;
   if (won) {
     p.wins++;
     p.maxDebtWon = Math.max(p.maxDebtWon, run.debt);
@@ -149,10 +152,14 @@ export function loadRun(): RunState | null {
     const raw = localStorage.getItem(RUN_KEY);
     if (!raw) return null;
     const run = JSON.parse(raw) as RunState;
-    if (run.version !== RUN_VERSION) return null;
-    // Saves from before unlocks existed.
+    // v2 saves (before Fortunes and packs) are migrated; anything older is dropped.
+    if (run.version !== RUN_VERSION && run.version !== 2) return null;
+    run.version = RUN_VERSION;
     run.mods = { ...baseMods(), ...run.mods };
     run.locked ??= [];
+    run.fortunes ??= [];
+    run.pack ??= null;
+    run.stats.fortunesUsed ??= 0;
     return run;
   } catch {
     return null;

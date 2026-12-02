@@ -3,7 +3,9 @@
 import {
   newRun, place, burn, applyTally, collectReward, buy, checkBuy, leaveShop, openCells, reroll,
   upgradeSpirit, spirits, titheFor, spiritUpgradeCost, MAX_SPIRIT_LEVEL, trinketSlots,
+  useFortune, pickPack, checkPick, closePack, fortuneSlots, spiritSlots, fortuneTargets,
 } from '../src/game/run';
+import { FORTUNE_BY_ID } from '../src/game/fortunes';
 import { scoreTally } from '../src/game/scoring';
 import { SPIRIT_BY_ID } from '../src/game/spirits';
 import { TRINKET_BY_ID } from '../src/game/trinkets';
@@ -37,7 +39,9 @@ function evalGrid(run: RunState): number {
   const levels = { ...run.levels };
   const sn = run.bag.map((t) => t.spirit?.n ?? 0);
   const tn = run.trinkets.map((t) => t.n);
+  const fortunes = [...run.fortunes];
   const total = scoreTally(run).total;
+  run.fortunes = fortunes;
   run.rng.s = rng;
   run.levels = levels;
   run.bag.forEach((t, i) => { if (t.spirit) t.spirit.n = sn[i]; });
@@ -92,7 +96,65 @@ function maybeBurn(run: RunState) {
   if (weak.length >= 2) burn(run, weak.map(([, i]) => i));
 }
 
+// ---------------------------------------------------------------- fortunes
+
+const plainOf = (ts: Tile[]) => ts.filter((t) => !t.spirit && t.suit !== 'omen');
+const byRank = (ts: Tile[], desc = true) => [...ts].sort((a, b) => (desc ? b.rank - a.rank : a.rank - b.rank));
+
+/** Pick target tile ids for a fortune from `pool`, or null if it should not be used now. */
+function fortunePlan(run: RunState, id: string, pool: Tile[]): number[] | null {
+  const f = FORTUNE_BY_ID[id];
+  if (!f.target) {
+    switch (id) {
+      case 'sand_glass': return run.phase === 'play' && run.talliesLeft === 1 && run.score < run.target ? [] : null;
+      case 'kindling': return run.phase === 'play' && run.burnsLeft === 0 && openCells(run).length === 9 ? [] : null;
+      case 'coin_toss': return run.gold >= 8 ? [] : null;
+      case 'lantern_call': return spirits(run).length < spiritSlots(run) ? [] : null;
+      case 'tea_leaves': return fortuneSlots(run) - run.fortunes.length >= 1 ? [] : null;
+      default: return [];
+    }
+  }
+  const plain = plainOf(pool);
+  const max = f.target.max;
+  let pick: Tile[] = [];
+  if (f.group === 'Dye') {
+    // Dye minority-suit tiles into the bag's most common suit.
+    const counts: Record<string, number> = {};
+    for (const t of plainOf(run.bag)) counts[t.suit] = (counts[t.suit] ?? 0) + 1;
+    const main = Object.entries(counts).sort((a, b) => b[1] - a[1])[0]?.[0];
+    const want = { moon_dye: 'moon', coin_dye: 'coin', knot_dye: 'knot' }[id as 'moon_dye'];
+    if (want !== main) return null;
+    pick = plain.filter((t) => t.suit !== want).slice(0, max);
+  } else if (id === 'ash') {
+    if (run.bag.length <= 16) return null;
+    pick = byRank(plain.filter((t) => t.enh === 'none' && !t.seal), false).filter((t) => t.rank <= 3).slice(0, max);
+  } else if (id === 'mirror') {
+    const hi = byRank(plain.filter((t) => t.enh !== 'none' || t.seal))[0] ?? byRank(plain)[0];
+    const lo = byRank(plain.filter((t) => t !== hi), false)[0];
+    if (!hi || !lo) return null;
+    pick = [lo, hi];
+  } else if (id === 'moonlight') {
+    pick = byRank(plain.filter((t) => t.edition === 'base')).slice(0, 1);
+  } else if (id === 'chisel') {
+    pick = byRank(plain.filter((t) => t.rank < 9)).slice(0, max);
+  } else if (f.group === 'Stamp') {
+    pick = byRank(plain.filter((t) => !t.seal)).slice(0, 1);
+  } else {
+    pick = byRank(plain.filter((t) => t.enh === 'none')).slice(0, max);
+  }
+  return pick.length >= f.target.min ? pick.map((t) => t.id) : null;
+}
+
+/** Use every held fortune that has a sensible target right now. */
+function useFortunes(run: RunState) {
+  for (let i = run.fortunes.length - 1; i >= 0; i--) {
+    const plan = fortunePlan(run, run.fortunes[i], fortuneTargets(run));
+    if (plan) useFortune(run, i, plan);
+  }
+}
+
 export function playTally(run: RunState) {
+  useFortunes(run);
   maybeBurn(run);
   for (;;) {
     const m = bestMove(run);
@@ -115,7 +177,38 @@ function reserve(run: RunState): number {
   return run.hour === 2 ? tithe : run.hour === 1 ? Math.ceil(tithe * 0.6) : Math.ceil(tithe * 0.3);
 }
 
+function openedPack(run: RunState, favPatterns: PatternId[], rec: RunRecord) {
+  const p = run.pack;
+  if (!p) return;
+  rec.bought.push('p:' + p.kind);
+  for (let guard = 0; guard < 6 && run.pack; guard++) {
+    // Held fortunes can target the dealt tiles too.
+    if (p.dealt.length) useFortunes(run);
+    let best = -1, bestV = -1, keep = false, targets: number[] = [];
+    p.options.forEach((o, i) => {
+      if (p.taken.includes(i)) return;
+      let v = 0, k = false, tg: number[] = [];
+      if (o.kind === 'fortune') {
+        const plan = fortunePlan(run, o.fortuneId!, p.dealt);
+        if (plan && checkPick(run, i, false, plan).ok) { v = 3; tg = plan; }
+        else if (checkPick(run, i, true).ok) { v = 2; k = true; }
+      } else if (o.kind === 'tile') {
+        const t = o.tile!;
+        v = (t.enh !== 'none' ? 1.5 : 0.5) + (t.seal ? 1.5 : 0) + (t.edition !== 'base' ? 1.5 : 0) + t.rank / 9;
+      } else if (o.kind === 'star') {
+        v = favPatterns.slice(0, 2).includes(o.pattern!) ? 4 : 1;
+      } else if (checkPick(run, i).ok) {
+        v = SPIRIT_TIER[SPIRIT_BY_ID[o.tile!.spirit!.id].rarity];
+      }
+      if (v > bestV) { bestV = v; best = i; keep = k; targets = tg; }
+    });
+    if (best < 0 || bestV <= 0 || pickPack(run, best, keep, targets) === false) break;
+  }
+  closePack(run);
+}
+
 function shop(run: RunState, r: Rng, favPatterns: PatternId[], rec: RunRecord) {
+  useFortunes(run);
   for (const it of run.shop) {
     if (it.kind === 'spirit') rec.offered.push('s:' + it.tile!.spirit!.id);
     if (it.kind === 'trinket') rec.offered.push('t:' + it.trinketId);
@@ -136,6 +229,9 @@ function shop(run: RunState, r: Rng, favPatterns: PatternId[], rec: RunRecord) {
         const t = it.tile!;
         v = t.suit === 'omen' ? 3 : t.enh !== 'none' ? 2 : 0.5;
         if (t.edition !== 'base') v += 1.5;
+      } else if (it.kind === 'pack') {
+        v = { fortune: 3, tile: 2, star: 2.5, spirit: 3.5 }[it.packKind!] + (it.big ? 1 : 0);
+        if (it.packKind === 'spirit' && spirits(run).length >= spiritSlots(run)) v = 0;
       }
       if (it.edition && it.edition !== 'base') v += 1.5;
       return { i, v: v * noise() };
@@ -148,6 +244,7 @@ function shop(run: RunState, r: Rng, favPatterns: PatternId[], rec: RunRecord) {
       if (buy(run, i)) {
         if (it.kind === 'spirit') rec.bought.push('s:' + it.tile!.spirit!.id);
         if (it.kind === 'trinket') rec.bought.push('t:' + it.trinketId);
+        if (it.kind === 'pack') openedPack(run, favPatterns, rec);
       }
     }
     // Upgrade spirits with spare money.

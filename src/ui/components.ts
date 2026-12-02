@@ -3,6 +3,8 @@ import type { Edition, Enh, RunState, Tile, TrinketInst } from '../game/types';
 import { TRINKET_BY_ID } from '../game/trinkets';
 import { SPIRIT_BY_ID, type SpiritDef } from '../game/spirits';
 import { EDITIONS } from '../game/editions';
+import { SEALS } from '../game/seals';
+import { FORTUNE_BY_ID, type FortuneDef } from '../game/fortunes';
 import { suitSvg } from './icons';
 
 export const ENH_INFO: Record<Enh, { label: string; desc: string }> = {
@@ -45,13 +47,29 @@ export function tileHtml(t: Tile, opts: { hidden?: boolean; cls?: string; attrs?
       <span class="mini-suit">${hidden ? '' : suitSvg(t.suit, 14)}</span>
       <span class="sg">${g(sp.glyph)}</span>
       <span class="sname">${sp.name}</span>
-      ${pips(t.spirit!.level)}
+      ${pips(t.spirit!.level)}${sealDot(t)}
     </div>`;
   }
   return `<div class="tile suit-${hidden ? 'hidden' : t.suit} enh-${t.enh} ${ed} ${opts.cls ?? ''}" ${hidden ? '' : tip} ${opts.attrs ?? ''}>
     <span class="rank">${t.suit === 'omen' ? '' : t.rank}</span>
     <span class="glyph">${hidden ? '<b>?</b>' : suitSvg(t.suit)}</span>
-    ${t.enh !== 'none' ? `<span class="enh-badge">${ENH_INFO[t.enh].label}</span>` : ''}
+    ${t.enh !== 'none' ? `<span class="enh-badge">${ENH_INFO[t.enh].label}</span>` : ''}${sealDot(t)}
+  </div>`;
+}
+
+function sealDot(t: Tile): string {
+  return t.seal ? `<span class="seal-dot seal-${t.seal}" title="${SEALS[t.seal].name}"></span>` : '';
+}
+
+export function sealLine(t: Tile): string {
+  return t.seal ? `<p class="seal-line"><span class="tag seal-tag seal-${t.seal}">${SEALS[t.seal].name}</span> ${SEALS[t.seal].desc}</p>` : '';
+}
+
+export function fortuneInfoHtml(f: FortuneDef): string {
+  return `<div class="info fortune-info">
+    <div class="info-head"><span class="info-glyph fortune-g">${g(f.glyph)}</span><div><b>${f.name}</b><small>Fortune · ${f.group}</small></div></div>
+    <p>${f.desc}</p>
+    ${f.playOnly ? '<p class="next-lv">Use while playing an hour.</p>' : f.target ? '<p class="next-lv">Select tiles in your hand (or in a Fortune Pack), then use it.</p>' : ''}
   </div>`;
 }
 
@@ -72,6 +90,12 @@ export function spiritInfoHtml(d: SpiritDef, level: number, edition: Edition, n 
   </div>`;
 }
 
+/** Spirit tooltip for a specific tile (adds its seal, if stamped). */
+function spiritTileInfo(t: Tile): string {
+  const html = spiritInfoHtml(SPIRIT_BY_ID[t.spirit!.id], t.spirit!.level, t.edition, t.spirit!.n);
+  return t.seal ? html.replace(/<\/div>\s*$/, `${sealLine(t)}</div>`) : html;
+}
+
 export function trinketInfoHtml(t: { id: string; edition: Edition; n?: number }, run: RunState | null): string {
   const d = TRINKET_BY_ID[t.id];
   const desc = d.liveDesc && run ? d.liveDesc({ uid: 0, id: t.id, n: t.n ?? 0, edition: t.edition }, run) : d.desc;
@@ -89,6 +113,7 @@ export function plainTileInfo(t: Tile): string {
   else lines.push(`<p>Scores ${t.rank} Chips each time its line scores.</p>`);
   if (t.enh !== 'none') lines.push(`<p><span class="tag">${ENH_INFO[t.enh].label}</span> ${ENH_INFO[t.enh].desc}</p>`);
   if (t.edition !== 'base') lines.push(`<p>${editionTag(t.edition)} ${EDITIONS[t.edition].tileDesc}</p>`);
+  if (t.seal) lines.push(sealLine(t));
   return `<div class="info">${lines.join('')}</div>`;
 }
 
@@ -100,6 +125,8 @@ export function findTile(run: RunState | null, id: number): Tile | undefined {
     run.grid.find((t) => t?.id === id) ??
     run.bag.find((t) => t.id === id) ??
     run.shop.find((s) => s.tile?.id === id)?.tile ??
+    run.pack?.dealt.find((t) => t.id === id) ??
+    run.pack?.options.find((o) => o.tile?.id === id)?.tile ??
     undefined
   ) as Tile | undefined;
 }
@@ -109,8 +136,10 @@ export function tipContent(key: string, run: RunState | null): string | null {
   if (kind === 'tile') {
     const t = findTile(run, Number(a));
     if (!t) return null;
-    return t.spirit ? spiritInfoHtml(SPIRIT_BY_ID[t.spirit.id], t.spirit.level, t.edition, t.spirit.n) : plainTileInfo(t);
+    return t.spirit ? spiritTileInfo(t) : plainTileInfo(t);
   }
+  if (kind === 'fortune') return FORTUNE_BY_ID[a] ? fortuneInfoHtml(FORTUNE_BY_ID[a]) : null;
+  if (kind === 'seal') return SEALS[a as keyof typeof SEALS] ? `<div class="info"><b>${SEALS[a as keyof typeof SEALS].name}</b><p>${SEALS[a as keyof typeof SEALS].desc}</p></div>` : null;
   if (kind === 'spirit') return spiritInfoHtml(SPIRIT_BY_ID[a], Number(b) || 1, (c as Edition) || 'base');
   if (kind === 'trinket') {
     const inst = run?.trinkets.find((t) => t.uid === Number(a));

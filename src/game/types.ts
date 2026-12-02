@@ -6,6 +6,8 @@ export type Enh = 'none' | 'gilded' | 'inked' | 'ember' | 'glass';
 /** Variants that can appear on any tile or trinket (Balatro-style editions). */
 export type Edition = 'base' | 'gilt' | 'lacquer' | 'moonlit' | 'eclipse';
 export type Rarity = 'common' | 'uncommon' | 'rare' | 'legendary';
+/** Wax seals stamped onto a tile (one per tile). */
+export type Seal = 'vermilion' | 'gold' | 'jade' | 'indigo';
 
 export interface SpiritState {
   id: string;
@@ -19,6 +21,7 @@ export interface Tile {
   rank: number; // 1-9; omens use 0
   enh: Enh;
   edition: Edition;
+  seal?: Seal;
   spirit?: SpiritState;
 }
 
@@ -80,6 +83,8 @@ export interface ScoreCtx {
   isLastTally: boolean;
   blessed: RealSuit | null;
   paidOnce: Set<string>;
+  /** The Ink Thief: enhancements, editions and seals on tiles do nothing. */
+  plain: boolean;
   addChips(n: number, src: Src): void;
   addMult(n: number, src: Src): void;
   xMult(n: number, src: Src): void;
@@ -103,6 +108,11 @@ export interface TrinketDef {
   onEnd?(c: ScoreCtx, t: TrinketInst): void;
   retriggerTile?(tile: Tile, face: Face, cell: number): number;
   retriggerLine?(line: LineResult): number;
+  /** Passive extras while the trinket is on the rack. */
+  fortuneSlots?: number;
+  packDiscount?: number;
+  onFortune?(run: RunState, t: TrinketInst): number | void;
+  onNightEnd?(run: RunState, t: TrinketInst): void;
   onRoundEnd?(run: RunState, t: TrinketInst): number;
   liveDesc?(t: TrinketInst, run: RunState): string;
 }
@@ -121,6 +131,14 @@ export interface BossDef {
   burnsMod?: number;
   hideSuits?: boolean;
   disableFirstTrinket?: boolean;
+  /** Spirit Tile abilities do nothing this hour. */
+  noSpirits?: boolean;
+  /** Enhancements, Editions and Seals on tiles do nothing this hour. */
+  plainTiles?: boolean;
+  /** Patterns score at level 1 this hour. */
+  flatLevels?: boolean;
+  /** Gold lost each Tally. */
+  tallyToll?: number;
   scoreMult?: number;
   /** Multiplies this Collector's debt (line-sealing Collectors ask for less). */
   targetMult?: number;
@@ -128,8 +146,31 @@ export interface BossDef {
 
 export type Phase = 'play' | 'reward' | 'shop' | 'gameover' | 'victory';
 
+export type PackKind = 'fortune' | 'tile' | 'star' | 'spirit';
+
+export interface PackOption {
+  kind: 'fortune' | 'tile' | 'star' | 'spirit';
+  fortuneId?: string;
+  tile?: Tile;
+  pattern?: PatternId;
+}
+
+/** A booster pack being opened in the market: pick some of the options. */
+export interface OpenPack {
+  kind: PackKind;
+  name: string;
+  options: PackOption[];
+  picks: number;
+  taken: number[];
+  /** Fortune packs deal a few bag tiles so tile Fortunes can be used right away. */
+  dealt: Tile[];
+}
+
 export interface ShopItem {
-  kind: 'trinket' | 'tile' | 'spirit' | 'star';
+  kind: 'trinket' | 'tile' | 'spirit' | 'star' | 'pack';
+  packKind?: PackKind;
+  /** Big packs show more options and let you pick two. */
+  big?: boolean;
   trinketId?: string;
   edition?: Edition;
   tile?: Tile;
@@ -169,6 +210,8 @@ export interface RunMods {
   rerollFlat: number;
   /** Added to the price of every Spirit Tile in the market. */
   spiritPriceAdd: number;
+  /** Extra Fortune slots. */
+  fortuneSlots: number;
 }
 
 export interface RunState {
@@ -196,6 +239,10 @@ export interface RunState {
   bonusHand: number; // temporary extra hand size until the next Tally
   gold: number;
   trinkets: TrinketInst[];
+  /** Fortune ids held, in slot order. */
+  fortunes: string[];
+  /** Booster pack currently being opened in the market. */
+  pack: OpenPack | null;
   levels: Record<PatternId, number>;
   bossId: string;
   nextId: number;
@@ -207,5 +254,5 @@ export interface RunState {
   /** Messages from abilities that fire outside scoring (e.g. on place), drained by the UI. */
   log: string[];
   tutorial?: string;
-  stats: { bestTally: number; tallies: number; bestLines: number; goldEarned: number; spiritsBought: number };
+  stats: { bestTally: number; tallies: number; bestLines: number; goldEarned: number; spiritsBought: number; fortunesUsed: number };
 }

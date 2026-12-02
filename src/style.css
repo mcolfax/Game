@@ -751,3 +751,79 @@ button.brand:hover .brand-moon { text-shadow: 0 0 12px var(--gold); }
 @media (prefers-reduced-motion: reduce) {
   .cm.ablaze::before, .callout, .paid-stamp { animation-duration: 0.01s; }
 }
+
+/* ---------- v0.5: seals, fortunes, packs ---------- */
+:root { --seal-vermilion: #d8432f; --seal-gold: #e8b04a; --seal-jade: #3fae8c; --seal-indigo: #6a6ee0; --fortune: #c88bd8; }
+.seal-dot {
+  position: absolute; top: 4px; right: 5px; width: calc(var(--ts) * 0.17); height: calc(var(--ts) * 0.17);
+  border-radius: 50% 46% 52% 48%; background: radial-gradient(circle at 35% 30%, #fff6, transparent 45%), var(--sc);
+  box-shadow: 0 1px 0 #0006, inset 0 0 0 1.5px #0003; pointer-events: none;
+}
+.seal-dot::after { content: ''; position: absolute; inset: 28%; border-radius: 50%; border: 1px solid #fff6; }
+.seal-vermilion { --sc: var(--seal-vermilion); }
+.seal-gold { --sc: var(--seal-gold); }
+.seal-jade { --sc: var(--seal-jade); }
+.seal-indigo { --sc: var(--seal-indigo); }
+.tile.spirit .seal-dot { top: auto; bottom: 14px; right: 4px; }
+.tag.seal-tag { background: var(--sc); color: #fff; border-color: transparent; }
+
+.fortune-tray { background: var(--bg2); border: 1px solid var(--line); border-radius: 12px; padding: 8px; display: flex; flex-direction: column; gap: 6px; }
+.ft-head { display: flex; justify-content: space-between; align-items: baseline; }
+.ft-head label { color: var(--muted); font-size: 0.78rem; }
+.ft-head small { font-family: var(--mono); color: var(--muted); }
+.ft-slots { display: flex; flex-wrap: wrap; gap: 6px; }
+.fortune {
+  flex: 1 1 64px; min-width: 64px; max-width: 96px; min-height: 46px; border-radius: 10px; padding: 3px;
+  display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px;
+  background: linear-gradient(180deg, #3a2550, #22183a); border: 1px solid #6c4a86; color: var(--ink); cursor: pointer;
+  font: inherit; transition: transform 0.12s, box-shadow 0.12s;
+}
+.fortune:hover { transform: translateY(-2px); box-shadow: 0 6px 14px #0008; }
+.fortune.open { border-color: var(--fortune); box-shadow: 0 0 0 2px var(--fortune), 0 0 16px #c88bd866; }
+.fortune.empty { background: transparent; border: 1px dashed var(--line); cursor: default; }
+.fortune .fg { font-size: 1.1rem; color: var(--fortune); line-height: 1; }
+.fortune .fn { font-size: 0.62rem; line-height: 1.1; text-align: center; }
+.fortune.grp-brush .fg { color: #ffb07a; }
+.fortune.grp-dye .fg { color: #8fc0ff; }
+.fortune.grp-stamp .fg { color: var(--seal-vermilion); }
+.fortune.grp-craft .fg { color: #d9cfa8; }
+.fortune.grp-omen .fg { color: var(--gold2); }
+.fortune-panel { border-top: 1px dashed var(--line); padding-top: 6px; font-size: 0.8rem; }
+.fortune-panel p { margin: 0 0 6px; color: var(--muted); }
+.fortune-panel p b { color: var(--ink); }
+.fortune-panel .row-actions { display: flex; gap: 6px; align-items: center; }
+.fortune-panel .btn { flex: 1; padding: 6px 8px; }
+.info-glyph.fortune-g { color: var(--fortune); }
+
+.market-right { display: flex; gap: 12px; align-items: flex-end; flex-wrap: wrap; }
+.market-right .fortune-tray { min-width: 240px; max-width: 360px; }
+
+.pack-card { border-top-color: var(--fortune); }
+.pack-card.pack-tile { border-top-color: var(--tile-edge); }
+.pack-card.pack-star { border-top-color: #7aa2ff; }
+.pack-card.pack-spirit { border-top-color: var(--uncommon); }
+.pack-card .big-glyph { color: var(--fortune); text-shadow: 0 0 16px #c88bd866; }
+.pack-card.big { box-shadow: 0 0 0 1px var(--gold), 0 0 24px #e8b04a33; }
+.pack-card.big .card-kind::after { content: ' · big'; color: var(--gold2); }
+
+.pack-sheet { max-width: 920px; }
+.pack-options { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 12px; margin: 12px 0; }
+.pack-opt { border-top-color: var(--fortune); }
+.pack-opt .info { text-align: left; }
+.pack-opt .tile-wrap { --cs: 80px; padding: 4px 0 10px; }
+.pack-opt .row-actions { display: flex; gap: 6px; width: 100%; }
+.pack-opt .row-actions .btn { flex: 1; }
+.pack-dealt { background: var(--bg2); border: 1px solid var(--line); border-radius: 12px; padding: 10px; }
+.pack-dealt h4 { margin: 0 0 8px; }
+.pack-dealt h4 small { color: var(--muted); font-weight: 400; }
+.pack-dealt .mini-tile { cursor: pointer; }
+.tile.mini-tile.sel { transform: translateY(-6px); outline: 3px solid var(--fortune); }
+.pack-sheet .fortune-tray { margin-bottom: 10px; }
+.pack-sheet > .row-actions { display: flex; justify-content: flex-end; }
+.seal-line { font-size: 0.85rem; }
+@media (max-height: 760px) {
+  .panel.left .fortune-tray { padding: 6px; gap: 4px; }
+  .panel.left .fortune .fn { display: none; }
+  .panel.left .fortune { min-height: 34px; }
+  .panel.left .tithe { padding-top: 4px; }
+}

@@ -3,7 +3,7 @@ import { loadProfile, type Profile, type UnlockNote } from '../game/profile';
 
 export type Screen = 'menu' | 'setup' | 'game' | 'training' | 'collection' | 'records';
 export type Modal = null | 'bag' | 'eraser' | 'help' | 'welcome' | 'abandon';
-export type CollectionTab = 'spirits' | 'trinkets' | 'collectors' | 'variants' | 'satchels' | 'unlocks';
+export type CollectionTab = 'spirits' | 'trinkets' | 'collectors' | 'variants' | 'satchels' | 'unlocks' | 'fortunes';
 
 export interface TutState {
   lessonId: string;
@@ -28,6 +28,10 @@ export const S = {
     shake: true,
     seedInput: '',
     openTrinket: -1,
+    /** Held Fortune whose card is open (-1 for none). */
+    fortune: -1,
+    /** Tiles selected inside an open Fortune Pack. */
+    packSel: [] as number[],
     lastTotal: null as number | null,
     setup: { satchelId: 'plain', debt: 1 },
     collectionTab: 'spirits' as CollectionTab,

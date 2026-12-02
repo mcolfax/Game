@@ -3,7 +3,9 @@ import type { RunState, ScoreEvent } from './game/types';
 import {
   newRun, place, burn, applyTally, collectReward, buy, sell, reroll, leaveShop, eraseTile, moveTrinket,
   sellSpirit, upgradeSpirit, continueEndless, gridFull, activeBoss,
+  useFortune, sellFortune, pickPack, closePack,
 } from './game/run';
+import { FORTUNE_BY_ID } from './game/fortunes';
 import { scoreTally, fmt, type ScoreResult } from './game/scoring';
 import { PATTERNS, patternValue } from './game/patterns';
 import { randomSeedText } from './game/rng';
@@ -80,7 +82,9 @@ function runHints(r: RunState) {
     if (S.profile.lessonsDone.length === 0) hint('first-run', 'Pick a tile, then a cell. Fill the Loom to score all 8 lines at once. Training lessons are in the main menu.');
     if (r.hand.some((t) => t.spirit)) hint('spirit-in-hand', 'A Spirit Tile! Hover it to read its ability. Some only work while kept in your hand.');
     if (activeBoss(r)) hint('first-boss', "A Collector hour: one rule is bent. After this hour you must pay the Moon's tithe.");
+    if (r.fortunes.length) hint('first-fortune', 'You hold a Fortune. Click it (left panel), select tiles in your hand if it needs them, then press Use.');
   }
+  if (r.pack) hint('first-pack', 'A booster pack! Pick what you want. Fortunes can be used right away on the tiles dealt from your bag, or kept.');
   if (r.phase === 'shop') hint('first-market', 'The Night Market. Buy a copy of a Spirit Tile you own to merge it, or upgrade it on the shelf. Saved gold earns interest.');
 }
 
@@ -206,6 +210,26 @@ document.addEventListener('mouseover', (e) => {
 
 // ---------------------------------------------------------------- run actions
 
+function resetFortuneUi() {
+  S.ui.fortune = -1;
+  S.ui.packSel = [];
+}
+
+function doUseFortune(idx: number) {
+  const r = S.run;
+  if (!r || S.ui.animating) return;
+  const id = r.fortunes[idx];
+  const sel = r.phase === 'play' ? S.ui.selected : S.ui.packSel;
+  const msg = useFortune(r, idx, sel);
+  if (msg === false) { sfx.error(); render(); return; }
+  sfx.spirit();
+  toast(`<b>${FORTUNE_BY_ID[id].name}</b> ${msg}`, 'ability', 3000);
+  if (r.phase === 'play') S.ui.selected = [];
+  resetFortuneUi();
+  tutEvent('fortune');
+  render();
+}
+
 function startRun(seed?: string) {
   const text = (seed ?? S.ui.seedInput).trim().toUpperCase() || randomSeedText();
   S.ui.seedInput = '';
@@ -217,6 +241,7 @@ function startRun(seed?: string) {
   S.ui.selected = [];
   S.ui.lastTotal = null;
   S.ui.modal = null;
+  resetFortuneUi();
   S.screen = 'game';
   sfx.place();
   render();
@@ -512,6 +537,7 @@ function act(name: string, el: HTMLElement, e: Event) {
       if (!r) break;
       const wasBoss = r.hour === 2;
       collectReward(r);
+      resetFortuneUi();
       tutEvent('collect');
       if (r.phase === 'shop') { if (wasBoss) sfx.gold(); else sfx.buy(); }
       else if (r.phase === 'gameover') sfx.lose();
@@ -520,7 +546,7 @@ function act(name: string, el: HTMLElement, e: Event) {
       break;
     }
     // ---- market
-    case 'buy': if (r && buy(r, Number(el.dataset.i))) { tutEvent('buy'); sfx.buy(); } else sfx.error(); render(); break;
+    case 'buy': if (r && buy(r, Number(el.dataset.i))) { tutEvent('buy'); sfx.buy(); resetFortuneUi(); } else sfx.error(); render(); break;
     case 'sell': if (r && sell(r, Number(el.dataset.uid))) { tutEvent('sell'); sfx.gold(); } S.ui.openTrinket = -1; render(); break;
     case 'sell-spirit': if (r && sellSpirit(r, Number(el.dataset.id))) { tutEvent('sell'); sfx.gold(); } render(); break;
     case 'upgrade': if (r && upgradeSpirit(r, Number(el.dataset.id))) { tutEvent('upgrade'); sfx.xmult(); } else sfx.error(); render(); break;
@@ -529,7 +555,31 @@ function act(name: string, el: HTMLElement, e: Event) {
       break;
     case 'trinket': S.ui.openTrinket = S.ui.openTrinket === Number(el.dataset.uid) ? -1 : Number(el.dataset.uid); render(); break;
     case 'reroll': if (r && reroll(r)) sfx.buy(); else sfx.error(); render(); break;
-    case 'leave': if (r) { leaveShop(r); tutEvent('leave'); S.ui.selected = []; S.ui.lastTotal = null; sfx.place(); render(); } break;
+    // ---- fortunes & packs
+    case 'fortune': S.ui.fortune = S.ui.fortune === Number(el.dataset.i) ? -1 : Number(el.dataset.i); sfx.select(); render(); break;
+    case 'use-fortune': doUseFortune(Number(el.dataset.i)); break;
+    case 'sell-fortune': if (r && sellFortune(r, Number(el.dataset.i))) sfx.gold(); resetFortuneUi(); render(); break;
+    case 'pack-tile': {
+      const id = Number(el.dataset.id);
+      const i = S.ui.packSel.indexOf(id);
+      if (i >= 0) S.ui.packSel.splice(i, 1); else S.ui.packSel.push(id);
+      sfx.select();
+      render();
+      break;
+    }
+    case 'pack-pick': {
+      if (!r) break;
+      const msg = pickPack(r, Number(el.dataset.i), el.dataset.keep === '1', S.ui.packSel);
+      if (msg === false) { sfx.error(); render(); break; }
+      sfx.buy();
+      toast(msg, 'ability', 2500);
+      S.ui.packSel = [];
+      tutEvent('pack');
+      render();
+      break;
+    }
+    case 'pack-skip': if (r) { closePack(r); resetFortuneUi(); tutEvent('pack'); render(); } break;
+    case 'leave': if (r) { resetFortuneUi(); leaveShop(r); tutEvent('leave'); S.ui.selected = []; S.ui.lastTotal = null; sfx.place(); render(); } break;
     // ---- modals & settings
     case 'bag': S.ui.modal = 'bag'; render(); break;
     case 'eraser': S.ui.modal = 'eraser'; render(); break;

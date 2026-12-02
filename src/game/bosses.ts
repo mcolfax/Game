@@ -10,6 +10,11 @@ const RAW: BossDef[] = [
   { id: 'thief', name: 'The Thief', glyph: '⚿', desc: 'Your leftmost trinket does nothing.', disableFirstTrinket: true },
   { id: 'crooked', name: 'The Crooked Mirror', glyph: '⇋', desc: 'Rows do not score.', lineDisabled: (l) => l.kind === 'row' },
   { id: 'ash', name: 'The Ash Widow', glyph: '✧', desc: 'No Burns this hour.', burnsMod: -99 },
+  { id: 'hollow_monk', name: 'The Hollow Monk', glyph: '◌', desc: 'Spirit Tile abilities do nothing this hour.', noSpirits: true },
+  { id: 'ink_thief', name: 'The Ink Thief', glyph: '✑', desc: 'Enhancements, Editions and Seals on tiles do nothing this hour.', plainTiles: true },
+  { id: 'gate', name: 'The Gatekeeper', glyph: '⛩', desc: 'Columns do not score.', lineDisabled: (l) => l.kind === 'col' },
+  { id: 'sleeper', name: 'The Sleeper', glyph: '☽', desc: 'Every pattern scores at level 1.', flatLevels: true },
+  { id: 'toll_keeper', name: 'The Toll Keeper', glyph: '⚖', desc: 'Pay $2 every Tally (if you can).', tallyToll: 2 },
   { id: 'corners', name: 'The Warden', glyph: '⊞', desc: 'One corner is sealed (a different one each Night).', sealedFor: (run) => [[0, 2, 8, 6][run.night % 4]] },
 ];
 
@@ -24,6 +29,7 @@ const TARGET_MULT: Record<string, number> = {
   weaver: 0.7, // 0.63×
   ox: 0.85, // 0.70×
   glutton: 0.85, // 0.74×
+  gate: 0.5, // same shape as the Crooked Mirror
 };
 
 export const BOSSES: BossDef[] = RAW.map((b) => {

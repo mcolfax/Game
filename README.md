@@ -19,6 +19,14 @@ tile placement where one tile can count toward up to four scoring lines at once.
 - Each satchel shows a ☾ sticker for the highest Debt you have won with it.
 - An Unlocks tab in the Collection lists every condition with a progress bar.
 
+**v0.5 adds deeper layers:**
+- **Fortunes:** 21 one-shot consumables. Use them on tiles in your hand to enhance them, dye them, stamp seals or copy them, or use them to level patterns, gain gold, or get an extra Tally.
+- **Booster packs:** two pack stalls in the Night Market. There are Fortune, Tile, Star and Spirit packs, and Big versions with more choice.
+- **Wax Seals:** Vermilion, Gold, Jade and Indigo, a third tile modifier alongside enhancements and Editions.
+- **New content:** 16 new Spirit Tiles (48 in total), 5 new Collectors that counter specific builds, and 6 new trinkets.
+- **Unlocks:** 5 new unlock conditions.
+- **Training:** an 8th Training lesson.
+
 The full design doc is in **[DESIGN.md](DESIGN.md)**.
 
 ## Run it
@@ -32,7 +40,7 @@ npm run dev        # http://localhost:5173
 |---|---|
 | `npm run dev` | Dev server with hot reload |
 | `npm run build` | Type-check and build static files to `dist/` |
-| `npm test` | Unit tests for patterns and scoring |
+| `npm test` | Unit tests for patterns, scoring, unlocks, Fortunes, packs and seals |
 | `npm run sim` | Quick placement-only simulator (greedy bot vs. target curve) |
 | `npm run balance` | Full-run bot across every satchel and Debt; writes `docs/balance-report.md` (`-- --only plain --debts 1,6` for quick experiments) |
 
@@ -42,7 +50,7 @@ npm run dev        # http://localhost:5173
 
 ## Project layout
 ```
-src/game/   pure game logic (no DOM): rng, patterns, scoring, spirits, editions, satchels/debts, unlocks,
+src/game/   pure game logic (no DOM): rng, patterns, scoring, spirits, editions, seals, fortunes, satchels/debts, unlocks,
             trinkets, bosses, profile (meta save), run state machine
 src/ui/     views (menu, game, market, collection), tutorial engine, components, icons, audio
 src/main.ts controller: render loop, input, tooltips, toasts and the scoring animation

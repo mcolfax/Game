@@ -2,6 +2,8 @@ import { SATCHELS, SATCHEL_BY_ID, DEBTS } from '../game/satchels';
 import { SPIRITS } from '../game/spirits';
 import { TRINKETS } from '../game/trinkets';
 import { BOSSES } from '../game/bosses';
+import { FORTUNES } from '../game/fortunes';
+import { SEALS, SEAL_IDS } from '../game/seals';
 import { EDITIONS } from '../game/editions';
 import { HOUR_NAMES } from '../game/run';
 import { fmt } from '../game/scoring';
@@ -9,7 +11,7 @@ import { loadRun, type Profile } from '../game/profile';
 import { UNLOCKS, isUnlocked, unlockFor, unlockKey, unlockName, unlockGlyph, KIND_LABEL, type UnlockDef } from '../game/unlocks';
 import type { Edition } from '../game/types';
 import { S, type CollectionTab } from './store';
-import { g, spiritInfoHtml, trinketInfoHtml, ENH_INFO } from './components';
+import { g, spiritInfoHtml, trinketInfoHtml, fortuneInfoHtml, ENH_INFO } from './components';
 import { moonArt, suitSvg } from './icons';
 import { LESSONS } from './tutorial';
 
@@ -60,7 +62,7 @@ export function menuView(): string {
         <button class="mini ${!S.ui.muted ? 'on' : ''}" data-act="mute">♪ Sound ${S.ui.muted ? 'off' : 'on'}</button>
         <button class="mini ${S.ui.shake ? 'on' : ''}" data-act="shake">≋ Screen shake ${S.ui.shake ? 'on' : 'off'}</button>
       </div>
-      <p class="fine">Prototype v0.4 · ${p.runs} runs · ${p.wins} wins · keyboard: 1–9 select · Q W E / A S D / Z X C place · B burn · Space tally</p>
+      <p class="fine">Prototype v0.5 · ${p.runs} runs · ${p.wins} wins · keyboard: 1–9 select · Q W E / A S D / Z X C place · B burn · Space tally</p>
     </div>
   </div>`;
 }
@@ -137,7 +139,7 @@ export function collectionView(): string {
   const p = S.profile;
   const tab = S.ui.collectionTab;
   const unlockedCount = UNLOCKS.filter((u) => p.unlocks.includes(unlockKey(u))).length;
-  const tabs: [CollectionTab, string][] = [['unlocks', `Unlocks ${unlockedCount}/${UNLOCKS.length}`], ['spirits', `Spirit Tiles ${p.seen.spirits.length}/${SPIRITS.length}`], ['trinkets', `Trinkets ${p.seen.trinkets.length}/${TRINKETS.length}`], ['collectors', `Collectors ${p.seen.bosses.length}/${BOSSES.length}`], ['variants', 'Editions & Enhancements'], ['satchels', 'Satchels']];
+  const tabs: [CollectionTab, string][] = [['unlocks', `Unlocks ${unlockedCount}/${UNLOCKS.length}`], ['spirits', `Spirit Tiles ${p.seen.spirits.length}/${SPIRITS.length}`], ['trinkets', `Trinkets ${p.seen.trinkets.length}/${TRINKETS.length}`], ['collectors', `Collectors ${p.seen.bosses.length}/${BOSSES.length}`], ['fortunes', 'Fortunes & Seals'], ['variants', 'Editions & Enhancements'], ['satchels', 'Satchels']];
   let body = '';
   if (tab === 'spirits') {
     const lvl = S.ui.collectionLevel;
@@ -148,6 +150,11 @@ export function collectionView(): string {
     body = `<div class="coll-grid">${TRINKETS.map((t) => !isUnlocked(p, 'trinket', t.id) ? lockedCard(unlockFor('trinket', t.id)!, p) : `<div class="coll-card ${p.seen.trinkets.includes(t.id) ? '' : 'unseen'}">${trinketInfoHtml({ id: t.id, edition: 'base' }, null)}${p.seen.trinkets.includes(t.id) ? '' : '<span class="unseen-tag">Not yet found</span>'}</div>`).join('')}</div>`;
   } else if (tab === 'collectors') {
     body = `<div class="coll-grid">${BOSSES.map((b) => `<div class="coll-card ${p.seen.bosses.includes(b.id) ? '' : 'unseen'}"><div class="info"><div class="info-head"><span class="info-glyph boss-g">${g(b.glyph)}</span><div><b>${b.name}</b><small>Collector</small></div></div><p>${b.desc}</p></div>${p.seen.bosses.includes(b.id) ? '' : '<span class="unseen-tag">Not yet met</span>'}</div>`).join('')}</div>`;
+  } else if (tab === 'fortunes') {
+    body = `<h3>Wax Seals <small>(one per tile, stamped by Fortunes, packs and some Spirits)</small></h3>
+      <div class="coll-grid">${SEAL_IDS.map((k) => `<div class="coll-card"><div class="variant-demo"><div class="tile suit-moon"><span class="rank">5</span><span class="glyph">${suitSvg('moon')}</span><span class="seal-dot seal-${k}"></span></div></div><div class="info"><b>${SEALS[k].name}</b><p>${SEALS[k].desc}</p></div></div>`).join('')}</div>
+      <h3>Fortunes <small>(one-shot consumables: hold a few, use them any time)</small></h3>
+      <div class="coll-grid">${FORTUNES.map((f) => `<div class="coll-card">${fortuneInfoHtml(f)}</div>`).join('')}</div>`;
   } else if (tab === 'variants') {
     const sample = (cls: string, label: string, desc: string) => `<div class="coll-card"><div class="variant-demo"><div class="tile suit-moon ${cls}"><span class="rank">5</span><span class="glyph">${suitSvg('moon')}</span></div></div><div class="info"><b>${label}</b><p>${desc}</p></div></div>`;
     body = `<h3>Editions <small>(rare variants on tiles, Spirit Tiles and trinkets)</small></h3><div class="coll-grid">${(['gilt', 'lacquer', 'moonlit', 'eclipse'] as Edition[]).map((e) => sample(`ed-${e}`, EDITIONS[e].name, `On a tile: ${EDITIONS[e].tileDesc} On a trinket: ${EDITIONS[e].trinketDesc}`)).join('')}</div>

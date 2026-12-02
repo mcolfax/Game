@@ -1,0 +1,180 @@
+// Fortunes: one-shot consumables. Most change tiles you select (permanently, since tiles are
+// shared between your hand and your bag); others act on the whole run. Hold a few at a time.
+import type { Enh, PatternId, RealSuit, RunState, Seal, Tile } from './types';
+import { int, pick } from './rng';
+import { PATTERN_ORDER } from './patterns';
+import { SPIRITS, SPIRIT_BY_ID } from './spirits';
+import { TRINKET_BY_ID } from './trinkets';
+import { SEALS } from './seals';
+
+export interface FortuneDef {
+  id: string;
+  name: string;
+  glyph: string;
+  /** Which kind of fortune, shown as a tag. */
+  group: 'Brush' | 'Dye' | 'Stamp' | 'Craft' | 'Omen';
+  desc: string;
+  /** Tile targets: how many tiles must be selected. Omit for fortunes with no target. */
+  target?: { min: number; max: number };
+  /** Only usable while an hour is being played (e.g. +1 Tally). */
+  playOnly?: boolean;
+  /** Returns a message on success, or false if it cannot be used right now. */
+  use(run: RunState, tiles: Tile[]): string | false;
+}
+
+const plain = (t: Tile) => !t.spirit;
+const enhance = (enh: Enh, label: string) => (run: RunState, tiles: Tile[]) => {
+  const ok = tiles.filter((t) => plain(t) && t.suit !== 'omen');
+  if (!ok.length) return false;
+  for (const t of ok) t.enh = enh;
+  return `${ok.length} tile${ok.length > 1 ? 's' : ''} became ${label}`;
+};
+const dye = (suit: RealSuit, label: string) => (_run: RunState, tiles: Tile[]) => {
+  const ok = tiles.filter((t) => plain(t) && t.suit !== 'omen');
+  if (!ok.length) return false;
+  for (const t of ok) t.suit = suit;
+  return `${ok.length} tile${ok.length > 1 ? 's' : ''} dyed into ${label}`;
+};
+const stamp = (seal: Seal) => (_run: RunState, tiles: Tile[]) => {
+  tiles[0].seal = seal;
+  return `${SEALS[seal].name} stamped`;
+};
+
+export const FORTUNES: FortuneDef[] = [
+  // ---- Brushes: enhancements
+  { id: 'ink_brush', name: 'Ink Brush', glyph: '✒', group: 'Brush', desc: 'Up to 2 selected tiles become Inked (+20 Chips).', target: { min: 1, max: 2 }, use: enhance('inked', 'Inked') },
+  { id: 'ember_coal', name: 'Ember Coal', glyph: '♨', group: 'Brush', desc: 'Up to 2 selected tiles become Ember (+4 Mult).', target: { min: 1, max: 2 }, use: enhance('ember', 'Ember') },
+  { id: 'glass_bead', name: 'Glass Bead', glyph: '◇', group: 'Brush', desc: '1 selected tile becomes Glass (×1.5 Mult, may shatter).', target: { min: 1, max: 1 }, use: enhance('glass', 'Glass') },
+  { id: 'gold_leaf', name: 'Gold Leaf', glyph: '❂', group: 'Brush', desc: 'Up to 2 selected tiles become Gilded (+$1 when scored).', target: { min: 1, max: 2 }, use: enhance('gilded', 'Gilded') },
+  // ---- Dyes: change suits
+  { id: 'moon_dye', name: 'Moon Dye', glyph: '☾', group: 'Dye', desc: 'Up to 3 selected tiles become Moons.', target: { min: 1, max: 3 }, use: dye('moon', 'Moons') },
+  { id: 'coin_dye', name: 'Coin Dye', glyph: '◎', group: 'Dye', desc: 'Up to 3 selected tiles become Coins.', target: { min: 1, max: 3 }, use: dye('coin', 'Coins') },
+  { id: 'knot_dye', name: 'Knot Dye', glyph: '∞', group: 'Dye', desc: 'Up to 3 selected tiles become Knots.', target: { min: 1, max: 3 }, use: dye('knot', 'Knots') },
+  // ---- Stamps: seals
+  { id: 'vermilion_stamp', name: 'Vermilion Stamp', glyph: '✿', group: 'Stamp', desc: 'Stamp a Vermilion Seal on 1 tile: it scores one extra time.', target: { min: 1, max: 1 }, use: stamp('vermilion') },
+  { id: 'gold_stamp', name: 'Gold Stamp', glyph: '✪', group: 'Stamp', desc: 'Stamp a Gold Seal on 1 tile: +$2 when it scores.', target: { min: 1, max: 1 }, use: stamp('gold') },
+  { id: 'jade_stamp', name: 'Jade Stamp', glyph: '❀', group: 'Stamp', desc: 'Stamp a Jade Seal on 1 tile: burning it creates a Fortune.', target: { min: 1, max: 1 }, use: stamp('jade') },
+  { id: 'indigo_stamp', name: 'Indigo Stamp', glyph: '✦', group: 'Stamp', desc: 'Stamp an Indigo Seal on 1 tile: +1 hand size when placed.', target: { min: 1, max: 1 }, use: stamp('indigo') },
+  // ---- Crafts: reshape tiles
+  {
+    id: 'chisel', name: 'Chisel', glyph: '⚒', group: 'Craft', desc: 'Up to 2 selected tiles get +1 to their number (up to 9).', target: { min: 1, max: 2 },
+    use: (_r, tiles) => {
+      const ok = tiles.filter((t) => plain(t) && t.suit !== 'omen' && t.rank < 9);
+      if (!ok.length) return false;
+      for (const t of ok) t.rank++;
+      return 'Chiseled';
+    },
+  },
+  {
+    id: 'mirror', name: 'Bronze Mirror', glyph: '⧉', group: 'Craft', desc: 'Select 2 tiles: the first becomes a copy of the second (number, suit, enhancement, seal).', target: { min: 2, max: 2 },
+    use: (_r, [a, b]) => {
+      if (!plain(a) || !plain(b)) return false;
+      Object.assign(a, { suit: b.suit, rank: b.rank, enh: b.enh, seal: b.seal });
+      return 'Reflected';
+    },
+  },
+  {
+    id: 'moonlight', name: 'Moonlight', glyph: '✧', group: 'Craft', desc: '1 selected tile gains a random Edition (Gilt, Lacquered or Moonlit; rarely Eclipse).', target: { min: 1, max: 1 },
+    use: (run, [t]) => {
+      if (t.edition !== 'base') return false;
+      t.edition = int(run.rng, 8) === 0 ? 'eclipse' : pick(run.rng, ['gilt', 'lacquer', 'moonlit'] as const);
+      return `A ${t.edition} sheen`;
+    },
+  },
+  {
+    id: 'ash', name: 'Pinch of Ash', glyph: '⁂', group: 'Craft', desc: 'Destroy up to 2 selected plain tiles forever (thins your bag). Not Spirits.', target: { min: 1, max: 2 },
+    use: (run, tiles) => {
+      const ok = tiles.filter(plain);
+      if (!ok.length || run.bag.length - ok.length < 12) return false;
+      const ids = new Set(ok.map((t) => t.id));
+      run.bag = run.bag.filter((t) => !ids.has(t.id));
+      run.hand = run.hand.filter((t) => !ids.has(t.id));
+      if (run.pack) run.pack.dealt = run.pack.dealt.filter((t) => !ids.has(t.id));
+      return `${ok.length} tile${ok.length > 1 ? 's' : ''} turned to ash`;
+    },
+  },
+  // ---- Omens: whole-run effects
+  {
+    id: 'star_shower', name: 'Star Shower', glyph: '✵', group: 'Omen', desc: 'Level up 2 random patterns.',
+    use: (run) => {
+      const ps = [...PATTERN_ORDER];
+      const a = ps.splice(int(run.rng, ps.length), 1)[0] as PatternId;
+      const b = ps[int(run.rng, ps.length)] as PatternId;
+      run.levels[a]++;
+      run.levels[b]++;
+      return `Stars fall on ${a} and ${b}`;
+    },
+  },
+  {
+    id: 'coin_toss', name: 'Coin Toss', glyph: '¤', group: 'Omen', desc: 'Double your gold (up to +$15).',
+    use: (run) => {
+      const gain = Math.min(15, run.gold);
+      if (!gain) return false;
+      run.gold += gain;
+      return `+$${gain}`;
+    },
+  },
+  {
+    id: 'tea_leaves', name: 'Tea Leaves', glyph: '❦', group: 'Omen', desc: 'Create 2 random Fortunes (needs room).',
+    use: (run) => {
+      // useFortune frees this fortune's own slot before it runs.
+      const room = fortuneSlots(run) - run.fortunes.length;
+      if (room <= 0) return false;
+      const made: string[] = [];
+      for (let i = 0; i < Math.min(2, room); i++) made.push(randomFortune(run, ['tea_leaves']));
+      run.fortunes.push(...made);
+      return `Read: ${made.map((f) => FORTUNE_BY_ID[f].name).join(', ')}`;
+    },
+  },
+  {
+    id: 'sand_glass', name: 'Sand Glass', glyph: '⌛', group: 'Omen', desc: '+1 Tally this hour.', playOnly: true,
+    use: (run) => { run.talliesLeft++; return '+1 Tally'; },
+  },
+  {
+    id: 'kindling', name: 'Kindling', glyph: '⸙', group: 'Omen', desc: '+2 Burns this hour.', playOnly: true,
+    use: (run) => { run.burnsLeft += 2; return '+2 Burns'; },
+  },
+  {
+    id: 'lantern_call', name: 'Lantern Call', glyph: '✺', group: 'Omen', desc: 'A random common Spirit Tile joins your bag (needs a free Spirit slot).',
+    use: (run) => {
+      if (spiritCount(run) >= spiritCap(run)) return false;
+      const pool = SPIRITS.filter((s) => s.rarity === 'common' && !run.locked.includes(s.id) && !run.bag.some((t) => t.spirit?.id === s.id));
+      if (!pool.length) return false;
+      const d = pick(run.rng, pool);
+      run.bag.push(newSpiritTile(run, d.id));
+      return `${d.name} answers the call`;
+    },
+  },
+];
+
+export const FORTUNE_BY_ID: Record<string, FortuneDef> = Object.fromEntries(FORTUNES.map((f) => [f.id, f]));
+
+// Small local helpers (kept here to avoid a runtime import cycle with run.ts).
+export const BASE_FORTUNE_SLOTS = 2;
+export function fortuneSlots(run: RunState): number {
+  return BASE_FORTUNE_SLOTS + run.mods.fortuneSlots
+    + run.trinkets.reduce((a, t) => a + (TRINKET_BY_ID[t.id].fortuneSlots ?? 0), 0)
+    + run.bag.reduce((a, t) => a + (t.spirit ? SPIRIT_BY_ID[t.spirit.id].fortuneSlots?.(t.spirit.level) ?? 0 : 0), 0);
+}
+const spiritCount = (run: RunState) => run.bag.filter((t) => t.spirit).length;
+const spiritCap = (run: RunState) => 5 + run.mods.spiritSlots;
+function newSpiritTile(run: RunState, id: string): Tile {
+  const d = SPIRIT_BY_ID[id];
+  return { id: run.nextId++, suit: d.suit, rank: d.rank, enh: 'none', edition: 'base', spirit: { id, level: 1, n: 0 } };
+}
+
+export function randomFortune(run: RunState, exclude: string[] = []): string {
+  return pick(run.rng, FORTUNES.filter((f) => !exclude.includes(f.id))).id;
+}
+
+/** Add a fortune if there is room. Returns true if it was added. */
+export function gainFortune(run: RunState, id?: string): boolean {
+  if (run.fortunes.length >= fortuneSlots(run)) return false;
+  run.fortunes.push(id ?? randomFortune(run));
+  return true;
+}
+
+/** Whether `n` selected tiles is a valid target count (fortunes without a target ignore the selection). */
+export function canTarget(f: FortuneDef, n: number): boolean {
+  return !f.target || (n >= f.target.min && n <= f.target.max);
+}

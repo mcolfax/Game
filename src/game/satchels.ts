@@ -112,6 +112,6 @@ export const DEBTS: DebtDef[] = [
 export function baseMods(): RunMods {
   return {
     handSize: 0, tallies: 0, burns: 0, spiritSlots: 0, targetMult: 1, bossTargetMult: 1, titheMult: 1, titheAdd: 0, priceAdd: 0,
-    spiritStalls: 0, editionBoost: 1, interestCap: 5, rerollFlat: 0, spiritPriceAdd: 0,
+    spiritStalls: 0, editionBoost: 1, interestCap: 5, rerollFlat: 0, spiritPriceAdd: 0, fortuneSlots: 0,
   };
 }

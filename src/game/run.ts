@@ -1,4 +1,4 @@
-import type { Edition, Enh, PatternId, Reward, RunState, ShopItem, Suit, Tile, TrinketDef, TrinketInst, BossDef } from './types';
+import type { Edition, Enh, PatternId, Reward, RunState, ShopItem, Suit, Tile, TrinketDef, TrinketInst, BossDef, PackKind, PackOption, Seal } from './types';
 import type { ScoreResult } from './scoring';
 import { makeRng, seedFromString, shuffle, pick, int, chance, weighted } from './rng';
 import { PATTERN_ORDER, REAL_SUITS } from './patterns';
@@ -7,8 +7,10 @@ import { BOSSES, BOSS_BY_ID } from './bosses';
 import { SPIRITS, SPIRIT_BY_ID, spiritSellPrice, spiritUpgradeCost } from './spirits';
 import { EDITIONS, rollEdition } from './editions';
 import { DEBTS, SATCHEL_BY_ID, baseMods } from './satchels';
+import { FORTUNE_BY_ID, FORTUNES, canTarget, fortuneSlots, gainFortune } from './fortunes';
+import { SEAL_IDS } from './seals';
 
-export const RUN_VERSION = 2;
+export const RUN_VERSION = 3;
 export const NIGHTS = 8;
 export const HOUR_NAMES = ['Dusk', 'Midnight', 'The Collector'];
 // Tuned with `npm run balance` (see docs/balance-report.md).
@@ -63,6 +65,8 @@ export function newRun(opts: NewRunOptions | string): RunState {
     bonusHand: 0,
     gold: satchel.gold ?? 4,
     trinkets: [],
+    fortunes: [],
+    pack: null,
     levels: Object.fromEntries(PATTERN_ORDER.map((p) => [p, 1])) as Record<PatternId, number>,
     bossId: '',
     nextId: 1,
@@ -72,7 +76,7 @@ export function newRun(opts: NewRunOptions | string): RunState {
     reward: null,
     gameOverReason: '',
     log: [],
-    stats: { bestTally: 0, tallies: 0, bestLines: 0, goldEarned: 0, spiritsBought: 0 },
+    stats: { bestTally: 0, tallies: 0, bestLines: 0, goldEarned: 0, spiritsBought: 0, fortunesUsed: 0 },
   };
   for (const [suit, rank] of satchel.tiles) run.bag.push(makeTile(run, suit, rank, suit === 'omen' ? 'none' : satchel.enh ?? 'none'));
   for (const id of satchel.trinkets ?? []) run.trinkets.push(makeTrinket(run, id));
@@ -123,8 +127,18 @@ function modSum(run: RunState, key: keyof NonNullable<TrinketDef['mods']>): numb
   return activeTrinkets(run).reduce((a, t) => a + (TRINKET_BY_ID[t.id].mods?.[key] ?? 0), 0);
 }
 
+/** Sum a passive spirit bonus over the bag (Spirit abilities are off against the Hollow Monk). */
+function spiritSum(run: RunState, key: 'handBonus' | 'interestBonus'): number {
+  if (activeBoss(run)?.noSpirits) return 0;
+  return spirits(run).reduce((a, t) => a + (SPIRIT_BY_ID[t.spirit!.id][key]?.(t.spirit!.level) ?? 0), 0);
+}
+
 export function handSize(run: RunState): number {
-  return Math.max(1, BASE_HAND + run.mods.handSize + modSum(run, 'handSize') + (activeBoss(run)?.handSizeMod ?? 0)) + run.bonusHand;
+  return Math.max(1, BASE_HAND + run.mods.handSize + modSum(run, 'handSize') + spiritSum(run, 'handBonus') + (activeBoss(run)?.handSizeMod ?? 0)) + run.bonusHand;
+}
+
+export function interestCap(run: RunState): number {
+  return run.mods.interestCap + spiritSum(run, 'interestBonus');
 }
 
 function targetBase(night: number): number {
@@ -200,7 +214,12 @@ export function place(run: RunState, handIdx: number, cell: number): boolean {
   if (!canPlace(run, handIdx, cell)) return false;
   const [tile] = run.hand.splice(handIdx, 1);
   run.grid[cell] = tile;
-  if (tile.spirit) {
+  const boss = activeBoss(run);
+  if (tile.seal === 'indigo' && !boss?.plainTiles) {
+    run.bonusHand++;
+    run.log.push('Indigo Seal: +1 hand size');
+  }
+  if (tile.spirit && !boss?.noSpirits) {
     const msg = SPIRIT_BY_ID[tile.spirit.id].onPlace?.(run, tile, cell);
     if (msg) run.log.push(msg);
   }
@@ -215,6 +234,17 @@ export function burn(run: RunState, handIdxs: number[]): boolean {
   run.hand = run.hand.filter((_, i) => !set.has(i));
   run.discard.push(...burned);
   run.burnsLeft--;
+  if (!activeBoss(run)?.plainTiles) {
+    for (const t of burned) {
+      if (t.seal === 'jade' && gainFortune(run)) run.log.push('Jade Seal: a Fortune appears');
+    }
+  }
+  if (!activeBoss(run)?.noSpirits) {
+    for (const t of spirits(run)) {
+      const msg = SPIRIT_BY_ID[t.spirit!.id].onBurn?.(run, t, burned);
+      if (msg) run.log.push(msg);
+    }
+  }
   drawUp(run);
   return true;
 }
@@ -230,6 +260,12 @@ export function applyTally(run: RunState, res: ScoreResult): void {
   run.stats.goldEarned += res.gold;
   run.talliesLeft--;
   run.stats.tallies++;
+  const toll = activeBoss(run)?.tallyToll ?? 0;
+  if (toll) {
+    const paid = Math.min(toll, Math.max(0, run.gold));
+    run.gold -= paid;
+    if (paid) run.log.push(`The Toll Keeper takes $${paid}`);
+  }
   run.stats.bestTally = Math.max(run.stats.bestTally, res.total);
   run.stats.bestLines = Math.max(run.stats.bestLines, res.lines.length);
   const broken = new Set(res.shattered);
@@ -253,7 +289,7 @@ export function applyTally(run: RunState, res: ScoreResult): void {
 export function computeReward(run: RunState): Reward {
   const lines = [{ label: `${HOUR_NAMES[run.hour]} cleared`, amount: HOUR_PAY[run.hour] }];
   if (run.talliesLeft > 0) lines.push({ label: `Unused Tallies ×${run.talliesLeft}`, amount: run.talliesLeft });
-  const cap = run.mods.interestCap;
+  const cap = interestCap(run);
   const interest = Math.min(cap, Math.floor(run.gold / 5));
   if (interest > 0) lines.push({ label: `Interest ($1 per $5, max ${cap})`, amount: interest });
   for (const t of run.trinkets) {
@@ -296,7 +332,11 @@ export function collectReward(run: RunState): void {
 
 function nextNight(run: RunState) {
   run.night++;
-  for (const t of run.trinkets) if (TRINKET_BY_ID[t.id].resetEachNight) t.n = 0;
+  for (const t of run.trinkets) {
+    const def = TRINKET_BY_ID[t.id];
+    def.onNightEnd?.(run, t);
+    if (def.resetEachNight) t.n = 0;
+  }
   run.hour = 0;
   run.bossId = pick(run.rng, BOSSES).id;
 }
@@ -306,6 +346,7 @@ function openShop(run: RunState) {
   run.rerollCost = run.mods.rerollFlat || 2;
   run.eraserUsed = false;
   run.shop = rollShop(run);
+  run.pack = null;
   run.phase = 'shop';
 }
 
@@ -369,6 +410,7 @@ export function rollShop(run: RunState): ShopItem[] {
   const items = rollStock(run);
   const [p] = shuffle(run.rng, [...PATTERN_ORDER]);
   items.push({ kind: 'star', pattern: p, cost: price(run, 3), sold: false });
+  for (let i = 0; i < PACK_STALLS; i++) items.push(rollPackOffer(run));
   return items;
 }
 
@@ -382,10 +424,19 @@ export interface BuyCheck {
   label: string;
 }
 
+/** What an item costs right now (Pack Mule discounts packs). */
+export function itemCost(run: RunState, item: ShopItem): number {
+  if (item.kind !== 'pack') return item.cost;
+  const off = run.trinkets.reduce((a, t) => a + (TRINKET_BY_ID[t.id].packDiscount ?? 0), 0);
+  return Math.max(1, item.cost - off);
+}
+
 export function checkBuy(run: RunState, idx: number): BuyCheck {
   const item = run.shop[idx];
-  if (!item || item.sold) return { ok: false, label: 'Sold' };
-  let label = `Buy $${item.cost}`;
+  if (!item || item.sold) return { ok: false, label: item?.kind === 'pack' ? 'Opened' : 'Sold' };
+  const cost = itemCost(run, item);
+  let label = `${item.kind === 'pack' ? 'Open' : 'Buy'} $${cost}`;
+  if (item.kind === 'pack' && run.pack) return { ok: false, label: 'Finish pack' };
   if (item.kind === 'trinket' && run.trinkets.length >= trinketSlots(run) && item.edition !== 'eclipse') return { ok: false, label: 'Rack full' };
   if (item.kind === 'spirit') {
     const twin = ownedTwin(run, item.tile!.spirit!.id);
@@ -394,7 +445,7 @@ export function checkBuy(run: RunState, idx: number): BuyCheck {
       label = `Merge → Lv ${twin.spirit!.level + 1} · $${item.cost}`;
     } else if (spirits(run).length >= spiritSlots(run)) return { ok: false, label: 'Spirits full' };
   }
-  if (run.gold < item.cost) return { ok: false, label };
+  if (run.gold < cost) return { ok: false, label };
   return { ok: true, label };
 }
 
@@ -416,8 +467,10 @@ export function buy(run: RunState, idx: number): boolean {
     run.stats.spiritsBought++;
   } else if (item.kind === 'star') {
     run.levels[item.pattern!]++;
+  } else if (item.kind === 'pack') {
+    run.pack = openPack(run, item.packKind!, !!item.big);
   }
-  run.gold -= item.cost;
+  run.gold -= itemCost(run, item);
   item.sold = true;
   return true;
 }
@@ -470,7 +523,7 @@ export function reroll(run: RunState): boolean {
   if (run.gold < run.rerollCost || run.phase !== 'shop') return false;
   run.gold -= run.rerollCost;
   if (!run.mods.rerollFlat) run.rerollCost++;
-  const keep = run.shop.filter((s) => s.kind === 'star');
+  const keep = run.shop.filter((s) => s.kind === 'star' || s.kind === 'pack');
   run.shop = [...rollStock(run), ...keep];
   return true;
 }
@@ -490,7 +543,192 @@ export function eraseTile(run: RunState, tileId: number): boolean {
 
 export function leaveShop(run: RunState): void {
   if (run.phase !== 'shop') return;
+  run.pack = null;
   startHour(run);
 }
+
+// ---------------------------------------------------------------- booster packs
+
+export const PACK_STALLS = 2;
+export const PACKS: Record<PackKind, { name: string; glyph: string; cost: number; options: number; desc: string }> = {
+  fortune: { name: 'Fortune Pack', glyph: '❦', cost: 4, options: 3, desc: 'Choose a Fortune. Use it on tiles from your bag, or keep it.' },
+  tile: { name: 'Tile Pack', glyph: '▦', cost: 4, options: 4, desc: 'Choose a tile to add to your bag. Often enhanced or sealed.' },
+  star: { name: 'Star Pack', glyph: '✵', cost: 4, options: 3, desc: 'Choose a pattern to level up.' },
+  spirit: { name: 'Spirit Pack', glyph: '✺', cost: 6, options: 2, desc: 'Choose a Spirit Tile.' },
+};
+const PACK_WEIGHT: Record<PackKind, number> = { fortune: 40, tile: 25, star: 20, spirit: 15 };
+/** How many bag tiles a Fortune Pack deals for targeting. */
+export const PACK_DEAL = 5;
+
+function rollPackOffer(run: RunState): ShopItem {
+  const kind = weighted(run.rng, Object.keys(PACKS) as PackKind[], (k) => PACK_WEIGHT[k]);
+  const big = chance(run.rng, 0.25);
+  return { kind: 'pack', packKind: kind, big, cost: price(run, PACKS[kind].cost + (big ? 2 : 0)), sold: false };
+}
+
+function packTile(run: RunState): Tile {
+  const enhs: Enh[] = ['gilded', 'inked', 'ember', 'glass'];
+  const enh = chance(run.rng, 0.4) ? 'none' : enhs[int(run.rng, 4)];
+  const t = makeTile(run, pick(run.rng, REAL_SUITS), 1 + int(run.rng, 9), enh, rollEdition(run.rng, run.mods.editionBoost));
+  if (chance(run.rng, 0.3)) t.seal = pick(run.rng, SEAL_IDS) as Seal;
+  return t;
+}
+
+export function packName(kind: PackKind, big: boolean): string {
+  return (big ? 'Big ' : '') + PACKS[kind].name;
+}
+
+function openPack(run: RunState, kind: PackKind, big: boolean): RunState['pack'] {
+  const n = PACKS[kind].options + (big ? 2 : 0);
+  const options: PackOption[] = [];
+  if (kind === 'fortune') {
+    const pool = [...FORTUNES];
+    for (let i = 0; i < n && pool.length; i++) options.push({ kind, fortuneId: pool.splice(int(run.rng, pool.length), 1)[0].id });
+  } else if (kind === 'tile') {
+    for (let i = 0; i < n; i++) options.push({ kind, tile: packTile(run) });
+  } else if (kind === 'star') {
+    const ps = shuffle(run.rng, [...PATTERN_ORDER]);
+    for (let i = 0; i < Math.min(n, ps.length); i++) options.push({ kind, pattern: ps[i] });
+  } else {
+    const seen = new Set<string>();
+    for (let i = 0; i < n; i++) options.push({ kind, tile: rollSpiritOffer(run, seen).tile });
+  }
+  const dealt = kind === 'fortune' ? shuffle(run.rng, run.bag.filter((t) => !t.spirit)).slice(0, PACK_DEAL) : [];
+  return { kind, name: packName(kind, big), options, picks: big && kind !== 'spirit' ? 2 : 1, taken: [], dealt };
+}
+
+export interface PickCheck {
+  ok: boolean;
+  label: string;
+}
+
+/** Can option `i` of the open pack be taken right now? */
+export function checkPick(run: RunState, i: number, keep = false, tileIds: number[] = []): PickCheck {
+  const p = run.pack;
+  const o = p?.options[i];
+  if (!p || !o || p.taken.includes(i)) return { ok: false, label: 'Taken' };
+  if (o.kind === 'fortune') {
+    const f = FORTUNE_BY_ID[o.fortuneId!];
+    if (keep) return run.fortunes.length >= fortuneSlots(run) ? { ok: false, label: 'No room' } : { ok: true, label: 'Keep' };
+    if (f.playOnly) return { ok: false, label: 'Keep for play' };
+    if (f.target && !canTarget(f, tileIds.length)) return { ok: false, label: `Select ${f.target.min === f.target.max ? f.target.min : `${f.target.min}–${f.target.max}`}` };
+    return { ok: true, label: 'Use' };
+  }
+  if (o.kind === 'spirit') {
+    const twin = ownedTwin(run, o.tile!.spirit!.id);
+    if (twin) return twin.spirit!.level >= MAX_SPIRIT_LEVEL ? { ok: false, label: 'Max level' } : { ok: true, label: `Merge → Lv ${twin.spirit!.level + 1}` };
+    if (spirits(run).length >= spiritSlots(run)) return { ok: false, label: 'Spirits full' };
+  }
+  return { ok: true, label: 'Take' };
+}
+
+/** Take option `i` of the open pack. Fortunes are used on `tileIds` (dealt tiles), or kept. */
+export function pickPack(run: RunState, i: number, keep = false, tileIds: number[] = []): string | false {
+  const p = run.pack;
+  if (run.phase !== 'shop' || !p || !checkPick(run, i, keep, tileIds).ok) return false;
+  const o = p.options[i];
+  let msg = '';
+  if (o.kind === 'fortune') {
+    if (keep) {
+      run.fortunes.push(o.fortuneId!);
+      msg = `${FORTUNE_BY_ID[o.fortuneId!].name} kept`;
+    } else {
+      const tiles = tileIds.map((id) => p.dealt.find((t) => t.id === id)).filter((t): t is Tile => !!t);
+      const r = applyFortune(run, o.fortuneId!, tiles);
+      if (r === false) return false;
+      msg = r;
+    }
+  } else if (o.kind === 'tile') {
+    run.bag.push(o.tile!);
+    msg = 'Tile added to your bag';
+  } else if (o.kind === 'star') {
+    run.levels[o.pattern!]++;
+    msg = `${o.pattern} levelled up`;
+  } else {
+    const twin = ownedTwin(run, o.tile!.spirit!.id);
+    if (twin) {
+      twin.spirit!.level++;
+      if (twin.edition === 'base') twin.edition = o.tile!.edition;
+    } else run.bag.push(o.tile!);
+    run.stats.spiritsBought++;
+    msg = `${SPIRIT_BY_ID[o.tile!.spirit!.id].name} joins you`;
+  }
+  p.taken.push(i);
+  if (p.taken.length >= p.picks) run.pack = null;
+  return msg;
+}
+
+export function closePack(run: RunState): void {
+  run.pack = null;
+}
+
+// ---------------------------------------------------------------- fortunes
+
+/** Shared by held fortunes and pack fortunes: apply, count, and fire Fortune hooks. */
+function applyFortune(run: RunState, id: string, tiles: Tile[]): string | false {
+  const f = FORTUNE_BY_ID[id];
+  if (!f || !canTarget(f, tiles.length)) return false;
+  const msg = f.use(run, f.target ? tiles : []);
+  if (msg === false) return false;
+  run.stats.fortunesUsed++;
+  let extra = 0;
+  for (const t of run.trinkets) extra += TRINKET_BY_ID[t.id].onFortune?.(run, t) ?? 0;
+  if (extra) { run.gold += extra; run.stats.goldEarned += extra; }
+  for (const t of spirits(run)) {
+    const m = SPIRIT_BY_ID[t.spirit!.id].onFortune?.(run, t);
+    if (m) run.log.push(m);
+  }
+  return msg;
+}
+
+export interface FortuneCheck {
+  ok: boolean;
+  label: string;
+}
+
+/** Can held fortune `idx` be used on `tileIds` right now? */
+export function checkFortune(run: RunState, idx: number, tileIds: number[]): FortuneCheck {
+  const f = FORTUNE_BY_ID[run.fortunes[idx]];
+  if (!f) return { ok: false, label: '' };
+  if (run.phase !== 'play' && run.phase !== 'shop') return { ok: false, label: 'Not now' };
+  if (f.playOnly && run.phase !== 'play') return { ok: false, label: 'Use while playing' };
+  if (f.target) {
+    if (run.phase === 'shop' && !run.pack?.dealt.length) return { ok: false, label: 'Use while playing' };
+    if (!canTarget(f, tileIds.length)) return { ok: false, label: `Select ${f.target.min === f.target.max ? f.target.min : `${f.target.min}–${f.target.max}`} tile${f.target.max > 1 ? 's' : ''}` };
+  }
+  return { ok: true, label: 'Use' };
+}
+
+/** Tiles a held fortune may target: your hand while playing, or a Fortune Pack's dealt tiles. */
+export function fortuneTargets(run: RunState): Tile[] {
+  return run.phase === 'play' ? run.hand : run.pack?.dealt ?? [];
+}
+
+export function useFortune(run: RunState, idx: number, tileIds: number[] = []): string | false {
+  if (!checkFortune(run, idx, tileIds).ok) return false;
+  const pool = fortuneTargets(run);
+  const tiles = tileIds.map((id) => pool.find((t) => t.id === id)).filter((t): t is Tile => !!t);
+  const id = run.fortunes[idx];
+  // Free the slot first so creation fortunes (Tea Leaves) have room.
+  run.fortunes.splice(idx, 1);
+  const msg = applyFortune(run, id, tiles);
+  if (msg === false) {
+    run.fortunes.splice(idx, 0, id);
+    return false;
+  }
+  // Pinch of Ash can remove hand tiles: refill.
+  if (run.phase === 'play') drawUp(run);
+  return msg;
+}
+
+export const FORTUNE_SELL = 1;
+export function sellFortune(run: RunState, idx: number): boolean {
+  if (idx < 0 || idx >= run.fortunes.length || run.phase === 'gameover' || run.phase === 'victory') return false;
+  run.fortunes.splice(idx, 1);
+  run.gold += FORTUNE_SELL;
+  return true;
+}
+
+export { fortuneSlots };
 
 export { spiritSellPrice, spiritUpgradeCost };

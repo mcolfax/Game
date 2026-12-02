@@ -73,18 +73,22 @@ The starting bag has 27 tiles: Coins, Moons and Knots numbered 1–9. Echo needs
   tempts you to spend.
 
 ### Night Market (shop)
-Between hours you visit the Night Market. It has six stalls:
+Between hours you visit the Night Market. It has eight stalls:
 - 2 **Trinkets**, which are passive powers on your rack. You get 5 slots, order matters, and you can sell them for half. They can come with an Edition.
 - 2 **Spirit Tiles** (see below). Legendary spirits only appear from Night 3.
 - 1 **Tile** for your bag. These are often enhanced, sometimes have an Edition, and are sometimes an Omen.
 - 1 **Constellation**, which levels up a pattern.
+- 2 **Booster packs** (see *Fortunes, packs and seals*). They stay put when you reroll.
 - You can also **Reroll** ($2, +$1 each time) or **Erase** a plain tile from your bag ($3, once per visit).
 - The **Spirit shelf** lists every spirit you own, with buttons to Upgrade or Sell each one.
 
 ### Collectors (bosses)
 The Tax Man (center sealed), The Fog (hand suits hidden), The Ox (−1 Tally), The Weaver (no diagonals),
 The Glutton (−2 hand size), The Thief (leftmost trinket disabled), The Crooked Mirror (no rows),
-The Ash Widow (no Burns), The Warden (one corner sealed, a different one each Night). Tonight's Collector is shown from Dusk on, so you can plan for it.
+The Ash Widow (no Burns), The Warden (one corner sealed, a different one each Night).
+v0.5 adds five Collectors that each counter a build rather than the board: The Hollow Monk (Spirit Tile
+abilities do nothing), The Ink Thief (enhancements, Editions and Seals do nothing), The Gatekeeper (no columns),
+The Sleeper (every pattern scores at level 1) and The Toll Keeper (pay $2 each Tally). Tonight's Collector is shown from Dusk on, so you can plan for it.
 
 Collectors that remove lines also ask for a smaller debt, so every Collector is about equally dangerous. The
 reductions are measured by `scripts/boss-probe.ts`, which compares a typical hour's score with and without
@@ -98,10 +102,11 @@ each rule:
 | The Weaver | 63% | ×0.7 |
 | The Ox | 70% | ×0.85 |
 | The Glutton | 74% | ×0.85 |
+| The Gatekeeper | same shape as the Crooked Mirror | ×0.5 |
 
 Each multiplier is set slightly above the measured score, so a Collector hour is still a little harder than a normal one.
 
-### Trinkets (28 in the prototype)
+### Trinkets (34 in the prototype)
 These are grouped into build archetypes so runs have identity:
 - **Suit builds:** Jade Frog (Coins), Tide Jar (Moons, fills during a Night, empties at dawn), Knotted Rope (Knots), Spindle, Loaded Die
 - **Geometry builds:** Paper Lantern (center scores twice), Cracked Mirror (diagonals), Tin Crown (corners), Full Moon (all 8 lines)
@@ -110,6 +115,7 @@ These are grouped into build archetypes so runs have identity:
 - **Contrarian builds:** Empty Bowl (rewards *empty* cells), Moth Wing (rewards few lines), Lone Lamp (rewards empty trinket slots)
 - **Economy:** Coin Purse, Pawn Ticket, Old Ledger, Gilded tiles
 - **Rules:** Blank Domino (+hand), Spare Match (+burn), Hourglass (+tally)
+- **Fortunes & seals (v0.5):** Fortune Cookie Jar (+1 Fortune slot), Paper Charm ($2 per Fortune used), Pack Mule (packs $2 cheaper), Lucky Red Envelope (a Fortune each dawn), Wax Seal (sealed tiles +5 Mult), Stamp Album (×1.25 per kind of seal on the Loom)
 
 ## Spirit Tiles (the Joker layer)
 Spirit Tiles are named tiles with abilities. They go into your bag and get drawn like any other tile, so
@@ -186,6 +192,47 @@ Editions are rare cosmetic finishes that also add power. They appear on Tiles, S
 | Moonlit | ×1.5 Mult when scored | ×1.5 Mult every Tally | iridescent pearl |
 | Eclipse | scores one extra time | +1 trinket slot | inverted colours |
 
+## Fortunes, packs and seals (v0.5)
+Three systems that give the Night Market more decisions and let you reshape your bag on purpose.
+
+**Wax Seals** are a third tile modifier, alongside enhancements and Editions. A tile has at most one seal.
+
+| Seal | Effect |
+|---|---|
+| Vermilion | The tile scores one extra time |
+| Gold | +$2 the first time it scores each Tally |
+| Jade | When you Burn it, gain a random Fortune (if you have room) |
+| Indigo | When placed, +1 hand size until the next Tally |
+
+**Fortunes** are one-shot consumables. You hold 2 (more with the Cookie Jar or the Nine-Tailed Fox) and can
+use them during an hour or in the market. Unused ones sell for $1. Most target tiles you select, and the
+change is permanent because tiles in your hand are the same tiles as in your bag. There are 21:
+- **Brushes** (enhancements): Ink Brush, Ember Coal, Glass Bead, Gold Leaf.
+- **Dyes** (suits): Moon, Coin and Knot Dye.
+- **Stamps** (seals): one per seal.
+- **Crafts:** Chisel (+1 number), Bronze Mirror (copy a tile), Moonlight (random Edition), Pinch of Ash (destroy tiles).
+- **Omens** (no target): Star Shower (level 2 random patterns), Coin Toss (double gold, max +$15), Tea Leaves (2 Fortunes), Sand Glass (+1 Tally), Kindling (+2 Burns), Lantern Call (a random common spirit).
+
+**Booster packs** sit in two market stalls. You pick one option, or two from a Big pack (Big Spirit packs still pick one).
+
+| Pack | Price | Options | Contents |
+|---|---|---|---|
+| Fortune | $4 | 3 (Big: 5) | Fortunes. It also deals 5 tiles from your bag so tile Fortunes can be used straight away, or you can Keep one. |
+| Tile | $4 | 4 (Big: 6) | Tiles, often enhanced and sometimes sealed. |
+| Star | $4 | 3 (Big: 5) | Pattern level-ups. |
+| Spirit | $6 | 2 (Big: 4) | Spirit Tiles. Duplicates merge, as in the stalls. |
+
+Big packs cost $2 more.
+
+**16 new Spirit Tiles** build on these systems (48 in total):
+
+| Rarity | Spirits |
+|---|---|
+| Common | Herbalist (Mult per Fortune held), Seal Carver (stamps neighbors), Dumpling Seller (Mult next to seals), Street Sweeper (grows on Burns), Fortune Cricket (makes Fortunes while held) |
+| Uncommon | Oracle (grows per Fortune used), Calligrapher (Inked tiles score more), Banker (+interest cap), Juggler (+hand size), Firework Maker (×Mult on 4+ lines), Tailor (enhances neighbors) |
+| Rare | Mountain Monk (sealed tiles retrigger), Fox of Many Tails (Fortunes come back), Ghost Gambler (1 in 3 for big ×Mult) |
+| Legendary | Jade Emperor (sealed tiles give ×Mult), Nine-Tailed Fox (×Mult grows with every Fortune used this run) |
+
 ## Run structure and meta-progression
 - **A run** lasts 8 Nights, and each Night has 3 hours: Dusk, Midnight, and a Collector boss.
   - The Moon's Tithe is due after each Collector.
@@ -233,7 +280,7 @@ appear as cards on the end screen, or as a toast the moment they happen mid-run.
 **Debt stickers.** Each satchel card shows a ☾ sticker with the highest Debt you have won with it, like
 Balatro's stake stickers. The sticker changes colour as the Debt rises.
 
-**Spirit Tiles (10 locked at the start)**
+**Spirit Tiles (13 locked at the start)**
 
 | Spirit | How to unlock |
 |---|---|
@@ -247,8 +294,11 @@ Balatro's stake stickers. The sticker changes colour as the Debt rises.
 | Thunder Kirin | win a run |
 | The Old Moon | win on Debt 3+ |
 | Lady of Lanterns | win with 3 different satchels |
+| Fox of Many Tails | hold 4 Fortunes at once |
+| The Jade Emperor | have 6 sealed tiles in your bag |
+| Nine-Tailed Fox | use 30 Fortunes across all runs |
 
-**Trinkets (4 locked at the start)**
+**Trinkets (6 locked at the start)**
 
 | Trinket | How to unlock |
 |---|---|
@@ -256,6 +306,8 @@ Balatro's stake stickers. The sticker changes colour as the Debt rises.
 | Full Moon | score all 8 lines in one Tally |
 | Lone Lamp | win with 2 or fewer trinkets |
 | Hourglass | win with Ascetic's Bowl |
+| Stamp Album | have all 4 kinds of Wax Seal in your bag |
+| Lucky Red Envelope | use 8 Fortunes in one run |
 
 **Implementation.** All unlock rules live in a single registry in `src/game/unlocks.ts`. Each entry has a
 condition that is checked against the profile and the current or finished run. Unlocks are stored as keys
@@ -265,14 +317,15 @@ stats already earned the first time they load.
 
 ## Onboarding and Training
 - **Welcome:** on first launch, a modal offers the first lesson or lets you skip straight to a run.
-- **Training Grounds:** available from the main menu at any time. It has 7 hands-on lessons, each with a fixed setup and a coach:
+- **Training Grounds:** available from the main menu at any time. It has 8 hands-on lessons, each with a fixed setup and a coach:
   1. First Weave: placing tiles, reading lines, your first Tally.
   2. Patterns & Crossing Lines: Triads, Chains, and one tile scoring in several lines.
   3. Burning Bad Draws.
   4. Spirit Tiles: when-scored, position, on-place and held abilities.
   5. Trinkets & Order.
   6. The Night Market: buy, merge, upgrade, sell, editions, interest.
-  7. Collectors & the Tithe.
+  7. Fortunes, Seals & Packs: using Fortunes on hand tiles, the Vermilion Seal.
+  8. Collectors & the Tithe.
 - **How lessons work:**
   - The coach highlights the relevant UI and waits for you to actually do the thing before moving on.
   - Lessons can be replayed and have no effect on your runs.
@@ -332,7 +385,7 @@ Balance is tested with a bot that plays complete runs: `npm run balance`, about 
 1. **Feel pass** (first version done in v0.4):
    - **Done:** glowing line traces, spirit name callouts with a bell, screen shake and a short pause on big ×Mult hits, an "on fire" glow once a Tally covers the rest of the hour, a PAID stamp with a coin burst, a count-up that runs longer for bigger Tallies, and generated music with different moods for the menu, the hour and the market. Music, sound and screen shake can each be turned off, and screen shake also respects the system's reduced-motion setting.
    - **Next:** recorded music, and polish for drag-and-drop.
-2. **Content:** about 60 trinkets, 15 Collectors, tile "stamps" (seals), consumable "Fortunes" (one-shot spells), booster-style tile packs.
+2. **Content:** ~~seals, Fortunes, booster packs~~ (done in v0.5, along with 16 spirits, 5 Collectors and 6 trinkets). Next: about 60 trinkets in total, and a daily seeded run.
 3. **Meta:** ~~run save/resume, unlockable satchels, Debts, run history~~ (done in v0.2). Next: achievements, daily seeded run, more spirits (target ~80).
 4. **Art:** commission or paint final tile and trinket art, Collector portraits, an animated Moon on the HUD.
 5. **Ship:** wrap the web build with **Tauri** (small binaries) or **Electron + steamworks.js** (simplest
