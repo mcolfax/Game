@@ -18,7 +18,8 @@ RAW = os.path.join(ROOT, "art/market/raw")
 DST = os.path.join(ROOT, "src/assets/art")
 API = "https://external.api.recraft.ai/v1/images"
 HDR = {"Authorization": "Bearer " + os.environ.get("RECRAFT_API_TOKEN", "proxy-injects-this")}
-KEEP_BG = {"spirit", "collector"}
+KEEP_BG = {"collector"}
+GRID = 64  # every icon is snapped to a 64px pixel grid, 24 colours, 1px dark outline, then scaled x4
 
 
 def post(path, body=None, files=None):
@@ -50,15 +51,33 @@ def generate(style, it, model):
     return img
 
 
+def pixelate(img, grid=GRID, colors=24, margin=0.10):
+    """Snap a cut-out onto a coarse pixel grid so every icon shares one pixel size and outline."""
+    a = img.getchannel("A").point(lambda v: 255 if v > 64 else 0)
+    img = img.crop(a.getbbox())
+    inner = int(grid * (1 - 2 * margin))
+    sc = inner / max(img.size)
+    small = img.resize((max(1, round(img.width * sc)), max(1, round(img.height * sc))), Image.BOX)
+    canvas = Image.new("RGBA", (grid, grid)); canvas.paste(small, ((grid - small.width) // 2, (grid - small.height) // 2))
+    alpha = canvas.getchannel("A").point(lambda v: 255 if v > 110 else 0)
+    rgb = canvas.convert("RGB").quantize(colors, method=Image.Quantize.MEDIANCUT, dither=Image.Dither.NONE).convert("RGB")
+    out = Image.new("RGBA", (grid, grid)); out.paste(rgb, mask=alpha)
+    # 1px outline: dark pixels around the silhouette
+    px, ap = out.load(), alpha.load()
+    ring = [(x, y) for y in range(grid) for x in range(grid) if not ap[x, y] and any(
+        0 <= x + dx < grid and 0 <= y + dy < grid and ap[x + dx, y + dy] for dx, dy in ((1, 0), (-1, 0), (0, 1), (0, -1)))]
+    for x, y in ring: px[x, y] = (38, 26, 40, 255)
+    return out.resize((grid * 4, grid * 4), Image.NEAREST)
+
+
 def finish(it, img):
     if it["kind"] not in KEEP_BG and img.getbbox():
-        img = img.crop(img.getchannel("A").point(lambda v: 255 if v > 64 else 0).getbbox())
-        side = int(max(img.size) * 1.06)
-        sq = Image.new("RGBA", (side, side)); sq.paste(img, ((side - img.width) // 2, (side - img.height) // 2)); img = sq
-    img = img.resize((256, 256), Image.LANCZOS)
+        img = pixelate(img, margin=0.14 if it["kind"] == "spirit" else 0.12)
+    else:
+        img = img.resize((256, 256), Image.LANCZOS)
     out = os.path.join(DST, it["kind"], it["id"] + ".webp")
     os.makedirs(os.path.dirname(out), exist_ok=True)
-    img.save(out, "WEBP", quality=80, method=6)
+    img.save(out, "WEBP", lossless=True, method=6)
     return os.path.getsize(out)
 
 

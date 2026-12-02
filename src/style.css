@@ -1447,3 +1447,31 @@ button.brand:hover .brand-moon { text-shadow: 0 0 12px var(--gold); }
   .spirit-table { perspective: 380px; }
   .table-top { transform: rotateX(32deg); padding: 18px 10px 22px; gap: 7px; border-width: 5px; }
 }
+
+/* ---- Market look (visuals session). Swirling night-ink background (art/tools/swirl.py), cream picture
+   windows for everyday wares (common/uncommon trinkets and Spirits), pixel-art icons with a soft shadow. */
+.screen.shop { position: relative; isolation: isolate; }
+.screen.shop::before, .screen.shop::after {
+  content: ''; position: fixed; z-index: -1; pointer-events: none;
+  left: 50%; top: 50%; width: 180vmax; height: 180vmax; margin: -90vmax 0 0 -90vmax;
+  background: url('./assets/market-swirl.webp') center / cover;
+}
+.screen.shop::before { animation: market-swirl 160s linear infinite; }
+.screen.shop::after {
+  opacity: 0.35; mix-blend-mode: soft-light; transform: scale(1.35) rotate(90deg);
+  animation: market-swirl-back 110s linear infinite;
+}
+body:has(.screen.shop) { background: #0c0920; }
+.screen.shop > .market, .screen.shop > * { position: relative; }
+.screen.shop { box-shadow: inset 0 0 18vmax 4vmax #06041ad0; }
+@keyframes market-swirl { from { transform: rotate(0deg) scale(1); } 50% { transform: rotate(180deg) scale(1.08); } to { transform: rotate(360deg) scale(1); } }
+@keyframes market-swirl-back { from { transform: scale(1.35) rotate(90deg); } to { transform: scale(1.35) rotate(-270deg); } }
+@media (prefers-reduced-motion: reduce) { .screen.shop::before, .screen.shop::after { animation: none; } }
+
+.ware.trinket-card:is(.rarity-common, .rarity-uncommon) .ware-art,
+.ware.spirit-card:is(.rar-common, .rar-uncommon) .ware-art {
+  background: radial-gradient(circle at 50% 42%, #fffaf0 0%, #f3e6c8 62%, #e7d4ad 100%);
+  box-shadow: inset 0 0 0 2px color-mix(in srgb, var(--kc) 55%, #0000), inset 0 -8px 14px #a0805022;
+}
+.ware.trinket-card:is(.rarity-common, .rarity-uncommon) .art-img { filter: drop-shadow(0 3px 0 #4a3a2a33); }
+.tile.spirit .sg .art-img { border-radius: 0; object-fit: contain; }
