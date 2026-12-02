@@ -1,0 +1,69 @@
+# Builds the desktop app (Mac DMG, Windows installer, Linux AppImage) in the cloud and publishes it,
+# with the signed update files the installed app checks on launch.
+#
+# Release a version: bump it with `npm run release -- 0.9.1`, commit, then push the tag it prints.
+# The files land on https://github.com/mcolfax/debt-to-the-moon-releases/releases (a public repo that
+# holds only downloads, no code), and installed copies update themselves from there.
+#
+# One-time setup (repo Settings → Secrets and variables → Actions), see docs/desktop.md:
+#   TAURI_SIGNING_PRIVATE_KEY  the update signing key
+#   RELEASES_TOKEN             a fine-grained token with "Contents: read and write" on debt-to-the-moon-releases
+name: Desktop release
+
+on:
+  push:
+    tags: ['v*']
+  workflow_dispatch:
+
+jobs:
+  build:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - platform: macos-latest
+            args: --target universal-apple-darwin
+          - platform: windows-latest
+            args: ''
+          - platform: ubuntu-22.04
+            args: ''
+    runs-on: ${{ matrix.platform }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: npm
+
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          targets: ${{ matrix.platform == 'macos-latest' && 'aarch64-apple-darwin,x86_64-apple-darwin' || '' }}
+
+      - uses: swatinem/rust-cache@v2
+        with:
+          workspaces: src-tauri -> target
+
+      - name: Linux build libraries
+        if: matrix.platform == 'ubuntu-22.04'
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y libwebkit2gtk-4.1-dev libappindicator3-dev librsvg2-dev patchelf
+
+      - run: npm ci
+
+      - uses: tauri-apps/tauri-action@v0
+        env:
+          GITHUB_TOKEN: ${{ secrets.RELEASES_TOKEN }}
+          TAURI_SIGNING_PRIVATE_KEY: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY }}
+          TAURI_SIGNING_PRIVATE_KEY_PASSWORD: ''
+        with:
+          owner: mcolfax
+          repo: debt-to-the-moon-releases
+          tagName: v__VERSION__
+          releaseName: Debt to the Moon v__VERSION__
+          releaseBody: Download the file for your computer below. Already installed? The game updates itself on launch.
+          releaseDraft: false
+          prerelease: false
+          includeUpdaterJson: true
+          args: ${{ matrix.args }}
