@@ -14,6 +14,10 @@ const RAW: BossDef[] = [
   { id: 'ink_thief', name: 'The Ink Thief', glyph: '✑', desc: 'Enhancements, Editions and Seals on tiles do nothing this round.', plainTiles: true },
   { id: 'gate', name: 'The Gatekeeper', glyph: '⛩', desc: 'Columns do not score.', lineDisabled: (l) => l.kind === 'col' },
   { id: 'sleeper', name: 'The Sleeper', glyph: '☽', desc: 'Every pattern scores at level 1.', flatLevels: true },
+  { id: 'spider', name: 'The Spider', glyph: '✳', desc: 'Only the four lines through the center score.', lineDisabled: (l) => !l.cells.includes(4) },
+  { id: 'tide', name: 'The Tide', glyph: '〰', desc: 'After each Tally, your whole hand is washed away and redrawn.', washHand: true },
+  { id: 'ferryman', name: 'The Ferryman', glyph: '⚓\uFE0E', desc: 'Every Burn costs $2 (if you can pay).', burnToll: 2 },
+  { id: 'wanderer', name: 'The Wanderer', glyph: '⇝', desc: 'Hand size −1 and one fewer Burn this round.', handSizeMod: -1, burnsMod: -1 },
   { id: 'toll_keeper', name: 'The Toll Keeper', glyph: '⚖', desc: 'Pay $2 every Tally (if you can).', tallyToll: 2 },
   // Final Collectors: one of these comes for the last Night instead.
   {
@@ -33,6 +37,7 @@ const RAW: BossDef[] = [
 const TARGET_MULT: Record<string, number> = {
   tax_man: 0.32, // probe: 0.26× score; still the deadliest at 0.35
   crooked: 0.5, // 0.38×
+  spider: 0.55,
   corners: 0.45, // 0.38×
   weaver: 0.7, // 0.63×
   ox: 0.85, // 0.70×
@@ -73,5 +78,9 @@ export const BOSS_TIPS: Record<string, string> = {
   moon_herself: 'Lines that scored rest for the next Tally. Alternate: score one set of lines, then a different set, and keep big ×Mult for the first Tally when every line is fresh.',
   eclipse: 'The center is sealed and suits are hidden: outer lines and number patterns (Pairs, Triads, Stairs) are what is left. Plan for both well before Night 8.',
   blood_moon: 'Patterns drop to level 1 and your leftmost trinket switches off. Put a spare trinket leftmost and win on flat Chips and ×Mult, not levels.',
+  spider: 'Only the middle row, middle column and both diagonals count, so the center tile is in every scoring line. Put your best tile or Spirit there, and ignore the corners of the edges.',
+  tide: 'Whatever you hold is washed away after each Tally, so held Spirits and saved pairs do not survive. Play what you have, and Burn freely: the next hand is fresh anyway.',
+  ferryman: 'Burns cost $2 each. Keep a little gold spare, or plan to Burn less and lean on Fortunes and bigger hands this round.',
+  wanderer: 'One fewer tile in hand and one fewer Burn. Hand size and Burn Charters (Deep Pocket, Kindling) cancel it out; otherwise fill lines from what you are dealt.',
   corners: 'One corner is sealed. Corners sit on three lines each, so do not hinge the round on corner-only effects; the edges and center still connect.',
 };

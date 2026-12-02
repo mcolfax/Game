@@ -249,6 +249,12 @@ export function burn(run: RunState, handIdxs: number[]): boolean {
   run.hand = run.hand.filter((_, i) => !set.has(i));
   run.discard.push(...burned);
   run.burnsLeft--;
+  const toll = activeBoss(run)?.burnToll ?? 0;
+  if (toll) {
+    const paid = Math.min(toll, Math.max(0, run.gold));
+    run.gold -= paid;
+    if (paid) run.log.push(`The Ferryman takes $${paid}`);
+  }
   for (const t of activeTrinkets(run)) {
     const gold = TRINKET_BY_ID[t.id].onBurn?.(run, t, burned);
     if (gold) { run.gold += gold; run.stats.goldEarned += gold; run.log.push(`${TRINKET_BY_ID[t.id].name}: +$${gold}`); }
@@ -297,6 +303,10 @@ export function applyTally(run: RunState, res: ScoreResult): void {
   run.bonusHand = 0;
   // A temporary hand bonus has ended: extra tiles go back to the discard pile.
   while (run.hand.length > handSize(run)) run.discard.push(run.hand.pop()!);
+  if (activeBoss(run)?.washHand && run.hand.length) {
+    run.discard.push(...run.hand.splice(0));
+    run.log.push('The Tide washes your hand away');
+  }
   drawUp(run);
 
   if (run.score >= run.target) {

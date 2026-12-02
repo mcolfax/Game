@@ -153,6 +153,10 @@ export interface BossDef {
   finale?: boolean;
   /** Lines that scored in the last Tally cannot score in the next one. */
   restLines?: boolean;
+  /** Gold lost each Burn. */
+  burnToll?: number;
+  /** After each Tally the whole hand is discarded and redrawn. */
+  washHand?: boolean;
 }
 
 export type Phase = 'play' | 'reward' | 'shop' | 'gameover' | 'victory';
