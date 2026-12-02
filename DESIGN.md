@@ -484,6 +484,10 @@ Balance is tested with a bot that plays complete runs: `npm run balance`, about 
 - **Satchels:** retuned Scribe's Case, Gambler's Pouch, Eclipse, Festival and Pawnbroker's Chest, and redesigned Ascetic's Bowl.
 - **Debts:** softened Debts 2, 5 and 6 so each step is a similar size.
 
+**v0.9 difficulty pass (bot, 50–60 runs each, Debt 1, Plain)**
+- Most Debt 1 runs ended on a Collector round on Nights 5–8, so Debt 1 now makes Collector rounds 20% lighter on top of its 10% easing. The bot's win rate went from 10–12% to 20%, and rounds cleared from 17.5 to 19.5 of 24. Debt 2 and up are unchanged.
+- Challenges at the same Debt: Spirits Only 18%, Penny Pincher 18%, Paper Moon 20%, Glass Loom 12% (very sensitive to the shatter rate: 6% at 1 in 4 and 74% at 1 in 8, so it uses 1 in 5 with heavier debts), Fortune's Fool 14%.
+
 **Known limits**
 - The tithe almost never ends a bot run, because the bot always saves for it. Human players who overspend will feel it more.
 - The bot ignores The Fog (it can see hidden suits), so that Collector is harder for humans than the report shows.
