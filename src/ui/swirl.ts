@@ -3,7 +3,7 @@
 // Shown only while the market screen is on; a still frame for players who prefer reduced motion.
 
 const PAL = [[17, 13, 40], [40, 20, 70], [66, 32, 100], [18, 70, 82], [30, 104, 108]]; // ink, plum, violet, deep teal, teal
-const W = 160;       // pixels across; height follows the window's shape
+const W = 240;       // pixels across; height follows the window's shape
 const FPS = 12;      // choppy on purpose, like pixel art (and cheap)
 
 export function startMarketSwirl(): void {
@@ -31,11 +31,12 @@ export function startMarketSwirl(): void {
 
   function draw(t: number) {
     // slow, never-repeating drift of the warp and the swirl's tightness
-    const a = t * 0.31, b = t * 0.1913, c = t * 0.0737, k = 12 + 2.5 * Math.sin(t * 0.0571);
+    const a = t * 0.31, b = t * 0.1913, c = t * 0.0737, k = 19 + 3 * Math.sin(t * 0.0571);
     for (let i = 0; i < buf.length; i++) {
       const u = xs[i], v = ys[i], r = rr[i];
-      const warp = 0.55 * Math.sin(2.1 * u + a) + 0.45 * Math.sin(2.7 * v - b) + 0.35 * Math.sin(1.7 * (u + v) + c);
-      const s = Math.sin(3 * th[i] + k * Math.pow(r, 0.8) + warp - t * 0.42)
+      const warp = 0.9 * Math.sin(4.3 * u + a) + 0.75 * Math.sin(5.1 * v - b) + 0.55 * Math.sin(3.3 * (u - v) + c)
+        + 0.4 * Math.sin(8 * r - 2 * th[i] + a * 1.3); // wavy edges along the arms
+      const s = Math.sin(4 * th[i] + k * Math.pow(r, 0.8) + warp - t * 0.42)
         + 0.25 * Math.sin(2 * th[i] - 5 * r + t * 0.27);
       let l = Math.floor((s * 0.5 + 0.5) * PAL.length);
       if (l < 0) l = 0; else if (l > PAL.length - 1) l = PAL.length - 1;
