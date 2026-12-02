@@ -1,0 +1,146 @@
+[
+ {
+  "id": "noir.dealer",
+  "kind": "card",
+  "look": "noir",
+  "subject": "The Dealer, a member of your crew: a sly, grinning card dealer in a waistcoat, sleeve garters and green eyeshade, fanning a hand of cards."
+ },
+ {
+  "id": "noir.taxman",
+  "kind": "card",
+  "look": "noir",
+  "subject": "The Tax Man, an enforcer sent to collect: a gaunt, fussy bookkeeper in a pinstripe suit and round spectacles, clutching a fat ledger and a rubber stamp; wry and a little comic, not scary."
+ },
+ {
+  "id": "noir.moon",
+  "kind": "card",
+  "look": "noir",
+  "subject": "The Moon, the boss you owe: a smug, sleepy crime boss whose head is a round full moon with a face, in a white dinner jacket, lounging in a velvet armchair with a glass in hand."
+ },
+ {
+  "id": "deco.dealer",
+  "kind": "card",
+  "look": "deco",
+  "subject": "The Dealer, a member of your crew: a sly, grinning card dealer in a waistcoat, sleeve garters and green eyeshade, fanning a hand of cards."
+ },
+ {
+  "id": "deco.taxman",
+  "kind": "card",
+  "look": "deco",
+  "subject": "The Tax Man, an enforcer sent to collect: a gaunt, fussy bookkeeper in a pinstripe suit and round spectacles, clutching a fat ledger and a rubber stamp; wry and a little comic, not scary."
+ },
+ {
+  "id": "deco.moon",
+  "kind": "card",
+  "look": "deco",
+  "subject": "The Moon, the boss you owe: a smug, sleepy crime boss whose head is a round full moon with a face, in a white dinner jacket, lounging in a velvet armchair with a glass in hand."
+ },
+ {
+  "id": "pulp.dealer",
+  "kind": "card",
+  "look": "pulp",
+  "subject": "The Dealer, a member of your crew: a sly, grinning card dealer in a waistcoat, sleeve garters and green eyeshade, fanning a hand of cards."
+ },
+ {
+  "id": "pulp.taxman",
+  "kind": "card",
+  "look": "pulp",
+  "subject": "The Tax Man, an enforcer sent to collect: a gaunt, fussy bookkeeper in a pinstripe suit and round spectacles, clutching a fat ledger and a rubber stamp; wry and a little comic, not scary."
+ },
+ {
+  "id": "pulp.moon",
+  "kind": "card",
+  "look": "pulp",
+  "subject": "The Moon, the boss you owe: a smug, sleepy crime boss whose head is a round full moon with a face, in a white dinner jacket, lounging in a velvet armchair with a glass in hand."
+ },
+ {
+  "id": "titlecard.dealer",
+  "kind": "card",
+  "look": "titlecard",
+  "subject": "The Dealer, a member of your crew: a sly, grinning card dealer in a waistcoat, sleeve garters and green eyeshade, fanning a hand of cards."
+ },
+ {
+  "id": "titlecard.taxman",
+  "kind": "card",
+  "look": "titlecard",
+  "subject": "The Tax Man, an enforcer sent to collect: a gaunt, fussy bookkeeper in a pinstripe suit and round spectacles, clutching a fat ledger and a rubber stamp; wry and a little comic, not scary."
+ },
+ {
+  "id": "titlecard.moon",
+  "kind": "card",
+  "look": "titlecard",
+  "subject": "The Moon, the boss you owe: a smug, sleepy crime boss whose head is a round full moon with a face, in a white dinner jacket, lounging in a velvet armchair with a glass in hand."
+ },
+ {
+  "id": "neon.dealer",
+  "kind": "card",
+  "look": "neon",
+  "subject": "The Dealer, a member of your crew: a sly, grinning card dealer in a waistcoat, sleeve garters and green eyeshade, fanning a hand of cards."
+ },
+ {
+  "id": "neon.taxman",
+  "kind": "card",
+  "look": "neon",
+  "subject": "The Tax Man, an enforcer sent to collect: a gaunt, fussy bookkeeper in a pinstripe suit and round spectacles, clutching a fat ledger and a rubber stamp; wry and a little comic, not scary."
+ },
+ {
+  "id": "neon.moon",
+  "kind": "card",
+  "look": "neon",
+  "subject": "The Moon, the boss you owe: a smug, sleepy crime boss whose head is a round full moon with a face, in a white dinner jacket, lounging in a velvet armchair with a glass in hand."
+ },
+ {
+  "id": "screenprint.dealer",
+  "kind": "card",
+  "look": "screenprint",
+  "subject": "The Dealer, a member of your crew: a sly, grinning card dealer in a waistcoat, sleeve garters and green eyeshade, fanning a hand of cards."
+ },
+ {
+  "id": "screenprint.taxman",
+  "kind": "card",
+  "look": "screenprint",
+  "subject": "The Tax Man, an enforcer sent to collect: a gaunt, fussy bookkeeper in a pinstripe suit and round spectacles, clutching a fat ledger and a rubber stamp; wry and a little comic, not scary."
+ },
+ {
+  "id": "screenprint.moon",
+  "kind": "card",
+  "look": "screenprint",
+  "subject": "The Moon, the boss you owe: a smug, sleepy crime boss whose head is a round full moon with a face, in a white dinner jacket, lounging in a velvet armchair with a glass in hand."
+ },
+ {
+  "id": "noir.die",
+  "kind": "icon",
+  "look": "noir",
+  "subject": "Loaded Die, a lucky charm: a single ivory gambling die with dots, a tiny gold weight visible inside, tilted mid-roll."
+ },
+ {
+  "id": "deco.die",
+  "kind": "icon",
+  "look": "deco",
+  "subject": "Loaded Die, a lucky charm: a single ivory gambling die with dots, a tiny gold weight visible inside, tilted mid-roll."
+ },
+ {
+  "id": "pulp.die",
+  "kind": "icon",
+  "look": "pulp",
+  "subject": "Loaded Die, a lucky charm: a single ivory gambling die with dots, a tiny gold weight visible inside, tilted mid-roll."
+ },
+ {
+  "id": "titlecard.die",
+  "kind": "icon",
+  "look": "titlecard",
+  "subject": "Loaded Die, a lucky charm: a single ivory gambling die with dots, a tiny gold weight visible inside, tilted mid-roll."
+ },
+ {
+  "id": "neon.die",
+  "kind": "icon",
+  "look": "neon",
+  "subject": "Loaded Die, a lucky charm: a single ivory gambling die with dots, a tiny gold weight visible inside, tilted mid-roll."
+ },
+ {
+  "id": "screenprint.die",
+  "kind": "icon",
+  "look": "screenprint",
+  "subject": "Loaded Die, a lucky charm: a single ivory gambling die with dots, a tiny gold weight visible inside, tilted mid-roll."
+ }
+]
