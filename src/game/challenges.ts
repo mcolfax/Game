@@ -49,8 +49,8 @@ export const CHALLENGES: ChallengeDef[] = [
   {
     id: 'paper_moon', name: 'Paper Moon', glyph: '◯',
     blurb: 'Patterns never level up. Win on tiles, Spirits and trinkets.',
-    rules: ['Every pattern always scores at level 1.', 'No Constellations or Star Packs are sold.', 'Every debt is 10% lighter.'],
-    satchelId: 'plain', mods: { starStalls: -1, targetMult: 0.9 }, flatLevels: true, noPacks: ['star'],
+    rules: ['Every pattern always scores at level 1.', 'No Constellations or Star Packs are sold.', 'Every debt is 5% lighter.'],
+    satchelId: 'plain', mods: { starStalls: -1, targetMult: 0.95 }, flatLevels: true, noPacks: ['star'],
     noCharters: ['star_chart', 'observatory'], noTags: ['stars'],
     noItems: ['star_chart', 'lucky_koi'], noFortunes: ['star_shower'],
   },
@@ -63,8 +63,8 @@ export const CHALLENGES: ChallengeDef[] = [
   {
     id: 'glass_loom', name: 'Glass Loom', glyph: '◇',
     blurb: 'Every tile is Glass: huge Mult, but your bag breaks as you play.',
-    rules: ['Every starting tile is Glass (×1.5 Mult, may shatter when it scores).', 'Glass shatters 1 time in 8 instead of 1 in 4.', 'Market tiles are always Glass too.'],
-    satchelId: 'plain', glassBreak: 0.125,
+    rules: ['Every starting tile is Glass (×1.5 Mult, may shatter when it scores).', 'Glass shatters 1 time in 5 instead of 1 in 4.', 'Market tiles are always Glass too.', 'Every debt is 30% heavier.'],
+    satchelId: 'plain', glassBreak: 0.2, mods: { targetMult: 1.3 },
     setup: (run) => { for (const t of run.bag) if (!t.spirit && t.suit !== 'omen') t.enh = 'glass'; },
   },
   {

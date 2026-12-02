@@ -55,7 +55,7 @@ tile placement where one tile can count toward up to four scoring lines at once.
 - **Challenges:** six fixed-rule runs, unlocked by reaching Night 4: Ashless (no Burns), Spirits Only (no trinkets), Paper Moon (patterns never level), Penny Pincher (no interest, start broke), Glass Loom (every tile is Glass) and Fortune's Fool (more Fortunes, smaller hand). Wins are kept in Records.
 - **Skip Tags:** skip Dusk or Midnight before doing anything in it, giving up that round's pay and market for a Tag (10 kinds: gold, Fortunes, pattern levels, Gilded tiles, seals, double interest, free market items, free rerolls, a cheaper Charter, a free Spirit Pack).
 - **5 new Collectors** (23 regular, 3 finales): the Parrot (each pattern scores once per Tally), the Miser (no interest, no gold while scoring), the Hawker (only full Looms can be tallied), the Juggler (bigger hand, one fewer Tally) and the Star Eater (your best pattern drops to level 1).
-- **A gentler Debt 1:** Collector rounds on Debt 1 are 15% lighter. Debt 2 and up are unchanged.
+- **A gentler Debt 1:** Collector rounds on Debt 1 are 20% lighter. Debt 2 and up are unchanged.
 - **Night Market redesign:** select a card to see what it does, then buy. Trinkets and Spirits are framed by rarity, booster packs look like foil packs, the Charter is gilded, and your Spirit Tiles sit on a slate table.
 - **Pack opening:** choose a card, then use or keep it, with Fortune targets dealt underneath.
 - **Paced scoring:** each Tally starts slow and speeds up, with a pause before trinkets fire and the trinket's name shown as it triggers.

@@ -316,9 +316,9 @@ Challenges are fixed-rule runs, like Balatro's challenge decks. Each one bends o
 |---|---|---|
 | Ashless | no Burns ever; +1 hand size; Burn Charters never offered | Plain |
 | Spirits Only | no trinkets sold; a third Spirit stall and +2 Spirit slots; debts 25% lighter | Lantern |
-| Paper Moon | every pattern scores at level 1; no Constellations, Star Packs or level-up items; debts 10% lighter | Plain |
+| Paper Moon | every pattern scores at level 1; no Constellations, Star Packs or level-up items; debts 5% lighter | Plain |
 | Penny Pincher | start with $0; no interest; rounds pay $1 more | Plain |
-| Glass Loom | every starting tile, and every market tile, is Glass; Glass shatters 1 in 8 instead of 1 in 4 | Plain |
+| Glass Loom | every starting tile, and every market tile, is Glass; Glass shatters 1 in 5 instead of 1 in 4; debts 30% heavier | Plain |
 | Fortune's Fool | +2 Fortune slots, start with 2 Fortunes and gain one every Night; hand size −1; debts 25% heavier | Plain |
 
 `scripts/challenge-probe.ts` compares the bot's win rate on each challenge with a plain Debt 1 run. The aim is that each challenge is about as hard as a plain run or a little harder, while feeling different.
@@ -337,7 +337,7 @@ The run's 24 rounds are the debt owed to the Moon. On each reward screen a waxin
   - Beating Night 8 wins the run. You can then keep going into **Endless** mode, where targets keep scaling.
 - **Satchels** are starting bags. Most are earned through the permanent unlocks below.
 - **Debts** are difficulty levels. Each one includes the rules of every level below it.
-  - Debt 1: every debt 10% lighter, and Collector rounds 15% lighter again (v0.9: most Debt 1 runs ended on a late Collector).
+  - Debt 1: every debt 10% lighter, and Collector rounds 20% lighter again (v0.9: most Debt 1 runs ended on a late Collector).
   - Debt 2: debts back to full, and Collector rounds need 15% more.
   - Debt 3: one fewer Burn.
   - Debt 4: the tithe is ×1.5.
