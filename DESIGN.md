@@ -103,6 +103,8 @@ each rule:
 | The Ox | 70% | ×0.85 |
 | The Glutton | 74% | ×0.85 |
 | The Gatekeeper | same shape as the Crooked Mirror | ×0.5 |
+| The Ink Thief | build counter (tuned from bot deaths) | ×0.7 |
+| The Sleeper | build counter (tuned from bot deaths) | ×0.75 |
 
 Each multiplier is set slightly above the measured score, so a Collector hour is still a little harder than a normal one.
 
