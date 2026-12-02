@@ -181,7 +181,7 @@ function handBar(r: RunState): string {
     <button class="btn burn" data-act="burn" ${canBurn ? '' : 'disabled'} title="Discard selected tiles and redraw (B)">Burn<small>${S.ui.selected.length ? `${S.ui.selected.length} selected` : 'select tiles'}</small></button>
     <div class="hand" style="--n:${r.hand.length}">${tiles}</div>
     <button class="btn primary tally" data-act="tally" ${!busy && placed ? '' : 'disabled'} title="Score the Loom now (Space)">Tally<small>${open ? `${open} open` : 'full'}</small></button>
-    <div class="hand-hint">${fOpen?.target ? `${fOpen.name}: select ${fOpen.target.min === fOpen.target.max ? fOpen.target.min : `up to ${fOpen.target.max}`} tile${fOpen.target.max > 1 ? 's' : ''}, then Use` : S.ui.selected.length ? 'Click an empty cell to place your last-picked tile' : `Hand ${r.hand.length}/${handSize(r)} · pick a tile, then a cell · hover tiles to inspect`}</div>
+    <div class="hand-hint">${fOpen?.target ? `${fOpen.name}: select ${fOpen.target.min === fOpen.target.max ? fOpen.target.min : `up to ${fOpen.target.max}`} tile${fOpen.target.max > 1 ? 's' : ''}, then Use` : S.ui.selected.length ? 'Click an empty cell to place your last-picked tile' : `Hand ${r.hand.length}/${handSize(r)} · pick a tile, then a cell · hover or hold a tile to inspect`}</div>
   </footer>`;
 }
 
@@ -463,7 +463,7 @@ export function modalHtml(): string {
   }).join('');
   return `<div class="overlay" data-act="close-bg"><div class="sheet bag">
     <h2>${erasing ? `Erase a tile ($${price(r, ERASER_COST)})` : 'Your Bag'}</h2>
-    <p class="sub">${erasing ? 'Choose a plain tile to remove forever. Thinner bags mean likelier patterns. (Sell spirits from the shelf instead.)' : r.phase === 'play' ? 'Faded tiles are already drawn this hour. Hover a tile to inspect it.' : `${r.bag.length} tiles.`}</p>
+    <p class="sub">${erasing ? 'Choose a plain tile to remove forever. Thinner bags mean likelier patterns. (Sell spirits from the shelf instead.)' : r.phase === 'play' ? 'Faded tiles are already drawn this hour. Hover or hold a tile to inspect it.' : `${r.bag.length} tiles.`}</p>
     ${spiritRow}${groups}
     <button class="btn" data-act="close">Close</button>
   </div></div>`;

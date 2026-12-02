@@ -42,11 +42,10 @@ export function tileHtml(t: Tile, opts: { hidden?: boolean; cls?: string; attrs?
   const ed = t.edition !== 'base' ? `ed-${t.edition}` : '';
   const tip = `data-tip="tile:${t.id}"`;
   if (sp) {
-    return `<div class="tile spirit rar-${sp.rarity} suit-${hidden ? 'hidden' : t.suit} ${ed} ${opts.cls ?? ''}" ${tip} ${opts.attrs ?? ''}>
+    return `<div aria-label="${sp.name} (Spirit Tile)" class="tile spirit rar-${sp.rarity} suit-${hidden ? 'hidden' : t.suit} ${ed} ${opts.cls ?? ''}" ${tip} ${opts.attrs ?? ''}>
       <span class="rank">${hidden || t.suit === 'omen' ? '' : t.rank}</span>
       <span class="mini-suit">${hidden ? '' : suitSvg(t.suit, 14)}</span>
       <span class="sg">${g(sp.glyph)}</span>
-      <span class="sname">${sp.name}</span>
       ${pips(t.spirit!.level)}${sealDot(t)}
     </div>`;
   }

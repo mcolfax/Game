@@ -208,6 +208,31 @@ document.addEventListener('mouseover', (e) => {
   else hideTip();
 });
 
+// Touch: press and hold a tile (or anything with a tooltip) to read it. The tap that ends a hold is swallowed.
+let holdTimer = 0;
+let held = false;
+document.addEventListener('pointerdown', (e) => {
+  if (e.pointerType === 'mouse') return;
+  const el = (e.target as HTMLElement).closest<HTMLElement>('[data-tip]');
+  held = false;
+  clearTimeout(holdTimer);
+  if (!el) { hideTip(); return; }
+  holdTimer = window.setTimeout(() => { held = true; showTip(el); navigator.vibrate?.(10); }, 420);
+});
+for (const ev of ['pointerup', 'pointercancel', 'pointermove'] as const) {
+  document.addEventListener(ev, (e) => {
+    if (ev === 'pointermove' && Math.hypot((e as PointerEvent).movementX, (e as PointerEvent).movementY) < 4) return;
+    clearTimeout(holdTimer);
+  });
+}
+document.addEventListener('click', (e) => {
+  if (!held) return;
+  held = false;
+  e.stopPropagation();
+  e.preventDefault();
+}, { capture: true });
+document.addEventListener('contextmenu', (e) => { if ((e.target as HTMLElement).closest('[data-tip]')) e.preventDefault(); });
+
 // ---------------------------------------------------------------- run actions
 
 function resetFortuneUi() {

@@ -142,7 +142,7 @@ export const LESSONS: Lesson[] = [
       target: 800,
     }),
     steps: [
-      { text: 'The glowing tiles are <b>Spirit Tiles</b>. Each has a number and suit like any tile, plus an ability. <b>Hover</b> one to read it.', hl: '.tile.spirit' },
+      { text: 'The glowing tiles are <b>Spirit Tiles</b>. Each has a number and suit like any tile, plus an ability. <b>Hover</b> one (or press and hold it) to read it.', hl: '.tile.spirit' },
       { text: 'Abilities trigger in different ways. <b>Lantern Boy</b> adds Mult each time it scores. Place it in the <b>center</b> so it can score in up to 4 lines.', hl: '[data-cell="4"]', until: (c) => c.run.grid[4]?.spirit?.id === 'lantern_boy' },
       { text: '<b>Bell Ringer</b> makes every tile in its row score again. Put it in the <b>middle row</b> next to Lantern Boy.', hl: '[data-cell="3"], [data-cell="5"]', until: (c) => [3, 5].some((i) => c.run.grid[i]?.spirit?.id === 'bell_ringer') },
       { text: '<b>Paper Crane</b> is different: it only helps while it stays <b>in your hand</b>. Keep it there and fill the Loom with other tiles.', hl: '.hand', until: (c) => n(c, 'tally') >= 1 },

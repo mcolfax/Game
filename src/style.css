@@ -473,28 +473,24 @@ button.brand:hover .brand-moon { text-shadow: 0 0 12px var(--gold); }
 .tile.spirit.rar-rare { --rc: var(--rar-rare); }
 .tile.spirit.rar-legendary { --rc: var(--rar-legendary); }
 .tile.spirit .sg {
-  font-size: calc(var(--ts) * 0.42); line-height: 1; margin-top: calc(var(--ts) * -0.06);
+  font-size: calc(var(--ts) * 0.46); line-height: 1; margin-top: calc(var(--ts) * 0.02);
+  width: calc(var(--ts) * 0.62); height: calc(var(--ts) * 0.62); display: grid; place-items: center; border-radius: 50%;
+  background: radial-gradient(circle, color-mix(in srgb, var(--rc) 38%, transparent) 0 45%, transparent 72%);
+  background-repeat: no-repeat; background-position: center; background-size: 100% 100%;
   color: #3a2a55; text-shadow: 0 0 10px color-mix(in srgb, var(--rc) 70%, transparent);
 }
 .tile.spirit.rar-legendary .sg { color: #8a1f6e; }
 .tile.spirit .mini-suit { position: absolute; top: 4px; right: 6px; line-height: 0; }
-.tile.spirit .sname {
-  position: absolute; bottom: calc(var(--ts) * 0.13); left: 4px; right: 4px; text-align: center;
-  font-size: calc(var(--ts) * 0.105); font-weight: 800; color: #3a2a55; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
-  letter-spacing: -0.01em;
-}
 .tile .pips { position: absolute; bottom: 3px; left: 50%; transform: translateX(-50%); display: flex; gap: 2px; }
 .tile .pips i { width: calc(var(--ts) * 0.07); height: calc(var(--ts) * 0.07); border-radius: 50%; background: #0002; }
 .tile .pips i.on { background: var(--rc); box-shadow: 0 0 3px var(--rc); }
-.tile.spirit.in-hand::after {
-  content: ''; position: absolute; inset: -4px; border-radius: 14px; pointer-events: none;
-  box-shadow: 0 0 14px color-mix(in srgb, var(--rc) 70%, transparent); animation: breathe 2.4s ease-in-out infinite;
-}
+/* Spirits in hand glow from within (the halo behind the glyph breathes) instead of casting a glow onto neighbours. */
+.tile.spirit.in-hand .sg { animation: spirit-glow 2.4s ease-in-out infinite; }
+@keyframes spirit-glow { 50% { background-size: 70% 70%; background-position: center; text-shadow: 0 0 4px color-mix(in srgb, var(--rc) 40%, transparent); } }
 .tile.held-power::before {
   content: 'HELD'; position: absolute; top: -9px; left: 50%; transform: translateX(-50%); z-index: 2;
   font-family: var(--mono); font-size: 0.55rem; font-weight: 700; background: var(--chips); color: #fff; padding: 0 4px; border-radius: 4px;
 }
-@keyframes breathe { 50% { opacity: 0.35; } }
 
 /* ---------- editions (tiles & trinkets) ---------- */
 .ed-gilt { position: relative; }
@@ -658,8 +654,10 @@ button.brand:hover .brand-moon { text-shadow: 0 0 12px var(--gold); }
 .coach h3 { margin: 6px 0 0; color: var(--gold2); }
 .coach-actions { display: flex; gap: 6px; flex-wrap: wrap; }
 .btn.mini-btn { padding: 6px 10px; font-size: 0.8rem; }
-.tut-hl { outline: 3px solid var(--gold2) !important; outline-offset: 4px; border-radius: 12px; animation: hl 1.3s ease-in-out infinite; position: relative; z-index: 5; }
-@keyframes hl { 50% { outline-color: #e8b04a55; outline-offset: 8px; } }
+/* Tutorial spotlight: a fixed, tight frame whose colour breathes. Nothing grows outward, so neighbouring
+   highlighted cells and tiles never overlap each other. */
+.tut-hl { outline: 2px solid var(--gold2) !important; outline-offset: 2px; border-radius: 12px; animation: hl 1.6s ease-in-out infinite; position: relative; z-index: 5; }
+@keyframes hl { 0%, 100% { outline-color: var(--gold2); } 50% { outline-color: #e8b04a40; } }
 
 /* ---------- toasts ---------- */
 #toast-root { position: fixed; left: 16px; bottom: 16px; z-index: 250; display: flex; flex-direction: column; gap: 8px; max-width: 360px; }
@@ -749,6 +747,7 @@ button.brand:hover .brand-moon { text-shadow: 0 0 12px var(--gold); }
 .icon-btn.off { opacity: 0.45; }
 .toggles { display: flex; gap: 6px; justify-content: center; flex-wrap: wrap; margin-top: 14px; }
 @media (prefers-reduced-motion: reduce) {
+  .tut-hl, .tile.spirit.in-hand .sg { animation: none; }
   .cm.ablaze::before, .callout, .paid-stamp { animation-duration: 0.01s; }
 }
 
@@ -764,7 +763,7 @@ button.brand:hover .brand-moon { text-shadow: 0 0 12px var(--gold); }
 .seal-gold { --sc: var(--seal-gold); }
 .seal-jade { --sc: var(--seal-jade); }
 .seal-indigo { --sc: var(--seal-indigo); }
-.tile.spirit .seal-dot { top: auto; bottom: 14px; right: 4px; }
+.tile.spirit .seal-dot { top: auto; bottom: 4px; right: 5px; }
 .tag.seal-tag { background: var(--sc); color: #fff; border-color: transparent; }
 
 .fortune-tray { background: var(--bg2); border: 1px solid var(--line); border-radius: 12px; padding: 8px; display: flex; flex-direction: column; gap: 6px; }
