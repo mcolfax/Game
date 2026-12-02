@@ -3,7 +3,7 @@
 // where they are placed, what they score with, or whether you keep them in hand.
 import type { Face, LineResult, Rarity, RunState, ScoreCtx, Suit, Tile } from './types';
 import { int } from './rng';
-import { REAL_SUITS } from './patterns';
+import { PATTERNS, PATTERN_ORDER, REAL_SUITS } from './patterns';
 import { SEAL_IDS } from './seals';
 import { gainFortune } from './fortunes';
 
@@ -376,7 +376,7 @@ export const SPIRITS: SpiritDef[] = [
     onEnd: (c, s, sc) => { if (c.lines.length >= 4) c.xMult(L(s, [1.5, 2, 2.5]), { cell: sc }); },
   },
   {
-    id: 'tailor', name: 'The Tailor', glyph: '✂', rarity: 'uncommon', cost: 6, suit: 'moon', rank: 5,
+    id: 'tailor', name: 'The Tailor', glyph: '✄', rarity: 'uncommon', cost: 6, suit: 'moon', rank: 5,
     impact: 'Transform', trigger: 'On place', flavor: 'Hems, patches, and a little gold thread.',
     desc: (l) => `When placed: ${tri([1, 2, 3])} neighboring plain tiles gain a random Enhancement permanently.`,
     onPlace: (run, s, cell) => {
@@ -426,6 +426,245 @@ export const SPIRITS: SpiritDef[] = [
       const x = Math.round((1 + c.run.stats.fortunesUsed * L(s, [0.1, 0.15, 0.2])) * 100) / 100;
       if (x > 1) c.xMult(x, { cell });
     },
+  },
+  // ------------------------------------------------------------------ v0.7: common
+  {
+    id: 'candle_maker', name: 'Candle Maker', glyph: '⟟', rarity: 'common', cost: 4, suit: 'coin', rank: 4,
+    impact: 'Mult', trigger: 'When scored', flavor: 'Her wicks burn longest in the corners of the night.',
+    desc: (l) => `+${lv(l, [6, 10, 15])} Mult each time it scores from a corner.`,
+    onScored: (c, s, cell) => { if (CORNERS.includes(cell)) c.addMult(L(s, [6, 10, 15]), { cell }); },
+  },
+  {
+    id: 'water_carrier', name: 'Water Carrier', glyph: '≀', rarity: 'common', cost: 4, suit: 'moon', rank: 3,
+    impact: 'Chips', trigger: 'On the Loom', flavor: 'Two buckets, one long column of stairs.',
+    desc: (l) => `Other tiles in its column give +${lv(l, [10, 16, 25])} Chips when they score.`,
+    aura: (c, s, sc, _t, cell) => { if (cell !== sc && COL(cell) === COL(sc)) c.addChips(L(s, [10, 16, 25]), { cell }); },
+  },
+  {
+    id: 'incense_burner', name: 'Incense Burner', glyph: '⚚', rarity: 'common', cost: 5, suit: 'coin', rank: 1,
+    impact: 'Mult', trigger: 'On the Loom', flavor: 'The smoke drifts sideways, never up.',
+    desc: (l) => `Other tiles in its row give +${lv(l, [2, 3, 5])} Mult when they score.`,
+    aura: (c, s, sc, _t, cell) => { if (cell !== sc && ROW(cell) === ROW(sc)) c.addMult(L(s, [2, 3, 5]), { cell }); },
+  },
+  {
+    id: 'rickshaw_runner', name: 'Rickshaw Runner', glyph: '⇶', rarity: 'common', cost: 4, suit: 'knot', rank: 7,
+    impact: 'Hand', trigger: 'On place', flavor: 'Never late, never paid on time.',
+    desc: (l) => `When placed: +${lv(l, [1, 1, 2])} Burn this round${l >= 2 ? ' and +1 hand size until the next Tally' : ''}.`,
+    onPlace: (run, s) => {
+      const b = L(s, [1, 1, 2]);
+      run.burnsLeft += b;
+      if ((s.spirit?.level ?? 1) >= 2) run.bonusHand += 1;
+      return `Rickshaw Runner: +${b} Burn`;
+    },
+  },
+  {
+    id: 'shadow_puppeteer', name: 'Shadow Puppeteer', glyph: '⍥', rarity: 'common', cost: 5, suit: 'moon', rank: 5,
+    impact: 'Mult', trigger: 'When scored', flavor: 'Every shadow on the screen is a moon.',
+    desc: (l) => `When scored: +${lv(l, [1, 2, 3])} Mult for each Moon tile on the Loom.`,
+    onScored: (c, s, cell) => { const n = c.run.grid.filter((t) => t?.suit === 'moon').length; if (n) c.addMult(n * L(s, [1, 2, 3]), { cell }); },
+  },
+  {
+    id: 'sugar_painter', name: 'Sugar Painter', glyph: '❃', rarity: 'common', cost: 5, suit: 'coin', rank: 6,
+    impact: 'Chips', trigger: 'When scored', flavor: 'Dragons of spun sugar, gone by morning.',
+    desc: (l) => `When scored: +${lv(l, [6, 10, 15])} Chips for each Coin tile on the Loom.`,
+    onScored: (c, s, cell) => { const n = c.run.grid.filter((t) => t?.suit === 'coin').length; if (n) c.addChips(n * L(s, [6, 10, 15]), { cell }); },
+  },
+  {
+    id: 'rope_maker', name: 'Rope Maker', glyph: '∞', rarity: 'common', cost: 5, suit: 'knot', rank: 8,
+    impact: 'Mult', trigger: 'When scored', flavor: 'Every knot she ties holds the next one.',
+    desc: (l) => `When scored: +${lv(l, [1, 2, 3])} Mult for each Knot tile on the Loom.`,
+    onScored: (c, s, cell) => { const n = c.run.grid.filter((t) => t?.suit === 'knot').length; if (n) c.addMult(n * L(s, [1, 2, 3]), { cell }); },
+  },
+  {
+    id: 'night_watchman', name: 'Night Watchman', glyph: '⍝', rarity: 'common', cost: 4, suit: 'moon', rank: 8,
+    impact: 'Chips', trigger: 'While held', flavor: 'Keeps watch over whatever you keep.',
+    desc: (l) => `If it is still in your hand when you Tally: +${lv(l, [8, 12, 20])} Chips for each tile in your hand.`,
+    onHeld: (c, s) => c.addChips(c.run.hand.length * L(s, [8, 12, 20]), { handTileId: s.id }),
+  },
+  {
+    id: 'street_musician', name: 'Street Musician', glyph: '♬', rarity: 'common', cost: 4, suit: 'knot', rank: 2,
+    impact: 'Economy', trigger: 'When scored', flavor: 'Plays duets with anyone who stops.',
+    desc: (l) => `When it scores in a Pair: +${lv(l, [3, 5, 8])} Mult, and earn $1 (once per Tally).`,
+    onScored: (c, s, cell, line) => {
+      if (line.pattern !== 'pair') return;
+      c.addMult(L(s, [3, 5, 8]), { cell });
+      const k = `musician${s.id}`;
+      if (!c.paidOnce.has(k)) { c.paidOnce.add(k); c.addGold(1, { cell }); }
+    },
+  },
+  {
+    id: 'pot_mender', name: 'Pot Mender', glyph: '⍧', rarity: 'common', cost: 4, suit: 'moon', rank: 6,
+    impact: 'Chips', trigger: 'When scored', flavor: 'Gold in the cracks, so you remember.',
+    desc: (l) => `When scored: +${lv(l, [10, 15, 25])} Chips for each enhanced tile on the Loom.`,
+    onScored: (c, s, cell) => {
+      if (c.plain) return;
+      const n = c.run.grid.filter((t) => t && t.enh !== 'none').length;
+      if (n) c.addChips(n * L(s, [10, 15, 25]), { cell });
+    },
+  },
+  {
+    id: 'dice_boy', name: 'Dice Boy', glyph: '⚃', rarity: 'common', cost: 4, suit: 'coin', rank: 9,
+    impact: 'Mult', trigger: 'When scored', flavor: 'He has never once rolled the same number twice. He says.',
+    desc: (l) => `When scored: +0 to +${lv(l, [8, 12, 18])} Mult, at random.`,
+    onScored: (c, s, cell) => { const m = int(c.run.rng, L(s, [8, 12, 18]) + 1); if (m) c.addMult(m, { cell }); else c.note('snake eyes', { cell }); },
+  },
+  {
+    id: 'beckoning_cat', name: 'Beckoning Cat', glyph: '⍤', rarity: 'common', cost: 5, suit: 'coin', rank: 7,
+    impact: 'Economy', trigger: 'End of round', flavor: 'One paw up, always. Its arm must be tired.',
+    desc: (l) => `Earn $${lv(l, [2, 3, 4])} at the end of a round you clear with a Tally to spare (just needs to be in your bag).`,
+    onHourEnd: (run, s) => (run.talliesLeft > 0 ? L(s, [2, 3, 4]) : 0),
+  },
+  // ------------------------------------------------------------------ v0.7: uncommon
+  {
+    id: 'puppet_master', name: 'Puppet Master', glyph: '⚇', rarity: 'uncommon', cost: 6, suit: 'knot', rank: 6,
+    impact: 'Retrigger', trigger: 'On the Loom', flavor: 'Pull a string here, a hand moves over there.',
+    desc: (l) => `The tile in the opposite cell (mirrored through the center) scores ${tri([1, 2, 3], (n) => `${n + 1}×`)}.`,
+    retrigger: (s, sc, _t, cell) => (sc !== 4 && cell === 8 - sc ? L(s, [1, 2, 3]) : 0),
+  },
+  {
+    id: 'gold_beater', name: 'Gold Beater', glyph: '⊛', rarity: 'uncommon', cost: 6, suit: 'coin', rank: 8,
+    impact: 'Transform', trigger: 'On place', flavor: 'One coin, hammered thin enough to cover a temple.',
+    desc: (l) => `When placed: ${tri([1, 2, 3])} neighboring plain tiles become Gilded ($1 when scored) permanently.`,
+    onPlace: (run, s, cell) => {
+      const n = transformNeighbors(run, cell, L(s, [1, 2, 3]), (t) => (t.enh === 'none' ? ((t.enh = 'gilded'), true) : false));
+      return n ? `The Gold Beater gilded ${n} tile${n > 1 ? 's' : ''}` : undefined;
+    },
+  },
+  {
+    id: 'mapmaker', name: 'The Mapmaker', glyph: '⌖', rarity: 'uncommon', cost: 7, suit: 'moon', rank: 4,
+    impact: 'Retrigger', trigger: 'On the Loom', flavor: 'Every road on her map runs through her stall.',
+    desc: (l) => `Lines through it add their pattern value ${l >= 3 ? 'two extra times' : 'one extra time'}${l === 2 ? ', and +15 Chips each' : ''}.`,
+    lineTimes: (s, sc, line) => (line.line.cells.includes(sc) ? L(s, [1, 1, 2]) : 0),
+    onLine: (c, s, sc, line) => { if ((s.spirit?.level ?? 1) === 2 && line.line.cells.includes(sc)) c.addChips(15, { cell: sc }); },
+  },
+  {
+    id: 'moth_collector', name: 'Moth Collector', glyph: '⊹', rarity: 'uncommon', cost: 7, suit: 'moon', rank: 7,
+    impact: '×Mult', trigger: 'While held', flavor: 'Pins nothing. Just watches them circle the lamp.',
+    desc: (l) => `If it is still in your hand when you Tally: ×${lv(l, [1.25, 1.4, 1.6])} Mult.`,
+    onHeld: (c, s) => c.xMult(L(s, [1.25, 1.4, 1.6]), { handTileId: s.id }),
+  },
+  {
+    id: 'smuggler', name: 'The Smuggler', glyph: '⚑', rarity: 'uncommon', cost: 6, suit: 'knot', rank: 4,
+    impact: 'Mult', trigger: 'When scored', flavor: 'Knows which Collector looks the other way.',
+    desc: (l) => `+${lv(l, [10, 15, 22])} Mult each time it scores in a Collector round.`,
+    onScored: (c, s, cell) => { if (c.run.hour === 2) c.addMult(L(s, [10, 15, 22]), { cell }); },
+  },
+  {
+    id: 'echo_girl', name: 'Echo Girl', glyph: '⟲', rarity: 'uncommon', cost: 6, suit: 'moon', rank: 9,
+    impact: 'Retrigger', trigger: 'On the Loom', flavor: 'She repeats the last thing anyone said, only kinder.',
+    desc: (l) => (l === 1 ? 'The tile to its left scores twice.' : l === 2 ? 'The tiles to its left and right score twice.' : 'The tiles to its left and right score three times.'),
+    retrigger: (s, sc, _t, cell) => {
+      if (ROW(cell) !== ROW(sc)) return 0;
+      const lvl = s.spirit?.level ?? 1;
+      if (cell === sc - 1) return lvl >= 3 ? 2 : 1;
+      if (cell === sc + 1 && lvl >= 2) return lvl >= 3 ? 2 : 1;
+      return 0;
+    },
+  },
+  {
+    id: 'tortoise', name: 'Old Tortoise', glyph: '⬢', rarity: 'uncommon', cost: 6, suit: 'knot', rank: 1,
+    impact: 'Scaling', trigger: 'When scored', flavor: 'Slow, but it has never once gone backwards.',
+    desc: (l, n) => `Gains +${lv(l, [2, 3, 5])} Chips for good each time it scores, then gives them all. Currently +${n} Chips.`,
+    onScored: (c, s, cell) => { s.spirit!.n += L(s, [2, 3, 5]); c.addChips(s.spirit!.n, { cell }); },
+  },
+  {
+    id: 'cicada', name: 'Cicada', glyph: '⋇', rarity: 'uncommon', cost: 6, suit: 'moon', rank: 2,
+    impact: 'Scaling', trigger: 'When scored', flavor: 'Seventeen years underground, and it still knows every song.',
+    desc: (l, n) => `Gains +${lv(l, [1, 2, 3])} Mult for good at the end of every round (just needs to be in your bag). Gives it when scored. Currently +${n} Mult.`,
+    onHourEnd: (_run, s) => { s.spirit!.n += L(s, [1, 2, 3]); return 0; },
+    onScored: (c, s, cell) => { if (s.spirit!.n) c.addMult(s.spirit!.n, { cell }); },
+  },
+  {
+    id: 'silk_merchant', name: 'Silk Merchant', glyph: '✣', rarity: 'uncommon', cost: 6, suit: 'coin', rank: 2,
+    impact: 'Mult', trigger: 'On the Loom', flavor: 'One bolt, one colour, no haggling.',
+    desc: (l) => `Single-suit lines it is part of (Thread, Chain, Echo) give +${lv(l, [5, 8, 12])} Mult.`,
+    onLine: (c, s, sc, line) => {
+      if (line.line.cells.includes(sc) && (line.pattern === 'thread' || line.pattern === 'chain' || line.pattern === 'echo')) c.addMult(L(s, [5, 8, 12]), { cell: sc });
+    },
+  },
+  {
+    id: 'night_heron', name: 'Night Heron', glyph: '⤒', rarity: 'uncommon', cost: 6, suit: 'moon', rank: 1,
+    impact: '×Mult', trigger: 'When scored', flavor: 'Stands alone in the shallows, and likes it.',
+    desc: (l) => `×${lv(l, [1.3, 1.5, 1.75])} Mult when it scores as the only Moon in its line.`,
+    onScored: (c, s, cell, line) => { if (line.faces.filter((f) => f.suit === 'moon').length === 1) c.xMult(L(s, [1.3, 1.5, 1.75]), { cell }); },
+  },
+  // ------------------------------------------------------------------ v0.7: rare
+  {
+    id: 'moon_rabbit', name: 'Moon Rabbit', glyph: '◖', rarity: 'rare', cost: 8, suit: 'moon', rank: 5,
+    impact: '×Mult', trigger: 'On the Loom', flavor: 'Pounds the elixir one step at a time.',
+    desc: (l) => `Stairs and Chains it is part of give ×${lv(l, [2, 2.5, 3])} Mult.`,
+    onLine: (c, s, sc, line) => { if (line.line.cells.includes(sc) && (line.pattern === 'stair' || line.pattern === 'chain')) c.xMult(L(s, [2, 2.5, 3]), { cell: sc }); },
+  },
+  {
+    id: 'dragon_dancer', name: 'Dragon Dancer', glyph: '⟰', rarity: 'rare', cost: 9, suit: 'knot', rank: 9,
+    impact: 'Retrigger', trigger: 'On the Loom', flavor: 'The dragon is twelve people long. He is the head.',
+    desc: (l) => (l === 1 ? 'Other tiles in its row score twice.' : l === 2 ? 'Other tiles in its row and column score twice.' : 'Other tiles in its row, column and diagonals score twice.'),
+    retrigger: (s, sc, _t, cell) => {
+      if (cell === sc) return 0;
+      const lvl = s.spirit?.level ?? 1;
+      if (ROW(cell) === ROW(sc)) return 1;
+      if (lvl >= 2 && COL(cell) === COL(sc)) return 1;
+      if (lvl >= 3 && Math.abs(ROW(cell) - ROW(sc)) === Math.abs(COL(cell) - COL(sc))) return 1;
+      return 0;
+    },
+  },
+  {
+    id: 'abbot_of_ash', name: 'Abbot of Ash', glyph: '☉', rarity: 'rare', cost: 8, suit: 'coin', rank: 3,
+    impact: 'Scaling', trigger: 'On the Loom', flavor: 'Everything you let go of, he keeps.',
+    desc: (l, n) => `Every tile you Burn adds ×${lv(l, [0.05, 0.08, 0.12])} to its Mult for the rest of the run. On the Loom at Tally: ×${Math.round((1 + n * lv(l, [0.05, 0.08, 0.12])) * 100) / 100} Mult.`,
+    onBurn: (_r, s, burned) => { s.spirit!.n += burned.length; },
+    onEnd: (c, s, sc) => { const x = Math.round((1 + s.spirit!.n * L(s, [0.05, 0.08, 0.12])) * 100) / 100; if (x > 1) c.xMult(x, { cell: sc }); },
+  },
+  {
+    id: 'lucky_koi', name: 'Lucky Koi', glyph: '⋒', rarity: 'rare', cost: 8, suit: 'coin', rank: 8,
+    impact: 'Scaling', trigger: 'End of round', flavor: 'Swims upstream all night, and something always follows.',
+    desc: (l) => `At the end of every round, ${l >= 3 ? 'always' : l === 2 ? '1 in 2 chance to' : '1 in 3 chance to'} level up a random pattern (just needs to be in your bag).`,
+    onHourEnd: (run, s) => {
+      const chanceN = L(s, [3, 2, 1]);
+      if (int(run.rng, chanceN) !== 0) return 0;
+      const p = PATTERN_ORDER[int(run.rng, PATTERN_ORDER.length)];
+      run.levels[p]++;
+      run.log.push(`Lucky Koi: ${PATTERNS[p].name} levels up`);
+      return 0;
+    },
+  },
+  {
+    id: 'ghost_bride', name: 'Ghost Bride', glyph: '❅', rarity: 'rare', cost: 8, suit: 'moon', rank: 6,
+    impact: '×Mult', trigger: 'On the Loom', flavor: 'She only ever wanted a quiet wedding.',
+    desc: (l) => `On the Loom at Tally: ×${lv(l, [1.75, 2.25, 3])} Mult if 4 or fewer lines score.`,
+    onEnd: (c, s, sc) => { if (c.lines.length > 0 && c.lines.length <= 4) c.xMult(L(s, [1.75, 2.25, 3]), { cell: sc }); },
+  },
+  {
+    id: 'stone_lion', name: 'Stone Lion', glyph: '⬟', rarity: 'rare', cost: 8, suit: 'knot', rank: 5,
+    impact: 'Mult', trigger: 'On the Loom', flavor: 'Guards the gate, and everyone standing near it.',
+    desc: (l) => `All 8 tiles around it (diagonals too) give +${lv(l, [3, 5, 8])} Mult when they score.`,
+    aura: (c, s, sc, _t, cell) => { if (adjacent(sc, true).includes(cell)) c.addMult(L(s, [3, 5, 8]), { cell }); },
+  },
+  // ------------------------------------------------------------------ v0.7: legendary
+  {
+    id: 'lady_moon', name: 'Lady of the Moon', glyph: '◑', rarity: 'legendary', cost: 10, suit: 'moon', rank: 8,
+    impact: '×Mult', trigger: 'On the Loom', flavor: 'She drank the elixir, and now she lends the light.',
+    desc: (l) => `On the Loom at Tally: ×Mult of 1 + ${lv(l, [0.25, 0.35, 0.5])} for each Night you have cleared.`,
+    onEnd: (c, s, sc) => { const x = Math.round((1 + (c.run.night - 1) * L(s, [0.25, 0.35, 0.5])) * 100) / 100; if (x > 1) c.xMult(x, { cell: sc }); },
+  },
+  {
+    id: 'celestial_weaver', name: 'The Celestial Weaver', glyph: '⟐', rarity: 'legendary', cost: 10, suit: 'knot', rank: 7,
+    impact: 'Retrigger', trigger: 'On the Loom', flavor: 'She wove the night sky, and kept a few threads.',
+    desc: (l) => `While on the Loom, every scoring line adds its pattern value ${l >= 3 ? 'two extra times' : 'one extra time'}${l === 2 ? ' and +20 Chips' : ''}.`,
+    lineTimes: (s) => L(s, [1, 1, 2]),
+    onLine: (c, s, sc) => { if ((s.spirit?.level ?? 1) === 2) c.addChips(20, { cell: sc }); },
+  },
+  {
+    id: 'golden_toad', name: 'The Golden Toad', glyph: '⍦', rarity: 'legendary', cost: 10, suit: 'coin', rank: 3,
+    impact: '×Mult', trigger: 'On the Loom', flavor: 'Sits on a pile of coins. Grows when the pile grows.',
+    desc: (l) => `On the Loom at Tally: ×Mult of 1 + ${lv(l, [0.1, 0.15, 0.2])} for every $5 you hold.`,
+    onEnd: (c, s, sc) => { const x = Math.round((1 + Math.floor(c.run.gold / 5) * L(s, [0.1, 0.15, 0.2])) * 100) / 100; if (x > 1) c.xMult(x, { cell: sc }); },
+  },
+  {
+    id: 'sleeping_dragon', name: 'The Sleeping Dragon', glyph: '∿', rarity: 'legendary', cost: 10, suit: 'knot', rank: 9,
+    impact: '×Mult', trigger: 'While held', flavor: 'Let it sleep. It dreams in your favour.',
+    desc: (l) => `If it is still in your hand when you Tally: ×${lv(l, [2, 2.5, 3])} Mult.`,
+    onHeld: (c, s) => c.xMult(L(s, [2, 2.5, 3]), { handTileId: s.id }),
   },
 ];
 
