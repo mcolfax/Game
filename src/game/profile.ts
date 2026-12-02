@@ -1,6 +1,7 @@
 // Persistent player profile (unlocks, collection, history) and run save/resume.
 // Everything is wrapped so the game still works when storage is unavailable.
 import type { RunState } from './types';
+import { betterDaily, dailyResult, type DailyResult } from './daily';
 import { RUN_VERSION } from './run';
 import { DEBTS, baseMods } from './satchels';
 import { evaluateUnlocks, unlockGlyph, unlockName, type UnlockDef, type UnlockKind } from './unlocks';
@@ -51,6 +52,8 @@ export interface Profile {
   /** Highest debt level unlocked for new runs. */
   maxDebt: number;
   history: RunSummary[];
+  /** Personal best on each day's Daily Moon (most recent 60 days). */
+  daily: Record<string, DailyResult>;
 }
 
 const PROFILE_KEY = 'dttm.profile';
@@ -59,7 +62,7 @@ const RUN_KEY = 'dttm.run';
 export function defaultProfile(): Profile {
   return {
     version: 1, runs: 0, wins: 0, bestTally: 0, furthestNight: 0, maxDebtWon: 0, maxDebt: 1, satchelWins: {}, spiritsBought: 0, fortunesUsed: 0, unlocks: [],
-    onboarded: false, lessonsDone: [], hintsSeen: [], seen: { spirits: [], trinkets: [], bosses: [] }, history: [],
+    onboarded: false, lessonsDone: [], hintsSeen: [], seen: { spirits: [], trinkets: [], bosses: [] }, history: [], daily: {},
   };
 }
 
@@ -71,6 +74,7 @@ export function loadProfile(): Profile {
     p.seen = { ...defaultProfile().seen, ...p.seen };
     p.satchelWins ??= {};
     p.unlocks ??= [];
+    p.daily ??= {};
     // Older profiles: grant anything their stats already earned.
     if (evaluateUnlocks({ p }).length) saveProfile(p);
     return p;
@@ -118,6 +122,7 @@ export function recordRunEnd(p: Profile, run: RunState): UnlockNote[] {
     return fresh;
   }
   const won = run.phase === 'victory';
+  if (run.daily) run.dailyNewBest = recordDaily(p, run);
   p.runs++;
   p.furthestNight = Math.max(p.furthestNight, run.night);
   p.bestTally = Math.max(p.bestTally, run.stats.bestTally);
@@ -171,4 +176,16 @@ export function loadRun(): RunState | null {
 
 export function clearRun(): void {
   try { localStorage.removeItem(RUN_KEY); } catch { /* ignore */ }
+}
+
+/** Keep the best result for this run's day. Returns true when it is a new personal best. */
+export function recordDaily(p: Profile, run: RunState): boolean {
+  if (!run.daily) return false;
+  const res = dailyResult(run);
+  const prev = p.daily[run.daily];
+  const best = betterDaily(res, prev);
+  p.daily[run.daily] = { ...(best ? res : prev!), attempts: (prev?.attempts ?? 0) + 1 };
+  const keys = Object.keys(p.daily).sort().reverse();
+  for (const k of keys.slice(60)) delete p.daily[k];
+  return best;
 }

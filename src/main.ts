@@ -9,6 +9,7 @@ import { FORTUNE_BY_ID } from './game/fortunes';
 import { scoreTally, projectTally, fmt, type ScoreResult } from './game/scoring';
 import { PATTERNS, patternValue } from './game/patterns';
 import { randomSeedText } from './game/rng';
+import { dailyKey, dailySeed, dailyLocked } from './game/daily';
 import { saveProfile, saveRun, loadRun, clearRun, recordRunEnd, markSeen, noteProgress, defaultProfile, checkProfileUnlocks, type UnlockNote } from './game/profile';
 import { lockedContent, isUnlocked, KIND_LABEL } from './game/unlocks';
 import { sfx, setMuted, startMusic, stopMusic, setMood, duckMusic } from './ui/audio';
@@ -288,12 +289,14 @@ function doUseFortune(idx: number) {
   render();
 }
 
-function startRun(seed?: string) {
+function startRun(seed?: string, daily?: string) {
   const text = (seed ?? S.ui.seedInput).trim().toUpperCase() || randomSeedText();
   S.ui.seedInput = '';
   clearRun();
   if (!isUnlocked(S.profile, 'satchel', S.ui.setup.satchelId)) S.ui.setup.satchelId = 'plain';
-  S.run = newRun({ seedText: text, satchelId: S.ui.setup.satchelId, debt: S.ui.setup.debt, locked: lockedContent(S.profile) });
+  S.run = daily
+    ? newRun({ seedText: dailySeed(daily), satchelId: 'plain', debt: 1, locked: dailyLocked(), daily })
+    : newRun({ seedText: text, satchelId: S.ui.setup.satchelId, debt: S.ui.setup.debt, locked: lockedContent(S.profile) });
   S.tut = null;
   S.unlockedNow = [];
   S.ui.selected = [];
@@ -565,8 +568,10 @@ function act(name: string, el: HTMLElement, e: Event) {
     case 'start': startRun(); break;
     case 'new-run': S.run = null; go('setup'); break;
     case 'retry':
-      if (r) { S.ui.setup = { satchelId: r.satchelId, debt: r.debt }; startRun(r.seedText); }
+      if (r?.daily) startRun(undefined, r.daily === dailyKey() ? r.daily : dailyKey());
+      else if (r) { S.ui.setup = { satchelId: r.satchelId, debt: r.debt }; startRun(r.seedText); }
       break;
+    case 'daily': startRun(undefined, dailyKey()); break;
     case 'endless': if (r) { continueEndless(r); sfx.buy(); render(); } break;
     case 'reset-profile': S.ui.confirmReset = true; render(); break;
     case 'reset-profile-no': S.ui.confirmReset = false; render(); break;

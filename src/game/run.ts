@@ -31,6 +31,8 @@ export interface NewRunOptions {
   debt?: number;
   /** Spirit/trinket ids still locked on the player's profile (see unlocks.ts). */
   locked?: string[];
+  /** Marks a Daily Moon run (its date). */
+  daily?: string;
 }
 
 export function newRun(opts: NewRunOptions | string): RunState {
@@ -44,6 +46,7 @@ export function newRun(opts: NewRunOptions | string): RunState {
   const run: RunState = {
     version: RUN_VERSION,
     seedText: o.seedText,
+    daily: o.daily,
     rng: makeRng(seedFromString(o.seedText)),
     satchelId: satchel.id,
     debt,

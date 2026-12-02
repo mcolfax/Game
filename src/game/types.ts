@@ -262,6 +262,10 @@ export interface RunState {
   log: string[];
   tutorial?: string;
   stats: RunStats;
+  /** The Daily Moon's date (YYYY-MM-DD), when this is a daily run. */
+  daily?: string;
+  /** Set when a finished daily run beat the player's best for that day. */
+  dailyNewBest?: boolean;
   /** Lines resting this Tally (the Full Moon). */
   restLines?: string[];
 }

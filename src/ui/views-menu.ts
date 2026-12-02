@@ -6,6 +6,7 @@ import { FORTUNES } from '../game/fortunes';
 import { SEALS, SEAL_IDS } from '../game/seals';
 import { EDITIONS } from '../game/editions';
 import { HOUR_NAMES } from '../game/run';
+import { dailyKey, type DailyResult } from '../game/daily';
 import { fmt } from '../game/scoring';
 import { loadRun, type Profile } from '../game/profile';
 import { UNLOCKS, isUnlocked, unlockFor, unlockKey, unlockName, unlockGlyph, KIND_LABEL, type UnlockDef } from '../game/unlocks';
@@ -50,6 +51,7 @@ export function menuView(): string {
       <nav class="menu-list">
         ${saved ? `<button class="btn primary big" data-act="continue">Continue <small>Night ${saved.night} · ${HOUR_NAMES[saved.hour]} · ${SATCHEL_BY_ID[saved.satchelId]?.name ?? ''}</small></button>` : ''}
         <button class="btn ${saved ? '' : 'primary'} big" data-act="setup">New Run</button>
+        ${dailyButton(p)}
         <button class="btn big" data-act="training">Training ${lessonsLeft > 0 ? `<small>${lessonsLeft} lesson${lessonsLeft > 1 ? 's' : ''} to go</small>` : '<small>all lessons complete ✓</small>'}</button>
         <div class="menu-row">
           <button class="btn" data-act="collection">Collection <small>${unlocked}/${UNLOCKS.length} unlocked</small></button>
@@ -181,8 +183,27 @@ export function collectionView(): string {
   </div>`;
 }
 
+/** "Night 3 · Midnight" or "Won", for a daily result. */
+export function dailyReach(d: Pick<DailyResult, 'won' | 'night' | 'hour'>): string {
+  return d.won ? 'Won ✓' : `Night ${d.night} · ${HOUR_NAMES[d.hour]}`;
+}
+
+export function prettyDay(key: string): string {
+  const [y, m, d] = key.split('-').map(Number);
+  return new Date(y, m - 1, d).toLocaleDateString(undefined, { month: 'short', day: 'numeric' });
+}
+
+function dailyButton(p: Profile): string {
+  const key = dailyKey();
+  const best = p.daily?.[key];
+  return `<button class="btn big daily-btn" data-act="daily">Daily Moon · ${prettyDay(key)}
+    <small>${best ? `your best today: ${dailyReach(best)} · ${best.attempts} ${best.attempts === 1 ? 'try' : 'tries'}` : 'one seed for everyone today'}</small></button>`;
+}
+
 export function recordsView(): string {
   const p = S.profile;
+  const days = Object.keys(p.daily ?? {}).sort().reverse().slice(0, 14);
+  const dailyRows = days.map((k) => { const d = p.daily[k]; return `<tr class="${d.won ? 'won' : ''}"><td>${prettyDay(k)}</td><td>${dailyReach(d)}</td><td>${fmt(d.paid)}</td><td>${fmt(d.bestTally)}</td><td>${d.attempts}</td></tr>`; }).join('');
   const rows = p.history.map((h) => `<tr class="${h.won ? 'won' : ''}">
     <td>${new Date(h.date).toLocaleDateString()}</td><td>${SATCHEL_BY_ID[h.satchelId]?.name ?? h.satchelId}</td><td>${h.debt}</td>
     <td>${h.won ? (h.endless ? `Won · endless to N${h.night}` : 'Won') : `Night ${h.night} · ${HOUR_NAMES[h.hour]}`}</td><td>${fmt(h.bestTally)}</td><td><code>${h.seed}</code></td></tr>`).join('');
@@ -194,6 +215,8 @@ export function recordsView(): string {
         <div><label>Furthest night</label><b>${p.furthestNight}</b></div><div><label>Best Tally</label><b>${fmt(p.bestTally)}</b></div>
         <div><label>Highest Debt won</label><b>${p.maxDebtWon || '—'}</b></div><div><label>Lessons</label><b>${p.lessonsDone.length}/${LESSONS.length}</b></div>
       </div>
+      <h2>Daily Moon</h2>
+      ${dailyRows ? `<table class="history"><thead><tr><th>Day</th><th>Best result</th><th>Debt paid</th><th>Best Tally</th><th>Tries</th></tr></thead><tbody>${dailyRows}</tbody></table>` : '<p class="muted">No daily runs yet. Everyone gets the same seed each day.</p>'}
       <h2>Recent runs</h2>
       ${rows ? `<table class="history"><thead><tr><th>Date</th><th>Satchel</th><th>Debt</th><th>Result</th><th>Best Tally</th><th>Seed</th></tr></thead><tbody>${rows}</tbody></table>` : '<p class="muted">No runs yet. The Moon is waiting.</p>'}
       <div class="danger">${S.ui.confirmReset

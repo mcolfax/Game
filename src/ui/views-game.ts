@@ -18,6 +18,7 @@ import { S } from './store';
 import { suitSvg } from './icons';
 import { tileHtml, trinketInfoHtml, trinketSlotHtml, spiritInfoHtml, editionTag, ENH_INFO, SUIT_NAME, tileName, g, fortuneInfoHtml } from './components';
 import { moonArt } from './icons';
+import { dailyReach, prettyDay } from './views-menu';
 
 function rackHtml(r: RunState, inShop: boolean): string {
   const boss = activeBoss(r);
@@ -177,7 +178,7 @@ function runInfoCard(r: RunState): string {
   return `<section class="side-card run-info">
     <div><span>Satchel</span><b>${sat.name}</b></div>
     <div title="${esc2(DEBTS[r.debt - 1].desc)}"><span>Debt</span><b>${r.debt}</b></div>
-    <div><span>Seed</span><b class="mono">${r.seedText}</b></div>
+    <div><span>Seed</span><b class="mono">${r.daily ? `<span class="daily-tag">Daily · ${prettyDay(r.daily)}</span>` : r.seedText}</b></div>
   </section>`;
 }
 
@@ -511,6 +512,15 @@ function finalBagHtml(r: RunState): string {
   </section>`;
 }
 
+function dailyEndHtml(r: RunState): string {
+  const best = S.profile.daily?.[r.daily!];
+  return `<div class="daily-end ${r.dailyNewBest ? 'new' : ''}">
+    <b>Daily Moon · ${prettyDay(r.daily!)}</b>
+    <span>${r.dailyNewBest ? 'New personal best for today!' : best ? `Today's best: ${dailyReach(best)} · ${fmt(best.paid)} debt paid` : ''}</span>
+    ${best ? `<small>${best.attempts} ${best.attempts === 1 ? 'try' : 'tries'} today · Retry plays today's seed again</small>` : ''}
+  </div>`;
+}
+
 export function endView(r: RunState): string {
   const won = r.phase === 'victory';
   const sat = SATCHEL_BY_ID[r.satchelId];
@@ -521,6 +531,7 @@ export function endView(r: RunState): string {
       <h1>${won ? 'Dawn, Debt-Free' : r.endless ? 'The Endless Night Ends' : 'The Moon Collects'}</h1>
       <p class="sub">${won ? `Eight nights paid in full${BOSS_BY_ID[r.bossId]?.finale ? `, and ${BOSS_BY_ID[r.bossId].name} sent home` : ''}. The Moon tips its hat.` : r.gameOverReason}</p>
       ${!won && r.stats.death ? `<p class="cause">${r.stats.death}</p>` : ''}
+      ${r.daily ? dailyEndHtml(r) : ''}
       ${S.unlockedNow.length ? `<div class="unlocks"><h3>Unlocked for every future run</h3><div class="unlock-cards">${S.unlockedNow.map((u) => `<div class="unlock-card k-${u.kind}">
           <span class="u-glyph">${g(u.glyph)}</span><small>${u.kind === 'debt' ? 'Debt level' : KIND_LABEL[u.kind]}</small><b>${u.name}</b><p>${u.cond}</p></div>`).join('')}</div></div>` : ''}
       <div class="title-actions">
