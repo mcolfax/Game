@@ -45,6 +45,9 @@ export interface LineResult {
   pattern: PatternId;
   tiles: Tile[];
   faces: Face[];
+  /** Chips and Mult this line added (pattern plus its tiles), for the end-of-run breakdown. */
+  chips?: number;
+  mult?: number;
 }
 
 export interface TrinketInst {
@@ -254,5 +257,23 @@ export interface RunState {
   /** Messages from abilities that fire outside scoring (e.g. on place), drained by the UI. */
   log: string[];
   tutorial?: string;
-  stats: { bestTally: number; tallies: number; bestLines: number; goldEarned: number; spiritsBought: number; fortunesUsed: number };
+  stats: RunStats;
+}
+
+/** One hour of the run as it was played, for the end-of-run chart. */
+export interface HourLog { night: number; hour: number; target: number; score: number; tallies: number[]; bossId?: string; paid: boolean }
+
+/** The run's highest Tally, snapshotted so the end screen can show where the score came from. */
+export interface BestTally {
+  total: number; chips: number; mult: number; night: number; hour: number;
+  cells: (Tile | null)[];
+  lines: { lineId: string; label: string; pattern: PatternId; chips: number; mult: number }[];
+}
+
+export interface RunStats {
+  bestTally: number; tallies: number; bestLines: number; goldEarned: number; spiritsBought: number; fortunesUsed: number;
+  hours: HourLog[];
+  best: BestTally | null;
+  /** Why the run ended, in plain words (empty on a win). */
+  death: string;
 }

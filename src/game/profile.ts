@@ -160,6 +160,9 @@ export function loadRun(): RunState | null {
     run.fortunes ??= [];
     run.pack ??= null;
     run.stats.fortunesUsed ??= 0;
+    run.stats.hours ??= [];
+    run.stats.best ??= null;
+    run.stats.death ??= '';
     return run;
   } catch {
     return null;

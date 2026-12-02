@@ -1,5 +1,5 @@
 import { KIND_LABEL } from '../game/unlocks';
-import type { PackOption, RunState, ShopItem, Tile } from '../game/types';
+import type { BestTally, HourLog, PackOption, RunState, ShopItem, Tile } from '../game/types';
 import {
   activeBoss, isSealed, openCells, handSize, titheFor, targetFor, sellPrice, canSell, trinketSlots, spirits, spiritSlots,
   checkBuy, price, spiritSellPrice, spiritUpgradeCost, MAX_SPIRIT_LEVEL, HOUR_NAMES, NIGHTS, ERASER_COST,
@@ -170,9 +170,9 @@ function patternsModal(r: RunState): string {
 }
 
 /** Counts of tiles by suit (rows) and number (columns). */
-function bagGrid(tiles: Tile[], all: Tile[]): string {
+function bagGrid(tiles: Tile[], all: Tile[], sumLabel = 'Left'): string {
   const suits = ['coin', 'moon', 'knot'] as const;
-  const head = `<tr><th></th>${[1, 2, 3, 4, 5, 6, 7, 8, 9].map((n) => `<th>${n}</th>`).join('')}<th>Left</th></tr>`;
+  const head = `<tr><th></th>${[1, 2, 3, 4, 5, 6, 7, 8, 9].map((n) => `<th>${n}</th>`).join('')}<th>${sumLabel}</th></tr>`;
   const rows = suits.map((su) => {
     const cells = [1, 2, 3, 4, 5, 6, 7, 8, 9].map((n) => {
       const c = tiles.filter((t) => !t.spirit && t.suit === su && t.rank === n).length;
@@ -424,30 +424,97 @@ export function shopView(r: RunState): string {
   </div>`;
 }
 
+const compact = (n: number) => n >= 1e6 ? `${+(n / 1e6).toFixed(1)}M` : n >= 1e3 ? `${+(n / 1e3).toFixed(1)}k` : `${Math.round(n)}`;
+
+/** Score paid vs debt owed for every hour played, on a log scale (debts grow fast). */
+function runChart(hours: HourLog[]): string {
+  if (!hours.length) return '';
+  const W = 480, H = 180, L = 40, R = 14, T = 14, B = 30;
+  const vals = hours.flatMap((h) => [h.target, Math.max(1, h.score)]);
+  const lo = Math.log10(Math.max(1, Math.min(...vals) * 0.7));
+  const hi = Math.log10(Math.max(...vals) * 1.3);
+  const x = (i: number) => (hours.length === 1 ? (L + W - R) / 2 : L + (i * (W - L - R)) / (hours.length - 1));
+  const y = (v: number) => T + (1 - (Math.log10(Math.max(1, v)) - lo) / (hi - lo || 1)) * (H - T - B);
+  const ticks: number[] = [];
+  for (let e = Math.ceil(lo); e <= Math.floor(hi); e++) for (const m of [1, 3]) { const v = m * 10 ** e; if (Math.log10(v) >= lo && Math.log10(v) <= hi) ticks.push(v); }
+  const grid = ticks.map((v) => `<line class="ch-grid" x1="${L}" x2="${W - R}" y1="${y(v)}" y2="${y(v)}"/><text class="ch-tick" x="${L - 6}" y="${y(v) + 4}" text-anchor="end">${compact(v)}</text>`).join('');
+  const nights = hours.map((h, i) => (h.hour === 0 || i === 0 ? `<text class="ch-tick" x="${x(i)}" y="${H - 10}" text-anchor="${hours.length === 1 ? 'middle' : 'start'}">N${h.night}</text>${i ? `<line class="ch-night" x1="${x(i) - 0.5 * (x(1) - x(0))}" x2="${x(i) - 0.5 * (x(1) - x(0))}" y1="${T}" y2="${H - B}"/>` : ''}` : '')).join('');
+  const path = (f: (h: HourLog) => number) => hours.map((h, i) => `${i ? 'L' : 'M'}${x(i).toFixed(1)},${y(f(h)).toFixed(1)}`).join('');
+  const pts = hours.map((h, i) => {
+    const tip = `Night ${h.night} · ${HOUR_NAMES[h.hour]}${h.bossId ? ` (${BOSS_BY_ID[h.bossId].name})` : ''}: paid ${fmt(h.score)} of ${fmt(h.target)} in ${h.tallies.length} ${h.tallies.length === 1 ? 'Tally' : 'Tallies'}`;
+    return `<g class="ch-pt ${h.paid ? 'ok' : 'miss'}"><title>${tip}</title><circle class="ch-hit" cx="${x(i)}" cy="${y(h.score)}" r="12"/>
+      <circle class="ch-score" cx="${x(i)}" cy="${y(h.score)}" r="${h.bossId ? 5 : 4}"/></g>`;
+  }).join('');
+  return `<figure class="run-chart">
+    <figcaption><b>Your ledger, hour by hour</b><span class="ch-legend"><i class="lg-score"></i>Paid <i class="lg-debt"></i>Debt owed <small>(log scale · larger dots are Collectors)</small></span></figcaption>
+    <svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Score paid versus debt owed for each of ${hours.length} hours">
+      ${grid}${nights}
+      <path class="ch-debt" d="${path((h) => h.target)}"/>
+      <path class="ch-line" d="${path((h) => Math.max(1, h.score))}"/>
+      ${pts}
+    </svg></figure>`;
+}
+
+function bestTallyHtml(b: BestTally): string {
+  const lineChips = b.lines.reduce((a, l) => a + l.chips, 0);
+  const lineMult = b.lines.reduce((a, l) => a + l.mult, 0);
+  const restC = b.chips - lineChips, restM = b.mult - lineMult;
+  const num = (n: number) => fmt(Math.round(n * 10) / 10);
+  const rows = b.lines.map((l) => `<tr><td>${l.label}</td><td class="pat">${PATTERNS[l.pattern].name}</td><td class="c">+${num(l.chips)}</td><td class="m">+${num(l.mult)}</td></tr>`).join('');
+  const rest = Math.abs(restC) > 0.05 || Math.abs(restM) > 0.05
+    ? `<tr class="rest"><td colspan="2">Held spirits, trinkets & ×Mult</td><td class="c">${restC >= 0 ? '+' : ''}${num(restC)}</td><td class="m">${restM >= 0 ? '+' : ''}${num(restM)}</td></tr>` : '';
+  return `<section class="best-tally">
+    <h3>Best Tally · ${fmt(b.total)} <small>Night ${b.night} · ${HOUR_NAMES[b.hour]}</small></h3>
+    <div class="bt-body">
+      <div class="mini-loom">${b.cells.map((t) => (t ? tileHtml(t, { cls: 'mini' }) : '<div class="mini-empty"></div>')).join('')}</div>
+      <table class="bt-lines"><tr><th>Line</th><th>Pattern</th><th>Chips</th><th>Mult</th></tr>${rows}${rest}
+        <tr class="sum"><td colspan="2">Total</td><td class="c">${num(b.chips)}</td><td class="m">×${num(b.mult)}</td></tr></table>
+    </div></section>`;
+}
+
+function finalBagHtml(r: RunState): string {
+  const sp = spirits(r);
+  const enh = r.bag.filter((t) => t.enh !== 'none').length;
+  const eds = r.bag.filter((t) => t.edition !== 'base').length;
+  const seals = r.bag.filter((t) => t.seal).length;
+  const extras = [enh && `${enh} enhanced`, eds && `${eds} with an Edition`, seals && `${seals} sealed`].filter(Boolean).join(' · ');
+  return `<section class="final-bag"><h3>Final bag · ${r.bag.length} tiles</h3>
+    ${bagGrid(r.bag, r.bag, 'All')}
+    <p class="muted">${sp.length ? `Spirits: ${sp.map((t) => `<span class="fb-sp" data-tip="tile:${t.id}">${g(SPIRIT_BY_ID[t.spirit!.id].glyph)} ${SPIRIT_BY_ID[t.spirit!.id].name}</span>`).join(', ')}` : 'No Spirit Tiles'}${extras ? ` · ${extras}` : ''}</p>
+  </section>`;
+}
+
 export function endView(r: RunState): string {
   const won = r.phase === 'victory';
   const sat = SATCHEL_BY_ID[r.satchelId];
+  const hours = r.stats.hours ?? [];
   return `<div class="screen end ${won ? 'won' : 'lost'}">
     <div class="sheet">
       ${moonArt()}
       <h1>${won ? 'Dawn, Debt-Free' : r.endless ? 'The Endless Night Ends' : 'The Moon Collects'}</h1>
       <p class="sub">${won ? 'Eight nights paid in full. The Moon tips its hat.' : r.gameOverReason}</p>
+      ${!won && r.stats.death ? `<p class="cause">${r.stats.death}</p>` : ''}
       ${S.unlockedNow.length ? `<div class="unlocks"><h3>Unlocked for every future run</h3><div class="unlock-cards">${S.unlockedNow.map((u) => `<div class="unlock-card k-${u.kind}">
           <span class="u-glyph">${g(u.glyph)}</span><small>${u.kind === 'debt' ? 'Debt level' : KIND_LABEL[u.kind]}</small><b>${u.name}</b><p>${u.cond}</p></div>`).join('')}</div></div>` : ''}
-      <ul class="stats">
-        <li><span>Reached</span><b>Night ${r.night} · ${HOUR_NAMES[r.hour]}</b></li>
-        <li><span>Satchel · Debt</span><b>${sat.name} · ${r.debt}</b></li>
-        <li><span>Best Tally</span><b>${fmt(r.stats.bestTally)}</b></li>
-        <li><span>Most lines in one Tally</span><b>${r.stats.bestLines}</b></li>
-        <li><span>Spirits gathered</span><b>${spirits(r).map((t) => g(SPIRIT_BY_ID[t.spirit!.id].glyph)).join(' ') || '—'}</b></li>
-        <li><span>Seed</span><b>${r.seedText}</b></li>
-      </ul>
       <div class="title-actions">
         ${won ? '<button class="btn primary big" data-act="endless">Keep Weaving (Endless) →</button>' : ''}
         <button class="btn ${won ? '' : 'primary big'}" data-act="new-run">New Run</button>
         <button class="btn" data-act="retry">Retry Seed</button>
         <button class="btn" data-act="menu">Main Menu</button>
       </div>
+      ${runChart(hours)}
+      <div class="end-grid">
+        ${r.stats.best ? bestTallyHtml(r.stats.best) : ''}
+        <ul class="stats">
+          <li><span>Reached</span><b>Night ${r.night} · ${HOUR_NAMES[r.hour]}</b></li>
+          <li><span>Satchel · Debt</span><b>${sat.name} · ${r.debt}</b></li>
+          <li><span>Tallies · Fortunes used</span><b>${r.stats.tallies} · ${r.stats.fortunesUsed}</b></li>
+          <li><span>Most lines in one Tally</span><b>${r.stats.bestLines}</b></li>
+          <li><span>Gold earned</span><b>$${r.stats.goldEarned}</b></li>
+          <li><span>Seed</span><b>${r.seedText}</b></li>
+        </ul>
+      </div>
+      ${finalBagHtml(r)}
     </div>
   </div>`;
 }

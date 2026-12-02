@@ -1,14 +1,14 @@
 import type { Edition, Enh, PatternId, Reward, RunState, ShopItem, Suit, Tile, TrinketDef, TrinketInst, BossDef, PackKind, PackOption, Seal } from './types';
 import type { ScoreResult } from './scoring';
 import { makeRng, seedFromString, shuffle, pick, int, chance, weighted } from './rng';
-import { PATTERN_ORDER, REAL_SUITS } from './patterns';
+import { PATTERNS, PATTERN_ORDER, REAL_SUITS } from './patterns';
 import { TRINKETS, TRINKET_BY_ID } from './trinkets';
 import { BOSSES, BOSS_BY_ID } from './bosses';
 import { SPIRITS, SPIRIT_BY_ID, spiritSellPrice, spiritUpgradeCost } from './spirits';
 import { EDITIONS, rollEdition } from './editions';
 import { DEBTS, SATCHEL_BY_ID, baseMods } from './satchels';
 import { FORTUNE_BY_ID, FORTUNES, canTarget, fortuneSlots, gainFortune } from './fortunes';
-import { SEAL_IDS } from './seals';
+import { SEAL_IDS, SEALS } from './seals';
 
 export const RUN_VERSION = 3;
 export const NIGHTS = 8;
@@ -76,7 +76,7 @@ export function newRun(opts: NewRunOptions | string): RunState {
     reward: null,
     gameOverReason: '',
     log: [],
-    stats: { bestTally: 0, tallies: 0, bestLines: 0, goldEarned: 0, spiritsBought: 0, fortunesUsed: 0 },
+    stats: { bestTally: 0, tallies: 0, bestLines: 0, goldEarned: 0, spiritsBought: 0, fortunesUsed: 0, hours: [], best: null, death: '' },
   };
   for (const [suit, rank] of satchel.tiles) run.bag.push(makeTile(run, suit, rank, suit === 'omen' ? 'none' : satchel.enh ?? 'none'));
   for (const id of satchel.trinkets ?? []) run.trinkets.push(makeTrinket(run, id));
@@ -266,6 +266,7 @@ export function applyTally(run: RunState, res: ScoreResult): void {
     run.gold -= paid;
     if (paid) run.log.push(`The Toll Keeper takes $${paid}`);
   }
+  logTally(run, res);
   run.stats.bestTally = Math.max(run.stats.bestTally, res.total);
   run.stats.bestLines = Math.max(run.stats.bestLines, res.lines.length);
   const broken = new Set(res.shattered);
@@ -283,6 +284,28 @@ export function applyTally(run: RunState, res: ScoreResult): void {
   } else if (run.talliesLeft <= 0) {
     run.phase = 'gameover';
     run.gameOverReason = run.hour === 2 ? 'The Collector left unpaid. The Moon remembers.' : `${HOUR_NAMES[run.hour]} passed and your ledger came up short.`;
+    run.stats.death = deathCause(run);
+  }
+  const h = run.stats.hours[run.stats.hours.length - 1];
+  if (h) h.paid = run.score >= run.target;
+}
+
+/** Record this Tally in the hour log and keep a snapshot of the best Tally of the run. */
+function logTally(run: RunState, res: ScoreResult): void {
+  const hours = run.stats.hours;
+  let h = hours[hours.length - 1];
+  if (!h || h.night !== run.night || h.hour !== run.hour) {
+    h = { night: run.night, hour: run.hour, target: run.target, score: 0, tallies: [], bossId: run.hour === 2 ? run.bossId : undefined, paid: false };
+    hours.push(h);
+  }
+  h.score = run.score;
+  h.tallies.push(res.total);
+  if (res.total > (run.stats.best?.total ?? 0)) {
+    run.stats.best = {
+      total: res.total, chips: res.chips, mult: res.mult, night: run.night, hour: run.hour,
+      cells: run.grid.map((t) => (t ? { ...t, spirit: t.spirit ? { ...t.spirit } : undefined } : null)),
+      lines: res.lines.map((l) => ({ lineId: l.line.id, label: l.line.label, pattern: l.pattern, chips: l.chips ?? 0, mult: l.mult ?? 0 })),
+    };
   }
 }
 
@@ -315,6 +338,7 @@ export function collectReward(run: RunState): void {
     if (run.gold < run.reward.tithe) {
       run.phase = 'gameover';
       run.gameOverReason = `You could not pay the Moon's tithe of $${run.reward.tithe}.`;
+      run.stats.death = `You had $${run.gold} after the hour's pay, $${run.reward.tithe - run.gold} short of the tithe. Each night's tithe grows, so keep some gold back in the Night Market.`;
       return;
     }
     run.gold -= run.reward.tithe;
@@ -732,3 +756,64 @@ export function sellFortune(run: RunState, idx: number): boolean {
 export { fortuneSlots };
 
 export { spiritSellPrice, spiritUpgradeCost };
+
+const n0 = (n: number) => Math.round(n).toLocaleString('en-US');
+const plural = (n: number, one: string, many = `${one}s`) => `${n} ${n === 1 ? one : many}`;
+function listAnd(xs: string[]): string {
+  return xs.length <= 1 ? (xs[0] ?? '') : `${xs.slice(0, -1).join(', ')} and ${xs[xs.length - 1]}`;
+}
+
+/** A plain-words account of why the hour was lost: how short, and what the Collector took away. */
+export function deathCause(run: RunState): string {
+  const short = run.target - run.score;
+  const h = run.stats.hours[run.stats.hours.length - 1];
+  const best = h ? Math.max(0, ...h.tallies) : 0;
+  const parts = [`You paid ${n0(run.score)} of ${n0(run.target)}, short by ${n0(short)} (${Math.round((short / run.target) * 100)}%).`];
+  if (h?.tallies.length) parts.push(`Your best Tally this hour scored ${n0(best)} across ${plural(h.tallies.length, 'Tally', 'Tallies')}.`);
+  const boss = activeBoss(run);
+  if (!boss) return parts.join(' ');
+  const bag = run.bag;
+  let why = '';
+  switch (boss.id) {
+    case 'tax_man': why = 'The Tax Man sealed the center cell, which sits on 4 of the 8 lines.'; break;
+    case 'corners': why = 'The Warden sealed a corner, so 3 of your 8 lines could never score.'; break;
+    case 'weaver': why = 'The Weaver shut both diagonals: 2 of your 8 lines.'; break;
+    case 'crooked': why = 'The Crooked Mirror shut all 3 rows.'; break;
+    case 'gate': why = 'The Gatekeeper shut all 3 columns.'; break;
+    case 'fog': why = 'The Fog hid the suits in your hand, so suit patterns were guesswork.'; break;
+    case 'ox': why = `The Ox took a Tally: you had ${h?.tallies.length ?? 0} instead of ${(h?.tallies.length ?? 0) + 1}.`; break;
+    case 'glutton': why = `The Glutton cut your hand to ${handSize(run)} tiles.`; break;
+    case 'ash': why = 'The Ash Widow took all your Burns, so you could not dig for better tiles.'; break;
+    case 'toll_keeper': why = 'The Toll Keeper charged $2 every Tally.'; break;
+    case 'thief': {
+      const t = run.trinkets[0];
+      why = t ? `The Thief silenced your leftmost trinket, ${TRINKET_BY_ID[t.id].name}.` : 'The Thief came for a trinket you did not have.';
+      break;
+    }
+    case 'hollow_monk': {
+      const n = spirits(run).length;
+      why = n ? `The Hollow Monk silenced your ${plural(n, 'Spirit Tile')}.` : 'The Hollow Monk had no spirits to silence: the score was simply short.';
+      break;
+    }
+    case 'ink_thief': {
+      const counts = new Map<string, number>();
+      const add = (k: string) => counts.set(k, (counts.get(k) ?? 0) + 1);
+      for (const t of bag) {
+        if (t.enh !== 'none') add(t.enh[0].toUpperCase() + t.enh.slice(1));
+        if (t.edition !== 'base') add(EDITIONS[t.edition].name);
+        if (t.seal) add(SEALS[t.seal].name);
+      }
+      const xs = [...counts].sort((a, b) => b[1] - a[1]).map(([k, n]) => `${n} ${k}`);
+      why = xs.length ? `The Ink Thief silenced your ${listAnd(xs)} tiles.` : 'The Ink Thief found no enhanced tiles to silence: the score was simply short.';
+      break;
+    }
+    case 'sleeper': {
+      const lv = PATTERN_ORDER.filter((p) => run.levels[p] > 1).sort((a, b) => run.levels[b] - run.levels[a]).map((p) => `${PATTERNS[p].name} Lv ${run.levels[p]}`);
+      why = lv.length ? `The Sleeper scored every pattern at level 1, undoing your ${listAnd(lv.slice(0, 3))}.` : 'The Sleeper scored every pattern at level 1.';
+      break;
+    }
+    default: why = `${boss.name}: ${boss.desc}`;
+  }
+  parts.push(why);
+  return parts.join(' ');
+}

@@ -126,6 +126,7 @@ export function scoreTally(run: RunState): ScoreResult {
     if (!ev) continue;
     const res: LineResult = { line, pattern: ev.pattern, tiles: tiles as Tile[], faces: ev.faces };
     ctx.lines.push(res);
+    const before = { chips: ctx.chips, mult: ctx.mult };
 
     const pv = patternValue(ev.pattern, boss?.flatLevels ? 1 : run.levels[ev.pattern]);
     const lineTimes = 1
@@ -150,6 +151,8 @@ export function scoreTally(run: RunState): ScoreResult {
 
     for (const s of spirits) s.def.onLine?.(ctx, s.tile, s.cell, res);
     for (const { t, def } of trinkets) def.onLine?.(ctx, t, res);
+    res.chips = ctx.chips - before.chips;
+    res.mult = ctx.mult - before.mult;
   }
 
   for (const h of held) SPIRIT_BY_ID[h.spirit!.id].onHeld?.(ctx, h);
