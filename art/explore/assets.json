@@ -1,0 +1,146 @@
+[
+ {
+  "id": "woodblock.lantern_boy",
+  "kind": "card",
+  "look": "woodblock",
+  "subject": "Lantern Boy, a common night-market spirit: a cheerful small boy carrying a glowing paper lantern on a bamboo pole, who lights the market one stall at a time."
+ },
+ {
+  "id": "woodblock.tax_man",
+  "kind": "card",
+  "look": "woodblock",
+  "subject": "The Tax Man, a Collector who comes at the end of the night to seal part of your board: a gaunt, fussy bureaucrat in a long official's robe and tall black hat, clutching an abacus and a big wax seal; wry and a little comic, not scary."
+ },
+ {
+  "id": "woodblock.old_moon",
+  "kind": "card",
+  "look": "woodblock",
+  "subject": "The Old Moon, your sleepy creditor: a round, kindly, drowsy full moon with a soft face and half-closed eyes, napping on a little cloud."
+ },
+ {
+  "id": "lacquer.lantern_boy",
+  "kind": "card",
+  "look": "lacquer",
+  "subject": "Lantern Boy, a common night-market spirit: a cheerful small boy carrying a glowing paper lantern on a bamboo pole, who lights the market one stall at a time."
+ },
+ {
+  "id": "lacquer.tax_man",
+  "kind": "card",
+  "look": "lacquer",
+  "subject": "The Tax Man, a Collector who comes at the end of the night to seal part of your board: a gaunt, fussy bureaucrat in a long official's robe and tall black hat, clutching an abacus and a big wax seal; wry and a little comic, not scary."
+ },
+ {
+  "id": "lacquer.old_moon",
+  "kind": "card",
+  "look": "lacquer",
+  "subject": "The Old Moon, your sleepy creditor: a round, kindly, drowsy full moon with a soft face and half-closed eyes, napping on a little cloud."
+ },
+ {
+  "id": "inkwash.lantern_boy",
+  "kind": "card",
+  "look": "inkwash",
+  "subject": "Lantern Boy, a common night-market spirit: a cheerful small boy carrying a glowing paper lantern on a bamboo pole, who lights the market one stall at a time."
+ },
+ {
+  "id": "inkwash.tax_man",
+  "kind": "card",
+  "look": "inkwash",
+  "subject": "The Tax Man, a Collector who comes at the end of the night to seal part of your board: a gaunt, fussy bureaucrat in a long official's robe and tall black hat, clutching an abacus and a big wax seal; wry and a little comic, not scary."
+ },
+ {
+  "id": "inkwash.old_moon",
+  "kind": "card",
+  "look": "inkwash",
+  "subject": "The Old Moon, your sleepy creditor: a round, kindly, drowsy full moon with a soft face and half-closed eyes, napping on a little cloud."
+ },
+ {
+  "id": "papercut.lantern_boy",
+  "kind": "card",
+  "look": "papercut",
+  "subject": "Lantern Boy, a common night-market spirit: a cheerful small boy carrying a glowing paper lantern on a bamboo pole, who lights the market one stall at a time."
+ },
+ {
+  "id": "papercut.tax_man",
+  "kind": "card",
+  "look": "papercut",
+  "subject": "The Tax Man, a Collector who comes at the end of the night to seal part of your board: a gaunt, fussy bureaucrat in a long official's robe and tall black hat, clutching an abacus and a big wax seal; wry and a little comic, not scary."
+ },
+ {
+  "id": "papercut.old_moon",
+  "kind": "card",
+  "look": "papercut",
+  "subject": "The Old Moon, your sleepy creditor: a round, kindly, drowsy full moon with a soft face and half-closed eyes, napping on a little cloud."
+ },
+ {
+  "id": "gouache.lantern_boy",
+  "kind": "card",
+  "look": "gouache",
+  "subject": "Lantern Boy, a common night-market spirit: a cheerful small boy carrying a glowing paper lantern on a bamboo pole, who lights the market one stall at a time."
+ },
+ {
+  "id": "gouache.tax_man",
+  "kind": "card",
+  "look": "gouache",
+  "subject": "The Tax Man, a Collector who comes at the end of the night to seal part of your board: a gaunt, fussy bureaucrat in a long official's robe and tall black hat, clutching an abacus and a big wax seal; wry and a little comic, not scary."
+ },
+ {
+  "id": "gouache.old_moon",
+  "kind": "card",
+  "look": "gouache",
+  "subject": "The Old Moon, your sleepy creditor: a round, kindly, drowsy full moon with a soft face and half-closed eyes, napping on a little cloud."
+ },
+ {
+  "id": "shadowpuppet.lantern_boy",
+  "kind": "card",
+  "look": "shadowpuppet",
+  "subject": "Lantern Boy, a common night-market spirit: a cheerful small boy carrying a glowing paper lantern on a bamboo pole, who lights the market one stall at a time."
+ },
+ {
+  "id": "shadowpuppet.tax_man",
+  "kind": "card",
+  "look": "shadowpuppet",
+  "subject": "The Tax Man, a Collector who comes at the end of the night to seal part of your board: a gaunt, fussy bureaucrat in a long official's robe and tall black hat, clutching an abacus and a big wax seal; wry and a little comic, not scary."
+ },
+ {
+  "id": "shadowpuppet.old_moon",
+  "kind": "card",
+  "look": "shadowpuppet",
+  "subject": "The Old Moon, your sleepy creditor: a round, kindly, drowsy full moon with a soft face and half-closed eyes, napping on a little cloud."
+ },
+ {
+  "id": "woodblock.jade_frog",
+  "kind": "icon",
+  "look": "woodblock",
+  "subject": "Jade Frog, a lucky charm: a small carved green jade frog sitting on a stack of round coins with square holes."
+ },
+ {
+  "id": "lacquer.jade_frog",
+  "kind": "icon",
+  "look": "lacquer",
+  "subject": "Jade Frog, a lucky charm: a small carved green jade frog sitting on a stack of round coins with square holes."
+ },
+ {
+  "id": "inkwash.jade_frog",
+  "kind": "icon",
+  "look": "inkwash",
+  "subject": "Jade Frog, a lucky charm: a small carved green jade frog sitting on a stack of round coins with square holes."
+ },
+ {
+  "id": "papercut.jade_frog",
+  "kind": "icon",
+  "look": "papercut",
+  "subject": "Jade Frog, a lucky charm: a small carved green jade frog sitting on a stack of round coins with square holes."
+ },
+ {
+  "id": "gouache.jade_frog",
+  "kind": "icon",
+  "look": "gouache",
+  "subject": "Jade Frog, a lucky charm: a small carved green jade frog sitting on a stack of round coins with square holes."
+ },
+ {
+  "id": "shadowpuppet.jade_frog",
+  "kind": "icon",
+  "look": "shadowpuppet",
+  "subject": "Jade Frog, a lucky charm: a small carved green jade frog sitting on a stack of round coins with square holes."
+ }
+]
