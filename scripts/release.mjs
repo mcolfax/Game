@@ -1,5 +1,5 @@
 // Set the game's version everywhere it lives: `npm run release -- 0.9.1`
-// Then commit and push the tag it prints; the Desktop release workflow builds and publishes it.
+// Then commit and push; the Desktop release workflow builds and publishes the new version.
 import { readFileSync, writeFileSync } from 'node:fs';
 
 const v = process.argv[2];
@@ -13,4 +13,4 @@ edit('src-tauri/tauri.conf.json', (s) => s.replace(/"version": "[^"]+"/, `"versi
 edit('src-tauri/Cargo.toml', (s) => s.replace(/^version = "[^"]+"/m, `version = "${v}"`));
 edit('src-tauri/Cargo.lock', (s) => s.replace(/(name = "debt-to-the-moon"\nversion = )"[^"]+"/, `$1"${v}"`));
 edit('package-lock.json', (s) => s.replace(/^(\s{2}"version": )"[^"]+"/m, `$1"${v}"`).replace(/("packages": \{\s*"": \{\s*"name": "[^"]+",\s*"version": )"[^"]+"/, `$1"${v}"`));
-console.log(`Version set to ${v}. Now:\n  git commit -am "Release v${v}" && git tag v${v} && git push && git push origin v${v}`);
+console.log(`Version set to ${v}. Now:\n  git commit -am "Release v${v}" && git push`);

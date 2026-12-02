@@ -23,10 +23,10 @@ game. Saves are kept across updates.
 
 ```bash
 npm run release -- 0.9.1        # sets the version in every file
-git commit -am "Release v0.9.1"
-git tag v0.9.1 && git push && git push origin v0.9.1
+git commit -am "Release v0.9.1" && git push
 ```
-Pushing the tag starts the **Desktop release** workflow (GitHub → Actions). In about 15 minutes the new Mac,
+A push that changes the version starts the **Desktop release** workflow (GitHub → Actions); a version that
+is already released is skipped. Pushing a tag such as `v0.9.1` works too. In about 15 minutes the new Mac,
 Windows and Linux builds are on the releases page, and installed games pick them up on their next launch.
 The version number must go up each time, or installed copies won't see the release as newer.
 
