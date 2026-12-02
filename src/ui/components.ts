@@ -68,7 +68,7 @@ export function fortuneInfoHtml(f: FortuneDef): string {
   return `<div class="info fortune-info">
     <div class="info-head"><span class="info-glyph fortune-g">${g(f.glyph)}</span><div><b>${f.name}</b><small>Fortune · ${f.group}</small></div></div>
     <p>${f.desc}</p>
-    ${f.playOnly ? '<p class="next-lv">Use while playing an hour.</p>' : f.target ? '<p class="next-lv">Select tiles in your hand (or in a Fortune Pack), then use it.</p>' : ''}
+    ${f.playOnly ? '<p class="next-lv">Use while playing a round.</p>' : f.target ? '<p class="next-lv">Select tiles in your hand (or in a Fortune Pack), then use it.</p>' : ''}
   </div>`;
 }
 

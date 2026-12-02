@@ -19,7 +19,7 @@ export interface SpiritDef {
   rank: number;
   impact: Impact;
   /** Where the ability lives, shown as a tag: placed / scored / held / board / hour. */
-  trigger: 'On place' | 'When scored' | 'While held' | 'On the Loom' | 'End of hour' | 'Passive';
+  trigger: 'On place' | 'When scored' | 'While held' | 'On the Loom' | 'End of round' | 'Passive';
   flavor: string;
   desc(lv: number, n: number): string;
   faces?(lv: number): Face[];
@@ -197,8 +197,8 @@ export const SPIRITS: SpiritDef[] = [
   },
   {
     id: 'moneylender', name: 'Moneylender', glyph: '⚜', rarity: 'uncommon', cost: 6, suit: 'coin', rank: 6,
-    impact: 'Economy', trigger: 'End of hour', flavor: 'He always gets paid first.',
-    desc: (l) => `Earn $${lv(l, [2, 3, 5])} at the end of every hour (just needs to be in your bag).`,
+    impact: 'Economy', trigger: 'End of round', flavor: 'He always gets paid first.',
+    desc: (l) => `Earn $${lv(l, [2, 3, 5])} at the end of every round (just needs to be in your bag).`,
     onHourEnd: (_r, s) => L(s, [2, 3, 5]),
   },
   {

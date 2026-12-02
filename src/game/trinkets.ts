@@ -90,7 +90,7 @@ export const TRINKETS: TrinketDef[] = [
   },
   {
     id: 'night_owl', name: 'Night Owl', glyph: '⊚', rarity: 'uncommon', cost: 6,
-    desc: '×2 Mult on the last Tally of each hour.',
+    desc: '×2 Mult on the last Tally of each round.',
     onEnd: (c, t) => { if (c.isLastTally) c.xMult(2, { trinketUid: t.uid }); },
   },
   {
@@ -104,11 +104,11 @@ export const TRINKETS: TrinketDef[] = [
   },
   {
     id: 'spare_match', name: 'Spare Match', glyph: '⸙', rarity: 'common', cost: 4,
-    desc: '+1 Burn each hour.', mods: { burns: 1 },
+    desc: '+1 Burn each round.', mods: { burns: 1 },
   },
   {
     id: 'hourglass', name: 'Hourglass', glyph: '⌛', rarity: 'rare', cost: 8,
-    desc: '+1 Tally each hour.', mods: { tallies: 1 },
+    desc: '+1 Tally each round.', mods: { tallies: 1 },
   },
   {
     id: 'pawn_ticket', name: 'Pawn Ticket', glyph: '⌗', rarity: 'common', cost: 4,
@@ -146,7 +146,7 @@ export const TRINKETS: TrinketDef[] = [
   },
   {
     id: 'coin_purse', name: 'Coin Purse', glyph: '⚘', rarity: 'common', cost: 5,
-    desc: 'Earn $2 at the end of every hour.',
+    desc: 'Earn $2 at the end of every round.',
     onRoundEnd: () => 2,
   },
   {

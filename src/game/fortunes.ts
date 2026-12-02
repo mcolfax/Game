@@ -127,11 +127,11 @@ export const FORTUNES: FortuneDef[] = [
     },
   },
   {
-    id: 'sand_glass', name: 'Sand Glass', glyph: '⌛', group: 'Omen', desc: '+1 Tally this hour.', playOnly: true,
+    id: 'sand_glass', name: 'Sand Glass', glyph: '⌛', group: 'Omen', desc: '+1 Tally this round.', playOnly: true,
     use: (run) => { run.talliesLeft++; return '+1 Tally'; },
   },
   {
-    id: 'kindling', name: 'Kindling', glyph: '⸙', group: 'Omen', desc: '+2 Burns this hour.', playOnly: true,
+    id: 'kindling', name: 'Kindling', glyph: '⸙', group: 'Omen', desc: '+2 Burns this round.', playOnly: true,
     use: (run) => { run.burnsLeft += 2; return '+2 Burns'; },
   },
   {

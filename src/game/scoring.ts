@@ -38,7 +38,7 @@ export function previewLines(run: RunState): LinePreview[] {
   return LINES.map((line) => {
     const tiles = line.cells.map((c) => run.grid[c]);
     const full = tiles.every((t) => t !== null);
-    const disabled = !!boss?.lineDisabled?.(line);
+    const disabled = !!boss?.lineDisabled?.(line, run);
     const ev = full ? evaluateLine(tiles as Tile[], tileFaces) : null;
     return { line, disabled, full, pattern: ev?.pattern ?? null };
   });
@@ -119,7 +119,7 @@ export function scoreTally(run: RunState): ScoreResult {
   };
 
   for (const line of LINES) {
-    if (boss?.lineDisabled?.(line)) continue;
+    if (boss?.lineDisabled?.(line, run)) continue;
     const tiles = line.cells.map((c) => run.grid[c]);
     if (tiles.some((t) => t === null)) continue;
     const ev = evaluateLine(tiles as Tile[], tileFaces);

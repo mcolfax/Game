@@ -34,6 +34,8 @@ export const S = {
     packSel: [] as number[],
     /** Bag view: only tiles still to be drawn this hour, or the whole bag. */
     bagView: 'remaining' as 'remaining' | 'all',
+    /** Reset-progress asks again in place (no browser confirm dialog, which embeds can block). */
+    confirmReset: false,
     lastTotal: null as number | null,
     setup: { satchelId: 'plain', debt: 1 },
     collectionTab: 'spirits' as CollectionTab,

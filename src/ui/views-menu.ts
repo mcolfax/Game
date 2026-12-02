@@ -128,7 +128,7 @@ export function trainingView(): string {
             <li>Spirits held in hand</li><li>Spirits on the Loom</li><li>Trinkets, left to right</li></ol></div>
           <div><h4>Enhancements</h4><ul class="small">${(['gilded', 'inked', 'ember', 'glass'] as const).map((e) => `<li><b>${ENH_INFO[e].label}</b> — ${ENH_INFO[e].desc}</li>`).join('')}</ul></div>
           <div><h4>Editions</h4><ul class="small">${(['gilt', 'lacquer', 'moonlit', 'eclipse'] as Edition[]).map((e) => `<li><b>${EDITIONS[e].name}</b> — tile: ${EDITIONS[e].tileDesc} trinket: ${EDITIONS[e].trinketDesc}</li>`).join('')}</ul></div>
-          <div><h4>Economy</h4><ul class="small"><li>Hours pay $3 / $4 / $6</li><li>+$1 per unused Tally</li><li>Interest: $1 per $5 held, max $5</li><li>Tithe due after every Collector</li></ul></div>
+          <div><h4>Economy</h4><ul class="small"><li>Rounds pay $3 / $4 / $6</li><li>+$1 per unused Tally</li><li>Interest: $1 per $5 held, max $5</li><li>Tithe due after every Collector</li></ul></div>
         </div>
       </div>
     </section>
@@ -149,7 +149,7 @@ export function collectionView(): string {
   } else if (tab === 'trinkets') {
     body = `<div class="coll-grid">${TRINKETS.map((t) => !isUnlocked(p, 'trinket', t.id) ? lockedCard(unlockFor('trinket', t.id)!, p) : `<div class="coll-card ${p.seen.trinkets.includes(t.id) ? '' : 'unseen'}">${trinketInfoHtml({ id: t.id, edition: 'base' }, null)}${p.seen.trinkets.includes(t.id) ? '' : '<span class="unseen-tag">Not yet found</span>'}</div>`).join('')}</div>`;
   } else if (tab === 'collectors') {
-    body = `<div class="coll-grid">${BOSSES.map((b) => `<div class="coll-card ${p.seen.bosses.includes(b.id) ? '' : 'unseen'}"><div class="info"><div class="info-head"><span class="info-glyph boss-g">${g(b.glyph)}</span><div><b>${b.name}</b><small>Collector</small></div></div><p>${b.desc}</p></div>${p.seen.bosses.includes(b.id) ? '' : '<span class="unseen-tag">Not yet met</span>'}</div>`).join('')}</div>`;
+    body = `<div class="coll-grid">${BOSSES.map((b) => `<div class="coll-card ${p.seen.bosses.includes(b.id) ? '' : 'unseen'}"><div class="info"><div class="info-head"><span class="info-glyph boss-g">${g(b.glyph)}</span><div><b>${b.name}</b><small>${b.finale ? 'Final Collector · Night 8' : 'Collector'}</small></div></div><p>${b.desc}</p></div>${p.seen.bosses.includes(b.id) ? '' : '<span class="unseen-tag">Not yet met</span>'}</div>`).join('')}</div>`;
   } else if (tab === 'fortunes') {
     body = `<h3>Wax Seals <small>(one per tile, stamped by Fortunes, packs and some Spirits)</small></h3>
       <div class="coll-grid">${SEAL_IDS.map((k) => `<div class="coll-card"><div class="variant-demo"><div class="tile suit-moon"><span class="rank">5</span><span class="glyph">${suitSvg('moon')}</span><span class="seal-dot seal-${k}"></span></div></div><div class="info"><b>${SEALS[k].name}</b><p>${SEALS[k].desc}</p></div></div>`).join('')}</div>
@@ -196,7 +196,11 @@ export function recordsView(): string {
       </div>
       <h2>Recent runs</h2>
       ${rows ? `<table class="history"><thead><tr><th>Date</th><th>Satchel</th><th>Debt</th><th>Result</th><th>Best Tally</th><th>Seed</th></tr></thead><tbody>${rows}</tbody></table>` : '<p class="muted">No runs yet. The Moon is waiting.</p>'}
-      <div class="danger"><button class="btn" data-act="reset-profile">Reset all progress…</button></div>
+      <div class="danger">${S.ui.confirmReset
+        ? `<p>Erase all unlocks, records and lesson progress? This can't be undone.</p>
+           <button class="btn danger-btn" data-act="reset-profile-yes">Yes, erase everything</button>
+           <button class="btn" data-act="reset-profile-no">Cancel</button>`
+        : '<button class="btn" data-act="reset-profile">Reset all progress…</button>'}</div>
     </section>
   </div>`;
 }

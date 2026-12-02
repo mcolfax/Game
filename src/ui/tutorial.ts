@@ -96,7 +96,7 @@ export const LESSONS: Lesson[] = [
       { text: 'Every row, column and diagonal is a <b>line</b> — 8 in total. When a line is full, its label shows the pattern it makes. Place a few more tiles.', hl: '.marker', until: (c) => filled(c) >= 5 },
       { text: 'Fill the last cells. When the Loom is full it <b>Tallies</b> automatically and scores every line.', hl: '.loom', until: (c) => n(c, 'tally') >= 1 },
       { text: 'Each scoring line added <span class="c">Chips</span> and <span class="m">Mult</span> to one shared pool. Your score is <b>Chips × Mult</b>, so more scoring lines means much bigger numbers.', hl: '.cm, .cm-total' },
-      { text: 'Your score counts toward the <b>debt</b> for this hour. Reach it before you run out of Tallies.', hl: '.ledger, .counters', until: cleared },
+      { text: 'Your score counts toward the <b>debt</b> for this round. Reach it before you run out of Tallies.', hl: '.ledger, .counters', until: cleared },
     ],
     done: cleared,
     outro: 'You paid your first debt. Next, learn which patterns are worth the most.',
@@ -126,13 +126,13 @@ export const LESSONS: Lesson[] = [
       target: 900, burns: 2,
     }),
     steps: [
-      { text: 'Not every hand is good. <b>Burn</b> throws away the tiles you select and draws new ones. You get 2 Burns each hour.', hl: '.counters' },
+      { text: 'Not every hand is good. <b>Burn</b> throws away the tiles you select and draws new ones. You get 2 Burns each round.', hl: '.counters' },
       { text: 'Click <b>two or more</b> tiles to select them — they lift up.', hl: '.hand', until: (c) => c.selected.length >= 2 || n(c, 'burn') > 0 },
       { text: 'Now press <b>Burn</b>.', hl: '.btn.burn', until: (c) => n(c, 'burn') >= 1 },
-      { text: 'Fresh tiles! Finish the hour. (If several tiles are selected, clicking a cell places the last one you picked.)', hl: '.hand', until: cleared },
+      { text: 'Fresh tiles! Finish the round. (If several tiles are selected, clicking a cell places the last one you picked.)', hl: '.hand', until: cleared },
     ],
     done: cleared,
-    outro: 'Burns are limited each hour, and some Collectors take them away — use them wisely.',
+    outro: 'Burns are limited each round, and some Collectors take them away — use them wisely.',
   },
   {
     id: 'spirits', title: 'Spirit Tiles', blurb: 'Named tiles with abilities: when scored, by position, and while held.',
@@ -161,7 +161,7 @@ export const LESSONS: Lesson[] = [
     steps: [
       { text: '<b>Trinkets</b> sit on your rack at the top and are always active. Hover them to read what they do.', hl: '.rack' },
       { text: 'Trinkets fire <b>left to right</b>. ×Mult is worth more when it comes last, after +Mult is added. Hover <b>Night Owl</b> and press <b>▶</b> to move it right of Abacus.', hl: '.rack', until: (c) => c.run.trinkets[c.run.trinkets.length - 1]?.id === 'night_owl' },
-      { text: 'Now weave and Tally. This hour has a single Tally, so Night Owl\'s ×2 fires. Watch the rack react.', hl: '.loom', until: (c) => n(c, 'tally') >= 1 },
+      { text: 'Now weave and Tally. This round has a single Tally, so Night Owl\'s ×2 fires. Watch the rack react.', hl: '.loom', until: (c) => n(c, 'tally') >= 1 },
       { text: 'Order mattered: (Mult + Abacus) × 2 beats (Mult × 2) + Abacus.', until: (c) => cleared(c) || c.run.phase === 'gameover' },
     ],
     done: (c) => cleared(c) || c.run.phase === 'gameover',
@@ -187,13 +187,13 @@ export const LESSONS: Lesson[] = [
       return run;
     },
     steps: [
-      { text: 'Between hours you visit the <b>Night Market</b>. Gold comes from clearing hours, unused Tallies, and <b>interest</b>: $1 for every $5 you hold (up to $5).', hl: '.purse' },
+      { text: 'Between rounds you visit the <b>Night Market</b>. Gold comes from clearing rounds, unused Tallies, and <b>interest</b>: $1 for every $5 you hold (up to $5).', hl: '.purse' },
       { text: '<b>Constellations</b> level up a pattern for the rest of the run. Buy <b>The Three Sisters</b> to level up Triads.', hl: '.star-card', until: (c) => c.run.levels.triad >= 2 },
       { text: 'You already own a <b>Peddler</b> spirit. Buying another one <b>merges</b> them: your Peddler goes to level 2.', hl: '.spirit-card', until: (c) => c.run.bag.some((x) => x.spirit?.id === 'peddler' && x.spirit.level >= 2) },
       { text: 'Your Spirit Tiles live on the shelf below. You can <b>upgrade</b> them here too. Upgrade the Peddler to level 3.', hl: '.spirit-shelf', until: (c) => c.run.bag.some((x) => x.spirit?.id === 'peddler' && x.spirit.level >= 3) },
       { text: '<b>Editions</b> are rare variants. This Tea Auntie is <b>Moonlit</b> (×1.5 Mult when it scores); the Jade Frog is <b>Gilt</b> (+40 Chips). See all variants in the Collection.', hl: '.ed-moonlit, .ed-gilt' },
       { text: 'Trinkets can be sold for half price. Hover <b>Abacus</b> on the rack and press <b>Sell</b>.', hl: '.rack', until: (c) => n(c, 'sell') >= 1 },
-      { text: 'Saving earns interest, but the Moon\'s <b>tithe</b> is due after every Collector. When you are ready, head into the next hour.', hl: '[data-act="leave"]', until: (c) => c.run.phase === 'play' },
+      { text: 'Saving earns interest, but the Moon\'s <b>tithe</b> is due after every Collector. When you are ready, head into the next round.', hl: '[data-act="leave"]', until: (c) => c.run.phase === 'play' },
     ],
     done: (c) => c.run.phase === 'play',
     outro: 'Reroll stalls when nothing fits your build, and use the Eraser to thin out tiles you do not want.',
@@ -216,14 +216,14 @@ export const LESSONS: Lesson[] = [
     outro: 'In the Night Market, booster packs offer Fortunes, sealed tiles, pattern levels and Spirits. There are four seals: Vermilion, Gold, Jade and Indigo.',
   },
   {
-    id: 'collectors', title: 'Collectors & the Tithe', blurb: 'Boss hours bend the rules; then the Moon wants its gold.',
+    id: 'collectors', title: 'Collectors & the Tithe', blurb: 'Boss rounds bend the rules; then the Moon wants its gold.',
     build: () => lessonRun('collectors', {
       hand: ['c6', 'm6', 'k6', 'c7', 'm8'],
       draws: ['k8', 'c8', 'm7', 'k7', 'c5', 'm5', 'k5', 'c9', 'm9', 'k9', 'c4'],
       target: 700, hour: 2, bossId: 'tax_man', gold: 3,
     }),
     steps: [
-      { text: 'The last hour of each night is a <b>Collector</b>. Each one breaks a rule. <b>The Tax Man</b> seals the center cell. You can see tonight\'s Collector from Dusk onward, so plan ahead.', hl: '.hour-card, [data-cell="4"]' },
+      { text: 'The last round of each night is a <b>Collector</b>. Each one breaks a rule. <b>The Tax Man</b> seals the center cell. You can see tonight\'s Collector from Dusk onward, so plan ahead.', hl: '.hour-card, [data-cell="4"]' },
       { text: 'Without the center, corners matter most (3 lines each). Fill the Loom and Tally.', hl: '.loom', until: (c) => n(c, 'tally') >= 1 },
       { text: 'Clear the debt.', until: cleared },
       { text: 'After a Collector, you pay the <b>Moon\'s tithe</b>. If you cannot pay, the run ends — so never spend your last coins before a Collector. Press <b>Pay the Tithe</b>.', hl: '[data-act="collect"]', until: (c) => c.run.phase === 'shop' || c.run.phase === 'gameover' },

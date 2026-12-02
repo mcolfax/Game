@@ -28,7 +28,7 @@ function rackHtml(r: RunState, inShop: boolean): string {
     if (!t) { slots.push(`<div class="trinket empty"></div>`); continue; }
     const disabled = i === 0 && !!boss?.disableFirstTrinket;
     const body = `${trinketInfoHtml(t, r)}
-      ${disabled ? '<p class="warn">Stolen by the Thief this hour.</p>' : ''}
+      ${disabled ? '<p class="warn">Stolen by the Thief this round.</p>' : ''}
       <div class="tip-actions">
         <button class="mini" data-act="move" data-uid="${t.uid}" data-dir="-1" ${i === 0 ? 'disabled' : ''} title="Move left">◀</button>
         <button class="mini" data-act="move" data-uid="${t.uid}" data-dir="1" ${i === r.trinkets.length - 1 ? 'disabled' : ''} title="Move right">▶</button>
@@ -55,13 +55,13 @@ export function topbar(r: RunState | null, inShop: boolean): string {
 function hourCard(r: RunState): string {
   const boss = activeBoss(r);
   const tonight = BOSS_BY_ID[r.bossId];
-  return `<div class="hour-card ${boss ? 'is-boss' : ''}">
-    <div class="night">Night ${r.night} <span>/ ${r.endless ? '∞' : NIGHTS}</span>${r.tutorial ? '' : ` · <span title="${esc2(DEBTS[r.debt - 1].desc)}">Debt ${r.debt}</span>`}</div>
+  return `<div class="hour-card ${boss ? 'is-boss' : ''} ${tonight?.finale ? 'is-finale' : ''}">
+    <div class="night">Night ${r.night} <span>/ ${r.endless ? '∞' : NIGHTS}</span> · Round ${r.hour + 1}<span>/3</span></div>
     <div class="hour-name">${HOUR_NAMES[r.hour]}</div>
     <div class="hour-dots">${[0, 1, 2].map((h) => `<i class="${h < r.hour ? 'done' : h === r.hour ? 'now' : ''}"></i>`).join('')}</div>
     ${r.tutorial && !boss ? '' : boss
-      ? `<div class="boss"><span class="bg">${g(boss.glyph)}</span><div><b>${boss.name}</b><p>${boss.desc}</p></div></div>`
-      : `<div class="boss upcoming"><span class="bg">${g(tonight.glyph)}</span><div><small>Tonight's Collector</small><b>${tonight.name}</b><p>${tonight.desc}</p></div></div>`}
+      ? `<div class="boss"><span class="bg">${g(boss.glyph)}</span><div>${boss.finale ? '<small>The final Collector</small>' : ''}<b>${boss.name}</b><p>${boss.desc}</p></div></div>`
+      : `<div class="boss upcoming"><span class="bg">${g(tonight.glyph)}</span><div><small>${tonight.finale ? 'The final Collector' : "Tonight's Collector"}</small><b>${tonight.name}</b><p>${tonight.desc}</p></div></div>`}
   </div>`;
 }
 
@@ -77,7 +77,7 @@ export function projectionHtml(r: RunState, res?: { chips: number; mult: number;
   let total = '';
   if (p && p.lines.length) {
     const pays = p.total >= need;
-    total = `<div class="cm-total proj ${pays ? 'pays' : ''}" id="cmTotal"><small>${previewing ? 'if placed here' : 'this Loom scores'}</small>${fmt(p.total)}<small class="need">${pays ? 'pays the hour ✓' : `${Math.round((100 * p.total) / Math.max(1, need))}% of the ${fmt(need)} still owed`}</small></div>`;
+    total = `<div class="cm-total proj ${pays ? 'pays' : ''}" id="cmTotal"><small>${previewing ? 'if placed here' : 'this Loom scores'}</small>${fmt(p.total)}<small class="need">${pays ? 'pays the round ✓' : `${Math.round((100 * p.total) / Math.max(1, need))}% of the ${fmt(need)} still owed`}</small></div>`;
   } else {
     total = `<div class="cm-total" id="cmTotal">${S.ui.lastTotal !== null ? `<small>last Tally</small>${fmt(S.ui.lastTotal)}` : `<small>${live ? 'complete a line to see its score' : ''}</small>`}</div>`;
   }
@@ -91,7 +91,7 @@ function leftPanel(r: RunState): string {
   return `<aside class="panel left">
     ${hourCard(r)}
     <div class="ledger">
-      <div class="row"><label>Debt this hour</label><b class="target">${fmt(r.target)}</b></div>
+      <div class="row"><label>Debt this round</label><b class="target">${fmt(r.target)}</b></div>
       <div class="row"><label>Paid</label><b id="score" class="score">${fmt(r.score)}</b></div>
       <div class="progress"><div style="width:${pct}%"></div></div>
     </div>
@@ -151,7 +151,34 @@ function rightPanel(r: RunState): string {
     <div class="spirit-strip" title="Spirit Tiles in your bag">
       ${sp.map((t) => `<span class="sp-chip rar-${SPIRIT_BY_ID[t.spirit!.id].rarity}" data-tip="tile:${t.id}">${g(SPIRIT_BY_ID[t.spirit!.id].glyph)}</span>`).join('') || '<span class="muted">No Spirit Tiles yet</span>'}
     </div>
+    ${tonightCard(r)}
+    ${r.tutorial ? '' : runInfoCard(r)}
   </aside>`;
+}
+
+/** Tonight's three rounds at a glance: what each one asks, and what the dawn tithe costs. */
+function tonightCard(r: RunState): string {
+  const boss = BOSS_BY_ID[r.bossId];
+  const rows = [0, 1, 2].map((h) => {
+    const state = h < r.hour ? 'done' : h === r.hour ? 'now' : '';
+    const label = h === 2 ? `<span class="tn-boss">${g(boss.glyph)} ${boss.name}</span>` : HOUR_NAMES[h];
+    return `<li class="${state}"><span class="tn-mark">${state === 'done' ? '✓' : state === 'now' ? '▸' : ''}</span><span class="tn-name">${label}</span><b>${fmt(h === r.hour ? r.target : targetFor(r, r.night, h))}</b></li>`;
+  }).join('');
+  return `<section class="side-card tonight">
+    <h4>Tonight <small>Night ${r.night}</small></h4>
+    <ol class="tn-rounds">${rows}</ol>
+    ${r.tutorial ? '' : `<p class="tn-boss-desc">${boss.desc}</p>
+    <div class="tn-tithe"><span>Tithe at dawn</span><b>$${titheFor(r, r.night)}</b></div>`}
+  </section>`;
+}
+
+function runInfoCard(r: RunState): string {
+  const sat = SATCHEL_BY_ID[r.satchelId];
+  return `<section class="side-card run-info">
+    <div><span>Satchel</span><b>${sat.name}</b></div>
+    <div title="${esc2(DEBTS[r.debt - 1].desc)}"><span>Debt</span><b>${r.debt}</b></div>
+    <div><span>Seed</span><b class="mono">${r.seedText}</b></div>
+  </section>`;
 }
 
 /** Balatro-style "run info": every pattern, its level and value. */
@@ -446,8 +473,8 @@ function runChart(hours: HourLog[]): string {
       <circle class="ch-score" cx="${x(i)}" cy="${y(h.score)}" r="${h.bossId ? 5 : 4}"/></g>`;
   }).join('');
   return `<figure class="run-chart">
-    <figcaption><b>Your ledger, hour by hour</b><span class="ch-legend"><i class="lg-score"></i>Paid <i class="lg-debt"></i>Debt owed <small>(log scale · larger dots are Collectors)</small></span></figcaption>
-    <svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Score paid versus debt owed for each of ${hours.length} hours">
+    <figcaption><b>Your ledger, round by round</b><span class="ch-legend"><i class="lg-score"></i>Paid <i class="lg-debt"></i>Debt owed <small>(log scale · larger dots are Collectors)</small></span></figcaption>
+    <svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Score paid versus debt owed for each of ${hours.length} rounds">
       ${grid}${nights}
       <path class="ch-debt" d="${path((h) => h.target)}"/>
       <path class="ch-line" d="${path((h) => Math.max(1, h.score))}"/>
@@ -492,7 +519,7 @@ export function endView(r: RunState): string {
     <div class="sheet">
       ${moonArt()}
       <h1>${won ? 'Dawn, Debt-Free' : r.endless ? 'The Endless Night Ends' : 'The Moon Collects'}</h1>
-      <p class="sub">${won ? 'Eight nights paid in full. The Moon tips its hat.' : r.gameOverReason}</p>
+      <p class="sub">${won ? `Eight nights paid in full${BOSS_BY_ID[r.bossId]?.finale ? `, and ${BOSS_BY_ID[r.bossId].name} sent home` : ''}. The Moon tips its hat.` : r.gameOverReason}</p>
       ${!won && r.stats.death ? `<p class="cause">${r.stats.death}</p>` : ''}
       ${S.unlockedNow.length ? `<div class="unlocks"><h3>Unlocked for every future run</h3><div class="unlock-cards">${S.unlockedNow.map((u) => `<div class="unlock-card k-${u.kind}">
           <span class="u-glyph">${g(u.glyph)}</span><small>${u.kind === 'debt' ? 'Debt level' : KIND_LABEL[u.kind]}</small><b>${u.name}</b><p>${u.cond}</p></div>`).join('')}</div></div>` : ''}
@@ -526,11 +553,11 @@ export function rulesHtml(): string {
     <li><b>The Loom</b> is a 3×3 grid. Pick a tile from your hand, then click an empty cell.</li>
     <li>When the Loom is full (or you press <b>Tally</b>), all <b>8 lines</b> — 3 rows, 3 columns, 2 diagonals — are checked.</li>
     <li>Each line scores its best <b>pattern</b>. Every scoring line adds its Chips and Mult to one shared pool, and each tile in it adds its number in Chips. The center cell sits on 4 lines!</li>
-    <li>Score = <span class="c">Chips</span> × <span class="m">Mult</span>. Reach the hour's debt within your Tallies.</li>
-    <li><b>Burn</b>: select tiles and discard them for fresh draws. Limited per hour.</li>
+    <li>Score = <span class="c">Chips</span> × <span class="m">Mult</span>. Reach the round's debt within your Tallies.</li>
+    <li><b>Burn</b>: select tiles and discard them for fresh draws. Limited per round.</li>
     <li><b>Spirit Tiles</b> are named tiles with abilities. Some fire when scored, some when placed, some only while kept in hand, some change the whole Loom. Level them up to 3 by merging duplicates or upgrading.</li>
     <li><b>Trinkets</b> sit on your rack and fire left to right. Put ×Mult trinkets last.</li>
-    <li>Each night: Dusk, Midnight and a <b>Collector</b> who bends the rules. After the Collector you pay the Moon's <b>tithe</b> in gold — if you can't, the run ends.</li>
+    <li>Each night has three <b>rounds</b>: Dusk, Midnight and a <b>Collector</b> who bends the rules. After the Collector you pay the Moon's <b>tithe</b> in gold — if you can't, the run ends.</li>
     <li><b>Fortunes</b> are one-shot consumables you hold in a few slots. Most change tiles you select (permanently): enhance them, dye their suit, stamp a seal. Others level patterns, give gold or extra Tallies.</li>
     <li><b>Booster packs</b> in the Night Market let you choose one item (two from a Big pack): Fortunes, tiles, pattern levels or a Spirit Tile.</li>
     <li><b>Wax Seals</b> sit on a tile: ${SEAL_IDS.map((k) => `<b>${SEALS[k].name.split(' ')[0]}</b> (${SEALS[k].desc.replace(/\.$/, '')})`).join(', ')}.</li>
@@ -591,7 +618,7 @@ export function modalHtml(): string {
     ${live && !erasing ? `<nav class="tabs bag-tabs">
         <button class="tab ${remainingOnly ? 'on' : ''}" data-act="bag-view" data-id="remaining">Left to draw · ${r.drawPile.length}</button>
         <button class="tab ${remainingOnly ? '' : 'on'}" data-act="bag-view" data-id="all">Whole bag · ${r.bag.length}</button></nav>` : ''}
-    <p class="sub">${erasing ? 'Choose a plain tile to remove forever. Thinner bags mean likelier patterns. (Sell spirits from the shelf instead.)' : live ? (remainingOnly ? 'Tiles still in the draw pile this hour. Your hand, the Loom and burned tiles come back next hour.' : 'Faded tiles are already drawn this hour.') + ' Hover or hold a tile to inspect it.' : `${r.bag.length} tiles. Every hour starts with the whole bag shuffled.`}</p>
+    <p class="sub">${erasing ? 'Choose a plain tile to remove forever. Thinner bags mean likelier patterns. (Sell spirits from the shelf instead.)' : live ? (remainingOnly ? 'Tiles still in the draw pile this round. Your hand, the Loom and burned tiles come back next round.' : 'Faded tiles are already drawn this round.') + ' Hover or hold a tile to inspect it.' : `${r.bag.length} tiles. Every round starts with the whole bag shuffled.`}</p>
     ${erasing ? '' : bagGrid(remainingOnly ? r.drawPile : r.bag, r.bag)}
     ${spiritRow}${groups}
     <button class="btn" data-act="close">Close</button>

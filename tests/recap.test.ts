@@ -50,3 +50,33 @@ describe('end-of-run recap', () => {
     expect(run.stats.hours[0].paid).toBe(false);
   });
 });
+
+describe('final Collectors', () => {
+  it('only visit on the last Night', async () => {
+    const { BOSSES } = await import('../src/game/bosses');
+    const { pickBoss, NIGHTS } = await import('../src/game/run');
+    const run = newRun('FINALE');
+    const finale = (id: string) => !!BOSSES.find((b) => b.id === id)!.finale;
+    for (let i = 0; i < 30; i++) {
+      run.night = 3;
+      expect(finale(pickBoss(run))).toBe(false);
+      run.night = NIGHTS;
+      expect(finale(pickBoss(run))).toBe(true);
+    }
+  });
+
+  it('the Full Moon rests lines that just scored', () => {
+    const run = newRun('FULLMOON');
+    run.trinkets = [];
+    run.hour = 2;
+    run.bossId = 'full_moon';
+    run.talliesLeft = 3;
+    run.target = 1e9;
+    fill(run);
+    const first = scoreTally(run);
+    expect(first.lines.length).toBeGreaterThan(0);
+    applyTally(run, first);
+    fill(run);
+    expect(scoreTally(run).lines.length).toBe(0);
+  });
+});

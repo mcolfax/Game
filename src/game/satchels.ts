@@ -49,7 +49,7 @@ export const SATCHELS: SatchelDef[] = [
   },
   {
     id: 'ascetic', name: "Ascetic's Bowl", glyph: '◡',
-    desc: 'Only tiles 1 to 6 (18 tiles): a thin bag that redraws your best tiles often. +1 Burn every hour. All debts ×1.25.',
+    desc: 'Only tiles 1 to 6 (18 tiles): a thin bag that redraws your best tiles often. +1 Burn every round. All debts ×1.25.',
     tiles: [...range('coin', 1, 6), ...range('moon', 1, 6), ...range('knot', 1, 6)], mods: { burns: 1, targetMult: 1.25 },
   },
   {
@@ -85,7 +85,7 @@ export const SATCHELS: SatchelDef[] = [
   },
   {
     id: 'collector', name: "Collector's Box", glyph: '▣',
-    desc: 'Start with a random Rare Spirit Tile. −1 Burn every hour.',
+    desc: 'Start with a random Rare Spirit Tile. −1 Burn every round.',
     tiles: STANDARD, spirit: { rarity: 'rare' }, mods: { burns: -1 },
   },
 ];
@@ -102,8 +102,8 @@ export interface DebtDef {
 // Each Debt level includes every level below it.
 export const DEBTS: DebtDef[] = [
   { level: 1, name: 'Small Debt', desc: 'The standard run.', apply: () => {} },
-  { level: 2, name: 'Interest', desc: 'Collector hours demand 15% more.', apply: (m) => { m.bossTargetMult *= 1.15; } },
-  { level: 3, name: 'Short Fuse', desc: '−1 Burn every hour.', apply: (m) => { m.burns -= 1; } },
+  { level: 2, name: 'Interest', desc: 'Collector rounds demand 15% more.', apply: (m) => { m.bossTargetMult *= 1.15; } },
+  { level: 3, name: 'Short Fuse', desc: '−1 Burn every round.', apply: (m) => { m.burns -= 1; } },
   { level: 4, name: 'Usury', desc: 'Tithes ×1.5.', apply: (m) => { m.titheMult *= 1.5; } },
   { level: 5, name: 'Tight Purse', desc: 'Interest is capped at $3.', apply: (m) => { m.interestCap = Math.min(m.interestCap, 3); } },
   { level: 6, name: 'Blood Moon', desc: 'Every debt ×1.2.', apply: (m) => { m.targetMult *= 1.2; } },

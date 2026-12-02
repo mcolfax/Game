@@ -128,7 +128,7 @@ export interface BossDef {
   sealedCells?: number[];
   /** Sealed cells that depend on the run (e.g. a different corner each night). */
   sealedFor?(run: RunState): number[];
-  lineDisabled?(line: LineDef): boolean;
+  lineDisabled?(line: LineDef, run: RunState): boolean;
   handSizeMod?: number;
   talliesMod?: number;
   burnsMod?: number;
@@ -145,6 +145,10 @@ export interface BossDef {
   scoreMult?: number;
   /** Multiplies this Collector's debt (line-sealing Collectors ask for less). */
   targetMult?: number;
+  /** A final Collector: only visits on the last Night. */
+  finale?: boolean;
+  /** Lines that scored in the last Tally cannot score in the next one. */
+  restLines?: boolean;
 }
 
 export type Phase = 'play' | 'reward' | 'shop' | 'gameover' | 'victory';
@@ -258,6 +262,8 @@ export interface RunState {
   log: string[];
   tutorial?: string;
   stats: RunStats;
+  /** Lines resting this Tally (the Full Moon). */
+  restLines?: string[];
 }
 
 /** One hour of the run as it was played, for the end-of-run chart. */

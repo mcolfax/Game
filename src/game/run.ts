@@ -84,7 +84,7 @@ export function newRun(opts: NewRunOptions | string): RunState {
     const pool = SPIRITS.filter((s) => s.rarity === satchel.spirit!.rarity && !run.locked.includes(s.id));
     run.bag.push(makeSpiritTile(run, pick(run.rng, pool).id, satchel.spirit.edition ?? 'base'));
   }
-  run.bossId = pick(run.rng, BOSSES).id;
+  run.bossId = pickBoss(run);
   startHour(run);
   return run;
 }
@@ -168,9 +168,16 @@ export function isSealed(run: RunState, cell: number): boolean {
   return !!(boss?.sealedCells?.includes(cell) || boss?.sealedFor?.(run).includes(cell));
 }
 
+/** Tonight's Collector: a final Collector on the last Night, otherwise any regular one. */
+export function pickBoss(run: RunState): string {
+  const finale = run.night === NIGHTS && !run.endless;
+  return pick(run.rng, BOSSES.filter((b) => !!b.finale === finale)).id;
+}
+
 export function startHour(run: RunState): void {
   const boss = activeBoss(run);
   run.phase = 'play';
+  run.restLines = [];
   run.score = 0;
   run.bonusHand = 0;
   run.target = targetFor(run, run.night, run.hour);
@@ -267,6 +274,7 @@ export function applyTally(run: RunState, res: ScoreResult): void {
     if (paid) run.log.push(`The Toll Keeper takes $${paid}`);
   }
   logTally(run, res);
+  run.restLines = activeBoss(run)?.restLines ? res.lines.map((l) => l.line.id) : [];
   run.stats.bestTally = Math.max(run.stats.bestTally, res.total);
   run.stats.bestLines = Math.max(run.stats.bestLines, res.lines.length);
   const broken = new Set(res.shattered);
@@ -338,7 +346,7 @@ export function collectReward(run: RunState): void {
     if (run.gold < run.reward.tithe) {
       run.phase = 'gameover';
       run.gameOverReason = `You could not pay the Moon's tithe of $${run.reward.tithe}.`;
-      run.stats.death = `You had $${run.gold} after the hour's pay, $${run.reward.tithe - run.gold} short of the tithe. Each night's tithe grows, so keep some gold back in the Night Market.`;
+      run.stats.death = `You had $${run.gold} after the round's pay, $${run.reward.tithe - run.gold} short of the tithe. Each night's tithe grows, so keep some gold back in the Night Market.`;
       return;
     }
     run.gold -= run.reward.tithe;
@@ -362,7 +370,7 @@ function nextNight(run: RunState) {
     if (def.resetEachNight) t.n = 0;
   }
   run.hour = 0;
-  run.bossId = pick(run.rng, BOSSES).id;
+  run.bossId = pickBoss(run);
 }
 
 function openShop(run: RunState) {
@@ -769,7 +777,7 @@ export function deathCause(run: RunState): string {
   const h = run.stats.hours[run.stats.hours.length - 1];
   const best = h ? Math.max(0, ...h.tallies) : 0;
   const parts = [`You paid ${n0(run.score)} of ${n0(run.target)}, short by ${n0(short)} (${Math.round((short / run.target) * 100)}%).`];
-  if (h?.tallies.length) parts.push(`Your best Tally this hour scored ${n0(best)} across ${plural(h.tallies.length, 'Tally', 'Tallies')}.`);
+  if (h?.tallies.length) parts.push(`Your best Tally this round scored ${n0(best)} across ${plural(h.tallies.length, 'Tally', 'Tallies')}.`);
   const boss = activeBoss(run);
   if (!boss) return parts.join(' ');
   const bag = run.bag;
@@ -810,6 +818,13 @@ export function deathCause(run: RunState): string {
     case 'sleeper': {
       const lv = PATTERN_ORDER.filter((p) => run.levels[p] > 1).sort((a, b) => run.levels[b] - run.levels[a]).map((p) => `${PATTERNS[p].name} Lv ${run.levels[p]}`);
       why = lv.length ? `The Sleeper scored every pattern at level 1, undoing your ${listAnd(lv.slice(0, 3))}.` : 'The Sleeper scored every pattern at level 1.';
+      break;
+    }
+    case 'full_moon': why = 'The Full Moon rested every line that scored, so each Tally had to find new lines.'; break;
+    case 'eclipse': why = 'The Eclipse sealed the center cell and hid the suits in your hand.'; break;
+    case 'blood_moon': {
+      const t = run.trinkets[0];
+      why = `The Blood Moon scored every pattern at level 1${t ? ` and silenced your ${TRINKET_BY_ID[t.id].name}` : ''}.`;
       break;
     }
     default: why = `${boss.name}: ${boss.desc}`;

@@ -81,7 +81,7 @@ function runHints(r: RunState) {
   if (r.phase === 'play') {
     if (S.profile.lessonsDone.length === 0) hint('first-run', 'Pick a tile, then a cell. Fill the Loom to score all 8 lines at once. Training lessons are in the main menu.');
     if (r.hand.some((t) => t.spirit)) hint('spirit-in-hand', 'A Spirit Tile! Hover it to read its ability. Some only work while kept in your hand.');
-    if (activeBoss(r)) hint('first-boss', "A Collector hour: one rule is bent. After this hour you must pay the Moon's tithe.");
+    if (activeBoss(r)) hint('first-boss', "A Collector round: one rule is bent. After this round you must pay the Moon's tithe.");
     if (r.fortunes.length) hint('first-fortune', 'You hold a Fortune. Click it (left panel), select tiles in your hand if it needs them, then press Use.');
   }
   if (r.pack) hint('first-pack', 'A booster pack! Pick what you want. Fortunes can be used right away on the tiles dealt from your bag, or kept.');
@@ -514,6 +514,7 @@ async function doTally() {
 function go(screen: Screen) {
   S.screen = screen;
   S.ui.modal = null;
+  S.ui.confirmReset = false;
   render();
 }
 
@@ -567,14 +568,16 @@ function act(name: string, el: HTMLElement, e: Event) {
       if (r) { S.ui.setup = { satchelId: r.satchelId, debt: r.debt }; startRun(r.seedText); }
       break;
     case 'endless': if (r) { continueEndless(r); sfx.buy(); render(); } break;
-    case 'reset-profile':
-      if (confirm('Erase all unlocks, records and lesson progress?')) {
-        S.profile = defaultProfile();
-        S.profile.onboarded = true;
-        saveProfile(S.profile);
-        clearRun();
-        render();
-      }
+    case 'reset-profile': S.ui.confirmReset = true; render(); break;
+    case 'reset-profile-no': S.ui.confirmReset = false; render(); break;
+    case 'reset-profile-yes':
+      S.ui.confirmReset = false;
+      S.profile = defaultProfile();
+      S.profile.onboarded = true;
+      saveProfile(S.profile);
+      clearRun();
+      S.run = null;
+      render();
       break;
     // ---- training
     case 'start-lesson':
