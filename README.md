@@ -60,6 +60,8 @@ tile placement where one tile can count toward up to four scoring lines at once.
 - **Pack opening:** choose a card, then use or keep it, with Fortune targets dealt underneath.
 - **Paced scoring:** each Tally starts slow and speeds up, with a pause before trinkets fire and the trinket's name shown as it triggers.
 - **Music:** a recorded theme, "Smoky Shuffle", on a seamless loop. It goes muffled and woozy when a run is lost.
+- **Daily Moon leaderboard** on the shared playtest page, on Records and on a Daily Moon's end screen.
+- **3 new achievements** (37 in total): win a Challenge, win all six, skip 3 rounds in one run.
 - **Version label** on the title screen (also attached to playtest feedback), e.g. `v0.9.0 · 2026-12-02 · abc1234`.
 - **Desktop and controller groundwork:** a Tauri wrapper (`npm run desktop`), bundled fonts, and full gamepad support.
 

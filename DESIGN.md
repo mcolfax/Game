@@ -325,7 +325,7 @@ Challenges are fixed-rule runs, like Balatro's challenge decks. Each one bends o
 
 ## Achievements (v0.7)
 
-33 achievements in five groups: **Progress** (first Tally, surviving Nights, wins on Debt 3 and 6, Endless, 5 satchels, 7 Daily Moons, all Training lessons), **Scoring** (10k / 100k / 1M Tallies, all 8 lines, Echoes, Overpaid, paying a Collector on the first or last Tally), **Building** (5 spirits, a legendary, level 3 spirits, full trinket rack, level 5 patterns, 10 Fortunes, all 4 seals, $50, 5 Charters, small and large bags), **Collectors** (meet every Collector, beat all three finales) and **Collection** (see every Spirit Tile). They are checked after every Tally and at run end, stored in the profile, and shown in the Collection's Achievements tab. Each maps one-to-one to a future Steam achievement.
+37 achievements in five groups: **Progress** (first Tally, surviving Nights, wins on Debt 3, 6 and 8, Endless, 5 satchels, 7 Daily Moons, all Training lessons, a Challenge win, all six Challenges, skipping 3 rounds in a run), **Scoring** (10k / 100k / 1M Tallies, all 8 lines, Echoes, Overpaid, paying a Collector on the first or last Tally), **Building** (5 spirits, a legendary, level 3 spirits, full trinket rack, level 5 patterns, 10 Fortunes, all 4 seals, $50, 5 Charters, small and large bags), **Collectors** (meet every Collector, beat all three finales) and **Collection** (see every Spirit Tile). They are checked after every Tally and at run end, stored in the profile, and shown in the Collection's Achievements tab. Each maps one-to-one to a future Steam achievement.
 
 ## The Moon ledger (v0.7)
 
@@ -355,7 +355,9 @@ The run's 24 rounds are the debt owed to the Moon. On each reward screen a waxin
 - **Daily Moon (v0.6):** one seed per calendar day, the same for every player. It always uses the Plain Satchel,
   Debt 1 and the starting collection (no unlocks), so everyone faces the same run. Your best result each day is
   kept: furthest round first, then total debt paid, then best Tally. Records lists the last two weeks. Daily runs
-  still count toward unlocks. A shared leaderboard can later rank the same three numbers.
+  still count toward unlocks. On the hosted playtest page (v0.9) each player's best result per day also goes to a
+  shared **leaderboard**, shown on Records and on a Daily Moon's end screen, ranked by the same three numbers.
+  Each player writes only their own row (`daily/<their id>`); names are looked up when shown, never stored.
 - **Run recap:** the end screen charts each round's score against its debt, breaks the best Tally down by line,
   shows the final bag, and says in plain words why the run ended.
 
@@ -499,7 +501,7 @@ Balance is tested with a bot that plays complete runs: `npm run balance`, about 
    - **Done in v0.7:** touch drag-and-drop with a ghost tile and live preview, a Fortune cast animation, the Moon ledger, queued toasts.
    - **Next:** recorded music.
 2. **Content:** ~~seals, Fortunes, booster packs~~ (done in v0.5, along with 16 spirits, 5 Collectors and 6 trinkets). ~~About 60 trinkets, a final Collector~~ (done in v0.6: 62 trinkets, 3 final Collectors). ~~More spirits~~ (done in v0.7: 80). ~~Charters~~ (done in v0.8: 22).
-3. **Meta:** ~~run save/resume, unlockable satchels, Debts, run history~~ (done in v0.2). ~~Daily seeded run~~ (done in v0.6). ~~Achievements~~ (done in v0.7, 33 as of v0.8). Next: a shared daily leaderboard.
+3. **Meta:** ~~run save/resume, unlockable satchels, Debts, run history~~ (done in v0.2). ~~Daily seeded run~~ (done in v0.6). ~~Achievements~~ (done in v0.7, 37 as of v0.9). ~~Shared daily leaderboard~~ (done in v0.9 on the hosted playtest page; a Steam build would use Steam leaderboards).
 4. **Art:** commission or paint final tile and trinket art, Collector portraits, final art for the Moon ledger.
 5. **Ship:** wrap the web build with **Tauri** (small binaries) or **Electron + steamworks.js** (simplest
    Steam API path for achievements and cloud saves). The Vite build uses relative paths for this reason.

@@ -6,6 +6,7 @@ import { BOSSES } from './bosses';
 import { SPIRITS, SPIRIT_BY_ID } from './spirits';
 import { trinketSlots } from './run';
 import { LESSON_COUNT } from './unlocks';
+import { CHALLENGES } from './challenges';
 
 export interface AchCtx {
   p: Profile;
@@ -45,6 +46,13 @@ export const ACHIEVEMENTS: AchDef[] = [
     id: 'ACH_DAILY_7', name: 'Daily Devotion', desc: 'Play the Daily Moon on 7 different days.', glyph: '☾', group: 'Progress',
     check: (c) => Object.keys(c.p.daily ?? {}).length >= 7, progress: (p) => [Math.min(7, Object.keys(p.daily ?? {}).length), 7],
   },
+  { id: 'ACH_CHALLENGE', name: 'Rule Bender', desc: 'Win a Challenge run.', glyph: '⚑', group: 'Progress', check: (c) => (c.p.challengesWon ?? []).length >= 1 },
+  {
+    id: 'ACH_CHALLENGES_ALL', name: 'No Rule Unbroken', desc: 'Win every Challenge run.', glyph: '⚜', group: 'Progress',
+    check: (c) => CHALLENGES.every((ch) => (c.p.challengesWon ?? []).includes(ch.id)),
+    progress: (p) => [CHALLENGES.filter((ch) => (p.challengesWon ?? []).includes(ch.id)).length, CHALLENGES.length],
+  },
+  { id: 'ACH_SKIP_3', name: 'Fashionably Late', desc: 'Skip 3 rounds for Tags in one run.', glyph: '⇥', group: 'Progress', check: (c) => R(c, (r) => (r.stats.skips ?? 0) >= 3) },
   {
     id: 'ACH_TRAINING', name: 'Apprentice Weaver', desc: 'Finish every Training lesson.', glyph: '✎', group: 'Progress',
     check: (c) => c.p.lessonsDone.length >= LESSON_COUNT, progress: (p) => [Math.min(LESSON_COUNT, p.lessonsDone.length), LESSON_COUNT],

@@ -102,3 +102,17 @@ describe('Empty bag', () => {
     expect(r.gameOverReason).toContain('ran out of tiles');
   });
 });
+
+describe('Challenge achievements', () => {
+  it('unlock on a first challenge win and track all six', async () => {
+    const { evaluateAchievements, ACH_BY_ID } = await import('../src/game/achievements');
+    const p = defaultProfile();
+    p.challengesWon = ['ashless'];
+    const got = evaluateAchievements({ p }).map((a) => a.id);
+    expect(got).toContain('ACH_CHALLENGE');
+    expect(got).not.toContain('ACH_CHALLENGES_ALL');
+    expect(ACH_BY_ID.ACH_CHALLENGES_ALL.progress!(p)).toEqual([1, 6]);
+    p.challengesWon = CHALLENGES.map((c) => c.id);
+    expect(evaluateAchievements({ p }).map((a) => a.id)).toContain('ACH_CHALLENGES_ALL');
+  });
+});
