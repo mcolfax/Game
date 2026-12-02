@@ -14,7 +14,7 @@ import { evaluateAchievements, type AchDef } from './game/achievements';
 import { saveProfile, saveRun, loadRun, clearRun, recordRunEnd, markSeen, noteProgress, defaultProfile, checkProfileUnlocks, type UnlockNote } from './game/profile';
 import { lockedContent, isUnlocked, KIND_LABEL } from './game/unlocks';
 import { sfx, setMuted, startMusic, stopMusic, setMood, duckMusic } from './ui/audio';
-import { shake, traceLine, callout, coinBurst, paidStamp, hitPulse, LINE_CELLS } from './ui/juice';
+import { shake, traceLine, callout, coinBurst, paidStamp, hitPulse, fortuneCast, LINE_CELLS } from './ui/juice';
 import { SPIRIT_BY_ID } from './game/spirits';
 import { S, saveSettings, type CollectionTab, type Screen } from './ui/store';
 import { playView, shopView, endView, modalHtml, projectionHtml } from './ui/views-game';
@@ -222,12 +222,12 @@ document.addEventListener('mouseover', (e) => {
 
 // Placement preview: with a tile picked, hovering an empty cell shows what the Loom would score.
 let previewCell = -1;
-function setProjection(cell: number) {
+function setProjection(cell: number, tileId?: number) {
   const r = S.run;
   const wrap = $('#cmWrap');
   if (!r || !wrap || S.ui.animating || r.phase !== 'play') return;
   document.querySelectorAll('.cell-proj').forEach((e) => e.remove());
-  const id = S.ui.selected[S.ui.selected.length - 1];
+  const id = tileId ?? S.ui.selected[S.ui.selected.length - 1];
   const tile = r.hand.find((t) => t.id === id);
   if (cell < 0 || !tile || r.grid[cell] !== null || (id === undefined)) {
     previewCell = -1;
@@ -290,8 +290,15 @@ function doUseFortune(idx: number) {
   if (!r || S.ui.animating) return;
   const id = r.fortunes[idx];
   const sel = r.phase === 'play' ? S.ui.selected : S.ui.packSel;
+  const def = FORTUNE_BY_ID[id];
+  const from = $(`[data-act="fortune"][data-i="${idx}"]`)?.getBoundingClientRect() ?? null;
+  const targets = (def.target ? sel : []).map((tid) => ({
+    id: tid,
+    rect: (document.querySelector(`[data-hand-tile="${tid}"]`) ?? document.querySelector(`.tile[data-tip="tile:${tid}"]`))?.getBoundingClientRect() ?? null,
+  }));
   const msg = useFortune(r, idx, sel);
   if (msg === false) { sfx.error(); render(); return; }
+  requestAnimationFrame(() => fortuneCast({ glyph: def.glyph, group: def.group.toLowerCase(), from, targets }));
   sfx.spirit();
   toast(`<b>${FORTUNE_BY_ID[id].name}</b> ${msg}`, 'ability', 3000);
   if (r.phase === 'play') S.ui.selected = [];
@@ -315,6 +322,7 @@ function startRun(seed?: string, daily?: string) {
   S.ui.modal = null;
   resetFortuneUi();
   S.screen = 'game';
+  window.scrollTo(0, 0);
   sfx.place();
   render();
 }
@@ -527,6 +535,7 @@ async function doTally() {
 
 function go(screen: Screen) {
   S.screen = screen;
+  window.scrollTo(0, 0);
   S.ui.modal = null;
   S.ui.confirmReset = false;
   render();
@@ -680,7 +689,60 @@ document.addEventListener('click', (e) => {
   act(el.dataset.act!, el, e);
 });
 
-// Drag and drop from hand to cell (desktop convenience; click-to-place works everywhere).
+// Touch and pen: drag a hand tile onto a cell. A floating copy follows the finger, the cell under it
+// lights up with the score preview, and letting go places the tile. A short tap still selects.
+let touchDrag: { id: number; src: HTMLElement; x0: number; y0: number; ghost: HTMLElement | null; cell: number } | null = null;
+let swallowClick = false;
+app.addEventListener('pointerdown', (e) => {
+  if (e.pointerType === 'mouse' || S.ui.animating || S.run?.phase !== 'play') return;
+  const src = (e.target as HTMLElement).closest<HTMLElement>('[data-act="hand"]');
+  if (!src) return;
+  touchDrag = { id: Number(src.dataset.id), src, x0: e.clientX, y0: e.clientY, ghost: null, cell: -1 };
+});
+document.addEventListener('pointermove', (e) => {
+  const d = touchDrag;
+  if (!d || e.pointerType === 'mouse') return;
+  if (!d.ghost) {
+    if (Math.hypot(e.clientX - d.x0, e.clientY - d.y0) < 10) return;
+    clearTimeout(holdTimer);
+    hideTip();
+    const rect = d.src.getBoundingClientRect();
+    d.ghost = d.src.cloneNode(true) as HTMLElement;
+    d.ghost.classList.add('drag-ghost');
+    d.ghost.style.width = `${rect.width}px`;
+    d.ghost.style.height = `${rect.height}px`;
+    document.body.appendChild(d.ghost);
+    d.src.classList.add('dragging');
+    navigator.vibrate?.(8);
+  }
+  d.ghost.style.transform = `translate(${e.clientX - d.ghost.offsetWidth / 2}px, ${e.clientY - d.ghost.offsetHeight * 0.9}px) rotate(-4deg) scale(1.08)`;
+  // Look for the cell just above the finger, so the finger doesn't hide the target.
+  const under = document.elementFromPoint(e.clientX, e.clientY - d.ghost.offsetHeight * 0.4)?.closest<HTMLElement>('.cell');
+  const cell = under && !under.classList.contains('filled') && !under.classList.contains('sealed') ? Number(under.dataset.i) : -1;
+  if (cell !== d.cell) {
+    document.querySelectorAll('.cell.drag-over').forEach((c) => c.classList.remove('drag-over'));
+    if (cell >= 0) $(`[data-cell="${cell}"]`)?.classList.add('drag-over');
+    d.cell = cell;
+    setProjection(cell, d.id);
+  }
+}, { passive: true });
+function endTouchDrag(drop: boolean) {
+  const d = touchDrag;
+  touchDrag = null;
+  if (!d?.ghost) return;
+  d.ghost.remove();
+  d.src.classList.remove('dragging');
+  document.querySelectorAll('.cell.drag-over').forEach((c) => c.classList.remove('drag-over'));
+  swallowClick = true;
+  setTimeout(() => { swallowClick = false; }, 50);
+  if (drop && d.cell >= 0) placeAt(d.cell, d.id);
+  else setProjection(-1);
+}
+document.addEventListener('pointerup', () => endTouchDrag(true));
+document.addEventListener('pointercancel', () => endTouchDrag(false));
+document.addEventListener('click', (e) => { if (swallowClick) { swallowClick = false; e.stopPropagation(); e.preventDefault(); } }, { capture: true });
+
+// Drag and drop from hand to cell with a mouse (click-to-place works everywhere).
 app.addEventListener('dragstart', (e) => {
   const el = (e.target as HTMLElement).closest<HTMLElement>('[data-act="hand"]');
   if (!el || S.ui.animating) return;

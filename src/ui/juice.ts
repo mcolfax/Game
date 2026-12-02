@@ -107,3 +107,51 @@ export function hitPulse(el: Element | null, cls: string) {
   void (el as HTMLElement).offsetWidth;
   el.classList.add(cls);
 }
+
+/** Where a Fortune lands: tile ids it touched, or nothing (it goes to the Loom / purse). */
+export interface FortuneFx { glyph: string; group: string; from: DOMRect | null; targets: { id: number; rect: DOMRect | null }[] }
+
+/** A Fortune's glyph flies from its slot to each target tile, which flips and shimmers; untargeted ones bloom in place. */
+export function fortuneCast(fx: FortuneFx) {
+  const flash = (el: Element | null) => {
+    if (!el) return;
+    el.classList.remove('fortune-hit');
+    void (el as HTMLElement).offsetWidth;
+    el.classList.add('fortune-hit');
+    setTimeout(() => el.classList.remove('fortune-hit'), 900);
+  };
+  const tileEl = (id: number) => document.querySelector(`[data-hand-tile="${id}"]`) ?? document.querySelector(`.tile[data-tip="tile:${id}"]`);
+  if (reducedMotion()) { fx.targets.forEach((t) => flash(tileEl(t.id))); return; }
+  const start = fx.from ?? new DOMRect(innerWidth / 2, innerHeight / 2, 0, 0);
+  const sx = start.x + start.width / 2, sy = start.y + start.height / 2;
+  const bloom = (x: number, y: number) => {
+    const ring = document.createElement('div');
+    ring.className = `fortune-ring grp-${fx.group}`;
+    ring.style.left = `${x}px`;
+    ring.style.top = `${y}px`;
+    document.body.appendChild(ring);
+    ring.animate([{ transform: 'translate(-50%,-50%) scale(0.2)', opacity: 1 }, { transform: 'translate(-50%,-50%) scale(2.4)', opacity: 0 }], { duration: 650, easing: 'cubic-bezier(.2,.7,.3,1)' }).onfinish = () => ring.remove();
+  };
+  const dests = fx.targets.length
+    ? fx.targets.map((t) => ({ id: t.id, rect: tileEl(t.id)?.getBoundingClientRect() ?? t.rect }))
+    : [{ id: -1, rect: (document.querySelector('.loom') ?? document.querySelector('.purse'))?.getBoundingClientRect() ?? null }];
+  dests.forEach((d, i) => {
+    const r = d.rect ?? new DOMRect(innerWidth / 2, innerHeight / 2, 0, 0);
+    const tx = r.x + r.width / 2, ty = r.y + r.height / 2;
+    const fly = document.createElement('div');
+    fly.className = `fortune-fly grp-${fx.group}`;
+    fly.textContent = `${fx.glyph}︎`;
+    document.body.appendChild(fly);
+    const mx = (sx + tx) / 2, my = Math.min(sy, ty) - 80;
+    const a = fly.animate([
+      { transform: `translate(${sx}px, ${sy}px) translate(-50%,-50%) scale(0.6) rotate(0deg)`, opacity: 0 },
+      { transform: `translate(${mx}px, ${my}px) translate(-50%,-50%) scale(1.5) rotate(200deg)`, opacity: 1, offset: 0.5 },
+      { transform: `translate(${tx}px, ${ty}px) translate(-50%,-50%) scale(0.9) rotate(360deg)`, opacity: 1 },
+    ], { duration: 520, delay: i * 90, easing: 'cubic-bezier(.4,0,.2,1)', fill: 'backwards' });
+    a.onfinish = () => {
+      fly.remove();
+      bloom(tx, ty);
+      if (d.id >= 0) flash(tileEl(d.id));
+    };
+  });
+}

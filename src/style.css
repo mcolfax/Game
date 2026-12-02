@@ -601,6 +601,24 @@ button.brand:hover .brand-moon { text-shadow: 0 0 12px var(--gold); }
 .u-prog { display: block; height: 4px; border-radius: 2px; background: var(--bg2); margin: 4px 0 2px; overflow: hidden; }
 .u-prog i { display: block; height: 100%; background: var(--gold); }
 .ach-row:not(.done) .u-glyph { opacity: 0.35; filter: grayscale(1); }
+.tile.in-hand { touch-action: none; }
+.drag-ghost { position: fixed; left: 0; top: 0; z-index: 200; pointer-events: none; margin: 0; box-shadow: 0 18px 30px #000a; opacity: 0.95; transition: none; }
+.tile.in-hand.dragging { opacity: 0.3; }
+.cell.drag-over { border-color: var(--gold); box-shadow: 0 0 0 2px var(--gold) inset, 0 0 18px #e8b04a55; background: #3a2f5a; }
+.fortune-fly { position: fixed; left: 0; top: 0; z-index: 250; pointer-events: none; font-size: 30px; line-height: 1; color: var(--gold2); text-shadow: 0 0 12px currentColor, 0 0 28px #e8b04a88; }
+.fortune-ring { position: fixed; z-index: 249; pointer-events: none; width: 70px; height: 70px; border-radius: 50%; border: 3px solid var(--gold2); box-shadow: 0 0 24px var(--gold2), inset 0 0 18px var(--gold2); }
+.fortune-fly.grp-dye, .fortune-ring.grp-dye { color: #8fb0ff; border-color: #8fb0ff; box-shadow: 0 0 24px #8fb0ff; }
+.fortune-fly.grp-stamp, .fortune-ring.grp-stamp { color: #ff7a63; border-color: #ff7a63; box-shadow: 0 0 24px #ff7a63; }
+.fortune-fly.grp-omen, .fortune-ring.grp-omen { color: #c9a2ff; border-color: #c9a2ff; box-shadow: 0 0 24px #c9a2ff; }
+.tile.fortune-hit { animation: fortune-hit 0.8s cubic-bezier(.3,.7,.3,1); }
+@keyframes fortune-hit {
+  0% { transform: perspective(400px) rotateY(0); filter: brightness(1); }
+  35% { transform: perspective(400px) rotateY(90deg) scale(1.1); filter: brightness(1.8); }
+  70% { transform: perspective(400px) rotateY(0) scale(1.12); filter: brightness(1.4) drop-shadow(0 0 14px #ffd98a); }
+  100% { transform: none; filter: none; }
+}
+@media (prefers-reduced-motion: reduce) { .tile.fortune-hit { animation: fortune-flash 0.6s; } }
+@keyframes fortune-flash { 50% { filter: brightness(1.6); } }
 .side-card { padding: 10px 12px; border-radius: 12px; background: var(--bg2); border: 1px solid var(--line); text-align: left; }
 .side-card h4 { margin: 0 0 6px; font-size: 0.95rem; display: flex; justify-content: space-between; align-items: baseline; }
 .side-card h4 small { color: var(--muted); font: 500 0.7rem var(--mono); }
