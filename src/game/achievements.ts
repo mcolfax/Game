@@ -68,6 +68,7 @@ export const ACHIEVEMENTS: AchDef[] = [
   { id: 'ACH_ALL_SEALS', name: 'Signed and Sealed', desc: 'Own tiles with all 4 kinds of Wax Seal.', glyph: '✾', group: 'Building', check: (c) => R(c, (r) => new Set(r.bag.map((t) => t.seal).filter(Boolean)).size >= 4) },
   { id: 'ACH_RICH', name: 'Moneybags', desc: 'Hold $50 at once.', glyph: '¤', group: 'Building', check: (c) => R(c, (r) => r.gold >= 50) },
   { id: 'ACH_THIN_BAG', name: 'Less Is More', desc: 'Get your bag down to 20 tiles or fewer.', glyph: '◡', group: 'Building', check: (c) => R(c, (r) => r.bag.length <= 20) },
+  { id: 'ACH_CHARTERED', name: 'By Royal Charter', desc: 'Sign 5 Charters in one run.', glyph: '✍', group: 'Building', check: (c) => R(c, (r) => (r.charters ?? []).length >= 5) },
   { id: 'ACH_FAT_BAG', name: 'Magpie', desc: 'Grow your bag to 40 tiles or more.', glyph: '◓', group: 'Building', check: (c) => R(c, (r) => r.bag.length >= 40) },
   // Collectors
   {

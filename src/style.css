@@ -114,7 +114,7 @@ b { font-weight: 700; }
   gap: 12px;
   padding: 12px 16px;
 }
-.screen.shop { grid-template-areas: 'top top top' 'market market market'; grid-template-rows: auto 1fr; }
+.screen.shop { grid-template-columns: minmax(0, 1fr); grid-template-areas: 'top' 'market'; grid-template-rows: auto 1fr; }
 
 .topbar { grid-area: top; display: flex; align-items: center; gap: 16px; justify-content: space-between; flex-wrap: wrap; }
 .brand { font-weight: 800; font-size: 1.2rem; letter-spacing: 0.02em; white-space: nowrap; }
@@ -414,6 +414,19 @@ b { font-weight: 700; }
 .tile-card { border-top-color: var(--tile-edge); }
 .tile-card .tile-wrap { --cs: 80px; padding: 4px 0 10px; }
 .star-card { border-top-color: #7aa2ff; }
+/* Charters: a gilded, document-like stall that stands apart from the rerollable stock. */
+.charter-card {
+  border: 1px solid #e8b04a88; border-top: 4px double var(--gold2);
+  background: radial-gradient(120% 80% at 50% 0%, #4a3a1c 0%, #2a2140 55%, var(--bg2) 100%);
+  box-shadow: 0 0 0 1px #00000040 inset, 0 0 26px #e8b04a26;
+}
+.charter-card .big-glyph { color: var(--gold2); text-shadow: 0 0 16px #e8b04a88; }
+.charter-card.tier-2 { box-shadow: 0 0 0 1px #00000040 inset, 0 0 34px #e8b04a55; }
+.charter-card.tier-2 .card-kind { color: var(--gold2); }
+.charter-owned { display: flex; flex-wrap: wrap; gap: 4px; align-items: center; justify-content: center; font-family: var(--mono); font-size: 0.62rem; text-transform: uppercase; letter-spacing: 0.1em; color: var(--muted); margin-top: 4px; }
+.charter-owned > span:first-child { margin-right: 2px; }
+.charter-chip { display: inline-grid; place-items: center; width: 22px; height: 22px; border-radius: 50%; background: #3a2f18; border: 1px solid var(--gold); color: var(--gold2); font-size: 0.8rem; cursor: help; }
+.charter-row { display: inline-flex; flex-wrap: wrap; gap: 4px; justify-content: flex-end; }
 .shop-actions { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
 .shop-actions .primary { margin-left: auto; }
 

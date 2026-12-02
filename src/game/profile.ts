@@ -172,6 +172,10 @@ export function loadRun(): RunState | null {
     run.locked ??= [];
     run.fortunes ??= [];
     run.pack ??= null;
+    run.charters ??= [];
+    run.charterOffer ??= null;
+    run.charterNight ??= 0;
+    run.freeRerolls ??= 0;
     run.stats.fortunesUsed ??= 0;
     run.stats.hours ??= [];
     run.stats.best ??= null;

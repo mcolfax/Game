@@ -1,7 +1,7 @@
 // A heuristic bot that plays whole runs (placement, burns, shopping, upgrades) for balance testing.
 // It is deliberately "decent, not optimal": a median human should do at least as well.
 import {
-  newRun, place, burn, applyTally, collectReward, buy, checkBuy, leaveShop, openCells, reroll,
+  newRun, place, burn, applyTally, collectReward, buy, checkBuy, leaveShop, openCells, reroll, buyCharter, charterCost,
   upgradeSpirit, spirits, titheFor, spiritUpgradeCost, MAX_SPIRIT_LEVEL, trinketSlots,
   useFortune, pickPack, checkPick, closePack, fortuneSlots, spiritSlots, fortuneTargets,
 } from '../src/game/run';
@@ -201,6 +201,12 @@ function shop(run: RunState, r: Rng, favPatterns: PatternId[], rec: RunRecord) {
   for (const it of run.shop) {
     if (it.kind === 'spirit') rec.offered.push('s:' + it.tile!.spirit!.id);
     if (it.kind === 'trinket') rec.offered.push('t:' + it.trinketId);
+  }
+  // Charters are permanent: sign one whenever it leaves the tithe reserve intact.
+  if (run.charterOffer) {
+    rec.offered.push('c:' + run.charterOffer);
+    const id = run.charterOffer;
+    if (run.gold - charterCost(run) >= reserve(run) + 2 && buyCharter(run)) rec.bought.push('c:' + id);
   }
   const noise = () => 1 + 0.6 * next(r);
   for (let round = 0; round < 2; round++) {

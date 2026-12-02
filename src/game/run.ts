@@ -9,6 +9,7 @@ import { EDITIONS, rollEdition } from './editions';
 import { DEBTS, SATCHEL_BY_ID, baseMods } from './satchels';
 import { FORTUNE_BY_ID, FORTUNES, canTarget, fortuneSlots, gainFortune } from './fortunes';
 import { SEAL_IDS, SEALS } from './seals';
+import { CHARTER_BY_ID, charterPool } from './charters';
 
 export const RUN_VERSION = 3;
 export const NIGHTS = 8;
@@ -74,11 +75,15 @@ export function newRun(opts: NewRunOptions | string): RunState {
     bossId: '',
     nextId: 1,
     shop: [],
-    rerollCost: mods.rerollFlat || 2,
+    rerollCost: 2,
     eraserUsed: false,
     reward: null,
     gameOverReason: '',
     log: [],
+    charters: [],
+    charterOffer: null,
+    charterNight: 0,
+    freeRerolls: 0,
     stats: { bestTally: 0, tallies: 0, bestLines: 0, goldEarned: 0, spiritsBought: 0, fortunesUsed: 0, hours: [], best: null, death: '' },
   };
   for (const [suit, rank] of satchel.tiles) run.bag.push(makeTile(run, suit, rank, suit === 'omen' ? 'none' : satchel.enh ?? 'none'));
@@ -390,13 +395,25 @@ function nextNight(run: RunState) {
     def.onNightEnd?.(run, t);
     if (def.resetEachNight) t.n = 0;
   }
+  for (let i = 0; i < run.mods.nightFortune; i++) if (gainFortune(run)) run.log.push('Crystal Ball: a new Fortune for the Night');
   run.hour = 0;
   run.bossId = pickBoss(run);
 }
 
+/** What a reroll costs before any free ones or the per-reroll climb. */
+export function baseReroll(run: RunState): number {
+  return Math.max(1, (run.mods.rerollFlat || 2) - run.mods.rerollDiscount);
+}
+
 function openShop(run: RunState) {
   run.reward = null;
-  run.rerollCost = run.mods.rerollFlat || 2;
+  run.freeRerolls = run.mods.freeRerolls;
+  run.rerollCost = run.freeRerolls > 0 ? 0 : baseReroll(run);
+  if (run.charterNight !== run.night) {
+    run.charterNight = run.night;
+    const pool = charterPool(run.charters);
+    run.charterOffer = pool.length ? pick(run.rng, pool).id : null;
+  }
   run.eraserUsed = false;
   run.shop = rollShop(run);
   run.pack = null;
@@ -450,7 +467,7 @@ function rollStock(run: RunState): ShopItem[] {
   const ownedTrinkets = new Set(run.trinkets.map((t) => t.id));
   const seenSpirits = new Set<string>();
   const items: ShopItem[] = [];
-  for (let i = 0; i < 2; i++) {
+  for (let i = 0; i < 2 + run.mods.trinketStalls; i++) {
     const o = rollTrinketOffer(run, ownedTrinkets);
     if (o) items.push(o);
   }
@@ -461,9 +478,9 @@ function rollStock(run: RunState): ShopItem[] {
 
 export function rollShop(run: RunState): ShopItem[] {
   const items = rollStock(run);
-  const [p] = shuffle(run.rng, [...PATTERN_ORDER]);
-  items.push({ kind: 'star', pattern: p, cost: price(run, 3), sold: false });
-  for (let i = 0; i < PACK_STALLS; i++) items.push(rollPackOffer(run));
+  const ps = shuffle(run.rng, [...PATTERN_ORDER]);
+  for (let i = 0; i < 1 + run.mods.starStalls; i++) items.push({ kind: 'star', pattern: ps[i % ps.length], cost: price(run, 3), sold: false });
+  for (let i = 0; i < PACK_STALLS + run.mods.packStalls; i++) items.push(rollPackOffer(run));
   return items;
 }
 
@@ -480,7 +497,7 @@ export interface BuyCheck {
 /** What an item costs right now (Pack Mule discounts packs). */
 export function itemCost(run: RunState, item: ShopItem): number {
   if (item.kind !== 'pack') return item.cost;
-  const off = run.trinkets.reduce((a, t) => a + (TRINKET_BY_ID[t.id].packDiscount ?? 0), 0);
+  const off = run.mods.packDiscount + run.trinkets.reduce((a, t) => a + (TRINKET_BY_ID[t.id].packDiscount ?? 0), 0);
   return Math.max(1, item.cost - off);
 }
 
@@ -519,7 +536,7 @@ export function buy(run: RunState, idx: number): boolean {
     }
     run.stats.spiritsBought++;
   } else if (item.kind === 'star') {
-    run.levels[item.pattern!]++;
+    run.levels[item.pattern!] += 1 + run.mods.starLevels;
   } else if (item.kind === 'pack') {
     run.pack = openPack(run, item.packKind!, !!item.big);
   }
@@ -575,7 +592,10 @@ export function moveTrinket(run: RunState, uid: number, dir: -1 | 1): void {
 export function reroll(run: RunState): boolean {
   if (run.gold < run.rerollCost || run.phase !== 'shop') return false;
   run.gold -= run.rerollCost;
-  if (!run.mods.rerollFlat) run.rerollCost++;
+  if (run.freeRerolls > 0) {
+    run.freeRerolls--;
+    run.rerollCost = run.freeRerolls > 0 ? 0 : baseReroll(run);
+  } else if (!run.mods.rerollFlat) run.rerollCost++;
   const keep = run.shop.filter((s) => s.kind === 'star' || s.kind === 'pack');
   run.shop = [...rollStock(run), ...keep];
   return true;
@@ -591,6 +611,31 @@ export function eraseTile(run: RunState, tileId: number): boolean {
   run.bag.splice(i, 1);
   run.gold -= cost;
   run.eraserUsed = true;
+  return true;
+}
+
+// ---------------------------------------------------------------- charters
+
+export function charterCost(run: RunState): number {
+  return run.charterOffer ? price(run, CHARTER_BY_ID[run.charterOffer].cost) : 0;
+}
+
+export function checkCharter(run: RunState): BuyCheck {
+  if (!run.charterOffer) return { ok: false, label: 'Signed' };
+  const cost = charterCost(run);
+  return { ok: run.gold >= cost, label: `Sign $${cost}` };
+}
+
+/** Buy this Night's Charter: its effect lasts for the rest of the run. */
+export function buyCharter(run: RunState): boolean {
+  if (run.phase !== 'shop' || !checkCharter(run).ok) return false;
+  const def = CHARTER_BY_ID[run.charterOffer!];
+  run.gold -= charterCost(run);
+  def.apply(run.mods);
+  run.charters.push(def.id);
+  run.charterOffer = null;
+  // Cheaper rerolls apply at once if no reroll has been paid for yet.
+  if (def.id === 'haggler' && run.rerollCost > 0 && !run.mods.rerollFlat) run.rerollCost = Math.max(1, run.rerollCost - 1);
   return true;
 }
 
@@ -695,7 +740,7 @@ export function pickPack(run: RunState, i: number, keep = false, tileIds: number
     run.bag.push(o.tile!);
     msg = 'Tile added to your bag';
   } else if (o.kind === 'star') {
-    run.levels[o.pattern!]++;
+    run.levels[o.pattern!] += 1 + run.mods.starLevels;
     msg = `${o.pattern} levelled up`;
   } else {
     const twin = ownedTwin(run, o.tile!.spirit!.id);

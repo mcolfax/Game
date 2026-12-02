@@ -223,6 +223,18 @@ export interface RunMods {
   spiritPriceAdd: number;
   /** Extra Fortune slots. */
   fortuneSlots: number;
+  // ---- Charters
+  trinketStalls: number;
+  starStalls: number;
+  packStalls: number;
+  /** Extra levels each Constellation or Star Pack pick grants. */
+  starLevels: number;
+  packDiscount: number;
+  rerollDiscount: number;
+  /** Free rerolls at the start of every market. */
+  freeRerolls: number;
+  /** Fortunes gained at the start of every Night. */
+  nightFortune: number;
 }
 
 export interface RunState {
@@ -272,6 +284,14 @@ export interface RunState {
   dailyNewBest?: boolean;
   /** Lines resting this Tally (the Moon Herself). */
   restLines?: string[];
+  /** Charters bought this run (ids, in order). */
+  charters: string[];
+  /** This Night's Charter offer (null once bought or when none are left). */
+  charterOffer: string | null;
+  /** The Night the current Charter offer was rolled for. */
+  charterNight: number;
+  /** Free rerolls left in this market. */
+  freeRerolls: number;
 }
 
 /** One hour of the run as it was played, for the end-of-run chart. */

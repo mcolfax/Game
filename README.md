@@ -46,6 +46,11 @@ tile placement where one tile can count toward up to four scoring lines at once.
 - **Fortune animation:** a used Fortune flies to its target tile, which flips to show the change.
 - **Quieter toasts:** a burst of unlocks and achievements now queues (at most 3 at once, or 1 on a phone, shown at the top).
 
+**v0.8 adds:**
+- **Charters:** one-time upgrades that last the whole run, like Balatro's vouchers. The Night Market's Charter Office offers one Charter each Night, and it stays through rerolls. There are 11 pairs (22 Charters): hand size, Burns, Tallies, interest, cheaper or free rerolls, extra stalls, double Constellations, cheaper packs, Editions, Fortunes and a lower tithe. A tier-2 Charter appears only after you own its tier-1.
+- **A new achievement,** By Royal Charter (33 in total).
+- **Fix:** the Night Market no longer runs off the side of phone screens.
+
 The full design doc is in **[DESIGN.md](DESIGN.md)**.
 
 ## Run it

@@ -8,6 +8,7 @@ import { playRun, type RunRecord } from './bot';
 import { SATCHELS } from '../src/game/satchels';
 import { SPIRIT_BY_ID } from '../src/game/spirits';
 import { TRINKET_BY_ID } from '../src/game/trinkets';
+import { CHARTER_BY_ID } from '../src/game/charters';
 import { BOSS_BY_ID } from '../src/game/bosses';
 import { HOUR_NAMES } from '../src/game/run';
 
@@ -127,7 +128,7 @@ function report(recs: RunRecord[], runs: number, secs: number): string {
   }
 
   // Content impact
-  const impact = (prefix: 's:' | 't:', name: (id: string) => string, ids: string[]) => {
+  const impact = (prefix: 's:' | 't:' | 'c:', name: (id: string) => string, ids: string[]) => {
     const base = avg(recs.map((r) => r.hoursCleared));
     const rows = ids.map((id) => {
       const key = prefix + id;
@@ -148,6 +149,8 @@ function report(recs: RunRecord[], runs: number, secs: number): string {
   impact('s:', (id) => `${SPIRIT_BY_ID[id].name} (${SPIRIT_BY_ID[id].rarity})`, Object.keys(SPIRIT_BY_ID));
   L.push('', '## Trinket impact', '');
   impact('t:', (id) => `${TRINKET_BY_ID[id].name} (${TRINKET_BY_ID[id].rarity})`, Object.keys(TRINKET_BY_ID));
+  L.push('', '## Charter impact', '', 'The bot signs a Charter whenever it can afford one without risking the tithe.', '');
+  impact('c:', (id) => `${CHARTER_BY_ID[id].name} (tier ${CHARTER_BY_ID[id].tier})`, Object.keys(CHARTER_BY_ID));
 
   L.push('', `_Runs per satchel at Debt 1: ${runs} (Plain: ${runs * 2}); at Debts 3 and 6: ${Math.ceil(runs / 2)}._`);
   return L.join('\n') + '\n';

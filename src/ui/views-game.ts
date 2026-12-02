@@ -3,7 +3,7 @@ import type { BestTally, HourLog, PackOption, RunState, ShopItem, Tile } from '.
 import {
   activeBoss, isSealed, openCells, handSize, titheFor, targetFor, sellPrice, canSell, trinketSlots, spirits, spiritSlots,
   checkBuy, price, spiritSellPrice, spiritUpgradeCost, MAX_SPIRIT_LEVEL, HOUR_NAMES, NIGHTS, ERASER_COST,
-  checkFortune, checkPick, fortuneSlots, itemCost, interestCap, PACKS, FORTUNE_SELL,
+  checkFortune, checkPick, fortuneSlots, itemCost, interestCap, PACKS, FORTUNE_SELL, checkCharter,
 } from '../game/run';
 import { FORTUNE_BY_ID } from '../game/fortunes';
 import { SEALS, SEAL_IDS } from '../game/seals';
@@ -16,6 +16,8 @@ import { SATCHEL_BY_ID, DEBTS } from '../game/satchels';
 import { EDITIONS } from '../game/editions';
 import { S } from './store';
 import { suitSvg } from './icons';
+import { CHARTER_BY_ID } from '../game/charters';
+import { charterChips } from './components';
 import { tileHtml, trinketInfoHtml, trinketSlotHtml, spiritInfoHtml, editionTag, ENH_INFO, SUIT_NAME, tileName, g, fortuneInfoHtml } from './components';
 import { moonArt, moonPhaseSvg } from './icons';
 import { dailyReach, prettyDay } from './views-menu';
@@ -187,6 +189,7 @@ function runInfoCard(r: RunState): string {
     <div><span>Satchel</span><b>${sat.name}</b></div>
     <div title="${esc2(DEBTS[r.debt - 1].desc)}"><span>Debt</span><b>${r.debt}</b></div>
     <div><span>Seed</span><b class="mono">${r.daily ? `<span class="daily-tag">Daily · ${prettyDay(r.daily)}</span>` : r.seedText}</b></div>
+    ${r.charters.length ? `<div><span>Charters</span><b class="charter-row">${charterChips(r.charters)}</b></div>` : ''}
   </section>`;
 }
 
@@ -366,6 +369,24 @@ function shopCard(item: ShopItem, i: number, r: RunState): string {
     <p>Raise <b>${p.name}</b> to level ${lv + 1}<br><span class="c">${now.chips}→${nxt.chips}</span> × <span class="m">${now.mult}→${nxt.mult}</span></p>${btn}</div>`;
 }
 
+/** This Night's Charter: a one-time upgrade for the rest of the run. Stays through rerolls. */
+function charterStall(r: RunState): string {
+  const owned = r.charters.length ? `<div class="charter-owned"><span>Signed</span>${charterChips(r.charters)}</div>` : '';
+  if (!r.charterOffer) {
+    return `<div class="card charter-card sold"><div class="card-kind">Charter Office</div>
+      <div class="big-glyph">✒</div><h4>${r.charters.length ? 'Signed for tonight' : 'Closed'}</h4>
+      <p>${r.charters.length ? 'A new Charter is offered when the next Night begins.' : 'No Charters left to offer.'}</p>${owned}</div>`;
+  }
+  const c = CHARTER_BY_ID[r.charterOffer];
+  const chk = checkCharter(r);
+  return `<div class="card charter-card tier-${c.tier}" data-tip="charter:${c.id}">
+    <div class="card-kind">Charter · lasts all run${c.tier === 2 ? ' · tier 2' : ''}</div>
+    <div class="big-glyph">${g(c.glyph)}</div><h4>${c.name}</h4>
+    <p>${c.desc}</p>
+    <button class="btn ${chk.ok ? 'primary' : ''}" data-act="buy-charter" ${chk.ok ? '' : 'disabled'}>${chk.label}</button>
+    ${owned}</div>`;
+}
+
 function tileDesc(t: Tile): string {
   if (t.suit === 'omen') return 'Wild. Counts as whatever tile makes each line best. Gives 5 Chips.';
   return [
@@ -462,7 +483,7 @@ export function shopView(r: RunState): string {
         <span>Tithe at dawn <b>$${titheFor(r, r.night)}</b></span>
         ${boss ? `<span class="boss-warn">${g(boss.glyph)} ${boss.name}: ${boss.desc}</span>` : ''}
       </div>
-      <div class="stalls">${r.shop.map((it, i) => shopCard(it, i, r)).join('')}</div>
+      <div class="stalls">${charterStall(r)}${r.shop.map((it, i) => shopCard(it, i, r)).join('')}</div>
       ${spiritShelf(r)}
       <div class="shop-actions">
         <button class="btn" data-act="reroll" ${r.gold >= r.rerollCost ? '' : 'disabled'}>Reroll stalls $${r.rerollCost}</button>

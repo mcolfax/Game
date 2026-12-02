@@ -257,9 +257,31 @@ Big packs cost $2 more.
 | Rare | Moon Rabbit (×2 on Stairs and Chains), Dragon Dancer (its row scores twice), Abbot of Ash (×Mult grows with Burns), Lucky Koi (levels patterns), Ghost Bride (×Mult when few lines score), Stone Lion (Mult to all 8 neighbors) |
 | Legendary | Lady of the Moon (×Mult per Night cleared), Celestial Weaver (every line counts its pattern twice), Golden Toad (×Mult from gold held), Sleeping Dragon (×2 from hand) |
 
+## Charters (v0.8)
+
+Charters are the run-upgrade layer, like Balatro's vouchers. The Night Market has a **Charter Office** stall that offers one Charter per Night. The offer is rolled at the first market of each Night, survives rerolls, and is gone once signed until the next Night begins. A Charter costs $10 (tier 1) or $12 (tier 2), plus any Debt price increase, and lasts for the rest of the run.
+
+Each tier-1 Charter has a tier-2 follow-up, which can only be offered after the tier-1 is owned:
+
+| Tier 1 | Tier 2 |
+|---|---|
+| Deep Pocket: +1 hand size | Bottomless Pocket: +1 more |
+| Kindling: +1 Burn every round | Bonfire: +1 more |
+| Night Owl: +1 Tally every round | Insomniac: +1 more |
+| Savings Jar: interest cap +$5 | Moneylender's Seal: +$5 more |
+| Haggler: rerolls $1 cheaper (min $1) | Silver Tongue: first reroll in every market is free |
+| Lantern Row: +1 Spirit stall | Night Bazaar: +1 trinket stall |
+| Star Chart: +1 Constellation stall | Observatory: Constellations and Star Pack picks give 2 levels |
+| Peddler's Pass: packs $1 cheaper | Wholesaler: +1 pack stall |
+| Gilded Lens: Editions 2× as likely | Prism: 2× again |
+| Fortune Tent: +1 Fortune slot | Crystal Ball: a free Fortune at the start of every Night |
+| Clemency: tithe 25% lower | Pardon: tithe halved |
+
+Why they matter: Charters give gold a long-term use. Saving $10 for a permanent +1 Tally competes directly with a Spirit Tile now, and the tier-2 follow-ups reward committing to a plan (a reroll build, a Constellation build, a Fortune build). Charters change `RunMods`, so every system that already reads mods picks them up for free.
+
 ## Achievements (v0.7)
 
-32 achievements in five groups: **Progress** (first Tally, surviving Nights, wins on Debt 3 and 6, Endless, 5 satchels, 7 Daily Moons, all Training lessons), **Scoring** (10k / 100k / 1M Tallies, all 8 lines, Echoes, Overpaid, paying a Collector on the first or last Tally), **Building** (5 spirits, a legendary, level 3 spirits, full trinket rack, level 5 patterns, 10 Fortunes, all 4 seals, $50, small and large bags), **Collectors** (meet every Collector, beat all three finales) and **Collection** (see every Spirit Tile). They are checked after every Tally and at run end, stored in the profile, and shown in the Collection's Achievements tab. Each maps one-to-one to a future Steam achievement.
+33 achievements in five groups: **Progress** (first Tally, surviving Nights, wins on Debt 3 and 6, Endless, 5 satchels, 7 Daily Moons, all Training lessons), **Scoring** (10k / 100k / 1M Tallies, all 8 lines, Echoes, Overpaid, paying a Collector on the first or last Tally), **Building** (5 spirits, a legendary, level 3 spirits, full trinket rack, level 5 patterns, 10 Fortunes, all 4 seals, $50, 5 Charters, small and large bags), **Collectors** (meet every Collector, beat all three finales) and **Collection** (see every Spirit Tile). They are checked after every Tally and at run end, stored in the profile, and shown in the Collection's Achievements tab. Each maps one-to-one to a future Steam achievement.
 
 ## The Moon ledger (v0.7)
 
@@ -424,8 +446,8 @@ Balance is tested with a bot that plays complete runs: `npm run balance`, about 
    - **Done:** glowing line traces, spirit name callouts with a bell, screen shake and a short pause on big ×Mult hits, an "on fire" glow once a Tally covers the rest of the round, a PAID stamp with a coin burst, a count-up that runs longer for bigger Tallies, and generated music with different moods for the menu, the round and the market. Music, sound and screen shake can each be turned off, and screen shake also respects the system's reduced-motion setting.
    - **Done in v0.7:** touch drag-and-drop with a ghost tile and live preview, a Fortune cast animation, the Moon ledger, queued toasts.
    - **Next:** recorded music.
-2. **Content:** ~~seals, Fortunes, booster packs~~ (done in v0.5, along with 16 spirits, 5 Collectors and 6 trinkets). ~~About 60 trinkets, a final Collector~~ (done in v0.6: 62 trinkets, 3 final Collectors). ~~More spirits~~ (done in v0.7: 80). Next: Charters (one-time run upgrades in the Night Market).
-3. **Meta:** ~~run save/resume, unlockable satchels, Debts, run history~~ (done in v0.2). ~~Daily seeded run~~ (done in v0.6). ~~Achievements~~ (done in v0.7: 32). Next: a shared daily leaderboard.
+2. **Content:** ~~seals, Fortunes, booster packs~~ (done in v0.5, along with 16 spirits, 5 Collectors and 6 trinkets). ~~About 60 trinkets, a final Collector~~ (done in v0.6: 62 trinkets, 3 final Collectors). ~~More spirits~~ (done in v0.7: 80). ~~Charters~~ (done in v0.8: 22).
+3. **Meta:** ~~run save/resume, unlockable satchels, Debts, run history~~ (done in v0.2). ~~Daily seeded run~~ (done in v0.6). ~~Achievements~~ (done in v0.7, 33 as of v0.8). Next: a shared daily leaderboard.
 4. **Art:** commission or paint final tile and trinket art, Collector portraits, final art for the Moon ledger.
 5. **Ship:** wrap the web build with **Tauri** (small binaries) or **Electron + steamworks.js** (simplest
    Steam API path for achievements and cloud saves). The Vite build uses relative paths for this reason.
