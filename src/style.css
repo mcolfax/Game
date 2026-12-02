@@ -1448,24 +1448,16 @@ button.brand:hover .brand-moon { text-shadow: 0 0 12px var(--gold); }
   .table-top { transform: rotateX(32deg); padding: 18px 10px 22px; gap: 7px; border-width: 5px; }
 }
 
-/* ---- Market look (visuals session). Swirling night-ink background (art/tools/swirl.py), cream picture
+/* ---- Market look (visuals session). Live pixel-swirl background (src/ui/swirl.ts), cream picture
    windows for everyday wares (common/uncommon trinkets and Spirits), pixel-art icons with a soft shadow. */
 .screen.shop { position: relative; isolation: isolate; }
-/* 32 low-res frames stacked in one strip; stepping through them turns the swirl while pixels stay square. */
-.screen.shop::before {
-  content: ''; position: fixed; z-index: -1; pointer-events: none; left: 50%; top: 50%;
-  width: max(100vw, 160vh); aspect-ratio: 16 / 10; transform: translate(-50%, -50%);
-  background: url('./assets/market-swirl.png') 0 0 / 100% 3200% no-repeat;
-  image-rendering: pixelated;
-  animation: market-swirl 9.6s steps(32, jump-none) infinite;
-}
+/* Live pixel swirl canvas (src/ui/swirl.ts), shown only on the market screen. */
+.market-swirl { position: fixed; inset: 0; width: 100vw; height: 100vh; z-index: -1; pointer-events: none; image-rendering: pixelated; display: none; }
 .screen.shop::after {
   content: ''; position: fixed; inset: 0; z-index: -1; pointer-events: none;
   background: radial-gradient(ellipse at 50% 45%, #0000 35%, #07051ab8 100%), #0b081c40;
 }
 body:has(.screen.shop) { background: #0c0920; }
-@keyframes market-swirl { from { background-position: 0 0; } to { background-position: 0 100%; } }
-@media (prefers-reduced-motion: reduce) { .screen.shop::before { animation: none; } }
 
 .ware.trinket-card:is(.rarity-common, .rarity-uncommon) .ware-art,
 .ware.spirit-card:is(.rar-common, .rar-uncommon) .ware-art {
