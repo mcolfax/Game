@@ -1533,3 +1533,32 @@ button.brand:hover .brand-moon { text-shadow: 0 0 12px var(--gold); }
 .lesson.challenge .ch-glyph { width: 44px; height: 44px; font-size: 1.5rem; }
 .lesson.challenge .btn { grid-column: 1 / -1; justify-self: end; }
 .lesson.challenge .ch-body p { margin: 2px 0 4px; }
+
+/* ---- Market look (visuals session). Live pixel-swirl background (src/ui/swirl.ts), cream picture
+   windows for everyday wares (common/uncommon trinkets and Spirits), pixel-art icons with a soft shadow. */
+.screen.shop { position: relative; isolation: isolate; }
+/* Live pixel swirl canvas (src/ui/swirl.ts), shown only on the market screen. */
+.market-swirl { position: fixed; inset: 0; width: 100vw; height: 100vh; z-index: -1; pointer-events: none; image-rendering: pixelated; display: none; }
+.screen.shop::after {
+  content: ''; position: fixed; inset: 0; z-index: -1; pointer-events: none;
+  background: radial-gradient(ellipse at 50% 45%, #0000 35%, #07051ab8 100%), #0b081c40;
+}
+body:has(.screen.shop) { background: #0c0920; }
+
+.ware.trinket-card:is(.rarity-common, .rarity-uncommon) .ware-art,
+.ware.spirit-card:is(.rar-common, .rar-uncommon) .ware-art {
+  background: radial-gradient(circle at 50% 42%, #fffaf0 0%, #f3e6c8 62%, #e7d4ad 100%);
+  box-shadow: inset 0 0 0 2px color-mix(in srgb, var(--kc) 55%, #0000), inset 0 -8px 14px #a0805022;
+}
+.ware.trinket-card:is(.rarity-common, .rarity-uncommon) .art-img { filter: drop-shadow(0 3px 0 #4a3a2a33); }
+.tile.spirit .sg .art-img { border-radius: 0; object-fit: contain; }
+
+/* Packs with illustrated art: the picture is the pack (no CSS foil); name and picks print over its lower half. */
+.ware.pack-card:has(.art-img) {
+  background: none; box-shadow: none; mask: none; padding: 0 6px 14%; justify-content: flex-end; gap: 0;
+  flex: none; height: 158px; min-height: 0; position: relative;
+}
+.ware.pack-card:has(.art-img) .ware-art { position: absolute; inset: 0; width: 100%; height: 100%; z-index: 0; }
+.ware.pack-card:has(.art-img) .art-img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; filter: none; }
+.ware.pack-card:has(.art-img) :is(.ware-name, .ware-kind) { position: relative; z-index: 1; text-shadow: 0 2px 0 #000c, 0 0 8px #000; }
+.ware.pack-card:has(.art-img) .ware-kind { color: #fff; }

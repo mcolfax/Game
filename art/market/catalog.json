@@ -1,0 +1,1615 @@
+[
+ {
+  "kind": "trinket",
+  "id": "jade_frog",
+  "name": "Jade Frog",
+  "rarity": "common",
+  "desc": "+3 Mult for each scoring line that contains a Coin."
+ },
+ {
+  "kind": "trinket",
+  "id": "knotted_rope",
+  "name": "Knotted Rope",
+  "rarity": "common",
+  "desc": "Knot tiles give +8 Chips when scored."
+ },
+ {
+  "kind": "trinket",
+  "id": "tide_jar",
+  "name": "Tide Jar",
+  "rarity": "uncommon",
+  "desc": "Fills by 1 every time a Moon tile scores, and pays +1 Mult for every 2 it holds each Tally. The tide goes out at the start of each Night."
+ },
+ {
+  "kind": "trinket",
+  "id": "paper_lantern",
+  "name": "Paper Lantern",
+  "rarity": "uncommon",
+  "desc": "The center tile scores twice in every line."
+ },
+ {
+  "kind": "trinket",
+  "id": "cracked_mirror",
+  "name": "Cracked Mirror",
+  "rarity": "uncommon",
+  "desc": "Diagonal lines add their pattern value twice."
+ },
+ {
+  "kind": "trinket",
+  "id": "abacus",
+  "name": "Abacus",
+  "rarity": "common",
+  "desc": "+2 Mult for each scoring line."
+ },
+ {
+  "kind": "trinket",
+  "id": "stray_cat",
+  "name": "Stray Cat",
+  "rarity": "common",
+  "desc": "1 in 3 chance of ×2 Mult each Tally."
+ },
+ {
+  "kind": "trinket",
+  "id": "lucky_seven",
+  "name": "Lucky Seven",
+  "rarity": "common",
+  "desc": "Every 7 gives +7 Chips and +5 Mult when scored."
+ },
+ {
+  "kind": "trinket",
+  "id": "empty_bowl",
+  "name": "Empty Bowl",
+  "rarity": "uncommon",
+  "desc": "+30 Chips for each empty cell when you Tally."
+ },
+ {
+  "kind": "trinket",
+  "id": "full_moon",
+  "name": "Full Moon",
+  "rarity": "rare",
+  "desc": "×3 Mult if all 8 lines score."
+ },
+ {
+  "kind": "trinket",
+  "id": "three_fates",
+  "name": "Three Fates",
+  "rarity": "uncommon",
+  "desc": "×1.75 Mult for each Triad or Echo scored."
+ },
+ {
+  "kind": "trinket",
+  "id": "spindle",
+  "name": "Spindle",
+  "rarity": "common",
+  "desc": "Lines of a single suit (Thread, Chain, Echo) give +4 Mult."
+ },
+ {
+  "kind": "trinket",
+  "id": "ladder",
+  "name": "Rope Ladder",
+  "rarity": "common",
+  "desc": "Stairs and Chains give +30 Chips."
+ },
+ {
+  "kind": "trinket",
+  "id": "tin_crown",
+  "name": "Tin Crown",
+  "rarity": "common",
+  "desc": "Tiles in the four corners give +15 Chips and +1 Mult when scored."
+ },
+ {
+  "kind": "trinket",
+  "id": "old_ledger",
+  "name": "Old Ledger",
+  "rarity": "uncommon",
+  "desc": "+1 Mult for every $4 you hold."
+ },
+ {
+  "kind": "trinket",
+  "id": "night_owl",
+  "name": "Night Owl",
+  "rarity": "uncommon",
+  "desc": "×2 Mult on the last Tally of each round."
+ },
+ {
+  "kind": "trinket",
+  "id": "hearth",
+  "name": "Hearth",
+  "rarity": "common",
+  "desc": "+3 Mult for each enhanced tile scored."
+ },
+ {
+  "kind": "trinket",
+  "id": "blank_domino",
+  "name": "Blank Domino",
+  "rarity": "uncommon",
+  "desc": "+1 hand size."
+ },
+ {
+  "kind": "trinket",
+  "id": "spare_match",
+  "name": "Spare Match",
+  "rarity": "common",
+  "desc": "+1 Burn each round."
+ },
+ {
+  "kind": "trinket",
+  "id": "hourglass",
+  "name": "Hourglass",
+  "rarity": "rare",
+  "desc": "+1 Tally each round."
+ },
+ {
+  "kind": "trinket",
+  "id": "pawn_ticket",
+  "name": "Pawn Ticket",
+  "rarity": "common",
+  "desc": "Earn $1 for each Tally that scores 5 or more lines."
+ },
+ {
+  "kind": "trinket",
+  "id": "twin_koi",
+  "name": "Twin Koi",
+  "rarity": "common",
+  "desc": "Pairs give +15 Chips and +2 Mult."
+ },
+ {
+  "kind": "trinket",
+  "id": "prism_moth",
+  "name": "Prism Moth",
+  "rarity": "common",
+  "desc": "Prisms give +3 Mult."
+ },
+ {
+  "kind": "trinket",
+  "id": "loaded_die",
+  "name": "Loaded Die",
+  "rarity": "uncommon",
+  "desc": "Each Tally, a random suit is blessed: its tiles give +2 Mult when scored."
+ },
+ {
+  "kind": "trinket",
+  "id": "lone_lamp",
+  "name": "Lone Lamp",
+  "rarity": "rare",
+  "desc": "×1.5 Mult for each empty trinket slot (counting this one as filled)."
+ },
+ {
+  "kind": "trinket",
+  "id": "iron_bell",
+  "name": "Iron Bell",
+  "rarity": "uncommon",
+  "desc": "Tiles numbered 1, 2 or 3 score twice."
+ },
+ {
+  "kind": "trinket",
+  "id": "coin_purse",
+  "name": "Coin Purse",
+  "rarity": "common",
+  "desc": "Earn $2 at the end of every round."
+ },
+ {
+  "kind": "trinket",
+  "id": "moth_wing",
+  "name": "Moth Wing",
+  "rarity": "uncommon",
+  "desc": "+25 Mult on any Tally that scores 3 lines or fewer."
+ },
+ {
+  "kind": "trinket",
+  "id": "cookie_jar",
+  "name": "Fortune Cookie Jar",
+  "rarity": "common",
+  "desc": "+1 Fortune slot."
+ },
+ {
+  "kind": "trinket",
+  "id": "wax_seal",
+  "name": "Wax Seal",
+  "rarity": "common",
+  "desc": "Sealed tiles give +5 Mult when scored."
+ },
+ {
+  "kind": "trinket",
+  "id": "paper_charm",
+  "name": "Paper Charm",
+  "rarity": "common",
+  "desc": "Earn $2 every time you use a Fortune."
+ },
+ {
+  "kind": "trinket",
+  "id": "pack_mule",
+  "name": "Pack Mule",
+  "rarity": "uncommon",
+  "desc": "Booster packs in the Night Market cost $2 less."
+ },
+ {
+  "kind": "trinket",
+  "id": "stamp_album",
+  "name": "Stamp Album",
+  "rarity": "uncommon",
+  "desc": "×1.25 Mult for each different kind of Wax Seal on the Loom."
+ },
+ {
+  "kind": "trinket",
+  "id": "lucky_envelope",
+  "name": "Lucky Red Envelope",
+  "rarity": "rare",
+  "desc": "At the end of each Night, create a random Fortune (needs room)."
+ },
+ {
+  "kind": "trinket",
+  "id": "brass_coin",
+  "name": "Brass Coin",
+  "rarity": "common",
+  "desc": "Coin tiles give +8 Chips when scored."
+ },
+ {
+  "kind": "trinket",
+  "id": "silver_thread",
+  "name": "Silver Thread",
+  "rarity": "common",
+  "desc": "Moon tiles give +2 Mult when scored."
+ },
+ {
+  "kind": "trinket",
+  "id": "red_thread",
+  "name": "Red Thread",
+  "rarity": "common",
+  "desc": "Lines with both a Knot and a Moon give +3 Mult."
+ },
+ {
+  "kind": "trinket",
+  "id": "odd_sock",
+  "name": "Odd Sock",
+  "rarity": "common",
+  "desc": "Odd-numbered tiles (1, 3, 5, 7, 9) give +1 Mult when scored."
+ },
+ {
+  "kind": "trinket",
+  "id": "even_scales",
+  "name": "Even Scales",
+  "rarity": "common",
+  "desc": "Even-numbered tiles (2, 4, 6, 8) give +6 Chips when scored."
+ },
+ {
+  "kind": "trinket",
+  "id": "fox_mask",
+  "name": "Fox Mask",
+  "rarity": "common",
+  "desc": "Omen tiles give +15 Chips and +2 Mult when scored."
+ },
+ {
+  "kind": "trinket",
+  "id": "rice_bowl",
+  "name": "Rice Bowl",
+  "rarity": "common",
+  "desc": "+12 Chips for each scoring line."
+ },
+ {
+  "kind": "trinket",
+  "id": "middle_path",
+  "name": "Middle Path",
+  "rarity": "common",
+  "desc": "The middle row and middle column give +4 Mult each when they score."
+ },
+ {
+  "kind": "trinket",
+  "id": "weavers_comb",
+  "name": "Weaver's Comb",
+  "rarity": "uncommon",
+  "desc": "Rows add their pattern value twice."
+ },
+ {
+  "kind": "trinket",
+  "id": "shuttle",
+  "name": "Shuttle",
+  "rarity": "uncommon",
+  "desc": "Columns add their pattern value twice."
+ },
+ {
+  "kind": "trinket",
+  "id": "stone_stair",
+  "name": "Stone Stair",
+  "rarity": "uncommon",
+  "desc": "×1.5 Mult for each Stair scored."
+ },
+ {
+  "kind": "trinket",
+  "id": "old_compass",
+  "name": "Old Compass",
+  "rarity": "rare",
+  "desc": "×2 Mult if both diagonals score."
+ },
+ {
+  "kind": "trinket",
+  "id": "kaleidoscope",
+  "name": "Kaleidoscope",
+  "rarity": "rare",
+  "desc": "×1.25 Mult for each different pattern scored this Tally."
+ },
+ {
+  "kind": "trinket",
+  "id": "jade_abacus",
+  "name": "Jade Abacus",
+  "rarity": "rare",
+  "desc": "×1.1 Mult for each scoring line."
+ },
+ {
+  "kind": "trinket",
+  "id": "ember_pot",
+  "name": "Ember Pot",
+  "rarity": "common",
+  "desc": "Ember tiles give an extra +4 Mult when scored."
+ },
+ {
+  "kind": "trinket",
+  "id": "ink_stone",
+  "name": "Ink Stone",
+  "rarity": "common",
+  "desc": "Inked tiles give an extra +25 Chips when scored."
+ },
+ {
+  "kind": "trinket",
+  "id": "glass_eye",
+  "name": "Glass Eye",
+  "rarity": "uncommon",
+  "desc": "Glass tiles give an extra ×1.25 Mult when scored."
+ },
+ {
+  "kind": "trinket",
+  "id": "gilded_frame",
+  "name": "Gilded Frame",
+  "rarity": "common",
+  "desc": "Tiles with an Edition give +3 Mult when scored."
+ },
+ {
+  "kind": "trinket",
+  "id": "moon_dial",
+  "name": "Moon Dial",
+  "rarity": "common",
+  "desc": "+6 Mult on the first Tally of each round."
+ },
+ {
+  "kind": "trinket",
+  "id": "collectors_ledger",
+  "name": "Collector's Ledger",
+  "rarity": "uncommon",
+  "desc": "×1.5 Mult during Collector rounds."
+ },
+ {
+  "kind": "trinket",
+  "id": "snowball",
+  "name": "Snowball",
+  "rarity": "uncommon",
+  "desc": "Gains +1 Mult for good every Tally that scores 6 or more lines."
+ },
+ {
+  "kind": "trinket",
+  "id": "star_chart",
+  "name": "Star Chart",
+  "rarity": "uncommon",
+  "desc": "+1 Mult for every pattern level you have gained."
+ },
+ {
+  "kind": "trinket",
+  "id": "magpie",
+  "name": "Magpie",
+  "rarity": "uncommon",
+  "desc": "+4 Chips for each tile in your bag above 27."
+ },
+ {
+  "kind": "trinket",
+  "id": "pruning_shears",
+  "name": "Pruning Shears",
+  "rarity": "uncommon",
+  "desc": "+2 Mult for each tile your bag is below 27."
+ },
+ {
+  "kind": "trinket",
+  "id": "teacup",
+  "name": "Teacup",
+  "rarity": "common",
+  "desc": "Earn $1 every time you Burn."
+ },
+ {
+  "kind": "trinket",
+  "id": "tip_jar",
+  "name": "Tip Jar",
+  "rarity": "common",
+  "desc": "Earn $1 for each Burn you have left when a round ends."
+ },
+ {
+  "kind": "trinket",
+  "id": "clay_pig",
+  "name": "Clay Pig",
+  "rarity": "common",
+  "desc": "Raises the interest cap by $2."
+ },
+ {
+  "kind": "trinket",
+  "id": "rabbit_mortar",
+  "name": "Rabbit's Mortar",
+  "rarity": "uncommon",
+  "desc": "+3 Chips for each tile you have Burned this Night."
+ },
+ {
+  "kind": "spirit",
+  "id": "lantern_boy",
+  "name": "Lantern Boy",
+  "rarity": "common",
+  "suit": "coin",
+  "desc": "+3 Mult each time it scores.",
+  "flavor": "He lights the market one stall at a time."
+ },
+ {
+  "kind": "spirit",
+  "id": "tea_auntie",
+  "name": "Tea Auntie",
+  "rarity": "common",
+  "suit": "moon",
+  "desc": "+30 Chips each time it scores.",
+  "flavor": "Steam, gossip, and a heavy pour."
+ },
+ {
+  "kind": "spirit",
+  "id": "fishmonger",
+  "name": "Fishmonger",
+  "rarity": "common",
+  "suit": "knot",
+  "desc": "Tiles next to it (not diagonal) give +8 Chips when they score.",
+  "flavor": "Everything near her smells of silver."
+ },
+ {
+  "kind": "spirit",
+  "id": "street_cat",
+  "name": "Street Cat",
+  "rarity": "common",
+  "suit": "coin",
+  "desc": "1 in 4 chance for ×2 Mult each time it scores.",
+  "flavor": "Lands on its feet. Usually."
+ },
+ {
+  "kind": "spirit",
+  "id": "noodle_cook",
+  "name": "Noodle Cook",
+  "rarity": "common",
+  "suit": "knot",
+  "desc": "+15 Chips for every scoring line it is part of.",
+  "flavor": "One long noodle, many bowls."
+ },
+ {
+  "kind": "spirit",
+  "id": "paper_crane",
+  "name": "Paper Crane",
+  "rarity": "common",
+  "suit": "moon",
+  "desc": "If it is still in your hand when you Tally: +4 Mult.",
+  "flavor": "Folded a thousand times, never flown."
+ },
+ {
+  "kind": "spirit",
+  "id": "night_porter",
+  "name": "Night Porter",
+  "rarity": "common",
+  "suit": "moon",
+  "desc": "When placed: +1 hand size until the next Tally.",
+  "flavor": "Carries more than he should."
+ },
+ {
+  "kind": "spirit",
+  "id": "peddler",
+  "name": "Peddler",
+  "rarity": "common",
+  "suit": "coin",
+  "desc": "Earn $1 the first time it scores each Tally.",
+  "flavor": "Buys low, sells at midnight."
+ },
+ {
+  "kind": "spirit",
+  "id": "drummer",
+  "name": "Drummer",
+  "rarity": "common",
+  "suit": "knot",
+  "desc": "+2 Mult for every scoring line on the Loom.",
+  "flavor": "Keeps time for the whole street."
+ },
+ {
+  "kind": "spirit",
+  "id": "kite_flyer",
+  "name": "Kite Flyer",
+  "rarity": "common",
+  "suit": "moon",
+  "desc": "In the top row: +8 Mult each time it scores.",
+  "flavor": "Always looking up."
+ },
+ {
+  "kind": "spirit",
+  "id": "dyer",
+  "name": "The Dyer",
+  "rarity": "uncommon",
+  "suit": "moon",
+  "desc": "When placed: 2 / 3 / 5 neighboring plain tiles permanently become Moons (by level).",
+  "flavor": "Her hands are blue to the elbow."
+ },
+ {
+  "kind": "spirit",
+  "id": "engraver",
+  "name": "The Engraver",
+  "rarity": "uncommon",
+  "suit": "coin",
+  "desc": "When placed: 1 / 2 / 4 neighboring plain tiles become Inked (+20 Chips) permanently.",
+  "flavor": "Every line is a signature."
+ },
+ {
+  "kind": "spirit",
+  "id": "bell_ringer",
+  "name": "Bell Ringer",
+  "rarity": "uncommon",
+  "suit": "knot",
+  "desc": "Tiles in its row score again.",
+  "flavor": "The whole row hears it twice."
+ },
+ {
+  "kind": "spirit",
+  "id": "twin_sisters",
+  "name": "Twin Sisters",
+  "rarity": "uncommon",
+  "suit": "coin",
+  "desc": "Counts as a 2 of Coins or a 2 of Moons. +20 Chips when it scores.",
+  "flavor": "Nobody can tell which one you are talking to."
+ },
+ {
+  "kind": "spirit",
+  "id": "fortune_teller",
+  "name": "Fortune Teller",
+  "rarity": "uncommon",
+  "suit": "moon",
+  "desc": "When it scores in a diagonal line: ×1.5 Mult.",
+  "flavor": "She reads the diagonals."
+ },
+ {
+  "kind": "spirit",
+  "id": "ox_driver",
+  "name": "Ox-Cart Driver",
+  "rarity": "uncommon",
+  "suit": "knot",
+  "desc": "Each time it scores, gains +1 Mult, then gives its Mult. (Now +0)",
+  "flavor": "Slow start. Never stops."
+ },
+ {
+  "kind": "spirit",
+  "id": "ferryman",
+  "name": "Ferryman",
+  "rarity": "uncommon",
+  "suit": "moon",
+  "desc": "When it scores: +2 Chips for each tile left in your draw pile.",
+  "flavor": "Paid in what is left over."
+ },
+ {
+  "kind": "spirit",
+  "id": "moneylender",
+  "name": "Moneylender",
+  "rarity": "uncommon",
+  "suit": "coin",
+  "desc": "Earn $2 at the end of every round (just needs to be in your bag).",
+  "flavor": "He always gets paid first."
+ },
+ {
+  "kind": "spirit",
+  "id": "acrobat",
+  "name": "Acrobat",
+  "rarity": "uncommon",
+  "suit": "knot",
+  "desc": "If it is in the center cell when you Tally: ×1.5 Mult.",
+  "flavor": "Center ring or nothing."
+ },
+ {
+  "kind": "spirit",
+  "id": "gatekeeper",
+  "name": "Gatekeeper",
+  "rarity": "uncommon",
+  "suit": "knot",
+  "desc": "In a corner: +6 Mult each time it scores.",
+  "flavor": "Stands at every corner of the market."
+ },
+ {
+  "kind": "spirit",
+  "id": "glassblower",
+  "name": "Glassblower",
+  "rarity": "uncommon",
+  "suit": "knot",
+  "desc": "While on the Loom, Glass tiles never shatter and give +3 Mult when they score.",
+  "flavor": "Nothing breaks on her watch."
+ },
+ {
+  "kind": "spirit",
+  "id": "pickpocket",
+  "name": "Pickpocket",
+  "rarity": "uncommon",
+  "suit": "moon",
+  "desc": "If it is still in your hand when you Tally: earn $1.",
+  "flavor": "Your purse feels lighter. Hers does not."
+ },
+ {
+  "kind": "spirit",
+  "id": "moons_clerk",
+  "name": "The Moon's Clerk",
+  "rarity": "rare",
+  "suit": "coin",
+  "desc": "×1.15 Mult for each different pattern scored this Tally.",
+  "flavor": "Keeps the ledger. Admires variety."
+ },
+ {
+  "kind": "spirit",
+  "id": "paper_tiger",
+  "name": "Paper Tiger",
+  "rarity": "rare",
+  "suit": "knot",
+  "desc": "Tiles next to it score again.",
+  "flavor": "Fierce enough to make its neighbors roar."
+ },
+ {
+  "kind": "spirit",
+  "id": "weeping_willow",
+  "name": "Weeping Willow",
+  "rarity": "rare",
+  "suit": "moon",
+  "desc": "If it is still in your hand when you Tally: ×1.5 Mult.",
+  "flavor": "Some spirits are better kept than spent."
+ },
+ {
+  "kind": "spirit",
+  "id": "kiln",
+  "name": "The Kiln",
+  "rarity": "rare",
+  "suit": "knot",
+  "desc": "When placed: 1 / 2 / 4 neighboring plain tiles become Ember (+4 Mult) permanently.",
+  "flavor": "Everything that touches it comes out hotter."
+ },
+ {
+  "kind": "spirit",
+  "id": "star_chart",
+  "name": "Star Chart",
+  "rarity": "rare",
+  "suit": "coin",
+  "desc": "Each time it scores: 1 in 5 chance to level up that line's pattern permanently.",
+  "flavor": "Every pattern was once a constellation."
+ },
+ {
+  "kind": "spirit",
+  "id": "hollow_mask",
+  "name": "Hollow Mask",
+  "rarity": "rare",
+  "suit": "omen",
+  "desc": "Wild: counts as whatever tile is best in each line. +20 Chips each time it scores.",
+  "flavor": "Wear it and become anyone."
+ },
+ {
+  "kind": "spirit",
+  "id": "old_moon",
+  "name": "The Old Moon",
+  "rarity": "legendary",
+  "suit": "moon",
+  "desc": "While on the Loom, every scoring line gives ×1.1 Mult.",
+  "flavor": "Your creditor, napping on the Loom."
+ },
+ {
+  "kind": "spirit",
+  "id": "lady_lanterns",
+  "name": "Lady of Lanterns",
+  "rarity": "legendary",
+  "suit": "coin",
+  "desc": "Every tile on the Loom scores again.",
+  "flavor": "When she arrives, the whole market glows."
+ },
+ {
+  "kind": "spirit",
+  "id": "debt_collector",
+  "name": "The Debt Collector",
+  "rarity": "legendary",
+  "suit": "coin",
+  "desc": "On the Loom at Tally: ×Mult equal to 1 + your gold ÷ 20.",
+  "flavor": "Turns your savings into a threat."
+ },
+ {
+  "kind": "spirit",
+  "id": "kirin",
+  "name": "Thunder Kirin",
+  "rarity": "legendary",
+  "suit": "knot",
+  "desc": "While on the Loom, every Triad and Echo adds its pattern value 2 times.",
+  "flavor": "It only appears when three agree."
+ },
+ {
+  "kind": "spirit",
+  "id": "herbalist",
+  "name": "The Herbalist",
+  "rarity": "common",
+  "suit": "moon",
+  "desc": "Each time it scores: +3 Mult for each Fortune you are holding.",
+  "flavor": "A remedy for every omen, and a price for each."
+ },
+ {
+  "kind": "spirit",
+  "id": "seal_carver",
+  "name": "Seal Carver",
+  "rarity": "common",
+  "suit": "coin",
+  "desc": "When placed: one neighboring tile gets a random Wax Seal (1 in 2 chance).",
+  "flavor": "Red wax, steady hands, no questions."
+ },
+ {
+  "kind": "spirit",
+  "id": "dumpling_seller",
+  "name": "Dumpling Seller",
+  "rarity": "common",
+  "suit": "knot",
+  "desc": "Each time it scores: +5 Mult if a sealed tile shares its line.",
+  "flavor": "Folded with a little wax-red ribbon."
+ },
+ {
+  "kind": "spirit",
+  "id": "street_sweeper",
+  "name": "Street Sweeper",
+  "rarity": "common",
+  "suit": "moon",
+  "desc": "Every time you Burn, gains +1 Mult (forever). When scored: +Mult it has gained (now +0).",
+  "flavor": "Everything you throw away, she keeps."
+ },
+ {
+  "kind": "spirit",
+  "id": "cricket",
+  "name": "Fortune Cricket",
+  "rarity": "common",
+  "suit": "coin",
+  "desc": "If it is still in your hand when you Tally: 1 in 4 chance to create a random Fortune (needs room).",
+  "flavor": "It chirps once for luck, twice for trouble."
+ },
+ {
+  "kind": "spirit",
+  "id": "oracle",
+  "name": "The Oracle",
+  "rarity": "uncommon",
+  "suit": "moon",
+  "desc": "Every Fortune you use gives it +2 Mult (forever). When scored: +Mult it has gained (now +0).",
+  "flavor": "She has already read the leaves you are about to pour."
+ },
+ {
+  "kind": "spirit",
+  "id": "calligrapher",
+  "name": "The Calligrapher",
+  "rarity": "uncommon",
+  "suit": "knot",
+  "desc": "While on the Loom, Inked tiles give an extra +25 Chips and +1 Mult.",
+  "flavor": "Each stroke is a debt repaid in ink."
+ },
+ {
+  "kind": "spirit",
+  "id": "banker",
+  "name": "The Banker",
+  "rarity": "uncommon",
+  "suit": "coin",
+  "desc": "Interest cap +3. When scored: +1 Mult for every $5 you hold.",
+  "flavor": "Patient money is the loudest money."
+ },
+ {
+  "kind": "spirit",
+  "id": "juggler",
+  "name": "The Juggler",
+  "rarity": "uncommon",
+  "suit": "knot",
+  "desc": "+1 hand size while it is in your bag.",
+  "flavor": "Always one more in the air than you think."
+ },
+ {
+  "kind": "spirit",
+  "id": "firework_maker",
+  "name": "Firework Maker",
+  "rarity": "uncommon",
+  "suit": "coin",
+  "desc": "On the Loom at Tally: ×1.5 Mult if 4 or more lines scored.",
+  "flavor": "Saves the biggest rocket for the busiest sky."
+ },
+ {
+  "kind": "spirit",
+  "id": "tailor",
+  "name": "The Tailor",
+  "rarity": "uncommon",
+  "suit": "moon",
+  "desc": "When placed: 1 / 2 / 3 neighboring plain tiles gain a random Enhancement permanently.",
+  "flavor": "Hems, patches, and a little gold thread."
+ },
+ {
+  "kind": "spirit",
+  "id": "mountain_monk",
+  "name": "Mountain Monk",
+  "rarity": "rare",
+  "suit": "moon",
+  "desc": "While on the Loom, sealed tiles score one more time.",
+  "flavor": "He bows once to every seal he passes."
+ },
+ {
+  "kind": "spirit",
+  "id": "fox_spirit",
+  "name": "Fox of Many Tails",
+  "rarity": "rare",
+  "suit": "knot",
+  "desc": "After you use a Fortune: 1 in 4 chance to get a random Fortune back (needs room).",
+  "flavor": "It returns every gift, slightly altered."
+ },
+ {
+  "kind": "spirit",
+  "id": "ghost_gambler",
+  "name": "Ghost Gambler",
+  "rarity": "rare",
+  "suit": "coin",
+  "desc": "On the Loom at Tally: 1 in 3 chance for ×3 Mult. Otherwise +$1.",
+  "flavor": "Died owing the Moon. Still plays every night."
+ },
+ {
+  "kind": "spirit",
+  "id": "jade_emperor",
+  "name": "The Jade Emperor",
+  "rarity": "legendary",
+  "suit": "knot",
+  "desc": "While on the Loom, sealed tiles give ×1.25 Mult when scored.",
+  "flavor": "Every seal in the land bears his mark."
+ },
+ {
+  "kind": "spirit",
+  "id": "nine_tails",
+  "name": "Nine-Tailed Fox",
+  "rarity": "legendary",
+  "suit": "moon",
+  "desc": "+1 Fortune slot. When scored: ×Mult of 1 + 0.1 for each Fortune used this run.",
+  "flavor": "Each tail is a fortune it has already spent."
+ },
+ {
+  "kind": "spirit",
+  "id": "candle_maker",
+  "name": "Candle Maker",
+  "rarity": "common",
+  "suit": "coin",
+  "desc": "+6 Mult each time it scores from a corner.",
+  "flavor": "Her wicks burn longest in the corners of the night."
+ },
+ {
+  "kind": "spirit",
+  "id": "water_carrier",
+  "name": "Water Carrier",
+  "rarity": "common",
+  "suit": "moon",
+  "desc": "Other tiles in its column give +10 Chips when they score.",
+  "flavor": "Two buckets, one long column of stairs."
+ },
+ {
+  "kind": "spirit",
+  "id": "incense_burner",
+  "name": "Incense Burner",
+  "rarity": "common",
+  "suit": "coin",
+  "desc": "Other tiles in its row give +2 Mult when they score.",
+  "flavor": "The smoke drifts sideways, never up."
+ },
+ {
+  "kind": "spirit",
+  "id": "rickshaw_runner",
+  "name": "Rickshaw Runner",
+  "rarity": "common",
+  "suit": "knot",
+  "desc": "When placed: +1 Burn this round.",
+  "flavor": "Never late, never paid on time."
+ },
+ {
+  "kind": "spirit",
+  "id": "shadow_puppeteer",
+  "name": "Shadow Puppeteer",
+  "rarity": "common",
+  "suit": "moon",
+  "desc": "When scored: +1 Mult for each Moon tile on the Loom.",
+  "flavor": "Every shadow on the screen is a moon."
+ },
+ {
+  "kind": "spirit",
+  "id": "sugar_painter",
+  "name": "Sugar Painter",
+  "rarity": "common",
+  "suit": "coin",
+  "desc": "When scored: +6 Chips for each Coin tile on the Loom.",
+  "flavor": "Dragons of spun sugar, gone by morning."
+ },
+ {
+  "kind": "spirit",
+  "id": "rope_maker",
+  "name": "Rope Maker",
+  "rarity": "common",
+  "suit": "knot",
+  "desc": "When scored: +1 Mult for each Knot tile on the Loom.",
+  "flavor": "Every knot she ties holds the next one."
+ },
+ {
+  "kind": "spirit",
+  "id": "night_watchman",
+  "name": "Night Watchman",
+  "rarity": "common",
+  "suit": "moon",
+  "desc": "If it is still in your hand when you Tally: +8 Chips for each tile in your hand.",
+  "flavor": "Keeps watch over whatever you keep."
+ },
+ {
+  "kind": "spirit",
+  "id": "street_musician",
+  "name": "Street Musician",
+  "rarity": "common",
+  "suit": "knot",
+  "desc": "When it scores in a Pair: +3 Mult, and earn $1 (once per Tally).",
+  "flavor": "Plays duets with anyone who stops."
+ },
+ {
+  "kind": "spirit",
+  "id": "pot_mender",
+  "name": "Pot Mender",
+  "rarity": "common",
+  "suit": "moon",
+  "desc": "When scored: +10 Chips for each enhanced tile on the Loom.",
+  "flavor": "Gold in the cracks, so you remember."
+ },
+ {
+  "kind": "spirit",
+  "id": "dice_boy",
+  "name": "Dice Boy",
+  "rarity": "common",
+  "suit": "coin",
+  "desc": "When scored: +0 to +8 Mult, at random.",
+  "flavor": "He has never once rolled the same number twice. He says."
+ },
+ {
+  "kind": "spirit",
+  "id": "beckoning_cat",
+  "name": "Beckoning Cat",
+  "rarity": "common",
+  "suit": "coin",
+  "desc": "Earn $2 at the end of a round you clear with a Tally to spare (just needs to be in your bag).",
+  "flavor": "One paw up, always. Its arm must be tired."
+ },
+ {
+  "kind": "spirit",
+  "id": "puppet_master",
+  "name": "Puppet Master",
+  "rarity": "uncommon",
+  "suit": "knot",
+  "desc": "The tile in the opposite cell (mirrored through the center) scores 2× / 3× / 4×.",
+  "flavor": "Pull a string here, a hand moves over there."
+ },
+ {
+  "kind": "spirit",
+  "id": "gold_beater",
+  "name": "Gold Beater",
+  "rarity": "uncommon",
+  "suit": "coin",
+  "desc": "When placed: 1 / 2 / 3 neighboring plain tiles become Gilded ($1 when scored) permanently.",
+  "flavor": "One coin, hammered thin enough to cover a temple."
+ },
+ {
+  "kind": "spirit",
+  "id": "mapmaker",
+  "name": "The Mapmaker",
+  "rarity": "uncommon",
+  "suit": "moon",
+  "desc": "Lines through it add their pattern value one extra time.",
+  "flavor": "Every road on her map runs through her stall."
+ },
+ {
+  "kind": "spirit",
+  "id": "moth_collector",
+  "name": "Moth Collector",
+  "rarity": "uncommon",
+  "suit": "moon",
+  "desc": "If it is still in your hand when you Tally: ×1.25 Mult.",
+  "flavor": "Pins nothing. Just watches them circle the lamp."
+ },
+ {
+  "kind": "spirit",
+  "id": "smuggler",
+  "name": "The Smuggler",
+  "rarity": "uncommon",
+  "suit": "knot",
+  "desc": "+10 Mult each time it scores in a Collector round.",
+  "flavor": "Knows which Collector looks the other way."
+ },
+ {
+  "kind": "spirit",
+  "id": "echo_girl",
+  "name": "Echo Girl",
+  "rarity": "uncommon",
+  "suit": "moon",
+  "desc": "The tile to its left scores twice.",
+  "flavor": "She repeats the last thing anyone said, only kinder."
+ },
+ {
+  "kind": "spirit",
+  "id": "tortoise",
+  "name": "Old Tortoise",
+  "rarity": "uncommon",
+  "suit": "knot",
+  "desc": "Gains +2 Chips for good each time it scores, then gives them all. Currently +0 Chips.",
+  "flavor": "Slow, but it has never once gone backwards."
+ },
+ {
+  "kind": "spirit",
+  "id": "cicada",
+  "name": "Cicada",
+  "rarity": "uncommon",
+  "suit": "moon",
+  "desc": "Gains +1 Mult for good at the end of every round (just needs to be in your bag). Gives it when scored. Currently +0 Mult.",
+  "flavor": "Seventeen years underground, and it still knows every song."
+ },
+ {
+  "kind": "spirit",
+  "id": "silk_merchant",
+  "name": "Silk Merchant",
+  "rarity": "uncommon",
+  "suit": "coin",
+  "desc": "Single-suit lines it is part of (Thread, Chain, Echo) give +5 Mult.",
+  "flavor": "One bolt, one colour, no haggling."
+ },
+ {
+  "kind": "spirit",
+  "id": "night_heron",
+  "name": "Night Heron",
+  "rarity": "uncommon",
+  "suit": "moon",
+  "desc": "×1.3 Mult when it scores as the only Moon in its line.",
+  "flavor": "Stands alone in the shallows, and likes it."
+ },
+ {
+  "kind": "spirit",
+  "id": "moon_rabbit",
+  "name": "Moon Rabbit",
+  "rarity": "rare",
+  "suit": "moon",
+  "desc": "Stairs and Chains it is part of give ×2 Mult.",
+  "flavor": "Pounds the elixir one step at a time."
+ },
+ {
+  "kind": "spirit",
+  "id": "dragon_dancer",
+  "name": "Dragon Dancer",
+  "rarity": "rare",
+  "suit": "knot",
+  "desc": "Other tiles in its row score twice.",
+  "flavor": "The dragon is twelve people long. He is the head."
+ },
+ {
+  "kind": "spirit",
+  "id": "abbot_of_ash",
+  "name": "Abbot of Ash",
+  "rarity": "rare",
+  "suit": "coin",
+  "desc": "Every tile you Burn adds ×0.05 to its Mult for the rest of the run. On the Loom at Tally: ×1 Mult.",
+  "flavor": "Everything you let go of, he keeps."
+ },
+ {
+  "kind": "spirit",
+  "id": "lucky_koi",
+  "name": "Lucky Koi",
+  "rarity": "rare",
+  "suit": "coin",
+  "desc": "At the end of every round, 1 in 3 chance to level up a random pattern (just needs to be in your bag).",
+  "flavor": "Swims upstream all night, and something always follows."
+ },
+ {
+  "kind": "spirit",
+  "id": "ghost_bride",
+  "name": "Ghost Bride",
+  "rarity": "rare",
+  "suit": "moon",
+  "desc": "On the Loom at Tally: ×1.75 Mult if 4 or fewer lines score.",
+  "flavor": "She only ever wanted a quiet wedding."
+ },
+ {
+  "kind": "spirit",
+  "id": "stone_lion",
+  "name": "Stone Lion",
+  "rarity": "rare",
+  "suit": "knot",
+  "desc": "All 8 tiles around it (diagonals too) give +3 Mult when they score.",
+  "flavor": "Guards the gate, and everyone standing near it."
+ },
+ {
+  "kind": "spirit",
+  "id": "lady_moon",
+  "name": "Lady of the Moon",
+  "rarity": "legendary",
+  "suit": "moon",
+  "desc": "On the Loom at Tally: ×Mult of 1 + 0.25 for each Night you have cleared.",
+  "flavor": "She drank the elixir, and now she lends the light."
+ },
+ {
+  "kind": "spirit",
+  "id": "celestial_weaver",
+  "name": "The Celestial Weaver",
+  "rarity": "legendary",
+  "suit": "knot",
+  "desc": "While on the Loom, every scoring line adds its pattern value one extra time.",
+  "flavor": "She wove the night sky, and kept a few threads."
+ },
+ {
+  "kind": "spirit",
+  "id": "golden_toad",
+  "name": "The Golden Toad",
+  "rarity": "legendary",
+  "suit": "coin",
+  "desc": "On the Loom at Tally: ×Mult of 1 + 0.1 for every $5 you hold.",
+  "flavor": "Sits on a pile of coins. Grows when the pile grows."
+ },
+ {
+  "kind": "spirit",
+  "id": "sleeping_dragon",
+  "name": "The Sleeping Dragon",
+  "rarity": "legendary",
+  "suit": "knot",
+  "desc": "If it is still in your hand when you Tally: ×2 Mult.",
+  "flavor": "Let it sleep. It dreams in your favour."
+ },
+ {
+  "kind": "charter",
+  "id": "deep_pocket",
+  "name": "Deep Pocket",
+  "desc": "+1 hand size for the rest of the run."
+ },
+ {
+  "kind": "charter",
+  "id": "bottomless_pocket",
+  "name": "Bottomless Pocket",
+  "desc": "+1 more hand size."
+ },
+ {
+  "kind": "charter",
+  "id": "kindling",
+  "name": "Kindling",
+  "desc": "+1 Burn every round."
+ },
+ {
+  "kind": "charter",
+  "id": "bonfire",
+  "name": "Bonfire",
+  "desc": "+1 more Burn every round."
+ },
+ {
+  "kind": "charter",
+  "id": "night_owl",
+  "name": "Night Owl",
+  "desc": "+1 Tally every round."
+ },
+ {
+  "kind": "charter",
+  "id": "insomniac",
+  "name": "Insomniac",
+  "desc": "+1 more Tally every round."
+ },
+ {
+  "kind": "charter",
+  "id": "savings_jar",
+  "name": "Savings Jar",
+  "desc": "Interest cap +$5 (up to $10 a round from $50 held)."
+ },
+ {
+  "kind": "charter",
+  "id": "moneylender",
+  "name": "Moneylender's Seal",
+  "desc": "Interest cap +$5 more (up to $15 a round from $75 held)."
+ },
+ {
+  "kind": "charter",
+  "id": "haggler",
+  "name": "Haggler",
+  "desc": "Rerolls cost $1 less (never below $1)."
+ },
+ {
+  "kind": "charter",
+  "id": "silver_tongue",
+  "name": "Silver Tongue",
+  "desc": "Your first reroll in every market is free."
+ },
+ {
+  "kind": "charter",
+  "id": "lantern_row",
+  "name": "Lantern Row",
+  "desc": "+1 Spirit Tile stall in the Night Market."
+ },
+ {
+  "kind": "charter",
+  "id": "night_bazaar",
+  "name": "Night Bazaar",
+  "desc": "+1 trinket stall in the Night Market."
+ },
+ {
+  "kind": "charter",
+  "id": "star_chart",
+  "name": "Star Chart",
+  "desc": "+1 Constellation stall in the Night Market."
+ },
+ {
+  "kind": "charter",
+  "id": "observatory",
+  "name": "Observatory",
+  "desc": "Constellations and Star Pack picks raise a pattern 2 levels instead of 1."
+ },
+ {
+  "kind": "charter",
+  "id": "peddlers_pass",
+  "name": "Peddler's Pass",
+  "desc": "Booster packs cost $1 less."
+ },
+ {
+  "kind": "charter",
+  "id": "wholesaler",
+  "name": "Wholesaler",
+  "desc": "+1 booster pack stall in the Night Market."
+ },
+ {
+  "kind": "charter",
+  "id": "gilded_lens",
+  "name": "Gilded Lens",
+  "desc": "Editions (Foil, Holo, Gold…) show up twice as often."
+ },
+ {
+  "kind": "charter",
+  "id": "prism",
+  "name": "Prism",
+  "desc": "Editions show up twice as often again."
+ },
+ {
+  "kind": "charter",
+  "id": "fortune_tent",
+  "name": "Fortune Tent",
+  "desc": "+1 Fortune slot."
+ },
+ {
+  "kind": "charter",
+  "id": "crystal_ball",
+  "name": "Crystal Ball",
+  "desc": "Gain a random Fortune at the start of every Night (if you have room)."
+ },
+ {
+  "kind": "charter",
+  "id": "clemency",
+  "name": "Clemency",
+  "desc": "The Moon's tithe is 25% lower."
+ },
+ {
+  "kind": "charter",
+  "id": "pardon",
+  "name": "Pardon",
+  "desc": "The Moon's tithe is halved (instead of 25% lower)."
+ },
+ {
+  "kind": "fortune",
+  "id": "ink_brush",
+  "name": "Ink Brush",
+  "group": "Brush",
+  "desc": "Up to 2 selected tiles become Inked (+20 Chips)."
+ },
+ {
+  "kind": "fortune",
+  "id": "ember_coal",
+  "name": "Ember Coal",
+  "group": "Brush",
+  "desc": "Up to 2 selected tiles become Ember (+4 Mult)."
+ },
+ {
+  "kind": "fortune",
+  "id": "glass_bead",
+  "name": "Glass Bead",
+  "group": "Brush",
+  "desc": "1 selected tile becomes Glass (×1.5 Mult, may shatter)."
+ },
+ {
+  "kind": "fortune",
+  "id": "gold_leaf",
+  "name": "Gold Leaf",
+  "group": "Brush",
+  "desc": "Up to 2 selected tiles become Gilded (+$1 when scored)."
+ },
+ {
+  "kind": "fortune",
+  "id": "moon_dye",
+  "name": "Moon Dye",
+  "group": "Dye",
+  "desc": "Up to 3 selected tiles become Moons."
+ },
+ {
+  "kind": "fortune",
+  "id": "coin_dye",
+  "name": "Coin Dye",
+  "group": "Dye",
+  "desc": "Up to 3 selected tiles become Coins."
+ },
+ {
+  "kind": "fortune",
+  "id": "knot_dye",
+  "name": "Knot Dye",
+  "group": "Dye",
+  "desc": "Up to 3 selected tiles become Knots."
+ },
+ {
+  "kind": "fortune",
+  "id": "vermilion_stamp",
+  "name": "Vermilion Stamp",
+  "group": "Stamp",
+  "desc": "Stamp a Vermilion Seal on 1 tile: it scores one extra time."
+ },
+ {
+  "kind": "fortune",
+  "id": "gold_stamp",
+  "name": "Gold Stamp",
+  "group": "Stamp",
+  "desc": "Stamp a Gold Seal on 1 tile: +$2 when it scores."
+ },
+ {
+  "kind": "fortune",
+  "id": "jade_stamp",
+  "name": "Jade Stamp",
+  "group": "Stamp",
+  "desc": "Stamp a Jade Seal on 1 tile: burning it creates a Fortune."
+ },
+ {
+  "kind": "fortune",
+  "id": "indigo_stamp",
+  "name": "Indigo Stamp",
+  "group": "Stamp",
+  "desc": "Stamp an Indigo Seal on 1 tile: +1 hand size when placed."
+ },
+ {
+  "kind": "fortune",
+  "id": "chisel",
+  "name": "Chisel",
+  "group": "Craft",
+  "desc": "Up to 2 selected tiles get +1 to their number (up to 9)."
+ },
+ {
+  "kind": "fortune",
+  "id": "mirror",
+  "name": "Bronze Mirror",
+  "group": "Craft",
+  "desc": "Select 2 tiles: the first becomes a copy of the second (number, suit, enhancement, seal)."
+ },
+ {
+  "kind": "fortune",
+  "id": "moonlight",
+  "name": "Moonlight",
+  "group": "Craft",
+  "desc": "1 selected tile gains a random Edition (Gilt, Lacquered or Moonlit; rarely Eclipse)."
+ },
+ {
+  "kind": "fortune",
+  "id": "ash",
+  "name": "Pinch of Ash",
+  "group": "Craft",
+  "desc": "Destroy up to 2 selected plain tiles forever (thins your bag). Not Spirits."
+ },
+ {
+  "kind": "fortune",
+  "id": "star_shower",
+  "name": "Star Shower",
+  "group": "Omen",
+  "desc": "Level up 2 random patterns."
+ },
+ {
+  "kind": "fortune",
+  "id": "coin_toss",
+  "name": "Coin Toss",
+  "group": "Omen",
+  "desc": "Double your gold (up to +$15)."
+ },
+ {
+  "kind": "fortune",
+  "id": "tea_leaves",
+  "name": "Tea Leaves",
+  "group": "Omen",
+  "desc": "Create 2 random Fortunes (needs room)."
+ },
+ {
+  "kind": "fortune",
+  "id": "sand_glass",
+  "name": "Sand Glass",
+  "group": "Omen",
+  "desc": "+1 Tally this round."
+ },
+ {
+  "kind": "fortune",
+  "id": "kindling",
+  "name": "Kindling",
+  "group": "Omen",
+  "desc": "+2 Burns this round."
+ },
+ {
+  "kind": "fortune",
+  "id": "lantern_call",
+  "name": "Lantern Call",
+  "group": "Omen",
+  "desc": "A random common Spirit Tile joins your bag (needs a free Spirit slot)."
+ },
+ {
+  "kind": "pack",
+  "id": "fortune",
+  "name": "Fortune Pack",
+  "desc": "Choose a Fortune. Use it on tiles from your bag, or keep it."
+ },
+ {
+  "kind": "pack",
+  "id": "tile",
+  "name": "Tile Pack",
+  "desc": "Choose a tile to add to your bag. Often enhanced or sealed."
+ },
+ {
+  "kind": "pack",
+  "id": "star",
+  "name": "Star Pack",
+  "desc": "Choose a pattern to level up."
+ },
+ {
+  "kind": "pack",
+  "id": "spirit",
+  "name": "Spirit Pack",
+  "desc": "Choose a Spirit Tile."
+ },
+ {
+  "kind": "collector",
+  "id": "tax_man",
+  "name": "The Tax Man",
+  "desc": "The center cell is sealed. Asks for 68% less."
+ },
+ {
+  "kind": "collector",
+  "id": "fog",
+  "name": "The Fog",
+  "desc": "Suits in your hand are hidden until placed."
+ },
+ {
+  "kind": "collector",
+  "id": "ox",
+  "name": "The Ox",
+  "desc": "One fewer Tally this round. Asks for 15% less."
+ },
+ {
+  "kind": "collector",
+  "id": "weaver",
+  "name": "The Weaver",
+  "desc": "Diagonal lines do not score. Asks for 30% less."
+ },
+ {
+  "kind": "collector",
+  "id": "glutton",
+  "name": "The Glutton",
+  "desc": "Hand size −2. Asks for 15% less."
+ },
+ {
+  "kind": "collector",
+  "id": "thief",
+  "name": "The Thief",
+  "desc": "Your leftmost trinket does nothing."
+ },
+ {
+  "kind": "collector",
+  "id": "crooked",
+  "name": "The Crooked Mirror",
+  "desc": "Rows do not score. Asks for 50% less."
+ },
+ {
+  "kind": "collector",
+  "id": "ash",
+  "name": "The Ash Widow",
+  "desc": "No Burns this round."
+ },
+ {
+  "kind": "collector",
+  "id": "hollow_monk",
+  "name": "The Hollow Monk",
+  "desc": "Spirit Tile abilities do nothing this round."
+ },
+ {
+  "kind": "collector",
+  "id": "ink_thief",
+  "name": "The Ink Thief",
+  "desc": "Enhancements, Editions and Seals on tiles do nothing this round. Asks for 30% less."
+ },
+ {
+  "kind": "collector",
+  "id": "gate",
+  "name": "The Gatekeeper",
+  "desc": "Columns do not score. Asks for 50% less."
+ },
+ {
+  "kind": "collector",
+  "id": "sleeper",
+  "name": "The Sleeper",
+  "desc": "Every pattern scores at level 1. Asks for 25% less."
+ },
+ {
+  "kind": "collector",
+  "id": "spider",
+  "name": "The Spider",
+  "desc": "Only the four lines through the center score. Asks for 45% less."
+ },
+ {
+  "kind": "collector",
+  "id": "tide",
+  "name": "The Tide",
+  "desc": "After each Tally, your whole hand is washed away and redrawn."
+ },
+ {
+  "kind": "collector",
+  "id": "ferryman",
+  "name": "The Ferryman",
+  "desc": "Every Burn costs $2 (if you can pay)."
+ },
+ {
+  "kind": "collector",
+  "id": "wanderer",
+  "name": "The Wanderer",
+  "desc": "Hand size −1 and one fewer Burn this round."
+ },
+ {
+  "kind": "collector",
+  "id": "toll_keeper",
+  "name": "The Toll Keeper",
+  "desc": "Pay $2 every Tally (if you can)."
+ },
+ {
+  "kind": "collector",
+  "id": "parrot",
+  "name": "The Parrot",
+  "desc": "Each pattern scores only once per Tally: repeats score nothing. Asks for 40% less."
+ },
+ {
+  "kind": "collector",
+  "id": "miser",
+  "name": "The Miser",
+  "desc": "No interest after this round, and nothing pays gold while scoring."
+ },
+ {
+  "kind": "collector",
+  "id": "hawker",
+  "name": "The Hawker",
+  "desc": "You can only Tally a full Loom. Hand size +1."
+ },
+ {
+  "kind": "collector",
+  "id": "juggler",
+  "name": "The Juggler",
+  "desc": "Hand size +2, but one fewer Tally. Asks for 10% less."
+ },
+ {
+  "kind": "collector",
+  "id": "star_eater",
+  "name": "The Star Eater",
+  "desc": "Your highest-level pattern scores at level 1. Asks for 15% less."
+ },
+ {
+  "kind": "collector",
+  "id": "moon_herself",
+  "name": "The Moon Herself",
+  "desc": "Lines that scored in your last Tally rest for the next one. Asks for 25% less."
+ },
+ {
+  "kind": "collector",
+  "id": "eclipse",
+  "name": "The Eclipse",
+  "desc": "The center cell is sealed and the suits in your hand are hidden. Asks for 67% less."
+ },
+ {
+  "kind": "collector",
+  "id": "blood_moon",
+  "name": "The Blood Moon",
+  "desc": "Every pattern scores at level 1 and your leftmost trinket does nothing. Asks for 45% less."
+ },
+ {
+  "kind": "collector",
+  "id": "corners",
+  "name": "The Warden",
+  "desc": "One corner is sealed (a different one each Night). Asks for 55% less."
+ }
+]

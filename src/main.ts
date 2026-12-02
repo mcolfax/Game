@@ -26,6 +26,7 @@ import { coachHtml, tutAdvance, tutEvent, tutNext, tutHighlight, startLesson } f
 import { tipContent } from './ui/components';
 import { initInputSensing } from './ui/input';
 import { initGamepad, padAfterRender } from './ui/gamepad';
+import { startMarketSwirl } from './ui/swirl';
 import { initPlaytest, isPlaytestOwner, loadInbox, noteRunStart, sendFeedback, sendRunSummary } from './ui/playtest';
 
 setMuted(S.ui.muted);
@@ -900,4 +901,5 @@ if (import.meta.env.DEV) {
   (window as unknown as Record<string, unknown>).__dttm = { S, render, musicState };
 }
 
+startMarketSwirl();
 render();

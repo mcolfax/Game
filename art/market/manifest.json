@@ -1,0 +1,1297 @@
+{
+ "style": "Detailed pixel art game item icon, crisp hand-placed pixels, dark pixel outline, soft cel shading with a bright highlight, warm limited palette, single object centred and fully visible with a small margin around it, plain flat light cream background, no text, no frame.",
+ "items": [
+  {
+   "kind": "trinket",
+   "id": "jade_frog",
+   "name": "Jade Frog",
+   "subject": "a small carved green jade frog sitting on a gold coin"
+  },
+  {
+   "kind": "trinket",
+   "id": "knotted_rope",
+   "name": "Knotted Rope",
+   "subject": "a coil of thick rope tied in a decorative knot"
+  },
+  {
+   "kind": "trinket",
+   "id": "tide_jar",
+   "name": "Tide Jar",
+   "subject": "a small round clear glass jar with a cork stopper, bright blue sea wave swirling inside and a tiny yellow crescent moon, glass highlights, simple and cute"
+  },
+  {
+   "kind": "trinket",
+   "id": "paper_lantern",
+   "name": "Paper Lantern",
+   "subject": "a round red paper lantern with gold top and bottom bands and a red tassel, glowing warm inside"
+  },
+  {
+   "kind": "trinket",
+   "id": "cracked_mirror",
+   "name": "Cracked Mirror",
+   "subject": "a round hand mirror with a diagonal crack across the glass"
+  },
+  {
+   "kind": "trinket",
+   "id": "abacus",
+   "name": "Abacus",
+   "subject": "a small red wooden abacus with green beads"
+  },
+  {
+   "kind": "trinket",
+   "id": "stray_cat",
+   "name": "Stray Cat",
+   "subject": "a scruffy grey stray cat sitting, one ear bent, yellow eyes"
+  },
+  {
+   "kind": "trinket",
+   "id": "lucky_seven",
+   "name": "Lucky Seven",
+   "subject": "a red lacquered tile with a big gold number 7"
+  },
+  {
+   "kind": "trinket",
+   "id": "empty_bowl",
+   "name": "Empty Bowl",
+   "subject": "an empty blue-and-white porcelain bowl"
+  },
+  {
+   "kind": "trinket",
+   "id": "full_moon",
+   "name": "Full Moon",
+   "subject": "a glowing full moon, pale gold with soft craters"
+  },
+  {
+   "kind": "trinket",
+   "id": "three_fates",
+   "name": "Three Fates",
+   "subject": "three small spindles of thread in red, gold and blue bundled together"
+  },
+  {
+   "kind": "trinket",
+   "id": "spindle",
+   "name": "Spindle",
+   "subject": "a wooden drop spindle wound with blue thread"
+  },
+  {
+   "kind": "trinket",
+   "id": "ladder",
+   "name": "Rope Ladder",
+   "subject": "a short rope ladder with wooden rungs"
+  },
+  {
+   "kind": "trinket",
+   "id": "tin_crown",
+   "name": "Tin Crown",
+   "subject": "a small dented tin crown"
+  },
+  {
+   "kind": "trinket",
+   "id": "old_ledger",
+   "name": "Old Ledger",
+   "subject": "an old cream ledger book with a ruled grid page and a ribbon"
+  },
+  {
+   "kind": "trinket",
+   "id": "night_owl",
+   "name": "Night Owl",
+   "subject": "a small round brown owl with big yellow eyes"
+  },
+  {
+   "kind": "trinket",
+   "id": "hearth",
+   "name": "Hearth",
+   "subject": "a small clay hearth with a warm fire glowing inside"
+  },
+  {
+   "kind": "trinket",
+   "id": "blank_domino",
+   "name": "Blank Domino",
+   "subject": "a single ivory domino tile with a black center line and no dots, slightly tilted"
+  },
+  {
+   "kind": "trinket",
+   "id": "spare_match",
+   "name": "Spare Match",
+   "subject": "a single wooden matchstick with a red tip and a small orange flame"
+  },
+  {
+   "kind": "trinket",
+   "id": "hourglass",
+   "name": "Hourglass",
+   "subject": "a brass hourglass with glowing gold sand"
+  },
+  {
+   "kind": "trinket",
+   "id": "pawn_ticket",
+   "name": "Pawn Ticket",
+   "subject": "a paper pawn ticket with a torn edge and a red stamp"
+  },
+  {
+   "kind": "trinket",
+   "id": "twin_koi",
+   "name": "Twin Koi",
+   "subject": "two koi fish, one orange one white, circling each other"
+  },
+  {
+   "kind": "trinket",
+   "id": "prism_moth",
+   "name": "Prism Moth",
+   "subject": "a moth with rainbow prism wings"
+  },
+  {
+   "kind": "trinket",
+   "id": "loaded_die",
+   "name": "Loaded Die",
+   "subject": "a red six-sided die with white pips, slightly tilted"
+  },
+  {
+   "kind": "trinket",
+   "id": "lone_lamp",
+   "name": "Lone Lamp",
+   "subject": "a single small oil lamp with one flame"
+  },
+  {
+   "kind": "trinket",
+   "id": "iron_bell",
+   "name": "Iron Bell",
+   "subject": "a dark iron temple bell with a red cord"
+  },
+  {
+   "kind": "trinket",
+   "id": "coin_purse",
+   "name": "Coin Purse",
+   "subject": "a small drawstring coin purse with a gold coin peeking out"
+  },
+  {
+   "kind": "trinket",
+   "id": "moth_wing",
+   "name": "Moth Wing",
+   "subject": "a single large pale moth wing with eye spots"
+  },
+  {
+   "kind": "trinket",
+   "id": "cookie_jar",
+   "name": "Fortune Cookie Jar",
+   "subject": "a glass jar full of fortune cookies"
+  },
+  {
+   "kind": "trinket",
+   "id": "wax_seal",
+   "name": "Wax Seal",
+   "subject": "a red wax seal stamp impression with a moon emblem"
+  },
+  {
+   "kind": "trinket",
+   "id": "paper_charm",
+   "name": "Paper Charm",
+   "subject": "a folded paper talisman charm with red writing marks and a tassel"
+  },
+  {
+   "kind": "trinket",
+   "id": "pack_mule",
+   "name": "Pack Mule",
+   "subject": "a small grey mule carrying two bundles"
+  },
+  {
+   "kind": "trinket",
+   "id": "stamp_album",
+   "name": "Stamp Album",
+   "subject": "an open stamp album showing colorful wax seals"
+  },
+  {
+   "kind": "trinket",
+   "id": "lucky_envelope",
+   "name": "Lucky Red Envelope",
+   "subject": "a red envelope with a gold flower pattern"
+  },
+  {
+   "kind": "trinket",
+   "id": "brass_coin",
+   "name": "Brass Coin",
+   "subject": "a brass coin with a square hole in the center"
+  },
+  {
+   "kind": "trinket",
+   "id": "silver_thread",
+   "name": "Silver Thread",
+   "subject": "a wooden spool wound with shiny silver thread"
+  },
+  {
+   "kind": "trinket",
+   "id": "red_thread",
+   "name": "Red Thread",
+   "subject": "a red thread tied in a bow"
+  },
+  {
+   "kind": "trinket",
+   "id": "odd_sock",
+   "name": "Odd Sock",
+   "subject": "a single striped sock"
+  },
+  {
+   "kind": "trinket",
+   "id": "even_scales",
+   "name": "Even Scales",
+   "subject": "a small brass balance scale, perfectly level"
+  },
+  {
+   "kind": "trinket",
+   "id": "fox_mask",
+   "name": "Fox Mask",
+   "subject": "a white fox mask with red markings"
+  },
+  {
+   "kind": "trinket",
+   "id": "rice_bowl",
+   "name": "Rice Bowl",
+   "subject": "a bowl of white rice with chopsticks"
+  },
+  {
+   "kind": "trinket",
+   "id": "middle_path",
+   "name": "Middle Path",
+   "subject": "a round stone with a glowing path running straight through its middle"
+  },
+  {
+   "kind": "trinket",
+   "id": "weavers_comb",
+   "name": "Weaver's Comb",
+   "subject": "a wooden weaver's comb with long teeth"
+  },
+  {
+   "kind": "trinket",
+   "id": "shuttle",
+   "name": "Shuttle",
+   "subject": "a wooden weaving shuttle with blue thread"
+  },
+  {
+   "kind": "trinket",
+   "id": "stone_stair",
+   "name": "Stone Stair",
+   "subject": "a short flight of mossy stone steps"
+  },
+  {
+   "kind": "trinket",
+   "id": "old_compass",
+   "name": "Old Compass",
+   "subject": "an old brass compass with a red needle"
+  },
+  {
+   "kind": "trinket",
+   "id": "kaleidoscope",
+   "name": "Kaleidoscope",
+   "subject": "a colorful kaleidoscope tube with a rainbow glass star pattern on its end"
+  },
+  {
+   "kind": "trinket",
+   "id": "jade_abacus",
+   "name": "Jade Abacus",
+   "subject": "a green jade abacus with gold frame"
+  },
+  {
+   "kind": "trinket",
+   "id": "ember_pot",
+   "name": "Ember Pot",
+   "subject": "a small iron pot full of glowing orange embers"
+  },
+  {
+   "kind": "trinket",
+   "id": "ink_stone",
+   "name": "Ink Stone",
+   "subject": "a black ink stone with a calligraphy brush resting on it"
+  },
+  {
+   "kind": "trinket",
+   "id": "glass_eye",
+   "name": "Glass Eye",
+   "subject": "a teal glass marble eye with swirling rings"
+  },
+  {
+   "kind": "trinket",
+   "id": "gilded_frame",
+   "name": "Gilded Frame",
+   "subject": "an ornate empty gold picture frame"
+  },
+  {
+   "kind": "trinket",
+   "id": "moon_dial",
+   "name": "Moon Dial",
+   "subject": "a round brass dial clock face with a crescent moon hand"
+  },
+  {
+   "kind": "trinket",
+   "id": "collectors_ledger",
+   "name": "Collector's Ledger",
+   "subject": "a thick black ledger with a red ribbon and a gold coin on the cover"
+  },
+  {
+   "kind": "trinket",
+   "id": "snowball",
+   "name": "Snowball",
+   "subject": "a round snowball with sparkles"
+  },
+  {
+   "kind": "trinket",
+   "id": "star_chart",
+   "name": "Star Chart",
+   "subject": "a rolled-open blue star map with gold constellations"
+  },
+  {
+   "kind": "trinket",
+   "id": "magpie",
+   "name": "Magpie",
+   "subject": "a black-and-white magpie holding a shiny coin in its beak"
+  },
+  {
+   "kind": "trinket",
+   "id": "pruning_shears",
+   "name": "Pruning Shears",
+   "subject": "a pair of garden pruning shears with red handles"
+  },
+  {
+   "kind": "trinket",
+   "id": "teacup",
+   "name": "Teacup",
+   "subject": "a small celadon teacup with steam"
+  },
+  {
+   "kind": "trinket",
+   "id": "tip_jar",
+   "name": "Tip Jar",
+   "subject": "a glass tip jar with a few coins inside"
+  },
+  {
+   "kind": "trinket",
+   "id": "clay_pig",
+   "name": "Clay Pig",
+   "subject": "a pink clay piggy bank"
+  },
+  {
+   "kind": "trinket",
+   "id": "rabbit_mortar",
+   "name": "Rabbit's Mortar",
+   "subject": "a wooden mortar and pestle with a rabbit carved on it"
+  },
+  {
+   "kind": "spirit",
+   "id": "lantern_boy",
+   "name": "Lantern Boy",
+   "subject": "a round red paper lantern glowing warmly, hanging from a short bamboo stick"
+  },
+  {
+   "kind": "spirit",
+   "id": "tea_auntie",
+   "name": "Tea Auntie",
+   "subject": "a round clay teapot pouring steam"
+  },
+  {
+   "kind": "spirit",
+   "id": "fishmonger",
+   "name": "Fishmonger",
+   "subject": "a shiny silver fish"
+  },
+  {
+   "kind": "spirit",
+   "id": "street_cat",
+   "name": "Street Cat",
+   "subject": "an orange tabby cat face with one torn ear"
+  },
+  {
+   "kind": "spirit",
+   "id": "noodle_cook",
+   "name": "Noodle Cook",
+   "subject": "a bowl of noodles with chopsticks lifting a long noodle"
+  },
+  {
+   "kind": "spirit",
+   "id": "paper_crane",
+   "name": "Paper Crane",
+   "subject": "a folded red origami paper crane"
+  },
+  {
+   "kind": "spirit",
+   "id": "night_porter",
+   "name": "Night Porter",
+   "subject": "a big cloth bundle carried on a wooden carrying frame"
+  },
+  {
+   "kind": "spirit",
+   "id": "peddler",
+   "name": "Peddler",
+   "subject": "a small wooden peddler's box with a coin on top"
+  },
+  {
+   "kind": "spirit",
+   "id": "drummer",
+   "name": "Drummer",
+   "subject": "a red festival drum with two drumsticks"
+  },
+  {
+   "kind": "spirit",
+   "id": "kite_flyer",
+   "name": "Kite Flyer",
+   "subject": "a colorful diamond kite with a ribbon tail"
+  },
+  {
+   "kind": "spirit",
+   "id": "dyer",
+   "name": "The Dyer",
+   "subject": "a wooden bucket of deep blue dye with a dripping cloth"
+  },
+  {
+   "kind": "spirit",
+   "id": "engraver",
+   "name": "The Engraver",
+   "subject": "a steel engraving pencil chisel"
+  },
+  {
+   "kind": "spirit",
+   "id": "bell_ringer",
+   "name": "Bell Ringer",
+   "subject": "a small bronze hand bell ringing"
+  },
+  {
+   "kind": "spirit",
+   "id": "twin_sisters",
+   "name": "Twin Sisters",
+   "subject": "two matching hair pins crossed, one gold one silver"
+  },
+  {
+   "kind": "spirit",
+   "id": "fortune_teller",
+   "name": "Fortune Teller",
+   "subject": "a crystal ball on a small stand"
+  },
+  {
+   "kind": "spirit",
+   "id": "ox_driver",
+   "name": "Ox-Cart Driver",
+   "subject": "a wooden cart wheel"
+  },
+  {
+   "kind": "spirit",
+   "id": "ferryman",
+   "name": "Ferryman",
+   "subject": "a wooden boat oar and a small lantern"
+  },
+  {
+   "kind": "spirit",
+   "id": "moneylender",
+   "name": "Moneylender",
+   "subject": "a stack of gold coins tied with a red string"
+  },
+  {
+   "kind": "spirit",
+   "id": "acrobat",
+   "name": "Acrobat",
+   "subject": "a red and gold spinning acrobat's hoop with ribbons"
+  },
+  {
+   "kind": "spirit",
+   "id": "gatekeeper",
+   "name": "Gatekeeper",
+   "subject": "a big iron key"
+  },
+  {
+   "kind": "spirit",
+   "id": "glassblower",
+   "name": "Glassblower",
+   "subject": "a glowing orange glass vase being blown, with a long blowpipe"
+  },
+  {
+   "kind": "spirit",
+   "id": "pickpocket",
+   "name": "Pickpocket",
+   "subject": "a black glove holding a gold coin"
+  },
+  {
+   "kind": "spirit",
+   "id": "moons_clerk",
+   "name": "The Moon's Clerk",
+   "subject": "a quill pen and a small ledger with a moon on it"
+  },
+  {
+   "kind": "spirit",
+   "id": "paper_tiger",
+   "name": "Paper Tiger",
+   "subject": "an orange paper tiger head mask, folded paper style"
+  },
+  {
+   "kind": "spirit",
+   "id": "weeping_willow",
+   "name": "Weeping Willow",
+   "subject": "a drooping green willow branch"
+  },
+  {
+   "kind": "spirit",
+   "id": "kiln",
+   "name": "The Kiln",
+   "subject": "a small brick kiln with orange fire inside"
+  },
+  {
+   "kind": "spirit",
+   "id": "star_chart",
+   "name": "Star Chart",
+   "subject": "a brass astrolabe with stars"
+  },
+  {
+   "kind": "spirit",
+   "id": "hollow_mask",
+   "name": "Hollow Mask",
+   "subject": "a blank white theater mask with empty eyes"
+  },
+  {
+   "kind": "spirit",
+   "id": "old_moon",
+   "name": "The Old Moon",
+   "subject": "a sleepy crescent moon with a closed eye and nightcap"
+  },
+  {
+   "kind": "spirit",
+   "id": "lady_lanterns",
+   "name": "Lady of Lanterns",
+   "subject": "three glowing red and gold lanterns on a string"
+  },
+  {
+   "kind": "spirit",
+   "id": "debt_collector",
+   "name": "The Debt Collector",
+   "subject": "a black ledger with a heavy iron padlock"
+  },
+  {
+   "kind": "spirit",
+   "id": "kirin",
+   "name": "Thunder Kirin",
+   "subject": "a golden kirin head with a lightning bolt horn"
+  },
+  {
+   "kind": "spirit",
+   "id": "herbalist",
+   "name": "The Herbalist",
+   "subject": "a bundle of dried herbs tied with string"
+  },
+  {
+   "kind": "spirit",
+   "id": "seal_carver",
+   "name": "Seal Carver",
+   "subject": "a carved stone seal stamp with red ink"
+  },
+  {
+   "kind": "spirit",
+   "id": "dumpling_seller",
+   "name": "Dumpling Seller",
+   "subject": "a bamboo steamer with three dumplings"
+  },
+  {
+   "kind": "spirit",
+   "id": "street_sweeper",
+   "name": "Street Sweeper",
+   "subject": "a straw broom"
+  },
+  {
+   "kind": "spirit",
+   "id": "cricket",
+   "name": "Fortune Cricket",
+   "subject": "a green cricket in a tiny bamboo cage"
+  },
+  {
+   "kind": "spirit",
+   "id": "oracle",
+   "name": "The Oracle",
+   "subject": "a teacup with tea leaves forming a star"
+  },
+  {
+   "kind": "spirit",
+   "id": "calligrapher",
+   "name": "The Calligrapher",
+   "subject": "a calligraphy brush painting a black ink stroke"
+  },
+  {
+   "kind": "spirit",
+   "id": "banker",
+   "name": "The Banker",
+   "subject": "a gold coin stack on a small abacus"
+  },
+  {
+   "kind": "spirit",
+   "id": "juggler",
+   "name": "The Juggler",
+   "subject": "three colorful juggling balls in an arc"
+  },
+  {
+   "kind": "spirit",
+   "id": "firework_maker",
+   "name": "Firework Maker",
+   "subject": "a red firework rocket with a spark"
+  },
+  {
+   "kind": "spirit",
+   "id": "tailor",
+   "name": "The Tailor",
+   "subject": "a needle and gold thread through a pincushion"
+  },
+  {
+   "kind": "spirit",
+   "id": "mountain_monk",
+   "name": "Mountain Monk",
+   "subject": "a wooden prayer bead bracelet"
+  },
+  {
+   "kind": "spirit",
+   "id": "fox_spirit",
+   "name": "Fox of Many Tails",
+   "subject": "a white fox with several fluffy tails curled around"
+  },
+  {
+   "kind": "spirit",
+   "id": "ghost_gambler",
+   "name": "Ghost Gambler",
+   "subject": "a ghostly blue playing die with a wisp"
+  },
+  {
+   "kind": "spirit",
+   "id": "jade_emperor",
+   "name": "The Jade Emperor",
+   "subject": "a green jade imperial seal with a dragon handle"
+  },
+  {
+   "kind": "spirit",
+   "id": "nine_tails",
+   "name": "Nine-Tailed Fox",
+   "subject": "a golden fox with nine fanned tails"
+  },
+  {
+   "kind": "spirit",
+   "id": "candle_maker",
+   "name": "Candle Maker",
+   "subject": "a lit red candle with dripping wax"
+  },
+  {
+   "kind": "spirit",
+   "id": "water_carrier",
+   "name": "Water Carrier",
+   "subject": "a wooden shoulder pole with two water buckets"
+  },
+  {
+   "kind": "spirit",
+   "id": "incense_burner",
+   "name": "Incense Burner",
+   "subject": "a bronze incense burner with curling smoke"
+  },
+  {
+   "kind": "spirit",
+   "id": "rickshaw_runner",
+   "name": "Rickshaw Runner",
+   "subject": "a small red rickshaw"
+  },
+  {
+   "kind": "spirit",
+   "id": "shadow_puppeteer",
+   "name": "Shadow Puppeteer",
+   "subject": "a leather shadow puppet of a figure on sticks"
+  },
+  {
+   "kind": "spirit",
+   "id": "sugar_painter",
+   "name": "Sugar Painter",
+   "subject": "a golden spun sugar dragon on a stick"
+  },
+  {
+   "kind": "spirit",
+   "id": "rope_maker",
+   "name": "Rope Maker",
+   "subject": "a coil of rope with a knot"
+  },
+  {
+   "kind": "spirit",
+   "id": "night_watchman",
+   "name": "Night Watchman",
+   "subject": "a wooden watchman's clapper and a lantern"
+  },
+  {
+   "kind": "spirit",
+   "id": "street_musician",
+   "name": "Street Musician",
+   "subject": "a two-string erhu fiddle with bow"
+  },
+  {
+   "kind": "spirit",
+   "id": "pot_mender",
+   "name": "Pot Mender",
+   "subject": "a blue pot with gold mended cracks"
+  },
+  {
+   "kind": "spirit",
+   "id": "dice_boy",
+   "name": "Dice Boy",
+   "subject": "two dice mid-tumble"
+  },
+  {
+   "kind": "spirit",
+   "id": "beckoning_cat",
+   "name": "Beckoning Cat",
+   "subject": "a white beckoning lucky cat with one raised paw holding a gold coin"
+  },
+  {
+   "kind": "spirit",
+   "id": "puppet_master",
+   "name": "Puppet Master",
+   "subject": "a small wooden marionette puppet dangling on strings"
+  },
+  {
+   "kind": "spirit",
+   "id": "gold_beater",
+   "name": "Gold Beater",
+   "subject": "a small hammer on a thin sheet of gold leaf"
+  },
+  {
+   "kind": "spirit",
+   "id": "mapmaker",
+   "name": "The Mapmaker",
+   "subject": "a rolled map with a red route line"
+  },
+  {
+   "kind": "spirit",
+   "id": "moth_collector",
+   "name": "Moth Collector",
+   "subject": "a moth circling a small lamp"
+  },
+  {
+   "kind": "spirit",
+   "id": "smuggler",
+   "name": "The Smuggler",
+   "subject": "a wooden crate with a hidden coin"
+  },
+  {
+   "kind": "spirit",
+   "id": "echo_girl",
+   "name": "Echo Girl",
+   "subject": "a seashell with sound ripples"
+  },
+  {
+   "kind": "spirit",
+   "id": "tortoise",
+   "name": "Old Tortoise",
+   "subject": "an old tortoise with a mossy shell"
+  },
+  {
+   "kind": "spirit",
+   "id": "cicada",
+   "name": "Cicada",
+   "subject": "a green cicada"
+  },
+  {
+   "kind": "spirit",
+   "id": "silk_merchant",
+   "name": "Silk Merchant",
+   "subject": "a bolt of shiny red silk"
+  },
+  {
+   "kind": "spirit",
+   "id": "night_heron",
+   "name": "Night Heron",
+   "subject": "a grey night heron standing on one leg"
+  },
+  {
+   "kind": "spirit",
+   "id": "moon_rabbit",
+   "name": "Moon Rabbit",
+   "subject": "a white rabbit with a mortar and pestle"
+  },
+  {
+   "kind": "spirit",
+   "id": "dragon_dancer",
+   "name": "Dragon Dancer",
+   "subject": "a red and gold dragon dance head"
+  },
+  {
+   "kind": "spirit",
+   "id": "abbot_of_ash",
+   "name": "Abbot of Ash",
+   "subject": "a stone urn with a wisp of grey ash smoke"
+  },
+  {
+   "kind": "spirit",
+   "id": "lucky_koi",
+   "name": "Lucky Koi",
+   "subject": "a golden koi fish leaping"
+  },
+  {
+   "kind": "spirit",
+   "id": "ghost_bride",
+   "name": "Ghost Bride",
+   "subject": "a pale veiled red bridal headdress with a ghostly glow"
+  },
+  {
+   "kind": "spirit",
+   "id": "stone_lion",
+   "name": "Stone Lion",
+   "subject": "a carved stone guardian lion head"
+  },
+  {
+   "kind": "spirit",
+   "id": "lady_moon",
+   "name": "Lady of the Moon",
+   "subject": "a glowing crescent moon with a jade hairpin"
+  },
+  {
+   "kind": "spirit",
+   "id": "celestial_weaver",
+   "name": "The Celestial Weaver",
+   "subject": "a silver loom shuttle trailing starry thread"
+  },
+  {
+   "kind": "spirit",
+   "id": "golden_toad",
+   "name": "The Golden Toad",
+   "subject": "a three-legged golden toad sitting on coins"
+  },
+  {
+   "kind": "spirit",
+   "id": "sleeping_dragon",
+   "name": "The Sleeping Dragon",
+   "subject": "a small coiled green dragon asleep"
+  },
+  {
+   "kind": "charter",
+   "id": "deep_pocket",
+   "name": "Deep Pocket",
+   "subject": "a plump red velvet coin purse with a gold clasp, gold coins peeking out"
+  },
+  {
+   "kind": "charter",
+   "id": "bottomless_pocket",
+   "name": "Bottomless Pocket",
+   "subject": "a deep purple velvet pouch with stars spilling out"
+  },
+  {
+   "kind": "charter",
+   "id": "kindling",
+   "name": "Kindling",
+   "subject": "a small bundle of kindling sticks with a spark"
+  },
+  {
+   "kind": "charter",
+   "id": "bonfire",
+   "name": "Bonfire",
+   "subject": "a roaring bonfire"
+  },
+  {
+   "kind": "charter",
+   "id": "night_owl",
+   "name": "Night Owl",
+   "subject": "a brass owl figurine with glowing eyes"
+  },
+  {
+   "kind": "charter",
+   "id": "insomniac",
+   "name": "Insomniac",
+   "subject": "a candle burning beside an open eye"
+  },
+  {
+   "kind": "charter",
+   "id": "savings_jar",
+   "name": "Savings Jar",
+   "subject": "a clay savings jar with a coin slot and coins"
+  },
+  {
+   "kind": "charter",
+   "id": "moneylender",
+   "name": "Moneylender's Seal",
+   "subject": "a heavy brass seal with a coin symbol"
+  },
+  {
+   "kind": "charter",
+   "id": "haggler",
+   "name": "Haggler",
+   "subject": "a hand fan with a price tag"
+  },
+  {
+   "kind": "charter",
+   "id": "silver_tongue",
+   "name": "Silver Tongue",
+   "subject": "a silver bell with a red tassel"
+  },
+  {
+   "kind": "charter",
+   "id": "lantern_row",
+   "name": "Lantern Row",
+   "subject": "a row of three hanging lanterns"
+  },
+  {
+   "kind": "charter",
+   "id": "night_bazaar",
+   "name": "Night Bazaar",
+   "subject": "a small market stall with a striped awning"
+  },
+  {
+   "kind": "charter",
+   "id": "star_chart",
+   "name": "Star Chart",
+   "subject": "a gold astrolabe dial with a star needle"
+  },
+  {
+   "kind": "charter",
+   "id": "observatory",
+   "name": "Observatory",
+   "subject": "a brass telescope on a tripod pointing up"
+  },
+  {
+   "kind": "charter",
+   "id": "peddlers_pass",
+   "name": "Peddler's Pass",
+   "subject": "a wooden pass token with a red cord"
+  },
+  {
+   "kind": "charter",
+   "id": "wholesaler",
+   "name": "Wholesaler",
+   "subject": "a stack of wooden crates"
+  },
+  {
+   "kind": "charter",
+   "id": "gilded_lens",
+   "name": "Gilded Lens",
+   "subject": "a gold magnifying glass"
+  },
+  {
+   "kind": "charter",
+   "id": "prism",
+   "name": "Prism",
+   "subject": "a glass prism splitting light into a rainbow"
+  },
+  {
+   "kind": "charter",
+   "id": "fortune_tent",
+   "name": "Fortune Tent",
+   "subject": "a small striped fortune teller's tent"
+  },
+  {
+   "kind": "charter",
+   "id": "crystal_ball",
+   "name": "Crystal Ball",
+   "subject": "a glowing crystal ball on a gold stand"
+  },
+  {
+   "kind": "charter",
+   "id": "clemency",
+   "name": "Clemency",
+   "subject": "a scroll tied with a ribbon and a wax seal"
+  },
+  {
+   "kind": "charter",
+   "id": "pardon",
+   "name": "Pardon",
+   "subject": "an unrolled official scroll with a big red seal"
+  },
+  {
+   "kind": "fortune",
+   "id": "ink_brush",
+   "name": "Ink Brush",
+   "subject": "a calligraphy brush with black ink"
+  },
+  {
+   "kind": "fortune",
+   "id": "ember_coal",
+   "name": "Ember Coal",
+   "subject": "a glowing orange coal"
+  },
+  {
+   "kind": "fortune",
+   "id": "glass_bead",
+   "name": "Glass Bead",
+   "subject": "a clear blue glass bead"
+  },
+  {
+   "kind": "fortune",
+   "id": "gold_leaf",
+   "name": "Gold Leaf",
+   "subject": "a sheet of shiny gold leaf"
+  },
+  {
+   "kind": "fortune",
+   "id": "moon_dye",
+   "name": "Moon Dye",
+   "subject": "a small bottle of blue moon dye with a crescent label"
+  },
+  {
+   "kind": "fortune",
+   "id": "coin_dye",
+   "name": "Coin Dye",
+   "subject": "a small bottle of gold dye with a coin label"
+  },
+  {
+   "kind": "fortune",
+   "id": "knot_dye",
+   "name": "Knot Dye",
+   "subject": "a small bottle of red dye with a knot label"
+  },
+  {
+   "kind": "fortune",
+   "id": "vermilion_stamp",
+   "name": "Vermilion Stamp",
+   "subject": "a vermilion red seal stamp"
+  },
+  {
+   "kind": "fortune",
+   "id": "gold_stamp",
+   "name": "Gold Stamp",
+   "subject": "a gold seal stamp"
+  },
+  {
+   "kind": "fortune",
+   "id": "jade_stamp",
+   "name": "Jade Stamp",
+   "subject": "a green jade seal stamp"
+  },
+  {
+   "kind": "fortune",
+   "id": "indigo_stamp",
+   "name": "Indigo Stamp",
+   "subject": "an indigo blue seal stamp"
+  },
+  {
+   "kind": "fortune",
+   "id": "chisel",
+   "name": "Chisel",
+   "subject": "a small carving chisel"
+  },
+  {
+   "kind": "fortune",
+   "id": "mirror",
+   "name": "Bronze Mirror",
+   "subject": "a round bronze mirror with a pattern on the back"
+  },
+  {
+   "kind": "fortune",
+   "id": "moonlight",
+   "name": "Moonlight",
+   "subject": "a glowing silver crescent moon shining white light"
+  },
+  {
+   "kind": "fortune",
+   "id": "ash",
+   "name": "Pinch of Ash",
+   "subject": "a small pile of grey ash with a wisp"
+  },
+  {
+   "kind": "fortune",
+   "id": "star_shower",
+   "name": "Star Shower",
+   "subject": "three gold shooting stars falling with sparkly trails"
+  },
+  {
+   "kind": "fortune",
+   "id": "coin_toss",
+   "name": "Coin Toss",
+   "subject": "a gold coin flipping in the air"
+  },
+  {
+   "kind": "fortune",
+   "id": "tea_leaves",
+   "name": "Tea Leaves",
+   "subject": "a pile of loose green tea leaves"
+  },
+  {
+   "kind": "fortune",
+   "id": "sand_glass",
+   "name": "Sand Glass",
+   "subject": "a small sand timer"
+  },
+  {
+   "kind": "fortune",
+   "id": "kindling",
+   "name": "Kindling",
+   "subject": "a few sticks with a small flame"
+  },
+  {
+   "kind": "fortune",
+   "id": "lantern_call",
+   "name": "Lantern Call",
+   "subject": "a lantern with a beckoning glow"
+  },
+  {
+   "kind": "pack",
+   "id": "fortune",
+   "name": "Fortune Pack",
+   "subject": "an upright vertical crimped shiny foil booster pack, tall rectangle like a bag of chips, standing straight and not tilted, seen straight on, emerald green foil, a glowing gold coin charm emblem in the middle"
+  },
+  {
+   "kind": "pack",
+   "id": "tile",
+   "name": "Tile Pack",
+   "subject": "an upright vertical crimped shiny foil booster pack, tall rectangle like a bag of chips, standing straight and not tilted, seen straight on, amber orange foil, a glowing ivory game tile emblem in the middle"
+  },
+  {
+   "kind": "pack",
+   "id": "star",
+   "name": "Star Pack",
+   "subject": "an upright vertical crimped shiny foil booster pack, tall rectangle like a bag of chips, standing straight and not tilted, seen straight on, violet purple foil, a glowing white four-pointed star emblem in the middle"
+  },
+  {
+   "kind": "pack",
+   "id": "spirit",
+   "name": "Spirit Pack",
+   "subject": "an upright vertical crimped shiny foil booster pack, tall rectangle like a bag of chips, standing straight and not tilted, seen straight on, teal blue foil, a glowing white radiant burst emblem in the middle"
+  },
+  {
+   "kind": "collector",
+   "id": "tax_man",
+   "name": "The Tax Man",
+   "subject": "a stern tax collector's black hat over a ledger"
+  },
+  {
+   "kind": "collector",
+   "id": "fog",
+   "name": "The Fog",
+   "subject": "a swirl of grey fog with two glowing eyes"
+  },
+  {
+   "kind": "collector",
+   "id": "ox",
+   "name": "The Ox",
+   "subject": "a heavy black ox head with brass ring"
+  },
+  {
+   "kind": "collector",
+   "id": "weaver",
+   "name": "The Weaver",
+   "subject": "a dark spider-like loom with tangled thread"
+  },
+  {
+   "kind": "collector",
+   "id": "glutton",
+   "name": "The Glutton",
+   "subject": "a fat grinning mask with an open mouth"
+  },
+  {
+   "kind": "collector",
+   "id": "thief",
+   "name": "The Thief",
+   "subject": "a black thief's mask"
+  },
+  {
+   "kind": "collector",
+   "id": "crooked",
+   "name": "The Crooked Mirror",
+   "subject": "a tall crooked mirror with a wavy frame and a sly grin reflected"
+  },
+  {
+   "kind": "collector",
+   "id": "ash",
+   "name": "The Ash Widow",
+   "subject": "a widow's veil over grey ash"
+  },
+  {
+   "kind": "collector",
+   "id": "hollow_monk",
+   "name": "The Hollow Monk",
+   "subject": "a hollow monk's hood with darkness inside"
+  },
+  {
+   "kind": "collector",
+   "id": "ink_thief",
+   "name": "The Ink Thief",
+   "subject": "a black ink blot with grasping hands"
+  },
+  {
+   "kind": "collector",
+   "id": "gate",
+   "name": "The Gatekeeper",
+   "subject": "a locked red gate with iron bars"
+  },
+  {
+   "kind": "collector",
+   "id": "sleeper",
+   "name": "The Sleeper",
+   "subject": "a sleeping mask with closed eyes"
+  },
+  {
+   "kind": "collector",
+   "id": "spider",
+   "name": "The Spider",
+   "subject": "a black spider on a web"
+  },
+  {
+   "kind": "collector",
+   "id": "tide",
+   "name": "The Tide",
+   "subject": "a dark crashing wave"
+  },
+  {
+   "kind": "collector",
+   "id": "ferryman",
+   "name": "The Ferryman",
+   "subject": "a hooded ferryman's lantern on a pole"
+  },
+  {
+   "kind": "collector",
+   "id": "wanderer",
+   "name": "The Wanderer",
+   "subject": "a straw hat and walking staff"
+  },
+  {
+   "kind": "collector",
+   "id": "toll_keeper",
+   "name": "The Toll Keeper",
+   "subject": "a toll gate barrier with a coin box"
+  },
+  {
+   "kind": "collector",
+   "id": "moon_herself",
+   "name": "The Moon Herself",
+   "subject": "a stern full moon face"
+  },
+  {
+   "kind": "collector",
+   "id": "eclipse",
+   "name": "The Eclipse",
+   "subject": "a black eclipsed sun with a glowing ring"
+  },
+  {
+   "kind": "collector",
+   "id": "blood_moon",
+   "name": "The Blood Moon",
+   "subject": "a red blood moon"
+  },
+  {
+   "kind": "collector",
+   "id": "corners",
+   "name": "The Warden",
+   "subject": "a warden's iron key ring"
+  },
+  {
+   "kind": "collector",
+   "id": "parrot",
+   "name": "The Parrot",
+   "subject": "a green parrot with a sly look perched on a perch"
+  },
+  {
+   "kind": "collector",
+   "id": "miser",
+   "name": "The Miser",
+   "subject": "a greedy old miser's hands clutching a locked money chest"
+  },
+  {
+   "kind": "collector",
+   "id": "hawker",
+   "name": "The Hawker",
+   "subject": "a market hawker's wooden tray with a loud brass bell"
+  },
+  {
+   "kind": "collector",
+   "id": "juggler",
+   "name": "The Juggler",
+   "subject": "a sinister jester's hat with three juggling knives"
+  },
+  {
+   "kind": "collector",
+   "id": "star_eater",
+   "name": "The Star Eater",
+   "subject": "a dark purple monster mouth swallowing a glowing star"
+  }
+ ],
+ "model": "recraftv4",
+ "subjects_note": "Spirits: a small full figure or bust with its key prop, fully in frame."
+}
