@@ -24,6 +24,8 @@ export const S = {
     modal: null as Modal,
     speed: 1,
     muted: false,
+    music: true,
+    shake: true,
     seedInput: '',
     openTrinket: -1,
     lastTotal: null as number | null,
@@ -38,8 +40,10 @@ try {
   const s = JSON.parse(localStorage.getItem(SETTINGS_KEY) ?? '{}');
   if (typeof s.speed === 'number') S.ui.speed = s.speed;
   if (typeof s.muted === 'boolean') S.ui.muted = s.muted;
+  if (typeof s.music === 'boolean') S.ui.music = s.music;
+  if (typeof s.shake === 'boolean') S.ui.shake = s.shake;
 } catch { /* storage unavailable */ }
 
 export function saveSettings() {
-  try { localStorage.setItem(SETTINGS_KEY, JSON.stringify({ speed: S.ui.speed, muted: S.ui.muted })); } catch { /* ignore */ }
+  try { localStorage.setItem(SETTINGS_KEY, JSON.stringify({ speed: S.ui.speed, muted: S.ui.muted, music: S.ui.music, shake: S.ui.shake })); } catch { /* ignore */ }
 }

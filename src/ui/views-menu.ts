@@ -55,7 +55,12 @@ export function menuView(): string {
           <button class="btn" data-act="help">Rules</button>
         </div>
       </nav>
-      <p class="fine">Prototype v0.3 · ${p.runs} runs · ${p.wins} wins · keyboard: 1–9 select · Q W E / A S D / Z X C place · B burn · Space tally</p>
+      <div class="toggles">
+        <button class="mini ${S.ui.music ? 'on' : ''}" data-act="music">♫ Music ${S.ui.music ? 'on' : 'off'}</button>
+        <button class="mini ${!S.ui.muted ? 'on' : ''}" data-act="mute">♪ Sound ${S.ui.muted ? 'off' : 'on'}</button>
+        <button class="mini ${S.ui.shake ? 'on' : ''}" data-act="shake">≋ Screen shake ${S.ui.shake ? 'on' : 'off'}</button>
+      </div>
+      <p class="fine">Prototype v0.4 · ${p.runs} runs · ${p.wins} wins · keyboard: 1–9 select · Q W E / A S D / Z X C place · B burn · Space tally</p>
     </div>
   </div>`;
 }

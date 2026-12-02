@@ -329,7 +329,9 @@ Balance is tested with a bot that plays complete runs: `npm run balance`, about 
 - Legendary spirits appear rarely and cost more than the bot keeps on hand, so there is little data on them yet.
 
 ## Roadmap to Steam
-1. **Feel pass:** drag-and-drop polish, screen shake, line-trace animation, a real music loop, juicier number popups.
+1. **Feel pass** (first version done in v0.4):
+   - **Done:** glowing line traces, spirit name callouts with a bell, screen shake and a short pause on big ×Mult hits, an "on fire" glow once a Tally covers the rest of the hour, a PAID stamp with a coin burst, a count-up that runs longer for bigger Tallies, and generated music with different moods for the menu, the hour and the market. Music, sound and screen shake can each be turned off, and screen shake also respects the system's reduced-motion setting.
+   - **Next:** recorded music, and polish for drag-and-drop.
 2. **Content:** about 60 trinkets, 15 Collectors, tile "stamps" (seals), consumable "Fortunes" (one-shot spells), booster-style tile packs.
 3. **Meta:** ~~run save/resume, unlockable satchels, Debts, run history~~ (done in v0.2). Next: achievements, daily seeded run, more spirits (target ~80).
 4. **Art:** commission or paint final tile and trinket art, Collector portraits, an animated Moon on the HUD.

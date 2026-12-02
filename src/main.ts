@@ -9,7 +9,9 @@ import { PATTERNS, patternValue } from './game/patterns';
 import { randomSeedText } from './game/rng';
 import { saveProfile, saveRun, loadRun, clearRun, recordRunEnd, markSeen, noteProgress, defaultProfile, checkProfileUnlocks, type UnlockNote } from './game/profile';
 import { lockedContent, isUnlocked, KIND_LABEL } from './game/unlocks';
-import { sfx, setMuted } from './ui/audio';
+import { sfx, setMuted, startMusic, stopMusic, setMood, duckMusic } from './ui/audio';
+import { shake, traceLine, callout, coinBurst, paidStamp, hitPulse, LINE_CELLS } from './ui/juice';
+import { SPIRIT_BY_ID } from './game/spirits';
 import { S, saveSettings, type CollectionTab, type Screen } from './ui/store';
 import { playView, shopView, endView, modalHtml } from './ui/views-game';
 import { menuView, setupView, trainingView, collectionView, recordsView } from './ui/views-menu';
@@ -89,7 +91,7 @@ let recordedKey = '';
 /** Toast for anything unlocked outside the end screen (mid-run or after a lesson). */
 function announceUnlocks(list: UnlockNote[]) {
   for (const u of list) {
-    sfx.win();
+    sfx.unlock();
     toast(`<b>Unlocked: ${u.name}</b><br><small>${u.kind === 'debt' ? 'Debt level' : KIND_LABEL[u.kind]} · ${u.cond}. Available from your next run.</small>`, 'unlock', 6000);
   }
 }
@@ -121,7 +123,22 @@ function syncRun(r: RunState) {
   if (changed) saveProfile(S.profile);
 }
 
+function syncMood() {
+  const r = S.run;
+  setMood(S.screen !== 'game' || !r ? 'menu' : r.phase === 'shop' ? 'market' : 'night');
+}
+
+// Browsers only allow audio after a user gesture.
+let musicStarted = false;
+document.addEventListener('pointerdown', () => {
+  if (musicStarted || !S.ui.music) return;
+  musicStarted = true;
+  syncMood();
+  startMusic();
+}, { capture: true });
+
 function render() {
+  syncMood();
   const r = S.run;
   if (S.screen === 'game' && r) {
     syncRun(r);
@@ -270,9 +287,14 @@ function bump(el: Element | null, cls = 'bump') {
   el.classList.add(cls);
 }
 
-const LINE_CELLS: Record<string, number[]> = {
-  r0: [0, 1, 2], r1: [3, 4, 5], r2: [6, 7, 8], c0: [0, 3, 6], c1: [1, 4, 7], c2: [2, 5, 8], d0: [0, 4, 8], d1: [2, 4, 6],
-};
+/** Per-Tally animation state: which spirits have announced themselves, and whether we are ablaze. */
+const tallyFx = { called: new Set<number>(), ablaze: false, need: 0 };
+
+function spiritAt(ev: ScoreEvent) {
+  const r = S.run!;
+  const t = ev.cell !== undefined ? r.grid[ev.cell] : ev.handTileId !== undefined ? r.hand.find((h) => h.id === ev.handTileId) : null;
+  return t?.spirit ? t : null;
+}
 
 function playEvent(ev: ScoreEvent, i: number) {
   const chipsEl = $('#chips');
@@ -288,23 +310,44 @@ function playEvent(ev: ScoreEvent, i: number) {
       bump(banner, 'show');
     }
     bump($(`[data-pattern="${ev.pattern}"]`), 'flash');
+    traceLine(ev.lineId, 320 / S.ui.speed);
     sfx.line(i % 12);
   } else {
     const target = ev.trinketUid !== undefined ? $(`[data-trinket="${ev.trinketUid}"]`)
       : ev.handTileId !== undefined ? $(`[data-hand-tile="${ev.handTileId}"]`)
       : ev.cell !== undefined ? $(`[data-cell="${ev.cell}"]`) : $('.cm');
     popup(target, ev.text, ev.tone);
+    // A spirit's first action this Tally gets a name tag and a bell.
+    const sp = spiritAt(ev);
+    if (sp && !tallyFx.called.has(sp.id) && ev.tone !== 'info') {
+      tallyFx.called.add(sp.id);
+      callout(target, SPIRIT_BY_ID[sp.spirit!.id].name, `rar-${SPIRIT_BY_ID[sp.spirit!.id].rarity}`);
+      sfx.spirit();
+    }
+    if (ev.text === 'Shattered!') { sfx.shatter(); shake(5); }
+    if (ev.tone === 'xmult') {
+      const x = Number(/×([\d.]+)/.exec(ev.text)?.[1] ?? 1.5);
+      shake(3 + x * 2);
+      hitPulse(multEl, 'slam');
+    }
     if (ev.trinketUid !== undefined) bump(target, 'jiggle');
     else if (ev.handTileId !== undefined) bump(target, 'ping');
     else if (ev.cell !== undefined) bump(target?.querySelector('.tile') ?? null, 'ping');
     if (ev.tone === 'chips') sfx.chips(i % 15);
     else if (ev.tone === 'mult') sfx.mult(i % 15);
-    else if (ev.tone === 'xmult') sfx.xmult();
+    else if (ev.tone === 'xmult') sfx.xmult(/×([2-9]|1\d)/.test(ev.text));
     else if (ev.tone === 'gold') sfx.gold();
     else sfx.info();
   }
   if (chipsEl) { chipsEl.textContent = fmt(ev.chips); if (ev.tone === 'chips' || ev.tone === 'pattern') bump(chipsEl); }
   if (multEl) { multEl.textContent = fmt(ev.mult); if (ev.tone !== 'chips') bump(multEl); }
+  // On fire: this Tally alone already pays what is left of the hour.
+  if (!tallyFx.ablaze && tallyFx.need > 0 && ev.chips * ev.mult >= tallyFx.need) {
+    tallyFx.ablaze = true;
+    $('.cm')?.classList.add('ablaze');
+    sfx.fire();
+    shake(4);
+  }
 }
 
 async function countUp(el: HTMLElement | null, from: number, to: number, ms: number) {
@@ -331,6 +374,10 @@ async function doTally() {
   render();
   const res: ScoreResult = scoreTally(r);
   const sp = S.ui.speed;
+  tallyFx.called.clear();
+  tallyFx.ablaze = false;
+  tallyFx.need = Math.max(1, r.target - r.score);
+  duckMusic(true);
   if (!res.events.length) {
     const banner = $('#banner');
     if (banner) { banner.innerHTML = '<b>Nothing woven…</b>'; bump(banner, 'show'); }
@@ -343,15 +390,32 @@ async function doTally() {
     i++;
     const base = ev.tone === 'pattern' ? 360 : ev.tone === 'xmult' ? 380 : 190;
     await sleep(Math.max(ev.tone === 'pattern' ? 140 : 50, base * Math.pow(0.96, i)) / sp);
+    // Hit-stop: let big multipliers land.
+    if (ev.tone === 'xmult') await sleep(140 / sp);
   }
   document.querySelectorAll('.lit').forEach((e) => e.classList.remove('lit'));
   const totalEl = $('#cmTotal');
-  if (totalEl) { totalEl.textContent = `= ${fmt(res.total)}`; bump(totalEl, 'show'); }
+  const ratio = res.total / Math.max(1, r.target - r.score);
+  if (totalEl) {
+    totalEl.textContent = `= ${fmt(res.total)}`;
+    totalEl.classList.toggle('big', ratio >= 1);
+    totalEl.classList.toggle('huge', ratio >= 3);
+    bump(totalEl, 'show');
+  }
   sfx.total();
+  if (ratio >= 1) shake(ratio >= 3 ? 9 : 5);
   await sleep(350 / sp);
-  await countUp($<HTMLElement>('#score'), r.score, r.score + res.total, 700 / sp);
+  // A longer count-up for bigger Tallies builds anticipation.
+  await countUp($<HTMLElement>('#score'), r.score, r.score + res.total, Math.min(1400, 600 + 250 * Math.log2(1 + ratio)) / sp);
+  const paid = r.score + res.total >= r.target;
+  if (paid) {
+    paidStamp();
+    coinBurst($('#score'), ratio >= 3 ? 24 : 14);
+    sfx.paid();
+  }
   if (res.gold) popup($('#gold'), `+$${res.gold}`, 'gold');
-  await sleep(450 / sp);
+  await sleep((paid ? 900 : 450) / sp);
+  duckMusic(false);
   applyTally(r, res);
   tutEvent('tally');
   S.ui.lastTotal = res.total;
@@ -475,6 +539,8 @@ function act(name: string, el: HTMLElement, e: Event) {
     case 'close-bg': if (e.target === el) { S.ui.modal = null; render(); } break;
     case 'speed': S.ui.speed = S.ui.speed >= 4 ? 1 : S.ui.speed * 2; saveSettings(); render(); break;
     case 'mute': S.ui.muted = !S.ui.muted; setMuted(S.ui.muted); saveSettings(); render(); break;
+    case 'music': S.ui.music = !S.ui.music; if (S.ui.music) startMusic(); else stopMusic(); saveSettings(); render(); break;
+    case 'shake': S.ui.shake = !S.ui.shake; saveSettings(); render(); break;
   }
 }
 

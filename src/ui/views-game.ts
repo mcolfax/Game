@@ -41,7 +41,8 @@ export function topbar(r: RunState | null, inShop: boolean): string {
     ${r ? rackHtml(r, inShop) : ''}
     <div class="settings">
       <button class="icon-btn" data-act="speed" title="Scoring speed">${S.ui.speed}×</button>
-      <button class="icon-btn" data-act="mute" title="Sound">${S.ui.muted ? '✕' : '♪'}</button>
+      <button class="icon-btn" data-act="mute" title="Sound effects">${S.ui.muted ? '✕' : '♪'}</button>
+      <button class="icon-btn ${S.ui.music ? '' : 'off'}" data-act="music" title="Music">♫</button>
       <button class="icon-btn" data-act="help" title="Rules">?</button>
     </div>
   </header>`;
