@@ -28,7 +28,7 @@ import { initInputSensing } from './ui/input';
 import { initGamepad, padAfterRender } from './ui/gamepad';
 import { startMarketSwirl } from './ui/swirl';
 import { startMarketTextFit } from './ui/fit';
-import { initPlaytest, isPlaytestOwner, loadInbox, noteRunStart, sendFeedback, sendRunSummary } from './ui/playtest';
+import { initPlaytest, isPlaytestOwner, loadInbox, noteRunStart, sendFeedback, sendRunSummary, submitDaily, loadDailyBoard, hasBoard } from './ui/playtest';
 
 setMuted(S.ui.muted);
 
@@ -146,6 +146,10 @@ function syncRun(r: RunState) {
       recordedKey = key;
       S.unlockedNow = recordRunEnd(S.profile, r);
       sendRunSummary(r);
+      if (r.daily && S.profile.daily[r.daily]) {
+        const day = r.daily;
+        void submitDaily(day, S.profile.daily[day]).then(() => refreshBoard(day));
+      }
       announceAchievements(evaluateAchievements({ p: S.profile, run: r }));
       saveProfile(S.profile);
     }
@@ -598,8 +602,17 @@ function refreshInbox() {
   loadInbox().then((box) => { S.ui.inbox = box ?? 'error'; }, () => { S.ui.inbox = 'error'; }).finally(() => { if (S.screen === 'records') render(); });
 }
 
+/** Load the shared Daily Moon board for a day (on the hosted playtest page only). */
+function refreshBoard(day = dailyKey()) {
+  if (!hasBoard()) return;
+  S.ui.board = 'loading';
+  S.ui.boardDay = day;
+  render();
+  loadDailyBoard(day).then((rows) => { S.ui.board = rows ?? 'error'; }, () => { S.ui.board = 'error'; }).finally(() => render());
+}
+
 function go(screen: Screen) {
-  if (screen === 'records' && S.screen !== 'records') queueMicrotask(refreshInbox);
+  if (screen === 'records' && S.screen !== 'records') queueMicrotask(() => { refreshInbox(); refreshBoard(); });
   S.screen = screen;
   window.scrollTo(0, 0);
   S.ui.modal = null;
@@ -775,6 +788,7 @@ function act(name: string, el: HTMLElement, e: Event) {
       break;
     }
     case 'inbox-refresh': refreshInbox(); break;
+    case 'board-refresh': refreshBoard(S.ui.boardDay || dailyKey()); break;
     case 'close-bg': if (e.target === el) { S.ui.modal = null; render(); } break;
     case 'speed': S.ui.speed = S.ui.speed >= 4 ? 1 : S.ui.speed * 2; saveSettings(); render(); break;
     case 'mute': S.ui.muted = !S.ui.muted; setMuted(S.ui.muted); saveSettings(); render(); break;

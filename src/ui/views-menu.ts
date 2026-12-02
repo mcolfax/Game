@@ -1,5 +1,5 @@
 import { SATCHELS, SATCHEL_BY_ID, DEBTS } from '../game/satchels';
-import { playtestMode, isPlaytestOwner, GAME_VERSION } from './playtest';
+import { playtestMode, isPlaytestOwner, GAME_VERSION, hasBoard } from './playtest';
 import { BOSS_BY_ID as BOSSES_BY_ID } from '../game/bosses';
 import { SPIRITS } from '../game/spirits';
 import { TRINKETS } from '../game/trinkets';
@@ -271,6 +271,7 @@ export function recordsView(): string {
         <div><label>Achievements</label><b>${(p.achievements ?? []).length}/${ACHIEVEMENTS.length}</b></div>
       </div>
       <h2>Daily Moon</h2>
+      ${boardHtml()}
       ${dailyRows ? `<div class="table-scroll"><table class="history"><thead><tr><th>Day</th><th>Best result</th><th>Debt paid</th><th>Best Tally</th><th>Tries</th></tr></thead><tbody>${dailyRows}</tbody></table></div>` : '<p class="muted">No daily runs yet. Everyone gets the same seed each day.</p>'}
       <h2>Recent runs</h2>
       ${rows ? `<div class="table-scroll"><table class="history"><thead><tr><th>Date</th><th>Satchel</th><th>Debt</th><th>Result</th><th>Best Tally</th><th>Seed</th></tr></thead><tbody>${rows}</tbody></table></div>` : '<p class="muted">No runs yet. The Moon is waiting.</p>'}
@@ -282,6 +283,24 @@ export function recordsView(): string {
         : '<button class="btn" data-act="reset-profile">Reset all progress…</button>'}</div>
     </section>
   </div>`;
+}
+
+// ---------------------------------------------------------------- Daily Moon leaderboard
+
+/** The shared board for S.ui.boardDay: top 10, plus your own row if you are further down. */
+export function boardHtml(): string {
+  if (!hasBoard()) return '';
+  const b = S.ui.board;
+  const day = S.ui.boardDay || dailyKey();
+  const head = `<h3 class="board-head">Leaderboard · ${prettyDay(day)} <button class="mini" data-act="board-refresh">Refresh</button></h3>`;
+  if (!b || b === 'loading') return `${head}<p class="muted">Loading…</p>`;
+  if (b === 'error') return `${head}<p class="muted">Couldn't load the leaderboard right now.</p>`;
+  if (!b.length) return `${head}<p class="muted">No one has finished today's Daily Moon yet. Be the first.</p>`;
+  const row = (r: (typeof b)[number], i: number) => `<tr class="${r.you ? 'you' : ''} ${r.won ? 'won' : ''}"><td>${i + 1}</td><td>${escHtml(r.name)}</td><td>${dailyReach(r)}</td><td>${fmt(r.paid)}</td><td>${fmt(r.bestTally)}</td></tr>`;
+  const top = b.slice(0, 10).map(row);
+  const mine = b.findIndex((r) => r.you);
+  if (mine >= 10) top.push(row(b[mine], mine));
+  return `${head}<div class="table-scroll"><table class="history board"><thead><tr><th>#</th><th>Player</th><th>Reached</th><th>Debt paid</th><th>Best Tally</th></tr></thead><tbody>${top.join('')}</tbody></table></div>`;
 }
 
 // ---------------------------------------------------------------- playtest inbox (owner only)

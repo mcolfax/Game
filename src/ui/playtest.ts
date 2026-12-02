@@ -10,6 +10,7 @@
 // editors read everything (rules declared when the page is published).
 import type { RunState } from '../game/types';
 import { HOUR_NAMES } from '../game/run';
+import { betterDaily, type DailyResult } from '../game/daily';
 
 /** Version label from package.json plus build date and commit (see vite.config.ts). */
 export const GAME_VERSION = typeof __APP_VERSION__ === 'string' ? `v${__APP_VERSION__} · ${__BUILD__}` : 'dev';
@@ -139,4 +140,52 @@ export async function loadInbox(): Promise<Inbox | null> {
   notes.sort((a, b) => b.at - a.at);
   runs.sort((a, b) => b.at - a.at);
   return { players: uids.length, notes, runs };
+}
+
+// ---------------------------------------------------------------- Daily Moon leaderboard
+// Layout: daily/<viewerId>  { days: { "YYYY-MM-DD": DailyResult }, at }
+// Everyone who can open the page may read every row; each player writes only their own
+// (rules declared when the page is published). Names are never stored: they are looked up
+// for the viewer with profiles() when the board is shown.
+
+/** How many recent days each player's row keeps. */
+const BOARD_DAYS = 14;
+
+export interface BoardRow { uid: string; name: string; you: boolean; won: boolean; night: number; hour: number; paid: number; bestTally: number; attempts: number }
+
+/** Save this player's best result for a day to the shared board. */
+export async function submitDaily(day: string, res: DailyResult): Promise<boolean> {
+  if (!ctx || mode !== 'on') return false;
+  try {
+    const ref = ctx.db.doc(`daily/${ctx.uid}`);
+    const snap = await ref.get();
+    const days: Record<string, DailyResult> = { ...((snap.exists ? (snap.data() as any)?.days : null) ?? {}) };
+    days[day] = { won: res.won, night: res.night, hour: res.hour, paid: res.paid, bestTally: res.bestTally, attempts: res.attempts };
+    for (const k of Object.keys(days).sort().reverse().slice(BOARD_DAYS)) delete days[k];
+    await ref.set({ days, at: Date.now(), version: GAME_VERSION });
+    return true;
+  } catch {
+    return false;
+  }
+}
+
+/** Everyone's best result for a day, best first. Null when there is no shared board here. */
+export async function loadDailyBoard(day: string): Promise<BoardRow[] | null> {
+  if (!ctx) return null;
+  const snap = await ctx.db.collection('daily').get();
+  const rows: BoardRow[] = [];
+  for (const d of snap.docs) {
+    const r = (d.data() as any)?.days?.[day] as DailyResult | undefined;
+    if (r && typeof r.night === 'number') rows.push({ uid: d.id, name: '', you: d.id === ctx.uid, ...r });
+  }
+  rows.sort((a, b) => (betterDaily(a, b) ? -1 : betterDaily(b, a) ? 1 : 0));
+  let names: Record<string, any> = {};
+  try { names = (await ctx.user.profiles?.(rows.map((r) => r.uid))) ?? {}; } catch { /* optional */ }
+  for (const r of rows) r.name = r.you ? 'You' : names[r.uid]?.name || 'A player';
+  return rows;
+}
+
+/** Is there a shared board on this page (the hosted playtest link)? */
+export function hasBoard(): boolean {
+  return !!ctx;
 }

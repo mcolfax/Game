@@ -24,7 +24,7 @@ import { artImg } from './art';
 import { TAG_BY_ID } from '../game/tags';
 import { tileHtml, trinketInfoHtml, trinketSlotHtml, spiritInfoHtml, ENH_INFO, SUIT_NAME, tileName, g, fortuneInfoHtml } from './components';
 import { moonArt, moonPhaseSvg } from './icons';
-import { dailyReach, prettyDay } from './views-menu';
+import { dailyReach, prettyDay, boardHtml as dailyBoardHtml } from './views-menu';
 import { touchUI } from './input';
 import { playtestMode } from './playtest';
 import { esc } from './components';
@@ -664,6 +664,7 @@ function dailyEndHtml(r: RunState): string {
     <b>Daily Moon · ${prettyDay(r.daily!)}</b>
     <span>${r.dailyNewBest ? 'New personal best for today!' : best ? `Today's best: ${dailyReach(best)} · ${fmt(best.paid)} debt paid` : ''}</span>
     ${best ? `<small>${best.attempts} ${best.attempts === 1 ? 'try' : 'tries'} today · Retry plays today's seed again</small>` : ''}
+    ${S.ui.boardDay === r.daily ? `<div class="daily-board">${dailyBoardHtml()}</div>` : ''}
   </div>`;
 }
 

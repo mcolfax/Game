@@ -1,6 +1,6 @@
 import type { RunState } from '../game/types';
 import { loadProfile, type Profile, type UnlockNote } from '../game/profile';
-import type { Inbox } from './playtest';
+import type { Inbox, BoardRow } from './playtest';
 
 export type Screen = 'menu' | 'setup' | 'game' | 'training' | 'collection' | 'records' | 'challenges';
 export type Modal = null | 'bag' | 'eraser' | 'help' | 'welcome' | 'abandon' | 'patterns' | 'feedback';
@@ -51,6 +51,9 @@ export const S = {
     fb: { rating: 0, text: '', state: 'idle' as 'idle' | 'sending' | 'sent' | 'error' },
     /** Owner's playtest inbox (Records screen). */
     inbox: null as null | 'loading' | 'error' | Inbox,
+    /** The shared Daily Moon board for `boardDay`, when the page has one. */
+    board: null as null | 'loading' | 'error' | BoardRow[],
+    boardDay: '',
   },
 };
 

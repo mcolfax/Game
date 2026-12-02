@@ -1574,3 +1574,9 @@ body:has(.screen.shop) { background: transparent; }
   .pack-row .ware-slot:has(.art-img) { width: auto; }
   .ware.pack-card:has(.art-img) { height: 168px; }
 }
+
+/* ---- Daily Moon leaderboard */
+.board-head { display: flex; align-items: center; gap: 10px; font-size: 1rem; margin: 10px 0 6px; }
+table.board tr.you td { background: color-mix(in srgb, var(--gold) 14%, transparent); font-weight: 700; }
+table.board td:first-child { font-family: var(--mono); color: var(--muted); width: 2.5em; }
+.daily-end .daily-board { width: 100%; text-align: left; margin-top: 8px; }
