@@ -49,8 +49,8 @@ const TARGET_MULT: Record<string, number> = {
   glutton: 0.85, // 0.74×
   gate: 0.5, // same shape as the Crooked Mirror
   parrot: 0.6, // probe: 0.47× (the bot never avoids repeats; people can)
-  juggler: 0.9,
-  star_eater: 0.85,
+  juggler: 0.9, // probe: 0.86×
+  star_eater: 0.85, // build counter: the probe's fresh runs have no levels to eat (1.00×)
   // Build counters: tuned from deaths in docs/balance-report.md (the probe's starting bag has no build).
   ink_thief: 0.7,
   sleeper: 0.75,
