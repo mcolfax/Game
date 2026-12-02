@@ -1,7 +1,7 @@
 {
   "name": "debt-to-the-moon",
   "private": true,
-  "version": "0.1.0",
+  "version": "0.8.0",
   "type": "module",
   "scripts": {
     "dev": "vite",
@@ -10,9 +10,12 @@
     "test": "vitest run",
     "sim": "tsx scripts/sim.ts",
     "balance": "tsx scripts/balance.ts",
-    "build:single": "npm run build && node scripts/single-file.mjs"
+    "build:single": "npm run build && node scripts/single-file.mjs",
+    "desktop": "tauri dev",
+    "desktop:build": "tauri build"
   },
   "devDependencies": {
+    "@tauri-apps/cli": "^2.13.0",
     "@types/node": "^20.19.43",
     "tsx": "^4.23.15",
     "typescript": "^5.9.3",
