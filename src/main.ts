@@ -14,7 +14,7 @@ import { evaluateAchievements, type AchDef } from './game/achievements';
 import { saveProfile, saveRun, loadRun, clearRun, recordRunEnd, markSeen, noteProgress, defaultProfile, checkProfileUnlocks, type UnlockNote } from './game/profile';
 import { lockedContent, isUnlocked, KIND_LABEL } from './game/unlocks';
 import { sfx, setMuted, startMusic, stopMusic, setMood, duckMusic } from './ui/audio';
-import { shake, traceLine, callout, coinBurst, paidStamp, hitPulse, fortuneCast, LINE_CELLS } from './ui/juice';
+import { shake, traceLine, callout, coinBurst, paidStamp, hitPulse, fortuneCast, playMoonLedger, LINE_CELLS } from './ui/juice';
 import { SPIRIT_BY_ID } from './game/spirits';
 import { S, saveSettings, type CollectionTab, type Screen } from './ui/store';
 import { playView, shopView, endView, modalHtml, projectionHtml } from './ui/views-game';
@@ -41,21 +41,33 @@ const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));
 
 // ---------------------------------------------------------------- toasts & hints
 
+/** Toasts queue so a burst (unlocks + achievements) never buries the screen. */
+const toastQueue: (() => void)[] = [];
+const maxToasts = () => (matchMedia('(max-width: 640px)').matches ? 1 : 3);
+function pumpToasts() {
+  while (toastQueue.length && toastRoot.childElementCount < maxToasts()) toastQueue.shift()!();
+}
+
 function toast(html: string, kind: 'info' | 'hint' | 'ability' | 'unlock' | 'achievement' = 'info', ms = 4500, onGone?: () => void) {
-  const el = document.createElement('div');
-  el.className = `toast t-${kind}`;
-  el.innerHTML = `<div>${html}</div><button class="x" aria-label="Dismiss">✕</button>`;
-  let gone = false;
-  const remove = () => {
-    if (gone) return;
-    gone = true;
-    el.remove();
-    onGone?.();
-  };
-  el.querySelector('.x')!.addEventListener('click', remove);
-  toastRoot.appendChild(el);
-  setTimeout(() => el.classList.add('out'), ms);
-  setTimeout(remove, ms + 400);
+  toastQueue.push(() => {
+    const el = document.createElement('div');
+    el.className = `toast t-${kind}`;
+    el.innerHTML = `<div>${html}</div><button class="x" aria-label="Dismiss">✕</button>`;
+    let gone = false;
+    const remove = () => {
+      if (gone) return;
+      gone = true;
+      el.remove();
+      onGone?.();
+      pumpToasts();
+    };
+    el.querySelector('.x')!.addEventListener('click', remove);
+    toastRoot.appendChild(el);
+    const life = toastQueue.length ? Math.min(ms, 3000) : ms;
+    setTimeout(() => el.classList.add('out'), life);
+    setTimeout(remove, life + 400);
+  });
+  pumpToasts();
 }
 
 /** One-time onboarding tips shown during real runs, one at a time. */
@@ -182,6 +194,7 @@ function render() {
   if (S.screen === 'game' && r) {
     while (r.log.length) toast(r.log.shift()!, 'ability', 3500);
     runHints(r);
+    if (r.phase === 'reward') playMoonLedger(`${r.seedText}|${r.night}|${r.hour}`);
   }
   renderCoach();
 }

@@ -29,3 +29,34 @@ export function moonArt(): string {
     <path d="M90 140q10 -6 20 0" stroke="#7a5626" stroke-width="4" fill="none" stroke-linecap="round"/>
   </svg>`;
 }
+
+/** Lit part of a waxing moon: f = 0 (new, dark) to 1 (full). The light grows from the right. */
+export function moonPath(f: number, cx = 50, cy = 50, r = 40): string {
+  const t = Math.max(0, Math.min(1, f));
+  if (t <= 0.001) return '';
+  if (t >= 0.999) return `M${cx} ${cy - r}A${r} ${r} 0 1 1 ${cx} ${cy + r}A${r} ${r} 0 1 1 ${cx} ${cy - r}Z`;
+  const rx = Math.abs(1 - 2 * t) * r;
+  // Right half of the disc, then back along the terminator: bulging right is a crescent, left is gibbous.
+  return `M${cx} ${cy - r}A${r} ${r} 0 0 1 ${cx} ${cy + r}A${rx.toFixed(2)} ${r} 0 0 ${t < 0.5 ? 0 : 1} ${cx} ${cy - r}Z`;
+}
+
+let moonUid = 0;
+/** The Moon as a debt meter: dark where still owed, lit where repaid. */
+export function moonPhaseSvg(f: number, opts: { cls?: string; size?: number; face?: boolean } = {}): string {
+  const id = `mp${++moonUid}`;
+  const full = f >= 0.999;
+  return `<svg class="moon-phase ${opts.cls ?? ''} ${full ? 'is-full' : ''}" viewBox="0 0 100 100" ${opts.size ? `width="${opts.size}" height="${opts.size}"` : ''} aria-hidden="true">
+    <defs>
+      <radialGradient id="${id}g" cx="42%" cy="38%" r="70%"><stop offset="0" stop-color="#fff6dc"/><stop offset=".7" stop-color="#f0d79a"/><stop offset="1" stop-color="#c79a4a"/></radialGradient>
+      <clipPath id="${id}c"><path class="mp-clip" d="${moonPath(f)}"/></clipPath>
+    </defs>
+    <circle cx="50" cy="50" r="40" class="mp-dark"/>
+    <g clip-path="url(#${id}c)">
+      <circle cx="50" cy="50" r="40" fill="url(#${id}g)"/>
+      <circle cx="37" cy="40" r="5.5" fill="#d9b46a" opacity=".55"/><circle cx="64" cy="59" r="8" fill="#d9b46a" opacity=".45"/>
+      <circle cx="56" cy="33" r="3" fill="#d9b46a" opacity=".5"/><circle cx="42" cy="66" r="3.5" fill="#d9b46a" opacity=".5"/>
+      ${opts.face ? '<path d="M31 52q5 4 10 0M59 52q5 4 10 0M45 70q5 -3 10 0" stroke="#7a5626" stroke-width="2.2" fill="none" stroke-linecap="round"/>' : ''}
+    </g>
+    <circle cx="50" cy="50" r="40" class="mp-rim"/>
+  </svg>`;
+}
