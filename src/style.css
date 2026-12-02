@@ -1517,3 +1517,6 @@ button.brand:hover .brand-moon { text-shadow: 0 0 12px var(--gold); }
 .mkt-reroll b { font-size: 0.85em; padding: 2px 8px; border-radius: 999px; background: #0d2a1d; color: var(--gold2); }
 .mkt-reroll:disabled { background: var(--panel); border-color: var(--line); color: var(--muted); box-shadow: none; }
 .mkt-reroll:disabled b { background: #0003; color: var(--muted); }
+/* An open ware's details pop over everything below it (the spirit table creates its own 3D layer). */
+.mkt-shelf, .mkt-lower, .spirit-shelf { position: relative; }
+.mkt-shelf:has(.ware-pop), .mkt-lower:has(.ware-pop), .mkt-main > :has(.ware-pop) { z-index: 40; }
