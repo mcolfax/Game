@@ -362,10 +362,15 @@ export function applyTally(run: RunState, res: ScoreResult): void {
   if (run.score >= run.target) {
     run.reward = computeReward(run);
     run.phase = 'reward';
-  } else if (run.talliesLeft <= 0) {
+  } else if (run.talliesLeft <= 0 || run.hand.length === 0) {
+    // Out of Tallies, or out of tiles (a bag shattered down to nothing): the round is lost.
     run.phase = 'gameover';
     run.gameOverReason = run.hour === 2 ? 'The Collector left unpaid. The Moon remembers.' : `${HOUR_NAMES[run.hour]} passed and your ledger came up short.`;
     run.stats.death = deathCause(run);
+    if (run.talliesLeft > 0) {
+      run.gameOverReason = 'Your bag ran out of tiles.';
+      run.stats.death = `No tiles were left to draw with ${plural(run.talliesLeft, 'Tally', 'Tallies')} to go. ${run.stats.death}`;
+    }
   }
   const h = run.stats.hours[run.stats.hours.length - 1];
   if (h) h.paid = run.score >= run.target;

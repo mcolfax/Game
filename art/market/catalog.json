@@ -1562,7 +1562,7 @@
   "kind": "collector",
   "id": "parrot",
   "name": "The Parrot",
-  "desc": "Each pattern scores only once per Tally: repeats score nothing. Asks for 25% less."
+  "desc": "Each pattern scores only once per Tally: repeats score nothing. Asks for 40% less."
  },
  {
   "kind": "collector",

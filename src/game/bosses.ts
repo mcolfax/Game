@@ -48,7 +48,7 @@ const TARGET_MULT: Record<string, number> = {
   ox: 0.85, // 0.70×
   glutton: 0.85, // 0.74×
   gate: 0.5, // same shape as the Crooked Mirror
-  parrot: 0.75, // first guesses, checked with scripts/boss-probe.ts
+  parrot: 0.6, // probe: 0.47× (the bot never avoids repeats; people can)
   juggler: 0.9,
   star_eater: 0.85,
   // Build counters: tuned from deaths in docs/balance-report.md (the probe's starting bag has no build).

@@ -87,3 +87,18 @@ describe('Challenge runs', () => {
     }
   });
 });
+
+describe('Empty bag', () => {
+  it('ends the round instead of getting stuck when no tiles are left', async () => {
+    const { applyTally } = await import('../src/game/run');
+    const r = newRun({ seedText: 'empty', challenge: 'glass_loom' });
+    r.target = 1e9;
+    r.bag = r.hand.slice(0, 1); r.drawPile = []; r.discard = []; r.hand = r.hand.slice(0, 1);
+    place(r, 0, 4);
+    const res = scoreTally(r);
+    res.shattered = [r.grid[4]!.id];
+    applyTally(r, res);
+    expect(r.phase).toBe('gameover');
+    expect(r.gameOverReason).toContain('ran out of tiles');
+  });
+});
