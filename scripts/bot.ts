@@ -6,7 +6,7 @@ import {
   useFortune, pickPack, checkPick, closePack, fortuneSlots, spiritSlots, fortuneTargets,
 } from '../src/game/run';
 import { FORTUNE_BY_ID } from '../src/game/fortunes';
-import { scoreTally } from '../src/game/scoring';
+import { scoreTally, projectTally } from '../src/game/scoring';
 import { SPIRIT_BY_ID } from '../src/game/spirits';
 import { TRINKET_BY_ID } from '../src/game/trinkets';
 import { makeRng, next, type Rng } from '../src/game/rng';
@@ -35,18 +35,7 @@ export interface RunRecord {
 
 /** Score the grid without leaving side effects on the run. */
 function evalGrid(run: RunState): number {
-  const rng = run.rng.s;
-  const levels = { ...run.levels };
-  const sn = run.bag.map((t) => t.spirit?.n ?? 0);
-  const tn = run.trinkets.map((t) => t.n);
-  const fortunes = [...run.fortunes];
-  const total = scoreTally(run).total;
-  run.fortunes = fortunes;
-  run.rng.s = rng;
-  run.levels = levels;
-  run.bag.forEach((t, i) => { if (t.spirit) t.spirit.n = sn[i]; });
-  run.trinkets.forEach((t, i) => { t.n = tn[i]; });
-  return total;
+  return projectTally(run).total;
 }
 
 let ghostId = -1;

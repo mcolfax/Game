@@ -7,7 +7,7 @@ import {
 } from '../game/run';
 import { FORTUNE_BY_ID } from '../game/fortunes';
 import { SEALS, SEAL_IDS } from '../game/seals';
-import { previewLines, fmt } from '../game/scoring';
+import { previewLines, fmt, projectTally } from '../game/scoring';
 import { PATTERNS, PATTERN_ORDER, patternValue } from '../game/patterns';
 import { TRINKET_BY_ID } from '../game/trinkets';
 import { SPIRIT_BY_ID } from '../game/spirits';
@@ -67,6 +67,25 @@ function hourCard(r: RunState): string {
 
 const esc2 = (s: string) => s.replace(/"/g, '&quot;');
 
+/** Live Chips × Mult for the Loom as it stands, before you Tally (like Balatro's hand preview). */
+export function projectionHtml(r: RunState, res?: { chips: number; mult: number; total: number; lines: unknown[] }, previewing = false): string {
+  const live = r.phase === 'play' && !S.ui.animating;
+  const p = res ?? (live ? projectTally(r) : null);
+  const need = Math.max(0, r.target - r.score);
+  const chips = p && p.lines.length ? fmt(p.chips) : '0';
+  const mult = p && p.lines.length ? fmt(p.mult) : '0';
+  let total = '';
+  if (p && p.lines.length) {
+    const pays = p.total >= need;
+    total = `<div class="cm-total proj ${pays ? 'pays' : ''}" id="cmTotal"><small>${previewing ? 'if placed here' : 'this Loom scores'}</small>${fmt(p.total)}<small class="need">${pays ? 'pays the hour ✓' : `${Math.round((100 * p.total) / Math.max(1, need))}% of the ${fmt(need)} still owed`}</small></div>`;
+  } else {
+    total = `<div class="cm-total" id="cmTotal">${S.ui.lastTotal !== null ? `<small>last Tally</small>${fmt(S.ui.lastTotal)}` : `<small>${live ? 'complete a line to see its score' : ''}</small>`}</div>`;
+  }
+  return `<div class="cm-wrap" id="cmWrap"><div class="cm ${p && p.lines.length && live ? 'is-proj' : ''}">
+      <div class="chips" id="chips">${chips}</div><span class="x">×</span><div class="mult" id="mult">${mult}</div>
+    </div>${total}</div>`;
+}
+
 function leftPanel(r: RunState): string {
   const pct = Math.min(100, (r.score / r.target) * 100);
   return `<aside class="panel left">
@@ -76,10 +95,7 @@ function leftPanel(r: RunState): string {
       <div class="row"><label>Paid</label><b id="score" class="score">${fmt(r.score)}</b></div>
       <div class="progress"><div style="width:${pct}%"></div></div>
     </div>
-    <div class="cm">
-      <div class="chips" id="chips">0</div><span class="x">×</span><div class="mult" id="mult">0</div>
-    </div>
-    <div class="cm-total" id="cmTotal">${S.ui.lastTotal !== null ? `<small>last Tally</small>${fmt(S.ui.lastTotal)}` : '&nbsp;'}</div>
+    ${projectionHtml(r)}
     <div class="counters">
       <div><label>Tallies</label><b class="c-tally">${r.talliesLeft}</b></div>
       <div><label>Burns</label><b class="c-burn">${r.burnsLeft}</b></div>

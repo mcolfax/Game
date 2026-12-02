@@ -194,3 +194,23 @@ export function fmt(n: number): string {
   if (Number.isInteger(n)) return n.toLocaleString('en-US');
   return (Math.round(n * 10) / 10).toLocaleString('en-US');
 }
+
+/**
+ * Score the Loom as it stands without changing the run (for the live projection and the bot).
+ * Random effects (Loaded Die, Ghost Gambler, glass) use the same RNG draw the real Tally would
+ * make next, so the projection matches unless something else consumes randomness first.
+ */
+export function projectTally(run: RunState): ScoreResult {
+  const rng = run.rng.s;
+  const levels = { ...run.levels };
+  const sn = run.bag.map((t) => t.spirit?.n ?? 0);
+  const tn = run.trinkets.map((t) => t.n);
+  const fortunes = [...run.fortunes];
+  const res = scoreTally(run);
+  run.rng.s = rng;
+  run.levels = levels;
+  run.bag.forEach((t, i) => { if (t.spirit) t.spirit.n = sn[i]; });
+  run.trinkets.forEach((t, i) => { t.n = tn[i]; });
+  run.fortunes = fortunes;
+  return res;
+}

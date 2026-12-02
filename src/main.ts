@@ -6,7 +6,7 @@ import {
   useFortune, sellFortune, pickPack, closePack,
 } from './game/run';
 import { FORTUNE_BY_ID } from './game/fortunes';
-import { scoreTally, fmt, type ScoreResult } from './game/scoring';
+import { scoreTally, projectTally, fmt, type ScoreResult } from './game/scoring';
 import { PATTERNS, patternValue } from './game/patterns';
 import { randomSeedText } from './game/rng';
 import { saveProfile, saveRun, loadRun, clearRun, recordRunEnd, markSeen, noteProgress, defaultProfile, checkProfileUnlocks, type UnlockNote } from './game/profile';
@@ -15,7 +15,7 @@ import { sfx, setMuted, startMusic, stopMusic, setMood, duckMusic } from './ui/a
 import { shake, traceLine, callout, coinBurst, paidStamp, hitPulse, LINE_CELLS } from './ui/juice';
 import { SPIRIT_BY_ID } from './game/spirits';
 import { S, saveSettings, type CollectionTab, type Screen } from './ui/store';
-import { playView, shopView, endView, modalHtml } from './ui/views-game';
+import { playView, shopView, endView, modalHtml, projectionHtml } from './ui/views-game';
 import { menuView, setupView, trainingView, collectionView, recordsView } from './ui/views-menu';
 import { coachHtml, tutAdvance, tutEvent, tutNext, tutHighlight, startLesson } from './ui/tutorial';
 import { tipContent } from './ui/components';
@@ -206,6 +206,39 @@ document.addEventListener('mouseover', (e) => {
   const el = (e.target as HTMLElement).closest<HTMLElement>('[data-tip]');
   if (el) showTip(el);
   else hideTip();
+});
+
+// Placement preview: with a tile picked, hovering an empty cell shows what the Loom would score.
+let previewCell = -1;
+function setProjection(cell: number) {
+  const r = S.run;
+  const wrap = $('#cmWrap');
+  if (!r || !wrap || S.ui.animating || r.phase !== 'play') return;
+  document.querySelectorAll('.cell-proj').forEach((e) => e.remove());
+  const id = S.ui.selected[S.ui.selected.length - 1];
+  const tile = r.hand.find((t) => t.id === id);
+  if (cell < 0 || !tile || r.grid[cell] !== null || (id === undefined)) {
+    previewCell = -1;
+    wrap.outerHTML = projectionHtml(r);
+    return;
+  }
+  previewCell = cell;
+  const before = projectTally(r).total;
+  r.grid[cell] = tile;
+  const res = projectTally(r);
+  r.grid[cell] = null;
+  wrap.outerHTML = projectionHtml(r, res, true);
+  const gain = res.total - before;
+  const tag = document.createElement('span');
+  tag.className = `cell-proj ${gain > 0 ? 'up' : ''}`;
+  tag.textContent = gain > 0 ? `+${fmt(gain)}` : '+0';
+  $(`[data-cell="${cell}"]`)?.appendChild(tag);
+}
+document.addEventListener('mouseover', (e) => {
+  if (!S.run || S.run.phase !== 'play' || S.ui.selected.length === 0) return;
+  const c = (e.target as HTMLElement).closest<HTMLElement>('.cell');
+  const cell = c && !c.classList.contains('filled') && !c.classList.contains('sealed') ? Number(c.dataset.i) : -1;
+  if (cell !== previewCell) setProjection(cell);
 });
 
 // Touch: press and hold a tile (or anything with a tooltip) to read it. The tap that ends a hold is swallowed.

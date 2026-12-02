@@ -855,3 +855,117 @@ button.brand:hover .brand-moon { text-shadow: 0 0 12px var(--gold); }
 .bag-grid td.out { color: var(--mult); opacity: 0.7; }
 .bag-grid td.none { color: var(--line); font-weight: 400; }
 .bag-grid td.sum { color: var(--gold2); background: var(--bg2); }
+
+/* ---------- live score projection ---------- */
+.cm-wrap { display: flex; flex-direction: column; gap: 6px; }
+.cm.is-proj .chips, .cm.is-proj .mult { opacity: 0.82; }
+.cm-total.proj { font-size: 1.35rem; color: var(--ink); line-height: 1.15; }
+.cm-total.proj small { font-size: 0.68rem; }
+.cm-total.proj .need { margin-top: 2px; }
+.cm-total.proj.pays { color: #ffd27a; }
+.cm-total.proj.pays .need { color: var(--uncommon); }
+.cell { position: relative; }
+.cell-proj {
+  position: absolute; inset: auto 0 6px; text-align: center; pointer-events: none;
+  font-family: var(--mono); font-weight: 700; font-size: 0.85rem; color: var(--muted);
+}
+.cell-proj.up { color: var(--gold2); text-shadow: 0 0 8px #e8b04a88; }
+
+/* ---------- phone layout ----------
+   Portrait phones: a compact status strip (hour, debt, projection, counters) above the Loom,
+   the hand and Burn/Tally pinned to the bottom, and patterns/bag below. */
+@media (max-width: 640px) {
+  .screen.play {
+    grid-template-columns: 1fr; grid-template-rows: none;
+    grid-template-areas: 'top' 'left' 'board' 'hand' 'right';
+    gap: 8px; padding: 8px max(10px, env(safe-area-inset-right, 0px)) 0 max(10px, env(safe-area-inset-left, 0px));
+  }
+  .topbar { gap: 6px; flex-wrap: nowrap; }
+  .brand { font-size: 0; }
+  .brand .brand-moon { font-size: 1.5rem; }
+  .settings { gap: 4px; }
+  .icon-btn { width: 30px; height: 30px; font-size: 0.78rem; }
+  .rack { flex: 1; min-width: 0; justify-content: center; gap: 4px; }
+  .rack .rack-count { display: none; }
+  .trinket { width: 34px; height: 34px; border-radius: 9px; }
+  .trinket .tg { font-size: 17px; }
+  .trinket .tip { position: fixed; top: 96px; left: 50%; }
+
+  /* Status strip */
+  .panel.left {
+    display: grid; grid-template-columns: 1fr 1fr; gap: 6px 8px; padding: 8px; border-radius: 14px;
+    grid-template-columns: 1fr 1fr auto;
+    grid-template-areas: 'hour hour ledger' 'cm cm cm' 'counters counters fortunes';
+  }
+  .panel.left .hour-card { grid-area: hour; padding: 6px 8px; border-radius: 10px; }
+  .panel.left .hour-name { font-size: 1.05rem; line-height: 1.1; }
+  .panel.left .night { font-size: 0.66rem; }
+  .panel.left .hour-dots { margin: 3px 0; }
+  .panel.left .hour-dots i { width: 14px; height: 4px; }
+  .panel.left .boss { font-size: 0.72rem; gap: 6px; }
+  .panel.left .boss .bg { font-size: 1rem; }
+  .panel.left .boss.upcoming p, .panel.left .boss small { display: none; }
+  .panel.left .boss p { font-size: 0.68rem; line-height: 1.25; }
+  .panel.left .ledger { grid-area: ledger; align-self: center; }
+  .panel.left .ledger label { font-size: 0.68rem; }
+  .panel.left .ledger .target { font-size: 1rem; }
+  .panel.left .ledger .score { font-size: 1.15rem; }
+  .panel.left .cm-wrap { grid-area: cm; display: grid; grid-template-columns: 1.3fr 1fr; align-items: center; gap: 8px; }
+  .panel.left .cm .chips, .panel.left .cm .mult { font-size: 1.05rem; padding: 6px 4px; border-radius: 9px; }
+  .panel.left .cm .x { font-size: 1rem; }
+  .panel.left .cm-total { font-size: 1rem; min-height: 0; text-align: right; }
+  .panel.left .cm-total small { font-size: 0.6rem; }
+  .panel.left .cm-total.proj .need { display: block; }
+  .panel.left .counters { grid-area: counters; gap: 6px; }
+  .panel.left .counters div { padding: 2px 4px; border-radius: 9px; display: flex; justify-content: center; align-items: baseline; gap: 6px; }
+  .panel.left .counters label { display: inline; font-size: 0.6rem; }
+  .panel.left .counters b { font-size: 0.95rem; }
+  .panel.left .tithe { display: none; }
+  .panel.left .fortune-tray { grid-area: fortunes; flex-direction: row; align-items: center; flex-wrap: wrap; padding: 3px 4px; gap: 4px; }
+  .panel.left .fortune-tray .ft-head { display: none; }
+  .panel.left .ft-slots { flex: 1; flex-wrap: nowrap; gap: 4px; }
+  .panel.left .fortune { min-height: 28px; width: 34px; max-width: 34px; padding: 2px; }
+  .panel.left .fortune-tray:has(.fortune-panel) { grid-area: auto; grid-column: 1 / -1; }
+  .panel.left .fortune-panel { flex-basis: 100%; }
+  .panel.left .fortune .fn { display: none; }
+  .panel.left .fortune-panel { flex-basis: 100%; }
+
+  /* Loom: fill the width */
+  :root { --cs: min(20vw, 84px); }
+  .loom { grid-template-columns: 20px repeat(3, var(--cs)) 50px; grid-template-rows: 20px repeat(3, var(--cs)); gap: 5px; padding: 6px 6px 8px; border-width: 4px; border-radius: 16px; }
+  .marker { font-size: 0.6rem; }
+  .cell .key { display: none; }
+
+  /* Hand pinned to the bottom */
+  .handbar {
+    position: sticky; bottom: 0; z-index: 20; grid-template-columns: 1fr 1fr; gap: 8px;
+    padding: 8px 10px calc(8px + env(safe-area-inset-bottom, 0px)); border-radius: 16px 16px 0 0;
+    box-shadow: 0 -10px 30px #000c;
+  }
+  .hand { grid-column: 1 / -1; grid-row: 1; gap: 5px; flex-wrap: nowrap; min-height: 0; padding-top: 8px; }
+  .tile.in-hand { --ts: min(14vw, 54px); }
+  .handbar .btn { height: 40px; padding: 2px 8px; }
+  .handbar .btn small { font-size: 0.62rem; }
+  .hand-hint { display: none; }
+  .panel.right { padding: 8px; gap: 8px; border-radius: 14px; margin-bottom: 12px; }
+  .panel.right .side-btn small { display: none; }
+
+  /* Market and other screens */
+  .screen.shop { padding: 8px max(10px, env(safe-area-inset-right, 0px)) 16px max(10px, env(safe-area-inset-left, 0px)); gap: 8px; }
+  .market h1 { font-size: 1.6rem; }
+  .market-head .sub { display: none; }
+  .market-right { width: 100%; justify-content: space-between; }
+  .market-right .fortune-tray { min-width: 0; flex: 1; }
+  .purse { font-size: 1.5rem; padding: 4px 12px; }
+  .stalls { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+  .card { padding: 10px 8px; border-radius: 12px; }
+  .card p { font-size: 0.78rem; }
+  .big-glyph { font-size: 2rem; }
+  .shop-actions { gap: 6px; }
+  .shop-actions .btn { flex: 1 1 auto; padding: 8px 10px; font-size: 0.85rem; }
+  .shop-actions .primary { flex-basis: 100%; margin-left: 0; }
+  .sheet { padding: 16px 14px; border-radius: 16px; }
+  .pack-options { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+  .overlay { padding: 8px; }
+  #tip-root { max-width: calc(100vw - 16px); }
+}
