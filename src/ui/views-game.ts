@@ -3,7 +3,7 @@ import type { BestTally, HourLog, PackOption, RunState, ShopItem, Tile } from '.
 import {
   activeBoss, isSealed, openCells, handSize, titheFor, targetFor, sellPrice, canSell, trinketSlots, spirits, spiritSlots,
   checkBuy, price, spiritSellPrice, spiritUpgradeCost, MAX_SPIRIT_LEVEL, HOUR_NAMES, NIGHTS, ERASER_COST,
-  checkFortune, checkPick, fortuneSlots, itemCost, interestCap, PACKS, FORTUNE_SELL, checkCharter, canSkip,
+  checkFortune, checkPick, fortuneSlots, itemCost, interestCap, PACKS, FORTUNE_SELL, checkCharter, canSkip, charterCost,
 } from '../game/run';
 import { FORTUNE_BY_ID } from '../game/fortunes';
 import { SEALS, SEAL_IDS } from '../game/seals';
@@ -17,7 +17,7 @@ import { EDITIONS } from '../game/editions';
 import { S } from './store';
 import { suitSvg } from './icons';
 import { CHARTER_BY_ID } from '../game/charters';
-import { charterChips, tagChips } from './components';
+import { charterChips, tagChips, charterInfoHtml } from './components';
 import { TAG_BY_ID } from '../game/tags';
 import { tileHtml, trinketInfoHtml, trinketSlotHtml, spiritInfoHtml, editionTag, ENH_INFO, SUIT_NAME, tileName, g, fortuneInfoHtml } from './components';
 import { moonArt, moonPhaseSvg } from './icons';
@@ -335,71 +335,84 @@ export function playView(r: RunState): string {
 
 // ---------------------------------------------------------------- market
 
-function shopCard(item: ShopItem, i: number, r: RunState): string {
-  const chk = checkBuy(r, i);
-  const btn = item.sold
-    ? `<button class="btn" disabled>Sold</button>`
-    : `<button class="btn ${chk.ok ? 'primary' : ''}" data-act="buy" data-i="${i}" ${chk.ok ? '' : 'disabled'}>${chk.label}</button>`;
+/** Compact face of a market item: art, name and a one-line kind (details open on click). */
+function wareFace(item: ShopItem, r: RunState): { art: string; name: string; kind: string; cls: string; tip: string; detail: string } {
   const ed = item.edition && item.edition !== 'base' ? `ed-${item.edition}` : '';
   if (item.kind === 'trinket') {
     const d = TRINKET_BY_ID[item.trinketId!];
-    return `<div class="card trinket-card rarity-${d.rarity} ${ed} ${item.sold ? 'sold' : ''}" data-tip="trinketdef:${d.id}:${item.edition ?? 'base'}">
-      <div class="card-kind">Trinket · ${d.rarity}</div>
-      <div class="big-glyph">${g(d.glyph)}</div><h4>${d.name}</h4>${editionTag(item.edition ?? 'base')}<p>${d.desc}</p>${btn}</div>`;
+    return {
+      art: `<span class="ware-glyph rar-${d.rarity}">${g(d.glyph)}</span>`, name: d.name, kind: `Trinket · ${d.rarity}`,
+      cls: `trinket-card rarity-${d.rarity} ${ed}`, tip: `trinketdef:${d.id}:${item.edition ?? 'base'}`,
+      detail: trinketInfoHtml({ id: d.id, edition: item.edition ?? 'base' }, r),
+    };
   }
   if (item.kind === 'spirit') {
     const t = item.tile!;
     const d = SPIRIT_BY_ID[t.spirit!.id];
-    return `<div class="card spirit-card rar-${d.rarity} ${item.sold ? 'sold' : ''}">
-      <div class="card-kind">Spirit Tile · ${d.rarity}</div>
-      <div class="tile-wrap">${tileHtml(t)}</div><h4>${d.name}</h4>
-      <div class="tags"><span class="tag">${d.trigger}</span><span class="tag imp">${d.impact}</span>${editionTag(t.edition)}</div>
-      <p>${d.desc(1, 0)}</p>${btn}</div>`;
+    return {
+      art: tileHtml(t), name: d.name, kind: `Spirit · ${d.rarity}`, cls: `spirit-card rar-${d.rarity} ${t.edition !== 'base' ? `ed-${t.edition}` : ''}`, tip: '',
+      detail: spiritInfoHtml(d, 1, t.edition),
+    };
   }
   if (item.kind === 'pack') {
     const k = PACKS[item.packKind!];
     const opts = k.options + (item.big ? 2 : 0);
     const picks = item.big && item.packKind !== 'spirit' ? 2 : 1;
-    const cost = itemCost(r, item);
-    return `<div class="card pack-card pack-${item.packKind} ${item.big ? 'big' : ''} ${item.sold ? 'sold' : ''}">
-      <div class="card-kind">Booster pack${cost < item.cost ? ' · discounted' : ''}</div>
-      <div class="big-glyph">${g(k.glyph)}</div><h4>${item.big ? 'Big ' : ''}${k.name}</h4>
-      <p>${k.desc} <b>Pick ${picks} of ${opts}.</b></p>${item.sold ? '<button class="btn" disabled>Opened</button>' : btn}</div>`;
+    return {
+      art: `<span class="ware-glyph pack-${item.packKind}">${g(k.glyph)}</span>`, name: `${item.big ? 'Big ' : ''}${k.name}`, kind: `Pick ${picks} of ${opts}`,
+      cls: `pack-card pack-${item.packKind} ${item.big ? 'big' : ''}`, tip: '',
+      detail: `<div class="info"><b>${item.big ? 'Big ' : ''}${k.name}</b><p>${k.desc} <b>Pick ${picks} of ${opts}.</b></p></div>`,
+    };
   }
   if (item.kind === 'tile') {
     const t = item.tile!;
-    const desc = tileDesc(t);
-    return `<div class="card tile-card ${item.sold ? 'sold' : ''}">
-      <div class="card-kind">Tile for your bag</div>
-      <div class="tile-wrap">${tileHtml(t)}</div><h4>${tileName(t)}${t.enh !== 'none' ? ` · ${ENH_INFO[t.enh].label}` : ''}</h4>
-      <p>${desc}</p>${btn}</div>`;
+    const name = `${tileName(t)}${t.enh !== 'none' ? ` · ${ENH_INFO[t.enh].label}` : ''}`;
+    return { art: tileHtml(t), name, kind: 'Tile for your bag', cls: 'tile-card', tip: '', detail: `<div class="info"><b>${name}</b><p>${tileDesc(t)}</p></div>` };
   }
   const p = PATTERNS[item.pattern!];
   const lv = r.levels[item.pattern!];
   const now = patternValue(item.pattern!, lv);
   const nxt = patternValue(item.pattern!, lv + 1);
-  return `<div class="card star-card ${item.sold ? 'sold' : ''}">
-    <div class="card-kind">Constellation</div>
-    <div class="big-glyph star">✦</div><h4>${p.star}</h4>
-    <p>Raise <b>${p.name}</b> to level ${lv + 1}<br><span class="c">${now.chips}→${nxt.chips}</span> × <span class="m">${now.mult}→${nxt.mult}</span></p>${btn}</div>`;
+  return {
+    art: '<span class="ware-glyph star">✦</span>', name: p.star, kind: `${p.name} → Lv ${lv + 1}`, cls: 'star-card', tip: '',
+    detail: `<div class="info"><b>${p.star}</b> <small>Constellation</small><p>Raise <b>${p.name}</b> to level ${lv + 1}:<br><span class="c">${now.chips}→${nxt.chips}</span> Chips × <span class="m">${now.mult}→${nxt.mult}</span> Mult</p></div>`,
+  };
 }
 
-/** This Night's Charter: a one-time upgrade for the rest of the run. Stays through rerolls. */
+/** One market slot: price tag, card, and (when selected) its details with the Buy button. */
+function wareSlot(key: string, face: { art: string; name: string; kind: string; cls: string; tip: string; detail: string }, cost: number, sold: boolean, buy: string, r: RunState): string {
+  const open = S.ui.ware === key && !sold;
+  return `<div class="ware-slot ${open ? 'open' : ''} ${sold ? 'sold' : ''}">
+    <div class="price-tag ${sold ? '' : r.gold >= cost ? '' : 'short'}">${sold ? 'Sold' : cost === 0 ? 'Free' : `$${cost}`}</div>
+    <div class="ware ${face.cls}" role="button" tabindex="0" ${sold ? '' : `data-act="ware" data-i="${key}"`} ${face.tip && !open && !touchUI() ? `data-tip="${face.tip}"` : ''}>
+      <div class="ware-art">${face.art}</div>
+      <div class="ware-name">${face.name}</div>
+      <div class="ware-kind">${face.kind}</div>
+    </div>
+    ${open ? `<div class="ware-pop">${face.detail}${buy}</div>` : ''}
+  </div>`;
+}
+
+function shopCard(item: ShopItem, i: number, r: RunState): string {
+  const chk = checkBuy(r, i);
+  const buy = `<button class="btn ${chk.ok ? 'primary' : ''}" data-act="buy" data-i="${i}" ${chk.ok ? '' : 'disabled'}>${chk.label}</button>`;
+  return wareSlot(`${i}`, wareFace(item, r), itemCost(r, item), item.sold, buy, r);
+}
+
+/** This Night's Charter (like a Balatro voucher): a one-time upgrade for the rest of the run. Stays through rerolls. */
 function charterStall(r: RunState): string {
-  const owned = r.charters.length ? `<div class="charter-owned"><span>Signed</span>${charterChips(r.charters)}</div>` : '';
   if (!r.charterOffer) {
-    return `<div class="card charter-card sold"><div class="card-kind">Charter Office</div>
-      <div class="big-glyph">✒</div><h4>${r.charters.length ? 'Signed for tonight' : 'Closed'}</h4>
-      <p>${r.charters.length ? 'A new Charter is offered when the next Night begins.' : 'No Charters left to offer.'}</p>${owned}</div>`;
+    return `<div class="ware-slot sold"><div class="price-tag">${r.charters.length ? 'Signed' : '—'}</div>
+      <div class="ware charter-card"><div class="ware-art"><span class="ware-glyph">✒</span></div><div class="ware-name">${r.charters.length ? 'Signed tonight' : 'Closed'}</div>
+      <div class="ware-kind">${r.charters.length ? 'New one next Night' : 'None left'}</div></div></div>`;
   }
   const c = CHARTER_BY_ID[r.charterOffer];
   const chk = checkCharter(r);
-  return `<div class="card charter-card tier-${c.tier}" data-tip="charter:${c.id}">
-    <div class="card-kind">Charter · lasts all run${c.tier === 2 ? ' · tier 2' : ''}</div>
-    <div class="big-glyph">${g(c.glyph)}</div><h4>${c.name}</h4>
-    <p>${c.desc}</p>
-    <button class="btn ${chk.ok ? 'primary' : ''}" data-act="buy-charter" ${chk.ok ? '' : 'disabled'}>${chk.label}</button>
-    ${owned}</div>`;
+  const buy = `<button class="btn ${chk.ok ? 'primary' : ''}" data-act="buy-charter" ${chk.ok ? '' : 'disabled'}>${chk.label}</button>`;
+  return wareSlot('charter', {
+    art: `<span class="ware-glyph">${g(c.glyph)}</span>`, name: c.name, kind: `Charter${c.tier === 2 ? ' · tier 2' : ''}`,
+    cls: `charter-card tier-${c.tier}`, tip: `charter:${c.id}`, detail: charterInfoHtml(c),
+  }, charterCost(r), false, buy, r);
 }
 
 function tileDesc(t: Tile): string {
@@ -482,32 +495,43 @@ function spiritShelf(r: RunState): string {
 export function shopView(r: RunState): string {
   const boss = r.hour === 2 ? BOSS_BY_ID[r.bossId] : null;
   const eraseCost = price(r, ERASER_COST);
+  const goods = r.shop.map((it, i) => [it, i] as const);
+  const wares = goods.filter(([it]) => it.kind !== 'pack').map(([it, i]) => shopCard(it, i, r)).join('');
+  const packs = goods.filter(([it]) => it.kind === 'pack').map(([it, i]) => shopCard(it, i, r)).join('');
+  const nextLabel = r.hour === 2 ? 'Face the Collector' : r.hour === 0 ? `Begin Night ${r.night}` : `Into ${HOUR_NAMES[r.hour]}`;
   return `<div class="screen shop">
     ${topbar(r, true)}
     <div class="market">
       <div class="market-head">
         <div>
           <h1>The Night Market</h1>
-          <p class="sub">Lanterns sway. Everything has a price.</p>
+          <p class="sub">${touchUI() ? 'Tap' : 'Click'} anything for details. Everything has a price.</p>
         </div>
         <div class="market-right">${fortuneTray(r)}<div class="purse" title="Interest: $1 per $5 held, up to $${interestCap(r)}">$${r.gold}</div></div>
       </div>
-      <div class="next-up">
-        <span>Next: <b>Night ${r.night} · ${HOUR_NAMES[r.hour]}</b></span>
-        <span>Debt <b>${fmt(targetFor(r, r.night, r.hour))}</b></span>
-        <span>Tithe at dawn <b>$${titheFor(r, r.night)}</b></span>
-        ${boss ? `<span class="boss-warn" title="${esc2(BOSS_TIPS[boss.id] ?? '')}">${g(boss.glyph)} ${boss.name}: ${boss.desc}</span>` : ''}
-        ${boss && BOSS_TIPS[boss.id] ? `<span class="boss-tip-inline">Tip: ${BOSS_TIPS[boss.id]}</span>` : ''}
-        ${r.marketTags.length ? `<span class="market-tags">Tags in play ${tagChips(r.marketTags)}</span>` : ''}
+      <div class="mkt">
+        <aside class="mkt-side">
+          <button class="btn primary big mkt-next" data-act="leave">${nextLabel} →<small>Debt ${fmt(targetFor(r, r.night, r.hour))}</small></button>
+          <button class="btn mkt-reroll" data-act="reroll" ${r.gold >= r.rerollCost ? '' : 'disabled'}>Reroll <b>${r.rerollCost === 0 ? 'free' : `$${r.rerollCost}`}</b></button>
+          <div class="mkt-minor">
+            <button class="btn" data-act="eraser" ${!r.eraserUsed && r.gold >= eraseCost && r.bag.length > 12 ? '' : 'disabled'} title="Remove one tile from your bag for good">${r.eraserUsed ? 'Eraser used' : `Erase a tile $${eraseCost}`}</button>
+            <button class="btn" data-act="bag">Bag (${r.bag.length})</button>
+          </div>
+          <div class="mkt-notes">
+            <div><span>Tithe at dawn</span><b>$${titheFor(r, r.night)}</b></div>
+            ${boss ? `<div class="boss-warn"><span>${g(boss.glyph)} ${boss.name}</span><small>${boss.desc}</small>${BOSS_TIPS[boss.id] ? `<small class="boss-tip-inline">Tip: ${BOSS_TIPS[boss.id]}</small>` : ''}</div>` : ''}
+            ${r.marketTags.length ? `<div class="market-tags"><span>Tags in play</span>${tagChips(r.marketTags)}</div>` : ''}
+          </div>
+        </aside>
+        <div class="mkt-main">
+          <section class="mkt-shelf"><h3>Stalls</h3><div class="ware-row">${wares}</div></section>
+          <div class="mkt-lower">
+            <section class="mkt-shelf charter-shelf"><h3>Charter <small>lasts all run</small>${r.charters.length ? `<span class="charter-owned">${charterChips(r.charters)}</span>` : ''}</h3><div class="ware-row">${charterStall(r)}</div></section>
+            ${packs ? `<section class="mkt-shelf"><h3>Booster packs</h3><div class="ware-row">${packs}</div></section>` : ''}
+          </div>
+        </div>
       </div>
-      <div class="stalls">${charterStall(r)}${r.shop.map((it, i) => shopCard(it, i, r)).join('')}</div>
       ${spiritShelf(r)}
-      <div class="shop-actions">
-        <button class="btn" data-act="reroll" ${r.gold >= r.rerollCost ? '' : 'disabled'}>Reroll stalls $${r.rerollCost}</button>
-        <button class="btn" data-act="eraser" ${!r.eraserUsed && r.gold >= eraseCost && r.bag.length > 12 ? '' : 'disabled'}>${r.eraserUsed ? 'Eraser used' : `Erase a tile $${eraseCost}`}</button>
-        <button class="btn" data-act="bag">View bag (${r.bag.length})</button>
-        <button class="btn primary big" data-act="leave">${r.hour === 2 ? 'Face the Collector' : r.hour === 0 ? `Begin Night ${r.night}` : `Into ${HOUR_NAMES[r.hour]}`} →</button>
-      </div>
     </div>
     ${r.pack ? packOverlay(r) : ''}
   </div>`;

@@ -671,7 +671,8 @@ function act(name: string, el: HTMLElement, e: Event) {
       break;
     }
     // ---- market
-    case 'buy': if (r && buy(r, Number(el.dataset.i))) { tutEvent('buy'); sfx.buy(); resetFortuneUi(); } else sfx.error(); render(); break;
+    case 'ware': { const k = el.dataset.i ?? null; S.ui.ware = S.ui.ware === k ? null : k; sfx.select(); render(); break; }
+    case 'buy': S.ui.ware = null; if (r && buy(r, Number(el.dataset.i))) { tutEvent('buy'); sfx.buy(); resetFortuneUi(); } else sfx.error(); render(); break;
     case 'sell': if (r && sell(r, Number(el.dataset.uid))) { tutEvent('sell'); sfx.gold(); } S.ui.openTrinket = -1; render(); break;
     case 'sell-spirit': if (r && sellSpirit(r, Number(el.dataset.id))) { tutEvent('sell'); sfx.gold(); } render(); break;
     case 'upgrade': if (r && upgradeSpirit(r, Number(el.dataset.id))) { tutEvent('upgrade'); sfx.xmult(); } else sfx.error(); render(); break;
@@ -679,14 +680,14 @@ function act(name: string, el: HTMLElement, e: Event) {
       if (r && !S.ui.animating) { moveTrinket(r, Number(el.dataset.uid), Number(el.dataset.dir) as -1 | 1); tutEvent('move'); sfx.select(); render(); }
       break;
     case 'trinket': S.ui.openTrinket = S.ui.openTrinket === Number(el.dataset.uid) ? -1 : Number(el.dataset.uid); render(); break;
-    case 'reroll': if (r && reroll(r)) sfx.buy(); else sfx.error(); render(); break;
+    case 'reroll': S.ui.ware = null; if (r && reroll(r)) sfx.buy(); else sfx.error(); render(); break;
     case 'skip-round': {
       const msg = r && !S.ui.animating ? skipRound(r) : false;
       if (msg) { sfx.unlock(); toast(`<b>Round skipped</b> ${msg}`, 'ability', 2600); S.ui.selected = []; } else sfx.error();
       render();
       break;
     }
-    case 'buy-charter': if (r && buyCharter(r)) { sfx.xmult(); toast(`<b>Charter signed</b> it lasts for the rest of the run.`, 'ability', 2500); } else sfx.error(); render(); break;
+    case 'buy-charter': S.ui.ware = null; if (r && buyCharter(r)) { sfx.xmult(); toast(`<b>Charter signed</b> it lasts for the rest of the run.`, 'ability', 2500); } else sfx.error(); render(); break;
     // ---- fortunes & packs
     case 'fortune': S.ui.fortune = S.ui.fortune === Number(el.dataset.i) ? -1 : Number(el.dataset.i); sfx.select(); render(); break;
     case 'use-fortune': doUseFortune(Number(el.dataset.i)); break;
@@ -711,7 +712,7 @@ function act(name: string, el: HTMLElement, e: Event) {
       break;
     }
     case 'pack-skip': if (r) { closePack(r); resetFortuneUi(); tutEvent('pack'); render(); } break;
-    case 'leave': if (r) { resetFortuneUi(); leaveShop(r); tutEvent('leave'); S.ui.selected = []; S.ui.lastTotal = null; sfx.place(); render(); } break;
+    case 'leave': if (r) { S.ui.ware = null; resetFortuneUi(); leaveShop(r); tutEvent('leave'); S.ui.selected = []; S.ui.lastTotal = null; sfx.place(); render(); } break;
     // ---- modals & settings
     case 'bag': S.ui.modal = 'bag'; render(); break;
     case 'bag-view': S.ui.bagView = el.dataset.id as 'remaining' | 'all'; render(); break;
@@ -829,6 +830,7 @@ window.addEventListener('keydown', (e) => {
     return;
   }
   if (e.key === 'Escape' && S.ui.modal && S.ui.modal !== 'welcome') { S.ui.modal = null; render(); return; }
+  if (e.key === 'Escape' && S.ui.ware !== null) { S.ui.ware = null; render(); return; }
   const r = S.run;
   if (S.screen === 'game' && r && (S.ui.modal === null || S.ui.modal === 'bag' || S.ui.modal === 'patterns') && (e.key === 'p' || e.key === 'P' || e.key === 'v' || e.key === 'V')) {
     const want = e.key.toLowerCase() === 'p' ? 'patterns' : 'bag';

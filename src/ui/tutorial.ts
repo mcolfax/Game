@@ -188,8 +188,8 @@ export const LESSONS: Lesson[] = [
     },
     steps: [
       { text: 'Between rounds you visit the <b>Night Market</b>. Gold comes from clearing rounds, unused Tallies, and <b>interest</b>: $1 for every $5 you hold (up to $5).', hl: '.purse' },
-      { text: '<b>Constellations</b> level up a pattern for the rest of the run. Buy <b>The Three Sisters</b> to level up Triads.', hl: '.star-card', until: (c) => c.run.levels.triad >= 2 },
-      { text: 'You already own a <b>Peddler</b> spirit. Buying another one <b>merges</b> them: your Peddler goes to level 2.', hl: '.spirit-card', until: (c) => c.run.bag.some((x) => x.spirit?.id === 'peddler' && x.spirit.level >= 2) },
+      { text: '<b>Constellations</b> level up a pattern for the rest of the run. Tap <b>The Three Sisters</b> to read it, then press <b>Buy</b> to level up Triads.', hl: '.star-card', until: (c) => c.run.levels.triad >= 2 },
+      { text: 'You already own a <b>Peddler</b> spirit. Buying another one <b>merges</b> them: tap the Peddler stall and press <b>Merge</b> to take it to level 2.', hl: '.spirit-card', until: (c) => c.run.bag.some((x) => x.spirit?.id === 'peddler' && x.spirit.level >= 2) },
       { text: 'Your Spirit Tiles live on the shelf below. You can <b>upgrade</b> them here too. Upgrade the Peddler to level 3.', hl: '.spirit-shelf', until: (c) => c.run.bag.some((x) => x.spirit?.id === 'peddler' && x.spirit.level >= 3) },
       { text: '<b>Editions</b> are rare variants. This Tea Auntie is <b>Moonlit</b> (×1.5 Mult when it scores); the Jade Frog is <b>Gilt</b> (+40 Chips). See all variants in the Collection.', hl: '.ed-moonlit, .ed-gilt' },
       { text: 'Trinkets can be sold for half price. Hover <b>Abacus</b> on the rack and press <b>Sell</b>.', hl: '.rack', until: (c) => n(c, 'sell') >= 1 },

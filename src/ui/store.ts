@@ -29,6 +29,8 @@ export const S = {
     shake: true,
     seedInput: '',
     openTrinket: -1,
+    /** Market item whose details are open ('0'..'n' for stalls, 'charter'). */
+    ware: null as string | null,
     /** Held Fortune whose card is open (-1 for none). */
     fortune: -1,
     /** Tiles selected inside an open Fortune Pack. */
