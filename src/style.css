@@ -1528,3 +1528,8 @@ button.brand:hover .brand-moon { text-shadow: 0 0 12px var(--gold); }
 .challenge .ch-body ul { margin: 6px 0; padding-left: 18px; font-size: 0.88rem; color: var(--muted); }
 .challenge.won .ch-glyph { border-color: var(--gold); color: var(--gold2); }
 .ch-won { font-size: 0.75rem; color: var(--gold2); font-family: var(--mono); }
+.lessons.challenges { display: grid; grid-template-columns: repeat(auto-fill, minmax(320px, 1fr)); gap: 12px; list-style: none; padding: 0; }
+.lesson.challenge { grid-template-columns: 44px 1fr; align-items: start; }
+.lesson.challenge .ch-glyph { width: 44px; height: 44px; font-size: 1.5rem; }
+.lesson.challenge .btn { grid-column: 1 / -1; justify-self: end; }
+.lesson.challenge .ch-body p { margin: 2px 0 4px; }

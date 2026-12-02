@@ -84,7 +84,7 @@ export function challengesView(): string {
   const p = S.profile;
   const cards = CHALLENGES.map((c) => {
     const won = p.challengesWon.includes(c.id);
-    return `<li class="challenge ${won ? 'won' : ''}">
+    return `<li class="lesson challenge ${won ? 'won' : ''}">
       <span class="ch-glyph">${g(c.glyph)}</span>
       <div class="ch-body">
         <b>${c.name}${won ? ' <span class="ch-won">✓ won</span>' : ''}</b>
