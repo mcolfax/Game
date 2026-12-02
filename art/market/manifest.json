@@ -1,14 +1,60 @@
 {
- "style": "Glossy painted game item icon, semi-realistic digital painting, rich jewel colours, strong specular highlights, soft rim light, gentle magical glow, one object centred filling most of the frame, three-quarter view, isolated on a plain very dark navy background, no text, no border, no frame.",
+ "style": "2D mobile game item sprite in a polished cartoon style, like a sticker: thick smooth dark outline around the whole object, bright flat colours with simple cel shading and one crisp white highlight, chunky simplified proportions, slightly cute, very readable at small size, single object centred filling the frame, plain flat light cream background, no text, no scenery.",
  "items": [
-  {"kind": "trinket", "id": "abacus", "pilot": true, "subject": "a small lacquered red-and-gold abacus with polished jade beads, one row of beads glowing softly"},
-  {"kind": "trinket", "id": "tide_jar", "pilot": true, "subject": "a round glass apothecary jar with a cork stopper, half full of swirling luminous sea-blue water with a tiny crescent moon reflected inside"},
-  {"kind": "trinket", "id": "paper_lantern", "pilot": true, "subject": "a round red paper lantern with gold bands and tassel, glowing warmly from within"},
-  {"kind": "spirit", "id": "lantern_boy", "pilot": true, "subject": "medallion portrait of a cheerful young boy in a blue tunic holding up a glowing paper lantern, warm golden light on his face, bust-up"},
-  {"kind": "spirit", "id": "street_cat", "pilot": true, "subject": "medallion portrait of a scruffy orange tabby street cat with one torn ear and a lucky gold coin on a red collar, sly grin, bust-up"},
-  {"kind": "spirit", "id": "engraver", "pilot": true, "subject": "a steel engraving chisel carving a glowing swirl of green ink, emerald swirl background accent"},
-  {"kind": "charter", "id": "deep_pocket", "pilot": true, "subject": "an ornate gold-embroidered velvet coin purse with brass clasp, deep and bulging, gold light spilling from the opening, engraved brass details"},
-  {"kind": "pack", "id": "star", "pilot": true, "subject": "a crimped foil booster pack seen straight on, violet holographic foil, a glowing white four-pointed star emblem in the middle"},
-  {"kind": "pack", "id": "fortune", "pilot": true, "subject": "a crimped foil booster pack seen straight on, emerald green holographic foil, a glowing gold coin charm emblem in the middle"}
- ]
+  {
+   "kind": "trinket",
+   "id": "abacus",
+   "pilot": false,
+   "subject": "a small red wooden abacus with green beads"
+  },
+  {
+   "kind": "trinket",
+   "id": "tide_jar",
+   "pilot": true,
+   "subject": "a round glass jar with a cork stopper holding a small curling blue sea wave and a little crescent moon"
+  },
+  {
+   "kind": "trinket",
+   "id": "paper_lantern",
+   "pilot": true,
+   "subject": "a round red paper lantern with gold top and bottom bands and a red tassel, glowing warm inside"
+  },
+  {
+   "kind": "spirit",
+   "id": "lantern_boy",
+   "pilot": true,
+   "subject": "a cheerful little boy's head and shoulders holding up a glowing round paper lantern"
+  },
+  {
+   "kind": "spirit",
+   "id": "street_cat",
+   "pilot": false,
+   "subject": "a scruffy orange street cat's head with one torn ear and a gold coin on a red collar, sly grin"
+  },
+  {
+   "kind": "spirit",
+   "id": "engraver",
+   "pilot": false,
+   "subject": "an engraving chisel with a wooden handle carving a green swirl"
+  },
+  {
+   "kind": "charter",
+   "id": "deep_pocket",
+   "pilot": true,
+   "subject": "a plump red velvet coin purse with a gold clasp, gold coins peeking out"
+  },
+  {
+   "kind": "pack",
+   "id": "star",
+   "pilot": true,
+   "subject": "a glowing white four-pointed star with a violet glow, emblem"
+  },
+  {
+   "kind": "pack",
+   "id": "fortune",
+   "pilot": false,
+   "subject": "a gold coin charm with a square hole and a red tassel, emblem"
+  }
+ ],
+ "model": "recraftv4"
 }

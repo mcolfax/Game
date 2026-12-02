@@ -1,6 +1,8 @@
 # Market item art: style guide
 
-Target: `art/inspiration/market-target.webp`. Each item is one glossy, painted object that fills its
+**Superseded:** the owner chose `art/inspiration/market-chosen.webp` (chunky cartoon sticker icons). The current prompt is the `style` field in `art/market/manifest.json`, drawn with Recraft V4. The notes below describe the earlier glossy-painted pilot.
+
+Old target: `art/inspiration/market-target.webp`.
 card window and reads as a single shape at a glance.
 
 ## The look

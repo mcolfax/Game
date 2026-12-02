@@ -37,8 +37,9 @@ def post(path, body=None, files=None):
 
 
 def generate(style, it, model):
-    png = post("/generations", {"prompt": f"{style} Subject: {it['subject']}.", "model": model,
-                                 "style": "digital_illustration", "size": "1024x1024", "response_format": "b64_json"})
+    body = {"prompt": f"{style} Subject: {it['subject']}.", "model": model, "response_format": "b64_json"}
+    body.update({"style": "digital_illustration", "size": "1024x1024"} if model == "recraftv3" else {"size": "1:1"})
+    png = post("/generations", body)
     img = Image.open(io.BytesIO(png)).convert("RGBA")
     os.makedirs(RAW, exist_ok=True)
     img.save(os.path.join(RAW, f"{it['kind']}.{it['id']}.png"))
@@ -63,7 +64,7 @@ def finish(it, img):
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--pilot", action="store_true"); ap.add_argument("--only", default="")
-    ap.add_argument("--import", dest="imp"); ap.add_argument("--model", default="recraftv3")
+    ap.add_argument("--import", dest="imp"); ap.add_argument("--model", default=None)
     ap.add_argument("--par", type=int, default=3); ap.add_argument("--redraw", action="store_true")
     a = ap.parse_args()
     m = json.load(open(MAN)); only = set(filter(None, a.only.split(",")))
@@ -77,7 +78,7 @@ def main():
                 if not os.path.exists(p): return it["id"], "skip", "no file"
                 img = Image.open(p).convert("RGBA")
             else:
-                img = generate(m["style"], it, a.model)
+                img = generate(m["style"], it, a.model or m.get("model", "recraftv4"))
             return it["id"], "ok", f"{finish(it, img)//1024}KB"
         except Exception as e:
             return it["id"], "FAIL", str(getattr(e, "read", lambda: e)())[:200]
