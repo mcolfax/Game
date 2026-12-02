@@ -206,7 +206,7 @@ function shop(run: RunState, r: Rng, favPatterns: PatternId[], rec: RunRecord) {
   if (run.charterOffer) {
     rec.offered.push('c:' + run.charterOffer);
     const id = run.charterOffer;
-    if (run.gold - charterCost(run) >= reserve(run) + 2 && buyCharter(run)) rec.bought.push('c:' + id);
+    if (run.gold - charterCost(run) >= reserve(run) && buyCharter(run)) rec.bought.push('c:' + id);
   }
   const noise = () => 1 + 0.6 * next(r);
   for (let round = 0; round < 2; round++) {

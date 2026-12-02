@@ -25,7 +25,7 @@ const only = (() => {
 })();
 const debtsArg = (() => {
   const i = process.argv.indexOf('--debts');
-  return i >= 0 ? process.argv[i + 1].split(',').map(Number) : [1, 3, 6];
+  return i >= 0 ? process.argv[i + 1].split(',').map(Number) : [1, 3, 6, 8];
 })();
 
 function jobs(runs: number): Job[] {
@@ -152,6 +152,6 @@ function report(recs: RunRecord[], runs: number, secs: number): string {
   L.push('', '## Charter impact', '', 'The bot signs a Charter whenever it can afford one without risking the tithe.', '');
   impact('c:', (id) => `${CHARTER_BY_ID[id].name} (tier ${CHARTER_BY_ID[id].tier})`, Object.keys(CHARTER_BY_ID));
 
-  L.push('', `_Runs per satchel at Debt 1: ${runs} (Plain: ${runs * 2}); at Debts 3 and 6: ${Math.ceil(runs / 2)}._`);
+  L.push('', `_Runs per satchel at Debt 1: ${runs} (Plain: ${runs * 2}); at Debts 3, 6 and 8: ${Math.ceil(runs / 2)}._`);
   return L.join('\n') + '\n';
 }
