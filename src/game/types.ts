@@ -92,6 +92,8 @@ export interface TrinketDef {
   name: string;
   glyph: string;
   rarity: Exclude<Rarity, 'legendary'>;
+  /** Counter (n) resets at the start of each Night. */
+  resetEachNight?: boolean;
   cost: number;
   desc: string;
   mods?: { handSize?: number; burns?: number; tallies?: number };
@@ -111,6 +113,8 @@ export interface BossDef {
   glyph: string;
   desc: string;
   sealedCells?: number[];
+  /** Sealed cells that depend on the run (e.g. a different corner each night). */
+  sealedFor?(run: RunState): number[];
   lineDisabled?(line: LineDef): boolean;
   handSizeMod?: number;
   talliesMod?: number;
@@ -118,6 +122,8 @@ export interface BossDef {
   hideSuits?: boolean;
   disableFirstTrinket?: boolean;
   scoreMult?: number;
+  /** Multiplies this Collector's debt (line-sealing Collectors ask for less). */
+  targetMult?: number;
 }
 
 export type Phase = 'play' | 'reward' | 'shop' | 'gameover' | 'victory';
@@ -161,6 +167,8 @@ export interface RunMods {
   interestCap: number;
   /** If > 0, rerolls always cost this much. */
   rerollFlat: number;
+  /** Added to the price of every Spirit Tile in the market. */
+  spiritPriceAdd: number;
 }
 
 export interface RunState {

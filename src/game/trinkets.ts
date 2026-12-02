@@ -18,10 +18,11 @@ export const TRINKETS: TrinketDef[] = [
   },
   {
     id: 'tide_jar', name: 'Tide Jar', glyph: '⚱', rarity: 'uncommon', cost: 6,
-    desc: 'Gains +1 Mult every time a Moon tile scores. Pays out its Mult every Tally.',
-    liveDesc: (t) => `Gains +1 Mult every time a Moon tile scores. Currently +${t.n} Mult.`,
+    desc: 'Fills by 1 every time a Moon tile scores, and pays +1 Mult for every 2 it holds each Tally. The tide goes out at the start of each Night.',
+    liveDesc: (t) => `Fills by 1 every time a Moon scores; pays +1 Mult per 2 held; empties each Night. Currently +${Math.floor(t.n / 2)} Mult.`,
+    resetEachNight: true,
     onTile: (c, t, _tile, f) => { if (f.suit === 'moon') { t.n += 1; c.note('+1 tide', { trinketUid: t.uid }); } },
-    onEnd: (c, t) => { if (t.n > 0) c.addMult(t.n, { trinketUid: t.uid }); },
+    onEnd: (c, t) => { const m = Math.floor(t.n / 2); if (m > 0) c.addMult(m, { trinketUid: t.uid }); },
   },
   {
     id: 'paper_lantern', name: 'Paper Lantern', glyph: '♨', rarity: 'uncommon', cost: 6,
@@ -45,8 +46,8 @@ export const TRINKETS: TrinketDef[] = [
   },
   {
     id: 'lucky_seven', name: 'Lucky Seven', glyph: '⑦', rarity: 'common', cost: 5,
-    desc: 'Every 7 gives +3 Mult when scored.',
-    onTile: (c, t, _tile, f) => { if (f.rank === 7) c.addMult(3, { trinketUid: t.uid }); },
+    desc: 'Every 7 gives +7 Chips and +5 Mult when scored.',
+    onTile: (c, t, _tile, f) => { if (f.rank === 7) { c.addChips(7, { trinketUid: t.uid }); c.addMult(5, { trinketUid: t.uid }); } },
   },
   {
     id: 'empty_bowl', name: 'Empty Bowl', glyph: '◡', rarity: 'uncommon', cost: 5,
@@ -60,8 +61,8 @@ export const TRINKETS: TrinketDef[] = [
   },
   {
     id: 'three_fates', name: 'Three Fates', glyph: '⋔', rarity: 'uncommon', cost: 6,
-    desc: '×1.5 Mult for each Triad or Echo scored.',
-    onLine: (c, t, l) => { if (l.pattern === 'triad' || l.pattern === 'echo') c.xMult(1.5, { trinketUid: t.uid }); },
+    desc: '×1.75 Mult for each Triad or Echo scored.',
+    onLine: (c, t, l) => { if (l.pattern === 'triad' || l.pattern === 'echo') c.xMult(1.75, { trinketUid: t.uid }); },
   },
   {
     id: 'spindle', name: 'Spindle', glyph: '⧗', rarity: 'common', cost: 4,
@@ -77,8 +78,8 @@ export const TRINKETS: TrinketDef[] = [
   },
   {
     id: 'tin_crown', name: 'Tin Crown', glyph: '♔', rarity: 'common', cost: 5,
-    desc: 'Tiles in the four corners give +10 Chips when scored.',
-    onTile: (c, t, _tile, _f, cell) => { if (CORNERS.includes(cell)) c.addChips(10, { trinketUid: t.uid }); },
+    desc: 'Tiles in the four corners give +15 Chips and +1 Mult when scored.',
+    onTile: (c, t, _tile, _f, cell) => { if (CORNERS.includes(cell)) { c.addChips(15, { trinketUid: t.uid }); c.addMult(1, { trinketUid: t.uid }); } },
   },
   {
     id: 'old_ledger', name: 'Old Ledger', glyph: '▤', rarity: 'uncommon', cost: 5,
@@ -97,7 +98,7 @@ export const TRINKETS: TrinketDef[] = [
     onTile: (c, t, tile) => { if (tile.enh !== 'none') c.addMult(3, { trinketUid: t.uid }); },
   },
   {
-    id: 'blank_domino', name: 'Blank Domino', glyph: '▯', rarity: 'uncommon', cost: 6,
+    id: 'blank_domino', name: 'Blank Domino', glyph: '▯', rarity: 'uncommon', cost: 5,
     desc: '+1 hand size.', mods: { handSize: 1 },
   },
   {
@@ -149,8 +150,8 @@ export const TRINKETS: TrinketDef[] = [
   },
   {
     id: 'moth_wing', name: 'Moth Wing', glyph: '⌇', rarity: 'uncommon', cost: 5,
-    desc: '+15 Mult on any Tally that scores 3 lines or fewer.',
-    onEnd: (c, t) => { if (c.lines.length > 0 && c.lines.length <= 3) c.addMult(15, { trinketUid: t.uid }); },
+    desc: '+25 Mult on any Tally that scores 3 lines or fewer.',
+    onEnd: (c, t) => { if (c.lines.length > 0 && c.lines.length <= 3) c.addMult(25, { trinketUid: t.uid }); },
   },
 ];
 

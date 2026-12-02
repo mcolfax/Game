@@ -84,11 +84,26 @@ Between hours you visit the Night Market. It has six stalls:
 ### Collectors (bosses)
 The Tax Man (center sealed), The Fog (hand suits hidden), The Ox (−1 Tally), The Weaver (no diagonals),
 The Glutton (−2 hand size), The Thief (leftmost trinket disabled), The Crooked Mirror (no rows),
-The Ash Widow (no Burns), The Warden (corners sealed). Tonight's Collector is shown from Dusk on, so you can plan for it.
+The Ash Widow (no Burns), The Warden (one corner sealed, a different one each Night). Tonight's Collector is shown from Dusk on, so you can plan for it.
+
+Collectors that remove lines also ask for a smaller debt, so every Collector is about equally dangerous. The
+reductions are measured by `scripts/boss-probe.ts`, which compares a typical hour's score with and without
+each rule:
+
+| Collector | Score under its rule | Debt multiplier |
+|---|---|---|
+| The Tax Man | 26% | ×0.35 |
+| The Warden | 38% | ×0.45 |
+| The Crooked Mirror | 38% | ×0.5 |
+| The Weaver | 63% | ×0.7 |
+| The Ox | 70% | ×0.85 |
+| The Glutton | 74% | ×0.85 |
+
+Each multiplier is set slightly above the measured score, so a Collector hour is still a little harder than a normal one.
 
 ### Trinkets (28 in the prototype)
 These are grouped into build archetypes so runs have identity:
-- **Suit builds:** Jade Frog (Coins), Tide Jar (Moons, grows over the run), Knotted Rope (Knots), Spindle, Loaded Die
+- **Suit builds:** Jade Frog (Coins), Tide Jar (Moons, fills during a Night, empties at dawn), Knotted Rope (Knots), Spindle, Loaded Die
 - **Geometry builds:** Paper Lantern (center scores twice), Cracked Mirror (diagonals), Tin Crown (corners), Full Moon (all 8 lines)
 - **Pattern builds:** Three Fates (Triads), Rope Ladder (Stairs/Chains), Twin Koi (Pairs), Prism Moth
 - **Low-number builds:** Iron Bell (1–3 score twice), Lucky Seven
@@ -178,11 +193,11 @@ Editions are rare cosmetic finishes that also add power. They appear on Tiles, S
 - **Satchels** are starting bags. Most are earned through the permanent unlocks below.
 - **Debts** are difficulty levels. Each one includes the rules of every level below it.
   - Debt 1: no extra rules.
-  - Debt 2: Collector hours need 25% more.
+  - Debt 2: Collector hours need 15% more.
   - Debt 3: one fewer Burn.
   - Debt 4: the tithe is ×1.5.
-  - Debt 5: market prices +$1.
-  - Debt 6: all debts (score targets) ×1.3.
+  - Debt 5: interest is capped at $3.
+  - Debt 6: all debts (score targets) ×1.2.
   - Winning at your highest Debt unlocks the next one.
 - **Saving:** the run auto-saves after every action. **Continue** on the main menu resumes it.
 - **Records:** the Records screen tracks runs, wins, best Tally, furthest Night, highest Debt beaten, and the last 25 runs.
@@ -205,13 +220,13 @@ appear as cards on the end screen, or as a toast the moment they happen mid-run.
 | Lantern | reach Night 2 | starts with a common spirit; +1 spirit slot |
 | Tide | reach Night 3 | no Knots; two of every Moon |
 | Merchant's Purse | reach Night 4 | start with $14; tithe +$3 |
-| Gambler's Pouch | reach Night 5 | +3 Omens and Stray Cat; hand −1 |
-| Ascetic's Bowl | win once | only tiles 1–6; +1 Tally every hour |
-| Eclipse | win on Debt 2+ | starts with an Eclipse uncommon spirit; targets ×1.2 |
-| Scribe's Case | win with Plain | every starting tile is Inked; targets ×1.15 |
-| Festival | win with Lantern | a third Spirit stall in the market; +1 spirit slot |
+| Gambler's Pouch | reach Night 5 | +2 Omens and Stray Cat; hand −1 |
+| Ascetic's Bowl | win once | only tiles 1–6 (a thin bag); +1 Burn; targets ×1.25 |
+| Eclipse | win on Debt 2+ | starts with an Eclipse uncommon spirit; targets ×1.1 |
+| Scribe's Case | win with Plain | every starting tile is Inked; targets ×1.45 |
+| Festival | win with Lantern | a third Spirit stall; spirits $2 cheaper; +1 spirit slot |
 | Pearl | win with Tide | Editions are 3× as common |
-| Pawnbroker's Chest | win with Merchant's Purse | start with $0; interest capped at $10 instead of $5 |
+| Pawnbroker's Chest | win with Merchant's Purse | start with $2; interest capped at $10 instead of $5 |
 | Fool's Cup | win with Gambler's Pouch | rerolls always cost $1; +1 Omen |
 | Collector's Box | win on Debt 4+ | starts with a random Rare spirit; −1 Burn |
 
@@ -277,9 +292,41 @@ stats already earned the first time they load.
 - Tone: wry folk tale. The Moon is a sleepy creditor, and the Collectors are odd night-market characters.
 
 ## Balance notes
-`npm run sim` runs a greedy bot with no trinkets. Currently it scores about 3,000 per Tally
-(random placement scores about 800). Targets start at 1,200 and reach about 200k on night 8, so the late game
-needs trinket synergies and upgraded patterns. This is a first pass and needs playtesting.
+Balance is tested with a bot that plays complete runs: `npm run balance`, about 1,000 runs in roughly 4 minutes on
+4 cores. The results are written to [docs/balance-report.md](docs/balance-report.md).
+
+**The bot**
+- **Placement:** places tiles greedily, using a lookahead that treats empty cells as wild tiles.
+- **Burns:** burns weak hands, and keeps "while held" spirits in hand.
+- **Shopping:** buys by rarity, with some randomness so every item gets tried, while saving for the tithe.
+- **Skill level:** roughly a competent beginner. Good human players should beat its numbers.
+
+**Targets the tuning aims for (bot at Debt 1)**
+- About a 20–25% win rate, with deaths spread across Nights 4–8 and almost none on Nights 1–2.
+- Each hour's median score should be about 2× the target on Night 1, falling to about 1.1–1.4× on Night 8.
+- Each Debt level should cost the bot roughly 1–2 hours of survival.
+- Every Collector should cause a similar share of deaths.
+
+**Changes made in the first tuning pass**
+- **Score targets:** reshaped the target curve (`TARGET_BASE`, `HOUR_MULT = 1 / 1.4 / 2`).
+- **Collectors:**
+  - Added a debt multiplier to each Collector.
+  - Redesigned the Warden. It used to seal all four corners, which cut scoring to 7% of normal and caused half of all deaths.
+- **Trinkets:**
+  - Tide Jar now empties each Night and pays +1 Mult per 2 Moons. Before, its win rate was 50% vs 2%.
+  - Buffed Tin Crown, Moth Wing, Lucky Seven and Three Fates.
+  - Blank Domino is $1 cheaper.
+- **Spirits:**
+  - Buffed Twin Sisters and The Dyer.
+  - Nerfed Star Chart.
+  - Legendary spirits now cost $10 (from $12).
+- **Satchels:** retuned Scribe's Case, Gambler's Pouch, Eclipse, Festival and Pawnbroker's Chest, and redesigned Ascetic's Bowl.
+- **Debts:** softened Debts 2, 5 and 6 so each step is a similar size.
+
+**Known limits**
+- The tithe almost never ends a bot run, because the bot always saves for it. Human players who overspend will feel it more.
+- The bot ignores The Fog (it can see hidden suits), so that Collector is harder for humans than the report shows.
+- Legendary spirits appear rarely and cost more than the bot keeps on hand, so there is little data on them yet.
 
 ## Roadmap to Steam
 1. **Feel pass:** drag-and-drop polish, screen shake, line-trace animation, a real music loop, juicier number popups.

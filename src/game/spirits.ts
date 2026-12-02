@@ -131,9 +131,9 @@ export const SPIRITS: SpiritDef[] = [
   {
     id: 'dyer', name: 'The Dyer', glyph: '⚗', rarity: 'uncommon', cost: 6, suit: 'moon', rank: 5,
     impact: 'Transform', trigger: 'On place', flavor: 'Her hands are blue to the elbow.',
-    desc: (l) => `When placed: ${tri([1, 2, 4])} neighboring plain tiles permanently become Moons (by level).`,
+    desc: (l) => `When placed: ${tri([2, 3, 5])} neighboring plain tiles permanently become Moons (by level).`,
     onPlace: (run, s, cell) => {
-      const n = transformNeighbors(run, cell, L(s, [1, 2, 4]), (t) => (t.suit !== 'moon' ? ((t.suit = 'moon'), true) : false));
+      const n = transformNeighbors(run, cell, L(s, [2, 3, 5]), (t) => (t.suit !== 'moon' ? ((t.suit = 'moon'), true) : false));
       return n ? `The Dyer turned ${n} tile${n > 1 ? 's' : ''} into Moons` : undefined;
     },
   },
@@ -159,7 +159,8 @@ export const SPIRITS: SpiritDef[] = [
   {
     id: 'twin_sisters', name: 'Twin Sisters', glyph: '⚭', rarity: 'uncommon', cost: 6, suit: 'coin', rank: 2,
     impact: 'Wild', trigger: 'Passive', flavor: 'Nobody can tell which one you are talking to.',
-    desc: (l) => (l === 1 ? 'Counts as a 2 of Coins or a 2 of Moons.' : l === 2 ? 'Counts as a 2 of any suit.' : 'Counts as a 1, 2 or 3 of any suit.'),
+    desc: (l) => `${l === 1 ? 'Counts as a 2 of Coins or a 2 of Moons.' : l === 2 ? 'Counts as a 2 of any suit.' : 'Counts as a 1, 2 or 3 of any suit.'} +${lv(l, [20, 30, 40])} Chips when it scores.`,
+    onScored: (c, s, cell) => c.addChips(L(s, [20, 30, 40]), { cell }),
     faces: (l) => {
       const ranks = l >= 3 ? [1, 2, 3] : [2];
       const suits = l >= 2 ? REAL_SUITS : (['coin', 'moon'] as const);
@@ -252,9 +253,9 @@ export const SPIRITS: SpiritDef[] = [
   {
     id: 'star_chart', name: 'Star Chart', glyph: '✵', rarity: 'rare', cost: 8, suit: 'coin', rank: 9,
     impact: 'Scaling', trigger: 'When scored', flavor: 'Every pattern was once a constellation.',
-    desc: (l) => `Each time it scores: 1 in ${lv(l, [4, 3, 2])} chance to level up that line's pattern permanently.`,
+    desc: (l) => `Each time it scores: 1 in ${lv(l, [5, 4, 3])} chance to level up that line's pattern permanently.`,
     onScored: (c, s, cell, line) => {
-      if (int(c.run.rng, L(s, [4, 3, 2])) === 0) { c.run.levels[line.pattern]++; c.note(`${line.pattern} level up!`, { cell }); }
+      if (int(c.run.rng, L(s, [5, 4, 3])) === 0) { c.run.levels[line.pattern]++; c.note(`${line.pattern} level up!`, { cell }); }
     },
   },
   {
@@ -266,26 +267,26 @@ export const SPIRITS: SpiritDef[] = [
   },
   // ------------------------------------------------------------------ legendary
   {
-    id: 'old_moon', name: 'The Old Moon', glyph: '◐', rarity: 'legendary', cost: 12, suit: 'moon', rank: 7,
+    id: 'old_moon', name: 'The Old Moon', glyph: '◐', rarity: 'legendary', cost: 10, suit: 'moon', rank: 7,
     impact: '×Mult', trigger: 'On the Loom', flavor: 'Your creditor, napping on the Loom.',
     desc: (l) => `While on the Loom, every scoring line gives ×${lv(l, [1.1, 1.15, 1.2])} Mult.`,
     onLine: (c, s, sc) => c.xMult(L(s, [1.1, 1.15, 1.2]), { cell: sc }),
   },
   {
-    id: 'lady_lanterns', name: 'Lady of Lanterns', glyph: '✪', rarity: 'legendary', cost: 12, suit: 'coin', rank: 1,
+    id: 'lady_lanterns', name: 'Lady of Lanterns', glyph: '✪', rarity: 'legendary', cost: 10, suit: 'coin', rank: 1,
     impact: 'Retrigger', trigger: 'On the Loom', flavor: 'When she arrives, the whole market glows.',
     desc: (l) => (l === 1 ? 'Every tile on the Loom scores again.' : l === 2 ? 'Every tile scores again and gives +2 Mult.' : 'Every tile scores two more times and gives +2 Mult.'),
     retrigger: (s) => (s.spirit!.level >= 3 ? 2 : 1),
     aura: (c, s, _sc, _t, cell) => { if (s.spirit!.level >= 2) c.addMult(2, { cell }); },
   },
   {
-    id: 'debt_collector', name: 'The Debt Collector', glyph: '⚷', rarity: 'legendary', cost: 12, suit: 'coin', rank: 8,
+    id: 'debt_collector', name: 'The Debt Collector', glyph: '⚷', rarity: 'legendary', cost: 10, suit: 'coin', rank: 8,
     impact: '×Mult', trigger: 'On the Loom', flavor: 'Turns your savings into a threat.',
     desc: (l) => `On the Loom at Tally: ×Mult equal to 1 + your gold ÷ ${lv(l, [20, 15, 10])}.`,
     onEnd: (c, s, sc) => { const x = Math.round((1 + c.run.gold / L(s, [20, 15, 10])) * 100) / 100; if (x > 1) c.xMult(x, { cell: sc }); },
   },
   {
-    id: 'kirin', name: 'Thunder Kirin', glyph: '❖', rarity: 'legendary', cost: 12, suit: 'knot', rank: 3,
+    id: 'kirin', name: 'Thunder Kirin', glyph: '❖', rarity: 'legendary', cost: 10, suit: 'knot', rank: 3,
     impact: 'Retrigger', trigger: 'On the Loom', flavor: 'It only appears when three agree.',
     desc: (l) => `While on the Loom, every Triad and Echo adds its pattern value ${lv(l, [2, 3, 4])} times.`,
     lineTimes: (s, _sc, line) => (line.pattern === 'triad' || line.pattern === 'echo' ? L(s, [2, 3, 4]) - 1 : 0),

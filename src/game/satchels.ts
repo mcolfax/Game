@@ -44,29 +44,29 @@ export const SATCHELS: SatchelDef[] = [
   },
   {
     id: 'gambler', name: "Gambler's Pouch", glyph: '⚄',
-    desc: 'Adds 3 wild Omen tiles and starts with the Stray Cat trinket. Hand size −1.',
-    tiles: [...STANDARD, ['omen', 0], ['omen', 0], ['omen', 0]], trinkets: ['stray_cat'], mods: { handSize: -1 },
+    desc: 'Adds 2 wild Omen tiles and starts with the Stray Cat trinket. Hand size −1.',
+    tiles: [...STANDARD, ['omen', 0], ['omen', 0]], trinkets: ['stray_cat'], mods: { handSize: -1 },
   },
   {
     id: 'ascetic', name: "Ascetic's Bowl", glyph: '◡',
-    desc: 'Only tiles 1 to 6 (18 tiles), but +1 Tally every hour.',
-    tiles: [...range('coin', 1, 6), ...range('moon', 1, 6), ...range('knot', 1, 6)], mods: { tallies: 1 },
+    desc: 'Only tiles 1 to 6 (18 tiles): a thin bag that redraws your best tiles often. +1 Burn every hour. All debts ×1.25.',
+    tiles: [...range('coin', 1, 6), ...range('moon', 1, 6), ...range('knot', 1, 6)], mods: { burns: 1, targetMult: 1.25 },
   },
   {
     id: 'eclipse', name: 'Eclipse Satchel', glyph: '◐',
-    desc: 'Start with a random uncommon Spirit in the Eclipse edition. All debts ×1.2.',
-    tiles: STANDARD, spirit: { rarity: 'uncommon', edition: 'eclipse' }, mods: { targetMult: 1.2 },
+    desc: 'Start with a random uncommon Spirit in the Eclipse edition. All debts ×1.1.',
+    tiles: STANDARD, spirit: { rarity: 'uncommon', edition: 'eclipse' }, mods: { targetMult: 1.1 },
   },
   // ---- unlocked by winning with a specific satchel (or at a high Debt)
   {
     id: 'scribe', name: "Scribe's Case", glyph: '✎',
-    desc: 'Every starting tile is Inked (+20 Chips when it scores). All debts ×1.15.',
-    tiles: STANDARD, enh: 'inked', mods: { targetMult: 1.15 },
+    desc: 'Every starting tile is Inked (+20 Chips when it scores). All debts ×1.45.',
+    tiles: STANDARD, enh: 'inked', mods: { targetMult: 1.45 },
   },
   {
     id: 'festival', name: 'Festival Satchel', glyph: '❋',
-    desc: 'The Night Market has a third Spirit stall. +1 Spirit slot.',
-    tiles: STANDARD, mods: { spiritStalls: 1, spiritSlots: 1 },
+    desc: 'The Night Market has a third Spirit stall and Spirit Tiles cost $2 less. +1 Spirit slot.',
+    tiles: STANDARD, mods: { spiritStalls: 1, spiritSlots: 1, spiritPriceAdd: -2 },
   },
   {
     id: 'pearl', name: 'Pearl Satchel', glyph: '◎',
@@ -75,8 +75,8 @@ export const SATCHELS: SatchelDef[] = [
   },
   {
     id: 'pawn', name: "Pawnbroker's Chest", glyph: '⌗',
-    desc: 'Start with $0, but interest is capped at $10 instead of $5.',
-    tiles: STANDARD, gold: 0, mods: { interestCap: 10 },
+    desc: 'Start with $2, but interest is capped at $10 instead of $5.',
+    tiles: STANDARD, gold: 2, mods: { interestCap: 10 },
   },
   {
     id: 'fool', name: "Fool's Cup", glyph: '☽',
@@ -102,16 +102,16 @@ export interface DebtDef {
 // Each Debt level includes every level below it.
 export const DEBTS: DebtDef[] = [
   { level: 1, name: 'Small Debt', desc: 'The standard run.', apply: () => {} },
-  { level: 2, name: 'Interest', desc: 'Collector hours demand 25% more.', apply: (m) => { m.bossTargetMult *= 1.25; } },
+  { level: 2, name: 'Interest', desc: 'Collector hours demand 15% more.', apply: (m) => { m.bossTargetMult *= 1.15; } },
   { level: 3, name: 'Short Fuse', desc: '−1 Burn every hour.', apply: (m) => { m.burns -= 1; } },
   { level: 4, name: 'Usury', desc: 'Tithes ×1.5.', apply: (m) => { m.titheMult *= 1.5; } },
-  { level: 5, name: 'Inflation', desc: 'Everything at the Night Market costs $1 more.', apply: (m) => { m.priceAdd += 1; } },
-  { level: 6, name: 'Blood Moon', desc: 'Every debt ×1.3.', apply: (m) => { m.targetMult *= 1.3; } },
+  { level: 5, name: 'Tight Purse', desc: 'Interest is capped at $3.', apply: (m) => { m.interestCap = Math.min(m.interestCap, 3); } },
+  { level: 6, name: 'Blood Moon', desc: 'Every debt ×1.2.', apply: (m) => { m.targetMult *= 1.2; } },
 ];
 
 export function baseMods(): RunMods {
   return {
     handSize: 0, tallies: 0, burns: 0, spiritSlots: 0, targetMult: 1, bossTargetMult: 1, titheMult: 1, titheAdd: 0, priceAdd: 0,
-    spiritStalls: 0, editionBoost: 1, interestCap: 5, rerollFlat: 0,
+    spiritStalls: 0, editionBoost: 1, interestCap: 5, rerollFlat: 0, spiritPriceAdd: 0,
   };
 }

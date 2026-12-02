@@ -33,7 +33,8 @@ npm run dev        # http://localhost:5173
 | `npm run dev` | Dev server with hot reload |
 | `npm run build` | Type-check and build static files to `dist/` |
 | `npm test` | Unit tests for patterns and scoring |
-| `npm run sim` | Balance simulator (greedy bot vs. target curve) |
+| `npm run sim` | Quick placement-only simulator (greedy bot vs. target curve) |
+| `npm run balance` | Full-run bot across every satchel and Debt; writes `docs/balance-report.md` (`-- --only plain --debts 1,6` for quick experiments) |
 
 ## Controls
 - **Mouse:** click a hand tile, then an empty cell (or drag it there). Select several tiles and press **Burn** to redraw.
@@ -46,7 +47,7 @@ src/game/   pure game logic (no DOM): rng, patterns, scoring, spirits, editions,
 src/ui/     views (menu, game, market, collection), tutorial engine, components, icons, audio
 src/main.ts controller: render loop, input, tooltips, toasts and the scoring animation
 tests/      vitest unit tests
-scripts/    balance simulator
+scripts/    balance tools: bot.ts (full-run bot), balance.ts (report), boss-probe.ts, sim.ts
 ```
 The game logic is DOM-free and seeded, so runs can be reproduced from a seed. It can be unit-tested,
 and you can swap the renderer (for example to PixiJS) later without touching the rules.

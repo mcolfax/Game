@@ -3,7 +3,7 @@ import { LINES, PATTERNS, evaluateLine, patternValue, plainFaces } from './patte
 import { TRINKET_BY_ID } from './trinkets';
 import { SPIRIT_BY_ID, type SpiritDef } from './spirits';
 import { chance } from './rng';
-import { activeBoss, activeTrinkets } from './run';
+import { activeBoss, activeTrinkets, isSealed } from './run';
 
 export interface ScoreResult {
   events: ScoreEvent[];
@@ -76,7 +76,7 @@ export function scoreTally(run: RunState): ScoreResult {
     gold: 0,
     lines: [],
     events,
-    emptyCells: run.grid.filter((c, i) => c === null && !boss?.sealedCells?.includes(i)).length,
+    emptyCells: run.grid.filter((c, i) => c === null && !isSealed(run, i)).length,
     isLastTally: run.talliesLeft === 1,
     blessed: null,
     paidOnce: new Set(),

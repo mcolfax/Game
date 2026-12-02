@@ -11,8 +11,9 @@ import { DEBTS, SATCHEL_BY_ID, baseMods } from './satchels';
 export const RUN_VERSION = 2;
 export const NIGHTS = 8;
 export const HOUR_NAMES = ['Dusk', 'Midnight', 'The Collector'];
-export const TARGET_BASE = [1200, 2800, 5500, 10000, 18000, 32000, 55000, 90000];
-export const HOUR_MULT = [1, 1.5, 2.25];
+// Tuned with `npm run balance` (see docs/balance-report.md).
+export const TARGET_BASE = [2000, 5000, 10000, 16000, 26000, 42000, 66000, 110000];
+export const HOUR_MULT = [1, 1.4, 2];
 export const TITHES = [4, 6, 8, 11, 14, 17, 21, 25];
 export const HOUR_PAY = [3, 4, 6];
 export const BASE_HAND = 5;
@@ -132,7 +133,8 @@ function targetBase(night: number): number {
 }
 
 export function targetFor(run: RunState, night: number, hour: number): number {
-  const m = run.mods.targetMult * (hour === 2 ? run.mods.bossTargetMult : 1);
+  const boss = hour === 2 && night === run.night ? BOSS_BY_ID[run.bossId] : undefined;
+  const m = run.mods.targetMult * (hour === 2 ? run.mods.bossTargetMult * (boss?.targetMult ?? 1) : 1);
   const raw = targetBase(night) * HOUR_MULT[hour] * m;
   const step = raw > 1e6 ? 1000 : 50;
   return Math.round(raw / step) * step;
@@ -148,7 +150,8 @@ export function price(run: RunState, base: number): number {
 }
 
 export function isSealed(run: RunState, cell: number): boolean {
-  return !!activeBoss(run)?.sealedCells?.includes(cell);
+  const boss = activeBoss(run);
+  return !!(boss?.sealedCells?.includes(cell) || boss?.sealedFor?.(run).includes(cell));
 }
 
 export function startHour(run: RunState): void {
@@ -293,6 +296,7 @@ export function collectReward(run: RunState): void {
 
 function nextNight(run: RunState) {
   run.night++;
+  for (const t of run.trinkets) if (TRINKET_BY_ID[t.id].resetEachNight) t.n = 0;
   run.hour = 0;
   run.bossId = pick(run.rng, BOSSES).id;
 }
@@ -316,7 +320,7 @@ export function continueEndless(run: RunState): void {
 // ---------------------------------------------------------------- market
 
 const TRINKET_WEIGHT = { common: 60, uncommon: 30, rare: 10 };
-const SPIRIT_WEIGHT = { common: 55, uncommon: 30, rare: 12, legendary: 3 };
+const SPIRIT_WEIGHT = { common: 55, uncommon: 30, rare: 12, legendary: 4 };
 
 function rollTrinketOffer(run: RunState, exclude: Set<string>): ShopItem | null {
   const pool = TRINKETS.filter((t) => !exclude.has(t.id) && !run.locked.includes(t.id));
@@ -334,7 +338,7 @@ function rollSpiritOffer(run: RunState, exclude: Set<string>): ShopItem {
   exclude.add(def.id);
   const edition = rollEdition(run.rng, run.mods.editionBoost);
   const tile = makeSpiritTile(run, def.id, edition);
-  return { kind: 'spirit', tile, edition, cost: price(run, def.cost + EDITIONS[edition].costAdd), sold: false };
+  return { kind: 'spirit', tile, edition, cost: price(run, def.cost + EDITIONS[edition].costAdd + run.mods.spiritPriceAdd), sold: false };
 }
 
 function rollTileOffer(run: RunState): ShopItem {
