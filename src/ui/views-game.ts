@@ -508,7 +508,7 @@ function packOverlay(r: RunState): string {
   return `<div class="overlay pack-overlay"><div class="sheet pack-sheet pack-${p.kind}">
     <div class="pack-top"><h2>${p.name}</h2><span class="pack-left">Choose ${left} more</span>
       <button class="btn pack-skip" data-act="pack-skip">${p.taken.length ? 'Done' : 'Skip pack'}</button></div>
-    <div class="ware-row pack-row">${cards}</div>
+    <div class="ware-row pack-row" style="--n:${p.options.length}">${cards}</div>
     ${detail}
     ${dealt}
     ${p.dealt.length && r.fortunes.length ? fortuneTray(r) : ''}
