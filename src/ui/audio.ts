@@ -1,8 +1,15 @@
-// Tiny WebAudio synth so the prototype has juicy feedback and a music bed without audio assets.
+// WebAudio: a tiny synth for sound effects, plus the looping theme ("Smoky Shuffle").
+import themeUrl from '../assets/music/smoky-shuffle.mp3?url';
+
 let ac: AudioContext | null = null;
 let muted = false;
 let sfxBus: GainNode | null = null;
 let musicBus: GainNode | null = null;
+let musicFilter: BiquadFilterNode | null = null;
+let lfo: OscillatorNode | null = null;
+let lfoCutoff: GainNode | null = null;
+let lfoPitch: GainNode | null = null;
+const OPEN_HZ = 20000;
 
 export function setMuted(m: boolean) {
   muted = m;
@@ -18,13 +25,24 @@ function ctx(): AudioContext | null {
       sfxBus = ac.createGain();
       sfxBus.gain.value = 1;
       sfxBus.connect(ac.destination);
-      // Music goes through a gentle low-pass so it sits under the effects.
-      const lp = ac.createBiquadFilter();
-      lp.type = 'lowpass';
-      lp.frequency.value = 2200;
+      // Music: voices -> musicBus (level) -> musicFilter (the "underwater" low-pass) -> out.
+      musicFilter = ac.createBiquadFilter();
+      musicFilter.type = 'lowpass';
+      musicFilter.frequency.value = OPEN_HZ;
+      musicFilter.Q.value = 0.7;
       musicBus = ac.createGain();
       musicBus.gain.value = 0;
-      musicBus.connect(lp).connect(ac.destination);
+      musicBus.connect(musicFilter).connect(ac.destination);
+      // A slow wobble for the fail state: sways the filter cutoff and the pitch a little.
+      lfo = ac.createOscillator();
+      lfo.frequency.value = 0.28;
+      lfoCutoff = ac.createGain();
+      lfoCutoff.gain.value = 0;
+      lfoPitch = ac.createGain();
+      lfoPitch.gain.value = 0;
+      lfo.connect(lfoCutoff).connect(musicFilter.frequency);
+      lfo.connect(lfoPitch);
+      lfo.start();
     } catch {
       return null;
     }
@@ -117,90 +135,145 @@ export const sfx = {
 };
 
 // ---------------------------------------------------------------- music
-// A slow, generative night-market loop: a low drone, a soft bass walk, and sparse pentatonic plucks
-// like distant wind chimes. 'market' mood is a little brighter and busier.
+// The theme loops for the whole session. Moods only colour it: the market is a touch warmer, and
+// when a run is lost the music sinks "underwater" (a resonant low-pass, slowed and wobbling),
+// then surfaces again when the next run starts.
 
-export type Mood = 'night' | 'market' | 'menu';
+export type Mood = 'night' | 'market' | 'menu' | 'fail';
 let musicWanted = false;
 let mood: Mood = 'menu';
-let timer: number | null = null;
-let nextBeat = 0;
-let beat = 0;
-const BPM: Record<Mood, number> = { menu: 66, night: 72, market: 84 };
-const ROOT: Record<Mood, number> = { menu: 98, night: 110, market: 131 };
-// Chord roots (in pentatonic steps) cycling every 8 beats.
-const PROG = [0, 3, 4, 2];
 
-function mtone(freq: number, dur: number, type: OscillatorType, vol: number, at: number) {
-  const a = ac;
-  if (!a || !musicBus) return;
-  const o = a.createOscillator();
-  const g = a.createGain();
-  o.type = type;
-  o.frequency.setValueAtTime(freq, at);
-  g.gain.setValueAtTime(0.0001, at);
-  g.gain.exponentialRampToValueAtTime(vol, at + Math.min(0.4, dur * 0.3));
-  g.gain.exponentialRampToValueAtTime(0.0001, at + dur);
-  o.connect(g).connect(musicBus);
-  o.start(at);
-  o.stop(at + dur + 0.05);
+const VOL = 0.34;
+const DUCK_VOL = 0.14;
+/** Where the next pass starts fading in (the track's own fade-out begins just after 190s). */
+const LOOP_AT = 189.6;
+const XFADE = 2.6;
+
+interface Voice { src: AudioBufferSourceNode; gain: GainNode; anchorT: number; anchorPos: number; next: boolean }
+let buffer: AudioBuffer | null = null;
+let loading: Promise<void> | null = null;
+let voices: Voice[] = [];
+let rate = 1;
+let loopTimer: number | null = null;
+let stopTimer: number | null = null;
+let ducked = false;
+
+function loadTheme(a: AudioContext): Promise<void> {
+  // The single-file build inlines the track as a data URI; decode it directly, since a page's
+  // content policy may not allow fetching data: URLs.
+  loading ??= (themeUrl.startsWith('data:')
+    ? Promise.resolve().then(() => Uint8Array.from(atob(themeUrl.slice(themeUrl.indexOf(',') + 1)), (c) => c.charCodeAt(0)).buffer)
+    : fetch(themeUrl).then((r) => r.arrayBuffer()))
+    .then((b) => a.decodeAudioData(b))
+    .then((b) => { buffer = b; })
+    .catch(() => { /* no music, the game still plays */ });
+  return loading;
 }
 
-function schedule() {
+/** Track position of a voice, in seconds of the recording. */
+function posOf(v: Voice, now: number): number {
+  return v.anchorPos + (now - v.anchorT) * rate;
+}
+
+function startVoice(a: AudioContext, offset: number, fadeIn: number): void {
+  if (!buffer || !musicBus) return;
+  const src = a.createBufferSource();
+  src.buffer = buffer;
+  src.playbackRate.value = rate;
+  if (lfoPitch) lfoPitch.connect(src.detune);
+  const gain = a.createGain();
+  const t = a.currentTime;
+  gain.gain.setValueAtTime(fadeIn ? 0.0001 : 1, t);
+  if (fadeIn) gain.gain.exponentialRampToValueAtTime(1, t + fadeIn);
+  src.connect(gain).connect(musicBus);
+  src.start(t, offset);
+  const v: Voice = { src, gain, anchorT: t, anchorPos: offset, next: false };
+  src.onended = () => { voices = voices.filter((x) => x !== v); };
+  voices.push(v);
+}
+
+/** Starts the next pass a little before the current one ends, and crossfades the two. */
+function tickLoop(): void {
   const a = ac;
-  if (!a) return;
-  const spb = 60 / BPM[mood];
-  while (nextBeat < a.currentTime + 0.6) {
-    const t = nextBeat;
-    const bar = Math.floor(beat / 8) % PROG.length;
-    const root = ROOT[mood];
-    const chord = PROG[bar];
-    if (beat % 8 === 0) {
-      // Drone: root and fifth, very soft, lasting the whole bar.
-      mtone(note(chord, root), spb * 8.5, 'sine', 0.05, t);
-      mtone(note(chord + 3, root), spb * 8.5, 'sine', 0.03, t);
-    }
-    if (beat % 4 === 0 || (mood === 'market' && beat % 4 === 2)) mtone(note(chord - 5, root), spb * 1.6, 'triangle', 0.06, t);
-    // Chimes: sparse, seeded by the beat so phrases repeat a little.
-    const r = Math.sin(beat * 12.9898 + bar * 78.233) * 43758.5453;
-    const p = r - Math.floor(r);
-    const density = mood === 'market' ? 0.55 : mood === 'night' ? 0.4 : 0.3;
-    if (p < density) {
-      const step = chord + 5 + Math.floor(p * 13) % 7;
-      mtone(note(step, root * 2), spb * 2.2, 'sine', 0.035, t + (p < density / 3 ? spb / 2 : 0));
-    }
-    nextBeat += spb;
-    beat++;
+  if (!a || !buffer) return;
+  const now = a.currentTime;
+  for (const v of voices) {
+    if (v.next || posOf(v, now) < LOOP_AT) continue;
+    v.next = true;
+    v.gain.gain.setTargetAtTime(0.0001, now, XFADE / 4);
+    v.src.stop(now + XFADE * 1.5);
+    startVoice(a, 0, XFADE);
   }
+}
+
+function applyMood(a: AudioContext, glide: number): void {
+  if (!musicFilter || !lfoCutoff || !lfoPitch) return;
+  const t = a.currentTime;
+  const fail = mood === 'fail';
+  const cutoff = fail ? 480 : mood === 'market' ? 6500 : OPEN_HZ;
+  musicFilter.frequency.cancelScheduledValues(t);
+  musicFilter.frequency.setTargetAtTime(cutoff, t, fail ? glide * 0.6 : glide);
+  musicFilter.Q.setTargetAtTime(fail ? 5 : 0.7, t, glide);
+  lfoCutoff.gain.setTargetAtTime(fail ? 140 : 0, t, glide);
+  lfoPitch.gain.setTargetAtTime(fail ? 14 : 0, t, glide);
+  // Slow down (and so pitch down) as it sinks. Re-anchor each voice so the loop point stays right.
+  const target = fail ? 0.9 : 1;
+  if (target !== rate) {
+    for (const v of voices) {
+      v.anchorPos = posOf(v, t);
+      v.anchorT = t;
+      v.src.playbackRate.setTargetAtTime(target, t, glide / 2);
+    }
+    rate = target;
+  }
+  if (musicBus && musicWanted) musicBus.gain.setTargetAtTime(fail ? VOL * 0.8 : ducked ? DUCK_VOL : VOL, t, glide);
 }
 
 export function startMusic() {
   musicWanted = true;
   const a = ctx();
   if (!a || !musicBus) return;
-  musicBus.gain.cancelScheduledValues(a.currentTime);
-  musicBus.gain.setTargetAtTime(0.55, a.currentTime, 0.8);
-  if (timer !== null) return;
-  nextBeat = a.currentTime + 0.1;
-  timer = window.setInterval(schedule, 150);
+  if (stopTimer !== null) { clearTimeout(stopTimer); stopTimer = null; }
+  void loadTheme(a).then(() => {
+    if (!musicWanted || !ac || !musicBus || !buffer) return;
+    if (!voices.length) startVoice(a, 0, 0);
+    musicBus.gain.cancelScheduledValues(a.currentTime);
+    musicBus.gain.setTargetAtTime(mood === 'fail' ? VOL * 0.8 : VOL, a.currentTime, 0.8);
+    applyMood(a, 0.05);
+    loopTimer ??= window.setInterval(tickLoop, 250);
+  });
 }
 
 export function stopMusic(keepWanted = false) {
   if (!keepWanted) musicWanted = false;
-  if (ac && musicBus) musicBus.gain.setTargetAtTime(0, ac.currentTime, 0.3);
-  if (timer !== null) {
-    const t = timer;
-    timer = null;
-    setTimeout(() => clearInterval(t), 1200);
-  }
+  if (!ac || !musicBus) return;
+  musicBus.gain.cancelScheduledValues(ac.currentTime);
+  musicBus.gain.setTargetAtTime(0, ac.currentTime, 0.3);
+  if (stopTimer !== null) clearTimeout(stopTimer);
+  stopTimer = window.setTimeout(() => {
+    stopTimer = null;
+    for (const v of voices) { try { v.src.stop(); } catch { /* already stopped */ } }
+    voices = [];
+    if (loopTimer !== null) { clearInterval(loopTimer); loopTimer = null; }
+  }, 1500);
 }
 
 export function setMood(m: Mood) {
+  if (m === mood) return;
+  const was = mood;
   mood = m;
+  // Sinking is slow and heavy; surfacing again is quicker.
+  if (ac) applyMood(ac, m === 'fail' ? 1.2 : was === 'fail' ? 0.6 : 0.8);
 }
 
 /** Briefly lower the music while a Tally is being scored. */
 export function duckMusic(on: boolean) {
-  if (!ac || !musicBus || timer === null) return;
-  musicBus.gain.setTargetAtTime(on ? 0.22 : 0.55, ac.currentTime, 0.25);
+  ducked = on;
+  if (!ac || !musicBus || !musicWanted || !voices.length || mood === 'fail') return;
+  musicBus.gain.setTargetAtTime(on ? DUCK_VOL : VOL, ac.currentTime, 0.25);
+}
+
+/** For tests and the dev hook. */
+export function musicState() {
+  return { mood, rate, voices: voices.length, loaded: !!buffer, cutoff: musicFilter?.frequency.value ?? null, gain: musicBus?.gain.value ?? null };
 }

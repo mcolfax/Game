@@ -14,7 +14,7 @@ import { dailyKey, dailySeed, dailyLocked } from './game/daily';
 import { evaluateAchievements, type AchDef } from './game/achievements';
 import { saveProfile, saveRun, loadRun, clearRun, recordRunEnd, markSeen, noteProgress, defaultProfile, checkProfileUnlocks, type UnlockNote } from './game/profile';
 import { lockedContent, isUnlocked, KIND_LABEL } from './game/unlocks';
-import { sfx, setMuted, startMusic, stopMusic, setMood, duckMusic } from './ui/audio';
+import { sfx, setMuted, startMusic, stopMusic, setMood, duckMusic, musicState } from './ui/audio';
 import { shake, traceLine, callout, coinBurst, paidStamp, hitPulse, fortuneCast, playMoonLedger, LINE_CELLS } from './ui/juice';
 import { SPIRIT_BY_ID } from './game/spirits';
 import { S, saveSettings, type CollectionTab, type Screen } from './ui/store';
@@ -159,17 +159,20 @@ function syncRun(r: RunState) {
 
 function syncMood() {
   const r = S.run;
-  setMood(S.screen !== 'game' || !r ? 'menu' : r.phase === 'shop' ? 'market' : 'night');
+  // A lost run sinks the theme underwater until the player leaves the end screen.
+  setMood(S.screen !== 'game' || !r ? 'menu' : r.phase === 'gameover' ? 'fail' : r.phase === 'shop' ? 'market' : 'night');
 }
 
 // Browsers only allow audio after a user gesture.
 let musicStarted = false;
-document.addEventListener('pointerdown', () => {
+const kickMusic = () => {
   if (musicStarted || !S.ui.music) return;
   musicStarted = true;
   syncMood();
   startMusic();
-}, { capture: true });
+};
+document.addEventListener('pointerdown', kickMusic, { capture: true });
+document.addEventListener('keydown', kickMusic, { capture: true });
 
 function render() {
   syncMood();
@@ -849,7 +852,7 @@ if (!S.profile.onboarded) S.ui.modal = 'welcome';
 
 // Dev-only hook for automated play-testing from the browser console / Playwright.
 if (import.meta.env.DEV) {
-  (window as unknown as Record<string, unknown>).__dttm = { S, render };
+  (window as unknown as Record<string, unknown>).__dttm = { S, render, musicState };
 }
 
 render();

@@ -1,4 +1,4 @@
-// Bundle the Vite build into one self-contained HTML file (fonts as data URIs), for the
+// Bundle the Vite build into one self-contained HTML file (fonts and music as data URIs), for the
 // hosted playtest page and anywhere else a single file is easiest. Run after `vite build`.
 // Usage: node scripts/single-file.mjs [out.html]
 import { readFileSync, readdirSync, writeFileSync, mkdirSync } from 'node:fs';
@@ -15,7 +15,11 @@ let css = readFileSync(cssFile, 'utf8').replace(/url\(\.?\/?([^)'"]+\.woff2)\)/g
   const data = readFileSync(join(assets, name.replace(/^assets\//, ''))).toString('base64');
   return `url(data:font/woff2;base64,${data})`;
 });
-const js = readFileSync(jsFile, 'utf8').replace(/<\/script/g, '<\\/script');
+// Audio is fetched by URL at runtime: swap each `new URL("x.mp3", import.meta.url).href` for a data URI.
+const js = readFileSync(jsFile, 'utf8')
+  .replace(/new URL\("([^"]+\.mp3)",import\.meta\.url\)\.href/g, (_, name) =>
+    JSON.stringify(`data:audio/mpeg;base64,${readFileSync(join(assets, name)).toString('base64')}`))
+  .replace(/<\/script/g, '<\\/script');
 
 const html = `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Debt to the Moon</title>
 <style>:root{color-scheme:dark} html,body{background:#0e0c1d}
