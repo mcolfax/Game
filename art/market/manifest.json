@@ -107,13 +107,13 @@
    "kind": "trinket",
    "id": "blank_domino",
    "name": "Blank Domino",
-   "subject": "a single blank ivory domino tile"
+   "subject": "a single ivory domino tile with a black center line and no dots, slightly tilted"
   },
   {
    "kind": "trinket",
    "id": "spare_match",
    "name": "Spare Match",
-   "subject": "a single lit match with a small flame"
+   "subject": "a single wooden matchstick with a red tip and a small orange flame"
   },
   {
    "kind": "trinket",
@@ -215,7 +215,7 @@
    "kind": "trinket",
    "id": "silver_thread",
    "name": "Silver Thread",
-   "subject": "a spool of shiny silver thread with a crescent moon charm"
+   "subject": "a wooden spool wound with shiny silver thread"
   },
   {
    "kind": "trinket",
@@ -251,7 +251,7 @@
    "kind": "trinket",
    "id": "middle_path",
    "name": "Middle Path",
-   "subject": "a stone path with a lantern in the middle"
+   "subject": "a round stone with a glowing path running straight through its middle"
   },
   {
    "kind": "trinket",
@@ -281,7 +281,7 @@
    "kind": "trinket",
    "id": "kaleidoscope",
    "name": "Kaleidoscope",
-   "subject": "a brass kaleidoscope tube with colored glass at the end"
+   "subject": "a colorful kaleidoscope tube with a rainbow glass star pattern on its end"
   },
   {
    "kind": "trinket",
@@ -317,7 +317,7 @@
    "kind": "trinket",
    "id": "moon_dial",
    "name": "Moon Dial",
-   "subject": "a round stone sundial carved with a crescent moon"
+   "subject": "a round brass dial clock face with a crescent moon hand"
   },
   {
    "kind": "trinket",
@@ -377,7 +377,7 @@
    "kind": "spirit",
    "id": "lantern_boy",
    "name": "Lantern Boy",
-   "subject": "a small glowing paper lantern on a short stick"
+   "subject": "a round red paper lantern glowing warmly, hanging from a short bamboo stick"
   },
   {
    "kind": "spirit",
@@ -413,7 +413,7 @@
    "kind": "spirit",
    "id": "night_porter",
    "name": "Night Porter",
-   "subject": "a big travel bundle tied with rope"
+   "subject": "a big cloth bundle carried on a wooden carrying frame"
   },
   {
    "kind": "spirit",
@@ -485,7 +485,7 @@
    "kind": "spirit",
    "id": "acrobat",
    "name": "Acrobat",
-   "subject": "a red juggling ring with ribbons"
+   "subject": "a red and gold spinning acrobat's hoop with ribbons"
   },
   {
    "kind": "spirit",
@@ -497,7 +497,7 @@
    "kind": "spirit",
    "id": "glassblower",
    "name": "Glassblower",
-   "subject": "a glowing glass bubble on the end of a blowpipe"
+   "subject": "a glowing orange glass vase being blown, with a long blowpipe"
   },
   {
    "kind": "spirit",
@@ -605,7 +605,7 @@
    "kind": "spirit",
    "id": "calligrapher",
    "name": "The Calligrapher",
-   "subject": "a calligraphy brush dripping black ink"
+   "subject": "a calligraphy brush painting a black ink stroke"
   },
   {
    "kind": "spirit",
@@ -737,7 +737,7 @@
    "kind": "spirit",
    "id": "puppet_master",
    "name": "Puppet Master",
-   "subject": "a wooden marionette cross with strings"
+   "subject": "a small wooden marionette puppet dangling on strings"
   },
   {
    "kind": "spirit",
@@ -1067,7 +1067,7 @@
    "kind": "fortune",
    "id": "moonlight",
    "name": "Moonlight",
-   "subject": "a beam of moonlight from a crescent moon"
+   "subject": "a glowing silver crescent moon shining white light"
   },
   {
    "kind": "fortune",
@@ -1079,7 +1079,7 @@
    "kind": "fortune",
    "id": "star_shower",
    "name": "Star Shower",
-   "subject": "a shower of falling stars"
+   "subject": "three gold shooting stars falling with sparkly trails"
   },
   {
    "kind": "fortune",
@@ -1175,7 +1175,7 @@
    "kind": "collector",
    "id": "crooked",
    "name": "The Crooked Mirror",
-   "subject": "a crooked cracked mirror with a sly face"
+   "subject": "a tall crooked mirror with a wavy frame and a sly grin reflected"
   },
   {
    "kind": "collector",
