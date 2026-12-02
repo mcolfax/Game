@@ -424,47 +424,88 @@ function tileDesc(t: Tile): string {
   ].filter(Boolean).join(' ');
 }
 
-function packOptionHtml(r: RunState, o: PackOption, i: number): string {
-  const p = r.pack!;
-  const taken = p.taken.includes(i);
-  const button = (keep: boolean) => {
-    const chk = checkPick(r, i, keep, S.ui.packSel);
-    return `<button class="btn ${chk.ok ? 'primary' : ''}" data-act="pack-pick" data-i="${i}" data-keep="${keep ? 1 : 0}" ${chk.ok && !taken ? '' : 'disabled'}>${taken ? 'Taken' : chk.label}</button>`;
-  };
-  let body = '';
+/** Compact face and full details for one pack option. */
+function packFace(r: RunState, o: PackOption): { art: string; name: string; kind: string; cls: string; detail: string } {
   if (o.kind === 'fortune') {
     const f = FORTUNE_BY_ID[o.fortuneId!];
-    body = `${fortuneInfoHtml(f)}<div class="row-actions">${f.playOnly ? '' : button(false)}${button(true)}</div>`;
-  } else if (o.kind === 'tile') {
-    body = `<div class="tile-wrap">${tileHtml(o.tile!)}</div><h4>${tileName(o.tile!)}${o.tile!.enh !== 'none' ? ` · ${ENH_INFO[o.tile!.enh].label}` : ''}</h4><p>${tileDesc(o.tile!)}</p>${button(false)}`;
-  } else if (o.kind === 'star') {
+    // Inside a pack the targeting hint below the tiles replaces the general one.
+    const detail = fortuneInfoHtml(f).replace(/<p class="next-lv">Select tiles[^<]*<\/p>/, '');
+    return { art: `<span class="ware-glyph fortune-g">${g(f.glyph)}</span>`, name: f.name, kind: `Fortune · ${f.group}`, cls: 'fortune-card', detail };
+  }
+  if (o.kind === 'tile') {
+    const t = o.tile!;
+    const name = `${tileName(t)}${t.enh !== 'none' ? ` · ${ENH_INFO[t.enh].label}` : ''}`;
+    return { art: tileHtml(t), name, kind: 'Tile for your bag', cls: 'tile-card', detail: `<div class="info"><b>${name}</b><p>${tileDesc(t)}</p></div>` };
+  }
+  if (o.kind === 'star') {
     const pt = PATTERNS[o.pattern!];
     const lv = r.levels[o.pattern!];
     const now = patternValue(o.pattern!, lv);
     const nxt = patternValue(o.pattern!, lv + 1);
-    body = `<div class="big-glyph star">✦</div><h4>${pt.star}</h4><p>Raise <b>${pt.name}</b> to level ${lv + 1}<br><span class="c">${now.chips}→${nxt.chips}</span> × <span class="m">${now.mult}→${nxt.mult}</span></p>${button(false)}`;
-  } else {
-    const t = o.tile!;
-    const d = SPIRIT_BY_ID[t.spirit!.id];
-    body = `<div class="tile-wrap">${tileHtml(t)}</div><h4>${d.name}</h4><div class="tags"><span class="tag">${d.trigger}</span><span class="tag imp">${d.impact}</span>${editionTag(t.edition)}</div><p>${d.desc(1, 0)}</p>${button(false)}`;
+    return {
+      art: '<span class="ware-glyph star">✦</span>', name: pt.star, kind: `${pt.name} → Lv ${lv + 1}`, cls: 'star-card',
+      detail: `<div class="info"><b>${pt.star}</b> <small>Constellation</small><p>Raise <b>${pt.name}</b> to level ${lv + 1}:<br><span class="c">${now.chips}→${nxt.chips}</span> Chips × <span class="m">${now.mult}→${nxt.mult}</span> Mult</p></div>`,
+    };
   }
-  return `<div class="card pack-opt ${taken ? 'sold' : ''}">${body}</div>`;
+  const t = o.tile!;
+  const d = SPIRIT_BY_ID[t.spirit!.id];
+  return { art: tileHtml(t), name: d.name, kind: `Spirit · ${d.rarity}`, cls: `spirit-card rar-${d.rarity}`, detail: spiritInfoHtml(d, 1, t.edition) };
+}
+
+/** The pack option whose details are showing: the one picked, else the first still on offer. */
+export function packFocus(r: RunState): number {
+  const p = r.pack!;
+  const open = (i: number) => i >= 0 && i < p.options.length && !p.taken.includes(i);
+  if (open(S.ui.packOpt)) return S.ui.packOpt;
+  return p.options.findIndex((_, i) => !p.taken.includes(i));
 }
 
 function packOverlay(r: RunState): string {
   const p = r.pack!;
   const left = p.picks - p.taken.length;
-  const dealt = p.dealt.length
-    ? `<div class="pack-dealt"><h4>Tiles from your bag <small>select targets for tile Fortunes — changes are permanent</small></h4>
-        <div class="bag-tiles">${p.dealt.map((t) => tileHtml(t, { cls: `mini-tile ${S.ui.packSel.includes(t.id) ? 'sel' : ''}`, attrs: `data-act="pack-tile" data-id="${t.id}"` })).join('')}</div></div>`
-    : '';
+  const focus = packFocus(r);
+  const cards = p.options.map((o, i) => {
+    const f = packFace(r, o);
+    const taken = p.taken.includes(i);
+    return `<div class="ware-slot ${i === focus ? 'open' : ''} ${taken ? 'sold' : ''}">
+      <div class="ware ${f.cls}" role="button" tabindex="0" ${taken ? '' : `data-act="pack-opt" data-i="${i}"`}>
+        <div class="ware-art">${f.art}</div><div class="ware-name">${f.name}</div><div class="ware-kind">${taken ? 'Taken' : f.kind}</div>
+      </div></div>`;
+  }).join('');
+  let detail = '';
+  let dealt = '';
+  if (focus >= 0) {
+    const o = p.options[focus];
+    const f = packFace(r, o);
+    const btn = (keep: boolean, primary: boolean) => {
+      const chk = checkPick(r, focus, keep, S.ui.packSel);
+      return `<button class="btn ${chk.ok && primary ? 'primary' : ''}" data-act="pack-pick" data-i="${focus}" data-keep="${keep ? 1 : 0}" ${chk.ok ? '' : 'disabled'}>${chk.label}</button>`;
+    };
+    let actions = btn(false, true);
+    let hint = '';
+    if (o.kind === 'fortune') {
+      const fd = FORTUNE_BY_ID[o.fortuneId!];
+      const canKeep = checkPick(r, focus, true).ok;
+      if (fd.playOnly) actions = btn(true, true);
+      else if (fd.target) {
+        const n = fd.target.min === fd.target.max ? `${fd.target.min}` : `${fd.target.min}–${fd.target.max}`;
+        hint = `Pick ${n} tile${fd.target.max > 1 ? 's' : ''} below, then Use. ${S.ui.packSel.length ? `<b>${S.ui.packSel.length} selected.</b>` : ''}`;
+        actions = `${btn(false, true)}${btn(true, !canKeep ? false : S.ui.packSel.length === 0)}`;
+      } else actions = `${btn(false, true)}${btn(true, false)}`;
+      if (fd.target && p.dealt.length) {
+        dealt = `<div class="pack-dealt"><h4>Tiles from your bag <small>changes are permanent</small></h4>
+          <div class="bag-tiles">${p.dealt.map((t) => tileHtml(t, { cls: `mini-tile ${S.ui.packSel.includes(t.id) ? 'sel' : ''}`, attrs: `data-act="pack-tile" data-id="${t.id}"` })).join('')}</div></div>`;
+      }
+    }
+    detail = `<div class="pack-detail">${f.detail}${hint ? `<p class="pack-hint">${hint}</p>` : ''}<div class="pack-actions">${actions}</div></div>`;
+  }
   return `<div class="overlay pack-overlay"><div class="sheet pack-sheet pack-${p.kind}">
-    <h2>${p.name}</h2>
-    <p class="sub">Choose ${left} more${p.kind === 'fortune' ? '. Use a Fortune now on the tiles below, or Keep it for later.' : '.'}</p>
+    <div class="pack-top"><h2>${p.name}</h2><span class="pack-left">Choose ${left} more</span>
+      <button class="btn pack-skip" data-act="pack-skip">${p.taken.length ? 'Done' : 'Skip pack'}</button></div>
+    <div class="ware-row pack-row">${cards}</div>
+    ${detail}
     ${dealt}
-    <div class="pack-options">${p.options.map((o, i) => packOptionHtml(r, o, i)).join('')}</div>
     ${p.dealt.length && r.fortunes.length ? fortuneTray(r) : ''}
-    <div class="row-actions"><button class="btn" data-act="pack-skip">${p.taken.length ? 'Done' : 'Skip pack'}</button></div>
   </div></div>`;
 }
 

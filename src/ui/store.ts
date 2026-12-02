@@ -31,6 +31,8 @@ export const S = {
     openTrinket: -1,
     /** Market item whose details are open ('0'..'n' for stalls, 'charter'). */
     ware: null as string | null,
+    /** Pack option whose details are showing (-1: the first one on offer). */
+    packOpt: -1,
     /** Held Fortune whose card is open (-1 for none). */
     fortune: -1,
     /** Tiles selected inside an open Fortune Pack. */

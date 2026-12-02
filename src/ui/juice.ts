@@ -72,6 +72,19 @@ export function callout(el: Element | null, text: string, cls = '') {
   setTimeout(() => tag.remove(), 1300);
 }
 
+/** A name tag under an element near the top of the screen (the trinket rack). */
+export function calloutBelow(el: Element | null, text: string, cls = '') {
+  if (!el) return;
+  const r = el.getBoundingClientRect();
+  const tag = document.createElement('div');
+  tag.className = `callout below ${cls}`;
+  tag.textContent = text;
+  tag.style.left = `${r.left + r.width / 2}px`;
+  tag.style.top = `${r.bottom + 8}px`;
+  document.body.appendChild(tag);
+  setTimeout(() => tag.remove(), 1500);
+}
+
 /** Small coins bursting out of an element (e.g. when the debt is paid). */
 export function coinBurst(el: Element | null, count = 14) {
   if (!el || reducedMotion()) return;

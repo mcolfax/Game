@@ -1217,3 +1217,34 @@ button.brand:hover .brand-moon { text-shadow: 0 0 12px var(--gold); }
   .mkt-lower .ware-row { grid-template-columns: none; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); }
   .mkt-shelf .charter-owned { margin-left: 0; }
 }
+
+/* ---- Booster pack sheet: cards in a row, details for the chosen one underneath. */
+.pack-sheet { max-width: 760px; display: flex; flex-direction: column; gap: 14px; }
+.pack-top { display: flex; align-items: baseline; gap: 12px; flex-wrap: wrap; }
+.pack-top h2 { margin: 0; }
+.pack-left { font-family: var(--mono); font-size: 0.78rem; color: var(--muted); text-transform: uppercase; letter-spacing: 0.08em; }
+.pack-skip { margin-left: auto; }
+.pack-row { justify-content: center; }
+.pack-row .ware-slot { width: 132px; }
+.pack-row .ware { min-height: 150px; }
+.ware-glyph.fortune-g { color: #e0b8ff; border-color: #9b6fd6; border-radius: 50%; }
+.pack-detail { background: var(--bg2); border: 1px solid var(--gold); border-radius: 14px; padding: 12px 14px; display: flex; flex-direction: column; gap: 8px; animation: fade 0.15s; }
+.pack-detail .info { text-align: left; }
+.pack-hint { margin: 0; color: var(--gold2); font-size: 0.88rem; }
+.pack-actions { display: flex; gap: 8px; }
+.pack-actions .btn { flex: 1; }
+.pack-dealt .bag-tiles { justify-content: center; }
+.pack-dealt .mini-tile { --ts: 54px; }
+.pack-dealt .mini-tile.sel { transform: translateY(-8px); box-shadow: 0 3px 0 var(--tile-edge), 0 4px 0 var(--tile-deep), 0 0 0 3px var(--gold2), 0 0 16px var(--gold); }
+@media (max-width: 640px) {
+  .pack-row { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .pack-row .ware-slot { width: auto; }
+  .pack-row .ware { min-height: 0; padding: 8px 4px; }
+  .pack-row .ware-art { height: 50px; --cs: 48px; --ts: 44px; }
+  .pack-row .ware-glyph { width: 42px; height: 42px; font-size: 1.3rem; }
+  .pack-sheet { padding: 14px 12px; gap: 10px; }
+  .pack-top h2 { font-size: 1.3rem; }
+  .pack-detail { padding: 10px 12px; }
+}
+.callout.below { transform: translate(-50%, 0); animation: callout-below 1.5s ease-out forwards; }
+@keyframes callout-below { 0% { opacity: 0; transform: translate(-50%, -6px) scale(0.7); } 15% { opacity: 1; transform: translate(-50%, 2px) scale(1.08); } 25% { transform: translate(-50%, 0) scale(1); } 80% { opacity: 1; } 100% { opacity: 0; } }

@@ -7,6 +7,7 @@ import {
   useFortune, sellFortune, pickPack, closePack, buyCharter, skipRound,
 } from './game/run';
 import { FORTUNE_BY_ID } from './game/fortunes';
+import { TRINKET_BY_ID } from './game/trinkets';
 import { scoreTally, projectTally, fmt, type ScoreResult } from './game/scoring';
 import { PATTERNS, patternValue } from './game/patterns';
 import { randomSeedText } from './game/rng';
@@ -15,7 +16,7 @@ import { evaluateAchievements, type AchDef } from './game/achievements';
 import { saveProfile, saveRun, loadRun, clearRun, recordRunEnd, markSeen, noteProgress, defaultProfile, checkProfileUnlocks, type UnlockNote } from './game/profile';
 import { lockedContent, isUnlocked, KIND_LABEL } from './game/unlocks';
 import { sfx, setMuted, startMusic, stopMusic, setMood, duckMusic, musicState } from './ui/audio';
-import { shake, traceLine, callout, coinBurst, paidStamp, hitPulse, fortuneCast, playMoonLedger, LINE_CELLS } from './ui/juice';
+import { shake, traceLine, callout, calloutBelow, coinBurst, paidStamp, hitPulse, fortuneCast, playMoonLedger, LINE_CELLS } from './ui/juice';
 import { SPIRIT_BY_ID } from './game/spirits';
 import { S, saveSettings, type CollectionTab, type Screen } from './ui/store';
 import { playView, shopView, endView, modalHtml, projectionHtml } from './ui/views-game';
@@ -245,7 +246,13 @@ function hideTip() {
   tipRoot.className = '';
 }
 
+// Phones fire a compatibility "mouseover" after every tap; hover tooltips are only for a real mouse
+// (touch players press and hold instead, below).
+let lastPointer = 'mouse';
+document.addEventListener('pointerdown', (e) => { lastPointer = e.pointerType; }, { capture: true });
+document.addEventListener('pointermove', (e) => { if (e.pointerType === 'mouse') lastPointer = 'mouse'; }, { capture: true });
 document.addEventListener('mouseover', (e) => {
+  if (lastPointer !== 'mouse') return;
   const el = (e.target as HTMLElement).closest<HTMLElement>('[data-tip]');
   if (el) showTip(el);
   else hideTip();
@@ -411,7 +418,7 @@ function popup(el: Element | null, text: string, tone: string) {
   p.textContent = text;
   p.style.left = `${r.left + r.width / 2 + (Math.random() * 24 - 12)}px`;
   // Elements near the top edge (the trinket rack) get their popup below instead.
-  p.style.top = `${r.top < 110 ? r.bottom + 30 : r.top + r.height * 0.3}px`;
+  p.style.top = `${r.top < 110 ? r.bottom + 64 : r.top + r.height * 0.3}px`;
   document.body.appendChild(p);
   setTimeout(() => p.remove(), 1100);
 }
@@ -424,7 +431,7 @@ function bump(el: Element | null, cls = 'bump') {
 }
 
 /** Per-Tally animation state: which spirits have announced themselves, and whether we are ablaze. */
-const tallyFx = { called: new Set<number>(), ablaze: false, need: 0 };
+const tallyFx = { called: new Set<number>(), trinkets: new Set<number>(), ablaze: false, need: 0 };
 
 function spiritAt(ev: ScoreEvent) {
   const r = S.run!;
@@ -466,7 +473,14 @@ function playEvent(ev: ScoreEvent, i: number) {
       shake(3 + x * 2);
       hitPulse(multEl, 'slam');
     }
-    if (ev.trinketUid !== undefined) bump(target, 'jiggle');
+    if (ev.trinketUid !== undefined) {
+      bump(target, 'jiggle');
+      const inst = S.run!.trinkets.find((t) => t.uid === ev.trinketUid);
+      if (inst && !tallyFx.trinkets.has(inst.uid) && ev.tone !== 'info') {
+        tallyFx.trinkets.add(inst.uid);
+        calloutBelow(target, TRINKET_BY_ID[inst.id].name, `rar-${TRINKET_BY_ID[inst.id].rarity}`);
+      }
+    }
     else if (ev.handTileId !== undefined) bump(target, 'ping');
     else if (ev.cell !== undefined) bump(target?.querySelector('.tile') ?? null, 'ping');
     if (ev.tone === 'chips') sfx.chips(i % 15);
@@ -511,6 +525,7 @@ async function doTally() {
   const res: ScoreResult = scoreTally(r);
   const sp = S.ui.speed;
   tallyFx.called.clear();
+  tallyFx.trinkets.clear();
   tallyFx.ablaze = false;
   tallyFx.need = Math.max(1, r.target - r.score);
   duckMusic(true);
@@ -520,14 +535,22 @@ async function doTally() {
     sfx.error();
     await sleep(700 / sp);
   }
+  // Pacing like Balatro: the first beats are slow enough to read, then each one comes a little
+  // quicker, so long chains build up speed. After the tiles and lines, the end-of-Tally effects
+  // (trinkets that act on the whole Loom) get a short pause and a readable floor of their own.
+  let endStart = 0;
+  res.events.forEach((ev, k) => { if (ev.cell !== undefined || ev.tone === 'pattern') endStart = k + 1; });
   let i = 0;
   for (const ev of res.events) {
+    if (i === endStart && i > 0) await sleep(320 / sp);
     playEvent(ev, i);
+    const special = ev.tone === 'xmult' || (i >= endStart && ev.trinketUid !== undefined);
     i++;
-    const base = ev.tone === 'pattern' ? 360 : ev.tone === 'xmult' ? 380 : 190;
-    await sleep(Math.max(ev.tone === 'pattern' ? 140 : 50, base * Math.pow(0.96, i)) / sp);
+    const base = ev.tone === 'pattern' ? 560 : special ? 520 : 400;
+    const floor = ev.tone === 'pattern' ? 200 : special ? 300 : 100;
+    await sleep(Math.max(floor, base * Math.pow(0.92, i)) / sp);
     // Hit-stop: let big multipliers land.
-    if (ev.tone === 'xmult') await sleep(140 / sp);
+    if (ev.tone === 'xmult') await sleep(160 / sp);
   }
   document.querySelectorAll('.lit').forEach((e) => e.classList.remove('lit'));
   const totalEl = $('#cmTotal');
@@ -672,7 +695,7 @@ function act(name: string, el: HTMLElement, e: Event) {
     }
     // ---- market
     case 'ware': { const k = el.dataset.i ?? null; S.ui.ware = S.ui.ware === k ? null : k; sfx.select(); render(); break; }
-    case 'buy': S.ui.ware = null; if (r && buy(r, Number(el.dataset.i))) { tutEvent('buy'); sfx.buy(); resetFortuneUi(); } else sfx.error(); render(); break;
+    case 'buy': S.ui.ware = null; S.ui.packOpt = -1; if (r && buy(r, Number(el.dataset.i))) { tutEvent('buy'); sfx.buy(); resetFortuneUi(); } else sfx.error(); render(); break;
     case 'sell': if (r && sell(r, Number(el.dataset.uid))) { tutEvent('sell'); sfx.gold(); } S.ui.openTrinket = -1; render(); break;
     case 'sell-spirit': if (r && sellSpirit(r, Number(el.dataset.id))) { tutEvent('sell'); sfx.gold(); } render(); break;
     case 'upgrade': if (r && upgradeSpirit(r, Number(el.dataset.id))) { tutEvent('upgrade'); sfx.xmult(); } else sfx.error(); render(); break;
@@ -692,6 +715,7 @@ function act(name: string, el: HTMLElement, e: Event) {
     case 'fortune': S.ui.fortune = S.ui.fortune === Number(el.dataset.i) ? -1 : Number(el.dataset.i); sfx.select(); render(); break;
     case 'use-fortune': doUseFortune(Number(el.dataset.i)); break;
     case 'sell-fortune': if (r && sellFortune(r, Number(el.dataset.i))) sfx.gold(); resetFortuneUi(); render(); break;
+    case 'pack-opt': S.ui.packOpt = Number(el.dataset.i); S.ui.packSel = []; sfx.select(); render(); break;
     case 'pack-tile': {
       const id = Number(el.dataset.id);
       const i = S.ui.packSel.indexOf(id);
@@ -707,11 +731,12 @@ function act(name: string, el: HTMLElement, e: Event) {
       sfx.buy();
       toast(msg, 'ability', 2500);
       S.ui.packSel = [];
+      S.ui.packOpt = -1;
       tutEvent('pack');
       render();
       break;
     }
-    case 'pack-skip': if (r) { closePack(r); resetFortuneUi(); tutEvent('pack'); render(); } break;
+    case 'pack-skip': if (r) { S.ui.packOpt = -1; closePack(r); resetFortuneUi(); tutEvent('pack'); render(); } break;
     case 'leave': if (r) { S.ui.ware = null; resetFortuneUi(); leaveShop(r); tutEvent('leave'); S.ui.selected = []; S.ui.lastTotal = null; sfx.place(); render(); } break;
     // ---- modals & settings
     case 'bag': S.ui.modal = 'bag'; render(); break;
