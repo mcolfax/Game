@@ -54,3 +54,24 @@ export const BOSSES: BossDef[] = RAW.map((b) => {
 });
 
 export const BOSS_BY_ID: Record<string, BossDef> = Object.fromEntries(BOSSES.map((b) => [b.id, b]));
+
+/** One line on how to beat each Collector, shown when it ends a run (and in the market before facing it). */
+export const BOSS_TIPS: Record<string, string> = {
+  tax_man: 'With the center sealed, only the outer lines score: build around the outer rows, columns and corners (Candle Maker loves them), and level patterns you can finish on the edges.',
+  fog: 'Hidden suits make Threads and Chains a gamble. Lean on numbers instead: Pairs, Triads and Stairs read fine in the Fog, and Omen tiles fit anything.',
+  ox: 'One fewer Tally means each one must hit harder. Fill the whole Loom before you Tally, and save ×Mult Spirits and Fortunes for this round.',
+  weaver: 'Diagonals are dead, so a build that only scores through the center struggles. Rows and columns still pay: keep a spread of row and column scorers.',
+  glutton: 'Two fewer tiles in hand means fewer choices. Burn early to dig for matches, and +hand size (Juggler, Deep Pocket) cancels it out.',
+  thief: 'Your leftmost trinket switches off. Before this round, move a cheap or situational trinket to the leftmost slot.',
+  crooked: 'Rows do not score. Columns and diagonals carry the round: build lines that read top-to-bottom, and the center cell becomes extra valuable.',
+  ash: 'No Burns this round. Bring Fortunes that fix bad hands, and do not count on digging for the perfect tile.',
+  hollow_monk: 'Spirit abilities switch off. A build that is only Spirits stalls here: keep some levelled patterns, enhanced tiles or trinkets that score on their own.',
+  ink_thief: 'Enhancements, Editions and Seals stop working. Plain numbers and levelled patterns still score, so do not put every coin into one enhanced tile.',
+  gate: 'Columns do not score. Rows and diagonals carry the round: build lines that read left-to-right.',
+  sleeper: 'Patterns drop to level 1, so Constellations do not help here. Flat Chips and Mult from Spirits, trinkets and enhanced tiles still count in full.',
+  toll_keeper: 'Every Tally costs $2. Arrive with spare gold, and make fewer, fuller Tallies rather than many small ones.',
+  moon_herself: 'Lines that scored rest for the next Tally. Alternate: score one set of lines, then a different set, and keep big ×Mult for the first Tally when every line is fresh.',
+  eclipse: 'The center is sealed and suits are hidden: outer lines and number patterns (Pairs, Triads, Stairs) are what is left. Plan for both well before Night 8.',
+  blood_moon: 'Patterns drop to level 1 and your leftmost trinket switches off. Put a spare trinket leftmost and win on flat Chips and ×Mult, not levels.',
+  corners: 'One corner is sealed. Corners sit on three lines each, so do not hinge the round on corner-only effects; the edges and center still connect.',
+};

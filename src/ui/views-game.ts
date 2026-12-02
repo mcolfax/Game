@@ -11,7 +11,7 @@ import { previewLines, fmt, projectTally } from '../game/scoring';
 import { PATTERNS, PATTERN_ORDER, patternValue } from '../game/patterns';
 import { TRINKET_BY_ID } from '../game/trinkets';
 import { SPIRIT_BY_ID } from '../game/spirits';
-import { BOSS_BY_ID } from '../game/bosses';
+import { BOSS_BY_ID, BOSS_TIPS } from '../game/bosses';
 import { SATCHEL_BY_ID, DEBTS } from '../game/satchels';
 import { EDITIONS } from '../game/editions';
 import { S } from './store';
@@ -485,7 +485,8 @@ export function shopView(r: RunState): string {
         <span>Next: <b>Night ${r.night} · ${HOUR_NAMES[r.hour]}</b></span>
         <span>Debt <b>${fmt(targetFor(r, r.night, r.hour))}</b></span>
         <span>Tithe at dawn <b>$${titheFor(r, r.night)}</b></span>
-        ${boss ? `<span class="boss-warn">${g(boss.glyph)} ${boss.name}: ${boss.desc}</span>` : ''}
+        ${boss ? `<span class="boss-warn" title="${esc2(BOSS_TIPS[boss.id] ?? '')}">${g(boss.glyph)} ${boss.name}: ${boss.desc}</span>` : ''}
+        ${boss && BOSS_TIPS[boss.id] ? `<span class="boss-tip-inline">Tip: ${BOSS_TIPS[boss.id]}</span>` : ''}
       </div>
       <div class="stalls">${charterStall(r)}${r.shop.map((it, i) => shopCard(it, i, r)).join('')}</div>
       ${spiritShelf(r)}
@@ -579,6 +580,7 @@ export function endView(r: RunState): string {
       <h1>${won ? 'Dawn, Debt-Free' : r.endless ? 'The Endless Night Ends' : 'The Moon Collects'}</h1>
       <p class="sub">${won ? `Eight nights paid in full${BOSS_BY_ID[r.bossId]?.finale ? `, and ${BOSS_BY_ID[r.bossId].name} sent home` : ''}. The Moon tips its hat.` : r.gameOverReason}</p>
       ${!won && r.stats.death ? `<p class="cause">${r.stats.death}</p>` : ''}
+      ${!won && r.hour === 2 && !r.gameOverReason.includes('tithe') && BOSS_TIPS[r.bossId] ? `<p class="boss-tip"><b>How to beat ${BOSS_BY_ID[r.bossId].name}:</b> ${BOSS_TIPS[r.bossId]}</p>` : ''}
       ${r.daily ? dailyEndHtml(r) : ''}
       ${S.unlockedNow.length ? `<div class="unlocks"><h3>Unlocked for every future run</h3><div class="unlock-cards">${S.unlockedNow.map((u) => `<div class="unlock-card k-${u.kind}">
           <span class="u-glyph">${g(u.glyph)}</span><small>${u.kind === 'debt' ? 'Debt level' : KIND_LABEL[u.kind]}</small><b>${u.name}</b><p>${u.cond}</p></div>`).join('')}</div></div>` : ''}
