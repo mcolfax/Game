@@ -183,7 +183,7 @@ export function scoreTally(run: RunState): ScoreResult {
   const glassSafe = spirits.some((s) => s.def.protectsGlass);
   if (!glassSafe) {
     for (const id of glassScored) {
-      if (chance(run.rng, 0.25)) {
+      if (chance(run.rng, challengeOf(run)?.glassBreak ?? 0.25)) {
         shattered.push(id);
         const cell = run.grid.findIndex((g) => g?.id === id);
         push('Shattered!', 'info', { cell });

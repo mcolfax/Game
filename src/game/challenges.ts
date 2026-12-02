@@ -27,6 +27,8 @@ export interface ChallengeDef {
   noFortunes?: string[];
   /** Skip Tags never offered. */
   noTags?: string[];
+  /** Chance a scored Glass tile shatters (normally 1 in 4). */
+  glassBreak?: number;
   /** Runs after the bag is built, before the first hand is drawn. */
   setup?(run: RunState): void;
 }
@@ -41,28 +43,28 @@ export const CHALLENGES: ChallengeDef[] = [
   {
     id: 'spirits_only', name: 'Spirits Only', glyph: '✺',
     blurb: 'The trinket stalls are shut. Your Spirit Tiles must carry you.',
-    rules: ['No trinkets are sold in the Night Market.', 'A third Spirit stall, and +2 Spirit slots.', 'Start with a random common Spirit Tile.', 'Every debt is 15% lighter.'],
-    satchelId: 'lantern', mods: { trinketStalls: -2, spiritStalls: 1, spiritSlots: 2, targetMult: 0.85 }, noCharters: ['night_bazaar'], noTags: ['coupon'],
+    rules: ['No trinkets are sold in the Night Market.', 'A third Spirit stall, and +2 Spirit slots.', 'Start with a random common Spirit Tile.', 'Every debt is 25% lighter.'],
+    satchelId: 'lantern', mods: { trinketStalls: -2, spiritStalls: 1, spiritSlots: 2, targetMult: 0.75 }, noCharters: ['night_bazaar'], noTags: ['coupon'],
   },
   {
     id: 'paper_moon', name: 'Paper Moon', glyph: '◯',
     blurb: 'Patterns never level up. Win on tiles, Spirits and trinkets.',
-    rules: ['Every pattern always scores at level 1.', 'No Constellations or Star Packs are sold.', 'Every debt is 20% lighter.'],
-    satchelId: 'plain', mods: { starStalls: -1, targetMult: 0.8 }, flatLevels: true, noPacks: ['star'],
+    rules: ['Every pattern always scores at level 1.', 'No Constellations or Star Packs are sold.', 'Every debt is 10% lighter.'],
+    satchelId: 'plain', mods: { starStalls: -1, targetMult: 0.9 }, flatLevels: true, noPacks: ['star'],
     noCharters: ['star_chart', 'observatory'], noTags: ['stars'],
     noItems: ['star_chart', 'lucky_koi'], noFortunes: ['star_shower'],
   },
   {
     id: 'penny_pincher', name: 'Penny Pincher', glyph: '¤',
     blurb: 'Start broke and earn no interest. Every coin is earned.',
-    rules: ['Start with $0.', 'No interest, ever.', 'Every cleared round pays $1 more.', 'Every debt is 10% heavier.'],
-    satchelId: 'plain', gold: 0, mods: { interestCap: 0, payAdd: 1, targetMult: 1.1 }, noCharters: ['savings_jar', 'moneylender'], noTags: ['interest'],
+    rules: ['Start with $0.', 'No interest, ever.', 'Every cleared round pays $1 more.'],
+    satchelId: 'plain', gold: 0, mods: { interestCap: 0, payAdd: 1 }, noCharters: ['savings_jar', 'moneylender'], noTags: ['interest'],
   },
   {
     id: 'glass_loom', name: 'Glass Loom', glyph: '◇',
     blurb: 'Every tile is Glass: huge Mult, but your bag breaks as you play.',
-    rules: ['Every starting tile is Glass (×1.5 Mult, may shatter when it scores).', 'Market tiles are always Glass too.'],
-    satchelId: 'plain',
+    rules: ['Every starting tile is Glass (×1.5 Mult, may shatter when it scores).', 'Glass shatters 1 time in 8 instead of 1 in 4.', 'Market tiles are always Glass too.'],
+    satchelId: 'plain', glassBreak: 0.125,
     setup: (run) => { for (const t of run.bag) if (!t.spirit && t.suit !== 'omen') t.enh = 'glass'; },
   },
   {

@@ -315,10 +315,10 @@ Challenges are fixed-rule runs, like Balatro's challenge decks. Each one bends o
 | Challenge | Rules | Satchel |
 |---|---|---|
 | Ashless | no Burns ever; +1 hand size; Burn Charters never offered | Plain |
-| Spirits Only | no trinkets sold; a third Spirit stall and +2 Spirit slots; debts 15% lighter | Lantern |
-| Paper Moon | every pattern scores at level 1; no Constellations, Star Packs or level-up items; debts 20% lighter | Plain |
-| Penny Pincher | start with $0; no interest; rounds pay $1 more; debts 10% heavier | Plain |
-| Glass Loom | every starting tile, and every market tile, is Glass | Plain |
+| Spirits Only | no trinkets sold; a third Spirit stall and +2 Spirit slots; debts 25% lighter | Lantern |
+| Paper Moon | every pattern scores at level 1; no Constellations, Star Packs or level-up items; debts 10% lighter | Plain |
+| Penny Pincher | start with $0; no interest; rounds pay $1 more | Plain |
+| Glass Loom | every starting tile, and every market tile, is Glass; Glass shatters 1 in 8 instead of 1 in 4 | Plain |
 | Fortune's Fool | +2 Fortune slots, start with 2 Fortunes and gain one every Night; hand size −1; debts 25% heavier | Plain |
 
 `scripts/challenge-probe.ts` compares the bot's win rate on each challenge with a plain Debt 1 run. The aim is that each challenge is about as hard as a plain run or a little harder, while feeling different.
