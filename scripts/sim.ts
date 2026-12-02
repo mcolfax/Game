@@ -48,4 +48,5 @@ for (const greedy of [false, true]) {
   console.log(`per tally  p10=${q(0.1)} p50=${q(0.5)} p90=${q(0.9)}  (3 tallies ≈ ${q(0.5) * 3})`);
 }
 console.log('\nTargets:');
-for (let n = 1; n <= NIGHTS; n++) console.log(`night ${n}: ${[0, 1, 2].map((h) => targetFor(n, h)).join(' / ')}`);
+const probe = newRun('PROBE');
+for (let n = 1; n <= NIGHTS; n++) console.log(`night ${n}: ${[0, 1, 2].map((h) => targetFor(probe, n, h)).join(' / ')}`);

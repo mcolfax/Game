@@ -58,15 +58,17 @@ export function classify(f: Face[]): PatternId | null {
   return null;
 }
 
-const ALL_FACES: Face[] = REAL_SUITS.flatMap((suit) =>
+export const ALL_FACES: Face[] = REAL_SUITS.flatMap((suit) =>
   Array.from({ length: 9 }, (_, i) => ({ suit, rank: i + 1 })),
 );
 
-/** Best pattern for three tiles; omens are wild and resolve to whatever helps most. */
-export function evaluateLine(tiles: Tile[]): { pattern: PatternId; faces: Face[] } | null {
-  const options: Face[][] = tiles.map((t) =>
-    t.suit === 'omen' ? ALL_FACES : [{ suit: t.suit, rank: t.rank }],
-  );
+export function plainFaces(t: Tile): Face[] {
+  return t.suit === 'omen' ? ALL_FACES : [{ suit: t.suit, rank: t.rank }];
+}
+
+/** Best pattern for three tiles; wild tiles resolve to whatever helps most. */
+export function evaluateLine(tiles: Tile[], facesOf: (t: Tile) => Face[] = plainFaces): { pattern: PatternId; faces: Face[] } | null {
+  const options: Face[][] = tiles.map(facesOf);
   let best: { pattern: PatternId; faces: Face[] } | null = null;
   let bestIdx = 99;
   for (const a of options[0])

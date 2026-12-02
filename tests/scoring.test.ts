@@ -1,11 +1,13 @@
 import { describe, it, expect } from 'vitest';
 import { classify, evaluateLine } from '../src/game/patterns';
-import { newRun, place, applyTally, burn, buy, collectReward } from '../src/game/run';
+import { newRun, place, applyTally, burn, buy, collectReward, makeSpiritTile, checkBuy, upgradeSpirit, sellSpirit, spirits } from '../src/game/run';
+import { SPIRITS } from '../src/game/spirits';
+import { SATCHELS } from '../src/game/satchels';
 import { scoreTally } from '../src/game/scoring';
 import type { RunState, Tile } from '../src/game/types';
 
 const f = (suit: 'coin' | 'moon' | 'knot', rank: number) => ({ suit, rank });
-const tile = (id: number, suit: Tile['suit'], rank: number, enh: Tile['enh'] = 'none'): Tile => ({ id, suit, rank, enh });
+const tile = (id: number, suit: Tile['suit'], rank: number, enh: Tile['enh'] = 'none'): Tile => ({ id, suit, rank, enh, edition: 'base' });
 
 describe('patterns', () => {
   it('classifies each pattern', () => {
@@ -51,7 +53,7 @@ describe('scoring', () => {
 
   it('trinkets and enhancements apply', () => {
     const run = newRun('TEST');
-    run.trinkets.push({ uid: 999, id: 'paper_lantern', n: 0 });
+    run.trinkets.push({ uid: 999, id: 'paper_lantern', n: 0, edition: 'base' });
     fillGrid(run, [
       null, null, null,
       tile(1, 'coin', 5), tile(2, 'moon', 5, 'inked'), tile(3, 'knot', 5),
@@ -92,5 +94,97 @@ describe('scoring', () => {
     run.gold = 3;
     expect(buy(run, 0)).toBe(true);
     expect(run.levels.pair).toBe(2);
+  });
+});
+
+describe('spirit tiles', () => {
+  const grid9 = (run: RunState, mid: Tile) => [
+    tile(101, 'coin', 9), tile(102, 'moon', 1), tile(103, 'knot', 5),
+    tile(104, 'coin', 4), mid, tile(106, 'knot', 4),
+    tile(107, 'moon', 8), tile(108, 'knot', 2), tile(109, 'coin', 6),
+  ];
+
+  it('every spirit scores without throwing at every level', () => {
+    for (const def of SPIRITS) for (let lvl = 1; lvl <= 3; lvl++) {
+      const run = newRun('SPIRITS');
+      const sp = makeSpiritTile(run, def.id, 'base', lvl);
+      fillGrid(run, grid9(run, sp));
+      run.hand = [makeSpiritTile(run, def.id, 'base', lvl)];
+      const res = scoreTally(run);
+      expect(Number.isFinite(res.total)).toBe(true);
+      expect(def.desc(lvl, 0).length).toBeGreaterThan(5);
+    }
+  });
+
+  it('Lantern Boy adds Mult that grows with level', () => {
+    const base = newRun('LB');
+    fillGrid(base, grid9(base, tile(105, 'coin', 3)));
+    const plain = scoreTally(base).mult;
+    const run = newRun('LB');
+    const lb = makeSpiritTile(run, 'lantern_boy', 'base', 2);
+    fillGrid(run, grid9(run, lb));
+    const res = scoreTally(run);
+    const linesWithCenter = res.lines.filter((l) => l.line.cells.includes(4)).length;
+    expect(res.mult).toBe(plain + 5 * linesWithCenter);
+  });
+
+  it('Twin Sisters is wild between suits', () => {
+    const run = newRun('TW');
+    const tw = makeSpiritTile(run, 'twin_sisters');
+    run.grid = [tile(1, 'moon', 2), tw, tile(3, 'moon', 2), null, null, null, null, null, null];
+    expect(scoreTally(run).lines[0].pattern).toBe('echo');
+  });
+
+  it('Dyer permanently converts neighbors when placed', () => {
+    const run = newRun('DY');
+    run.grid = Array(9).fill(null);
+    const n1 = tile(1, 'coin', 3); const n2 = tile(2, 'knot', 4);
+    run.grid[1] = n1; run.grid[3] = n2;
+    run.hand = [makeSpiritTile(run, 'dyer', 'base', 2)];
+    place(run, 0, 4);
+    expect([n1.suit, n2.suit]).toEqual(['moon', 'moon']);
+    expect(run.log.length).toBe(1);
+  });
+
+  it('held spirits fire only from the hand', () => {
+    const run = newRun('WW');
+    fillGrid(run, grid9(run, tile(105, 'coin', 3)));
+    const without = scoreTally(run).mult;
+    run.hand = [makeSpiritTile(run, 'weeping_willow')];
+    expect(scoreTally(run).mult).toBeCloseTo(without * 1.5, 1);
+  });
+
+  it('buying a duplicate merges and levels up; upgrade and sell work', () => {
+    const run = newRun('MERGE');
+    run.phase = 'shop';
+    run.gold = 100;
+    run.bag.push(makeSpiritTile(run, 'peddler'));
+    run.shop = [{ kind: 'spirit', tile: makeSpiritTile(run, 'peddler'), edition: 'base', cost: 5, sold: false }];
+    expect(checkBuy(run, 0).label).toContain('Merge');
+    expect(buy(run, 0)).toBe(true);
+    const owned = spirits(run);
+    expect(owned.length).toBe(1);
+    expect(owned[0].spirit!.level).toBe(2);
+    expect(upgradeSpirit(run, owned[0].id)).toBe(true);
+    expect(owned[0].spirit!.level).toBe(3);
+    expect(upgradeSpirit(run, owned[0].id)).toBe(false);
+    expect(sellSpirit(run, owned[0].id)).toBe(true);
+    expect(spirits(run).length).toBe(0);
+  });
+
+  it('editions apply when tiles score', () => {
+    const run = newRun('ED');
+    const a = tile(1, 'coin', 5); a.edition = 'lacquer';
+    run.grid = [a, tile(2, 'moon', 5), tile(3, 'knot', 5), null, null, null, null, null, null];
+    const res = scoreTally(run);
+    expect(res.mult).toBe(5 + 8);
+  });
+
+  it('every satchel starts a valid run', () => {
+    for (const s of SATCHELS) for (const debt of [1, 6]) {
+      const run = newRun({ seedText: 'S', satchelId: s.id, debt });
+      expect(run.hand.length).toBeGreaterThan(0);
+      expect(run.target).toBeGreaterThan(0);
+    }
   });
 });

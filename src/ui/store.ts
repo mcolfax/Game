@@ -1,0 +1,45 @@
+import type { RunState } from '../game/types';
+import { loadProfile, type Profile } from '../game/profile';
+
+export type Screen = 'menu' | 'setup' | 'game' | 'training' | 'collection' | 'records';
+export type Modal = null | 'bag' | 'eraser' | 'help' | 'welcome' | 'abandon';
+export type CollectionTab = 'spirits' | 'trinkets' | 'collectors' | 'variants' | 'satchels';
+
+export interface TutState {
+  lessonId: string;
+  step: number;
+  count: Record<string, number>;
+  complete: boolean;
+}
+
+export const S = {
+  screen: 'menu' as Screen,
+  run: null as RunState | null,
+  profile: loadProfile() as Profile,
+  tut: null as TutState | null,
+  unlockedNow: [] as string[],
+  ui: {
+    selected: [] as number[],
+    animating: false,
+    modal: null as Modal,
+    speed: 1,
+    muted: false,
+    seedInput: '',
+    openTrinket: -1,
+    lastTotal: null as number | null,
+    setup: { satchelId: 'plain', debt: 1 },
+    collectionTab: 'spirits' as CollectionTab,
+    collectionLevel: 1,
+  },
+};
+
+const SETTINGS_KEY = 'dttm.settings';
+try {
+  const s = JSON.parse(localStorage.getItem(SETTINGS_KEY) ?? '{}');
+  if (typeof s.speed === 'number') S.ui.speed = s.speed;
+  if (typeof s.muted === 'boolean') S.ui.muted = s.muted;
+} catch { /* storage unavailable */ }
+
+export function saveSettings() {
+  try { localStorage.setItem(SETTINGS_KEY, JSON.stringify({ speed: S.ui.speed, muted: S.ui.muted })); } catch { /* ignore */ }
+}

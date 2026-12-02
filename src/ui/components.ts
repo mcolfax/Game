@@ -1,0 +1,129 @@
+// Shared HTML building blocks: tiles, spirit/trinket cards and tooltip content.
+import type { Edition, Enh, RunState, Tile, TrinketInst } from '../game/types';
+import { TRINKET_BY_ID } from '../game/trinkets';
+import { SPIRIT_BY_ID, type SpiritDef } from '../game/spirits';
+import { EDITIONS } from '../game/editions';
+import { suitSvg } from './icons';
+
+export const ENH_INFO: Record<Enh, { label: string; desc: string }> = {
+  none: { label: '', desc: '' },
+  gilded: { label: 'Gilded', desc: 'Earns $1 when it scores (once per Tally).' },
+  inked: { label: 'Inked', desc: '+20 Chips each time it scores.' },
+  ember: { label: 'Ember', desc: '+4 Mult each time it scores.' },
+  glass: { label: 'Glass', desc: '×1.5 Mult each time it scores. 1 in 4 chance to shatter after the Tally.' },
+};
+
+export const SUIT_NAME = { coin: 'Coin', moon: 'Moon', knot: 'Knot', omen: 'Omen' } as const;
+
+/** Force text (not emoji) presentation for symbol glyphs. */
+export const g = (glyph: string) => `${glyph}︎`;
+
+export const esc = (s: string) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/"/g, '&quot;');
+
+export function tileName(t: Tile): string {
+  if (t.spirit) return SPIRIT_BY_ID[t.spirit.id].name;
+  if (t.suit === 'omen') return 'Omen';
+  return `${t.rank} of ${SUIT_NAME[t.suit]}s`;
+}
+
+export function faceLabel(t: Tile): string {
+  return t.suit === 'omen' ? 'Wild' : `${t.rank} of ${SUIT_NAME[t.suit]}s`;
+}
+
+function pips(level: number): string {
+  return `<span class="pips">${[1, 2, 3].map((i) => `<i class="${i <= level ? 'on' : ''}"></i>`).join('')}</span>`;
+}
+
+export function tileHtml(t: Tile, opts: { hidden?: boolean; cls?: string; attrs?: string } = {}): string {
+  const hidden = opts.hidden && t.suit !== 'omen';
+  const sp = t.spirit ? SPIRIT_BY_ID[t.spirit.id] : null;
+  const ed = t.edition !== 'base' ? `ed-${t.edition}` : '';
+  const tip = `data-tip="tile:${t.id}"`;
+  if (sp) {
+    return `<div class="tile spirit rar-${sp.rarity} suit-${hidden ? 'hidden' : t.suit} ${ed} ${opts.cls ?? ''}" ${tip} ${opts.attrs ?? ''}>
+      <span class="rank">${hidden || t.suit === 'omen' ? '' : t.rank}</span>
+      <span class="mini-suit">${hidden ? '' : suitSvg(t.suit, 14)}</span>
+      <span class="sg">${g(sp.glyph)}</span>
+      <span class="sname">${sp.name}</span>
+      ${pips(t.spirit!.level)}
+    </div>`;
+  }
+  return `<div class="tile suit-${hidden ? 'hidden' : t.suit} enh-${t.enh} ${ed} ${opts.cls ?? ''}" ${hidden ? '' : tip} ${opts.attrs ?? ''}>
+    <span class="rank">${t.suit === 'omen' ? '' : t.rank}</span>
+    <span class="glyph">${hidden ? '<b>?</b>' : suitSvg(t.suit)}</span>
+    ${t.enh !== 'none' ? `<span class="enh-badge">${ENH_INFO[t.enh].label}</span>` : ''}
+  </div>`;
+}
+
+export function editionTag(e: Edition): string {
+  return e === 'base' ? '' : `<span class="ed-tag ed-${e}">${EDITIONS[e].name}</span>`;
+}
+
+export function spiritInfoHtml(d: SpiritDef, level: number, edition: Edition, n = 0): string {
+  return `<div class="info spirit-info">
+    <div class="info-head"><span class="info-glyph rar-${d.rarity}">${g(d.glyph)}</span>
+      <div><b>${d.name}</b><small>${d.rarity} spirit · Lv ${level}</small></div></div>
+    <div class="tags"><span class="tag">${d.trigger}</span><span class="tag imp">${d.impact}</span>${editionTag(edition)}</div>
+    <p>${d.desc(level, n)}</p>
+    ${edition !== 'base' ? `<p class="ed-line">${EDITIONS[edition].name}: ${EDITIONS[edition].tileDesc}</p>` : ''}
+    <p class="face">Counts as: ${d.suit === 'omen' ? 'any tile (wild)' : `${d.rank} of ${SUIT_NAME[d.suit]}s`}${d.faces && d.suit !== 'omen' ? ' (and more, see ability)' : ''}</p>
+    ${level < 3 ? `<p class="next-lv">Lv ${level + 1}: ${d.desc(level + 1, n)}</p>` : ''}
+    <p class="flavor">“${d.flavor}”</p>
+  </div>`;
+}
+
+export function trinketInfoHtml(t: { id: string; edition: Edition; n?: number }, run: RunState | null): string {
+  const d = TRINKET_BY_ID[t.id];
+  const desc = d.liveDesc && run ? d.liveDesc({ uid: 0, id: t.id, n: t.n ?? 0, edition: t.edition }, run) : d.desc;
+  return `<div class="info">
+    <div class="info-head"><span class="info-glyph rar-${d.rarity}">${g(d.glyph)}</span><div><b>${d.name}</b><small>${d.rarity} trinket</small></div></div>
+    ${t.edition !== 'base' ? `<div class="tags">${editionTag(t.edition)}</div>` : ''}
+    <p>${desc}</p>
+    ${t.edition !== 'base' ? `<p class="ed-line">${EDITIONS[t.edition].name}: ${EDITIONS[t.edition].trinketDesc}</p>` : ''}
+  </div>`;
+}
+
+export function plainTileInfo(t: Tile): string {
+  const lines = [`<b>${t.suit === 'omen' ? 'Omen' : faceLabel(t)}</b>`];
+  if (t.suit === 'omen') lines.push('<p>Wild: counts as whatever tile makes each line best. Gives 5 Chips.</p>');
+  else lines.push(`<p>Scores ${t.rank} Chips each time its line scores.</p>`);
+  if (t.enh !== 'none') lines.push(`<p><span class="tag">${ENH_INFO[t.enh].label}</span> ${ENH_INFO[t.enh].desc}</p>`);
+  if (t.edition !== 'base') lines.push(`<p>${editionTag(t.edition)} ${EDITIONS[t.edition].tileDesc}</p>`);
+  return `<div class="info">${lines.join('')}</div>`;
+}
+
+/** Find a tile anywhere the player can see it. */
+export function findTile(run: RunState | null, id: number): Tile | undefined {
+  if (!run) return undefined;
+  return (
+    run.hand.find((t) => t.id === id) ??
+    run.grid.find((t) => t?.id === id) ??
+    run.bag.find((t) => t.id === id) ??
+    run.shop.find((s) => s.tile?.id === id)?.tile ??
+    undefined
+  ) as Tile | undefined;
+}
+
+export function tipContent(key: string, run: RunState | null): string | null {
+  const [kind, a, b, c] = key.split(':');
+  if (kind === 'tile') {
+    const t = findTile(run, Number(a));
+    if (!t) return null;
+    return t.spirit ? spiritInfoHtml(SPIRIT_BY_ID[t.spirit.id], t.spirit.level, t.edition, t.spirit.n) : plainTileInfo(t);
+  }
+  if (kind === 'spirit') return spiritInfoHtml(SPIRIT_BY_ID[a], Number(b) || 1, (c as Edition) || 'base');
+  if (kind === 'trinket') {
+    const inst = run?.trinkets.find((t) => t.uid === Number(a));
+    return inst ? trinketInfoHtml(inst, run) : null;
+  }
+  if (kind === 'trinketdef') return trinketInfoHtml({ id: a, edition: (b as Edition) || 'base' }, run);
+  return null;
+}
+
+export function trinketSlotHtml(t: TrinketInst, opts: { disabled?: boolean; open?: boolean; body: string }): string {
+  const d = TRINKET_BY_ID[t.id];
+  return `<div class="trinket rarity-${d.rarity} ed-${t.edition} ${opts.disabled ? 'disabled' : ''} ${opts.open ? 'open' : ''}" data-trinket="${t.uid}" data-act="trinket" data-uid="${t.uid}">
+    <span class="tg">${g(d.glyph)}</span>
+    <div class="tip">${opts.body}</div>
+  </div>`;
+}

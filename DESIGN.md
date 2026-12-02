@@ -73,10 +73,13 @@ The starting bag has 27 tiles: Coins, Moons and Knots numbered 1–9. Echo needs
   tempts you to spend.
 
 ### Night Market (shop)
-- 2 **Trinkets** (passive powers, max 5 slots, order matters, sell for half)
-- 2 **Tiles** (often enhanced, sometimes an Omen)
-- 2 **Constellations** (level up a pattern)
-- **Reroll** ($2, +$1 each time) and **Erase** a tile from your bag ($3, once per visit)
+Between hours you visit the Night Market. It has six stalls:
+- 2 **Trinkets**, which are passive powers on your rack. You get 5 slots, order matters, and you can sell them for half. They can come with an Edition.
+- 2 **Spirit Tiles** (see below). Legendary spirits only appear from Night 3.
+- 1 **Tile** for your bag. These are often enhanced, sometimes have an Edition, and are sometimes an Omen.
+- 1 **Constellation**, which levels up a pattern.
+- You can also **Reroll** ($2, +$1 each time) or **Erase** a plain tile from your bag ($3, once per visit).
+- The **Spirit shelf** lists every spirit you own, with buttons to Upgrade or Sell each one.
 
 ### Collectors (bosses)
 The Tax Man (center sealed), The Fog (hand suits hidden), The Ox (−1 Tally), The Weaver (no diagonals),
@@ -92,6 +95,131 @@ These are grouped into build archetypes so runs have identity:
 - **Contrarian builds:** Empty Bowl (rewards *empty* cells), Moth Wing (rewards few lines), Lone Lamp (rewards empty trinket slots)
 - **Economy:** Coin Purse, Pawn Ticket, Old Ledger, Gilded tiles
 - **Rules:** Blank Domino (+hand), Spare Match (+burn), Hourglass (+tally)
+
+## Spirit Tiles (the Joker layer)
+Spirit Tiles are named tiles with abilities. They go into your bag and get drawn like any other tile, so
+*where* and *whether* you play them is part of the puzzle. Every spirit still has its own suit and number,
+so it also counts toward patterns.
+
+**Owning them**
+- **Buying:** from the market, priced $4–12 by rarity, plus the cost of any Edition.
+- **Holding:** you can keep 5 at once (the Lantern Satchel allows 6).
+- **Merging:** buy a copy of a spirit you already own and the two merge into a higher level.
+- **Upgrading:** pay to raise a spirit by one level at the shelf (cost = its price + 2 × its current level).
+- **Levels:** each spirit has 3 levels, and every level makes its numbers stronger.
+- **Selling:** sells for half its price, plus $2 for each level above 1.
+- **Erasing:** spirits can't be erased from your bag. Selling is the only way to remove one.
+
+**Triggers:** these say *when* an ability fires.
+
+| Trigger | Meaning |
+|---|---|
+| When scored | Fires each time the spirit scores in a line, so it can fire up to 4 times from the center. |
+| On the Loom | A passive effect while the spirit sits on the grid: an aura on nearby tiles, an effect per line, or one at the end of the Tally. |
+| On place | Fires once, the moment you place the spirit. Example: dyeing or inking neighboring tiles permanently. |
+| While held | Only works if the spirit stays **in your hand** when you Tally. You give up a cell to use it. |
+| End of hour | Pays out at the reward screen. |
+| Passive | Changes what the tile counts as (wilds). |
+
+**Impact types:** these say *what* an ability does. The types are Chips, Mult, ×Mult, Retrigger,
+Economy, Transform, Wild, Scaling and Hand.
+
+**Roster:** 32 spirits in four rarities (10 common, 12 uncommon, 6 rare, 4 legendary).
+- **Common:** simple flat bonuses, plus a first taste of each trigger. Includes Lantern Boy, Tea Auntie, Paper Crane (held) and Night Porter (on place).
+- **Uncommon:** position play and bag-shaping.
+  - Position play: Bell Ringer (its row scores again), Acrobat (center ×1.5), Gatekeeper (corners), Fortune Teller (diagonals).
+  - Bag-shaping: The Dyer and The Engraver, which permanently transform neighboring tiles.
+  - Wild: Twin Sisters (a 2 that is both a Coin and a Moon).
+  - Scaling: Ox-Cart Driver, which gains Mult every time it scores.
+  - Economy: Moneylender and Pickpocket.
+- **Rare:** effects that change how you build.
+  - The Moon's Clerk: ×Mult for each *different* pattern scored.
+  - Paper Tiger: neighboring tiles score again.
+  - Weeping Willow: ×1.5 while held.
+  - Star Chart: can level up patterns as you play.
+  - Hollow Mask: a wild tile that also adds Chips.
+- **Legendary:** game-warping effects.
+  - The Old Moon: ×1.1 for every line.
+  - Lady of Lanterns: every tile scores again.
+  - The Debt Collector: ×Mult that scales with your gold, which works against spending.
+  - Thunder Kirin: every Triad and Echo adds its pattern value 2 times.
+
+**Scoring order:** each scoring line goes through these steps in order. The tutorial and the in-game Rules screen use the same order.
+1. The pattern adds its Chips and Mult. Some effects make it count more than once.
+2. Each tile scores once, plus one extra time for each retrigger that applies to it (Eclipse, trinkets, spirits). Each time it scores, it adds:
+   - its number in Chips
+   - its enhancement
+   - its Edition
+   - its own ability
+   - auras from nearby spirits
+   - effects from trinkets
+3. Line effects fire, first from spirits and then from trinkets.
+
+After all lines have scored:
+- Spirits still in your hand fire their held abilities.
+- Spirits on the Loom fire their end-of-Tally abilities.
+- Trinkets fire in rack order, left to right.
+- Glass tiles may shatter.
+
+## Editions
+Editions are rare cosmetic finishes that also add power. They appear on Tiles, Spirit Tiles and Trinkets.
+
+| Edition | On a tile | On a trinket | Look |
+|---|---|---|---|
+| Gilt | +40 Chips when scored | +40 Chips every Tally | gold-leaf sheen |
+| Lacquered | +8 Mult when scored | +8 Mult every Tally | red lacquer gloss |
+| Moonlit | ×1.5 Mult when scored | ×1.5 Mult every Tally | iridescent pearl |
+| Eclipse | scores one extra time | +1 trinket slot | inverted colours |
+
+## Run structure and meta-progression
+- **A run** lasts 8 Nights, and each Night has 3 hours: Dusk, Midnight, and a Collector boss.
+  - The Moon's Tithe is due after each Collector.
+  - Beating Night 8 wins the run. You can then keep going into **Endless** mode, where targets keep scaling.
+- **Satchels** (starting bags) are unlocked through play:
+
+| Satchel | Unlock | Twist |
+|---|---|---|
+| Plain | always | the standard 27-tile bag |
+| Lantern | reach Night 2 | starts with a common spirit; +1 spirit slot |
+| Tide | reach Night 3 | no Knots; two of every Moon |
+| Merchant's Purse | reach Night 4 | start with $14; tithe +$3 |
+| Gambler's Pouch | reach Night 5 | +3 Omens and Stray Cat; hand −1 |
+| Ascetic's Bowl | win once | only tiles 1–6; +1 Tally every hour |
+| Eclipse | win on Debt 2+ | starts with an Eclipse uncommon spirit; targets ×1.2 |
+
+- **Debts** are difficulty levels. Each one includes the rules of every level below it.
+  - Debt 1: no extra rules.
+  - Debt 2: Collector hours need 25% more.
+  - Debt 3: one fewer Burn.
+  - Debt 4: the tithe is ×1.5.
+  - Debt 5: market prices +$1.
+  - Debt 6: all debts (score targets) ×1.3.
+  - Winning at your highest Debt unlocks the next one.
+- **Saving:** the run auto-saves after every action. **Continue** on the main menu resumes it.
+- **Records:** the Records screen tracks runs, wins, best Tally, furthest Night, highest Debt beaten, and the last 25 runs.
+- **Collection:** a compendium of spirits, trinkets, Collectors, editions and satchels.
+  - Spirits, trinkets and Collectors stay greyed out until you've seen them in a run.
+  - Spirits can be previewed at any level.
+- **Seeds:** you can enter a seed to replay a run with the same draws.
+
+## Onboarding and Training
+- **Welcome:** on first launch, a modal offers the first lesson or lets you skip straight to a run.
+- **Training Grounds:** available from the main menu at any time. It has 7 hands-on lessons, each with a fixed setup and a coach:
+  1. First Weave: placing tiles, reading lines, your first Tally.
+  2. Patterns & Crossing Lines: Triads, Chains, and one tile scoring in several lines.
+  3. Burning Bad Draws.
+  4. Spirit Tiles: when-scored, position, on-place and held abilities.
+  5. Trinkets & Order.
+  6. The Night Market: buy, merge, upgrade, sell, editions, interest.
+  7. Collectors & the Tithe.
+- **How lessons work:**
+  - The coach highlights the relevant UI and waits for you to actually do the thing before moving on.
+  - Lessons can be replayed and have no effect on your runs.
+  - Completed lessons are ticked off.
+- **Quick Reference:** a panel below the lessons on the Training screen covers scoring order, enhancements, editions and economy.
+- **In-run tips:** one-time tips appear the first time you meet each new system (first spirit, first market, first boss, and so on).
+  - They show one at a time and fade on their own.
+- **Tooltips:** hovering any tile, spirit or trinket shows its full ability, its next level, and its Edition.
 
 ## Art direction: "Ink & Gold Night Market"
 - Deep indigo night sky with a warm moon glow and sparse stars. Not neon, not CRT.
@@ -110,7 +238,7 @@ needs trinket synergies and upgraded patterns. This is a first pass and needs pl
 ## Roadmap to Steam
 1. **Feel pass:** drag-and-drop polish, screen shake, line-trace animation, a real music loop, juicier number popups.
 2. **Content:** about 60 trinkets, 15 Collectors, tile "stamps" (seals), consumable "Fortunes" (one-shot spells), booster-style tile packs.
-3. **Meta:** run save/resume, unlockable starting bags (e.g. "Moon-heavy", "No Knots"), ascending difficulty "Debts", run history.
+3. **Meta:** ~~run save/resume, unlockable satchels, Debts, run history~~ (done in v0.2). Next: achievements, daily seeded run, more spirits (target ~80).
 4. **Art:** commission or paint final tile and trinket art, Collector portraits, an animated Moon on the HUD.
 5. **Ship:** wrap the web build with **Tauri** (small binaries) or **Electron + steamworks.js** (simplest
    Steam API path for achievements and cloud saves). The Vite build uses relative paths for this reason.

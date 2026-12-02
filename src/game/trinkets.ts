@@ -1,6 +1,7 @@
 import type { TrinketDef } from './types';
 import { int, pick } from './rng';
 import { REAL_SUITS } from './patterns';
+import { trinketSlots } from './run';
 
 const CORNERS = [0, 2, 6, 8];
 
@@ -132,7 +133,7 @@ export const TRINKETS: TrinketDef[] = [
     id: 'lone_lamp', name: 'Lone Lamp', glyph: '⚲', rarity: 'rare', cost: 7,
     desc: '×1.5 Mult for each empty trinket slot (counting this one as filled).',
     onEnd: (c, t) => {
-      const empty = c.run.maxTrinkets - c.run.trinkets.length;
+      const empty = trinketSlots(c.run) - c.run.trinkets.length;
       if (empty > 0) c.xMult(Math.pow(1.5, empty), { trinketUid: t.uid });
     },
   },

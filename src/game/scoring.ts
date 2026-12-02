@@ -1,6 +1,7 @@
 import type { Face, LineDef, LineResult, PatternId, RunState, ScoreCtx, ScoreEvent, Src, Tile, Tone } from './types';
-import { LINES, PATTERNS, evaluateLine, patternValue } from './patterns';
+import { LINES, PATTERNS, evaluateLine, patternValue, plainFaces } from './patterns';
 import { TRINKET_BY_ID } from './trinkets';
+import { SPIRIT_BY_ID, type SpiritDef } from './spirits';
 import { chance } from './rng';
 import { activeBoss, activeTrinkets } from './run';
 
@@ -18,6 +19,12 @@ export function tileChips(t: Tile): number {
   return t.suit === 'omen' ? 5 : t.rank;
 }
 
+/** All faces a tile may count as (spirits can be partially or fully wild). */
+export function tileFaces(t: Tile): Face[] {
+  const def = t.spirit ? SPIRIT_BY_ID[t.spirit.id] : undefined;
+  return def?.faces ? def.faces(t.spirit!.level) : plainFaces(t);
+}
+
 export interface LinePreview {
   line: LineDef;
   disabled: boolean;
@@ -32,19 +39,34 @@ export function previewLines(run: RunState): LinePreview[] {
     const tiles = line.cells.map((c) => run.grid[c]);
     const full = tiles.every((t) => t !== null);
     const disabled = !!boss?.lineDisabled?.(line);
-    const ev = full ? evaluateLine(tiles as Tile[]) : null;
+    const ev = full ? evaluateLine(tiles as Tile[], tileFaces) : null;
     return { line, disabled, full, pattern: ev?.pattern ?? null };
   });
 }
 
+interface OnBoard {
+  tile: Tile;
+  cell: number;
+  def: SpiritDef;
+}
+
 /**
  * Score the current grid. Produces an ordered event list (for the UI to animate)
- * and the final result. Mutates scaling trinket counters and consumes RNG; does not
- * touch score/gold/grid — see applyTally in run.ts.
+ * and the final result. Mutates scaling counters, pattern levels (Star Chart) and
+ * consumes RNG; does not touch score/gold/grid — see applyTally in run.ts.
+ *
+ * Order: lines (rows, columns, diagonals) → per line: pattern value, then each tile
+ * (number, enhancement, edition, its own ability, spirit auras, trinkets) → line
+ * reactions → spirits held in hand → spirits on the Loom → trinkets (edition first).
  */
 export function scoreTally(run: RunState): ScoreResult {
   const boss = activeBoss(run);
   const trinkets = activeTrinkets(run).map((t) => ({ t, def: TRINKET_BY_ID[t.id] }));
+  const spirits: OnBoard[] = [];
+  run.grid.forEach((tile, cell) => {
+    if (tile?.spirit) spirits.push({ tile, cell, def: SPIRIT_BY_ID[tile.spirit.id] });
+  });
+  const held = run.hand.filter((t) => t.spirit);
   const events: ScoreEvent[] = [];
 
   const ctx: ScoreCtx = {
@@ -57,9 +79,10 @@ export function scoreTally(run: RunState): ScoreResult {
     emptyCells: run.grid.filter((c, i) => c === null && !boss?.sealedCells?.includes(i)).length,
     isLastTally: run.talliesLeft === 1,
     blessed: null,
+    paidOnce: new Set(),
     addChips(n, src) { ctx.chips += n; push(`+${fmt(n)}`, 'chips', src); },
     addMult(n, src) { ctx.mult += n; push(`+${fmt(n)} Mult`, 'mult', src); },
-    xMult(n, src) { ctx.mult = round2(ctx.mult * n); push(`×${n % 1 ? n.toFixed(2).replace(/0$/, '') : n} Mult`, 'xmult', src); },
+    xMult(n, src) { ctx.mult = round2(ctx.mult * n); push(`×${fmtX(n)} Mult`, 'xmult', src); },
     addGold(n, src) { ctx.gold += n; push(`+$${n}`, 'gold', src); },
     note(text, src) { push(text, 'info', src); },
   };
@@ -70,19 +93,25 @@ export function scoreTally(run: RunState): ScoreResult {
 
   for (const { t, def } of trinkets) def.onStart?.(ctx, t);
 
-  const gildedPaid = new Set<number>();
   const glassScored = new Set<number>();
 
-  const scoreTile = (tile: Tile, face: Face, cell: number) => {
+  const scoreTile = (tile: Tile, face: Face, cell: number, line: LineResult) => {
     ctx.addChips(tileChips(tile), { cell });
     switch (tile.enh) {
       case 'inked': ctx.addChips(20, { cell }); break;
       case 'ember': ctx.addMult(4, { cell }); break;
       case 'glass': ctx.xMult(1.5, { cell }); glassScored.add(tile.id); break;
       case 'gilded':
-        if (!gildedPaid.has(tile.id)) { gildedPaid.add(tile.id); ctx.addGold(1, { cell }); }
+        if (!ctx.paidOnce.has(`g${tile.id}`)) { ctx.paidOnce.add(`g${tile.id}`); ctx.addGold(1, { cell }); }
         break;
     }
+    switch (tile.edition) {
+      case 'gilt': ctx.addChips(40, { cell }); break;
+      case 'lacquer': ctx.addMult(8, { cell }); break;
+      case 'moonlit': ctx.xMult(1.5, { cell }); break;
+    }
+    if (tile.spirit) SPIRIT_BY_ID[tile.spirit.id].onScored?.(ctx, tile, cell, line);
+    for (const s of spirits) s.def.aura?.(ctx, s.tile, s.cell, tile, cell);
     for (const { t, def } of trinkets) def.onTile?.(ctx, t, tile, face, cell);
   };
 
@@ -90,13 +119,15 @@ export function scoreTally(run: RunState): ScoreResult {
     if (boss?.lineDisabled?.(line)) continue;
     const tiles = line.cells.map((c) => run.grid[c]);
     if (tiles.some((t) => t === null)) continue;
-    const ev = evaluateLine(tiles as Tile[]);
+    const ev = evaluateLine(tiles as Tile[], tileFaces);
     if (!ev) continue;
     const res: LineResult = { line, pattern: ev.pattern, tiles: tiles as Tile[], faces: ev.faces };
     ctx.lines.push(res);
 
     const pv = patternValue(ev.pattern, run.levels[ev.pattern]);
-    const lineTimes = 1 + trinkets.reduce((a, { def }) => a + (def.retriggerLine?.(res) ?? 0), 0);
+    const lineTimes = 1
+      + trinkets.reduce((a, { def }) => a + (def.retriggerLine?.(res) ?? 0), 0)
+      + spirits.reduce((a, s) => a + (s.def.lineTimes?.(s.tile, s.cell, res) ?? 0), 0);
     for (let k = 0; k < lineTimes; k++) {
       ctx.chips += pv.chips;
       ctx.mult += pv.mult;
@@ -106,23 +137,39 @@ export function scoreTally(run: RunState): ScoreResult {
     res.tiles.forEach((tile, i) => {
       const cell = line.cells[i];
       const face = res.faces[i];
-      const times = 1 + trinkets.reduce((a, { def }) => a + (def.retriggerTile?.(tile, face, cell) ?? 0), 0);
-      for (let k = 0; k < times; k++) scoreTile(tile, face, cell);
+      const times = 1
+        + (tile.edition === 'eclipse' ? 1 : 0)
+        + trinkets.reduce((a, { def }) => a + (def.retriggerTile?.(tile, face, cell) ?? 0), 0)
+        + spirits.reduce((a, s) => a + (s.def.retrigger?.(s.tile, s.cell, tile, cell) ?? 0), 0);
+      for (let k = 0; k < times; k++) scoreTile(tile, face, cell, res);
     });
 
+    for (const s of spirits) s.def.onLine?.(ctx, s.tile, s.cell, res);
     for (const { t, def } of trinkets) def.onLine?.(ctx, t, res);
   }
 
-  for (const { t, def } of trinkets) def.onEnd?.(ctx, t);
+  for (const h of held) SPIRIT_BY_ID[h.spirit!.id].onHeld?.(ctx, h);
+  for (const s of spirits) s.def.onEnd?.(ctx, s.tile, s.cell);
+
+  for (const { t, def } of trinkets) {
+    const src = { trinketUid: t.uid };
+    if (t.edition === 'gilt') ctx.addChips(40, src);
+    else if (t.edition === 'lacquer') ctx.addMult(8, src);
+    else if (t.edition === 'moonlit') ctx.xMult(1.5, src);
+    def.onEnd?.(ctx, t);
+  }
 
   if (boss?.scoreMult) ctx.xMult(boss.scoreMult, {});
 
   const shattered: number[] = [];
-  for (const id of glassScored) {
-    if (chance(run.rng, 0.25)) {
-      shattered.push(id);
-      const cell = run.grid.findIndex((g) => g?.id === id);
-      push('Shattered!', 'info', { cell });
+  const glassSafe = spirits.some((s) => s.def.protectsGlass);
+  if (!glassSafe) {
+    for (const id of glassScored) {
+      if (chance(run.rng, 0.25)) {
+        shattered.push(id);
+        const cell = run.grid.findIndex((g) => g?.id === id);
+        push('Shattered!', 'info', { cell });
+      }
     }
   }
 
@@ -134,8 +181,12 @@ function round2(n: number): number {
   return Math.round(n * 100) / 100;
 }
 
+function fmtX(n: number): string {
+  return Number.isInteger(n) ? `${n}` : `${round2(n)}`;
+}
+
 export function fmt(n: number): string {
-  if (n >= 1e9) return n.toExponential(2).replace('+', '');
+  if (n >= 1e12) return n.toExponential(2).replace('+', '');
   if (Number.isInteger(n)) return n.toLocaleString('en-US');
   return (Math.round(n * 10) / 10).toLocaleString('en-US');
 }

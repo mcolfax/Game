@@ -6,6 +6,13 @@ and diagonal as Chips × Mult, collect trinkets, and pay the Moon's tithe before
 Inspired by Balatro, CloverPit and Dungeons & Degenerate Gamblers, with its own core mechanic: spatial
 tile placement where one tile can count toward up to four scoring lines at once.
 
+**v0.2 adds:**
+- **Spirit Tiles:** 32 named tiles with abilities, in 4 rarities, with 6 trigger types and 9 impact types. You can buy, merge, upgrade and sell them.
+- **Editions** (Gilt, Lacquered, Moonlit, Eclipse) on tiles, spirits and trinkets.
+- **Run options:** 7 unlockable Satchels and 6 Debt levels.
+- **Persistence:** run save/continue, Endless mode, Records and a Collection.
+- **Training Grounds:** 7 guided lessons, available from the main menu at any time.
+
 The full design doc is in **[DESIGN.md](DESIGN.md)**.
 
 ## Run it
@@ -24,13 +31,14 @@ npm run dev        # http://localhost:5173
 
 ## Controls
 - **Mouse:** click a hand tile, then an empty cell (or drag it there). Select several tiles and press **Burn** to redraw.
-- **Keyboard:** `1`–`7` select a hand tile · `Q W E / A S D / Z X C` place it on the grid · `B` burn · `Space` tally.
+- **Keyboard:** `1`–`9` select a hand tile · `Q W E / A S D / Z X C` place it on the grid · `B` burn · `Space` tally.
 
 ## Project layout
 ```
-src/game/   pure game logic (no DOM): rng, patterns, scoring, trinkets, bosses, run state machine
-src/ui/     inline SVG icons and a tiny WebAudio synth
-src/main.ts rendering, input and scoring animation
+src/game/   pure game logic (no DOM): rng, patterns, scoring, spirits, editions, satchels/debts,
+            trinkets, bosses, profile (meta save), run state machine
+src/ui/     views (menu, game, market, collection), tutorial engine, components, icons, audio
+src/main.ts controller: render loop, input, tooltips, toasts and the scoring animation
 tests/      vitest unit tests
 scripts/    balance simulator
 ```

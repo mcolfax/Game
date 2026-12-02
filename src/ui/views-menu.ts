@@ -1,0 +1,154 @@
+import { SATCHELS, SATCHEL_BY_ID, DEBTS } from '../game/satchels';
+import { SPIRITS } from '../game/spirits';
+import { TRINKETS } from '../game/trinkets';
+import { BOSSES } from '../game/bosses';
+import { EDITIONS } from '../game/editions';
+import { HOUR_NAMES } from '../game/run';
+import { fmt } from '../game/scoring';
+import { loadRun } from '../game/profile';
+import type { Edition } from '../game/types';
+import { S, type CollectionTab } from './store';
+import { g, spiritInfoHtml, trinketInfoHtml, ENH_INFO } from './components';
+import { moonArt, suitSvg } from './icons';
+import { LESSONS } from './tutorial';
+
+function backBar(title: string): string {
+  return `<header class="menu-bar"><button class="btn" data-act="menu">← Menu</button><h1>${title}</h1><span></span></header>`;
+}
+
+export function menuView(): string {
+  const saved = loadRun();
+  const p = S.profile;
+  const lessonsLeft = LESSONS.length - p.lessonsDone.length;
+  return `<div class="screen title">
+    <div class="title-inner">
+      ${moonArt()}
+      <h1>Debt to the <span>Moon</span></h1>
+      <p class="tag">A night-market roguelike of tiles, lines and lunar debt.</p>
+      <nav class="menu-list">
+        ${saved ? `<button class="btn primary big" data-act="continue">Continue <small>Night ${saved.night} · ${HOUR_NAMES[saved.hour]} · ${SATCHEL_BY_ID[saved.satchelId]?.name ?? ''}</small></button>` : ''}
+        <button class="btn ${saved ? '' : 'primary'} big" data-act="setup">New Run</button>
+        <button class="btn big" data-act="training">Training ${lessonsLeft > 0 ? `<small>${lessonsLeft} lesson${lessonsLeft > 1 ? 's' : ''} to go</small>` : '<small>all lessons complete ✓</small>'}</button>
+        <div class="menu-row">
+          <button class="btn" data-act="collection">Collection</button>
+          <button class="btn" data-act="records">Records</button>
+          <button class="btn" data-act="help">Rules</button>
+        </div>
+      </nav>
+      <p class="fine">Prototype v0.2 · ${p.runs} runs · ${p.wins} wins · keyboard: 1–9 select · Q W E / A S D / Z X C place · B burn · Space tally</p>
+    </div>
+  </div>`;
+}
+
+export function setupView(): string {
+  const p = S.profile;
+  const st = S.ui.setup;
+  const satchels = SATCHELS.map((s) => {
+    const open = s.unlocked(p);
+    return `<button class="satchel ${open ? '' : 'locked'} ${st.satchelId === s.id ? 'chosen' : ''}" ${open ? `data-act="pick-satchel" data-id="${s.id}"` : 'disabled'}>
+      <span class="sat-glyph">${open ? g(s.glyph) : '🔒︎'}</span>
+      <b>${s.name}</b>
+      <p>${open ? s.desc : `Locked — ${s.unlockText}`}</p>
+    </button>`;
+  }).join('');
+  const debts = DEBTS.map((d) => {
+    const open = d.level <= p.maxDebt;
+    return `<button class="debt ${open ? '' : 'locked'} ${st.debt === d.level ? 'chosen' : ''}" ${open ? `data-act="pick-debt" data-lv="${d.level}"` : 'disabled'} title="${d.desc}">
+      <b>${d.level}</b><span>${open ? d.name : 'Locked'}</span></button>`;
+  }).join('');
+  const chosenDebts = DEBTS.filter((d) => d.level <= st.debt && d.level > 1);
+  return `<div class="screen menu-screen">
+    ${backBar('New Run')}
+    <section class="setup">
+      <h2>Choose a Satchel</h2>
+      <p class="sub">Your starting bag of tiles. Reach new nights and win runs to unlock more.</p>
+      <div class="satchels">${satchels}</div>
+      <h2>Choose your Debt</h2>
+      <p class="sub">Higher Debts stack extra rules. Win at your highest Debt to unlock the next.</p>
+      <div class="debts">${debts}</div>
+      <div class="debt-rules">${chosenDebts.length ? chosenDebts.map((d) => `<span>• ${d.desc}</span>`).join('') : '<span>No extra rules.</span>'}</div>
+      <div class="setup-go">
+        <input id="seedInput" placeholder="Seed (optional)" maxlength="16" value="${S.ui.seedInput}" />
+        <button class="btn primary big" data-act="start">Begin the Night →</button>
+      </div>
+    </section>
+  </div>`;
+}
+
+export function trainingView(): string {
+  const done = new Set(S.profile.lessonsDone);
+  const nextIdx = LESSONS.findIndex((l) => !done.has(l.id));
+  const items = LESSONS.map((l, i) => `<li class="lesson ${done.has(l.id) ? 'done' : ''} ${i === nextIdx ? 'next' : ''}">
+      <span class="ln">${done.has(l.id) ? '✓' : i + 1}</span>
+      <div><b>${l.title}</b><p>${l.blurb}</p></div>
+      <button class="btn ${i === nextIdx ? 'primary' : ''}" data-act="start-lesson" data-id="${l.id}">${done.has(l.id) ? 'Replay' : 'Start'}</button>
+    </li>`).join('');
+  return `<div class="screen menu-screen">
+    ${backBar('Training Grounds')}
+    <section class="training">
+      <p class="sub">Short hands-on lessons with a guide. Each uses a fixed setup so you can focus on one idea. Replay any of them whenever you like — nothing here affects your runs.</p>
+      <ol class="lessons">${items}</ol>
+      <div class="ref">
+        <h2>Quick Reference</h2>
+        <div class="ref-grid">
+          <div><h4>Scoring order</h4><ol class="small">
+            <li>Lines in order: rows, columns, diagonals</li>
+            <li>Pattern Chips & Mult added</li>
+            <li>Each tile: number, enhancement, edition, its ability, nearby spirits, trinkets</li>
+            <li>Spirits held in hand</li><li>Spirits on the Loom</li><li>Trinkets, left to right</li></ol></div>
+          <div><h4>Enhancements</h4><ul class="small">${(['gilded', 'inked', 'ember', 'glass'] as const).map((e) => `<li><b>${ENH_INFO[e].label}</b> — ${ENH_INFO[e].desc}</li>`).join('')}</ul></div>
+          <div><h4>Editions</h4><ul class="small">${(['gilt', 'lacquer', 'moonlit', 'eclipse'] as Edition[]).map((e) => `<li><b>${EDITIONS[e].name}</b> — tile: ${EDITIONS[e].tileDesc} trinket: ${EDITIONS[e].trinketDesc}</li>`).join('')}</ul></div>
+          <div><h4>Economy</h4><ul class="small"><li>Hours pay $3 / $4 / $6</li><li>+$1 per unused Tally</li><li>Interest: $1 per $5 held, max $5</li><li>Tithe due after every Collector</li></ul></div>
+        </div>
+      </div>
+    </section>
+  </div>`;
+}
+
+export function collectionView(): string {
+  const p = S.profile;
+  const tab = S.ui.collectionTab;
+  const tabs: [CollectionTab, string][] = [['spirits', `Spirit Tiles ${p.seen.spirits.length}/${SPIRITS.length}`], ['trinkets', `Trinkets ${p.seen.trinkets.length}/${TRINKETS.length}`], ['collectors', `Collectors ${p.seen.bosses.length}/${BOSSES.length}`], ['variants', 'Editions & Enhancements'], ['satchels', 'Satchels']];
+  let body = '';
+  if (tab === 'spirits') {
+    const lvl = S.ui.collectionLevel;
+    body = `<div class="lv-toggle">Preview level: ${[1, 2, 3].map((l) => `<button class="mini ${l === lvl ? 'on' : ''}" data-act="col-level" data-lv="${l}">Lv ${l}</button>`).join('')}</div>
+      <div class="coll-grid">${(['common', 'uncommon', 'rare', 'legendary'] as const).map((rar) =>
+        SPIRITS.filter((s) => s.rarity === rar).map((s) => `<div class="coll-card ${p.seen.spirits.includes(s.id) ? '' : 'unseen'}">${spiritInfoHtml(s, lvl, 'base')}${p.seen.spirits.includes(s.id) ? '' : '<span class="unseen-tag">Not yet found</span>'}</div>`).join('')).join('')}</div>`;
+  } else if (tab === 'trinkets') {
+    body = `<div class="coll-grid">${TRINKETS.map((t) => `<div class="coll-card ${p.seen.trinkets.includes(t.id) ? '' : 'unseen'}">${trinketInfoHtml({ id: t.id, edition: 'base' }, null)}${p.seen.trinkets.includes(t.id) ? '' : '<span class="unseen-tag">Not yet found</span>'}</div>`).join('')}</div>`;
+  } else if (tab === 'collectors') {
+    body = `<div class="coll-grid">${BOSSES.map((b) => `<div class="coll-card ${p.seen.bosses.includes(b.id) ? '' : 'unseen'}"><div class="info"><div class="info-head"><span class="info-glyph boss-g">${g(b.glyph)}</span><div><b>${b.name}</b><small>Collector</small></div></div><p>${b.desc}</p></div>${p.seen.bosses.includes(b.id) ? '' : '<span class="unseen-tag">Not yet met</span>'}</div>`).join('')}</div>`;
+  } else if (tab === 'variants') {
+    const sample = (cls: string, label: string, desc: string) => `<div class="coll-card"><div class="variant-demo"><div class="tile suit-moon ${cls}"><span class="rank">5</span><span class="glyph">${suitSvg('moon')}</span></div></div><div class="info"><b>${label}</b><p>${desc}</p></div></div>`;
+    body = `<h3>Editions <small>(rare variants on tiles, Spirit Tiles and trinkets)</small></h3><div class="coll-grid">${(['gilt', 'lacquer', 'moonlit', 'eclipse'] as Edition[]).map((e) => sample(`ed-${e}`, EDITIONS[e].name, `On a tile: ${EDITIONS[e].tileDesc} On a trinket: ${EDITIONS[e].trinketDesc}`)).join('')}</div>
+      <h3>Enhancements <small>(on plain tiles)</small></h3><div class="coll-grid">${(['gilded', 'inked', 'ember', 'glass'] as const).map((e) => sample(`enh-${e}`, ENH_INFO[e].label, ENH_INFO[e].desc)).join('')}</div>`;
+  } else {
+    body = `<div class="coll-grid">${SATCHELS.map((s) => `<div class="coll-card ${s.unlocked(p) ? '' : 'unseen'}"><div class="info"><div class="info-head"><span class="info-glyph">${g(s.glyph)}</span><div><b>${s.name}</b><small>${s.unlocked(p) ? 'Unlocked' : s.unlockText}</small></div></div><p>${s.desc}</p></div></div>`).join('')}</div>`;
+  }
+  return `<div class="screen menu-screen">
+    ${backBar('Collection')}
+    <nav class="tabs">${tabs.map(([id, label]) => `<button class="tab ${tab === id ? 'on' : ''}" data-act="col-tab" data-id="${id}">${label}</button>`).join('')}</nav>
+    <section class="collection">${body}</section>
+  </div>`;
+}
+
+export function recordsView(): string {
+  const p = S.profile;
+  const rows = p.history.map((h) => `<tr class="${h.won ? 'won' : ''}">
+    <td>${new Date(h.date).toLocaleDateString()}</td><td>${SATCHEL_BY_ID[h.satchelId]?.name ?? h.satchelId}</td><td>${h.debt}</td>
+    <td>${h.won ? (h.endless ? `Won · endless to N${h.night}` : 'Won') : `Night ${h.night} · ${HOUR_NAMES[h.hour]}`}</td><td>${fmt(h.bestTally)}</td><td><code>${h.seed}</code></td></tr>`).join('');
+  return `<div class="screen menu-screen">
+    ${backBar('Records')}
+    <section class="records">
+      <div class="stat-tiles">
+        <div><label>Runs</label><b>${p.runs}</b></div><div><label>Wins</label><b>${p.wins}</b></div>
+        <div><label>Furthest night</label><b>${p.furthestNight}</b></div><div><label>Best Tally</label><b>${fmt(p.bestTally)}</b></div>
+        <div><label>Highest Debt won</label><b>${p.maxDebtWon || '—'}</b></div><div><label>Lessons</label><b>${p.lessonsDone.length}/${LESSONS.length}</b></div>
+      </div>
+      <h2>Recent runs</h2>
+      ${rows ? `<table class="history"><thead><tr><th>Date</th><th>Satchel</th><th>Debt</th><th>Result</th><th>Best Tally</th><th>Seed</th></tr></thead><tbody>${rows}</tbody></table>` : '<p class="muted">No runs yet. The Moon is waiting.</p>'}
+      <div class="danger"><button class="btn" data-act="reset-profile">Reset all progress…</button></div>
+    </section>
+  </div>`;
+}

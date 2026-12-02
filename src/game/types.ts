@@ -3,15 +3,26 @@ import type { Rng } from './rng';
 export type RealSuit = 'coin' | 'moon' | 'knot';
 export type Suit = RealSuit | 'omen';
 export type Enh = 'none' | 'gilded' | 'inked' | 'ember' | 'glass';
+/** Variants that can appear on any tile or trinket (Balatro-style editions). */
+export type Edition = 'base' | 'gilt' | 'lacquer' | 'moonlit' | 'eclipse';
+export type Rarity = 'common' | 'uncommon' | 'rare' | 'legendary';
+
+export interface SpiritState {
+  id: string;
+  level: number; // 1-3
+  n: number; // per-spirit counter for scaling abilities
+}
 
 export interface Tile {
   id: number;
   suit: Suit;
   rank: number; // 1-9; omens use 0
   enh: Enh;
+  edition: Edition;
+  spirit?: SpiritState;
 }
 
-/** What a tile "counts as" after wild (omen) resolution. */
+/** What a tile "counts as" after wild resolution. */
 export interface Face {
   suit: RealSuit;
   rank: number;
@@ -36,8 +47,8 @@ export interface LineResult {
 export interface TrinketInst {
   uid: number;
   id: string;
-  /** Per-instance counter for scaling trinkets. */
   n: number;
+  edition: Edition;
 }
 
 export type Tone = 'chips' | 'mult' | 'xmult' | 'gold' | 'info' | 'pattern';
@@ -46,6 +57,7 @@ export interface Src {
   cell?: number;
   lineId?: string;
   trinketUid?: number;
+  handTileId?: number;
 }
 
 export interface ScoreEvent extends Src {
@@ -67,6 +79,7 @@ export interface ScoreCtx {
   emptyCells: number;
   isLastTally: boolean;
   blessed: RealSuit | null;
+  paidOnce: Set<string>;
   addChips(n: number, src: Src): void;
   addMult(n: number, src: Src): void;
   xMult(n: number, src: Src): void;
@@ -74,13 +87,11 @@ export interface ScoreCtx {
   note(text: string, src: Src): void;
 }
 
-export type Rarity = 'common' | 'uncommon' | 'rare';
-
 export interface TrinketDef {
   id: string;
   name: string;
   glyph: string;
-  rarity: Rarity;
+  rarity: Exclude<Rarity, 'legendary'>;
   cost: number;
   desc: string;
   mods?: { handSize?: number; burns?: number; tallies?: number };
@@ -88,12 +99,9 @@ export interface TrinketDef {
   onTile?(c: ScoreCtx, t: TrinketInst, tile: Tile, face: Face, cell: number): void;
   onLine?(c: ScoreCtx, t: TrinketInst, line: LineResult): void;
   onEnd?(c: ScoreCtx, t: TrinketInst): void;
-  /** Extra times a tile in this cell is scored. */
   retriggerTile?(tile: Tile, face: Face, cell: number): number;
-  /** Extra times this line's pattern value is added. */
   retriggerLine?(line: LineResult): number;
   onRoundEnd?(run: RunState, t: TrinketInst): number;
-  /** Description that reflects live state (e.g. scaling counters). */
   liveDesc?(t: TrinketInst, run: RunState): string;
 }
 
@@ -109,15 +117,15 @@ export interface BossDef {
   burnsMod?: number;
   hideSuits?: boolean;
   disableFirstTrinket?: boolean;
-  /** Final score multiplier applied at the end of each tally. */
   scoreMult?: number;
 }
 
-export type Phase = 'title' | 'play' | 'reward' | 'shop' | 'gameover' | 'victory';
+export type Phase = 'play' | 'reward' | 'shop' | 'gameover' | 'victory';
 
 export interface ShopItem {
-  kind: 'trinket' | 'tile' | 'star';
+  kind: 'trinket' | 'tile' | 'spirit' | 'star';
   trinketId?: string;
+  edition?: Edition;
   tile?: Tile;
   pattern?: PatternId;
   cost: number;
@@ -132,16 +140,34 @@ export interface RewardLine {
 export interface Reward {
   lines: RewardLine[];
   total: number;
-  tithe: number; // 0 if no tithe this hour
+  tithe: number;
+}
+
+/** Run-wide modifiers from the chosen satchel and debt level. */
+export interface RunMods {
+  handSize: number;
+  tallies: number;
+  burns: number;
+  spiritSlots: number;
+  targetMult: number;
+  bossTargetMult: number;
+  titheMult: number;
+  titheAdd: number;
+  priceAdd: number;
 }
 
 export interface RunState {
+  version: number;
   seedText: string;
   rng: Rng;
-  night: number; // 1..NIGHTS
-  hour: number; // 0 = Dusk, 1 = Midnight, 2 = the Collector
+  satchelId: string;
+  debt: number;
+  endless: boolean;
+  mods: RunMods;
+  night: number;
+  hour: number;
   phase: Phase;
-  bag: Tile[]; // full owned collection
+  bag: Tile[];
   drawPile: Tile[];
   discard: Tile[];
   hand: Tile[];
@@ -150,9 +176,9 @@ export interface RunState {
   target: number;
   talliesLeft: number;
   burnsLeft: number;
+  bonusHand: number; // temporary extra hand size until the next Tally
   gold: number;
   trinkets: TrinketInst[];
-  maxTrinkets: number;
   levels: Record<PatternId, number>;
   bossId: string;
   nextId: number;
@@ -161,5 +187,8 @@ export interface RunState {
   eraserUsed: boolean;
   reward: Reward | null;
   gameOverReason: string;
-  stats: { bestTally: number; tallies: number; bestLines: number };
+  /** Messages from abilities that fire outside scoring (e.g. on place), drained by the UI. */
+  log: string[];
+  tutorial?: string;
+  stats: { bestTally: number; tallies: number; bestLines: number; goldEarned: number; spiritsBought: number };
 }
