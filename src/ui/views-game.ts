@@ -21,6 +21,9 @@ import { charterChips } from './components';
 import { tileHtml, trinketInfoHtml, trinketSlotHtml, spiritInfoHtml, editionTag, ENH_INFO, SUIT_NAME, tileName, g, fortuneInfoHtml } from './components';
 import { moonArt, moonPhaseSvg } from './icons';
 import { dailyReach, prettyDay } from './views-menu';
+import { touchUI } from './input';
+import { playtestMode } from './playtest';
+import { esc } from './components';
 
 function rackHtml(r: RunState, inShop: boolean): string {
   const boss = activeBoss(r);
@@ -59,6 +62,7 @@ export function topbar(r: RunState | null, inShop: boolean): string {
       <button class="icon-btn" data-act="mute" title="Sound effects">${S.ui.muted ? '✕' : '♪'}</button>
       <button class="icon-btn ${S.ui.music ? '' : 'off'}" data-act="music" title="Music">♫</button>
       <button class="icon-btn" data-act="help" title="Rules">?</button>
+      ${playtestMode() === 'on' ? '<button class="icon-btn fb-btn" data-act="feedback" title="Send feedback to the developer">✎</button>' : ''}
     </div>
   </header>`;
 }
@@ -274,7 +278,7 @@ function handBar(r: RunState): string {
     <button class="btn burn" data-act="burn" ${canBurn ? '' : 'disabled'} title="Discard selected tiles and redraw (B)">Burn<small>${S.ui.selected.length ? `${S.ui.selected.length} selected` : 'select tiles'}</small></button>
     <div class="hand" style="--n:${r.hand.length}">${tiles}</div>
     <button class="btn primary tally" data-act="tally" ${!busy && placed ? '' : 'disabled'} title="Score the Loom now (Space)">Tally<small>${open ? `${open} open` : 'full'}</small></button>
-    <div class="hand-hint">${fOpen?.target ? `${fOpen.name}: select ${fOpen.target.min === fOpen.target.max ? fOpen.target.min : `up to ${fOpen.target.max}`} tile${fOpen.target.max > 1 ? 's' : ''}, then Use` : S.ui.selected.length ? 'Click an empty cell to place your last-picked tile' : `Hand ${r.hand.length}/${handSize(r)} · pick a tile, then a cell · hover or hold a tile to inspect`}</div>
+    <div class="hand-hint">${fOpen?.target ? `${fOpen.name}: select ${fOpen.target.min === fOpen.target.max ? fOpen.target.min : `up to ${fOpen.target.max}`} tile${fOpen.target.max > 1 ? 's' : ''}, then Use` : S.ui.selected.length ? `${touchUI() ? 'Tap' : 'Click'} an empty cell to place your last-picked tile` : `Hand ${r.hand.length}/${handSize(r)} · ${touchUI() ? 'drag a tile to a cell, or tap tile then cell · hold a tile to inspect' : 'pick a tile, then a cell · hover or hold a tile to inspect'}`}</div>
   </footer>`;
 }
 
@@ -583,6 +587,7 @@ export function endView(r: RunState): string {
         <button class="btn ${won ? '' : 'primary big'}" data-act="new-run">New Run</button>
         <button class="btn" data-act="retry">Retry Seed</button>
         <button class="btn" data-act="menu">Main Menu</button>
+        ${playtestMode() === 'on' ? '<button class="btn" data-act="feedback">✎ How was that run?</button>' : ''}
       </div>
       ${runChart(hours)}
       <div class="end-grid">
@@ -649,6 +654,7 @@ export function modalHtml(): string {
       <div class="row-actions"><button class="btn primary" data-act="abandon-confirm">Abandon run</button><button class="btn" data-act="close">Keep it</button></div>
     </div></div>`;
   }
+  if (m === 'feedback') return feedbackModal();
   const r = S.run!;
   if (m === 'patterns') return patternsModal(r);
   const erasing = m === 'eraser';
@@ -681,3 +687,31 @@ export function modalHtml(): string {
 }
 
 export { spiritInfoHtml };
+
+// ---------------------------------------------------------------- playtest feedback
+
+const RATING_WORDS = ['', 'Not fun', 'Meh', 'Okay', 'Good', 'Loved it'];
+
+function feedbackModal(): string {
+  const f = S.ui.fb;
+  if (f.state === 'sent') {
+    return `<div class="overlay" data-act="close-bg"><div class="sheet fb-sheet">
+      <h2>Thank you!</h2><p class="sub">Your note reached the developer. Every bit of feedback shapes the next build.</p>
+      <div class="row-actions"><button class="btn primary" data-act="close">Back to the game</button></div>
+    </div></div>`;
+  }
+  const r = S.run && !S.run.tutorial ? S.run : null;
+  const stars = [1, 2, 3, 4, 5].map((n) => `<button class="fb-star ${f.rating >= n ? 'on' : ''}" data-act="fb-rate" data-n="${n}" aria-label="${n}: ${RATING_WORDS[n]}">${f.rating >= n ? '★' : '☆'}</button>`).join('');
+  return `<div class="overlay" data-act="close-bg"><div class="sheet fb-sheet">
+    <h2>Send feedback</h2>
+    <p class="sub">What felt great, what felt unfair, what confused you? It goes straight to the developer${r ? `, with this run's details (Night ${r.night}, seed <code>${esc(r.seedText)}</code>)` : ''}.</p>
+    <div class="fb-stars">${stars}<span class="fb-word">${RATING_WORDS[f.rating] || 'How fun is it so far?'}</span></div>
+    <textarea id="fbText" maxlength="2000" rows="5" placeholder="e.g. The Ink Thief felt impossible on Night 4…">${esc(f.text)}</textarea>
+    ${f.state === 'error' ? '<p class="fb-err">That didn\'t send. Check your connection and try again.</p>' : ''}
+    <div class="row-actions">
+      <button class="btn primary" data-act="fb-send" ${f.state === 'sending' || (!f.text.trim() && !f.rating) ? 'disabled' : ''}>${f.state === 'sending' ? 'Sending…' : 'Send'}</button>
+      <button class="btn" data-act="close">Cancel</button>
+    </div>
+    <p class="fine">Saved privately with this playtest. Only the developer can read it.</p>
+  </div></div>`;
+}

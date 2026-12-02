@@ -1,0 +1,141 @@
+// Playtest feedback and run summaries, stored in the playtest link's own database
+// (the claude.ai Artifact `db` capability). Everything here is optional: outside the
+// hosted playtest page (local dev, a desktop build) `window.claude` is absent and the
+// feature simply hides.
+//
+// Layout: playtest/<viewerId>            a small "player" doc (last seen, game version)
+//         playtest/<viewerId>/runs/<id>  one summary per finished run
+//         playtest/<viewerId>/notes/<id> one doc per feedback note
+// Players write only their own subtree and cannot read anyone else's; the owner and
+// editors read everything (rules declared when the page is published).
+import type { RunState } from '../game/types';
+import { HOUR_NAMES } from '../game/run';
+
+export const GAME_VERSION = 'v0.8';
+
+/* eslint-disable @typescript-eslint/no-explicit-any */
+type Db = any;
+type User = any;
+
+export type PlaytestMode = 'loading' | 'on' | 'readonly' | 'off';
+
+interface Ctx { db: Db; user: User; uid: string; owner: boolean }
+
+let mode: PlaytestMode = 'off';
+let ctx: Ctx | null = null;
+let onChange: () => void = () => {};
+
+export function playtestMode(): PlaytestMode {
+  return mode;
+}
+export function isPlaytestOwner(): boolean {
+  return !!ctx?.owner;
+}
+
+/** Connect to the hosted page's database, if there is one. Calls `changed` when the mode settles. */
+export function initPlaytest(changed: () => void): void {
+  onChange = changed;
+  const claude = (window as any).claude;
+  if (!claude?.use) return;
+  mode = 'loading';
+  (async () => {
+    try {
+      const [db, user] = await Promise.all([claude.use('db'), claude.use('user')]);
+      const uid = db && user ? await user.id() : null;
+      if (!db || !uid) { mode = 'off'; return; }
+      const owner = !!(await user.isOwner?.());
+      const canWrite = await user.can?.('data.write');
+      ctx = { db, user, uid, owner };
+      mode = canWrite === false ? 'readonly' : 'on';
+    } catch {
+      mode = 'off';
+    } finally {
+      onChange();
+    }
+  })();
+}
+
+const shortId = () => `${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 8)}`;
+
+async function touchPlayer(c: Ctx) {
+  await c.db.doc(`playtest/${c.uid}`).set({ lastSeen: Date.now(), version: GAME_VERSION });
+}
+
+async function write(kind: 'runs' | 'notes', body: Record<string, unknown>): Promise<boolean> {
+  if (!ctx || mode !== 'on') return false;
+  try {
+    await touchPlayer(ctx);
+    await ctx.db.doc(`playtest/${ctx.uid}/${kind}/${shortId()}`).set({ ...body, at: Date.now(), version: GAME_VERSION });
+    return true;
+  } catch (e: any) {
+    if (e?.code === 'invalid_argument' || e?.code === 'not_granted' || e?.code === 'revoked') { mode = 'readonly'; onChange(); }
+    return false;
+  }
+}
+
+/** What the run looked like, in plain data (no names or personal details). */
+export function runContext(r: RunState): Record<string, unknown> {
+  return {
+    seed: r.seedText, daily: r.daily ?? null, satchel: r.satchelId, debt: r.debt, endless: r.endless,
+    night: r.night, round: HOUR_NAMES[r.hour], phase: r.phase, boss: r.bossId,
+  };
+}
+
+const runStarted = new WeakMap<RunState, number>();
+export function noteRunStart(r: RunState): void {
+  if (!runStarted.has(r)) runStarted.set(r, Date.now());
+}
+
+/** Sent once when a run ends (won or lost). */
+export function sendRunSummary(r: RunState): void {
+  // The owner's own runs would skew the playtest numbers.
+  if (r.tutorial || ctx?.owner) return;
+  const cleared = (r.stats.hours ?? []).filter((h) => h.paid).length;
+  void write('runs', {
+    ...runContext(r),
+    won: r.phase === 'victory',
+    roundsCleared: cleared,
+    death: r.stats.death || r.gameOverReason || '',
+    bestTally: r.stats.bestTally,
+    tallies: r.stats.tallies,
+    goldEarned: r.stats.goldEarned,
+    spirits: r.bag.filter((t) => t.spirit).map((t) => `${t.spirit!.id}:${t.spirit!.level}`),
+    trinkets: r.trinkets.map((t) => t.id),
+    charters: r.charters ?? [],
+    bagSize: r.bag.length,
+    minutes: runStarted.has(r) ? Math.round((Date.now() - runStarted.get(r)!) / 60000) : null,
+  });
+}
+
+export function sendFeedback(text: string, rating: number, r: RunState | null, screen: string): Promise<boolean> {
+  return write('notes', { text: text.slice(0, 2000), rating, screen, run: r && !r.tutorial ? runContext(r) : null });
+}
+
+// ---------------------------------------------------------------- owner inbox
+
+export interface InboxNote { uid: string; name: string; at: number; rating: number; text: string; screen: string; run: any }
+export interface InboxRun { uid: string; at: number; won: boolean; night: number; round: string; roundsCleared: number; boss: string; death: string; satchel: string; debt: number; minutes: number | null }
+export interface Inbox { players: number; notes: InboxNote[]; runs: InboxRun[] }
+
+/** Owner only: everything players have sent, newest first. */
+export async function loadInbox(): Promise<Inbox | null> {
+  if (!ctx?.owner) return null;
+  const players = await ctx.db.collection('playtest').get();
+  const uids: string[] = players.docs.map((d: any) => d.id);
+  const notes: InboxNote[] = [];
+  const runs: InboxRun[] = [];
+  await Promise.all(uids.map(async (uid) => {
+    const [n, r] = await Promise.all([
+      ctx!.db.collection(`playtest/${uid}/notes`).get(),
+      ctx!.db.collection(`playtest/${uid}/runs`).get(),
+    ]);
+    for (const d of n.docs) notes.push({ uid, name: '', ...(d.data() as any) });
+    for (const d of r.docs) runs.push({ uid, ...(d.data() as any) });
+  }));
+  let names: Record<string, any> = {};
+  try { names = (await ctx.user.profiles?.(uids)) ?? {}; } catch { /* names are optional */ }
+  for (const n of notes) n.name = names[n.uid]?.name || 'A player';
+  notes.sort((a, b) => b.at - a.at);
+  runs.sort((a, b) => b.at - a.at);
+  return { players: uids.length, notes, runs };
+}

@@ -354,7 +354,8 @@ b { font-weight: 700; }
 @keyframes pop-in { 0% { transform: scale(0.6); opacity: 0; } 60% { transform: scale(1.2); } }
 
 /* ---------- overlays / sheets ---------- */
-.overlay { position: fixed; inset: 0; background: #07051099; backdrop-filter: blur(3px); display: grid; place-items: center; z-index: 100; padding: 16px; animation: fade 0.2s; }
+.overlay { position: fixed; inset: 0; background: #07051099; backdrop-filter: blur(3px); display: grid; place-items: center; z-index: 100; padding: 16px; animation: fade 0.2s; grid-template-columns: minmax(0, 1fr); }
+.overlay > .sheet { justify-self: center; min-width: 0; }
 @keyframes fade { from { opacity: 0; } }
 .sheet {
   background: linear-gradient(180deg, #241e44, #15122a); border: 1px solid var(--gold); border-radius: 20px;
@@ -758,6 +759,7 @@ button.brand:hover .brand-moon { text-shadow: 0 0 12px var(--gold); }
 .stat-tiles label { display: block; color: var(--muted); font-size: 0.8rem; }
 .stat-tiles b { font-family: var(--mono); font-size: 1.5rem; color: var(--gold2); }
 .history { width: 100%; border-collapse: collapse; font-size: 0.88rem; }
+.table-scroll { overflow-x: auto; max-width: 100%; }
 .history th, .history td { text-align: left; padding: 8px; border-bottom: 1px dashed var(--line); }
 .history th { color: var(--muted); font-weight: 600; }
 .history tr.won td { color: var(--gold2); }
@@ -970,6 +972,7 @@ button.brand:hover .brand-moon { text-shadow: 0 0 12px var(--gold); }
 .side-btn small { color: var(--muted); font-size: 0.75rem; line-height: 1.35; }
 .sb-head { display: flex; align-items: baseline; gap: 8px; }
 .sb-head b { color: var(--gold2); font-size: 1rem; }
+.no-kbd kbd, .no-kbd .kbd-only { display: none !important; }
 .sb-head kbd { margin-left: auto; font-family: var(--mono); font-size: 0.65rem; color: var(--muted); border: 1px solid var(--line); border-radius: 4px; padding: 0 5px; }
 .bag-num { font-family: var(--mono); font-size: 1.15rem; font-weight: 700; font-variant-numeric: tabular-nums; }
 .bag-num small { font-size: 0.75rem; color: var(--muted); }
@@ -1103,3 +1106,20 @@ button.brand:hover .brand-moon { text-shadow: 0 0 12px var(--gold); }
   .overlay { padding: 8px; }
   #tip-root { max-width: calc(100vw - 16px); }
 }
+
+/* ---------- playtest feedback ---------- */
+.fb-sheet { max-width: 520px; }
+.fb-sheet textarea { width: 100%; box-sizing: border-box; background: var(--bg2); color: var(--ink, #f3ead7); border: 1px solid var(--line); border-radius: 10px; padding: 10px 12px; font: inherit; font-size: 0.95rem; resize: vertical; min-height: 110px; }
+.fb-sheet textarea:focus { outline: 2px solid var(--gold); outline-offset: 1px; }
+.fb-stars { display: flex; align-items: center; gap: 2px; margin: 6px 0 10px; }
+.fb-star { background: none; border: none; font-size: 1.9rem; line-height: 1; color: var(--muted); cursor: pointer; padding: 2px 3px; }
+.fb-star.on { color: var(--gold2); text-shadow: 0 0 12px #e8b04a66; }
+.fb-word { margin-left: 10px; color: var(--muted); font-size: 0.9rem; }
+.fb-err { color: #ff8a73; margin: 6px 0 0; }
+.fb-sheet .fine { margin-top: 8px; color: var(--muted); font-size: 0.75rem; }
+.fb-btn { color: var(--gold2); }
+.fb-menu { align-self: center; margin-top: 4px; }
+.fb-notes { list-style: none; padding: 0; margin: 0; display: grid; gap: 8px; }
+.fb-note { background: var(--panel); border: 1px solid var(--line); border-radius: 12px; padding: 10px 12px; text-align: left; }
+.fb-note .fb-meta { font-size: 0.8rem; color: var(--muted); }
+.fb-note p { margin: 6px 0 0; white-space: pre-wrap; overflow-wrap: anywhere; }

@@ -109,7 +109,7 @@ export const LESSONS: Lesson[] = [
       target: 600,
     }),
     steps: [
-      { text: 'Each line scores only its <b>best pattern</b>. Open <b>Patterns</b> (or press P) to see them all, best at the top, then close it.', hl: '[data-act="patterns"]', until: (c) => (c.count.patterns ?? 0) >= 1 },
+      { text: 'Each line scores only its <b>best pattern</b>. Open <b>Patterns</b><span class="kbd-only"> (or press P)</span> to see them all, best at the top, then close it.', hl: '[data-act="patterns"]', until: (c) => (c.count.patterns ?? 0) >= 1 },
       { text: 'You hold three 7s. Put all three in one line to make a <b>Triad</b> (same number).', hl: '.hand', until: (c) => hasPattern(c, 'triad') },
       { text: 'Now make a <b>Chain</b>: the 3, 4 and 5 of Moons in one line (consecutive numbers, one suit). The 5 is in your hand now.', hl: '.hand', until: (c) => hasPattern(c, 'chain') },
       { text: 'Lines cross, so a tile can count in up to four of them. Try to fill the rest so other lines also make something — a Pair, a Prism (one of each suit) or a Thread (one suit).', hl: '.loom', until: (c) => n(c, 'tally') >= 1 },

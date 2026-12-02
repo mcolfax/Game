@@ -1,4 +1,6 @@
 import { SATCHELS, SATCHEL_BY_ID, DEBTS } from '../game/satchels';
+import { playtestMode, isPlaytestOwner } from './playtest';
+import { BOSS_BY_ID as BOSSES_BY_ID } from '../game/bosses';
 import { SPIRITS } from '../game/spirits';
 import { TRINKETS } from '../game/trinkets';
 import { BOSSES } from '../game/bosses';
@@ -13,7 +15,7 @@ import { loadRun, type Profile } from '../game/profile';
 import { UNLOCKS, isUnlocked, unlockFor, unlockKey, unlockName, unlockGlyph, KIND_LABEL, type UnlockDef } from '../game/unlocks';
 import type { Edition } from '../game/types';
 import { S, type CollectionTab } from './store';
-import { g, spiritInfoHtml, trinketInfoHtml, fortuneInfoHtml, ENH_INFO } from './components';
+import { g, spiritInfoHtml, trinketInfoHtml, fortuneInfoHtml, ENH_INFO, esc as escHtml } from './components';
 import { moonArt, suitSvg } from './icons';
 import { LESSONS } from './tutorial';
 
@@ -59,13 +61,14 @@ export function menuView(): string {
           <button class="btn" data-act="records">Records</button>
           <button class="btn" data-act="help">Rules</button>
         </div>
+        ${playtestMode() === 'on' ? '<button class="btn fb-menu" data-act="feedback">✎ Send feedback</button>' : ''}
       </nav>
       <div class="toggles">
         <button class="mini ${S.ui.music ? 'on' : ''}" data-act="music">♫ Music ${S.ui.music ? 'on' : 'off'}</button>
         <button class="mini ${!S.ui.muted ? 'on' : ''}" data-act="mute">♪ Sound ${S.ui.muted ? 'off' : 'on'}</button>
         <button class="mini ${S.ui.shake ? 'on' : ''}" data-act="shake">≋ Screen shake ${S.ui.shake ? 'on' : 'off'}</button>
       </div>
-      <p class="fine">Prototype v0.8 · ${p.runs} runs · ${p.wins} wins · keyboard: 1–9 select · Q W E / A S D / Z X C place · B burn · Space tally</p>
+      <p class="fine">Prototype v0.8 · ${p.runs} runs · ${p.wins} wins <span class="kbd-only">· keyboard: 1–9 select · Q W E / A S D / Z X C place · B burn · Space tally</span></p>
     </div>
   </div>`;
 }
@@ -232,9 +235,10 @@ export function recordsView(): string {
         <div><label>Achievements</label><b>${(p.achievements ?? []).length}/${ACHIEVEMENTS.length}</b></div>
       </div>
       <h2>Daily Moon</h2>
-      ${dailyRows ? `<table class="history"><thead><tr><th>Day</th><th>Best result</th><th>Debt paid</th><th>Best Tally</th><th>Tries</th></tr></thead><tbody>${dailyRows}</tbody></table>` : '<p class="muted">No daily runs yet. Everyone gets the same seed each day.</p>'}
+      ${dailyRows ? `<div class="table-scroll"><table class="history"><thead><tr><th>Day</th><th>Best result</th><th>Debt paid</th><th>Best Tally</th><th>Tries</th></tr></thead><tbody>${dailyRows}</tbody></table></div>` : '<p class="muted">No daily runs yet. Everyone gets the same seed each day.</p>'}
       <h2>Recent runs</h2>
-      ${rows ? `<table class="history"><thead><tr><th>Date</th><th>Satchel</th><th>Debt</th><th>Result</th><th>Best Tally</th><th>Seed</th></tr></thead><tbody>${rows}</tbody></table>` : '<p class="muted">No runs yet. The Moon is waiting.</p>'}
+      ${rows ? `<div class="table-scroll"><table class="history"><thead><tr><th>Date</th><th>Satchel</th><th>Debt</th><th>Result</th><th>Best Tally</th><th>Seed</th></tr></thead><tbody>${rows}</tbody></table></div>` : '<p class="muted">No runs yet. The Moon is waiting.</p>'}
+      ${isPlaytestOwner() ? inboxHtml() : ''}
       <div class="danger">${S.ui.confirmReset
         ? `<p>Erase all unlocks, records and lesson progress? This can't be undone.</p>
            <button class="btn danger-btn" data-act="reset-profile-yes">Yes, erase everything</button>
@@ -242,4 +246,35 @@ export function recordsView(): string {
         : '<button class="btn" data-act="reset-profile">Reset all progress…</button>'}</div>
     </section>
   </div>`;
+}
+
+// ---------------------------------------------------------------- playtest inbox (owner only)
+
+function inboxHtml(): string {
+  const box = S.ui.inbox;
+  const head = `<h2>Playtest inbox <button class="mini" data-act="inbox-refresh">Refresh</button></h2>`;
+  if (box === null || box === 'loading') return `${head}<p class="muted">Loading what players sent…</p>`;
+  if (box === 'error') return `${head}<p class="muted">Couldn't load the inbox right now.</p>`;
+  if (!box.players) return `${head}<p class="muted">No playtest data yet. Share this page with playtesters as <b>Contributors</b> (Share menu) so their feedback and run summaries can be saved.</p>`;
+  const runs = box.runs;
+  const wins = runs.filter((r) => r.won).length;
+  const deaths: Record<string, number> = {};
+  for (const r of runs) if (!r.won && r.boss && r.round === 'The Collector') deaths[r.boss] = (deaths[r.boss] ?? 0) + 1;
+  const topDeaths = Object.entries(deaths).sort((a, b) => b[1] - a[1]).slice(0, 3)
+    .map(([id, n]) => `${escHtml(BOSSES_BY_ID[id]?.name ?? id)} (${n})`).join(', ');
+  const rated = box.notes.filter((n) => n.rating > 0);
+  const avgRating = rated.length ? (rated.reduce((a, n) => a + n.rating, 0) / rated.length).toFixed(1) : '—';
+  const mins = runs.map((r) => r.minutes).filter((m): m is number => typeof m === 'number');
+  const notes = box.notes.slice(0, 40).map((n) => `<li class="fb-note">
+      <div class="fb-meta"><b>${escHtml(n.name)}</b> · ${new Date(n.at).toLocaleString()}${n.rating ? ` · ${'★'.repeat(n.rating)}` : ''}${n.run ? ` · Night ${Number(n.run.night) || '?'} · <code>${escHtml(String(n.run.seed ?? ''))}</code>` : ''}</div>
+      ${n.text ? `<p>${escHtml(n.text)}</p>` : ''}</li>`).join('');
+  return `${head}
+    <div class="stat-tiles">
+      <div><label>Players</label><b>${box.players}</b></div><div><label>Runs</label><b>${runs.length}</b></div>
+      <div><label>Win rate</label><b>${runs.length ? Math.round((100 * wins) / runs.length) + '%' : '—'}</b></div>
+      <div><label>Avg rating</label><b>${avgRating}</b></div>
+      <div><label>Median run</label><b>${mins.length ? mins.sort((a, b) => a - b)[Math.floor(mins.length / 2)] + ' min' : '—'}</b></div>
+    </div>
+    ${topDeaths ? `<p class="muted">Collectors ending the most runs: ${topDeaths}</p>` : ''}
+    ${notes ? `<ul class="fb-notes">${notes}</ul>` : '<p class="muted">No written notes yet.</p>'}`;
 }

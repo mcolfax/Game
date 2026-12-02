@@ -21,6 +21,8 @@ import { playView, shopView, endView, modalHtml, projectionHtml } from './ui/vie
 import { menuView, setupView, trainingView, collectionView, recordsView } from './ui/views-menu';
 import { coachHtml, tutAdvance, tutEvent, tutNext, tutHighlight, startLesson } from './ui/tutorial';
 import { tipContent } from './ui/components';
+import { initInputSensing } from './ui/input';
+import { initPlaytest, isPlaytestOwner, loadInbox, noteRunStart, sendFeedback, sendRunSummary } from './ui/playtest';
 
 setMuted(S.ui.muted);
 
@@ -137,12 +139,14 @@ function syncRun(r: RunState) {
     if (recordedKey !== key) {
       recordedKey = key;
       S.unlockedNow = recordRunEnd(S.profile, r);
+      sendRunSummary(r);
       announceAchievements(evaluateAchievements({ p: S.profile, run: r }));
       saveProfile(S.profile);
     }
     if (r.phase === 'gameover') clearRun();
     else saveRun(r);
   } else {
+    noteRunStart(r);
     saveRun(r);
     announceUnlocks(noteProgress(S.profile, r));
     announceAchievements(evaluateAchievements({ p: S.profile, run: r }));
@@ -188,6 +192,14 @@ function render() {
   }
   app.innerHTML = html + modalHtml();
   hideTip();
+  const fbText = $<HTMLTextAreaElement>('#fbText');
+  if (fbText) fbText.addEventListener('input', () => {
+    const was = !!S.ui.fb.text.trim();
+    S.ui.fb.text = fbText.value;
+    // Enable Send once there is something to send, without re-rendering (which would drop focus).
+    const send = $<HTMLButtonElement>('[data-act="fb-send"]');
+    if (send && was !== !!fbText.value.trim()) send.disabled = !fbText.value.trim() && !S.ui.fb.rating;
+  });
   const seed = $<HTMLInputElement>('#seedInput');
   if (seed) seed.addEventListener('input', () => (S.ui.seedInput = seed.value));
 
@@ -546,7 +558,15 @@ async function doTally() {
 
 // ---------------------------------------------------------------- actions
 
+function refreshInbox() {
+  if (!isPlaytestOwner()) return;
+  S.ui.inbox = 'loading';
+  render();
+  loadInbox().then((box) => { S.ui.inbox = box ?? 'error'; }, () => { S.ui.inbox = 'error'; }).finally(() => { if (S.screen === 'records') render(); });
+}
+
 function go(screen: Screen) {
+  if (screen === 'records' && S.screen !== 'records') queueMicrotask(refreshInbox);
   S.screen = screen;
   window.scrollTo(0, 0);
   S.ui.modal = null;
@@ -688,6 +708,21 @@ function act(name: string, el: HTMLElement, e: Event) {
     case 'erase': if (r && eraseTile(r, Number(el.dataset.id))) { sfx.burn(); S.ui.modal = null; } else sfx.error(); render(); break;
     case 'help': S.ui.modal = 'help'; render(); break;
     case 'close': S.ui.modal = null; render(); break;
+    // ---- playtest feedback
+    case 'feedback':
+      if (S.ui.fb.state === 'sent' || S.ui.fb.state === 'error') S.ui.fb = { rating: 0, text: '', state: 'idle' };
+      S.ui.modal = 'feedback'; render(); $<HTMLTextAreaElement>('#fbText')?.focus(); break;
+    case 'fb-rate': S.ui.fb.rating = Number(el.dataset.n); sfx.select(); render(); break;
+    case 'fb-send': {
+      if (S.ui.fb.state === 'sending') break;
+      S.ui.fb.state = 'sending'; render();
+      void sendFeedback(S.ui.fb.text.trim(), S.ui.fb.rating, S.run, S.screen).then((ok) => {
+        S.ui.fb = ok ? { rating: 0, text: '', state: 'sent' } : { ...S.ui.fb, state: 'error' };
+        if (S.ui.modal === 'feedback') render();
+      });
+      break;
+    }
+    case 'inbox-refresh': refreshInbox(); break;
     case 'close-bg': if (e.target === el) { S.ui.modal = null; render(); } break;
     case 'speed': S.ui.speed = S.ui.speed >= 4 ? 1 : S.ui.speed * 2; saveSettings(); render(); break;
     case 'mute': S.ui.muted = !S.ui.muted; setMuted(S.ui.muted); saveSettings(); render(); break;
@@ -776,6 +811,7 @@ app.addEventListener('drop', (e) => {
 });
 
 window.addEventListener('keydown', (e) => {
+  if ((e.target as HTMLElement).tagName === 'TEXTAREA' && e.key !== 'Escape') return;
   if ((e.target as HTMLElement).tagName === 'INPUT') {
     if (e.key === 'Enter') startRun();
     return;
@@ -799,6 +835,10 @@ window.addEventListener('keydown', (e) => {
   if (k === 'B') doBurn();
   if (k === ' ' || k === 'T' || k === 'ENTER') { e.preventDefault(); void doTally(); }
 });
+
+// Keyboard hints only where there is a keyboard; playtest feedback only on the hosted page.
+initInputSensing(render);
+initPlaytest(render);
 
 // First launch: offer the training grounds.
 if (!S.profile.onboarded) S.ui.modal = 'welcome';

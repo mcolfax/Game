@@ -1,8 +1,9 @@
 import type { RunState } from '../game/types';
 import { loadProfile, type Profile, type UnlockNote } from '../game/profile';
+import type { Inbox } from './playtest';
 
 export type Screen = 'menu' | 'setup' | 'game' | 'training' | 'collection' | 'records';
-export type Modal = null | 'bag' | 'eraser' | 'help' | 'welcome' | 'abandon' | 'patterns';
+export type Modal = null | 'bag' | 'eraser' | 'help' | 'welcome' | 'abandon' | 'patterns' | 'feedback';
 export type CollectionTab = 'achievements' | 'spirits' | 'trinkets' | 'collectors' | 'variants' | 'satchels' | 'unlocks' | 'fortunes';
 
 export interface TutState {
@@ -40,6 +41,10 @@ export const S = {
     setup: { satchelId: 'plain', debt: 1 },
     collectionTab: 'spirits' as CollectionTab,
     collectionLevel: 1,
+    /** Playtest feedback form. */
+    fb: { rating: 0, text: '', state: 'idle' as 'idle' | 'sending' | 'sent' | 'error' },
+    /** Owner's playtest inbox (Records screen). */
+    inbox: null as null | 'loading' | 'error' | Inbox,
   },
 };
 
