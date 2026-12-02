@@ -3,7 +3,7 @@ import { loadProfile, type Profile, type UnlockNote } from '../game/profile';
 
 export type Screen = 'menu' | 'setup' | 'game' | 'training' | 'collection' | 'records';
 export type Modal = null | 'bag' | 'eraser' | 'help' | 'welcome' | 'abandon' | 'patterns';
-export type CollectionTab = 'spirits' | 'trinkets' | 'collectors' | 'variants' | 'satchels' | 'unlocks' | 'fortunes';
+export type CollectionTab = 'achievements' | 'spirits' | 'trinkets' | 'collectors' | 'variants' | 'satchels' | 'unlocks' | 'fortunes';
 
 export interface TutState {
   lessonId: string;

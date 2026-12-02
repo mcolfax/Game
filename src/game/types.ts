@@ -290,4 +290,6 @@ export interface RunStats {
   best: BestTally | null;
   /** Why the run ended, in plain words (empty on a win). */
   death: string;
+  /** One-off feats for achievements (e.g. 'echo3', 'clutch'). */
+  feats?: string[];
 }

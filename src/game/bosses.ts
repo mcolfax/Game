@@ -42,9 +42,9 @@ const TARGET_MULT: Record<string, number> = {
   ink_thief: 0.7,
   sleeper: 0.75,
   // Final Collectors: the last Night's debt is already the largest.
-  moon_herself: 0.6,
-  eclipse: 0.4,
-  blood_moon: 0.65,
+  moon_herself: 0.75, // balance: 10 deaths vs 26–27 for the others at 0.6
+  eclipse: 0.33,
+  blood_moon: 0.55,
 };
 
 export const BOSSES: BossDef[] = RAW.map((b) => {

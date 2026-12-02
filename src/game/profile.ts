@@ -1,6 +1,7 @@
 // Persistent player profile (unlocks, collection, history) and run save/resume.
 // Everything is wrapped so the game still works when storage is unavailable.
 import type { RunState } from './types';
+import { BOSS_BY_ID } from './bosses';
 import { betterDaily, dailyResult, type DailyResult } from './daily';
 import { RUN_VERSION } from './run';
 import { DEBTS, baseMods } from './satchels';
@@ -52,6 +53,10 @@ export interface Profile {
   /** Highest debt level unlocked for new runs. */
   maxDebt: number;
   history: RunSummary[];
+  /** Achievement ids earned (see achievements.ts). */
+  achievements: string[];
+  /** Final Collectors beaten in a winning run. */
+  finalesBeaten: string[];
   /** Personal best on each day's Daily Moon (most recent 60 days). */
   daily: Record<string, DailyResult>;
 }
@@ -62,7 +67,7 @@ const RUN_KEY = 'dttm.run';
 export function defaultProfile(): Profile {
   return {
     version: 1, runs: 0, wins: 0, bestTally: 0, furthestNight: 0, maxDebtWon: 0, maxDebt: 1, satchelWins: {}, spiritsBought: 0, fortunesUsed: 0, unlocks: [],
-    onboarded: false, lessonsDone: [], hintsSeen: [], seen: { spirits: [], trinkets: [], bosses: [] }, history: [], daily: {},
+    onboarded: false, lessonsDone: [], hintsSeen: [], seen: { spirits: [], trinkets: [], bosses: [] }, history: [], daily: {}, achievements: [], finalesBeaten: [],
   };
 }
 
@@ -75,6 +80,8 @@ export function loadProfile(): Profile {
     p.satchelWins ??= {};
     p.unlocks ??= [];
     p.daily ??= {};
+    p.achievements ??= [];
+    p.finalesBeaten ??= [];
     // Older profiles: grant anything their stats already earned.
     if (evaluateUnlocks({ p }).length) saveProfile(p);
     return p;
@@ -130,6 +137,7 @@ export function recordRunEnd(p: Profile, run: RunState): UnlockNote[] {
   p.fortunesUsed += run.stats.fortunesUsed ?? 0;
   if (won) {
     p.wins++;
+    if (BOSS_BY_ID[run.bossId]?.finale && !p.finalesBeaten.includes(run.bossId)) p.finalesBeaten.push(run.bossId);
     p.maxDebtWon = Math.max(p.maxDebtWon, run.debt);
     p.satchelWins[run.satchelId] = Math.max(p.satchelWins[run.satchelId] ?? 0, run.debt);
     p.maxDebt = Math.min(DEBTS.length, Math.max(p.maxDebt, run.debt + 1));

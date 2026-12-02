@@ -88,13 +88,13 @@ function report(recs: RunRecord[], runs: number, secs: number): string {
     'with some randomness while saving for the tithe. Treat it as a *competent beginner*: a good human should beat its numbers.', '');
 
   // Overall by debt
-  L.push('## Win rate by Debt (all satchels)', '', '| Debt | Runs | Win rate | Avg hours cleared (of 24) | Avg night reached |', '|---|---|---|---|---|');
+  L.push('## Win rate by Debt (all satchels)', '', '| Debt | Runs | Win rate | Avg rounds cleared (of 24) | Avg night reached |', '|---|---|---|---|---|');
   for (const [d, rs] of [...by((r) => r.debt)].sort((a, b) => a[0] - b[0])) {
     const s = summary(rs);
     L.push(`| ${d} | ${s.n} | ${pct(s.win)} | ${s.hours.toFixed(1)} | ${s.night.toFixed(1)} |`);
   }
 
-  L.push('', '## Satchels (Debt 1)', '', '| Satchel | Runs | Win rate | Avg hours cleared | vs Plain |', '|---|---|---|---|---|');
+  L.push('', '## Satchels (Debt 1)', '', '| Satchel | Runs | Win rate | Avg rounds cleared | vs Plain |', '|---|---|---|---|---|');
   const d1 = recs.filter((r) => r.debt === 1);
   const plainH = summary(d1.filter((r) => r.satchel === 'plain')).hours;
   const satRows = SATCHELS.map((s) => ({ s, ...summary(d1.filter((r) => r.satchel === s.id)) })).sort((a, b) => b.hours - a.hours);
@@ -109,14 +109,14 @@ function report(recs: RunRecord[], runs: number, secs: number): string {
   const tithe = lost.filter((r) => r.cause === 'tithe').length;
   L.push('', `Deaths from an unpaid tithe: ${tithe} of ${lost.length}.`);
 
-  L.push('', '## Deadliest Collectors', '', 'Share of Collector-hour deaths against how often each Collector was faced (Debt 1).', '', '| Collector | Deaths at its hour |', '|---|---|');
+  L.push('', '## Deadliest Collectors', '', 'Share of Collector-round deaths against how often each Collector was faced (Debt 1).', '', '| Collector | Deaths in its round |', '|---|---|');
   const bossDeaths = by((r) => (!r.won && r.hour === 2 && r.debt === 1 ? r.boss : ''));
   bossDeaths.delete('');
   for (const [b, rs] of [...bossDeaths].sort((a, b) => b[1].length - a[1].length)) L.push(`| ${BOSS_BY_ID[b].name} | ${rs.length} |`);
 
   // Score vs target per hour
-  L.push('', '## Score vs target', '', 'Median of (hour score ÷ target) at the moment each hour ended, Debt 1. Below 1.00 means the hour was lost.', '',
-    '| Night | ' + HOUR_NAMES.join(' | ') + ' | Hours reached |', '|---|---|---|---|---|');
+  L.push('', '## Score vs target', '', 'Median of (round score ÷ target) at the moment each round ended, Debt 1. Below 1.00 means the round was lost.', '',
+    '| Night | ' + HOUR_NAMES.join(' | ') + ' | Rounds reached |', '|---|---|---|---|---|');
   for (let night = 1; night <= 8; night++) {
     const cells = [0, 1, 2].map((h) => {
       const rs = d1.flatMap((r) => r.ratioByHour.filter((x) => x.night === night && x.hour === h)).map((x) => x.ratio);
@@ -141,7 +141,7 @@ function report(recs: RunRecord[], runs: number, secs: number): string {
       const offered = recs.reduce((a, r) => a + r.offered.filter((o) => o === key).length, 0);
       return { id, n: own.length, lift: avg(ownE.map((r) => r.hoursCleared)) - avg(notE.map((r) => r.hoursCleared)), nE: ownE.length, offered, win: avg(own.map((r) => +r.won)), base, notWin: avg(not.map((r) => +r.won)) };
     }).sort((a, b) => b.lift - a.lift);
-    L.push('| Item | Bought in runs | Offered | Lift (hours, early buyers) | Win rate when bought | Win rate otherwise |', '|---|---|---|---|---|---|');
+    L.push('| Item | Bought in runs | Offered | Lift (rounds, early buyers) | Win rate when bought | Win rate otherwise |', '|---|---|---|---|---|---|');
     for (const x of rows) L.push(`| ${name(x.id)} | ${x.n} | ${x.offered} | ${x.nE >= 15 ? (x.lift >= 0 ? '+' : '') + x.lift.toFixed(1) : `n/a (${x.nE})`} | ${pct(x.win)} | ${pct(x.notWin)} |`);
   };
   L.push('', '## Spirit Tile impact', '', '*Lift* compares runs that bought the spirit early (among their first six purchases) with runs that never bought it, among runs that reached Night 3. It is a rough signal: positive means the spirit helps the bot survive longer. Small samples are marked n/a.', '');

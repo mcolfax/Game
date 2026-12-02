@@ -595,6 +595,12 @@ button.brand:hover .brand-moon { text-shadow: 0 0 12px var(--gold); }
 .daily-end.new span { color: var(--gold2); font-weight: 700; }
 .daily-end small { color: var(--muted); }
 .run-info .daily-tag { color: var(--gold2); }
+.toast.t-achievement { border-color: var(--gold); background: linear-gradient(135deg, #3a2a10, #1e1830); }
+.toast.t-achievement b { color: var(--gold2); }
+.toast .ach-glyph { float: left; font-size: 1.6rem; line-height: 1; margin: 2px 10px 0 0; color: var(--gold2); }
+.u-prog { display: block; height: 4px; border-radius: 2px; background: var(--bg2); margin: 4px 0 2px; overflow: hidden; }
+.u-prog i { display: block; height: 100%; background: var(--gold); }
+.ach-row:not(.done) .u-glyph { opacity: 0.35; filter: grayscale(1); }
 .side-card { padding: 10px 12px; border-radius: 12px; background: var(--bg2); border: 1px solid var(--line); text-align: left; }
 .side-card h4 { margin: 0 0 6px; font-size: 0.95rem; display: flex; justify-content: space-between; align-items: baseline; }
 .side-card h4 small { color: var(--muted); font: 500 0.7rem var(--mono); }

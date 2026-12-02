@@ -10,6 +10,7 @@ import { scoreTally, projectTally, fmt, type ScoreResult } from './game/scoring'
 import { PATTERNS, patternValue } from './game/patterns';
 import { randomSeedText } from './game/rng';
 import { dailyKey, dailySeed, dailyLocked } from './game/daily';
+import { evaluateAchievements, type AchDef } from './game/achievements';
 import { saveProfile, saveRun, loadRun, clearRun, recordRunEnd, markSeen, noteProgress, defaultProfile, checkProfileUnlocks, type UnlockNote } from './game/profile';
 import { lockedContent, isUnlocked, KIND_LABEL } from './game/unlocks';
 import { sfx, setMuted, startMusic, stopMusic, setMood, duckMusic } from './ui/audio';
@@ -40,7 +41,7 @@ const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));
 
 // ---------------------------------------------------------------- toasts & hints
 
-function toast(html: string, kind: 'info' | 'hint' | 'ability' | 'unlock' = 'info', ms = 4500, onGone?: () => void) {
+function toast(html: string, kind: 'info' | 'hint' | 'ability' | 'unlock' | 'achievement' = 'info', ms = 4500, onGone?: () => void) {
   const el = document.createElement('div');
   el.className = `toast t-${kind}`;
   el.innerHTML = `<div>${html}</div><button class="x" aria-label="Dismiss">✕</button>`;
@@ -101,6 +102,13 @@ function announceUnlocks(list: UnlockNote[]) {
   }
 }
 
+function announceAchievements(list: AchDef[]) {
+  for (const a of list) {
+    sfx.unlock();
+    toast(`<span class="ach-glyph">${a.glyph}\uFE0E</span><b>Achievement: ${a.name}</b><br><small>${a.desc}</small>`, 'achievement', 6000);
+  }
+}
+
 /** Bookkeeping that must happen before drawing: run end, saves, collection discovery. */
 function syncRun(r: RunState) {
   if (r.tutorial) return;
@@ -117,12 +125,15 @@ function syncRun(r: RunState) {
     if (recordedKey !== key) {
       recordedKey = key;
       S.unlockedNow = recordRunEnd(S.profile, r);
+      announceAchievements(evaluateAchievements({ p: S.profile, run: r }));
+      saveProfile(S.profile);
     }
     if (r.phase === 'gameover') clearRun();
     else saveRun(r);
   } else {
     saveRun(r);
     announceUnlocks(noteProgress(S.profile, r));
+    announceAchievements(evaluateAchievements({ p: S.profile, run: r }));
     changed = true;
   }
   if (changed) saveProfile(S.profile);
@@ -147,7 +158,7 @@ function render() {
   const r = S.run;
   if (S.screen === 'game' && r) {
     syncRun(r);
-    if (S.tut && r.tutorial && tutAdvance()) { announceUnlocks(checkProfileUnlocks(S.profile)); saveProfile(S.profile); sfx.win(); }
+    if (S.tut && r.tutorial && tutAdvance()) { announceUnlocks(checkProfileUnlocks(S.profile)); announceAchievements(evaluateAchievements({ p: S.profile })); saveProfile(S.profile); sfx.win(); }
   }
   let html = '';
   switch (S.screen) {

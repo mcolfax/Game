@@ -269,6 +269,7 @@ export function gridFull(run: RunState): boolean {
 
 /** Apply a computed tally to the run and advance phase. */
 export function applyTally(run: RunState, res: ScoreResult): void {
+  noteFeats(run, res);
   run.score += res.total;
   run.gold += res.gold;
   run.stats.goldEarned += res.gold;
@@ -303,6 +304,19 @@ export function applyTally(run: RunState, res: ScoreResult): void {
   }
   const h = run.stats.hours[run.stats.hours.length - 1];
   if (h) h.paid = run.score >= run.target;
+}
+
+/** One-off feats that achievements look for. Called before the Tally is applied. */
+function noteFeats(run: RunState, res: ScoreResult): void {
+  const feats = (run.stats.feats ??= []);
+  const add = (f: string) => { if (!feats.includes(f)) feats.push(f); };
+  const echoes = res.lines.filter((l) => l.pattern === 'echo').length;
+  if (echoes) add('echo');
+  if (echoes >= 3) add('echo3');
+  if (res.total >= 10 * run.target) add('overkill');
+  const pays = run.score < run.target && run.score + res.total >= run.target;
+  if (pays && run.hour === 2 && run.score === 0) add('oneTallyBoss');
+  if (pays && run.hour === 2 && run.talliesLeft === 1) add('clutch');
 }
 
 /** Record this Tally in the hour log and keep a snapshot of the best Tally of the run. */

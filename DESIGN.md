@@ -91,9 +91,9 @@ abilities do nothing), The Ink Thief (enhancements, Editions and Seals do nothin
 The Sleeper (every pattern scores at level 1) and The Toll Keeper (pay $2 each Tally). Tonight's Collector is shown from Dusk on, so you can plan for it.
 
 **Final Collectors (v0.6).** Night 8 always brings one of three final Collectors instead, so a winning run ends on a climax:
-- **The Moon Herself:** lines that scored in your last Tally rest for the next one, so each Tally has to find new lines (debt ×0.6).
-- **The Eclipse:** the center cell is sealed and the suits in your hand are hidden (debt ×0.4).
-- **The Blood Moon:** every pattern scores at level 1 and your leftmost trinket does nothing (debt ×0.65).
+- **The Moon Herself:** lines that scored in your last Tally rest for the next one, so each Tally has to find new lines (debt ×0.75).
+- **The Eclipse:** the center cell is sealed and the suits in your hand are hidden (debt ×0.33).
+- **The Blood Moon:** every pattern scores at level 1 and your leftmost trinket does nothing (debt ×0.55).
 
 Collectors that remove lines also ask for a smaller debt, so every Collector is about equally dangerous. The
 reductions are measured by `scripts/boss-probe.ts`, which compares a typical round's score with and without
@@ -101,7 +101,7 @@ each rule:
 
 | Collector | Score under its rule | Debt multiplier |
 |---|---|---|
-| The Tax Man | 26% | ×0.32 (was the deadliest at ×0.35) |
+| The Tax Man | 26% | ×0.32 (was the deadliest at ×0.35; now mid-pack) |
 | The Warden | 38% | ×0.45 |
 | The Crooked Mirror | 38% | ×0.5 |
 | The Weaver | 63% | ×0.7 |

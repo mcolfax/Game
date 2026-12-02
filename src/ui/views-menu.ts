@@ -7,6 +7,7 @@ import { SEALS, SEAL_IDS } from '../game/seals';
 import { EDITIONS } from '../game/editions';
 import { HOUR_NAMES } from '../game/run';
 import { dailyKey, type DailyResult } from '../game/daily';
+import { ACHIEVEMENTS } from '../game/achievements';
 import { fmt } from '../game/scoring';
 import { loadRun, type Profile } from '../game/profile';
 import { UNLOCKS, isUnlocked, unlockFor, unlockKey, unlockName, unlockGlyph, KIND_LABEL, type UnlockDef } from '../game/unlocks';
@@ -141,7 +142,8 @@ export function collectionView(): string {
   const p = S.profile;
   const tab = S.ui.collectionTab;
   const unlockedCount = UNLOCKS.filter((u) => p.unlocks.includes(unlockKey(u))).length;
-  const tabs: [CollectionTab, string][] = [['unlocks', `Unlocks ${unlockedCount}/${UNLOCKS.length}`], ['spirits', `Spirit Tiles ${p.seen.spirits.length}/${SPIRITS.length}`], ['trinkets', `Trinkets ${p.seen.trinkets.length}/${TRINKETS.length}`], ['collectors', `Collectors ${p.seen.bosses.length}/${BOSSES.length}`], ['fortunes', 'Fortunes & Seals'], ['variants', 'Editions & Enhancements'], ['satchels', 'Satchels']];
+  const achCount = ACHIEVEMENTS.filter((a) => (p.achievements ?? []).includes(a.id)).length;
+  const tabs: [CollectionTab, string][] = [['unlocks', `Unlocks ${unlockedCount}/${UNLOCKS.length}`], ['achievements', `Achievements ${achCount}/${ACHIEVEMENTS.length}`], ['spirits', `Spirit Tiles ${p.seen.spirits.length}/${SPIRITS.length}`], ['trinkets', `Trinkets ${p.seen.trinkets.length}/${TRINKETS.length}`], ['collectors', `Collectors ${p.seen.bosses.length}/${BOSSES.length}`], ['fortunes', 'Fortunes & Seals'], ['variants', 'Editions & Enhancements'], ['satchels', 'Satchels']];
   let body = '';
   if (tab === 'spirits') {
     const lvl = S.ui.collectionLevel;
@@ -161,6 +163,19 @@ export function collectionView(): string {
     const sample = (cls: string, label: string, desc: string) => `<div class="coll-card"><div class="variant-demo"><div class="tile suit-moon ${cls}"><span class="rank">5</span><span class="glyph">${suitSvg('moon')}</span></div></div><div class="info"><b>${label}</b><p>${desc}</p></div></div>`;
     body = `<h3>Editions <small>(rare variants on tiles, Spirit Tiles and trinkets)</small></h3><div class="coll-grid">${(['gilt', 'lacquer', 'moonlit', 'eclipse'] as Edition[]).map((e) => sample(`ed-${e}`, EDITIONS[e].name, `On a tile: ${EDITIONS[e].tileDesc} On a trinket: ${EDITIONS[e].trinketDesc}`)).join('')}</div>
       <h3>Enhancements <small>(on plain tiles)</small></h3><div class="coll-grid">${(['gilded', 'inked', 'ember', 'glass'] as const).map((e) => sample(`enh-${e}`, ENH_INFO[e].label, ENH_INFO[e].desc)).join('')}</div>`;
+  } else if (tab === 'achievements') {
+    const groups = [...new Set(ACHIEVEMENTS.map((a) => a.group))];
+    const row = (a: (typeof ACHIEVEMENTS)[number]) => {
+      const got = (p.achievements ?? []).includes(a.id);
+      const pr = !got && a.progress ? a.progress(p) : null;
+      return `<li class="unlock-row ach-row ${got ? 'done' : ''}">
+        <span class="u-glyph">${g(a.glyph)}</span>
+        <div><b>${a.name}</b></div>
+        <div class="u-cond">${a.desc}${pr ? `<span class="u-prog"><i style="width:${Math.round((100 * pr[0]) / pr[1])}%"></i></span><small>${pr[0]} / ${pr[1]}</small>` : ''}</div>
+        <span class="u-state">${got ? 'Earned' : ''}</span></li>`;
+    };
+    body = `<p class="sub">Achievements are milestones only: they don't unlock anything. ${achCount} of ${ACHIEVEMENTS.length} earned.</p>
+      ${groups.map((gr) => `<h3>${gr}</h3><ul class="unlock-list">${ACHIEVEMENTS.filter((a) => a.group === gr).map(row).join('')}</ul>`).join('')}`;
   } else if (tab === 'unlocks') {
     const done = (u: UnlockDef) => p.unlocks.includes(unlockKey(u));
     const row = (u: UnlockDef) => `<li class="unlock-row ${done(u) ? 'done' : ''}">
@@ -214,6 +229,7 @@ export function recordsView(): string {
         <div><label>Runs</label><b>${p.runs}</b></div><div><label>Wins</label><b>${p.wins}</b></div>
         <div><label>Furthest night</label><b>${p.furthestNight}</b></div><div><label>Best Tally</label><b>${fmt(p.bestTally)}</b></div>
         <div><label>Highest Debt won</label><b>${p.maxDebtWon || '—'}</b></div><div><label>Lessons</label><b>${p.lessonsDone.length}/${LESSONS.length}</b></div>
+        <div><label>Achievements</label><b>${(p.achievements ?? []).length}/${ACHIEVEMENTS.length}</b></div>
       </div>
       <h2>Daily Moon</h2>
       ${dailyRows ? `<table class="history"><thead><tr><th>Day</th><th>Best result</th><th>Debt paid</th><th>Best Tally</th><th>Tries</th></tr></thead><tbody>${dailyRows}</tbody></table>` : '<p class="muted">No daily runs yet. Everyone gets the same seed each day.</p>'}
