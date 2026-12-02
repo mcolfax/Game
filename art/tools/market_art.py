@@ -18,7 +18,7 @@ RAW = os.path.join(ROOT, "art/market/raw")
 DST = os.path.join(ROOT, "src/assets/art")
 API = "https://external.api.recraft.ai/v1/images"
 HDR = {"Authorization": "Bearer " + os.environ.get("RECRAFT_API_TOKEN", "proxy-injects-this")}
-KEEP_BG = {"collector"}
+KEEP_BG = set()
 GRID = 64  # every icon is snapped to a 64px pixel grid, 24 colours, 1px dark outline, then scaled x4
 
 
@@ -72,7 +72,9 @@ def pixelate(img, grid=GRID, colors=24, margin=0.10):
 
 def finish(it, img):
     if it["kind"] not in KEEP_BG and img.getbbox():
-        img = pixelate(img, margin=0.14 if it["kind"] == "spirit" else 0.12)
+        img = pixelate(img, margin={"spirit": 0.14, "pack": 0.03}.get(it["kind"], 0.12))
+        if it["kind"] == "pack":  # keep the pack's own portrait shape; it fills the whole card
+            img = img.crop(img.getbbox())
     else:
         img = img.resize((256, 256), Image.LANCZOS)
     out = os.path.join(DST, it["kind"], it["id"] + ".webp")
