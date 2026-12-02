@@ -1,3 +1,4 @@
+import './fonts.css';
 import './style.css';
 import type { RunState, ScoreEvent } from './game/types';
 import {

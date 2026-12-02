@@ -101,12 +101,15 @@ export interface DebtDef {
 
 // Each Debt level includes every level below it.
 export const DEBTS: DebtDef[] = [
-  { level: 1, name: 'Small Debt', desc: 'The standard run.', apply: () => {} },
-  { level: 2, name: 'Interest', desc: 'Collector rounds demand 15% more.', apply: (m) => { m.bossTargetMult *= 1.15; } },
+  // Debt 1 is a gentler first climb; Debt 2 restores full debts, so Debts 2+ are unchanged by it.
+  { level: 1, name: 'Small Debt', desc: 'The standard run, with every debt 10% lighter.', apply: (m) => { m.targetMult *= 0.9; } },
+  { level: 2, name: 'Interest', desc: 'Debts are back to full, and Collector rounds demand 15% more.', apply: (m) => { m.targetMult /= 0.9; m.bossTargetMult *= 1.15; } },
   { level: 3, name: 'Short Fuse', desc: '−1 Burn every round.', apply: (m) => { m.burns -= 1; } },
   { level: 4, name: 'Usury', desc: 'Tithes ×1.5.', apply: (m) => { m.titheMult *= 1.5; } },
   { level: 5, name: 'Tight Purse', desc: 'Interest is capped at $3.', apply: (m) => { m.interestCap = Math.min(m.interestCap, 3); } },
   { level: 6, name: 'Blood Moon', desc: 'Every debt ×1.2.', apply: (m) => { m.targetMult *= 1.2; } },
+  { level: 7, name: 'Lean Market', desc: 'Everything in the Night Market costs $1 more.', apply: (m) => { m.priceAdd += 1; } },
+  { level: 8, name: 'The Long Night', desc: 'Collector rounds demand 30% more again.', apply: (m) => { m.bossTargetMult *= 1.3; } },
 ];
 
 export function baseMods(): RunMods {
