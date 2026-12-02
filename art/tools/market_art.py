@@ -46,12 +46,13 @@ def generate(style, it, model):
     if it["kind"] not in KEEP_BG:
         buf = io.BytesIO(); img.save(buf, "PNG")
         img = Image.open(io.BytesIO(post("/removeBackground", files={"file": ("in.png", buf.getvalue())}))).convert("RGBA")
+        img.save(os.path.join(RAW, f"{it['kind']}.{it['id']}.cut.png"))
     return img
 
 
 def finish(it, img):
     if it["kind"] not in KEEP_BG and img.getbbox():
-        img = img.crop(img.getchannel("A").getbbox())
+        img = img.crop(img.getchannel("A").point(lambda v: 255 if v > 64 else 0).getbbox())
         side = int(max(img.size) * 1.06)
         sq = Image.new("RGBA", (side, side)); sq.paste(img, ((side - img.width) // 2, (side - img.height) // 2)); img = sq
     img = img.resize((256, 256), Image.LANCZOS)
@@ -65,14 +66,17 @@ def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--pilot", action="store_true"); ap.add_argument("--only", default="")
     ap.add_argument("--import", dest="imp"); ap.add_argument("--model", default=None)
-    ap.add_argument("--par", type=int, default=3); ap.add_argument("--redraw", action="store_true")
+    ap.add_argument("--par", type=int, default=3); ap.add_argument("--redraw", action="store_true"); ap.add_argument("--refinish", action="store_true", help="re-trim cached cut-outs, no generation")
     a = ap.parse_args()
     m = json.load(open(MAN)); only = set(filter(None, a.only.split(",")))
     todo = [i for i in m["items"] if (not a.pilot or i.get("pilot")) and (not only or i["id"] in only)
-            and (a.redraw or a.imp or not os.path.exists(os.path.join(DST, i["kind"], i["id"] + ".webp")))]
+            and (a.redraw or a.refinish or a.imp or not os.path.exists(os.path.join(DST, i["kind"], i["id"] + ".webp")))]
 
     def one(it):
         try:
+            cut = os.path.join(RAW, f"{it['kind']}.{it['id']}.cut.png")
+            if a.refinish and os.path.exists(cut):
+                return it["id"], "ok", f"{finish(it, Image.open(cut).convert('RGBA'))//1024}KB (refinished)"
             if a.imp:
                 p = os.path.join(a.imp, it["id"] + ".png")
                 if not os.path.exists(p): return it["id"], "skip", "no file"

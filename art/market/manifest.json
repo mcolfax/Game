@@ -1,5 +1,5 @@
 {
- "style": "2D mobile game item sprite in a polished cartoon style, like a sticker: thick smooth dark outline around the whole object, bright flat colours with simple cel shading and one crisp white highlight, chunky simplified proportions, slightly cute, very readable at small size, single object centred filling the frame, plain flat light cream background, no text, no scenery.",
+ "style": "Detailed pixel art game item icon, crisp hand-placed pixels, dark pixel outline, soft cel shading with a bright highlight, warm limited palette, single object centred and fully visible with a small margin around it, plain flat light cream background, no text, no frame.",
  "items": [
   {
    "kind": "trinket",
@@ -23,7 +23,7 @@
    "kind": "spirit",
    "id": "lantern_boy",
    "pilot": true,
-   "subject": "a cheerful little boy's head and shoulders holding up a glowing round paper lantern"
+   "subject": "a small cheerful boy, bust, holding a glowing round paper lantern beside his face, both fully in frame"
   },
   {
    "kind": "spirit",
@@ -56,5 +56,6 @@
    "subject": "a gold coin charm with a square hole and a red tassel, emblem"
   }
  ],
- "model": "recraftv4"
+ "model": "recraftv4",
+ "subjects_note": "Spirits: a small full figure or bust with its key prop, fully in frame."
 }
