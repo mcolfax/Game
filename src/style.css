@@ -1451,22 +1451,21 @@ button.brand:hover .brand-moon { text-shadow: 0 0 12px var(--gold); }
 /* ---- Market look (visuals session). Swirling night-ink background (art/tools/swirl.py), cream picture
    windows for everyday wares (common/uncommon trinkets and Spirits), pixel-art icons with a soft shadow. */
 .screen.shop { position: relative; isolation: isolate; }
-.screen.shop::before, .screen.shop::after {
-  content: ''; position: fixed; z-index: -1; pointer-events: none;
-  left: 50%; top: 50%; width: 180vmax; height: 180vmax; margin: -90vmax 0 0 -90vmax;
-  background: url('./assets/market-swirl.webp') center / cover;
+/* 32 low-res frames stacked in one strip; stepping through them turns the swirl while pixels stay square. */
+.screen.shop::before {
+  content: ''; position: fixed; z-index: -1; pointer-events: none; left: 50%; top: 50%;
+  width: max(100vw, 160vh); aspect-ratio: 16 / 10; transform: translate(-50%, -50%);
+  background: url('./assets/market-swirl.png') 0 0 / 100% 3200% no-repeat;
+  image-rendering: pixelated;
+  animation: market-swirl 9.6s steps(32, jump-none) infinite;
 }
-.screen.shop::before { animation: market-swirl 160s linear infinite; }
 .screen.shop::after {
-  opacity: 0.35; mix-blend-mode: soft-light; transform: scale(1.35) rotate(90deg);
-  animation: market-swirl-back 110s linear infinite;
+  content: ''; position: fixed; inset: 0; z-index: -1; pointer-events: none;
+  background: radial-gradient(ellipse at 50% 45%, #0000 35%, #07051ab8 100%), #0b081c40;
 }
 body:has(.screen.shop) { background: #0c0920; }
-.screen.shop > .market, .screen.shop > * { position: relative; }
-.screen.shop { box-shadow: inset 0 0 18vmax 4vmax #06041ad0; }
-@keyframes market-swirl { from { transform: rotate(0deg) scale(1); } 50% { transform: rotate(180deg) scale(1.08); } to { transform: rotate(360deg) scale(1); } }
-@keyframes market-swirl-back { from { transform: scale(1.35) rotate(90deg); } to { transform: scale(1.35) rotate(-270deg); } }
-@media (prefers-reduced-motion: reduce) { .screen.shop::before, .screen.shop::after { animation: none; } }
+@keyframes market-swirl { from { background-position: 0 0; } to { background-position: 0 100%; } }
+@media (prefers-reduced-motion: reduce) { .screen.shop::before { animation: none; } }
 
 .ware.trinket-card:is(.rarity-common, .rarity-uncommon) .ware-art,
 .ware.spirit-card:is(.rar-common, .rar-uncommon) .ware-art {
