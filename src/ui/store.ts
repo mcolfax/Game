@@ -2,7 +2,7 @@ import type { RunState } from '../game/types';
 import { loadProfile, type Profile, type UnlockNote } from '../game/profile';
 
 export type Screen = 'menu' | 'setup' | 'game' | 'training' | 'collection' | 'records';
-export type Modal = null | 'bag' | 'eraser' | 'help' | 'welcome' | 'abandon';
+export type Modal = null | 'bag' | 'eraser' | 'help' | 'welcome' | 'abandon' | 'patterns';
 export type CollectionTab = 'spirits' | 'trinkets' | 'collectors' | 'variants' | 'satchels' | 'unlocks' | 'fortunes';
 
 export interface TutState {
@@ -32,6 +32,8 @@ export const S = {
     fortune: -1,
     /** Tiles selected inside an open Fortune Pack. */
     packSel: [] as number[],
+    /** Bag view: only tiles still to be drawn this hour, or the whole bag. */
+    bagView: 'remaining' as 'remaining' | 'all',
     lastTotal: null as number | null,
     setup: { satchelId: 'plain', debt: 1 },
     collectionTab: 'spirits' as CollectionTab,

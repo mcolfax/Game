@@ -15,6 +15,7 @@ import { BOSS_BY_ID } from '../game/bosses';
 import { SATCHEL_BY_ID, DEBTS } from '../game/satchels';
 import { EDITIONS } from '../game/editions';
 import { S } from './store';
+import { suitSvg } from './icons';
 import { tileHtml, trinketInfoHtml, trinketSlotHtml, spiritInfoHtml, editionTag, ENH_INFO, SUIT_NAME, tileName, g, fortuneInfoHtml } from './components';
 import { moonArt } from './icons';
 
@@ -117,21 +118,58 @@ export function fortuneTray(r: RunState): string {
 }
 
 function rightPanel(r: RunState): string {
-  const rows = PATTERN_ORDER.map((id) => {
-    const p = PATTERNS[id];
-    const v = patternValue(id, r.levels[id]);
-    return `<li data-pattern="${id}"><span class="pn">${p.name}<small>lv ${r.levels[id]}</small></span><span class="pv"><i class="c">${v.chips}</i>×<i class="m">${v.mult}</i></span><span class="pr">${p.rule}</span></li>`;
-  }).join('');
   const sp = spirits(r);
+  const live = r.phase === 'play' || r.phase === 'reward';
+  const left = live ? r.drawPile : r.bag;
+  const bySuit = (['coin', 'moon', 'knot', 'omen'] as const).map((su) => ({ su, n: left.filter((t) => !t.spirit && t.suit === su).length }));
+  const spLeft = left.filter((t) => t.spirit).length;
   return `<aside class="panel right">
-    <h3>Patterns</h3>
-    <ul class="patterns">${rows}</ul>
-    <p class="note">Each line scores its best pattern. All lines pool into one Chips × Mult.</p>
+    <button class="side-btn" data-act="patterns" title="Pattern values and levels (P)">
+      <span class="sb-head"><b>Patterns</b><kbd>P</kbd></span>
+      <small>See what each line can make and its current level</small>
+    </button>
+    <button class="side-btn bag-btn" data-act="bag" title="Tiles left to draw (V)">
+      <span class="sb-head"><b>Bag</b><span class="bag-num">${left.length}<small>/${r.bag.length}</small></span><kbd>V</kbd></span>
+      <span class="bag-suits">${bySuit.filter((x) => x.n || x.su !== 'omen').map((x) => `<span class="bs suit-${x.su}" title="${SUIT_NAME[x.su]}s left">${x.su === 'omen' ? '✦' : suitSvg(x.su, 14)}<b>${x.n}</b></span>`).join('')}${sp.length ? `<span class="bs bs-spirit" title="Spirit Tiles left">${g('✺')}<b>${spLeft}</b></span>` : ''}</span>
+    </button>
     <div class="spirit-strip" title="Spirit Tiles in your bag">
       ${sp.map((t) => `<span class="sp-chip rar-${SPIRIT_BY_ID[t.spirit!.id].rarity}" data-tip="tile:${t.id}">${g(SPIRIT_BY_ID[t.spirit!.id].glyph)}</span>`).join('') || '<span class="muted">No Spirit Tiles yet</span>'}
     </div>
-    <button class="btn wide" data-act="bag">Bag · ${r.drawPile.length} left / ${r.bag.length}</button>
   </aside>`;
+}
+
+/** Balatro-style "run info": every pattern, its level and value. */
+function patternsModal(r: RunState): string {
+  const rows = PATTERN_ORDER.map((id) => {
+    const p = PATTERNS[id];
+    const v = patternValue(id, r.levels[id]);
+    return `<li><span class="pn">${p.name}<small>lv ${r.levels[id]}</small></span><span class="pv"><i class="c">${v.chips}</i> × <i class="m">${v.mult}</i></span><span class="pr">${p.rule}</span></li>`;
+  }).join('');
+  return `<div class="overlay" data-act="close-bg"><div class="sheet patterns-sheet">
+    <h2>Patterns</h2>
+    <p class="sub">Each full line scores its best pattern, best first. All scoring lines pool into one Chips × Mult, and every tile in a line adds its number in Chips.</p>
+    <ul class="patterns">${rows}</ul>
+    <button class="btn" data-act="close">Close</button>
+  </div></div>`;
+}
+
+/** Counts of tiles by suit (rows) and number (columns). */
+function bagGrid(tiles: Tile[], all: Tile[]): string {
+  const suits = ['coin', 'moon', 'knot'] as const;
+  const head = `<tr><th></th>${[1, 2, 3, 4, 5, 6, 7, 8, 9].map((n) => `<th>${n}</th>`).join('')}<th>Left</th></tr>`;
+  const rows = suits.map((su) => {
+    const cells = [1, 2, 3, 4, 5, 6, 7, 8, 9].map((n) => {
+      const c = tiles.filter((t) => !t.spirit && t.suit === su && t.rank === n).length;
+      const tot = all.filter((t) => !t.spirit && t.suit === su && t.rank === n).length;
+      return `<td class="${tot === 0 ? 'none' : c === 0 ? 'out' : ''}">${tot ? c : '·'}</td>`;
+    }).join('');
+    const n = tiles.filter((t) => !t.spirit && t.suit === su).length;
+    return `<tr><th class="suit-${su}">${suitSvg(su, 16)}</th>${cells}<td class="sum">${n}</td></tr>`;
+  }).join('');
+  const om = tiles.filter((t) => !t.spirit && t.suit === 'omen').length;
+  const omAll = all.filter((t) => !t.spirit && t.suit === 'omen').length;
+  return `<div class="bag-grid-wrap"><table class="bag-grid">${head}${rows}</table>
+    ${omAll ? `<p class="muted">Omens (wild): ${om} of ${omAll} left</p>` : ''}</div>`;
 }
 
 function boardHtml(r: RunState): string {
@@ -447,15 +485,19 @@ export function modalHtml(): string {
     </div></div>`;
   }
   const r = S.run!;
+  if (m === 'patterns') return patternsModal(r);
   const erasing = m === 'eraser';
+  const live = r.phase === 'play' || r.phase === 'reward';
   const inPile = new Set(r.drawPile.map((t) => t.id));
-  const faded = (id: number) => (r.phase === 'play' && !inPile.has(id) ? 'drawn' : '');
-  const sp = r.bag.filter((t) => t.spirit);
+  const remainingOnly = live && !erasing && S.ui.bagView === 'remaining';
+  const shown = (t: Tile) => !remainingOnly || inPile.has(t.id);
+  const faded = (id: number) => (live && !inPile.has(id) ? 'drawn' : '');
+  const sp = r.bag.filter((t) => t.spirit && shown(t));
   const spiritRow = sp.length && !erasing
     ? `<div class="bag-row"><h4>Spirit Tiles · ${sp.length}/${spiritSlots(r)}</h4><div class="bag-tiles">${sp.map((t) => tileHtml(t, { cls: `mini-tile ${faded(t.id)}` })).join('')}</div></div>`
     : '';
   const groups = (['coin', 'moon', 'knot', 'omen'] as const).map((s) => {
-    const ts = r.bag.filter((t) => t.suit === s && !t.spirit).sort((a, b) => a.rank - b.rank);
+    const ts = r.bag.filter((t) => t.suit === s && !t.spirit && shown(t)).sort((a, b) => a.rank - b.rank);
     if (!ts.length) return '';
     return `<div class="bag-row"><h4>${SUIT_NAME[s]}s · ${ts.length}</h4><div class="bag-tiles">${ts.map((t) =>
       tileHtml(t, { cls: `mini-tile ${faded(t.id)} ${erasing ? 'erasable' : ''}`, attrs: erasing ? `data-act="erase" data-id="${t.id}"` : '' }),
@@ -463,7 +505,11 @@ export function modalHtml(): string {
   }).join('');
   return `<div class="overlay" data-act="close-bg"><div class="sheet bag">
     <h2>${erasing ? `Erase a tile ($${price(r, ERASER_COST)})` : 'Your Bag'}</h2>
-    <p class="sub">${erasing ? 'Choose a plain tile to remove forever. Thinner bags mean likelier patterns. (Sell spirits from the shelf instead.)' : r.phase === 'play' ? 'Faded tiles are already drawn this hour. Hover or hold a tile to inspect it.' : `${r.bag.length} tiles.`}</p>
+    ${live && !erasing ? `<nav class="tabs bag-tabs">
+        <button class="tab ${remainingOnly ? 'on' : ''}" data-act="bag-view" data-id="remaining">Left to draw · ${r.drawPile.length}</button>
+        <button class="tab ${remainingOnly ? '' : 'on'}" data-act="bag-view" data-id="all">Whole bag · ${r.bag.length}</button></nav>` : ''}
+    <p class="sub">${erasing ? 'Choose a plain tile to remove forever. Thinner bags mean likelier patterns. (Sell spirits from the shelf instead.)' : live ? (remainingOnly ? 'Tiles still in the draw pile this hour. Your hand, the Loom and burned tiles come back next hour.' : 'Faded tiles are already drawn this hour.') + ' Hover or hold a tile to inspect it.' : `${r.bag.length} tiles. Every hour starts with the whole bag shuffled.`}</p>
+    ${erasing ? '' : bagGrid(remainingOnly ? r.drawPile : r.bag, r.bag)}
     ${spiritRow}${groups}
     <button class="btn" data-act="close">Close</button>
   </div></div>`;

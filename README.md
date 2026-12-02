@@ -46,7 +46,7 @@ npm run dev        # http://localhost:5173
 
 ## Controls
 - **Mouse:** click a hand tile, then an empty cell (or drag it there). Select several tiles and press **Burn** to redraw.
-- **Keyboard:** `1`–`9` select a hand tile · `Q W E / A S D / Z X C` place it on the grid · `B` burn · `Space` tally.
+- **Keyboard:** `1`–`9` select a hand tile · `Q W E / A S D / Z X C` place it on the grid · `B` burn · `Space` tally · `P` patterns · `V` bag (tiles left to draw).
 
 ## Project layout
 ```

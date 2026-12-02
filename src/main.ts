@@ -359,7 +359,7 @@ function playEvent(ev: ScoreEvent, i: number) {
       banner.innerHTML = `<b>${PATTERNS[ev.pattern].name}</b> <span class="c">+${v.chips}</span> <span class="m">+${v.mult}</span>`;
       bump(banner, 'show');
     }
-    bump($(`[data-pattern="${ev.pattern}"]`), 'flash');
+    bump($('[data-act="patterns"]'), 'flash');
     traceLine(ev.lineId, 320 / S.ui.speed);
     sfx.line(i % 12);
   } else {
@@ -607,6 +607,8 @@ function act(name: string, el: HTMLElement, e: Event) {
     case 'leave': if (r) { resetFortuneUi(); leaveShop(r); tutEvent('leave'); S.ui.selected = []; S.ui.lastTotal = null; sfx.place(); render(); } break;
     // ---- modals & settings
     case 'bag': S.ui.modal = 'bag'; render(); break;
+    case 'bag-view': S.ui.bagView = el.dataset.id as 'remaining' | 'all'; render(); break;
+    case 'patterns': S.ui.modal = 'patterns'; tutEvent('patterns'); render(); break;
     case 'eraser': S.ui.modal = 'eraser'; render(); break;
     case 'erase': if (r && eraseTile(r, Number(el.dataset.id))) { sfx.burn(); S.ui.modal = null; } else sfx.error(); render(); break;
     case 'help': S.ui.modal = 'help'; render(); break;
@@ -652,6 +654,13 @@ window.addEventListener('keydown', (e) => {
   }
   if (e.key === 'Escape' && S.ui.modal && S.ui.modal !== 'welcome') { S.ui.modal = null; render(); return; }
   const r = S.run;
+  if (S.screen === 'game' && r && (S.ui.modal === null || S.ui.modal === 'bag' || S.ui.modal === 'patterns') && (e.key === 'p' || e.key === 'P' || e.key === 'v' || e.key === 'V')) {
+    const want = e.key.toLowerCase() === 'p' ? 'patterns' : 'bag';
+    S.ui.modal = S.ui.modal === want ? null : want;
+    if (want === 'patterns') tutEvent('patterns');
+    render();
+    return;
+  }
   if (S.screen !== 'game' || !r || S.ui.modal) return;
   if (r.phase === 'reward' && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); $<HTMLElement>('[data-act="collect"]')?.click(); return; }
   if (r.phase !== 'play') return;

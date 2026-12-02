@@ -212,7 +212,6 @@ b { font-weight: 700; }
 .pv .m { color: var(--mult); }
 .pr { grid-column: 1 / -1; font-size: 0.72rem; color: var(--muted); }
 .note { font-size: 0.75rem; color: var(--muted); margin: 0; line-height: 1.4; }
-.panel.right .btn { margin-top: auto; }
 
 /* ---------- the loom ---------- */
 .board { grid-area: board; display: grid; place-items: center; position: relative; min-height: 0; }
@@ -826,3 +825,33 @@ button.brand:hover .brand-moon { text-shadow: 0 0 12px var(--gold); }
   .panel.left .fortune { min-height: 34px; }
   .panel.left .tithe { padding-top: 4px; }
 }
+
+/* ---------- right panel: Patterns & Bag buttons, bag grid ---------- */
+.side-btn {
+  display: flex; flex-direction: column; gap: 6px; text-align: left; width: 100%; cursor: pointer; font: inherit; color: var(--ink);
+  background: var(--bg2); border: 1px solid var(--line); border-radius: 12px; padding: 10px 12px; transition: border-color 0.15s, transform 0.12s;
+}
+.side-btn:hover, .side-btn:focus-visible { border-color: var(--gold); transform: translateY(-1px); }
+.side-btn.flash { animation: flash 0.5s; }
+.side-btn small { color: var(--muted); font-size: 0.75rem; line-height: 1.35; }
+.sb-head { display: flex; align-items: baseline; gap: 8px; }
+.sb-head b { color: var(--gold2); font-size: 1rem; }
+.sb-head kbd { margin-left: auto; font-family: var(--mono); font-size: 0.65rem; color: var(--muted); border: 1px solid var(--line); border-radius: 4px; padding: 0 5px; }
+.bag-num { font-family: var(--mono); font-size: 1.15rem; font-weight: 700; font-variant-numeric: tabular-nums; }
+.bag-num small { font-size: 0.75rem; color: var(--muted); }
+.bag-suits { display: flex; flex-wrap: wrap; gap: 6px; }
+.bs { display: inline-flex; align-items: center; gap: 4px; background: var(--panel); border-radius: 8px; padding: 2px 8px 2px 6px; font-family: var(--mono); font-size: 0.85rem; }
+.bs b { color: var(--ink); font-variant-numeric: tabular-nums; }
+.bs.suit-coin { color: #e0a838; } .bs.suit-moon { color: #8fb0ff; } .bs.suit-knot { color: #ff7a63; } .bs.suit-omen, .bs.bs-spirit { color: var(--gold2); }
+.patterns-sheet { max-width: 560px; }
+.patterns-sheet .patterns { margin: 12px 0 16px; }
+.bag-tabs { margin: 6px 0 4px; }
+.bag-grid-wrap { overflow-x: auto; margin: 8px 0 4px; }
+.bag-grid { border-collapse: collapse; font-family: var(--mono); font-variant-numeric: tabular-nums; width: 100%; min-width: 360px; }
+.bag-grid th { color: var(--muted); font-weight: 500; font-size: 0.75rem; padding: 4px; }
+.bag-grid th.suit-coin { color: #e0a838; } .bag-grid th.suit-moon { color: #8fb0ff; } .bag-grid th.suit-knot { color: #ff7a63; }
+.bag-grid th svg { display: block; margin: auto; }
+.bag-grid td { text-align: center; padding: 5px 4px; border: 1px solid var(--line); font-size: 0.95rem; font-weight: 700; }
+.bag-grid td.out { color: var(--mult); opacity: 0.7; }
+.bag-grid td.none { color: var(--line); font-weight: 400; }
+.bag-grid td.sum { color: var(--gold2); background: var(--bg2); }
