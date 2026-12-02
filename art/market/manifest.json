@@ -1,0 +1,14 @@
+{
+ "style": "Glossy painted game item icon, semi-realistic digital painting, rich jewel colours, strong specular highlights, soft rim light, gentle magical glow, one object centred filling most of the frame, three-quarter view, isolated on a plain very dark navy background, no text, no border, no frame.",
+ "items": [
+  {"kind": "trinket", "id": "abacus", "pilot": true, "subject": "a small lacquered red-and-gold abacus with polished jade beads, one row of beads glowing softly"},
+  {"kind": "trinket", "id": "tide_jar", "pilot": true, "subject": "a round glass apothecary jar with a cork stopper, half full of swirling luminous sea-blue water with a tiny crescent moon reflected inside"},
+  {"kind": "trinket", "id": "paper_lantern", "pilot": true, "subject": "a round red paper lantern with gold bands and tassel, glowing warmly from within"},
+  {"kind": "spirit", "id": "lantern_boy", "pilot": true, "subject": "medallion portrait of a cheerful young boy in a blue tunic holding up a glowing paper lantern, warm golden light on his face, bust-up"},
+  {"kind": "spirit", "id": "street_cat", "pilot": true, "subject": "medallion portrait of a scruffy orange tabby street cat with one torn ear and a lucky gold coin on a red collar, sly grin, bust-up"},
+  {"kind": "spirit", "id": "engraver", "pilot": true, "subject": "a steel engraving chisel carving a glowing swirl of green ink, emerald swirl background accent"},
+  {"kind": "charter", "id": "deep_pocket", "pilot": true, "subject": "an ornate gold-embroidered velvet coin purse with brass clasp, deep and bulging, gold light spilling from the opening, engraved brass details"},
+  {"kind": "pack", "id": "star", "pilot": true, "subject": "a crimped foil booster pack seen straight on, violet holographic foil, a glowing white four-pointed star emblem in the middle"},
+  {"kind": "pack", "id": "fortune", "pilot": true, "subject": "a crimped foil booster pack seen straight on, emerald green holographic foil, a glowing gold coin charm emblem in the middle"}
+ ]
+}
