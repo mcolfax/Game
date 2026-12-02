@@ -1,0 +1,13 @@
+{
+ "id": "woodblock.tax_man",
+ "kind": "card",
+ "style": "fb7f53c0",
+ "refs": [],
+ "prompt": "Use your built-in image generation tool (not code, not SVG, not by editing pixels) to draw ONE image and save it as out.png in the current directory. Character card illustration, portrait format 3:4, taller than wide. The single character is centred and fills most of the picture, with a simple atmospheric background drawn in the same style. Subject: The Tax Man, a Collector who comes at the end of the night to seal part of your board: a gaunt, fussy bureaucrat in a long official's robe and tall black hat, clutching an abacus and a big wax seal; wry and a little comic, not scary. Art style: Ming-dynasty style woodblock print: confident carved black outlines of even weight, flat areas of ochre, indigo and vermilion with slight misregistration, visible paper grain and ink texture, cream paper ground. Style: A wry folk tale set in a moonlit East Asian night market. Shown small on a deep indigo game screen: one clear subject, bold readable silhouette, little fine clutter. Charming, a little mischievous, never grim. No text, letters, numbers, watermark or frame. Reply with the saved file path and nothing else.",
+ "drawn": "2026-12-02 13:24:50",
+ "seconds": 0,
+ "usage": {},
+ "by": "figma",
+ "model": "gpt-image-2.5-flare",
+ "figma_file": "ZUu2xKJKlh7WnkTnd2s7bD"
+}
