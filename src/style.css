@@ -1543,7 +1543,10 @@ button.brand:hover .brand-moon { text-shadow: 0 0 12px var(--gold); }
   content: ''; position: fixed; inset: 0; z-index: -1; pointer-events: none;
   background: radial-gradient(ellipse at 50% 45%, #0000 35%, #07051ab8 100%), #0b081c40;
 }
-body:has(.screen.shop) { background: #0c0920; }
+/* The body must stay see-through on the market or its background paints over the swirl canvas
+   (the single-file build also sets a background on html, which changes the paint order). */
+html:has(.screen.shop) { background: #0c0920; }
+body:has(.screen.shop) { background: transparent; }
 
 .ware.trinket-card:is(.rarity-common, .rarity-uncommon) .ware-art,
 .ware.spirit-card:is(.rar-common, .rar-uncommon) .ware-art {
