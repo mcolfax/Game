@@ -379,7 +379,7 @@ b { font-weight: 700; }
 .help li { margin-bottom: 6px; }
 .help h3 { color: var(--gold2); margin-bottom: 4px; }
 .help-patterns { padding-left: 18px; columns: 2; font-size: 0.9rem; }
-.sheet.bag { max-width: 760px; }
+.sheet.bag { max-width: 760px; width: min(760px, 100%); height: min(680px, 90vh); }
 .bag-row h4 { margin: 10px 0 6px; color: var(--muted); font-weight: 600; }
 .bag-tiles { display: flex; flex-wrap: wrap; gap: 8px; }
 .tile.mini-tile { --ts: 44px; box-shadow: 0 3px 0 var(--tile-edge), 0 4px 0 var(--tile-deep); }
@@ -908,7 +908,7 @@ button.brand:hover .brand-moon { text-shadow: 0 0 12px var(--gold); }
 .tile.spirit .seal-dot { top: auto; bottom: 4px; right: 5px; }
 .tag.seal-tag { background: var(--sc); color: #fff; border-color: transparent; }
 
-.fortune-tray { background: var(--bg2); border: 1px solid var(--line); border-radius: 12px; padding: 8px; display: flex; flex-direction: column; gap: 6px; }
+.fortune-tray { position: relative; background: var(--bg2); border: 1px solid var(--line); border-radius: 12px; padding: 8px; display: flex; flex-direction: column; gap: 6px; }
 .ft-head { display: flex; justify-content: space-between; align-items: baseline; }
 .ft-head label { color: var(--muted); font-size: 0.78rem; }
 .ft-head small { font-family: var(--mono); color: var(--muted); }
@@ -929,7 +929,10 @@ button.brand:hover .brand-moon { text-shadow: 0 0 12px var(--gold); }
 .fortune.grp-stamp .fg { color: var(--seal-vermilion); }
 .fortune.grp-craft .fg { color: #d9cfa8; }
 .fortune.grp-omen .fg { color: var(--gold2); }
-.fortune-panel { border-top: 1px dashed var(--line); padding-top: 6px; font-size: 0.8rem; }
+/* A Fortune's details float under the tray instead of growing it, so nothing around the tray moves. */
+.fortune-panel { position: absolute; top: calc(100% + 6px); right: 0; z-index: 45; width: 280px; background: var(--bg2); border: 1px solid var(--gold); border-radius: 12px; padding: 10px 12px; box-shadow: 0 14px 40px #000c; font-size: 0.82rem; text-align: left; }
+.pack-sheet .fortune-panel { top: auto; bottom: calc(100% + 6px); }
+.panel.left .fortune-panel { left: 0; right: auto; }
 .fortune-panel p { margin: 0 0 6px; color: var(--muted); }
 .fortune-panel p b { color: var(--ink); }
 .fortune-panel .row-actions { display: flex; gap: 6px; align-items: center; }
@@ -1073,10 +1076,9 @@ button.brand:hover .brand-moon { text-shadow: 0 0 12px var(--gold); }
   .panel.left .fortune-tray .ft-head { display: none; }
   .panel.left .ft-slots { flex: 1; flex-wrap: nowrap; gap: 4px; }
   .panel.left .fortune { min-height: 28px; width: 34px; max-width: 34px; padding: 2px; }
-  .panel.left .fortune-tray:has(.fortune-panel) { grid-area: auto; grid-column: 1 / -1; }
-  .panel.left .fortune-panel { flex-basis: 100%; }
+
   .panel.left .fortune .fn { display: none; }
-  .panel.left .fortune-panel { flex-basis: 100%; }
+
 
   /* Loom: fill the width */
   :root { --cs: min(20vw, 84px); }
@@ -1216,6 +1218,7 @@ button.brand:hover .brand-moon { text-shadow: 0 0 12px var(--gold); }
   /* Details become a sheet at the bottom of the screen. */
   .ware-pop { position: fixed; top: auto; bottom: 12px; left: 12px; right: 12px; width: auto; transform: none; max-height: 60vh; overflow: auto; animation: none; }
   .ware-pop::before { display: none; }
+  .fortune-panel, .panel.left .fortune-panel, .pack-sheet .fortune-panel { position: fixed; top: auto; bottom: 12px; left: 12px; right: 12px; width: auto; max-height: 60vh; overflow: auto; }
   .mkt-lower { grid-template-columns: 1fr 2fr; gap: 8px; }
   .mkt-lower .mkt-shelf { padding: 8px 8px 10px; }
   .mkt-lower .ware-row { grid-template-columns: none; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); }
@@ -1223,7 +1226,15 @@ button.brand:hover .brand-moon { text-shadow: 0 0 12px var(--gold); }
 }
 
 /* ---- Booster pack sheet: cards in a row, details for the chosen one underneath. */
-.pack-sheet { max-width: 760px; display: flex; flex-direction: column; gap: 14px; }
+.pack-sheet { max-width: 760px; width: min(760px, 100%); display: flex; flex-direction: column; gap: 14px; }
+/* All option details share one grid cell: the box is always the size of the longest, whichever is showing. */
+.pack-details { display: grid; }
+.pack-details > .pack-detail { grid-area: 1 / 1; visibility: hidden; animation: none; }
+.pack-details > .pack-detail.on { visibility: visible; }
+.pack-detail .pack-actions { margin-top: auto; }
+.pack-hint:empty { display: none; }
+.pack-dealt.idle .bag-tiles { opacity: 0.4; filter: saturate(0.6); pointer-events: none; }
+.pack-dealt.idle .mini-tile { cursor: default; }
 .pack-top { display: flex; align-items: baseline; gap: 12px; flex-wrap: wrap; }
 .pack-top h2 { margin: 0; }
 .pack-left { font-family: var(--mono); font-size: 0.78rem; color: var(--muted); text-transform: uppercase; letter-spacing: 0.08em; }
@@ -1359,7 +1370,11 @@ button.brand:hover .brand-moon { text-shadow: 0 0 12px var(--gold); }
 .table-slot.sel { box-shadow: 0 0 0 3px var(--gold2), 0 0 20px var(--gold); transform: translateY(-6px); }
 .table-slot .tile { --ts: 56px; box-shadow: 0 3px 0 var(--tile-edge), 0 5px 0 var(--tile-deep), 0 10px 10px #0009; }
 .slot-lv { position: absolute; bottom: -9px; left: 50%; transform: translateX(-50%); font-family: var(--mono); font-size: 0.6rem; font-weight: 700; background: #1a1206; color: var(--gold2); border: 1px solid var(--gold); border-radius: 6px; padding: 0 5px; white-space: nowrap; }
-.table-hint { text-align: center; color: var(--muted); font-size: 0.88rem; margin: 10px 0 0; }
+.table-info { display: grid; margin-top: 12px; }
+.table-info > .table-detail { grid-area: 1 / 1; visibility: hidden; margin-top: 0; animation: none; }
+.table-info > .table-detail.on { visibility: visible; }
+.table-detail .pack-actions { margin-top: auto; }
+.table-hint { text-align: center; color: var(--muted); font-size: 0.88rem; margin: 0; justify-content: center; border-color: var(--line); background: transparent; }
 .table-detail { margin-top: 12px; background: var(--bg2); border: 1px solid var(--gold); border-radius: 14px; padding: 12px 14px; display: flex; flex-direction: column; gap: 10px; animation: fade 0.15s; }
 @media (max-width: 640px) {
   .spirit-shelf { padding: 12px 10px 14px; }

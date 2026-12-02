@@ -476,33 +476,35 @@ function packOverlay(r: RunState): string {
         <div class="ware-art">${f.art}</div><div class="ware-name">${f.name}</div><div class="ware-kind">${taken ? 'Taken' : f.kind}</div>
       </div></div>`;
   }).join('');
-  let detail = '';
-  let dealt = '';
-  if (focus >= 0) {
-    const o = p.options[focus];
+  // Every option's details are laid out in the same spot and only the focused one is visible, so the
+  // sheet is always as tall as the longest option and never resizes as you click between them.
+  let targeting = false;
+  const details = p.options.map((o, i) => {
     const f = packFace(r, o);
+    const isFocus = i === focus;
     const btn = (keep: boolean, primary: boolean) => {
-      const chk = checkPick(r, focus, keep, S.ui.packSel);
-      return `<button class="btn ${chk.ok && primary ? 'primary' : ''}" data-act="pack-pick" data-i="${focus}" data-keep="${keep ? 1 : 0}" ${chk.ok ? '' : 'disabled'}>${chk.label}</button>`;
+      const chk = checkPick(r, i, keep, isFocus ? S.ui.packSel : []);
+      return `<button class="btn ${chk.ok && primary ? 'primary' : ''}" ${isFocus ? `data-act="pack-pick" data-i="${i}" data-keep="${keep ? 1 : 0}"` : 'tabindex="-1"'} ${chk.ok ? '' : 'disabled'}>${chk.label}</button>`;
     };
     let actions = btn(false, true);
     let hint = '';
     if (o.kind === 'fortune') {
       const fd = FORTUNE_BY_ID[o.fortuneId!];
-      const canKeep = checkPick(r, focus, true).ok;
+      const canKeep = checkPick(r, i, true).ok;
+      const sel = isFocus ? S.ui.packSel.length : 0;
       if (fd.playOnly) actions = btn(true, true);
       else if (fd.target) {
+        if (isFocus) targeting = true;
         const n = fd.target.min === fd.target.max ? `${fd.target.min}` : `${fd.target.min}–${fd.target.max}`;
-        hint = `Pick ${n} tile${fd.target.max > 1 ? 's' : ''} below, then Use. ${S.ui.packSel.length ? `<b>${S.ui.packSel.length} selected.</b>` : ''}`;
-        actions = `${btn(false, true)}${btn(true, !canKeep ? false : S.ui.packSel.length === 0)}`;
+        hint = `Pick ${n} tile${fd.target.max > 1 ? 's' : ''} below, then Use. ${sel ? `<b>${sel} selected.</b>` : ''}`;
+        actions = `${btn(false, true)}${btn(true, !canKeep ? false : sel === 0)}`;
       } else actions = `${btn(false, true)}${btn(true, false)}`;
-      if (fd.target && p.dealt.length) {
-        dealt = `<div class="pack-dealt"><h4>Tiles from your bag <small>changes are permanent</small></h4>
-          <div class="bag-tiles">${p.dealt.map((t) => tileHtml(t, { cls: `mini-tile ${S.ui.packSel.includes(t.id) ? 'sel' : ''}`, attrs: `data-act="pack-tile" data-id="${t.id}"` })).join('')}</div></div>`;
-      }
     }
-    detail = `<div class="pack-detail">${f.detail}${hint ? `<p class="pack-hint">${hint}</p>` : ''}<div class="pack-actions">${actions}</div></div>`;
-  }
+    return `<div class="pack-detail ${isFocus ? 'on' : ''}" ${isFocus ? '' : 'aria-hidden="true"'}>${f.detail}<p class="pack-hint">${hint}</p><div class="pack-actions">${actions}</div></div>`;
+  }).join('');
+  const detail = `<div class="pack-details">${details}${focus < 0 ? '<div class="pack-detail on"><p class="muted">All picks made.</p></div>' : ''}</div>`;
+  const dealt = p.dealt.length ? `<div class="pack-dealt ${targeting ? '' : 'idle'}"><h4>Tiles from your bag <small>${targeting ? 'changes are permanent' : 'for Fortunes that change tiles'}</small></h4>
+    <div class="bag-tiles">${p.dealt.map((t) => tileHtml(t, { cls: `mini-tile ${targeting && S.ui.packSel.includes(t.id) ? 'sel' : ''}`, attrs: targeting ? `data-act="pack-tile" data-id="${t.id}"` : '' })).join('')}</div></div>` : '';
   return `<div class="overlay pack-overlay"><div class="sheet pack-sheet pack-${p.kind}">
     <div class="pack-top"><h2>${p.name}</h2><span class="pack-left">Choose ${left} more</span>
       <button class="btn pack-skip" data-act="pack-skip">${p.taken.length ? 'Done' : 'Skip pack'}</button></div>
@@ -526,17 +528,21 @@ function spiritShelf(r: RunState): string {
     return `<div class="table-slot rar-${d.rarity} ${t.id === selId ? 'sel' : ''}" ${lean} role="button" tabindex="0" data-act="ware" data-i="sp:${t.id}" title="${esc2(d.name)}">
       ${tileHtml(t, { cls: 'table-tile' })}<span class="slot-lv">Lv ${t.spirit!.level}</span></div>`;
   }).join('');
+  // Every Spirit's details share one spot (plus the hint), so the box keeps one size whatever is picked.
   const sel = sp.find((t) => t.id === selId);
-  let detail = `<p class="table-hint">${sp.length ? 'Tap a Spirit Tile to upgrade or sell it.' : 'No Spirit Tiles yet. Buy one from a stall: buying a copy of one you own merges it to the next level.'}</p>`;
-  if (sel) {
-    const lvl = sel.spirit!.level;
-    const upCost = spiritUpgradeCost(sel, r.mods.priceAdd);
-    detail = `<div class="table-detail">${spiritTileInfo(sel)}
+  const hint = `<p class="table-detail table-hint ${sel ? '' : 'on'}">${sp.length ? 'Tap a Spirit Tile to upgrade or sell it.' : 'No Spirit Tiles yet. Buy one from a stall: buying a copy of one you own merges it to the next level.'}</p>`;
+  const cards = sp.map((t) => {
+    const on = t === sel;
+    const lvl = t.spirit!.level;
+    const upCost = spiritUpgradeCost(t, r.mods.priceAdd);
+    const act = (a: string) => (on ? `data-act="${a}" data-id="${t.id}"` : 'tabindex="-1"');
+    return `<div class="table-detail ${on ? 'on' : ''}" ${on ? '' : 'aria-hidden="true"'}>${spiritTileInfo(t)}
       <div class="pack-actions">
-        ${lvl < MAX_SPIRIT_LEVEL ? `<button class="btn ${r.gold >= upCost ? 'primary' : ''}" data-act="upgrade" data-id="${sel.id}" ${r.gold >= upCost ? '' : 'disabled'}>Upgrade to Lv ${lvl + 1} · $${upCost}</button>` : '<button class="btn" disabled>Max level</button>'}
-        <button class="btn" data-act="sell-spirit" data-id="${sel.id}">Sell $${spiritSellPrice(sel)}</button>
+        ${lvl < MAX_SPIRIT_LEVEL ? `<button class="btn ${r.gold >= upCost ? 'primary' : ''}" ${act('upgrade')} ${r.gold >= upCost ? '' : 'disabled'}>Upgrade to Lv ${lvl + 1} · $${upCost}</button>` : '<button class="btn" disabled>Max level</button>'}
+        <button class="btn" ${act('sell-spirit')}>Sell $${spiritSellPrice(t)}</button>
       </div></div>`;
-  }
+  }).join('');
+  const detail = `<div class="table-info">${hint}${cards}</div>`;
   return `<section class="spirit-shelf">
     <div class="shelf-head"><h3>Your Spirit Tiles</h3><span>${sp.length}/${spiritSlots(r)} slots</span></div>
     <div class="spirit-table"><div class="table-top">${cells}</div></div>
