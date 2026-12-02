@@ -360,8 +360,12 @@ b { font-weight: 700; }
 .sheet {
   background: linear-gradient(180deg, #241e44, #15122a); border: 1px solid var(--gold); border-radius: 20px;
   padding: 22px 24px; max-width: 520px; width: 100%; max-height: 90vh; overflow: auto; box-shadow: 0 30px 80px #000c;
-  animation: pop-in 0.3s;
+  animation: sheet-in 0.2s ease-out;
 }
+@keyframes sheet-in { from { opacity: 0; transform: scale(0.97); } }
+/* An overlay that was already open before this render stays put: no entrance animation again. */
+.overlay.steady, .overlay.steady .sheet, .overlay.steady .pack-detail, .overlay.steady .table-detail { animation: none; }
+@media (prefers-reduced-motion: reduce) { .overlay, .sheet, .pack-detail, .table-detail, .ware-pop { animation: none; } }
 .sheet h2 { margin: 0 0 4px; color: var(--gold2); }
 .earnings { list-style: none; padding: 0; margin: 0 0 10px; }
 .earnings li, .earn-total, .tithe-pay, .stats li { display: flex; justify-content: space-between; padding: 6px 0; border-bottom: 1px dashed var(--line); }
@@ -1189,11 +1193,11 @@ button.brand:hover .brand-moon { text-shadow: 0 0 12px var(--gold); }
 .ware.ed-eclipse { box-shadow: inset 0 0 0 1px #c58bff88; }
 .ware.charter-card { background: linear-gradient(180deg, #3a2f18, var(--panel2)); border-color: #8a6a2a; }
 .ware.charter-card .ware-glyph { color: var(--gold2); border-color: var(--gold); }
-.ware-pop { position: absolute; top: calc(100% + 8px); left: 50%; transform: translateX(-50%); z-index: 30; width: 260px; display: flex; flex-direction: column; gap: 8px; background: var(--bg2); border: 1px solid var(--gold); border-radius: 12px; padding: 12px; box-shadow: 0 14px 40px #000c; text-align: left; animation: pop-in 0.14s ease-out; }
+.ware-pop { position: absolute; top: calc(100% + 8px); left: 50%; transform: translateX(-50%); z-index: 30; width: 260px; display: flex; flex-direction: column; gap: 8px; background: var(--bg2); border: 1px solid var(--gold); border-radius: 12px; padding: 12px; box-shadow: 0 14px 40px #000c; text-align: left; animation: ware-pop-in 0.14s ease-out; }
 .ware-pop::before { content: ''; position: absolute; top: -7px; left: 50%; width: 12px; height: 12px; background: var(--bg2); border-left: 1px solid var(--gold); border-top: 1px solid var(--gold); transform: translateX(-50%) rotate(45deg); }
 .ware-pop .info p { font-size: 0.86rem; }
 .ware-pop .btn { width: 100%; }
-@keyframes pop-in { from { opacity: 0; transform: translate(-50%, -4px); } }
+@keyframes ware-pop-in { from { opacity: 0; transform: translate(-50%, -4px); } }
 @media (max-width: 860px) {
   .mkt { grid-template-columns: minmax(0, 1fr); }
   .mkt-side { position: static; display: grid; grid-template-columns: 1fr 1fr; }

@@ -204,7 +204,17 @@ function render() {
       else html = endView(r);
       break;
   }
+  // Overlays that are open before and after this render keep their place: no replayed entrance, same scroll.
+  const sheetKey = (el: Element) => el.className;
+  const openSheets = new Map<string, number>();
+  app.querySelectorAll('.overlay > .sheet').forEach((el) => openSheets.set(sheetKey(el), el.scrollTop));
   app.innerHTML = html + modalHtml();
+  app.querySelectorAll('.overlay > .sheet').forEach((el) => {
+    const top = openSheets.get(sheetKey(el));
+    if (top === undefined) return;
+    el.parentElement!.classList.add('steady');
+    el.scrollTop = top;
+  });
   hideTip();
   const fbText = $<HTMLTextAreaElement>('#fbText');
   if (fbText) fbText.addEventListener('input', () => {
