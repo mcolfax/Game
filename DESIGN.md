@@ -92,7 +92,7 @@ The Sleeper (every pattern scores at level 1) and The Toll Keeper (pay $2 each T
 Later versions add The Spider (only lines through the center), The Tide (hand washed after each Tally), The Ferryman ($2 per Burn) and The Wanderer (−1 hand, −1 Burn).
 
 **v0.9 Collectors** each bend a different habit:
-- **The Parrot:** each pattern scores only once per Tally; repeated patterns score nothing (the Loom shows them as dead lines). Punishes a Loom of three Pairs. Debt ×0.75.
+- **The Parrot:** each pattern scores only once per Tally; repeated patterns score nothing (the Loom shows them as dead lines). Punishes a Loom of three Pairs. Debt ×0.6.
 - **The Miser:** no interest after this round and nothing pays gold while scoring. An economy squeeze right before the tithe.
 - **The Hawker:** only a full Loom can be tallied (or an empty hand), with +1 hand size to help fill it.
 - **The Juggler:** +2 hand size, one fewer Tally. Debt ×0.9.
