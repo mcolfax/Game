@@ -18,6 +18,7 @@ import { S } from './store';
 import { suitSvg } from './icons';
 import { CHARTER_BY_ID } from '../game/charters';
 import { charterChips, tagChips, charterInfoHtml, spiritTileInfo } from './components';
+import { artImg } from './art';
 import { TAG_BY_ID } from '../game/tags';
 import { tileHtml, trinketInfoHtml, trinketSlotHtml, spiritInfoHtml, ENH_INFO, SUIT_NAME, tileName, g, fortuneInfoHtml } from './components';
 import { moonArt, moonPhaseSvg } from './icons';
@@ -341,7 +342,7 @@ function wareFace(item: ShopItem, r: RunState): { art: string; name: string; kin
   if (item.kind === 'trinket') {
     const d = TRINKET_BY_ID[item.trinketId!];
     return {
-      art: `<span class="ware-glyph rar-${d.rarity}">${g(d.glyph)}</span>`, name: d.name, kind: `Trinket · ${d.rarity}`,
+      art: artImg('trinket', d.id) || `<span class="ware-glyph rar-${d.rarity}">${g(d.glyph)}</span>`, name: d.name, kind: `Trinket · ${d.rarity}`,
       cls: `trinket-card rarity-${d.rarity} ${ed}`, tip: `trinketdef:${d.id}:${item.edition ?? 'base'}`,
       detail: trinketInfoHtml({ id: d.id, edition: item.edition ?? 'base' }, r),
     };
@@ -359,7 +360,7 @@ function wareFace(item: ShopItem, r: RunState): { art: string; name: string; kin
     const opts = k.options + (item.big ? 2 : 0);
     const picks = item.big && item.packKind !== 'spirit' ? 2 : 1;
     return {
-      art: `<span class="pack-glyph">${g(k.glyph)}</span>`, name: `${item.big ? 'Big ' : ''}${k.name}`, kind: `Pick ${picks} of ${opts}`,
+      art: artImg('pack', item.packKind!) || `<span class="pack-glyph">${g(k.glyph)}</span>`, name: `${item.big ? 'Big ' : ''}${k.name}`, kind: `Pick ${picks} of ${opts}`,
       cls: `pack-card pack-${item.packKind} ${item.big ? 'big' : ''}`, tip: '',
       detail: `<div class="info"><b>${item.big ? 'Big ' : ''}${k.name}</b><p>${k.desc} <b>Pick ${picks} of ${opts}.</b></p></div>`,
     };
@@ -410,7 +411,7 @@ function charterStall(r: RunState): string {
   const chk = checkCharter(r);
   const buy = `<button class="btn ${chk.ok ? 'primary' : ''}" data-act="buy-charter" ${chk.ok ? '' : 'disabled'}>${chk.label}</button>`;
   return wareSlot('charter', {
-    art: `<span class="ware-glyph">${g(c.glyph)}</span>`, name: c.name, kind: `Charter${c.tier === 2 ? ' · tier 2' : ''}`,
+    art: artImg('charter', c.id) || `<span class="ware-glyph">${g(c.glyph)}</span>`, name: c.name, kind: `Charter${c.tier === 2 ? ' · tier 2' : ''}`,
     cls: `charter-card tier-${c.tier}`, tip: `charter:${c.id}`, detail: charterInfoHtml(c),
   }, charterCost(r), false, buy, r);
 }
@@ -430,7 +431,7 @@ function packFace(r: RunState, o: PackOption): { art: string; name: string; kind
     const f = FORTUNE_BY_ID[o.fortuneId!];
     // Inside a pack the targeting hint below the tiles replaces the general one.
     const detail = fortuneInfoHtml(f).replace(/<p class="next-lv">Select tiles[^<]*<\/p>/, '');
-    return { art: `<span class="ware-glyph fortune-g">${g(f.glyph)}</span>`, name: f.name, kind: `Fortune · ${f.group}`, cls: 'fortune-card', detail };
+    return { art: artImg('fortune', f.id) || `<span class="ware-glyph fortune-g">${g(f.glyph)}</span>`, name: f.name, kind: `Fortune · ${f.group}`, cls: 'fortune-card', detail };
   }
   if (o.kind === 'tile') {
     const t = o.tile!;

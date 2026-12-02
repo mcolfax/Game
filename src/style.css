@@ -1367,3 +1367,54 @@ button.brand:hover .brand-moon { text-shadow: 0 0 12px var(--gold); }
   .ware.pack-card { min-height: 150px; }
   .pack-glyph { font-size: 2rem; }
 }
+
+/* ---- Illustration window: the top of each card is a framed scene for its art or symbol. */
+.ware .ware-art {
+  width: 100%; height: 92px; border-radius: 8px; position: relative; overflow: hidden;
+  background:
+    radial-gradient(1px 1px at 18% 22%, #fff8 50%, #0000 51%), radial-gradient(1px 1px at 78% 30%, #fff6 50%, #0000 51%),
+    radial-gradient(1.5px 1.5px at 66% 78%, #fff7 50%, #0000 51%), radial-gradient(1px 1px at 30% 70%, #fff5 50%, #0000 51%),
+    radial-gradient(circle at 50% 50%, color-mix(in srgb, var(--kc) 45%, #0000) 0%, #0000 62%),
+    linear-gradient(180deg, #0a0816, #15112a);
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--kc) 55%, #0000), inset 0 6px 16px #000a;
+}
+.ware .ware-glyph {
+  width: auto; height: auto; border: none; background: none; box-shadow: none; border-radius: 0;
+  font-size: 2.7rem; line-height: 1;
+  color: color-mix(in srgb, var(--kc) 35%, #fff);
+  text-shadow: 0 0 10px color-mix(in srgb, var(--kc) 90%, #0000), 0 0 26px color-mix(in srgb, var(--kc) 60%, #0000), 0 2px 0 #000;
+}
+.ware .ware-glyph.star { font-size: 3rem; }
+.ware.charter-card .ware-art { background: radial-gradient(circle at 50% 50%, #e8b04a40, #0000 62%), linear-gradient(180deg, #1a1206, #2a1d0a); box-shadow: inset 0 0 0 1px #e8b04a88, inset 0 6px 16px #000a; }
+.ware.charter-card .ware-glyph { width: 62px; height: 62px; display: grid; place-items: center; border: 2px solid var(--gold); border-radius: 50%; font-size: 1.8rem; color: var(--gold2); text-shadow: 0 0 10px #e8b04a; background: radial-gradient(circle, #3a2a0e 55%, #1a1206); }
+.ware.pack-card .ware-art { background: none; box-shadow: none; overflow: visible; }
+.ware-art .tile { --ts: 64px; }
+.art-img { width: 100%; height: 100%; object-fit: contain; display: block; filter: drop-shadow(0 4px 8px #000a); }
+.tile.spirit .sg .art-img { width: 100%; height: 100%; border-radius: 50%; object-fit: cover; filter: none; }
+.ware.pack-card .art-img { height: 96px; }
+@media (max-width: 640px) {
+  .ware .ware-art { height: 72px; }
+  .ware .ware-glyph { font-size: 2.1rem; }
+  .ware.charter-card .ware-glyph { width: 50px; height: 50px; font-size: 1.4rem; }
+  .ware-art .tile { --ts: 52px; }
+}
+
+/* ---- The Spirit table, night-market style: a slate tray with a steel rim and card-shaped slots. */
+.table-top {
+  border: 6px solid #2e3552; border-radius: 16px;
+  background:
+    linear-gradient(180deg, #ffffff0a, #0000 40%),
+    radial-gradient(ellipse at 50% 20%, #202842, #111528 80%);
+  box-shadow:
+    0 0 0 1px #8c98c055, inset 0 0 0 1px #ffffff10, inset 0 12px 30px #000a,
+    0 14px 0 -5px #0b0d1a, 0 15px 0 -4px #59648a55, 0 26px 32px #000b;
+}
+.table-slot { width: 70px; height: 92px; border-radius: 9px; border: 1.5px solid #e8b04a66; background: #0a0d1c88; box-shadow: inset 0 0 0 4px #0000, inset 0 0 0 5px #e8b04a1f, inset 0 0 14px #000a; }
+.table-slot.empty { border-style: solid; }
+.table-slot:not(.empty) { background: radial-gradient(circle at 50% 45%, color-mix(in srgb, var(--rar-common) 30%, #0000), #0a0d1c 75%); }
+.table-slot.rar-uncommon:not(.empty) { background: radial-gradient(circle at 50% 45%, #47b89c40, #0a0d1c 75%); }
+.table-slot.rar-rare:not(.empty) { background: radial-gradient(circle at 50% 45%, #e8b04a40, #0a0d1c 75%); }
+.table-slot.rar-legendary:not(.empty) { background: radial-gradient(circle at 50% 45%, #ff7ad940, #0a0d1c 75%); }
+@media (max-width: 640px) {
+  .table-slot { width: 50px; height: 66px; }
+}

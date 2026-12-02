@@ -1,3 +1,4 @@
+import { artImg } from './art';
 // Shared HTML building blocks: tiles, spirit/trinket cards and tooltip content.
 import type { Edition, Enh, RunState, Tile, TrinketInst } from '../game/types';
 import { TRINKET_BY_ID } from '../game/trinkets';
@@ -47,7 +48,7 @@ export function tileHtml(t: Tile, opts: { hidden?: boolean; cls?: string; attrs?
     return `<div aria-label="${sp.name} (Spirit Tile)" class="tile spirit rar-${sp.rarity} suit-${hidden ? 'hidden' : t.suit} ${ed} ${opts.cls ?? ''}" ${tip} ${opts.attrs ?? ''}>
       <span class="rank">${hidden || t.suit === 'omen' ? '' : t.rank}</span>
       <span class="mini-suit">${hidden ? '' : suitSvg(t.suit, 14)}</span>
-      <span class="sg">${g(sp.glyph)}</span>
+      <span class="sg">${artImg('spirit', sp.id) || g(sp.glyph)}</span>
       ${pips(t.spirit!.level)}${sealDot(t)}
     </div>`;
   }
