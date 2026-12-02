@@ -4,7 +4,7 @@ import type { RunState, ScoreEvent } from './game/types';
 import {
   newRun, place, burn, applyTally, collectReward, buy, sell, reroll, leaveShop, eraseTile, moveTrinket,
   sellSpirit, upgradeSpirit, continueEndless, gridFull, activeBoss,
-  useFortune, sellFortune, pickPack, closePack, buyCharter,
+  useFortune, sellFortune, pickPack, closePack, buyCharter, skipRound,
 } from './game/run';
 import { FORTUNE_BY_ID } from './game/fortunes';
 import { scoreTally, projectTally, fmt, type ScoreResult } from './game/scoring';
@@ -680,6 +680,12 @@ function act(name: string, el: HTMLElement, e: Event) {
       break;
     case 'trinket': S.ui.openTrinket = S.ui.openTrinket === Number(el.dataset.uid) ? -1 : Number(el.dataset.uid); render(); break;
     case 'reroll': if (r && reroll(r)) sfx.buy(); else sfx.error(); render(); break;
+    case 'skip-round': {
+      const msg = r && !S.ui.animating ? skipRound(r) : false;
+      if (msg) { sfx.unlock(); toast(`<b>Round skipped</b> ${msg}`, 'ability', 2600); S.ui.selected = []; } else sfx.error();
+      render();
+      break;
+    }
     case 'buy-charter': if (r && buyCharter(r)) { sfx.xmult(); toast(`<b>Charter signed</b> it lasts for the rest of the run.`, 'ability', 2500); } else sfx.error(); render(); break;
     // ---- fortunes & packs
     case 'fortune': S.ui.fortune = S.ui.fortune === Number(el.dataset.i) ? -1 : Number(el.dataset.i); sfx.select(); render(); break;

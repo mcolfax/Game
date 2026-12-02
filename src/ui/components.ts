@@ -7,6 +7,7 @@ import { SEALS } from '../game/seals';
 import { FORTUNE_BY_ID, type FortuneDef } from '../game/fortunes';
 import { suitSvg } from './icons';
 import { CHARTER_BY_ID, type CharterDef } from '../game/charters';
+import { TAG_BY_ID, type TagDef } from '../game/tags';
 
 export const ENH_INFO: Record<Enh, { label: string; desc: string }> = {
   none: { label: '', desc: '' },
@@ -147,6 +148,7 @@ export function tipContent(key: string, run: RunState | null): string | null {
   }
   if (kind === 'trinketdef') return trinketInfoHtml({ id: a, edition: (b as Edition) || 'base' }, run);
   if (kind === 'charter') return CHARTER_BY_ID[a] ? charterInfoHtml(CHARTER_BY_ID[a]) : null;
+  if (kind === 'tag') return TAG_BY_ID[a] ? tagInfoHtml(TAG_BY_ID[a]) : null;
   return null;
 }
 
@@ -161,6 +163,15 @@ export function trinketSlotHtml(t: TrinketInst, opts: { disabled?: boolean; open
 export function charterInfoHtml(c: CharterDef): string {
   const next = c.tier === 1 ? Object.values(CHARTER_BY_ID).find((x) => x.requires === c.id) : undefined;
   return `<div class="info"><b>${g(c.glyph)} ${c.name}</b> <small>Charter · tier ${c.tier}</small><p>${c.desc}</p>${next ? `<p class="muted">Unlocks <b>${next.name}</b> in later markets.</p>` : ''}</div>`;
+}
+
+export function tagInfoHtml(t: TagDef): string {
+  return `<div class="info"><b>${g(t.glyph)} ${t.name}</b> <small>Tag</small><p>${t.desc}</p></div>`;
+}
+
+/** Tags waiting to act (or acting in this market) as small chips. */
+export function tagChips(ids: string[]): string {
+  return ids.map((id) => `<span class="tag-chip" data-tip="tag:${id}">${g(TAG_BY_ID[id].glyph)}</span>`).join('');
 }
 
 /** Owned Charters as small chips (hover for details). */

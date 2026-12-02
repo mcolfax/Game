@@ -3,7 +3,7 @@ import type { BestTally, HourLog, PackOption, RunState, ShopItem, Tile } from '.
 import {
   activeBoss, isSealed, openCells, handSize, titheFor, targetFor, sellPrice, canSell, trinketSlots, spirits, spiritSlots,
   checkBuy, price, spiritSellPrice, spiritUpgradeCost, MAX_SPIRIT_LEVEL, HOUR_NAMES, NIGHTS, ERASER_COST,
-  checkFortune, checkPick, fortuneSlots, itemCost, interestCap, PACKS, FORTUNE_SELL, checkCharter,
+  checkFortune, checkPick, fortuneSlots, itemCost, interestCap, PACKS, FORTUNE_SELL, checkCharter, canSkip,
 } from '../game/run';
 import { FORTUNE_BY_ID } from '../game/fortunes';
 import { SEALS, SEAL_IDS } from '../game/seals';
@@ -17,7 +17,8 @@ import { EDITIONS } from '../game/editions';
 import { S } from './store';
 import { suitSvg } from './icons';
 import { CHARTER_BY_ID } from '../game/charters';
-import { charterChips } from './components';
+import { charterChips, tagChips } from './components';
+import { TAG_BY_ID } from '../game/tags';
 import { tileHtml, trinketInfoHtml, trinketSlotHtml, spiritInfoHtml, editionTag, ENH_INFO, SUIT_NAME, tileName, g, fortuneInfoHtml } from './components';
 import { moonArt, moonPhaseSvg } from './icons';
 import { dailyReach, prettyDay } from './views-menu';
@@ -74,10 +75,19 @@ function hourCard(r: RunState): string {
     <div class="night">Night ${r.night} <span>/ ${r.endless ? '∞' : NIGHTS}</span> · Round ${r.hour + 1}<span>/3</span></div>
     <div class="hour-name">${HOUR_NAMES[r.hour]}</div>
     <div class="hour-dots">${[0, 1, 2].map((h) => `<i class="${h < r.hour ? 'done' : h === r.hour ? 'now' : ''}"></i>`).join('')}</div>
+    ${skipButton(r)}
     ${r.tutorial && !boss ? '' : boss
       ? `<div class="boss"><span class="bg">${g(boss.glyph)}</span><div>${boss.finale ? '<small>The final Collector</small>' : ''}<b>${boss.name}</b><p>${boss.desc}</p></div></div>`
       : `<div class="boss upcoming"><span class="bg">${g(tonight.glyph)}</span><div><small>${tonight.finale ? 'The final Collector' : "Tonight's Collector"}</small><b>${tonight.name}</b><p>${tonight.desc}</p></div></div>`}
   </div>`;
+}
+
+/** Skip Dusk or Midnight for a Tag (only before anything has been done this round). */
+function skipButton(r: RunState): string {
+  if (!canSkip(r)) return '';
+  const t = TAG_BY_ID[r.skipTag!];
+  return `<button class="skip-btn" data-act="skip-round" data-tip="tag:${t.id}" title="Skip ${HOUR_NAMES[r.hour]}: no pay and no market after it, but take the Tag.">
+    <span>Skip for</span> <b>${g(t.glyph)} ${t.name}</b></button>`;
 }
 
 const esc2 = (s: string) => s.replace(/"/g, '&quot;');
@@ -194,6 +204,7 @@ function runInfoCard(r: RunState): string {
     <div title="${esc2(DEBTS[r.debt - 1].desc)}"><span>Debt</span><b>${r.debt}</b></div>
     <div><span>Seed</span><b class="mono">${r.daily ? `<span class="daily-tag">Daily · ${prettyDay(r.daily)}</span>` : r.seedText}</b></div>
     ${r.charters.length ? `<div><span>Charters</span><b class="charter-row">${charterChips(r.charters)}</b></div>` : ''}
+    ${r.tags.length ? `<div><span>Tags waiting</span><b class="charter-row">${tagChips(r.tags)}</b></div>` : ''}
   </section>`;
 }
 
@@ -487,6 +498,7 @@ export function shopView(r: RunState): string {
         <span>Tithe at dawn <b>$${titheFor(r, r.night)}</b></span>
         ${boss ? `<span class="boss-warn" title="${esc2(BOSS_TIPS[boss.id] ?? '')}">${g(boss.glyph)} ${boss.name}: ${boss.desc}</span>` : ''}
         ${boss && BOSS_TIPS[boss.id] ? `<span class="boss-tip-inline">Tip: ${BOSS_TIPS[boss.id]}</span>` : ''}
+        ${r.marketTags.length ? `<span class="market-tags">Tags in play ${tagChips(r.marketTags)}</span>` : ''}
       </div>
       <div class="stalls">${charterStall(r)}${r.shop.map((it, i) => shopCard(it, i, r)).join('')}</div>
       ${spiritShelf(r)}
@@ -507,7 +519,7 @@ const compact = (n: number) => n >= 1e6 ? `${+(n / 1e6).toFixed(1)}M` : n >= 1e3
 function runChart(hours: HourLog[]): string {
   if (!hours.length) return '';
   const W = 480, H = 180, L = 40, R = 14, T = 14, B = 30;
-  const vals = hours.flatMap((h) => [h.target, Math.max(1, h.score)]);
+  const vals = hours.flatMap((h) => (h.skipped ? [h.target] : [h.target, Math.max(1, h.score)]));
   const lo = Math.log10(Math.max(1, Math.min(...vals) * 0.7));
   const hi = Math.log10(Math.max(...vals) * 1.3);
   const x = (i: number) => (hours.length === 1 ? (L + W - R) / 2 : L + (i * (W - L - R)) / (hours.length - 1));
@@ -516,8 +528,17 @@ function runChart(hours: HourLog[]): string {
   for (let e = Math.ceil(lo); e <= Math.floor(hi); e++) for (const m of [1, 3]) { const v = m * 10 ** e; if (Math.log10(v) >= lo && Math.log10(v) <= hi) ticks.push(v); }
   const grid = ticks.map((v) => `<line class="ch-grid" x1="${L}" x2="${W - R}" y1="${y(v)}" y2="${y(v)}"/><text class="ch-tick" x="${L - 6}" y="${y(v) + 4}" text-anchor="end">${compact(v)}</text>`).join('');
   const nights = hours.map((h, i) => (h.hour === 0 || i === 0 ? `<text class="ch-tick" x="${x(i)}" y="${H - 10}" text-anchor="${hours.length === 1 ? 'middle' : 'start'}">N${h.night}</text>${i ? `<line class="ch-night" x1="${x(i) - 0.5 * (x(1) - x(0))}" x2="${x(i) - 0.5 * (x(1) - x(0))}" y1="${T}" y2="${H - B}"/>` : ''}` : '')).join('');
-  const path = (f: (h: HourLog) => number) => hours.map((h, i) => `${i ? 'L' : 'M'}${x(i).toFixed(1)},${y(f(h)).toFixed(1)}`).join('');
+  const path = (f: (h: HourLog) => number, gaps = false) => {
+    let pen = 'M';
+    return hours.map((h, i) => {
+      if (gaps && h.skipped) { pen = 'M'; return ''; }
+      const seg = `${pen}${x(i).toFixed(1)},${y(f(h)).toFixed(1)}`;
+      pen = 'L';
+      return seg;
+    }).join('');
+  };
   const pts = hours.map((h, i) => {
+    if (h.skipped) return `<g class="ch-pt skip"><title>Night ${h.night} · ${HOUR_NAMES[h.hour]}: skipped for a Tag</title><circle class="ch-hit" cx="${x(i)}" cy="${y(h.target)}" r="12"/><circle class="ch-skip" cx="${x(i)}" cy="${y(h.target)}" r="4"/></g>`;
     const tip = `Night ${h.night} · ${HOUR_NAMES[h.hour]}${h.bossId ? ` (${BOSS_BY_ID[h.bossId].name})` : ''}: paid ${fmt(h.score)} of ${fmt(h.target)} in ${h.tallies.length} ${h.tallies.length === 1 ? 'Tally' : 'Tallies'}`;
     return `<g class="ch-pt ${h.paid ? 'ok' : 'miss'}"><title>${tip}</title><circle class="ch-hit" cx="${x(i)}" cy="${y(h.score)}" r="12"/>
       <circle class="ch-score" cx="${x(i)}" cy="${y(h.score)}" r="${h.bossId ? 5 : 4}"/></g>`;
@@ -527,7 +548,7 @@ function runChart(hours: HourLog[]): string {
     <svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Score paid versus debt owed for each of ${hours.length} rounds">
       ${grid}${nights}
       <path class="ch-debt" d="${path((h) => h.target)}"/>
-      <path class="ch-line" d="${path((h) => Math.max(1, h.score))}"/>
+      <path class="ch-line" d="${path((h) => Math.max(1, h.score), true)}"/>
       ${pts}
     </svg></figure>`;
 }

@@ -1041,6 +1041,7 @@ button.brand:hover .brand-moon { text-shadow: 0 0 12px var(--gold); }
     grid-template-areas: 'hour hour ledger' 'cm cm cm' 'counters counters fortunes';
   }
   .panel.left .hour-card { grid-area: hour; padding: 6px 8px; border-radius: 10px; }
+  .panel.left .skip-btn { margin-top: 4px; padding: 3px 6px; font-size: 0.74rem; }
   .panel.left .hour-name { font-size: 1.05rem; line-height: 1.1; }
   .panel.left .night { font-size: 0.66rem; }
   .panel.left .hour-dots { margin: 3px 0; }
@@ -1129,3 +1130,11 @@ button.brand:hover .brand-moon { text-shadow: 0 0 12px var(--gold); }
 .fb-note { background: var(--panel); border: 1px solid var(--line); border-radius: 12px; padding: 10px 12px; text-align: left; }
 .fb-note .fb-meta { font-size: 0.8rem; color: var(--muted); }
 .fb-note p { margin: 6px 0 0; white-space: pre-wrap; overflow-wrap: anywhere; }
+
+/* ---- Skip Tags */
+.skip-btn { display: flex; align-items: center; justify-content: center; gap: 6px; width: 100%; margin-top: 8px; padding: 6px 8px; border-radius: 9px; border: 1px dashed var(--gold); background: #2a2414; color: var(--gold2); font: inherit; font-size: 0.82rem; cursor: pointer; }
+.skip-btn span { color: var(--muted); }
+.skip-btn:hover { background: #3a2f18; }
+.tag-chip { display: inline-grid; place-items: center; width: 22px; height: 22px; border-radius: 6px; background: #1f2a3a; border: 1px solid #7fb2ff; color: #cfe3ff; font-size: 0.8rem; cursor: help; }
+.market-tags { display: inline-flex; align-items: center; gap: 6px; }
+.ch-skip { fill: var(--panel); stroke: var(--muted); stroke-width: 2; stroke-dasharray: 2 2; }
