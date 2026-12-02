@@ -30,6 +30,9 @@ const TARGET_MULT: Record<string, number> = {
   ox: 0.85, // 0.70×
   glutton: 0.85, // 0.74×
   gate: 0.5, // same shape as the Crooked Mirror
+  // Build counters: tuned from deaths in docs/balance-report.md (the probe's starting bag has no build).
+  ink_thief: 0.7,
+  sleeper: 0.75,
 };
 
 export const BOSSES: BossDef[] = RAW.map((b) => {
