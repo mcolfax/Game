@@ -176,6 +176,10 @@ export function loadRun(): RunState | null {
     run.charterOffer ??= null;
     run.charterNight ??= 0;
     run.freeRerolls ??= 0;
+    run.skipTag ??= null;
+    run.roundFresh ??= false;
+    run.tags ??= [];
+    run.marketTags ??= [];
     run.stats.fortunesUsed ??= 0;
     run.stats.hours ??= [];
     run.stats.best ??= null;

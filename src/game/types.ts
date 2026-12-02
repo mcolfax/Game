@@ -296,10 +296,18 @@ export interface RunState {
   charterNight: number;
   /** Free rerolls left in this market. */
   freeRerolls: number;
+  /** The Tag offered for skipping this round (Dusk and Midnight only). */
+  skipTag: string | null;
+  /** Nothing has been done yet this round, so it can still be skipped. */
+  roundFresh: boolean;
+  /** Tags earned and waiting for the next market (or next reward). */
+  tags: string[];
+  /** Tags in effect in the current market. */
+  marketTags: string[];
 }
 
 /** One hour of the run as it was played, for the end-of-run chart. */
-export interface HourLog { night: number; hour: number; target: number; score: number; tallies: number[]; bossId?: string; paid: boolean }
+export interface HourLog { night: number; hour: number; target: number; score: number; tallies: number[]; bossId?: string; paid: boolean; skipped?: boolean }
 
 /** The run's highest Tally, snapshotted so the end screen can show where the score came from. */
 export interface BestTally {
@@ -316,4 +324,6 @@ export interface RunStats {
   death: string;
   /** One-off feats for achievements (e.g. 'echo3', 'clutch'). */
   feats?: string[];
+  /** Rounds skipped for Tags. */
+  skips?: number;
 }

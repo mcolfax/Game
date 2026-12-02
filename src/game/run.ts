@@ -10,6 +10,7 @@ import { DEBTS, SATCHEL_BY_ID, baseMods } from './satchels';
 import { FORTUNE_BY_ID, FORTUNES, canTarget, fortuneSlots, gainFortune } from './fortunes';
 import { SEAL_IDS, SEALS } from './seals';
 import { CHARTER_BY_ID, charterPool } from './charters';
+import { TAGS, TAG_BY_ID } from './tags';
 
 export const RUN_VERSION = 3;
 export const NIGHTS = 8;
@@ -84,6 +85,10 @@ export function newRun(opts: NewRunOptions | string): RunState {
     charterOffer: null,
     charterNight: 0,
     freeRerolls: 0,
+    skipTag: null,
+    roundFresh: true,
+    tags: [],
+    marketTags: [],
     stats: { bestTally: 0, tallies: 0, bestLines: 0, goldEarned: 0, spiritsBought: 0, fortunesUsed: 0, hours: [], best: null, death: '' },
   };
   for (const [suit, rank] of satchel.tiles) run.bag.push(makeTile(run, suit, rank, suit === 'omen' ? 'none' : satchel.enh ?? 'none'));
@@ -196,7 +201,28 @@ export function startHour(run: RunState): void {
   run.discard = [];
   run.drawPile = shuffle(run.rng, [...run.bag]);
   run.reward = null;
+  run.roundFresh = true;
+  // Derived from the seed (not the run's RNG) so Tags never change what gets drawn.
+  run.skipTag = run.hour < 2 ? TAGS[seedFromString(`${run.seedText}|tag|${run.night}|${run.hour}`) % TAGS.length].id : null;
   drawUp(run);
+}
+
+/** Skip Dusk or Midnight before doing anything in it: no pay and no market, but a Tag. */
+export function canSkip(run: RunState): boolean {
+  return run.phase === 'play' && run.hour < 2 && run.roundFresh && !!run.skipTag && !run.tutorial;
+}
+
+export function skipRound(run: RunState): string | false {
+  if (!canSkip(run)) return false;
+  const tag = TAG_BY_ID[run.skipTag!];
+  run.stats.hours.push({ night: run.night, hour: run.hour, target: run.target, score: 0, tallies: [], paid: true, skipped: true });
+  run.stats.skips = (run.stats.skips ?? 0) + 1;
+  let msg = tag.desc;
+  if (tag.apply) msg = tag.apply(run);
+  else run.tags.push(tag.id);
+  run.hour++;
+  startHour(run);
+  return `${tag.name}: ${msg}`;
 }
 
 function drawOne(run: RunState): Tile | null {
@@ -229,6 +255,7 @@ export function place(run: RunState, handIdx: number, cell: number): boolean {
   if (!canPlace(run, handIdx, cell)) return false;
   const [tile] = run.hand.splice(handIdx, 1);
   run.grid[cell] = tile;
+  run.roundFresh = false;
   const boss = activeBoss(run);
   if (tile.seal === 'indigo' && !boss?.plainTiles) {
     run.bonusHand++;
@@ -249,6 +276,7 @@ export function burn(run: RunState, handIdxs: number[]): boolean {
   run.hand = run.hand.filter((_, i) => !set.has(i));
   run.discard.push(...burned);
   run.burnsLeft--;
+  run.roundFresh = false;
   const toll = activeBoss(run)?.burnToll ?? 0;
   if (toll) {
     const paid = Math.min(toll, Math.max(0, run.gold));
@@ -281,6 +309,7 @@ export function gridFull(run: RunState): boolean {
 /** Apply a computed tally to the run and advance phase. */
 export function applyTally(run: RunState, res: ScoreResult): void {
   noteFeats(run, res);
+  run.roundFresh = false;
   run.score += res.total;
   run.gold += res.gold;
   run.stats.goldEarned += res.gold;
@@ -359,6 +388,7 @@ export function computeReward(run: RunState): Reward {
   const cap = interestCap(run);
   const interest = Math.min(cap, Math.floor(run.gold / 5));
   if (interest > 0) lines.push({ label: `Interest ($1 per $5, max ${cap})`, amount: interest });
+  if (interest > 0 && run.tags.includes('interest')) lines.push({ label: 'Ledger Tag: interest again', amount: interest });
   for (const t of run.trinkets) {
     const def = TRINKET_BY_ID[t.id];
     const g = def.onRoundEnd?.(run, t) ?? 0;
@@ -376,6 +406,7 @@ export function computeReward(run: RunState): Reward {
 /** Collect the reward, pay any tithe, and move to the market (or end the run). */
 export function collectReward(run: RunState): void {
   if (!run.reward) return;
+  if (run.reward.lines.some((l) => l.label.startsWith('Ledger Tag'))) run.tags = run.tags.filter((t) => t !== 'interest');
   run.gold += run.reward.total;
   run.stats.goldEarned += run.reward.total;
   if (run.reward.tithe > 0) {
@@ -418,6 +449,10 @@ export function baseReroll(run: RunState): number {
 function openShop(run: RunState) {
   run.reward = null;
   run.freeRerolls = run.mods.freeRerolls;
+  // Market Tags earned by skipping take effect now.
+  run.marketTags = run.tags.filter((t) => TAG_BY_ID[t]?.market);
+  run.tags = run.tags.filter((t) => !TAG_BY_ID[t]?.market);
+  run.freeRerolls += 3 * run.marketTags.filter((t) => t === 'reroll').length;
   run.rerollCost = run.freeRerolls > 0 ? 0 : baseReroll(run);
   if (run.charterNight !== run.night) {
     run.charterNight = run.night;
@@ -426,6 +461,13 @@ function openShop(run: RunState) {
   }
   run.eraserUsed = false;
   run.shop = rollShop(run);
+  if (run.marketTags.includes('coupon')) {
+    for (const kind of ['trinket', 'spirit'] as const) {
+      const it = run.shop.find((s) => s.kind === kind);
+      if (it) it.cost = 0;
+    }
+  }
+  for (const t of run.marketTags) if (t === 'spirit_pack') run.shop.push({ kind: 'pack', packKind: 'spirit', big: false, cost: 0, sold: false });
   run.pack = null;
   run.phase = 'shop';
 }
@@ -506,7 +548,7 @@ export interface BuyCheck {
 
 /** What an item costs right now (Pack Mule discounts packs). */
 export function itemCost(run: RunState, item: ShopItem): number {
-  if (item.kind !== 'pack') return item.cost;
+  if (item.kind !== 'pack' || item.cost === 0) return item.cost;
   const off = run.mods.packDiscount + run.trinkets.reduce((a, t) => a + (TRINKET_BY_ID[t.id].packDiscount ?? 0), 0);
   return Math.max(1, item.cost - off);
 }
@@ -627,7 +669,8 @@ export function eraseTile(run: RunState, tileId: number): boolean {
 // ---------------------------------------------------------------- charters
 
 export function charterCost(run: RunState): number {
-  return run.charterOffer ? price(run, CHARTER_BY_ID[run.charterOffer].cost) : 0;
+  if (!run.charterOffer) return 0;
+  return Math.max(0, price(run, CHARTER_BY_ID[run.charterOffer].cost) - (run.marketTags.includes('charter') ? 5 : 0));
 }
 
 export function checkCharter(run: RunState): BuyCheck {
@@ -644,6 +687,7 @@ export function buyCharter(run: RunState): boolean {
   def.apply(run.mods);
   run.charters.push(def.id);
   run.charterOffer = null;
+  run.marketTags = run.marketTags.filter((t) => t !== 'charter');
   // Cheaper rerolls apply at once if no reroll has been paid for yet.
   if (def.id === 'haggler' && run.rerollCost > 0 && !run.mods.rerollFlat) run.rerollCost = Math.max(1, run.rerollCost - 1);
   return true;
@@ -651,6 +695,7 @@ export function buyCharter(run: RunState): boolean {
 
 export function leaveShop(run: RunState): void {
   if (run.phase !== 'shop') return;
+  run.marketTags = [];
   run.pack = null;
   startHour(run);
 }
@@ -825,7 +870,7 @@ export function useFortune(run: RunState, idx: number, tileIds: number[] = []): 
     return false;
   }
   // Pinch of Ash can remove hand tiles: refill.
-  if (run.phase === 'play') drawUp(run);
+  if (run.phase === 'play') { run.roundFresh = false; drawUp(run); }
   return msg;
 }
 
