@@ -51,7 +51,7 @@ def generate(style, it, model):
     return img
 
 
-def pixelate(img, grid=GRID, colors=24, margin=0.10):
+def pixelate(img, grid=GRID, colors=24, margin=0.10, scale=4):
     """Snap a cut-out onto a coarse pixel grid so every icon shares one pixel size and outline."""
     a = img.getchannel("A").point(lambda v: 255 if v > 64 else 0)
     img = img.crop(a.getbbox())
@@ -67,12 +67,12 @@ def pixelate(img, grid=GRID, colors=24, margin=0.10):
     ring = [(x, y) for y in range(grid) for x in range(grid) if not ap[x, y] and any(
         0 <= x + dx < grid and 0 <= y + dy < grid and ap[x + dx, y + dy] for dx, dy in ((1, 0), (-1, 0), (0, 1), (0, -1)))]
     for x, y in ring: px[x, y] = (38, 26, 40, 255)
-    return out.resize((grid * 4, grid * 4), Image.NEAREST)
+    return out.resize((grid * scale, grid * scale), Image.NEAREST)
 
 
 def finish(it, img):
     if it["kind"] not in KEEP_BG and img.getbbox():
-        img = pixelate(img, margin={"spirit": 0.14, "pack": 0.03}.get(it["kind"], 0.12))
+        img = pixelate(img, grid=96 if it["kind"] == "pack" else GRID, margin={"spirit": 0.14, "pack": 0.03}.get(it["kind"], 0.12))
         if it["kind"] == "pack":  # keep the pack's own portrait shape; it fills the whole card
             img = img.crop(img.getbbox())
     else:
