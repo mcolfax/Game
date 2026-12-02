@@ -248,6 +248,23 @@ Big packs cost $2 more.
 | Rare | Mountain Monk (sealed tiles retrigger), Fox of Many Tails (Fortunes come back), Ghost Gambler (1 in 3 for big ×Mult) |
 | Legendary | Jade Emperor (sealed tiles give ×Mult), Nine-Tailed Fox (×Mult grows with every Fortune used this run) |
 
+**32 more Spirit Tiles** in v0.7 (80 in total). Many care about *position* (corners, rows, columns, the mirrored cell) or work from the hand, to reward planning the Loom rather than just stacking Mult:
+
+| Rarity | Spirits |
+|---|---|
+| Common | Candle Maker (Mult in corners), Water Carrier (Chips to its column), Incense Burner (Mult to its row), Rickshaw Runner (+1 Burn when placed), Shadow Puppeteer / Sugar Painter / Rope Maker (scale with one suit on the Loom), Night Watchman (Chips from hand), Street Musician (Pairs give Mult and $1), Pot Mender (Chips per enhanced tile), Dice Boy (random Mult), Beckoning Cat ($ for clearing with a Tally to spare) |
+| Uncommon | Puppet Master (mirrored cell scores 2×), Gold Beater (gilds neighbors), Mapmaker (lines through it count their pattern twice), Moth Collector (×Mult from hand), Smuggler (Mult in Collector rounds), Echo Girl (left neighbor scores twice), Old Tortoise and Cicada (grow for good), Silk Merchant (single-suit lines), Night Heron (lone Moon in a line) |
+| Rare | Moon Rabbit (×2 on Stairs and Chains), Dragon Dancer (its row scores twice), Abbot of Ash (×Mult grows with Burns), Lucky Koi (levels patterns), Ghost Bride (×Mult when few lines score), Stone Lion (Mult to all 8 neighbors) |
+| Legendary | Lady of the Moon (×Mult per Night cleared), Celestial Weaver (every line counts its pattern twice), Golden Toad (×Mult from gold held), Sleeping Dragon (×2 from hand) |
+
+## Achievements (v0.7)
+
+32 achievements in five groups: **Progress** (first Tally, surviving Nights, wins on Debt 3 and 6, Endless, 5 satchels, 7 Daily Moons, all Training lessons), **Scoring** (10k / 100k / 1M Tallies, all 8 lines, Echoes, Overpaid, paying a Collector on the first or last Tally), **Building** (5 spirits, a legendary, level 3 spirits, full trinket rack, level 5 patterns, 10 Fortunes, all 4 seals, $50, small and large bags), **Collectors** (meet every Collector, beat all three finales) and **Collection** (see every Spirit Tile). They are checked after every Tally and at run end, stored in the profile, and shown in the Collection's Achievements tab. Each maps one-to-one to a future Steam achievement.
+
+## The Moon ledger (v0.7)
+
+The run's 24 rounds are the debt owed to the Moon. On each reward screen a waxing Moon and a 24-dot track show how much has been repaid: coins fly from the round's score into the Moon, its lit phase grows, and the new dot pops. The Moon is full only after the last Collector. The title mark in the top bar always shows the current phase, and a lost run shows how far the Moon got.
+
 ## Run structure and meta-progression
 - **A run** lasts 8 Nights, and each Night has 3 rounds: Dusk, Midnight, and a Collector boss.
   - The Moon's Tithe is due after each Collector.
@@ -405,10 +422,11 @@ Balance is tested with a bot that plays complete runs: `npm run balance`, about 
 ## Roadmap to Steam
 1. **Feel pass** (first version done in v0.4):
    - **Done:** glowing line traces, spirit name callouts with a bell, screen shake and a short pause on big ×Mult hits, an "on fire" glow once a Tally covers the rest of the round, a PAID stamp with a coin burst, a count-up that runs longer for bigger Tallies, and generated music with different moods for the menu, the round and the market. Music, sound and screen shake can each be turned off, and screen shake also respects the system's reduced-motion setting.
-   - **Next:** recorded music, and polish for drag-and-drop.
-2. **Content:** ~~seals, Fortunes, booster packs~~ (done in v0.5, along with 16 spirits, 5 Collectors and 6 trinkets). ~~About 60 trinkets, a final Collector~~ (done in v0.6: 62 trinkets, 3 final Collectors). Next: more spirits (target ~80).
-3. **Meta:** ~~run save/resume, unlockable satchels, Debts, run history~~ (done in v0.2). ~~Daily seeded run~~ (done in v0.6). Next: achievements, a shared daily leaderboard.
-4. **Art:** commission or paint final tile and trinket art, Collector portraits, an animated Moon on the HUD.
+   - **Done in v0.7:** touch drag-and-drop with a ghost tile and live preview, a Fortune cast animation, the Moon ledger, queued toasts.
+   - **Next:** recorded music.
+2. **Content:** ~~seals, Fortunes, booster packs~~ (done in v0.5, along with 16 spirits, 5 Collectors and 6 trinkets). ~~About 60 trinkets, a final Collector~~ (done in v0.6: 62 trinkets, 3 final Collectors). ~~More spirits~~ (done in v0.7: 80). Next: Charters (one-time run upgrades in the Night Market).
+3. **Meta:** ~~run save/resume, unlockable satchels, Debts, run history~~ (done in v0.2). ~~Daily seeded run~~ (done in v0.6). ~~Achievements~~ (done in v0.7: 32). Next: a shared daily leaderboard.
+4. **Art:** commission or paint final tile and trinket art, Collector portraits, final art for the Moon ledger.
 5. **Ship:** wrap the web build with **Tauri** (small binaries) or **Electron + steamworks.js** (simplest
    Steam API path for achievements and cloud saves). The Vite build uses relative paths for this reason.
    Fonts should be bundled locally before shipping (currently loaded from Google Fonts).

@@ -38,6 +38,14 @@ tile placement where one tile can count toward up to four scoring lines at once.
 - **Wording:** each Night now has three *rounds* (Dusk, Midnight, the Collector). These were called hours before.
 - **Fixes:** Reset progress now asks for confirmation inside the game, so it works on the shared link. The Tax Man is a little easier.
 
+**v0.7 adds:**
+- **32 new Spirit Tiles** (80 in total), including spirits that care about which cell, row or column they sit in, spirits that work from your hand, and four new legendaries.
+- **Achievements:** 32 of them in five groups (progress, scoring, building, Collectors, collection), with a toast when you earn one and an Achievements tab in the collection.
+- **The Moon ledger:** each cleared round lights one of 24 dots, coins fly from your score to the Moon, and the Moon waxes from new to full over a winning run. The title mark shows the current phase too.
+- **Touch drag-and-drop:** drag tiles from your hand onto the Loom on a phone, with a ghost tile, a highlighted target cell and a live score preview.
+- **Fortune animation:** a used Fortune flies to its target tile, which flips to show the change.
+- **Quieter toasts:** a burst of unlocks and achievements now queues (at most 3 at once, or 1 on a phone, shown at the top).
+
 The full design doc is in **[DESIGN.md](DESIGN.md)**.
 
 ## Run it
