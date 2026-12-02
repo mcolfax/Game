@@ -1520,3 +1520,11 @@ button.brand:hover .brand-moon { text-shadow: 0 0 12px var(--gold); }
 /* An open ware's details pop over everything below it (the spirit table creates its own 3D layer). */
 .mkt-shelf, .mkt-lower, .spirit-shelf { position: relative; }
 .mkt-shelf:has(.ware-pop), .mkt-lower:has(.ware-pop), .mkt-main > :has(.ware-pop) { z-index: 40; }
+
+/* ---- Challenges screen */
+.challenges .challenge { align-items: flex-start; }
+.challenge .ch-glyph { font-size: 1.8rem; width: 48px; height: 48px; display: grid; place-items: center; border-radius: 12px; background: #0003; border: 1px solid var(--line); flex: none; }
+.challenge .ch-body { flex: 1; min-width: 0; }
+.challenge .ch-body ul { margin: 6px 0; padding-left: 18px; font-size: 0.88rem; color: var(--muted); }
+.challenge.won .ch-glyph { border-color: var(--gold); color: var(--gold2); }
+.ch-won { font-size: 0.75rem; color: var(--gold2); font-family: var(--mono); }

@@ -1,5 +1,6 @@
 // Measures how much each Collector's rule cuts the bot's Tally score (before its targetMult),
-// so Collector debts can be set to equal difficulty. Usage: npx tsx scripts/boss-probe.ts
+// so Collector debts can be set to equal difficulty.
+// Usage: npx tsx scripts/boss-probe.ts [id,id,...]  (no ids: every Collector)
 import { newRun, startHour } from '../src/game/run';
 import { BOSSES } from '../src/game/bosses';
 import { playTally } from './bot';
@@ -21,7 +22,8 @@ function avgFor(bossId: string | null): number {
 }
 const base = avgFor(null);
 console.log(`no collector: ${base.toFixed(0)} per hour`);
-for (const b of BOSSES) {
+const only = process.argv[2]?.split(',');
+for (const b of BOSSES.filter((x) => !only || only.includes(x.id))) {
   const v = avgFor(b.id);
   console.log(`${b.name.padEnd(20)} ${(v / base).toFixed(2)}× of normal   (current targetMult ${b.targetMult ?? 1})`);
 }

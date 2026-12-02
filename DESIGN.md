@@ -89,6 +89,16 @@ The Ash Widow (no Burns), The Warden (one corner sealed, a different one each Ni
 v0.5 adds five Collectors that each counter a build rather than the board: The Hollow Monk (Spirit Tile
 abilities do nothing), The Ink Thief (enhancements, Editions and Seals do nothing), The Gatekeeper (no columns),
 The Sleeper (every pattern scores at level 1) and The Toll Keeper (pay $2 each Tally). Tonight's Collector is shown from Dusk on, so you can plan for it.
+Later versions add The Spider (only lines through the center), The Tide (hand washed after each Tally), The Ferryman ($2 per Burn) and The Wanderer (−1 hand, −1 Burn).
+
+**v0.9 Collectors** each bend a different habit:
+- **The Parrot:** each pattern scores only once per Tally; repeated patterns score nothing (the Loom shows them as dead lines). Punishes a Loom of three Pairs. Debt ×0.75.
+- **The Miser:** no interest after this round and nothing pays gold while scoring. An economy squeeze right before the tithe.
+- **The Hawker:** only a full Loom can be tallied (or an empty hand), with +1 hand size to help fill it.
+- **The Juggler:** +2 hand size, one fewer Tally. Debt ×0.9.
+- **The Star Eater:** your highest-level pattern scores at level 1. Punishes a single-pattern Constellation build. Debt ×0.85.
+
+Their debt multipliers are first guesses checked with `scripts/boss-probe.ts`.
 
 **Final Collectors (v0.6).** Night 8 always brings one of three final Collectors instead, so a winning run ends on a climax:
 - **The Moon Herself:** lines that scored in your last Tally rest for the next one, so each Tally has to find new lines (debt ×0.75).
@@ -279,6 +289,40 @@ Each tier-1 Charter has a tier-2 follow-up, which can only be offered after the 
 
 Why they matter: Charters give gold a long-term use. Saving $10 for a permanent +1 Tally competes directly with a Spirit Tile now, and the tier-2 follow-ups reward committing to a plan (a reroll build, a Constellation build, a Fortune build). Charters change `RunMods`, so every system that already reads mods picks them up for free.
 
+## Skip Tags (v0.9)
+
+Before doing anything in Dusk or Midnight, you can **skip** it. You give up that round's pay and the market after it, and take the round's **Tag** instead. The Tag on offer is shown on the round card and comes from the seed, so it never changes what gets drawn. Collector rounds can't be skipped.
+
+| Tag | Effect |
+|---|---|
+| Purse | +$8 now |
+| Fortune | 2 random Fortunes (if there's room) |
+| Star | level up 2 random patterns |
+| Gilt | 3 plain tiles in your bag become Gilded |
+| Wax | 2 tiles in your bag gain a random Wax Seal |
+| Ledger | your next round pays its interest twice |
+| Coupon | next market: the first trinket and Spirit Tile are free |
+| Lantern | next market: the first 3 rerolls are free |
+| Seal of Office | next market: the Charter costs $5 less |
+| Spirit | next market: a free Spirit Pack |
+
+Skipping trades a sure $3–4 and a market visit for something bigger later. It's strongest early, when a round is easy to clear but the market has little you can afford.
+
+## Challenges (v0.9)
+
+Challenges are fixed-rule runs, like Balatro's challenge decks. Each one bends one system hard, is played at Debt 1 on a set satchel, and is unlocked by reaching Night 4 in any run. A challenge win is recorded in the profile and in Records, but doesn't unlock Debts or satchel stickers. The rules live in `src/game/challenges.ts` as data: `RunMods` changes, plus bans on charters, Tags, packs, Fortunes and items.
+
+| Challenge | Rules | Satchel |
+|---|---|---|
+| Ashless | no Burns ever; +1 hand size; Burn Charters never offered | Plain |
+| Spirits Only | no trinkets sold; a third Spirit stall and +2 Spirit slots; debts 15% lighter | Lantern |
+| Paper Moon | every pattern scores at level 1; no Constellations, Star Packs or level-up items; debts 20% lighter | Plain |
+| Penny Pincher | start with $0; no interest; rounds pay $1 more; debts 10% heavier | Plain |
+| Glass Loom | every starting tile, and every market tile, is Glass | Plain |
+| Fortune's Fool | +2 Fortune slots, start with 2 Fortunes and gain one every Night; hand size −1; debts 25% heavier | Plain |
+
+`scripts/challenge-probe.ts` compares the bot's win rate on each challenge with a plain Debt 1 run. The aim is that each challenge is about as hard as a plain run or a little harder, while feeling different.
+
 ## Achievements (v0.7)
 
 33 achievements in five groups: **Progress** (first Tally, surviving Nights, wins on Debt 3 and 6, Endless, 5 satchels, 7 Daily Moons, all Training lessons), **Scoring** (10k / 100k / 1M Tallies, all 8 lines, Echoes, Overpaid, paying a Collector on the first or last Tally), **Building** (5 spirits, a legendary, level 3 spirits, full trinket rack, level 5 patterns, 10 Fortunes, all 4 seals, $50, 5 Charters, small and large bags), **Collectors** (meet every Collector, beat all three finales) and **Collection** (see every Spirit Tile). They are checked after every Tally and at run end, stored in the profile, and shown in the Collection's Achievements tab. Each maps one-to-one to a future Steam achievement.
@@ -293,12 +337,14 @@ The run's 24 rounds are the debt owed to the Moon. On each reward screen a waxin
   - Beating Night 8 wins the run. You can then keep going into **Endless** mode, where targets keep scaling.
 - **Satchels** are starting bags. Most are earned through the permanent unlocks below.
 - **Debts** are difficulty levels. Each one includes the rules of every level below it.
-  - Debt 1: no extra rules.
-  - Debt 2: Collector rounds need 15% more.
+  - Debt 1: every debt 10% lighter, and Collector rounds 15% lighter again (v0.9: most Debt 1 runs ended on a late Collector).
+  - Debt 2: debts back to full, and Collector rounds need 15% more.
   - Debt 3: one fewer Burn.
   - Debt 4: the tithe is ×1.5.
   - Debt 5: interest is capped at $3.
   - Debt 6: all debts (score targets) ×1.2.
+  - Debt 7: everything in the market costs $1 more.
+  - Debt 8: Collector rounds need 30% more again.
   - Winning at your highest Debt unlocks the next one.
 - **Saving:** the run auto-saves after every action. **Continue** on the main menu resumes it.
 - **Records:** the Records screen tracks runs, wins, best Tally, furthest Night, highest Debt beaten, and the last 25 runs.
@@ -402,6 +448,8 @@ stats already earned the first time they load.
 - Red-lacquer frame around the Loom with gold-leaf trim. Gold is used for money and important highlights.
 - Fonts: Fraunces (display serif, a storybook feel) and JetBrains Mono (numbers).
 - Audio: soft pentatonic plucks that climb in pitch as a Tally chains. The goal is a wind-chime feel, not a casino jingle.
+- Music (v0.9): one recorded theme, "Smoky Shuffle", looped with a crossfade. When a run is lost it goes through a low-pass filter with a slow wobble and slows slightly, so it sounds underwater, and recovers when you leave the end screen.
+- Market (v0.9): framed cards with an illustration window, foil booster packs, a gilded Charter, and a slate table for Spirit Tiles. Item art drops into `src/assets/art/<kind>/<id>.webp` and replaces the glyph automatically (see `src/assets/art/README.md`).
 - Tone: wry folk tale. The Moon is a sleepy creditor, and the Collectors are odd night-market characters.
 
 ## Balance notes
@@ -451,5 +499,5 @@ Balance is tested with a bot that plays complete runs: `npm run balance`, about 
 4. **Art:** commission or paint final tile and trinket art, Collector portraits, final art for the Moon ledger.
 5. **Ship:** wrap the web build with **Tauri** (small binaries) or **Electron + steamworks.js** (simplest
    Steam API path for achievements and cloud saves). The Vite build uses relative paths for this reason.
-   Fonts should be bundled locally before shipping (currently loaded from Google Fonts).
-6. Steam page, demo for Next Fest, controller support (the keyboard grid mapping already maps to a gamepad).
+   ~~Bundle fonts locally~~ (done: Fraunces and JetBrains Mono, OFL). A Tauri wrapper lives in `src-tauri/` and builds on Linux; it still needs testing on Windows and macOS, a Steamworks binding (achievement ids already use Steam's `ACH_` style) and cloud saves.
+6. Steam page, demo for Next Fest. ~~Controller support~~ (done: spatial navigation with face-button shortcuts; tested with a simulated pad, still needs a pass on real hardware and Steam Deck).

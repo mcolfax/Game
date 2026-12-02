@@ -11,6 +11,7 @@ import { FORTUNE_BY_ID, FORTUNES, canTarget, fortuneSlots, gainFortune } from '.
 import { SEAL_IDS, SEALS } from './seals';
 import { CHARTER_BY_ID, charterPool } from './charters';
 import { TAGS, TAG_BY_ID } from './tags';
+import { CHALLENGE_BY_ID, challengeOf } from './challenges';
 
 export const RUN_VERSION = 3;
 export const NIGHTS = 8;
@@ -35,26 +36,38 @@ export interface NewRunOptions {
   locked?: string[];
   /** Marks a Daily Moon run (its date). */
   daily?: string;
+  /** A challenge run (fixes the satchel and Debt 1). */
+  challenge?: string;
 }
 
 export function newRun(opts: NewRunOptions | string): RunState {
   const o: NewRunOptions = typeof opts === 'string' ? { seedText: opts } : opts;
-  const satchel = SATCHEL_BY_ID[o.satchelId ?? 'plain'] ?? SATCHEL_BY_ID.plain;
-  const debt = Math.max(1, Math.min(DEBTS.length, o.debt ?? 1));
+  const ch = o.challenge ? CHALLENGE_BY_ID[o.challenge] : undefined;
+  const satchel = SATCHEL_BY_ID[ch?.satchelId ?? o.satchelId ?? 'plain'] ?? SATCHEL_BY_ID.plain;
+  const debt = ch ? 1 : Math.max(1, Math.min(DEBTS.length, o.debt ?? 1));
   const mods = baseMods();
   Object.assign(mods, satchel.mods ?? {});
   for (const d of DEBTS) if (d.level <= debt) d.apply(mods);
+  if (ch?.mods) {
+    // Challenge mods stack on the satchel's: numbers add, except multipliers, which multiply.
+    for (const [k, v] of Object.entries(ch.mods) as [keyof typeof mods, number][]) {
+      if (k === 'targetMult' || k === 'bossTargetMult' || k === 'titheMult' || k === 'editionBoost') mods[k] *= v;
+      else if (k === 'interestCap') mods[k] = v;
+      else mods[k] += v;
+    }
+  }
 
   const run: RunState = {
     version: RUN_VERSION,
     seedText: o.seedText,
     daily: o.daily,
+    challenge: ch?.id,
     rng: makeRng(seedFromString(o.seedText)),
     satchelId: satchel.id,
     debt,
     endless: false,
     mods,
-    locked: [...(o.locked ?? [])],
+    locked: [...(o.locked ?? []), ...(ch?.noItems ?? [])],
     night: 1,
     hour: 0,
     phase: 'play',
@@ -68,7 +81,7 @@ export function newRun(opts: NewRunOptions | string): RunState {
     talliesLeft: 0,
     burnsLeft: 0,
     bonusHand: 0,
-    gold: satchel.gold ?? 4,
+    gold: ch?.gold ?? satchel.gold ?? 4,
     trinkets: [],
     fortunes: [],
     pack: null,
@@ -97,6 +110,7 @@ export function newRun(opts: NewRunOptions | string): RunState {
     const pool = SPIRITS.filter((s) => s.rarity === satchel.spirit!.rarity && !run.locked.includes(s.id));
     run.bag.push(makeSpiritTile(run, pick(run.rng, pool).id, satchel.spirit.edition ?? 'base'));
   }
+  ch?.setup?.(run);
   run.bossId = pickBoss(run);
   startHour(run);
   return run;
@@ -203,7 +217,8 @@ export function startHour(run: RunState): void {
   run.reward = null;
   run.roundFresh = true;
   // Derived from the seed (not the run's RNG) so Tags never change what gets drawn.
-  run.skipTag = run.hour < 2 ? TAGS[seedFromString(`${run.seedText}|tag|${run.night}|${run.hour}`) % TAGS.length].id : null;
+  const tags = TAGS.filter((t) => !challengeOf(run)?.noTags?.includes(t.id));
+  run.skipTag = run.hour < 2 ? tags[seedFromString(`${run.seedText}|tag|${run.night}|${run.hour}`) % tags.length].id : null;
   drawUp(run);
 }
 
@@ -302,6 +317,12 @@ export function burn(run: RunState, handIdxs: number[]): boolean {
   return true;
 }
 
+/** The Loom can be scored: something is placed (and, against the Hawker, it is full or the hand is empty). */
+export function canTally(run: RunState): boolean {
+  if (run.phase !== 'play' || !run.grid.some((g) => g !== null)) return false;
+  return !activeBoss(run)?.fullLoom || gridFull(run) || run.hand.length === 0;
+}
+
 export function gridFull(run: RunState): boolean {
   return openCells(run).length === 0;
 }
@@ -383,10 +404,10 @@ function logTally(run: RunState, res: ScoreResult): void {
 }
 
 export function computeReward(run: RunState): Reward {
-  const lines = [{ label: `${HOUR_NAMES[run.hour]} cleared`, amount: HOUR_PAY[run.hour] }];
+  const lines = [{ label: `${HOUR_NAMES[run.hour]} cleared`, amount: HOUR_PAY[run.hour] + run.mods.payAdd }];
   if (run.talliesLeft > 0) lines.push({ label: `Unused Tallies ×${run.talliesLeft}`, amount: run.talliesLeft });
   const cap = interestCap(run);
-  const interest = Math.min(cap, Math.floor(run.gold / 5));
+  const interest = activeBoss(run)?.miser ? 0 : Math.min(cap, Math.floor(run.gold / 5));
   if (interest > 0) lines.push({ label: `Interest ($1 per $5, max ${cap})`, amount: interest });
   if (interest > 0 && run.tags.includes('interest')) lines.push({ label: 'Ledger Tag: interest again', amount: interest });
   for (const t of run.trinkets) {
@@ -456,7 +477,7 @@ function openShop(run: RunState) {
   run.rerollCost = run.freeRerolls > 0 ? 0 : baseReroll(run);
   if (run.charterNight !== run.night) {
     run.charterNight = run.night;
-    const pool = charterPool(run.charters);
+    const pool = charterPool(run.charters).filter((c) => !challengeOf(run)?.noCharters?.includes(c.id));
     run.charterOffer = pool.length ? pick(run.rng, pool).id : null;
   }
   run.eraserUsed = false;
@@ -509,7 +530,8 @@ function rollTileOffer(run: RunState): ShopItem {
     return { kind: 'tile', tile: makeTile(run, 'omen', 0), cost: price(run, 6), sold: false };
   }
   const enhs: Enh[] = ['gilded', 'inked', 'ember', 'glass'];
-  const enh = chance(run.rng, 0.3) ? 'none' : enhs[int(run.rng, 4)];
+  let enh: Enh = chance(run.rng, 0.3) ? 'none' : enhs[int(run.rng, 4)];
+  if (run.challenge === 'glass_loom') enh = 'glass';
   const edition = rollEdition(run.rng, 1.5 * run.mods.editionBoost);
   const tile = makeTile(run, pick(run.rng, REAL_SUITS), 1 + int(run.rng, 9), enh, edition);
   return { kind: 'tile', tile, edition, cost: price(run, (enh === 'none' ? 2 : 3) + EDITIONS[edition].costAdd), sold: false };
@@ -714,14 +736,15 @@ const PACK_WEIGHT: Record<PackKind, number> = { fortune: 40, tile: 25, star: 20,
 export const PACK_DEAL = 5;
 
 function rollPackOffer(run: RunState): ShopItem {
-  const kind = weighted(run.rng, Object.keys(PACKS) as PackKind[], (k) => PACK_WEIGHT[k]);
+  const banned = challengeOf(run)?.noPacks ?? [];
+  const kind = weighted(run.rng, (Object.keys(PACKS) as PackKind[]).filter((k) => !banned.includes(k)), (k) => PACK_WEIGHT[k]);
   const big = chance(run.rng, 0.25);
   return { kind: 'pack', packKind: kind, big, cost: price(run, PACKS[kind].cost + (big ? 2 : 0)), sold: false };
 }
 
 function packTile(run: RunState): Tile {
   const enhs: Enh[] = ['gilded', 'inked', 'ember', 'glass'];
-  const enh = chance(run.rng, 0.4) ? 'none' : enhs[int(run.rng, 4)];
+  const enh: Enh = run.challenge === 'glass_loom' ? 'glass' : chance(run.rng, 0.4) ? 'none' : enhs[int(run.rng, 4)];
   const t = makeTile(run, pick(run.rng, REAL_SUITS), 1 + int(run.rng, 9), enh, rollEdition(run.rng, run.mods.editionBoost));
   if (chance(run.rng, 0.3)) t.seal = pick(run.rng, SEAL_IDS) as Seal;
   return t;
@@ -735,7 +758,7 @@ function openPack(run: RunState, kind: PackKind, big: boolean): RunState['pack']
   const n = PACKS[kind].options + (big ? 2 : 0);
   const options: PackOption[] = [];
   if (kind === 'fortune') {
-    const pool = [...FORTUNES];
+    const pool = FORTUNES.filter((f) => !challengeOf(run)?.noFortunes?.includes(f.id));
     for (let i = 0; i < n && pool.length; i++) options.push({ kind, fortuneId: pool.splice(int(run.rng, pool.length), 1)[0].id });
   } else if (kind === 'tile') {
     for (let i = 0; i < n; i++) options.push({ kind, tile: packTile(run) });

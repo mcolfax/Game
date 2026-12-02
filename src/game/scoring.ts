@@ -1,9 +1,10 @@
 import type { Face, LineDef, LineResult, PatternId, RunState, ScoreCtx, ScoreEvent, Src, Tile, Tone } from './types';
-import { LINES, PATTERNS, evaluateLine, patternValue, plainFaces } from './patterns';
+import { LINES, PATTERNS, PATTERN_ORDER, evaluateLine, patternValue, plainFaces } from './patterns';
 import { TRINKET_BY_ID } from './trinkets';
 import { SPIRIT_BY_ID, type SpiritDef } from './spirits';
 import { chance } from './rng';
 import { activeBoss, activeTrinkets, isSealed } from './run';
+import { challengeOf } from './challenges';
 
 export interface ScoreResult {
   events: ScoreEvent[];
@@ -35,11 +36,14 @@ export interface LinePreview {
 /** Cheap, side-effect free look at what each line currently makes. */
 export function previewLines(run: RunState): LinePreview[] {
   const boss = activeBoss(run);
+  const seen = new Set<PatternId>();
   return LINES.map((line) => {
     const tiles = line.cells.map((c) => run.grid[c]);
     const full = tiles.every((t) => t !== null);
-    const disabled = !!boss?.lineDisabled?.(line, run);
+    let disabled = !!boss?.lineDisabled?.(line, run);
     const ev = full ? evaluateLine(tiles as Tile[], tileFaces) : null;
+    // The Parrot: a repeated pattern scores nothing.
+    if (boss?.uniquePatterns && ev && !disabled) { if (seen.has(ev.pattern)) disabled = true; else seen.add(ev.pattern); }
     return { line, disabled, full, pattern: ev?.pattern ?? null };
   });
 }
@@ -118,17 +122,24 @@ export function scoreTally(run: RunState): ScoreResult {
     for (const { t, def } of trinkets) def.onTile?.(ctx, t, tile, face, cell);
   };
 
+  const seenPatterns = new Set<PatternId>();
+  const flatAll = !!(boss?.flatLevels || challengeOf(run)?.flatLevels);
+  const eaten = boss?.eatsTopPattern ? topPattern(run) : null;
   for (const line of LINES) {
     if (boss?.lineDisabled?.(line, run)) continue;
     const tiles = line.cells.map((c) => run.grid[c]);
     if (tiles.some((t) => t === null)) continue;
     const ev = evaluateLine(tiles as Tile[], tileFaces);
     if (!ev) continue;
+    if (boss?.uniquePatterns) {
+      if (seenPatterns.has(ev.pattern)) { push(`${PATTERNS[ev.pattern].name} again: nothing`, 'info', { lineId: line.id }); continue; }
+      seenPatterns.add(ev.pattern);
+    }
     const res: LineResult = { line, pattern: ev.pattern, tiles: tiles as Tile[], faces: ev.faces };
     ctx.lines.push(res);
     const before = { chips: ctx.chips, mult: ctx.mult };
 
-    const pv = patternValue(ev.pattern, boss?.flatLevels ? 1 : run.levels[ev.pattern]);
+    const pv = patternValue(ev.pattern, flatAll || ev.pattern === eaten ? 1 : run.levels[ev.pattern]);
     const lineTimes = 1
       + trinkets.reduce((a, { def }) => a + (def.retriggerLine?.(res) ?? 0), 0)
       + spirits.reduce((a, s) => a + (s.def.lineTimes?.(s.tile, s.cell, res) ?? 0), 0);
@@ -181,7 +192,15 @@ export function scoreTally(run: RunState): ScoreResult {
   }
 
   const total = Math.floor(ctx.chips * Math.max(ctx.mult, ctx.lines.length ? 1 : 0));
+  if (boss?.miser) ctx.gold = 0;
   return { events, chips: ctx.chips, mult: ctx.mult, total, gold: ctx.gold, lines: ctx.lines, shattered };
+}
+
+/** The pattern with the highest level (the first in pattern order on a tie), if any is above 1. */
+export function topPattern(run: RunState): PatternId | null {
+  let best: PatternId | null = null;
+  for (const p of PATTERN_ORDER) if (run.levels[p] > 1 && (!best || run.levels[p] > run.levels[best])) best = p;
+  return best;
 }
 
 function round2(n: number): number {

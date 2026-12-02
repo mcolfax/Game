@@ -5,6 +5,7 @@ import {
   newRun, place, burn, applyTally, collectReward, buy, sell, reroll, leaveShop, eraseTile, moveTrinket,
   sellSpirit, upgradeSpirit, continueEndless, gridFull, activeBoss,
   useFortune, sellFortune, pickPack, closePack, buyCharter, skipRound,
+  canTally,
 } from './game/run';
 import { FORTUNE_BY_ID } from './game/fortunes';
 import { TRINKET_BY_ID } from './game/trinkets';
@@ -20,7 +21,7 @@ import { shake, traceLine, callout, calloutBelow, coinBurst, paidStamp, hitPulse
 import { SPIRIT_BY_ID } from './game/spirits';
 import { S, saveSettings, type CollectionTab, type Screen } from './ui/store';
 import { playView, shopView, endView, modalHtml, projectionHtml } from './ui/views-game';
-import { menuView, setupView, trainingView, collectionView, recordsView } from './ui/views-menu';
+import { menuView, setupView, trainingView, collectionView, recordsView, challengesView } from './ui/views-menu';
 import { coachHtml, tutAdvance, tutEvent, tutNext, tutHighlight, startLesson } from './ui/tutorial';
 import { tipContent } from './ui/components';
 import { initInputSensing } from './ui/input';
@@ -189,6 +190,7 @@ function render() {
     case 'training': html = trainingView(); break;
     case 'collection': html = collectionView(); break;
     case 'records': html = recordsView(); break;
+    case 'challenges': html = challengesView(); break;
     case 'game':
       if (!r) { S.screen = 'menu'; html = menuView(); break; }
       if (r.phase === 'play' || r.phase === 'reward' || (r.tutorial && r.phase === 'gameover')) html = playView(r);
@@ -345,14 +347,14 @@ function doUseFortune(idx: number) {
   render();
 }
 
-function startRun(seed?: string, daily?: string) {
+function startRun(seed?: string, daily?: string, challenge?: string) {
   const text = (seed ?? S.ui.seedInput).trim().toUpperCase() || randomSeedText();
   S.ui.seedInput = '';
   clearRun();
   if (!isUnlocked(S.profile, 'satchel', S.ui.setup.satchelId)) S.ui.setup.satchelId = 'plain';
   S.run = daily
     ? newRun({ seedText: dailySeed(daily), satchelId: 'plain', debt: 1, locked: dailyLocked(), daily })
-    : newRun({ seedText: text, satchelId: S.ui.setup.satchelId, debt: S.ui.setup.debt, locked: lockedContent(S.profile) });
+    : newRun({ seedText: text, satchelId: S.ui.setup.satchelId, debt: S.ui.setup.debt, locked: lockedContent(S.profile), challenge });
   S.tut = null;
   S.unlockedNow = [];
   S.ui.selected = [];
@@ -518,7 +520,7 @@ async function countUp(el: HTMLElement | null, from: number, to: number, ms: num
 async function doTally() {
   const r = S.run;
   if (!r || S.ui.animating || r.phase !== 'play') return;
-  if (!r.grid.some((g) => g !== null)) return;
+  if (!canTally(r)) { if (activeBoss(r)?.fullLoom && r.grid.some((g) => g)) toast('The Hawker only takes a full Loom.', 'info', 1800); return; }
   S.ui.animating = true;
   S.ui.selected = [];
   render();
@@ -627,6 +629,7 @@ function act(name: string, el: HTMLElement, e: Event) {
       if (saved && saved.phase !== 'victory') { saved.phase = 'gameover'; recordRunEnd(S.profile, saved); }
       clearRun();
       S.run = null;
+      if (S.ui.pendingChallenge) { const id = S.ui.pendingChallenge; S.ui.pendingChallenge = null; S.ui.modal = null; startRun(undefined, undefined, id); break; }
       go('setup');
       break;
     }
@@ -643,6 +646,14 @@ function act(name: string, el: HTMLElement, e: Event) {
     case 'training': leaveLesson(); go('training'); break;
     case 'collection': go('collection'); break;
     case 'records': go('records'); break;
+    case 'challenges': leaveLesson(); go('challenges'); break;
+    case 'start-challenge': {
+      const saved = loadRun();
+      if (saved && saved.phase !== 'victory') { S.ui.pendingChallenge = el.dataset.id!; S.ui.modal = 'abandon'; render(); break; }
+      if (saved) clearRun();
+      startRun(undefined, undefined, el.dataset.id!);
+      break;
+    }
     case 'col-tab': S.ui.collectionTab = el.dataset.id as CollectionTab; render(); break;
     case 'col-level': S.ui.collectionLevel = Number(el.dataset.lv); render(); break;
     case 'pick-satchel': S.ui.setup.satchelId = el.dataset.id!; sfx.select(); render(); break;
@@ -651,6 +662,7 @@ function act(name: string, el: HTMLElement, e: Event) {
     case 'new-run': S.run = null; go('setup'); break;
     case 'retry':
       if (r?.daily) startRun(undefined, r.daily === dailyKey() ? r.daily : dailyKey());
+      else if (r?.challenge) startRun(r.seedText, undefined, r.challenge);
       else if (r) { S.ui.setup = { satchelId: r.satchelId, debt: r.debt }; startRun(r.seedText); }
       break;
     case 'daily': startRun(undefined, dailyKey()); break;
@@ -745,7 +757,7 @@ function act(name: string, el: HTMLElement, e: Event) {
     case 'eraser': S.ui.modal = 'eraser'; render(); break;
     case 'erase': if (r && eraseTile(r, Number(el.dataset.id))) { sfx.burn(); S.ui.modal = null; } else sfx.error(); render(); break;
     case 'help': S.ui.modal = 'help'; render(); break;
-    case 'close': S.ui.modal = null; render(); break;
+    case 'close': S.ui.modal = null; S.ui.pendingChallenge = null; render(); break;
     // ---- playtest feedback
     case 'feedback':
       if (S.ui.fb.state === 'sent' || S.ui.fb.state === 'error') S.ui.fb = { rating: 0, text: '', state: 'idle' };

@@ -157,6 +157,14 @@ export interface BossDef {
   burnToll?: number;
   /** After each Tally the whole hand is discarded and redrawn. */
   washHand?: boolean;
+  /** Each pattern scores only once per Tally (later lines with the same pattern score nothing). */
+  uniquePatterns?: boolean;
+  /** No interest after this round, and nothing pays gold while scoring. */
+  miser?: boolean;
+  /** You can only Tally a full Loom (or when your hand is empty). */
+  fullLoom?: boolean;
+  /** Your highest-level pattern scores at level 1. */
+  eatsTopPattern?: boolean;
 }
 
 export type Phase = 'play' | 'reward' | 'shop' | 'gameover' | 'victory';
@@ -239,6 +247,8 @@ export interface RunMods {
   freeRerolls: number;
   /** Fortunes gained at the start of every Night. */
   nightFortune: number;
+  /** Added to every round's pay. */
+  payAdd: number;
 }
 
 export interface RunState {
@@ -304,6 +314,8 @@ export interface RunState {
   tags: string[];
   /** Tags in effect in the current market. */
   marketTags: string[];
+  /** Challenge run id (see challenges.ts), if this is one. */
+  challenge?: string;
 }
 
 /** One hour of the run as it was played, for the end-of-run chart. */

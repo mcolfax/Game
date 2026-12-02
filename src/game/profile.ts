@@ -28,6 +28,7 @@ export interface RunSummary {
   hour: number;
   bestTally: number;
   endless: boolean;
+  challenge?: string;
 }
 
 export interface Profile {
@@ -59,6 +60,8 @@ export interface Profile {
   finalesBeaten: string[];
   /** Personal best on each day's Daily Moon (most recent 60 days). */
   daily: Record<string, DailyResult>;
+  /** Challenge runs won (ids). */
+  challengesWon: string[];
 }
 
 const PROFILE_KEY = 'dttm.profile';
@@ -67,7 +70,7 @@ const RUN_KEY = 'dttm.run';
 export function defaultProfile(): Profile {
   return {
     version: 1, runs: 0, wins: 0, bestTally: 0, furthestNight: 0, maxDebtWon: 0, maxDebt: 1, satchelWins: {}, spiritsBought: 0, fortunesUsed: 0, unlocks: [],
-    onboarded: false, lessonsDone: [], hintsSeen: [], seen: { spirits: [], trinkets: [], bosses: [] }, history: [], daily: {}, achievements: [], finalesBeaten: [],
+    onboarded: false, lessonsDone: [], hintsSeen: [], seen: { spirits: [], trinkets: [], bosses: [] }, history: [], daily: {}, achievements: [], finalesBeaten: [], challengesWon: [],
   };
 }
 
@@ -82,6 +85,7 @@ export function loadProfile(): Profile {
     p.daily ??= {};
     p.achievements ??= [];
     p.finalesBeaten ??= [];
+    p.challengesWon ??= [];
     // Older profiles: grant anything their stats already earned.
     if (evaluateUnlocks({ p }).length) saveProfile(p);
     return p;
@@ -138,13 +142,17 @@ export function recordRunEnd(p: Profile, run: RunState): UnlockNote[] {
   if (won) {
     p.wins++;
     if (BOSS_BY_ID[run.bossId]?.finale && !p.finalesBeaten.includes(run.bossId)) p.finalesBeaten.push(run.bossId);
-    p.maxDebtWon = Math.max(p.maxDebtWon, run.debt);
-    p.satchelWins[run.satchelId] = Math.max(p.satchelWins[run.satchelId] ?? 0, run.debt);
-    p.maxDebt = Math.min(DEBTS.length, Math.max(p.maxDebt, run.debt + 1));
+    if (run.challenge) {
+      if (!p.challengesWon.includes(run.challenge)) p.challengesWon.push(run.challenge);
+    } else {
+      p.maxDebtWon = Math.max(p.maxDebtWon, run.debt);
+      p.satchelWins[run.satchelId] = Math.max(p.satchelWins[run.satchelId] ?? 0, run.debt);
+      p.maxDebt = Math.min(DEBTS.length, Math.max(p.maxDebt, run.debt + 1));
+    }
   }
   p.history.unshift({
     date: Date.now(), seed: run.seedText, satchelId: run.satchelId, debt: run.debt, won,
-    night: run.night, hour: run.hour, bestTally: run.stats.bestTally, endless: run.endless,
+    night: run.night, hour: run.hour, bestTally: run.stats.bestTally, endless: run.endless, challenge: run.challenge,
   });
   p.history = p.history.slice(0, 25);
   const unlocked = evaluateUnlocks({ p, run }).map(toNote);

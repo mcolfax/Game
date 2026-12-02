@@ -102,8 +102,9 @@ export interface DebtDef {
 // Each Debt level includes every level below it.
 export const DEBTS: DebtDef[] = [
   // Debt 1 is a gentler first climb; Debt 2 restores full debts, so Debts 2+ are unchanged by it.
-  { level: 1, name: 'Small Debt', desc: 'The standard run, with every debt 10% lighter.', apply: (m) => { m.targetMult *= 0.9; } },
-  { level: 2, name: 'Interest', desc: 'Debts are back to full, and Collector rounds demand 15% more.', apply: (m) => { m.targetMult /= 0.9; m.bossTargetMult *= 1.15; } },
+  // Most Debt 1 runs ended on a late Collector, so Debt 1 eases those rounds most.
+  { level: 1, name: 'Small Debt', desc: 'The standard run, with every debt 10% lighter and Collector rounds 15% lighter again.', apply: (m) => { m.targetMult *= 0.9; m.bossTargetMult *= 0.85; } },
+  { level: 2, name: 'Interest', desc: 'Debts are back to full, and Collector rounds demand 15% more.', apply: (m) => { m.targetMult /= 0.9; m.bossTargetMult *= 1.15 / 0.85; } },
   { level: 3, name: 'Short Fuse', desc: '−1 Burn every round.', apply: (m) => { m.burns -= 1; } },
   { level: 4, name: 'Usury', desc: 'Tithes ×1.5.', apply: (m) => { m.titheMult *= 1.5; } },
   { level: 5, name: 'Tight Purse', desc: 'Interest is capped at $3.', apply: (m) => { m.interestCap = Math.min(m.interestCap, 3); } },
@@ -116,6 +117,6 @@ export function baseMods(): RunMods {
   return {
     handSize: 0, tallies: 0, burns: 0, spiritSlots: 0, targetMult: 1, bossTargetMult: 1, titheMult: 1, titheAdd: 0, priceAdd: 0,
     spiritStalls: 0, editionBoost: 1, interestCap: 5, rerollFlat: 0, spiritPriceAdd: 0, fortuneSlots: 0,
-    trinketStalls: 0, starStalls: 0, packStalls: 0, starLevels: 0, packDiscount: 0, rerollDiscount: 0, freeRerolls: 0, nightFortune: 0,
+    trinketStalls: 0, starStalls: 0, packStalls: 0, starLevels: 0, packDiscount: 0, rerollDiscount: 0, freeRerolls: 0, nightFortune: 0, payAdd: 0,
   };
 }

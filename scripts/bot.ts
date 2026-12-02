@@ -256,8 +256,8 @@ function shop(run: RunState, r: Rng, favPatterns: PatternId[], rec: RunRecord) {
 
 // ---------------------------------------------------------------- full run
 
-export function playRun(seed: string, satchelId: string, debt: number, botSeed = 1): RunRecord {
-  const run = newRun({ seedText: seed, satchelId, debt });
+export function playRun(seed: string, satchelId: string, debt: number, botSeed = 1, challenge?: string): RunRecord {
+  const run = newRun({ seedText: seed, satchelId, debt, challenge });
   const r = makeRng(botSeed);
   const patternCount: Partial<Record<PatternId, number>> = {};
   const rec: RunRecord = {

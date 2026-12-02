@@ -1,5 +1,5 @@
 import { SATCHELS, SATCHEL_BY_ID, DEBTS } from '../game/satchels';
-import { playtestMode, isPlaytestOwner } from './playtest';
+import { playtestMode, isPlaytestOwner, GAME_VERSION } from './playtest';
 import { BOSS_BY_ID as BOSSES_BY_ID } from '../game/bosses';
 import { SPIRITS } from '../game/spirits';
 import { TRINKETS } from '../game/trinkets';
@@ -18,6 +18,7 @@ import { S, type CollectionTab } from './store';
 import { g, spiritInfoHtml, trinketInfoHtml, fortuneInfoHtml, ENH_INFO, esc as escHtml } from './components';
 import { moonArt, suitSvg } from './icons';
 import { LESSONS } from './tutorial';
+import { CHALLENGES, CHALLENGE_UNLOCK_NIGHT, CHALLENGE_BY_ID } from '../game/challenges';
 
 /** Small progress bar for an unlock condition, if it tracks progress. */
 function progressHtml(u: UnlockDef, p: Profile): string {
@@ -55,6 +56,7 @@ export function menuView(): string {
         ${saved ? `<button class="btn primary big" data-act="continue">Continue <small>Night ${saved.night} · ${HOUR_NAMES[saved.hour]} · ${SATCHEL_BY_ID[saved.satchelId]?.name ?? ''}</small></button>` : ''}
         <button class="btn ${saved ? '' : 'primary'} big" data-act="setup">New Run</button>
         ${dailyButton(p)}
+        ${challengesButton(p)}
         <button class="btn big" data-act="training">Training ${lessonsLeft > 0 ? `<small>${lessonsLeft} lesson${lessonsLeft > 1 ? 's' : ''} to go</small>` : '<small>all lessons complete ✓</small>'}</button>
         <div class="menu-row">
           <button class="btn" data-act="collection">Collection <small>${unlocked}/${UNLOCKS.length} unlocked</small></button>
@@ -68,9 +70,43 @@ export function menuView(): string {
         <button class="mini ${!S.ui.muted ? 'on' : ''}" data-act="mute">♪ Sound ${S.ui.muted ? 'off' : 'on'}</button>
         <button class="mini ${S.ui.shake ? 'on' : ''}" data-act="shake">≋ Screen shake ${S.ui.shake ? 'on' : 'off'}</button>
       </div>
-      <p class="fine">Prototype v0.8 · ${p.runs} runs · ${p.wins} wins <span class="kbd-only">· keyboard: 1–9 select · Q W E / A S D / Z X C place · B burn · Space tally</span></p>
+      <p class="fine"><span class="ver">${GAME_VERSION}</span> · ${p.runs} runs · ${p.wins} wins <span class="kbd-only">· keyboard: 1–9 select · Q W E / A S D / Z X C place · B burn · Space tally</span></p>
     </div>
   </div>`;
+}
+
+function challengesButton(p: Profile): string {
+  const open = p.furthestNight >= CHALLENGE_UNLOCK_NIGHT;
+  return `<button class="btn big" data-act="challenges" ${open ? '' : 'disabled'}>Challenges <small>${open ? `${p.challengesWon.length}/${CHALLENGES.length} won` : `reach Night ${CHALLENGE_UNLOCK_NIGHT} to unlock`}</small></button>`;
+}
+
+export function challengesView(): string {
+  const p = S.profile;
+  const cards = CHALLENGES.map((c) => {
+    const won = p.challengesWon.includes(c.id);
+    return `<li class="challenge ${won ? 'won' : ''}">
+      <span class="ch-glyph">${g(c.glyph)}</span>
+      <div class="ch-body">
+        <b>${c.name}${won ? ' <span class="ch-won">✓ won</span>' : ''}</b>
+        <p>${c.blurb}</p>
+        <ul>${c.rules.map((r) => `<li>${r}</li>`).join('')}</ul>
+        <small class="muted">${SATCHEL_BY_ID[c.satchelId].name} · Debt 1</small>
+      </div>
+      <button class="btn primary" data-act="start-challenge" data-id="${c.id}">Play</button>
+    </li>`;
+  }).join('');
+  return `<div class="screen menu-screen">
+    ${backBar('Challenges')}
+    <section class="training">
+      <p class="sub">Fixed rules that bend one part of the game hard. Each is played at Debt 1 with a set satchel. Wins here don't unlock Debts, but they are kept in your Records.</p>
+      <ol class="lessons challenges">${cards}</ol>
+    </section>
+  </div>`;
+}
+
+/** Name of a challenge for history rows. */
+export function challengeName(id?: string): string {
+  return id ? CHALLENGE_BY_ID[id]?.name ?? '' : '';
 }
 
 export function setupView(): string {
@@ -223,7 +259,7 @@ export function recordsView(): string {
   const days = Object.keys(p.daily ?? {}).sort().reverse().slice(0, 14);
   const dailyRows = days.map((k) => { const d = p.daily[k]; return `<tr class="${d.won ? 'won' : ''}"><td>${prettyDay(k)}</td><td>${dailyReach(d)}</td><td>${fmt(d.paid)}</td><td>${fmt(d.bestTally)}</td><td>${d.attempts}</td></tr>`; }).join('');
   const rows = p.history.map((h) => `<tr class="${h.won ? 'won' : ''}">
-    <td>${new Date(h.date).toLocaleDateString()}</td><td>${SATCHEL_BY_ID[h.satchelId]?.name ?? h.satchelId}</td><td>${h.debt}</td>
+    <td>${new Date(h.date).toLocaleDateString()}</td><td>${SATCHEL_BY_ID[h.satchelId]?.name ?? h.satchelId}${h.challenge ? ` <small class="muted">· ${challengeName(h.challenge)}</small>` : ''}</td><td>${h.debt}</td>
     <td>${h.won ? (h.endless ? `Won · endless to N${h.night}` : 'Won') : `Night ${h.night} · ${HOUR_NAMES[h.hour]}`}</td><td>${fmt(h.bestTally)}</td><td><code>${h.seed}</code></td></tr>`).join('');
   return `<div class="screen menu-screen">
     ${backBar('Records')}
