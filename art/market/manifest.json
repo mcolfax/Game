@@ -1331,13 +1331,13 @@
    "kind": "tag",
    "id": "coupon",
    "name": "Coupon Tag",
-   "subject": "a paper discount coupon tag on a string with a scissor-cut edge"
+   "subject": "a paper ticket with a dotted perforated line, a scissors cutting it, and a red sale star"
   },
   {
    "kind": "tag",
    "id": "reroll",
    "name": "Lantern Tag",
-   "subject": "a paper tag on a string with a small glowing paper lantern and a circular arrow"
+   "subject": "a paper tag on a string with a glowing red paper lantern painted on it"
   },
   {
    "kind": "tag",
@@ -1397,7 +1397,7 @@
    "kind": "satchel",
    "id": "scribe",
    "name": "Scribe's Case",
-   "subject": "a scribe's lacquered case with a calligraphy brush and ink"
+   "subject": "a long narrow lacquered black writing case, lid open, with calligraphy brushes and an ink stick inside"
   },
   {
    "kind": "satchel",
@@ -1421,7 +1421,7 @@
    "kind": "satchel",
    "id": "fool",
    "name": "Fool's Cup",
-   "subject": "a jester's cup with bells on its rim"
+   "subject": "a gold goblet cup with little jester bells hanging from its rim"
   },
   {
    "kind": "satchel",
@@ -1439,7 +1439,7 @@
    "kind": "challenge",
    "id": "spirits_only",
    "name": "Spirits Only",
-   "subject": "a closed market stall shutter with a glowing spirit wisp in front"
+   "subject": "a glowing ghostly white spirit wisp with a small game tile inside it"
   },
   {
    "kind": "challenge",
@@ -1451,7 +1451,7 @@
    "kind": "challenge",
    "id": "penny_pincher",
    "name": "Penny Pincher",
-   "subject": "an empty coin purse turned inside out with a single coin"
+   "subject": "a single copper coin squeezed in a pinching pair of tweezers"
   },
   {
    "kind": "challenge",
@@ -1463,13 +1463,13 @@
    "kind": "challenge",
    "id": "fortunes_fool",
    "name": "Fortune's Fool",
-   "subject": "a fan of paper fortune talismans with a jester's bell"
+   "subject": "a jester's hat with bells, with three paper fortune talismans tucked into it"
   },
   {
    "kind": "achievement",
    "id": "ACH_FIRST_TALLY",
    "name": "First Thread",
-   "subject": "a single spool of thread with a gold star"
+   "subject": "a single wooden spool of red thread with a small gold star"
   },
   {
    "kind": "achievement",
@@ -1571,7 +1571,7 @@
    "kind": "achievement",
    "id": "ACH_ALL_LINES",
    "name": "Full Loom",
-   "subject": "a three-by-three tile grid with all eight lines glowing gold"
+   "subject": "a small three by three grid of ivory game tiles with glowing gold lines across rows, columns and diagonals"
   },
   {
    "kind": "achievement",
@@ -1637,7 +1637,7 @@
    "kind": "achievement",
    "id": "ACH_FORTUNES_10",
    "name": "Fortune Favours",
-   "subject": "a pile of many paper fortune talismans"
+   "subject": "a fan of many yellow paper fortune talismans with red writing"
   },
   {
    "kind": "achievement",
@@ -1685,7 +1685,7 @@
    "kind": "achievement",
    "id": "ACH_ALL_SPIRITS",
    "name": "Curator of Spirits",
-   "subject": "a curator's display cabinet of glowing tiles"
+   "subject": "a wooden display cabinet with glass doors full of small glowing game tiles"
   },
   {
    "kind": "star",
