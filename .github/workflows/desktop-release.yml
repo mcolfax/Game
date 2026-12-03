@@ -67,6 +67,24 @@ jobs:
           cp src-tauri/icons/icon.png debt-to-the-moon-icon.png
           gh release upload "v$V" debt-to-the-moon-icon.png -R mcolfax/debt-to-the-moon-releases --clobber
 
+  # Attach the Steam store art (art/steam/out) to the release as one zip, every release.
+  store-art:
+    needs: [check, release]
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - env:
+          GH_TOKEN: ${{ secrets.RELEASES_TOKEN }}
+          V: ${{ needs.check.outputs.version }}
+        run: |
+          pip install pillow
+          python art/steam/make_steam.py
+          zip -j "steam-store-art-v$V.zip" art/steam/out/*.png
+          gh release upload "v$V" "steam-store-art-v$V.zip" -R mcolfax/debt-to-the-moon-releases --clobber
+
   build:
     needs: [check, release]
     strategy:
@@ -107,6 +125,18 @@ jobs:
             gstreamer1.0-plugins-base gstreamer1.0-plugins-good
 
       - run: npm ci
+
+      # Redraw all branded art from source on every build, so the installers never ship stale images:
+      # Windows setup header/sidebar and the Mac DMG background (src-tauri/installer), plus the app icon set.
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Generate installer art and app icons
+        shell: bash
+        run: |
+          pip install pillow
+          python art/steam/make_steam.py --installer
+          npm run tauri icon art/app-icon.png
 
       - uses: tauri-apps/tauri-action@v0
         env:
