@@ -8,7 +8,7 @@ describe('Moon talk', () => {
 
   it('has plenty of lines per item and none duplicated', () => {
     for (const k of keys) {
-      expect(MOON_LINES[k].length, k).toBeGreaterThanOrEqual(7);
+      expect(MOON_LINES[k].length, k).toBeGreaterThanOrEqual(14);
       expect(new Set(MOON_LINES[k]).size, k).toBe(MOON_LINES[k].length);
     }
   });

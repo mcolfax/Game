@@ -69,7 +69,7 @@ export function menuView(): string {
   let i = 0;
   const items = [
     saved ? dawnItem(i++, 'continue', 'continue', 'Continue', `Night ${saved.night} · ${HOUR_NAMES[saved.hour]}`, { primary: true }) : '',
-    dawnItem(i++, 'setup', 'new', 'New Run', 'choose a satchel and a Debt', { primary: !saved }),
+    dawnItem(i++, 'setup', 'new', 'New Run', 'satchel & Debt', { primary: !saved }),
     dawnItem(i++, 'daily', 'daily', 'Daily Moon', dailyNote(p)),
     dawnItem(i++, 'challenges', chOpen ? 'challengesOpen' : 'challengesLocked', 'Challenges', chOpen ? `${p.challengesWon.length}/${CHALLENGES.length} won` : `reach Night ${CHALLENGE_UNLOCK_NIGHT} to unlock`, { disabled: !chOpen }),
     dawnItem(i++, 'training', 'training', 'Training', lessonsLeft > 0 ? `${lessonsLeft} lesson${lessonsLeft > 1 ? 's' : ''} to go` : 'all lessons complete ✓'),
@@ -86,7 +86,7 @@ export function menuView(): string {
         <div><dt>Satchel</dt><dd>${SATCHEL_BY_ID[saved.satchelId]?.name ?? ''}</dd></div>
       </dl>
     </aside>` : '';
-  return `<div class="screen title dawn">
+  return `<div class="dawn-wrap"><div class="screen title dawn${saved ? ' has-run' : ''}">
     <div class="dawn-main">
       <header class="dawn-head">
         <h1>Debt to the <span>Moon</span></h1>
@@ -286,7 +286,7 @@ export function prettyDay(key: string): string {
 function dailyNote(p: Profile): string {
   const key = dailyKey();
   const best = p.daily?.[key];
-  return best ? `${prettyDay(key)} · best ${dailyReach(best)} · ${best.attempts} ${best.attempts === 1 ? 'try' : 'tries'}` : `${prettyDay(key)} · one seed for everyone`;
+  return best ? `${prettyDay(key)} · best ${dailyReach(best)} · ${best.attempts} ${best.attempts === 1 ? 'try' : 'tries'}` : `${prettyDay(key)} · same seed for all`;
 }
 
 export function recordsView(): string {

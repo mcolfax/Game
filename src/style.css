@@ -108,21 +108,34 @@ b { font-weight: 700; }
 
 
 /* ---------- title: Dawn Thread ---------- */
-/* Everything here has a fixed size where text changes (bubble, rows): the Moon talking never moves anything. */
+/* Responsive by container, not window: the stage (stage.ts) scales #app, so layout size is what counts.
+   Staged (any landscape window): .dawn-wrap is a size container, so rows, Moon and title scale with the stage height.
+   Unstaged (portrait phones, tall tablets, narrow windows): width-only container, the page scrolls if it must.
+   Everything that changes text is fixed-size (bubble, rows), so the Moon talking never moves anything. */
+.dawn-wrap { container: dawn / inline-size; width: 100%; }
+html.staged .dawn-wrap { container-type: size; height: 100%; }
 .screen.dawn {
-  --row: 54px;
-  display: grid; grid-template-columns: minmax(0, 520px); justify-content: center; align-content: center;
-  gap: 18px 56px; text-align: left; padding: 28px 24px; align-content: safe center;
+  --row: clamp(46px, 100svh / 16, 58px);
+  --moon: 112px; --bub: 112px;
+  --h1: clamp(2.2rem, 11cqw, 4.2rem);
+  display: grid; grid-template-columns: minmax(0, 540px); justify-content: center; justify-items: stretch; align-content: safe center;
+  gap: 18px 56px; text-align: left; padding: 28px 24px; min-height: 100vh; min-height: 100dvh;
 }
-.screen.dawn.has-run, .screen.dawn:has(.dawn-status) { grid-template-columns: minmax(0, 520px) minmax(0, 270px); }
+html.staged .screen.dawn {
+  --row: clamp(38px, 100cqh / 17, 56px);
+  --moon: clamp(64px, 12.5cqh, 112px); --bub: var(--moon);
+  --h1: clamp(2rem, 7.4cqh, 4.2rem);
+  min-height: 0; height: 100%; padding-block: clamp(10px, 3cqh, 28px); gap: clamp(8px, 2cqh, 18px) 56px;
+}
+.screen.dawn.has-run { grid-template-columns: minmax(0, 540px) minmax(0, 270px); }
 .dawn-main { min-width: 0; }
-.dawn-head h1 { margin: 0; text-align: left; }
+.dawn-head h1 { margin: 0; text-align: left; font-size: var(--h1); }
 .dawn-head .tag { margin: 10px 0 0; padding: 0; background: none; border-radius: 0; font: italic 1rem var(--display); text-transform: none; letter-spacing: 0; color: var(--gold2); }
-.dawn-talk { display: grid; grid-template-columns: 112px minmax(0, 1fr); gap: 14px; align-items: center; margin: 22px 0 14px; }
-.dawn-talk .moon-art { width: 112px; height: 112px; }
+.dawn-talk { display: grid; grid-template-columns: var(--moon) minmax(0, 1fr); gap: 14px; align-items: center; margin: clamp(10px, 2.4cqh, 22px) 0 clamp(8px, 1.6cqh, 14px); }
+.dawn-talk .moon-art { width: var(--moon); height: var(--moon); }
 .dawn-bubble {
-  position: relative; height: 112px; display: flex; flex-direction: column; justify-content: center; overflow: hidden;
-  background: var(--panel); border: 1px solid var(--line); border-radius: 14px; padding: 10px 14px;
+  position: relative; height: var(--bub); display: flex; flex-direction: column; justify-content: center; overflow: hidden;
+  background: var(--panel); border: 1px solid var(--line); border-radius: 14px; padding: 8px 14px;
   opacity: 0; transform: translateY(4px); transition: opacity .35s ease, transform .35s ease; pointer-events: none;
 }
 .dawn-bubble::before {
@@ -130,7 +143,7 @@ b { font-weight: 700; }
   background: var(--panel); border-left: 1px solid var(--line); border-bottom: 1px solid var(--line); transform: rotate(45deg);
 }
 .dawn-bubble.show { opacity: 1; transform: none; }
-.dawn-bubble .who { font-family: var(--mono); font-size: .62rem; letter-spacing: .12em; text-transform: uppercase; color: var(--gold); flex: none; margin-bottom: 4px; }
+.dawn-bubble .who { font-family: var(--mono); font-size: .62rem; letter-spacing: .12em; text-transform: uppercase; color: var(--gold); flex: none; margin-bottom: 3px; }
 .dawn-bubble p { margin: 0; flex: 1 1 0; min-height: 0; overflow: hidden; font-family: var(--display); font-style: italic; font-size: 1.05rem; line-height: 1.3; color: var(--ink); display: flex; align-items: center; }
 
 .dawn-list { list-style: none; margin: 0; padding: 0 0 0 26px; position: relative; --i: 0; }
@@ -142,11 +155,11 @@ b { font-weight: 700; }
 }
 .dawn-list li { margin: 0; }
 .dawn-item {
-  display: flex; align-items: baseline; justify-content: space-between; gap: 12px; width: 100%; height: var(--row);
+  display: flex; justify-content: space-between; gap: 12px; width: 100%; height: var(--row);
   padding: 0 14px; background: transparent; border: 0; border-bottom: 1px solid rgba(59, 52, 102, .55); border-radius: 0;
   color: var(--ink); font: inherit; text-align: left; cursor: pointer; align-items: center;
 }
-.dawn-item b { font-family: var(--display); font-size: 1.35rem; font-weight: 700; white-space: nowrap; }
+.dawn-item b { font-family: var(--display); font-size: clamp(1.1rem, calc(var(--row) * .26), 1.4rem); font-weight: 700; white-space: nowrap; }
 .dawn-item small { font-family: var(--mono); font-size: .66rem; color: var(--muted); text-align: right; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .dawn-item.primary b { color: var(--gold2); }
 .dawn-item:hover:not(:disabled), .dawn-item:focus-visible, .dawn-item.cur:not(:disabled) { background: linear-gradient(90deg, rgba(232, 176, 74, .12), transparent); }
@@ -167,40 +180,38 @@ b { font-weight: 700; }
 .dawn-status dt { font-family: var(--mono); font-size: .62rem; letter-spacing: .1em; text-transform: uppercase; color: var(--muted); }
 .dawn-status dd { margin: 0; font-family: var(--display); font-weight: 700; text-align: right; }
 
-.dawn-foot { grid-column: 1 / -1; text-align: center; }
+.dawn-foot { grid-column: 1 / -1; text-align: center; min-width: 0; }
 .dawn-foot .toggles { margin-top: 0; }
 .dawn-foot .fine { margin-top: 12px; }
 .dawn-foot .quit-btn { margin-top: 10px; }
 
-@media (max-width: 860px) { .screen.dawn, .screen.dawn:has(.dawn-status) { grid-template-columns: minmax(0, 520px); } }
-@media (max-width: 640px) {
-  .screen.dawn { --row: 52px; padding: 18px 14px; gap: 14px; }
-  .dawn-talk { grid-template-columns: 84px minmax(0, 1fr); gap: 12px; }
-  .dawn-talk .moon-art { width: 84px; height: 84px; }
-  .dawn-bubble { height: 112px; }
+/* Not wide enough for the run panel beside the list: it goes under it (full width, compact). */
+@container dawn (max-width: 880px) {
+  .screen.dawn, .screen.dawn.has-run { grid-template-columns: minmax(0, 540px); gap: 14px; }
+  .dawn-status { justify-self: stretch; }
+}
+/* Phones and narrow windows. */
+@container dawn (max-width: 640px) {
+  .screen.dawn { --moon: 84px; --bub: 112px; padding: 16px 14px; gap: 12px; }
+  .screen.dawn, .screen.dawn.has-run { grid-template-columns: minmax(0, 1fr); }
   .dawn-bubble p { font-size: 1rem; }
-  .dawn-head h1 { font-size: clamp(2rem, 10vw, 2.6rem); }
+  .dawn-item small { font-size: .62rem; }
 }
-
-/* Short, wide windows (a phone on its side): the Moon and title sit beside the list instead of above it. */
-@media (max-height: 560px) and (min-width: 700px) {
-  .screen.dawn, .screen.dawn:has(.dawn-status) { --row: 40px; grid-template-columns: minmax(0, 360px) minmax(0, 440px); grid-template-rows: auto auto 1fr auto; gap: 8px 40px; padding: 14px 20px; align-content: safe center; }
-  .dawn-main { display: contents; }
-  .dawn-head { grid-column: 1; grid-row: 1; }
-  .dawn-head h1 { font-size: 2.1rem; }
-  .dawn-head .tag { font-size: .85rem; }
-  .dawn-talk { grid-column: 1; grid-row: 2; margin: 6px 0 0; grid-template-columns: 64px minmax(0, 1fr); gap: 10px; }
-  .dawn-talk .moon-art { width: 64px; height: 64px; }
-  .dawn-bubble { height: 84px; padding: 6px 10px; }
-  .dawn-bubble p { font-size: .9rem; }
-  .dawn-nav { grid-column: 2; grid-row: 1 / span 3; align-self: center; }
-  .dawn-item b { font-size: 1.15rem; }
-  .dawn-status { grid-column: 1; grid-row: 3; align-self: start; padding: 10px 12px; }
-  .dawn-status dl { gap: 4px; }
-  .dawn-nights { margin-bottom: 8px; }
-  .dawn-foot { grid-row: 4; }
-  .dawn-foot .fine { display: none; }
+@container dawn (max-width: 400px) {
+  .screen.dawn { --moon: 68px; --bub: 108px; }
+  .dawn-talk { gap: 10px; }
+  .dawn-bubble { padding: 6px 10px; }
+  .dawn-bubble p { font-size: .92rem; }
+  .dawn-item { padding: 0 8px; gap: 8px; }
+  .dawn-item small { max-width: 46%; }
 }
+@container dawn (max-width: 320px) {
+  .dawn-item small { display: none; }
+  .dawn-status dl div { flex-direction: column; gap: 0; align-items: flex-start; }
+  .dawn-status dd { text-align: left; }
+}
+/* Short stages (a wide window with little height): drop the long keyboard hint. */
+@container dawn (max-height: 780px) { .dawn-foot .fine .kbd-only { display: none; } .dawn-status { padding: 12px 14px; } .dawn-status dl { gap: 6px; } .dawn-nights { margin-bottom: 8px; } .dawn-bubble p { font-size: .98rem; } }
 @media (prefers-reduced-motion: reduce) { .dawn-bubble, .dawn-list::after { transition: none; } }
 
 /* ---------- play layout ---------- */
