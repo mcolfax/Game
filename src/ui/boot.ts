@@ -57,7 +57,7 @@ export function hideBoot(): void {
   const el = document.getElementById('boot');
   if (!el) return;
   el.classList.add('done');
-  setTimeout(() => el.remove(), 600);
+  setTimeout(() => el.remove(), 800);
 }
 
 const STUDIO_MS = 2600;
@@ -74,7 +74,7 @@ export function runStudio(): Promise<void> {
       window.removeEventListener('keydown', finish);
       el.removeEventListener('pointerdown', finish);
       el.classList.add('done');
-      setTimeout(() => { el.remove(); resolve(); }, 650);
+      setTimeout(() => { el.remove(); resolve(); }, 950);
     };
     window.addEventListener('keydown', finish);
     el.addEventListener('pointerdown', finish);
