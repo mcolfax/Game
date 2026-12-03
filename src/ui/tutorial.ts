@@ -146,7 +146,7 @@ export const LESSONS: Lesson[] = [
       { text: 'Abilities trigger in different ways. <b>Lantern Boy</b> adds Mult each time it scores. Place it in the <b>center</b> so it can score in up to 4 lines.', hl: '[data-cell="4"]', until: (c) => c.run.grid[4]?.spirit?.id === 'lantern_boy' },
       { text: '<b>Bell Ringer</b> makes every tile in its row score again. Put it in the <b>middle row</b> next to Lantern Boy.', hl: '[data-cell="3"], [data-cell="5"]', until: (c) => [3, 5].some((i) => c.run.grid[i]?.spirit?.id === 'bell_ringer') },
       { text: '<b>Paper Crane</b> is different: it only helps while it stays <b>in your hand</b>. Keep it there and fill the Loom with other tiles.', hl: '.hand', until: (c) => n(c, 'tally') >= 1 },
-      { text: 'Spirits can also trigger when placed, change nearby tiles forever, pay gold, or grow stronger every time they score. Collect them at the Night Market — you have 5 Spirit slots.', hl: '.spirit-strip', until: cleared },
+      { text: 'Spirits can also trigger when placed, change nearby tiles forever, pay gold, or grow stronger every time they score. Collect them at the Night Market (5 Spirit slots to start). They live in your Bag with the other tiles.', hl: '.bag-btn', until: cleared },
     ],
     done: cleared,
     outro: 'Spirits level up to 3 (merge a duplicate or pay to upgrade) and can come in rare Editions.',

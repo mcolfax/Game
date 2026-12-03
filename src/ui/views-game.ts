@@ -198,9 +198,6 @@ function rightPanel(r: RunState): string {
       <span class="sb-head"><b>Bag</b><span class="bag-num">${left.length}<small>/${r.bag.length}</small></span><kbd>V</kbd></span>
       <span class="bag-suits">${bySuit.filter((x) => x.n || x.su !== 'omen').map((x) => `<span class="bs suit-${x.su}" title="${SUIT_NAME[x.su]}s left">${x.su === 'omen' ? '✦' : suitSvg(x.su, 14)}<b>${x.n}</b></span>`).join('')}${sp.length ? `<span class="bs bs-spirit" title="Spirit Tiles left">${g('✺')}<b>${spLeft}</b></span>` : ''}</span>
     </button>
-    <div class="spirit-strip" title="Spirit Tiles in your bag">
-      ${sp.map((t) => `<span class="sp-chip rar-${SPIRIT_BY_ID[t.spirit!.id].rarity}" data-tip="tile:${t.id}">${artIcon('spirit', t.spirit!.id, g(SPIRIT_BY_ID[t.spirit!.id].glyph))}</span>`).join('') || '<span class="muted">No Spirit Tiles yet</span>'}
-    </div>
     ${tonightCard(r)}
     ${r.tutorial ? '' : runInfoCard(r)}
   </aside>`;
@@ -954,17 +951,16 @@ export function modalHtml(): string {
   const remainingOnly = live && !erasing && S.ui.bagView === 'remaining';
   const shown = (t: Tile) => !remainingOnly || inPile.has(t.id);
   const faded = (id: number) => (live && !inPile.has(id) ? 'drawn' : '');
-  const sp = r.bag.filter((t) => t.spirit && shown(t));
-  const spiritRow = sp.length && !erasing
-    ? `<div class="bag-row"><h4>Spirit Tiles · ${sp.length}/${spiritSlots(r)}</h4><div class="bag-tiles">${sp.map((t) => tileHtml(t, { cls: `mini-tile ${faded(t.id)}` })).join('')}</div></div>`
-    : '';
+  // Spirit Tiles sit in their own suit's section, after the plain tiles of the same rank.
   const groups = (['coin', 'moon', 'knot', 'omen'] as const).map((s) => {
-    const ts = r.bag.filter((t) => t.suit === s && !t.spirit && shown(t)).sort((a, b) => a.rank - b.rank);
+    const ts = r.bag.filter((t) => t.suit === s && shown(t) && !(erasing && t.spirit)).sort((a, b) => a.rank - b.rank || +!!a.spirit - +!!b.spirit);
     if (!ts.length) return '';
-    return `<div class="bag-row"><h4>${SUIT_NAME[s]}s · ${ts.length}</h4><div class="bag-tiles">${ts.map((t) =>
-      tileHtml(t, { cls: `mini-tile ${faded(t.id)} ${erasing ? 'erasable' : ''}`, attrs: erasing ? `data-act="erase" data-id="${t.id}"` : '' }),
+    const nsp = ts.filter((t) => t.spirit).length;
+    return `<div class="bag-row"><h4>${SUIT_NAME[s]}s · ${ts.length}${nsp ? ` <small class="bag-sp-count">incl. ${nsp} Spirit${nsp > 1 ? 's' : ''}</small>` : ''}</h4><div class="bag-tiles">${ts.map((t) =>
+      tileHtml(t, { cls: `mini-tile ${faded(t.id)} ${erasing && !t.spirit ? 'erasable' : ''}`, attrs: erasing ? `data-act="erase" data-id="${t.id}"` : '' }),
     ).join('')}</div></div>`;
   }).join('');
+  const spAll = spirits(r).length;
   return `<div class="overlay" data-act="close-bg"><div class="sheet bag">
     <h2>${erasing ? `Erase a tile ($${price(r, ERASER_COST)})` : 'Your Bag'}</h2>
     ${live && !erasing ? `<nav class="tabs bag-tabs">
@@ -972,7 +968,7 @@ export function modalHtml(): string {
         <button class="tab ${remainingOnly ? '' : 'on'}" data-act="bag-view" data-id="all">Whole bag · ${r.bag.length}</button></nav>` : ''}
     <p class="sub">${erasing ? 'Choose a plain tile to remove forever. Thinner bags mean likelier patterns. (Sell spirits from the shelf instead.)' : live ? (remainingOnly ? 'Tiles still in the draw pile this round. Your hand, the Loom and burned tiles come back next round.' : 'Faded tiles are already drawn this round.') + ' Hover or hold a tile to inspect it.' : `${r.bag.length} tiles. Every round starts with the whole bag shuffled.`}</p>
     ${erasing ? '' : bagGrid(remainingOnly ? r.drawPile : r.bag, r.bag)}
-    ${spiritRow}${groups}
+    ${erasing ? '' : `<p class="bag-sp-slots">Spirit Tiles: ${spAll} of ${spiritSlots(r)} slots</p>`}${groups}
     <button class="btn" data-act="close">Close</button>
   </div></div>`;
 }
