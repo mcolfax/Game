@@ -3,7 +3,7 @@
 // afterwards doesn't stall. The bar tracks the real work; the screen stays at least MIN_MS so it never just flashes.
 import { allArtUrls } from './art';
 
-const MIN_MS = 1400;
+const MIN_MS = 2000; // the loading screen stays up at least this long (it starts when the studio card begins to fade)
 const MAX_MS = 10000;
 const IMG_THREADS = 6;
 
@@ -60,7 +60,7 @@ export function hideBoot(): void {
   setTimeout(() => el.remove(), 800);
 }
 
-const STUDIO_MS = 2600;
+const STUDIO_MS = 3000;  // the Mad Colfax card holds this long (then fades over the loading screen)
 
 /** The studio card ("A Mad Colfax production") that opens the game. Resolves when it has faded away; any key/click skips it. */
 export function runStudio(): Promise<void> {
@@ -74,7 +74,8 @@ export function runStudio(): Promise<void> {
       window.removeEventListener('keydown', finish);
       el.removeEventListener('pointerdown', finish);
       el.classList.add('done');
-      setTimeout(() => { el.remove(); resolve(); }, 950);
+      setTimeout(() => el.remove(), 950);
+      resolve(); // the loading screen is already underneath: it starts loading (and its minimum time) now
     };
     window.addEventListener('keydown', finish);
     el.addEventListener('pointerdown', finish);
