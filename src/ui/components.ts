@@ -41,11 +41,13 @@ function pips(level: number): string {
   return `<span class="pips">${[1, 2, 3].map((i) => `<i class="${i <= level ? 'on' : ''}"></i>`).join('')}</span>`;
 }
 
-export function tileHtml(t: Tile, opts: { hidden?: boolean; cls?: string; attrs?: string } = {}): string {
+export function tileHtml(t: Tile, opts: { hidden?: boolean; masked?: boolean; cls?: string; attrs?: string } = {}): string {
   const hidden = opts.hidden && t.suit !== 'omen';
-  const sp = t.spirit ? SPIRIT_BY_ID[t.spirit.id] : null;
-  const ed = t.edition !== 'base' ? `ed-${t.edition}` : '';
-  const tip = `data-tip="tile:${t.id}"`;
+  // The Masked Guest: a Spirit in hand passes for a plain tile (no art, no tooltip) until placed.
+  const masked = !!(opts.masked && t.spirit);
+  const sp = t.spirit && !masked ? SPIRIT_BY_ID[t.spirit.id] : null;
+  const ed = t.edition !== 'base' && !masked ? `ed-${t.edition}` : '';
+  const tip = masked ? '' : `data-tip="tile:${t.id}"`;
   if (sp) {
     return `<div aria-label="${sp.name} (Spirit Tile)" class="tile spirit rar-${sp.rarity} suit-${hidden ? 'hidden' : t.suit} ${ed} ${opts.cls ?? ''}" ${tip} ${opts.attrs ?? ''}>
       <span class="rank">${hidden || t.suit === 'omen' ? '' : t.rank}</span>
@@ -54,10 +56,10 @@ export function tileHtml(t: Tile, opts: { hidden?: boolean; cls?: string; attrs?
       ${pips(t.spirit!.level)}${sealDot(t)}
     </div>`;
   }
-  return `<div class="tile suit-${hidden ? 'hidden' : t.suit} enh-${t.enh} ${ed} ${opts.cls ?? ''}" ${hidden ? '' : tip} ${opts.attrs ?? ''}>
+  return `<div class="tile suit-${hidden ? 'hidden' : t.suit} enh-${masked ? 'none' : t.enh} ${ed} ${opts.cls ?? ''}" ${hidden ? '' : tip} ${opts.attrs ?? ''}>
     <span class="rank">${t.suit === 'omen' ? '' : t.rank}</span>
     <span class="glyph">${hidden ? '<b>?</b>' : suitInked(t.suit)}</span>
-    ${t.enh !== 'none' ? `<span class="enh-badge">${ENH_INFO[t.enh].label}</span>` : ''}${sealDot(t)}
+    ${t.enh !== 'none' && !masked ? `<span class="enh-badge">${ENH_INFO[t.enh].label}</span>` : ''}${masked ? '' : sealDot(t)}
   </div>`;
 }
 

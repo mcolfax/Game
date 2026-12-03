@@ -1765,3 +1765,7 @@ html.staged .mkt-lower .table-info > .table-hint { display: none; }
 html.staged .mkt-lower .table-info:not(:has(.table-detail.on:not(.table-hint))) { display: none; }
 /* A backdrop blur inside the scaled stage smears mirrored copies of the panels at the edges, so the stage dims instead. */
 html.staged .overlay { backdrop-filter: none; background: #070510c4; }
+
+/* The Funhouse: the cell a tile will land in (opposite the one under the pointer). */
+.cell.landing { border-color: var(--gold); box-shadow: 0 0 0 2px var(--gold) inset, 0 0 18px #e8b04a55; background: #3a2f5a; }
+.loom.mirrored .cell:not(.sealed) { cursor: pointer; }

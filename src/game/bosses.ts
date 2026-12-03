@@ -23,6 +23,8 @@ const RAW: BossDef[] = [
   { id: 'miser', name: 'The Miser', glyph: '⛀', desc: 'No interest after this round, and nothing pays gold while scoring.', miser: true },
   { id: 'hawker', name: 'The Hawker', glyph: '⚑', desc: 'You can only Tally a full Loom. Hand size +1.', fullLoom: true, handSizeMod: 1 },
   { id: 'juggler', name: 'The Juggler', glyph: '◎', desc: 'Hand size +2, but one fewer Tally.', handSizeMod: 2, talliesMod: -1 },
+  { id: 'funhouse', name: 'The Funhouse', glyph: '⟲', desc: 'The Loom is mirrored: each tile lands in the opposite cell (top to bottom and left to right).', mirrorLoom: true },
+  { id: 'masked_guest', name: 'The Masked Guest', glyph: '☺', desc: 'Spirit Tiles in your hand look like plain tiles until placed.', maskSpirits: true },
   { id: 'star_eater', name: 'The Star Eater', glyph: '✶', desc: 'Your highest-level pattern scores at level 1.', eatsTopPattern: true },
   // Final Collectors: one of these comes for the last Night instead.
   {
@@ -50,7 +52,9 @@ const TARGET_MULT: Record<string, number> = {
   gate: 0.5, // same shape as the Crooked Mirror
   parrot: 0.6, // probe: 0.47× (the bot never avoids repeats; people can)
   juggler: 0.9, // probe: 0.86×
-  star_eater: 0.85, // build counter: the probe's fresh runs have no levels to eat (1.00×)
+  star_eater: 0.85,
+  funhouse: 0.85, // nothing is lost, but every placement has to be thought through backwards
+  masked_guest: 0.85, // Spirits get placed blind // build counter: the probe's fresh runs have no levels to eat (1.00×)
   // Build counters: tuned from deaths in docs/balance-report.md (the probe's starting bag has no build).
   ink_thief: 0.7,
   sleeper: 0.75,
@@ -95,5 +99,7 @@ export const BOSS_TIPS: Record<string, string> = {
   hawker: 'Every Tally needs a full Loom. Fill all nine cells, use the extra tile in hand to plan, and Burn early for tiles that complete lines.',
   juggler: 'A bigger hand but one fewer Tally: take time to build each Loom, since each Tally has to count.',
   star_eater: 'Your best-levelled pattern drops to level 1. Keep a second pattern levelled as a backup, or lean on flat Chips and ×Mult this round.',
+  funhouse: 'Every tile lands in the cell opposite the one you pick, and the center stays put. Aim at the mirror image of where you want it: the highlight shows where it will land.',
+  masked_guest: 'Your Spirits hide among plain tiles in hand. Count them before the round (the right panel lists them), and play tiles whose number and suit you need, since each one still shows those.',
   corners: 'One corner is sealed. Corners sit on three lines each, so do not hinge the round on corner-only effects; the edges and center still connect.',
 };

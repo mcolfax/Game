@@ -262,12 +262,20 @@ export function openCells(run: RunState): number[] {
   return run.grid.map((g, i) => (g === null && !isSealed(run, i) ? i : -1)).filter((i) => i >= 0);
 }
 
+/** Where a tile placed on `cell` actually lands (The Funhouse mirrors the Loom). Its own inverse. */
+export function landingCell(run: RunState, cell: number): number {
+  return activeBoss(run)?.mirrorLoom ? 8 - cell : cell;
+}
+
+/** Whether a tile can be placed by picking `cell` (it lands in landingCell). */
 export function canPlace(run: RunState, handIdx: number, cell: number): boolean {
-  return run.phase === 'play' && handIdx >= 0 && handIdx < run.hand.length && run.grid[cell] === null && !isSealed(run, cell);
+  const at = landingCell(run, cell);
+  return run.phase === 'play' && handIdx >= 0 && handIdx < run.hand.length && run.grid[at] === null && !isSealed(run, at);
 }
 
 export function place(run: RunState, handIdx: number, cell: number): boolean {
   if (!canPlace(run, handIdx, cell)) return false;
+  cell = landingCell(run, cell);
   const [tile] = run.hand.splice(handIdx, 1);
   run.grid[cell] = tile;
   run.roundFresh = false;

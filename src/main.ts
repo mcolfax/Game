@@ -6,7 +6,7 @@ import {
   newRun, place, burn, applyTally, collectReward, buy, sell, reroll, leaveShop, eraseTile, moveTrinket,
   sellSpirit, upgradeSpirit, continueEndless, gridFull, activeBoss,
   useFortune, sellFortune, pickPack, closePack, buyCharter, skipRound,
-  canTally,
+  canTally, canPlace, landingCell,
 } from './game/run';
 import { FORTUNE_BY_ID } from './game/fortunes';
 import { TRINKET_BY_ID } from './game/trinkets';
@@ -287,14 +287,18 @@ function setProjection(cell: number, tileId?: number) {
   const wrap = $('#cmWrap');
   if (!r || !wrap || S.ui.animating || r.phase !== 'play') return;
   document.querySelectorAll('.cell-proj').forEach((e) => e.remove());
+  document.querySelectorAll('.cell.landing').forEach((e) => e.classList.remove('landing'));
   const id = tileId ?? S.ui.selected[S.ui.selected.length - 1];
   const tile = r.hand.find((t) => t.id === id);
+  const picked = cell;
+  if (cell >= 0) cell = landingCell(r, cell); // The Funhouse: the tile lands in the mirrored cell
   if (cell < 0 || !tile || r.grid[cell] !== null || (id === undefined)) {
     previewCell = -1;
     wrap.outerHTML = projectionHtml(r);
     return;
   }
-  previewCell = cell;
+  previewCell = picked;
+  if (picked !== cell) $(`[data-cell="${cell}"]`)?.classList.add('landing');
   const before = projectTally(r).total;
   r.grid[cell] = tile;
   const res = projectTally(r);
@@ -309,7 +313,9 @@ function setProjection(cell: number, tileId?: number) {
 document.addEventListener('mouseover', (e) => {
   if (!S.run || S.run.phase !== 'play' || S.ui.selected.length === 0) return;
   const c = (e.target as HTMLElement).closest<HTMLElement>('.cell');
-  const cell = c && !c.classList.contains('filled') && !c.classList.contains('sealed') ? Number(c.dataset.i) : -1;
+  const r = S.run;
+  const idx = r.hand.findIndex((t) => t.id === S.ui.selected[S.ui.selected.length - 1]);
+  const cell = c && canPlace(r, idx, Number(c.dataset.i)) ? Number(c.dataset.i) : -1;
   if (cell !== previewCell) setProjection(cell);
 });
 
@@ -404,6 +410,7 @@ function placeAt(cell: number, tileId?: number) {
   if (id === undefined) { flashHint(); return; }
   const handIdx = r.hand.findIndex((t) => t.id === id);
   if (!place(r, handIdx, cell)) { sfx.error(); return; }
+  cell = landingCell(r, cell);
   S.ui.selected = S.ui.selected.filter((s) => s !== id && r.hand.some((t) => t.id === s));
   tutEvent('place');
   if (r.grid[cell]?.spirit) sfx.gold(); else sfx.place();
@@ -847,10 +854,12 @@ document.addEventListener('pointermove', (e) => {
   d.ghost.style.transform = `translate(${e.clientX - d.ghost.offsetWidth / 2}px, ${e.clientY - d.ghost.offsetHeight * 0.9}px) rotate(-4deg) scale(1.08)`;
   // Look for the cell just above the finger, so the finger doesn't hide the target.
   const under = document.elementFromPoint(e.clientX, e.clientY - d.ghost.offsetHeight * 0.4)?.closest<HTMLElement>('.cell');
-  const cell = under && !under.classList.contains('filled') && !under.classList.contains('sealed') ? Number(under.dataset.i) : -1;
+  const r = S.run;
+  const picked = under ? Number(under.dataset.i) : -1;
+  const cell = r && picked >= 0 && canPlace(r, r.hand.findIndex((t) => t.id === d.id), picked) ? picked : -1;
   if (cell !== d.cell) {
     document.querySelectorAll('.cell.drag-over').forEach((c) => c.classList.remove('drag-over'));
-    if (cell >= 0) $(`[data-cell="${cell}"]`)?.classList.add('drag-over');
+    if (cell >= 0 && r) $(`[data-cell="${landingCell(r, cell)}"]`)?.classList.add('drag-over');
     d.cell = cell;
     setProjection(cell, d.id);
   }

@@ -59,3 +59,34 @@ describe('New Collectors', () => {
     expect(r.talliesLeft).toBe(2);
   });
 });
+
+describe('The Funhouse and the Masked Guest', () => {
+  it('have tips and portraits', () => {
+    for (const id of ['funhouse', 'masked_guest']) {
+      expect(BOSS_BY_ID[id]).toBeTruthy();
+      expect(BOSS_TIPS[id]).toBeTruthy();
+    }
+  });
+
+  it('the Funhouse lands each tile in the opposite cell', () => {
+    const r = bossRun('funhouse');
+    const first = r.hand[0];
+    expect(place(r, 0, 0)).toBe(true);
+    expect(r.grid[8]).toBe(first);
+    expect(r.grid[0]).toBeNull();
+    // Picking the top-left again would land on the filled bottom-right.
+    expect(place(r, 0, 0)).toBe(false);
+    const mid = r.hand[0];
+    expect(place(r, 0, 4)).toBe(true);
+    expect(r.grid[4]).toBe(mid);
+    expect(place(r, 0, 5)).toBe(true);
+    expect(r.grid[3]).not.toBeNull();
+  });
+
+  it('other Collectors place where you pick', () => {
+    const r = bossRun('parrot');
+    const first = r.hand[0];
+    place(r, 0, 0);
+    expect(r.grid[0]).toBe(first);
+  });
+});

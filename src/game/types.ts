@@ -137,6 +137,10 @@ export interface BossDef {
   talliesMod?: number;
   burnsMod?: number;
   hideSuits?: boolean;
+  /** The Loom is mirrored: a tile placed on a cell lands in the opposite one (8 - cell). */
+  mirrorLoom?: boolean;
+  /** Spirit Tiles in hand look like plain tiles until placed. */
+  maskSpirits?: boolean;
   disableFirstTrinket?: boolean;
   /** Spirit Tile abilities do nothing this hour. */
   noSpirits?: boolean;

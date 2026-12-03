@@ -283,7 +283,7 @@ function boardHtml(r: RunState): string {
     return `<div class="cell ${sealed ? 'sealed' : ''} ${t ? 'filled' : ''}" data-cell="${i}" data-act="cell" data-i="${i}" style="grid-area:g${i}">${inner}${!t && !sealed ? `<span class="key">${key}</span>` : ''}</div>`;
   }).join('');
   return `<main class="board">
-    <div class="loom ${boss ? 'boss-loom' : ''}">
+    <div class="loom ${boss ? 'boss-loom' : ''} ${boss?.mirrorLoom ? 'mirrored' : ''}">
       ${marker('d0', 'm-d0')}${marker('c0', 'm-c0')}${marker('c1', 'm-c1')}${marker('c2', 'm-c2')}${marker('d1', 'm-d1')}
       ${marker('r0', 'm-r0')}${marker('r1', 'm-r1')}${marker('r2', 'm-r2')}
       ${cells}
@@ -303,7 +303,7 @@ function handBar(r: RunState): string {
     const held = t.spirit && SPIRIT_BY_ID[t.spirit.id].onHeld ? 'held-power' : '';
     const fresh = dealt.has(t.id) ? '' : 'fresh';
     dealt.add(t.id);
-    return tileHtml(t, { hidden: boss?.hideSuits, cls: `in-hand ${sel} ${held} ${fresh}`, attrs: `data-act="hand" data-id="${t.id}" data-hand-tile="${t.id}" draggable="true" data-i="${i}" style="--i:${i}"` });
+    return tileHtml(t, { hidden: boss?.hideSuits, masked: boss?.maskSpirits, cls: `in-hand ${sel} ${held} ${fresh}`, attrs: `data-act="hand" data-id="${t.id}" data-hand-tile="${t.id}" draggable="true" data-i="${i}" style="--i:${i}"` });
   }).join('');
   const placed = canTally(r);
   const canBurn = !busy && r.burnsLeft > 0 && S.ui.selected.length > 0;

@@ -1,6 +1,6 @@
 // Balance simulator: plays hours with a greedy bot and reports score distributions
 // per night so targets can be tuned. Run: npm run sim
-import { newRun, place, applyTally, openCells, targetFor, NIGHTS, startHour } from '../src/game/run';
+import { newRun, place, landingCell, applyTally, openCells, targetFor, NIGHTS, startHour } from '../src/game/run';
 import { scoreTally, previewLines } from '../src/game/scoring';
 import { patternValue } from '../src/game/patterns';
 import type { RunState } from '../src/game/types';
@@ -30,7 +30,7 @@ function greedyMove(run: RunState): [number, number] {
 function playTally(run: RunState, greedy: boolean): number {
   while (openCells(run).length) {
     const [h, c] = greedy ? greedyMove(run) : [0, openCells(run)[0]];
-    place(run, h, c);
+    place(run, h, landingCell(run, c));
   }
   const res = scoreTally(run);
   run.talliesLeft = 99; run.score = -1e15; // keep phase in play

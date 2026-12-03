@@ -1,7 +1,7 @@
 // A heuristic bot that plays whole runs (placement, burns, shopping, upgrades) for balance testing.
 // It is deliberately "decent, not optimal": a median human should do at least as well.
 import {
-  newRun, place, burn, applyTally, collectReward, buy, checkBuy, leaveShop, openCells, reroll, buyCharter, charterCost,
+  newRun, place, landingCell, burn, applyTally, collectReward, buy, checkBuy, leaveShop, openCells, reroll, buyCharter, charterCost,
   upgradeSpirit, spirits, titheFor, spiritUpgradeCost, MAX_SPIRIT_LEVEL, trinketSlots,
   useFortune, pickPack, checkPick, closePack, fortuneSlots, spiritSlots, fortuneTargets,
 } from '../src/game/run';
@@ -148,7 +148,7 @@ export function playTally(run: RunState) {
   for (;;) {
     const m = bestMove(run);
     if (!m) break;
-    place(run, m[0], m[1]);
+    place(run, m[0], landingCell(run, m[1]));
   }
   const res = scoreTally(run);
   applyTally(run, res);
