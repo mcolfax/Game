@@ -147,6 +147,7 @@ jobs:
           owner: mcolfax
           repo: debt-to-the-moon-releases
           tagName: v__VERSION__
+          releaseCommitish: main
           releaseName: Debt to the Moon v__VERSION__
           releaseBody: Download the file for your computer below. Already installed? The game updates itself on launch.
           releaseDraft: false
