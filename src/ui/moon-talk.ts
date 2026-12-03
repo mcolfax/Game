@@ -13,7 +13,9 @@ export type TalkKey =
   | 'continue' | 'new' | 'daily' | 'challengesLocked' | 'challengesOpen'
   | 'training' | 'collection' | 'records' | 'rules'
   // The Moon's parting words when a run is lost (see failQuip): by how it ended, plus early and late falls.
-  | 'failCollector' | 'failHour' | 'failTithe' | 'failBag' | 'failEarly' | 'failLate';
+  | 'failCollector' | 'failHour' | 'failTithe' | 'failBag' | 'failEarly' | 'failLate'
+  // The Moon's words when the debt is paid in full (see winQuip).
+  | 'winBase' | 'winHard' | 'winDaily' | 'winHerself' | 'winEclipse' | 'winBlood';
 
 /** {n} is the night; on the fail screen {boss} is the Collector's name and {short} how far short the run fell. */
 export const MOON_LINES: Record<TalkKey, string[]> = {
@@ -263,6 +265,70 @@ export const MOON_LINES: Record<TalkKey, string[]> = {
     'You nearly had me. I nearly worried.',
     'What a fall from that height. Magnificent.',
   ],
+  winBase: [
+    'Paid. In full. I checked the sums twice, hoping.',
+    'Well. I did not expect to say this: congratulations.',
+    'Eight nights, and not a coin owed. Insufferable.',
+    'You may keep the dawn. It suits you.',
+    'I have held a great many debts. None so cheerfully lost.',
+    'The ledger is closed. I may need a moment.',
+    'Dawn, debt-free. I shall pretend I am not impressed.',
+    'Take your tiles and go. Do come back. I mean that.',
+    'Not one thread out of place. Rude, really.',
+    'I would curse you, but you have paid for that too.',
+    'The tithes, the Collectors, the sums. All settled. Hm.',
+    'You wove your way out. I am told that is allowed.',
+    'A debt this size, repaid in {n} nights. Remarkable.',
+    'Go on, then. Walk into the morning. I will be here.',
+    'Paid in full. The stamp is the only part I enjoy.',
+    'You beat the odds, and the odds are mine.',
+  ],
+  winHard: [
+    'Debt {d}. Debt {d}! And you paid it. Ghastly.',
+    'I made that debt heavy on purpose. You carried it anyway.',
+    'You chose the harder ledger and still balanced it. Admirable.',
+    'Debt {d}, repaid. I shall have to raise the interest.',
+    'Others pay the small debts. You paid the large one.',
+    'That was not meant to be possible. Noted.',
+    'A debt like that deserves a better moon than me.',
+    'Debt {d}. I am quietly, privately, awestruck.',
+    'You made the hard road look polite.',
+    'Frankly, I am a little afraid of you now.',
+  ],
+  winDaily: [
+    'Today\'s moon, paid in full. Tomorrow I bring another.',
+    'Paid before the day is out. You are efficient.',
+    'The Daily Moon, settled. Come back at midnight.',
+    'Same seed as everyone, and you still beat it.',
+    'Today belongs to you. Enjoy it. It expires.',
+    'A tidy day\'s work. Your name looks well on the ledger.',
+    'Others will try this very seed. You got there first.',
+    'Daily debts are my favorite. You ruined it.',
+  ],
+  winHerself: [
+    'I was the last debt. Now I am only the light.',
+    'You paid the Moon herself. Nobody does that.',
+    'Well woven. I rest, for once.',
+    'The night is over, and so am I. Well done.',
+    'I am rather glad it was you.',
+    'Keep my light. I have plenty.',
+  ],
+  winEclipse: [
+    'You found the center in the dark. I did not hide it well enough.',
+    'The Eclipse passes. Cleanly, for a change.',
+    'You wove without seeing. I am humbled.',
+    'Even the dark has an edge. You found it.',
+    'Sealed and hidden, and still you won. Show-off.',
+    'The sun may have the day. You have the dawn.',
+  ],
+  winBlood: [
+    'Level one, and still you won. How dare you.',
+    'The Blood Moon wanes. Gently, now.',
+    'No levels, no trinket, no problem. Apparently.',
+    'You beat me with flat chips. I did not know that was possible.',
+    'The red fades. The silver stays. Go well.',
+    'Even my worst night was not enough.',
+  ],
 };
 
 // ---------- the shuffle bag ----------
@@ -294,7 +360,7 @@ function saveBags(): void {
 export function _forgetBagCache(): void { bags = null; }
 
 /** The next line for an item. Every line plays once before any repeats; a new bag never opens on the last line played. */
-export function pickLine(key: TalkKey, ctx: { night?: number; boss?: string; short?: string } = {}, rnd: () => number = Math.random): string {
+export function pickLine(key: TalkKey, ctx: { night?: number; boss?: string; short?: string; debt?: number } = {}, rnd: () => number = Math.random): string {
   const pool = MOON_LINES[key];
   const all = loadBags();
   const bag = all[key] ?? (all[key] = { rest: [], last: -1 });
@@ -307,7 +373,7 @@ export function pickLine(key: TalkKey, ctx: { night?: number; boss?: string; sho
   }
   bag.last = bag.rest.pop()!;
   saveBags();
-  return pool[bag.last].replace('{n}', String(ctx.night ?? 1)).replace('{boss}', ctx.boss ?? 'The Collector').replace('{short}', ctx.short ?? '');
+  return pool[bag.last].replace('{n}', String(ctx.night ?? 1)).replace('{boss}', ctx.boss ?? 'The Collector').replace('{short}', ctx.short ?? '').replaceAll('{d}', String(ctx.debt ?? 0));
 }
 
 // ---------- the bubble on screen ----------
@@ -463,4 +529,15 @@ export function failQuip(c: { reason: string; hour: number; night: number; boss:
   const key: TalkKey = c.night <= 2 && rnd() < 0.4 ? 'failEarly' : c.night >= 7 && rnd() < 0.4 ? 'failLate'
     : cause === 'collector' ? 'failCollector' : cause === 'hour' ? 'failHour' : cause === 'tithe' ? 'failTithe' : 'failBag';
   return pickLine(key, { night: c.night, boss: c.boss, short: c.short }, rnd);
+}
+
+// ---------- the Moon's words on a won run ----------
+
+/** One quip for a won run, picked once when the screen first shows (the caller keeps it). */
+export function winQuip(c: { debt: number; daily: boolean; bossId: string; night: number }, rnd: () => number = Math.random): string {
+  const fin: TalkKey | null = c.bossId === 'moon_herself' ? 'winHerself' : c.bossId === 'eclipse' ? 'winEclipse' : c.bossId === 'blood_moon' ? 'winBlood' : null;
+  const key: TalkKey = c.daily && rnd() < 0.35 ? 'winDaily'
+    : (c.debt >= 8 && rnd() < 0.6) || (c.debt >= 3 && rnd() < 0.25) ? 'winHard'
+    : fin && rnd() < 0.6 ? fin : 'winBase';
+  return pickLine(key, { night: c.night, debt: c.debt }, rnd);
 }

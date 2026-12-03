@@ -270,6 +270,22 @@ html.staged .screen.dawn {
 }
 
 
+/* ---------- the win screen: paid in full ---------- */
+.screen.end.won-v2 .sheet { max-width: 880px; }
+.screen.end.won-v2 h1 { margin: 18px 0 6px; font-size: clamp(1.9rem, 5vw, 2.9rem); line-height: 1; }
+.won-v2 .paid-stmt { background: linear-gradient(180deg, #1b2f35, #172529); border-color: #4cc7a055; }
+.won-v2 .paid-stmt::before { border-color: rgba(76, 199, 160, .25); }
+.won-v2 .paid-stmt .st-head h2 { color: #8fd9b0; }
+.won-v2 .stmt .stamp { border-color: #4cc7a0; color: #4cc7a0; background: #4cc7a012; font-size: 1.05rem; white-space: nowrap; animation: rw-stamp .4s cubic-bezier(.2, 1.8, .4, 1) .3s both; }
+.won-v2 .win-moons .lit { fill: #ecd89a; }
+.won-v2 .lost-board .teach.home { border-color: #4cc7a055; background: #4cc7a00f; }
+.won-v2 .lost-board .teach.home .sub { color: #8fd9b0; }
+.won-v2 .teach .say { margin: 0; font-style: italic; font-size: 1.02rem; line-height: 1.35; text-align: center; }
+.won-v2 .teach .tip.lifted { border-top: 0; padding-top: 0; }
+.won-v2 .teach .tip { border-top-color: #4cc7a044; }
+.won-v2 .teach .rw-pic { margin-bottom: 0; }
+@media (prefers-reduced-motion: reduce) { .won-v2 .stmt .stamp, .won-v2 .rw-stamp { animation: none; } }
+
 /* ---------- payout sheet: the Collector sent home, then the money tallies itself ---------- */
 .sheet.reward { text-align: center; width: min(100%, 520px); }
 .rw-eyebrow { font-family: var(--mono); font-size: .66rem; letter-spacing: .16em; text-transform: uppercase; color: #8fd9b0; margin-bottom: 10px; }
@@ -2024,3 +2040,4 @@ html.stage-small .hour-card { gap: 2px; }
 /* Small screens: the run's details (satchel, Debt, seed) are on the end screen; the Collector rule stays. */
 html.stage-small .panel.right .run-info { display: none; }
 html.stage-small .panel.right .side-btn > small { display: none; }
+.won-v2 .st-rows .short dd { color: #4cc7a0; }

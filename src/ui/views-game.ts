@@ -24,7 +24,7 @@ import { artImg, artIcon, collectorPic } from './art';
 import { TAG_BY_ID } from '../game/tags';
 import { tileHtml, trinketInfoHtml, trinketSlotHtml, spiritInfoHtml, ENH_INFO, SUIT_NAME, tileName, g, fortuneInfoHtml } from './components';
 import { moonArt, moonPath, moonPhaseSvg, type MoonMood } from './icons';
-import { failCause, failQuip } from './moon-talk';
+import { failCause, failQuip, winQuip } from './moon-talk';
 import { collectorExit } from './collector-lines';
 import { dailyReach, prettyDay, boardHtml as dailyBoardHtml } from './views-menu';
 import { touchUI } from './input';
@@ -732,23 +732,60 @@ function unlockedNowHtml(): string {
           <span class="u-glyph">${u.kind === 'debt' ? g(u.glyph) : artIcon(u.kind, u.id, g(u.glyph))}</span><small>${u.kind === 'debt' ? 'Debt level' : KIND_LABEL[u.kind]}</small><b>${u.name}</b><p>${u.cond}</p></div>`).join('')}</div></div>` : '';
 }
 
+function paidMoons(): string {
+  return `<ol class="fall-moons win-moons" aria-label="All ${NIGHTS} nights paid">${Array.from({ length: NIGHTS }, () =>
+    `<li class="done"><svg viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="40" class="dk"/><path d="${moonPath(1)}" class="lit"/></svg></li>`).join('')}</ol>`;
+}
+
 export function endView(r: RunState): string {
-  const won = r.phase === 'victory';
-  if (!won) return lostEndView(r);
+  if (r.phase !== 'victory') return lostEndView(r);
+  return winEndView(r);
+}
+
+/** The screen after the eight nights are paid: the Moon's one parting line, a stamped statement, and the finale Collector sent home. */
+function winEndView(r: RunState): string {
   const sat = SATCHEL_BY_ID[r.satchelId];
   const hours = r.stats.hours ?? [];
-  return `<div class="screen end ${won ? 'won' : 'lost'}">
+  const boss = BOSS_BY_ID[r.bossId];
+  const exit = boss ? collectorExit(boss.id) : undefined;
+  r.stats.quip ||= winQuip({ debt: r.debt, daily: !!r.daily, bossId: r.bossId, night: r.night });
+  let tithes = 0;
+  for (let n = 1; n <= NIGHTS; n++) tithes += titheFor(r, n);
+  const woven = hours.reduce((a, h) => a + (h.paid ? h.score : 0), 0);
+  return `<div class="screen end won won-v2">
     <div class="sheet">
-      ${won ? moonArt('stunned') : moonArt('laugh', 'moon-art end-phase')}
-      <h1>${won ? 'Dawn, Debt-Free' : r.endless ? 'The Endless Night Ends' : 'The Moon Collects'}</h1>
-      <p class="sub">${won ? `Eight nights paid in full${BOSS_BY_ID[r.bossId]?.finale ? `, and ${BOSS_BY_ID[r.bossId].name} sent home` : ''}. The Moon tips its hat.` : r.gameOverReason}</p>
-      ${!won && r.stats.death ? `<p class="cause">${r.stats.death}</p>` : ''}
-      ${!won && r.hour === 2 && !r.gameOverReason.includes('tithe') && BOSS_TIPS[r.bossId] ? `<div class="boss-tip">${collectorPic(r.bossId, '', 'lg')}<p><b>How to beat ${BOSS_BY_ID[r.bossId].name}:</b> ${BOSS_TIPS[r.bossId]}</p></div>` : ''}
+      <div class="lost-hero">
+        ${moonArt('stunned', 'moon-art lost-moon')}
+        <div class="lost-bubble" role="status"><div class="who">The Moon</div><p>${esc(r.stats.quip)}</p></div>
+      </div>
+      <h1>Dawn, Debt-Free</h1>
+      <p class="lost-reach">Eight nights paid · ${sat.name}, Debt ${r.debt}${r.daily ? ` · Daily Moon ${prettyDay(r.daily)}` : ''}</p>
+      <div class="lost-board">
+        <section class="stmt paid-stmt" aria-label="Statement of account">
+          <div class="st-head"><h2>Statement of account<br>Paid in full</h2><div class="stamp">PAID IN FULL</div></div>
+          <dl class="st-rows">
+            <div class="paid"><dt>Nights settled</dt><span class="lead"></span><dd>${NIGHTS} of ${NIGHTS}</dd></div>
+            <div><dt>Debt woven</dt><span class="lead"></span><dd>${fmt(woven)}</dd></div>
+            <div><dt>Tithes paid</dt><span class="lead"></span><dd>$${fmt(tithes)}</dd></div>
+            <div><dt>Gold earned</dt><span class="lead"></span><dd>$${fmt(r.stats.goldEarned)}</dd></div>
+            <div class="short"><dt>Still owed</dt><span class="lead"></span><dd>0</dd></div>
+          </dl>
+          <div class="st-track"><div class="cap"><span>The eight nights</span><span>${NIGHTS} paid</span></div>${paidMoons()}</div>
+        </section>
+        ${boss && exit ? `<aside class="teach home">
+          <div class="rw-pic">${collectorPic(boss.id, `<span class="rw-glyph">${g(boss.glyph)}</span>`, 'lg')}<span class="rw-stamp" style="--at:250ms">SENT HOME</span></div>
+          <h3>${boss.name}</h3>
+          <div class="sub">Collector · Night ${NIGHTS}</div>
+          <p class="say">\u201C${esc(exit.say)}\u201D</p>
+          <p class="tip"><b>Held over you:</b> ${boss.desc}</p>
+          <p class="tip lifted"><b>Now lifted:</b> ${exit.lifted}</p>
+        </aside>` : ''}
+      </div>
       ${r.daily ? dailyEndHtml(r) : ''}
       ${unlockedNowHtml()}
       <div class="title-actions">
-        ${won ? '<button class="btn primary big" data-act="endless">Keep Weaving (Endless) →</button>' : ''}
-        <button class="btn ${won ? '' : 'primary big'}" data-act="new-run">New Run</button>
+        <button class="btn primary big" data-act="endless">Keep Weaving (Endless) →</button>
+        <button class="btn" data-act="new-run">New Run</button>
         <button class="btn" data-act="retry">Retry Seed</button>
         <button class="btn" data-act="menu">Main Menu</button>
         ${playtestMode() === 'on' ? '<button class="btn" data-act="feedback">✎ How was that run?</button>' : ''}
@@ -757,11 +794,9 @@ export function endView(r: RunState): string {
       <div class="end-grid">
         ${r.stats.best ? bestTallyHtml(r.stats.best) : ''}
         <ul class="stats">
-          <li><span>Reached</span><b>Night ${r.night} · ${HOUR_NAMES[r.hour]}</b></li>
           <li><span>Satchel · Debt</span><b>${sat.name} · ${r.debt}</b></li>
           <li><span>Tallies · Fortunes used</span><b>${r.stats.tallies} · ${r.stats.fortunesUsed}</b></li>
           <li><span>Most lines in one Tally</span><b>${r.stats.bestLines}</b></li>
-          <li><span>Gold earned</span><b>$${r.stats.goldEarned}</b></li>
           <li><span>Seed</span><b>${r.seedText}</b></li>
         </ul>
       </div>
