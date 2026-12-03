@@ -211,6 +211,24 @@ const kickMusic = () => {
 document.addEventListener('pointerdown', kickMusic, { capture: true });
 document.addEventListener('keydown', kickMusic, { capture: true });
 
+/** One choice in the Settings window: apply it (with whatever side effect it needs), save, redraw. */
+function setOption(key: string, val: string): void {
+  switch (key) {
+    case 'music': S.ui.music = val === 'on'; if (S.ui.music) startMusic(); else stopMusic(); break;
+    case 'sound': S.ui.muted = val !== 'on'; setMuted(S.ui.muted); break;
+    case 'speed': S.ui.speed = Number(val) || 1; break;
+    case 'shake': S.ui.shake = val === 'on'; break;
+    case 'fx': if (val === 'full' || val === 'gentle' || val === 'off') S.ui.fx = val; break;
+    case 'colorMode': if ((COLOR_ORDER as string[]).includes(val)) { S.ui.colorMode = val as typeof S.ui.colorMode; applyColorMode(S.ui.colorMode); } break;
+    case 'portrait': S.ui.portrait = val === 'on'; break;
+    case 'textSize': if (val === 'auto' || val === 'large' || val === 'normal') { S.ui.textSize = val; refitStage(); } break;
+    case 'fullscreen': void setFullscreen(val === 'on').then(syncFullscreen); return;
+    default: return;
+  }
+  saveSettings();
+  render();
+}
+
 function render() {
   if (!booted) return;
   syncMood();
@@ -831,6 +849,8 @@ function act(name: string, el: HTMLElement, e: Event) {
     case 'patterns': S.ui.modal = 'patterns'; tutEvent('patterns'); render(); break;
     case 'eraser': S.ui.modal = 'eraser'; render(); break;
     case 'erase': if (r && eraseTile(r, Number(el.dataset.id))) { sfx.burn(); S.ui.modal = null; } else sfx.error(); render(); break;
+    case 'settings': S.ui.helpFromPause = el.dataset.from === 'pause'; S.ui.modal = 'settings'; render(); break;
+    case 'set': setOption(el.dataset.key ?? '', el.dataset.val ?? ''); break;
     case 'help': S.ui.helpFromPause = el.dataset.from === 'pause'; S.ui.modal = 'help'; render(); break;
     case 'pause': if (S.ui.modal === 'welcome') break; S.ui.helpFromPause = false; S.ui.modal = S.ui.modal === 'pause' ? null : 'pause'; render(); break;
     case 'close': S.ui.modal = null; S.ui.pendingChallenge = null; render(); break;
@@ -854,8 +874,6 @@ function act(name: string, el: HTMLElement, e: Event) {
     case 'speed': S.ui.speed = S.ui.speed >= 4 ? 1 : S.ui.speed * 2; saveSettings(); render(); break;
     case 'mute': S.ui.muted = !S.ui.muted; setMuted(S.ui.muted); saveSettings(); render(); break;
     case 'music': S.ui.music = !S.ui.music; if (S.ui.music) startMusic(); else stopMusic(); saveSettings(); render(); break;
-    case 'fx': S.ui.fx = S.ui.fx === 'full' ? 'gentle' : S.ui.fx === 'gentle' ? 'off' : 'full'; saveSettings(); render(); break;
-    case 'color-mode': S.ui.colorMode = COLOR_ORDER[(COLOR_ORDER.indexOf(S.ui.colorMode) + 1) % COLOR_ORDER.length]; applyColorMode(S.ui.colorMode); saveSettings(); render(); break;
     case 'shake': S.ui.shake = !S.ui.shake; saveSettings(); render(); break;
     case 'fullscreen': void setFullscreen(!S.ui.fullscreen).then(syncFullscreen); break;
     case 'portrait': S.ui.portrait = !S.ui.portrait; saveSettings(); refitStage(); render(); break;
@@ -951,7 +969,7 @@ window.addEventListener('keydown', (e) => {
   }
   if (e.key === 'Escape' && S.ui.modal && S.ui.modal !== 'welcome') {
     // Rules opened from the pause menu go back to it (like their "← Back" button); every other sheet just closes.
-    S.ui.modal = S.ui.modal === 'help' && S.ui.helpFromPause ? 'pause' : null;
+    S.ui.modal = (S.ui.modal === 'help' || S.ui.modal === 'settings') && S.ui.helpFromPause ? 'pause' : null;
     S.ui.helpFromPause = false;
     S.ui.pendingChallenge = null;
     render();

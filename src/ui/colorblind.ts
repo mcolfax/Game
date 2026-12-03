@@ -6,14 +6,14 @@
 export type ColorMode = 'off' | 'redgreen' | 'blueyellow';
 
 export const COLOR_MODES: Record<ColorMode, { label: string; blurb: string; vars: Record<string, string> }> = {
-  off: { label: 'standard', blurb: 'The game’s own colours.', vars: {} },
+  off: { label: 'Standard', blurb: 'The game’s own colours.', vars: {} },
   redgreen: {
-    label: 'red-green',
+    label: 'Red–green',
     blurb: 'For protanopia and deuteranopia (red-green colour blindness): blue Chips, pink Mult, lavender legendary.',
     vars: { '--chips': '#a8e0ff', '--mult': '#ff5fa2', '--common': '#6f7a93', '--rar-common': '#6f7a93', '--legendary': '#b9a6ff', '--rar-legendary': '#b9a6ff' },
   },
   blueyellow: {
-    label: 'blue-yellow',
+    label: 'Blue–yellow',
     blurb: 'For tritanopia (blue-yellow colour blindness): sky Chips, lavender Mult, cyan uncommon, white legendary.',
     vars: { '--chips': '#80d8ff', '--mult': '#b9a6ff', '--common': '#6f7a93', '--rar-common': '#6f7a93', '--uncommon': '#4dd0e1', '--rar-uncommon': '#4dd0e1', '--legendary': '#ffffff', '--rar-legendary': '#ffffff' },
   },

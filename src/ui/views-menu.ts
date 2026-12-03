@@ -1,7 +1,7 @@
 import { SATCHELS, SATCHEL_BY_ID, DEBTS } from '../game/satchels';
 import { canFullscreen, inApp, isHandheld } from './native';
 import { isPhone } from './stage';
-import { COLOR_MODES } from './colorblind';
+import { COLOR_MODES, COLOR_ORDER } from './colorblind';
 import { playtestMode, isPlaytestOwner, GAME_VERSION, hasBoard } from './playtest';
 import { BOSS_BY_ID as BOSSES_BY_ID } from '../game/bosses';
 import { SPIRITS } from '../game/spirits';
@@ -104,7 +104,7 @@ export function menuView(): string {
     </div>
     ${status}
     <div class="dawn-foot">
-      ${settingsToggles()}
+      <button class="btn" data-act="settings" data-from="menu">⚙ Settings</button>
       ${inApp ? '<button class="btn quit-btn" data-act="quit">Quit</button>' : ''}
       <p class="fine"><span class="ver">${GAME_VERSION}</span> <span class="kbd-only">· keyboard: ↑ ↓ Enter in the menu · 1–9 select · Q W E / A S D / Z X C place · B burn · Space tally${inApp ? ' · Esc leaves fullscreen' : ''}</span></p>
     </div>
@@ -468,18 +468,40 @@ function inboxHtml(): string {
     ${notes ? `<ul class="fb-notes">${notes}</ul>` : '<p class="muted">No written notes yet.</p>'}`;
 }
 
-/** The settings buttons, shared by the main menu and the pause menu. */
-export function settingsToggles(): string {
-  return `<div class="toggles">
-        <button class="mini ${S.ui.music ? 'on' : ''}" data-act="music">♫ Music ${S.ui.music ? 'on' : 'off'}</button>
-        <button class="mini ${!S.ui.muted ? 'on' : ''}" data-act="mute">♪ Sound ${S.ui.muted ? 'off' : 'on'}</button>
-        <button class="mini ${S.ui.shake ? 'on' : ''}" data-act="shake">≋ Screen shake ${S.ui.shake ? 'on' : 'off'}</button>
-        <button class="mini ${S.ui.fx !== 'off' ? 'on' : ''}" data-act="fx" title="Pack-opening effects. Gentle: no flashes, shaking or sparks. Off: packs open instantly.">✦ Effects: ${S.ui.fx}</button>
-        <button class="mini ${S.ui.colorMode !== 'off' ? 'on' : ''}" data-act="color-mode" title="${COLOR_MODES[S.ui.colorMode].blurb.replace(/"/g, '&quot;')}">◐ Colours: ${COLOR_MODES[S.ui.colorMode].label}</button>
-        ${canFullscreen() && !isPhone() && !isHandheld() ? `<button class="mini ${S.ui.fullscreen ? 'on' : ''}" data-act="fullscreen">⛶ Fullscreen ${S.ui.fullscreen ? 'on' : 'off'}</button>` : ''}
-        ${!isPhone() ? `<button class="mini ${S.ui.textSize !== 'normal' ? 'on' : ''}" data-act="text-size">Aa Text size: ${S.ui.textSize}</button>` : ''}
-        ${isPhone() ? `<button class="mini ${S.ui.portrait ? 'on' : ''}" data-act="portrait">▯ Upright play ${S.ui.portrait ? 'on' : 'off'}</button>` : ''}
-      </div>`;
+/** One settings row: a name, a plain-language hint, and a set of choices (the current one is lit). */
+function setRow(name: string, hint: string, key: string, choices: [string, string][], cur: string): string {
+  return `<div class="set-row"><div class="set-text"><b>${name}</b><small>${hint}</small></div>
+    <div class="seg" role="group" aria-label="${name}">${choices.map(([v, l]) => `<button class="seg-btn ${v === cur ? 'on' : ''}" data-act="set" data-key="${key}" data-val="${v}" aria-pressed="${v === cur}">${l}</button>`).join('')}</div></div>`;
+}
+
+/** The settings window: everything the player can tune, in one place, opened from the main menu or the pause menu. */
+export function settingsModal(): string {
+  const onOff: [string, string][] = [['on', 'On'], ['off', 'Off']];
+  const b = (v: boolean) => (v ? 'on' : 'off');
+  const modes = COLOR_ORDER.map((k) => [k, COLOR_MODES[k].label] as [string, string]);
+  const back = S.ui.helpFromPause ? '<button class="btn primary" data-act="pause">← Back</button>' : '<button class="btn primary" data-act="close">Done</button>';
+  const display = [
+    canFullscreen() && !isPhone() && !isHandheld() ? setRow('Fullscreen', 'Fill the screen.', 'fullscreen', onOff, b(S.ui.fullscreen)) : '',
+    !isPhone() ? setRow('Text size', 'Automatic grows text on big screens.', 'textSize', [['auto', 'Automatic'], ['normal', 'Standard'], ['large', 'Large']], S.ui.textSize) : '',
+    isPhone() ? setRow('Upright play', 'Hold the phone upright.', 'portrait', onOff, b(S.ui.portrait)) : '',
+  ].join('');
+  return `<div class="overlay" data-act="close-bg"><div class="sheet prefs">
+    <h2>Settings</h2>
+    <section><h3>Sound</h3>
+      ${setRow('Music', 'The night-market tune.', 'music', onOff, b(S.ui.music))}
+      ${setRow('Sound effects', 'Plucks, chimes and coins.', 'sound', onOff, b(!S.ui.muted))}
+    </section>
+    <section><h3>Play</h3>
+      ${setRow('Game speed', 'How fast scoring plays out.', 'speed', [['1', 'Normal'], ['2', 'Fast'], ['4', 'Fastest']], String(S.ui.speed))}
+    </section>
+    ${display ? `<section><h3>Display</h3>${display}</section>` : ''}
+    <section><h3>Accessibility</h3>
+      ${setRow('Pack-opening effects', 'Full: shake, flash and sparks. Gentle: a soft glow and fade. Off: packs just open.', 'fx', [['full', 'Full'], ['gentle', 'Gentle'], ['off', 'Off']], S.ui.fx)}
+      ${setRow('Screen shake', 'A small jolt on big moments.', 'shake', onOff, b(S.ui.shake))}
+      ${setRow('Colour vision', COLOR_MODES[S.ui.colorMode].blurb, 'colorMode', modes, S.ui.colorMode)}
+    </section>
+    <div class="row-actions">${back}</div>
+  </div></div>`;
 }
 
 /** The pause menu (controller Start, or the ☰ button): resume, rules, settings, back to the title, quit. */
@@ -490,10 +512,10 @@ export function pauseModal(): string {
     <div class="pause-list">
       <button class="btn primary big" data-act="close">Resume</button>
       <button class="btn" data-act="help" data-from="pause">Rules</button>
+      <button class="btn" data-act="settings" data-from="pause">Settings</button>
       ${inRun ? '<button class="btn" data-act="patterns">Patterns</button><button class="btn" data-act="bag">Your Bag</button>' : ''}
       <button class="btn" data-act="menu">${inRun ? 'Main menu (your run is saved)' : 'Main menu'}</button>
       ${inApp ? '<button class="btn quit-btn" data-act="quit">Quit game</button>' : ''}
     </div>
-    ${settingsToggles()}
   </div></div>`;
 }

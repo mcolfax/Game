@@ -5,7 +5,7 @@ import type { ColorMode } from './colorblind';
 import type { FxLevel } from './pack-fx';
 
 export type Screen = 'menu' | 'setup' | 'game' | 'training' | 'collection' | 'records' | 'challenges';
-export type Modal = null | 'bag' | 'eraser' | 'help' | 'welcome' | 'abandon' | 'patterns' | 'feedback' | 'pause' | 'run-details' | 'quick-ref' | 'inbox';
+export type Modal = null | 'bag' | 'eraser' | 'help' | 'welcome' | 'abandon' | 'patterns' | 'feedback' | 'pause' | 'run-details' | 'quick-ref' | 'inbox' | 'settings';
 export type RecordsTab = 'overview' | 'leaderboard' | 'daily' | 'runs';
 export type CollectionTab = 'achievements' | 'spirits' | 'trinkets' | 'collectors' | 'variants' | 'satchels' | 'unlocks' | 'fortunes';
 

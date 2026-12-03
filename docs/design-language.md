@@ -45,8 +45,8 @@ Rule: at most **one gold element and one red element per screen region** pulls t
 - **Tiles** are the hero object: ivory with thick bottom edge. Suits must be drawn on the same pixel grid
   as the item art (suit style still to be chosen from `art/suits`).
 - **Motion:** stepped (not eased) for sprites; eased for panels. Reduced motion is always respected.
-- **Pack reveal:** shake, flash, fan out. Intensity scales with the best rarity in the pack (+1 for a Big pack): more sparks, a brighter flash, and a rare or legendary ring colour. Settings > Effects: Full / Gentle (soft glow and fade, no shake, flash, sparks or jolt) / Off. It defaults to Off when the OS asks for reduced motion.
-- **Colour-blind modes:** Settings > Colours: Standard / Red-green / Blue-yellow. Modes swap the score and rarity tokens (palettes checked by simulation, see `tests/colorblind.test.ts`) and give seals distinct shapes. Never add a meaning that only colour carries.
+- **Pack reveal:** shake, flash, fan out. Intensity scales with the best rarity in the pack (+1 for a Big pack): more sparks, a brighter flash, and a rare or legendary ring colour. Settings > Accessibility > Pack-opening effects: Full / Gentle (soft glow and fade, no shake, flash, sparks or jolt) / Off. It defaults to Off when the OS asks for reduced motion.
+- **Colour-blind modes:** Settings > Accessibility > Colour vision: Standard / Red–green / Blue–yellow. Modes swap the score and rarity tokens (palettes checked by simulation, see `tests/colorblind.test.ts`) and give seals distinct shapes. Never add a meaning that only colour carries.
 - **Sound:** pentatonic plucks, wind-chime feel (unchanged).
 
 ## 6. Voice
@@ -64,3 +64,6 @@ concrete nouns, one joke per line at most. Rules text is plain and exact: it nev
 ## 8. Known gaps this spec is meant to close
 Pack art, tile suits, soft-UI panels, type mix (serif vs pixel logo), Rules text wall, empty Records and
 Collection screens, tutorial tip overlapping Burn, stale art docs.
+
+## 9. Settings
+One Settings window (main menu and pause menu) holds every option, grouped Sound, Play, Display, Accessibility. Each row has a plain name, a one-line hint and a segmented control with the current choice lit. New options go there, never as loose buttons on the menus.

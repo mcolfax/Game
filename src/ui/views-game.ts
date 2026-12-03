@@ -27,7 +27,7 @@ import { tileHtml, trinketInfoHtml, trinketSlotHtml, spiritInfoHtml, ENH_INFO, S
 import { moonArt, moonPath, moonPhaseSvg, type MoonMood } from './icons';
 import { failCause, failQuip, winQuip } from './moon-talk';
 import { collectorExit } from './collector-lines';
-import { dailyReach, prettyDay, boardHtml as dailyBoardHtml, pauseModal, quickRefHtml, inboxModal } from './views-menu';
+import { dailyReach, prettyDay, boardHtml as dailyBoardHtml, pauseModal, settingsModal, quickRefHtml, inboxModal } from './views-menu';
 import { touchUI } from './input';
 import { playtestMode } from './playtest';
 import { esc } from './components';
@@ -913,6 +913,7 @@ export function modalHtml(): string {
   const m = S.ui.modal;
   if (!m) return '';
   if (m === 'pause') return pauseModal();
+  if (m === 'settings') return settingsModal();
   if (m === 'inbox') return inboxModal();
   if (m === 'quick-ref') {
     return `<div class="overlay" data-act="close-bg"><div class="sheet quick-ref-sheet">${quickRefHtml()}
