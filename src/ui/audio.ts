@@ -229,6 +229,15 @@ function applyMood(a: AudioContext, glide: number): void {
   if (musicBus && musicWanted) musicBus.gain.setTargetAtTime(fail ? VOL * 0.8 : ducked ? DUCK_VOL : VOL, t, glide);
 }
 
+/**
+ * Decode the theme ahead of time (desktop app). On Linux the first decode starts GStreamer, which scans its
+ * plugins and can stall the page for a moment: better on the title screen than on the player's first press.
+ */
+export function preloadMusic(): void {
+  const a = ctx();
+  if (a) void loadTheme(a);
+}
+
 export function startMusic() {
   musicWanted = true;
   const a = ctx();

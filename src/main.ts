@@ -20,7 +20,7 @@ import { dailyKey, dailySeed, dailyLocked } from './game/daily';
 import { evaluateAchievements, type AchDef } from './game/achievements';
 import { saveProfile, saveRun, loadRun, clearRun, recordRunEnd, markSeen, noteProgress, defaultProfile, checkProfileUnlocks, type UnlockNote } from './game/profile';
 import { lockedContent, isUnlocked, KIND_LABEL } from './game/unlocks';
-import { sfx, setMuted, startMusic, stopMusic, setMood, duckMusic, musicState } from './ui/audio';
+import { sfx, setMuted, preloadMusic, startMusic, stopMusic, setMood, duckMusic, musicState } from './ui/audio';
 import { shake, traceLine, callout, calloutBelow, coinBurst, paidStamp, hitPulse, fortuneCast, playMoonLedger, LINE_CELLS } from './ui/juice';
 import { SPIRIT_BY_ID } from './game/spirits';
 import { S, saveSettings, type CollectionTab, type Screen } from './ui/store';
@@ -955,6 +955,7 @@ window.addEventListener('keydown', (e) => {
 initInputSensing(render);
 initGamepad(kickMusic);
 initUpdater();
+if (inApp && S.ui.music) setTimeout(preloadMusic, 400);
 initMoonTalk();
 initPlaytest(render);
 
