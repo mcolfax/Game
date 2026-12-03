@@ -1698,3 +1698,12 @@ img.moon-img { object-fit: contain; display: block; margin-left: auto; margin-ri
   .panel.left .counters.ledger-rows .money-row b { font-size: 0.95rem; }
   .panel.left .fortune { width: 34px; max-width: 34px; min-height: 28px; }
 }
+@media (min-width: 641px) {
+  /* The round's debt: the Moon large and centred, the amount under it. */
+  .panel.left .ledger { flex-direction: column; gap: 4px; text-align: center; padding: 2px 0 0; }
+  .panel.left .ledger-moon svg { width: 104px; height: 104px; }
+  .panel.left .ledger-line { justify-content: center; gap: 8px; }
+  .panel.left .ledger .score { font-size: 2.3rem; line-height: 1.05; }
+  .panel.left .ledger .target { font-size: 1.35rem; }
+  .panel.left .ledger .of { font-size: 1.2rem; }
+}
