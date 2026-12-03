@@ -1,21 +1,32 @@
-// Desktop app self-update, shown in the game instead of done silently.
+// Desktop app self-update. Nobody has to ask for it.
 //
-// On launch the app asks the releases page for a newer version. If there is one, a banner shows the
-// download's progress (the Linux AppImage is ~150 MB, so this can take a minute), then offers
-// "Restart now". If the game is closed mid-download, the next launch simply starts it again.
-// Failures are shown too, so a broken update is visible rather than silently skipped.
-// The main menu also has "Check for updates".
+// 1. At launch (updateAtBoot) the loading screen asks the releases page for a newer version. If there is one it
+//    is downloaded and installed right there, with progress on the loading bar, and the app relaunches into it
+//    before the menu ever shows. No network, or no newer release, just carries on to the menu.
+// 2. While the game stays open (initUpdater) the same check repeats quietly in the background. A found update
+//    downloads while the player keeps playing, then a banner offers "Restart now" (runs are saved, so Later is safe).
 import { inApp } from './native';
+import { setBootStatus } from './boot';
 
-type Phase = 'idle' | 'checking' | 'none' | 'downloading' | 'ready' | 'error';
+const CHECK_TIMEOUT_MS = 8000;            // how long the launch check may hold the menu back
+const FIRST_POLL_MS = 90 * 1000;          // first background check, shortly after the menu appears
+const POLL_MS = 20 * 60 * 1000;           // then every 20 minutes
+const FOCUS_RECHECK_MS = 10 * 60 * 1000;  // and when the window comes back to the front after this long
+
+type Phase = 'idle' | 'checking' | 'downloading' | 'ready';
 let phase: Phase = 'idle';
 let version = '';
 let pct = 0;
-let error = '';
 let dismissed = false;
 let banner: HTMLElement | null = null;
+let lastCheck = 0;
+let bootUpdating = false;
 
+const enabled = inApp && !import.meta.env.DEV;
 const esc = (s: string) => s.replace(/[&<>"']/g, (c) => `&#${c.charCodeAt(0)};`);
+
+/** True while the launch check or download is running (the loading screen must not give up on it). */
+export function isBootUpdating(): boolean { return bootUpdating; }
 
 function paint(): void {
   if (!banner) {
@@ -26,21 +37,17 @@ function paint(): void {
       const b = (e.target as HTMLElement).closest<HTMLElement>('[data-upd]');
       if (!b) return;
       if (b.dataset.upd === 'restart') void restart();
-      if (b.dataset.upd === 'retry') void checkForUpdates(true);
       if (b.dataset.upd === 'hide') { dismissed = true; paint(); }
     });
     document.body.appendChild(banner);
   }
-  const show = !dismissed && (phase === 'downloading' || phase === 'ready' || phase === 'error' || phase === 'none' || phase === 'checking');
+  const show = !dismissed && (phase === 'downloading' || phase === 'ready');
   banner.hidden = !show;
   if (!show) return;
   banner.className = `upd-${phase}`;
   banner.innerHTML =
-    phase === 'checking' ? '<span>Checking for updates…</span>'
-    : phase === 'none' ? '<span>You have the latest version.</span><button data-upd="hide">OK</button>'
-    : phase === 'downloading' ? `<span>Downloading update ${esc(version)}… ${pct}%</span><i class="upd-bar"><b style="width:${pct}%"></b></i><small>Keep playing; it installs when done.</small>`
-    : phase === 'ready' ? `<span>Update ${esc(version)} is ready.</span><button class="primary" data-upd="restart">Restart now</button><button data-upd="hide">Later</button>`
-    : `<span>Update failed: ${esc(error)}</span><button data-upd="retry">Try again</button><button data-upd="hide">Dismiss</button>`;
+    phase === 'downloading' ? `<span>Downloading update ${esc(version)}… ${pct}%</span><i class="upd-bar"><b style="width:${pct}%"></b></i><small>Keep playing; it installs when done.</small>`
+    : `<span>Update ${esc(version)} is ready.</span><button class="primary" data-upd="restart">Restart now</button><button data-upd="hide">Later</button>`;
 }
 
 async function restart(): Promise<void> {
@@ -48,54 +55,76 @@ async function restart(): Promise<void> {
   await relaunch();
 }
 
-/** Look for a newer release, download and install it with progress. `manual` also reports "up to date". */
-export async function checkForUpdates(manual = false): Promise<void> {
-  if (!inApp || phase === 'checking' || phase === 'downloading' || phase === 'ready') { if (phase === 'ready') { dismissed = false; paint(); } return; }
-  dismissed = false;
-  phase = 'checking';
-  if (manual) paint();
+/** Download + install with a 0-99 progress callback. */
+async function install(update: { downloadAndInstall: (cb: (ev: any) => void) => Promise<void> }, onPct: (p: number) => void): Promise<void> {
+  let total = 0, got = 0, last = -1;
+  await update.downloadAndInstall((ev) => {
+    if (ev.event === 'Started') total = ev.data.contentLength ?? 0;
+    else if (ev.event === 'Progress') {
+      got += ev.data.chunkLength;
+      const p = total ? Math.min(99, Math.floor((got / total) * 100)) : 0;
+      if (p !== last) { last = p; onPct(p); }
+    }
+  });
+}
+
+/**
+ * Launch-time update, run behind the loading screen. Resolves when the game should carry on to the menu
+ * (nothing newer, offline, or anything failed). After a successful install it relaunches the app instead.
+ */
+export async function updateAtBoot(): Promise<void> {
+  if (!enabled) return;
+  bootUpdating = true;
+  lastCheck = Date.now();
   try {
     const { check } = await import('@tauri-apps/plugin-updater');
-    const update = await check();
-    if (!update) {
-      phase = manual ? 'none' : 'idle';
-      paint();
-      if (manual) setTimeout(() => { if (phase === 'none') { phase = 'idle'; paint(); } }, 4000);
-      return;
-    }
-    version = update.version;
-    phase = 'downloading';
-    pct = 0;
-    paint();
-    let total = 0, got = 0;
-    await update.downloadAndInstall((ev) => {
-      if (ev.event === 'Started') total = ev.data.contentLength ?? 0;
-      else if (ev.event === 'Progress') {
-        got += ev.data.chunkLength;
-        const p = total ? Math.min(99, Math.floor((got / total) * 100)) : 0;
-        if (p !== pct) { pct = p; paint(); }
-      }
-    });
-    phase = 'ready';
-    paint();
+    const update = await check({ timeout: CHECK_TIMEOUT_MS });
+    if (!update) return;
+    setBootStatus(`Updating to ${update.version}…`, 0);
+    await install(update, (p) => setBootStatus(`Updating to ${update.version}… ${p}%`, p));
+    setBootStatus('Restarting…', 100);
+    await restart();
+    await new Promise((r) => setTimeout(r, 6000)); // relaunch normally ends the app here; if it didn't, carry on
   } catch (e) {
-    // No network at launch is normal: only report it when the player asked.
-    error = e instanceof Error ? e.message : String(e);
-    // The releases page answered but has no usable update file: the newest release is still being
-    // built, or none is published. That means nothing newer is available, not that something broke.
-    if (!version && /valid release JSON/i.test(error)) {
-      phase = manual ? 'none' : 'idle';
-      paint();
-      if (manual) setTimeout(() => { if (phase === 'none') { phase = 'idle'; paint(); } }, 4000);
-      return;
-    }
-    phase = manual || version ? 'error' : 'idle';
-    paint();
+    // Offline, or the newest release is still being built: play on. The background check tries again later.
+    console.warn('launch update check:', e);
+  } finally {
+    bootUpdating = false;
   }
 }
 
-/** Start the launch-time check a moment after the game has drawn. */
+/** One quiet background check; downloads a found update and raises the banner when it is ready. */
+async function backgroundCheck(): Promise<void> {
+  if (!enabled || bootUpdating || phase !== 'idle') return;
+  phase = 'checking';
+  lastCheck = Date.now();
+  try {
+    const { check } = await import('@tauri-apps/plugin-updater');
+    const update = await check({ timeout: CHECK_TIMEOUT_MS });
+    if (!update) { phase = 'idle'; return; }
+    version = update.version;
+    pct = 0;
+    dismissed = false;
+    phase = 'downloading';
+    paint();
+    await install(update, (p) => { pct = p; paint(); });
+    phase = 'ready';
+    dismissed = false;
+    paint();
+  } catch (e) {
+    console.warn('background update check:', e);
+    phase = 'idle';
+    version = '';
+    paint(); // hides the banner; the next poll retries
+  }
+}
+
+/** Start polling for updates once the game has loaded. */
 export function initUpdater(): void {
-  if (!inApp || import.meta.env.DEV) return;
-  setTimeout(() => void checkForUpdates(false), 1500);
+  if (!enabled) return;
+  setTimeout(() => void backgroundCheck(), FIRST_POLL_MS);
+  setInterval(() => void backgroundCheck(), POLL_MS);
+  document.addEventListener('visibilitychange', () => {
+    if (document.visibilityState === 'visible' && Date.now() - lastCheck > FOCUS_RECHECK_MS) void backgroundCheck();
+  });
 }

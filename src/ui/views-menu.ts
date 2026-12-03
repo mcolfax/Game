@@ -476,7 +476,6 @@ export function settingsToggles(): string {
         ${canFullscreen() && !isPhone() && !isHandheld() ? `<button class="mini ${S.ui.fullscreen ? 'on' : ''}" data-act="fullscreen">⛶ Fullscreen ${S.ui.fullscreen ? 'on' : 'off'}</button>` : ''}
         ${!isPhone() ? `<button class="mini ${S.ui.textSize !== 'normal' ? 'on' : ''}" data-act="text-size">Aa Text size: ${S.ui.textSize}</button>` : ''}
         ${isPhone() ? `<button class="mini ${S.ui.portrait ? 'on' : ''}" data-act="portrait">▯ Upright play ${S.ui.portrait ? 'on' : 'off'}</button>` : ''}
-        ${inApp ? '<button class="mini" data-act="check-updates">⟳ Check for updates</button>' : ''}
       </div>`;
 }
 

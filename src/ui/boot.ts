@@ -7,6 +7,16 @@ const MIN_MS = 1400;
 const MAX_MS = 10000;
 const IMG_THREADS = 6;
 
+let barLocked = false; // once an update owns the bar, art loading stops moving it
+
+/** Show update progress on the loading screen (pct moves the bar and takes it over from the art loading). */
+export function setBootStatus(text: string, pct?: number): void {
+  const small = document.querySelector<HTMLElement>('#boot small');
+  if (small) small.textContent = text;
+  const bar = document.getElementById('bootBar');
+  if (pct !== undefined && bar) { barLocked = true; bar.style.width = `${pct}%`; }
+}
+
 const wait = (ms: number) => new Promise<void>((r) => setTimeout(r, ms));
 const frames = (n: number) => new Promise<void>((r) => { const f = () => (n-- > 0 ? requestAnimationFrame(f) : r()); f(); });
 
@@ -17,7 +27,7 @@ export async function runBoot(extra: Promise<void>[] = []): Promise<void> {
   const urls = allArtUrls();
   const total = urls.length + 1 + extra.length * 4; // art files, fonts, and the music (weighted: it is the slow part)
   let done = 0;
-  const step = (n = 1) => { done += n; if (bar) bar.style.width = `${Math.min(100, (done / total) * 100)}%`; };
+  const step = (n = 1) => { done += n; if (bar && !barLocked) bar.style.width = `${Math.min(100, (done / total) * 100)}%`; };
 
   await frames(2); // make sure the splash is really on screen before anything heavy starts
 
@@ -37,7 +47,7 @@ export async function runBoot(extra: Promise<void>[] = []): Promise<void> {
   const art = Promise.all(Array.from({ length: IMG_THREADS }, worker));
 
   await Promise.race([Promise.all([fonts, art, ...music]), wait(MAX_MS)]);
-  if (bar) bar.style.width = '100%';
+  if (bar && !barLocked) bar.style.width = '100%';
   const left = MIN_MS - (performance.now() - t0);
   if (left > 0) await wait(left);
 }
@@ -48,4 +58,26 @@ export function hideBoot(): void {
   if (!el) return;
   el.classList.add('done');
   setTimeout(() => el.remove(), 600);
+}
+
+const STUDIO_MS = 2600;
+
+/** The studio card ("A Mad Colfax production") that opens the game. Resolves when it has faded away; any key/click skips it. */
+export function runStudio(): Promise<void> {
+  const el = document.getElementById('studio');
+  if (!el) return Promise.resolve();
+  return new Promise((resolve) => {
+    let over = false;
+    const finish = () => {
+      if (over) return;
+      over = true;
+      window.removeEventListener('keydown', finish);
+      el.removeEventListener('pointerdown', finish);
+      el.classList.add('done');
+      setTimeout(() => { el.remove(); resolve(); }, 650);
+    };
+    window.addEventListener('keydown', finish);
+    el.addEventListener('pointerdown', finish);
+    setTimeout(finish, STUDIO_MS);
+  });
 }

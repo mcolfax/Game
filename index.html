@@ -19,9 +19,14 @@
       #boot .bar { width: min(34vw, 300px); height: 6px; border-radius: 3px; background: #ffffff14; overflow: hidden; }
       #boot .bar i { display: block; height: 100%; width: 0; background: linear-gradient(90deg, #e8b04a, #ffd98a); transition: width 0.25s ease-out; }
       #boot small { color: #8d86ad; font: 0.8rem Georgia, serif; letter-spacing: 0.14em; text-transform: uppercase; margin-top: -22px; }
+      #studio { position: fixed; inset: 0; z-index: 10000; display: grid; place-content: center; background: #000; transition: opacity 0.6s ease; }
+      #studio.done { opacity: 0; pointer-events: none; }
+      #studio img { width: min(70vw, 760px); max-height: 80vh; object-fit: contain; animation: studioIn 1.1s ease-out both; }
+      @keyframes studioIn { from { opacity: 0; transform: scale(0.97); } to { opacity: 1; transform: none; } }
     </style>
   </head>
   <body style="background:#0e0c1d">
+    <div id="studio"><img src="/src/assets/mad-colfax.png" alt="A Mad Colfax production" draggable="false" /></div>
     <div id="boot"><img src="/src/assets/splash-logo.png" alt="Debt to the Moon" draggable="false" /><div class="bar"><i id="bootBar"></i></div><small>Opening the market…</small></div>
     <div id="app"></div>
     <script type="module" src="/src/main.ts"></script>

@@ -1,7 +1,7 @@
 import { initMoonTalk, moveMenuFocus, resetMenuTalk } from './ui/moon-talk';
 import './fonts.css';
 import { initStage, refitStage } from './ui/stage';
-import { checkForUpdates, initUpdater } from './ui/updater';
+import { initUpdater, updateAtBoot, isBootUpdating } from './ui/updater';
 import { inApp, isFullscreen, setFullscreen, quitApp } from './ui/native';
 import './style.css';
 import type { RunState, ScoreEvent, Tile } from './game/types';
@@ -32,7 +32,7 @@ import { initInputSensing } from './ui/input';
 import { playTally } from './ui/tally';
 import { initGamepad, padAfterRender } from './ui/gamepad';
 import { startMarketSwirl } from './ui/swirl';
-import { runBoot, hideBoot } from './ui/boot';
+import { runBoot, hideBoot, runStudio } from './ui/boot';
 import { startLoomBackground } from './ui/loom-bg';
 import { startMarketTextFit } from './ui/fit';
 import { initPlaytest, isPlaytestOwner, loadInbox, noteRunStart, sendFeedback, sendRunSummary, submitDaily, loadDailyBoard, hasBoard } from './ui/playtest';
@@ -860,7 +860,6 @@ function act(name: string, el: HTMLElement, e: Event) {
     case 'inbox': S.ui.modal = 'inbox'; refreshInbox(); render(); break;
     case 'quick-ref': S.ui.modal = 'quick-ref'; render(); break;
     case 'run-details': S.ui.modal = 'run-details'; render(); break;
-    case 'check-updates': void checkForUpdates(true); break;
   }
 }
 
@@ -969,7 +968,6 @@ window.addEventListener('keydown', (e) => {
 // Keyboard hints only where there is a keyboard; playtest feedback only on the hosted page.
 initInputSensing(render);
 initGamepad(kickMusic);
-initUpdater();
 // The desktop app is a game, not a web page: no browser context menu (a long touch on the Steam Deck opens
 // it) and no text selection while dragging tiles.
 if (inApp) {
@@ -998,8 +996,12 @@ function boot() {
   if (booted) return;
   booted = true;
   render();
+  initUpdater(); // quiet background update checks from here on
   // Let the menu paint underneath, then fade the loading screen off it.
   requestAnimationFrame(() => requestAnimationFrame(hideBoot));
 }
-void runBoot(inApp && S.ui.music ? [preloadMusic()] : []).then(boot, boot);
-setTimeout(boot, 15000);
+// The studio card plays first while loading (and, in the desktop app, the update check) runs behind it. If an update
+// is found it downloads and installs on the loading screen, then the app relaunches; otherwise on to the menu.
+void Promise.all([runStudio(), runBoot(inApp && S.ui.music ? [preloadMusic()] : []), updateAtBoot()]).then(boot, boot);
+// Safety net: a stuck load never keeps the menu away, but a real update download is allowed to finish.
+setTimeout(function waitThenBoot() { if (isBootUpdating()) setTimeout(waitThenBoot, 1000); else boot(); }, 15000);
