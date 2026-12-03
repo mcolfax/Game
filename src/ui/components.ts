@@ -8,7 +8,7 @@ import { SPIRIT_BY_ID, type SpiritDef } from '../game/spirits';
 import { EDITIONS } from '../game/editions';
 import { SEALS } from '../game/seals';
 import { FORTUNE_BY_ID, type FortuneDef } from '../game/fortunes';
-import { suitSvg } from './icons';
+import { suitSvg, suitInked } from './icons';
 import { CHARTER_BY_ID, type CharterDef } from '../game/charters';
 import { TAG_BY_ID, type TagDef } from '../game/tags';
 
@@ -56,7 +56,7 @@ export function tileHtml(t: Tile, opts: { hidden?: boolean; cls?: string; attrs?
   }
   return `<div class="tile suit-${hidden ? 'hidden' : t.suit} enh-${t.enh} ${ed} ${opts.cls ?? ''}" ${hidden ? '' : tip} ${opts.attrs ?? ''}>
     <span class="rank">${t.suit === 'omen' ? '' : t.rank}</span>
-    <span class="glyph">${hidden ? '<b>?</b>' : suitSvg(t.suit)}</span>
+    <span class="glyph">${hidden ? '<b>?</b>' : suitInked(t.suit)}</span>
     ${t.enh !== 'none' ? `<span class="enh-badge">${ENH_INFO[t.enh].label}</span>` : ''}${sealDot(t)}
   </div>`;
 }

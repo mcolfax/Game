@@ -19,6 +19,31 @@ export function suitSvg(suit: Suit, size = 40): string {
   }
 }
 
+let inkUid = 0;
+const INK = '#2a1a14';
+/** Tile suit symbols in the "inked" style: the classic shapes with a dark ink outline, a soft gradient and one
+ *  highlight, to sit with the outlined pixel art. Small icons elsewhere keep suitSvg(). */
+export function suitInked(suit: Suit, size = 40): string {
+  const id = `ink${++inkUid}`;
+  const s = `width="${size}" height="${size}" viewBox="0 0 40 40" aria-hidden="true"`;
+  const knot = ['M20 20C14 12 14 5 20 5s6 7 0 15z', 'M20 20c6 8 6 15 0 15s-6-7 0-15z', 'M20 20c-8 6-15 6-15 0s7-6 15 0z', 'M20 20c8-6 15-6 15 0s-7 6-15 0z'].map((d) => `<path d="${d}"/>`).join('');
+  switch (suit) {
+    case 'coin':
+      return `<svg ${s}><defs><linearGradient id="${id}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f0c25a"/><stop offset="1" stop-color="#a86a0e"/></linearGradient></defs>
+        <path fill="url(#${id})" stroke="${INK}" stroke-width="1.8" fill-rule="evenodd" d="M20 4.5a15.5 15.5 0 1 1 0 31a15.5 15.5 0 1 1 0-31zM15 15h10v10h-10z"/>
+        <circle cx="20" cy="20" r="11.6" fill="none" stroke="#7a4a08" stroke-width="1" opacity=".6"/><path d="M10 14a11 11 0 0 1 7-6" stroke="#fff6d0" stroke-width="2" fill="none" stroke-linecap="round" opacity=".85"/></svg>`;
+    case 'moon':
+      return `<svg ${s}><defs><linearGradient id="${id}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#6f8fe6"/><stop offset="1" stop-color="#2d4c9c"/></linearGradient></defs>
+        <path fill="url(#${id})" stroke="${INK}" stroke-width="1.1" d="M27 5.5A15 15 0 1 0 27 34.5A12 12 0 1 1 27 5.5Z"/><path d="M12 11a13 13 0 0 0-3 9" stroke="#c9d6ff" stroke-width="1.8" fill="none" stroke-linecap="round" opacity=".8"/>
+        <circle cx="30" cy="11" r="1.9" fill="#2d4c9c" stroke="${INK}" stroke-width=".8"/><circle cx="33" cy="17" r="1.2" fill="#2d4c9c"/></svg>`;
+    case 'knot':
+      return `<svg ${s}><g fill="none" stroke-linecap="round"><g stroke="${INK}" stroke-width="5.8">${knot}</g><g stroke="#c43a24" stroke-width="3.4">${knot}</g>
+        <g stroke="#ff9a80" stroke-width="1" opacity=".8"><path d="M17.5 8.5c.5-2 1.5-3 2.5-3"/><path d="M8 17.5c-2 .5-2.5 1.5-2.5 2.5"/></g></g></svg>`;
+    case 'omen':
+      return `<svg ${s}><path fill="#3a2550" stroke="#ffd98a" stroke-width="2.6" d="M4 20Q20 5 36 20Q20 35 4 20Z"/><circle cx="20" cy="20" r="6" fill="#ffd98a" stroke="${INK}" stroke-width="1"/><circle cx="20" cy="20" r="2.6" fill="${INK}"/><circle cx="22" cy="18" r="1.4" fill="#fff"/><path stroke="#ffd98a" stroke-width="2" stroke-linecap="round" d="M20 3v4M20 33v4M8 8l3 3M32 8l-3 3"/></svg>`;
+  }
+}
+
 export function moonArt(mood: MoonMood = 'smug', cls = 'moon-art'): string {
   const url = artUrl('moon', mood);
   if (url) return `<img class="${cls} moon-img mood-${mood}" src="${url}" alt="" draggable="false">`;

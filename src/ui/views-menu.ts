@@ -16,7 +16,7 @@ import { UNLOCKS, isUnlocked, unlockFor, unlockKey, unlockName, unlockGlyph, KIN
 import type { Edition } from '../game/types';
 import { S, type CollectionTab } from './store';
 import { g, spiritInfoHtml, trinketInfoHtml, fortuneInfoHtml, ENH_INFO, esc as escHtml } from './components';
-import { moonArt, suitSvg } from './icons';
+import { moonArt, suitInked } from './icons';
 import { collectorPic } from './art';
 import { LESSONS } from './tutorial';
 import { CHALLENGES, CHALLENGE_UNLOCK_NIGHT, CHALLENGE_BY_ID } from '../game/challenges';
@@ -196,11 +196,11 @@ export function collectionView(): string {
     body = `<div class="coll-grid">${BOSSES.map((b) => `<div class="coll-card ${p.seen.bosses.includes(b.id) ? '' : 'unseen'}"><div class="info"><div class="info-head"><span class="info-glyph boss-g">${collectorPic(b.id, g(b.glyph), 'lg')}</span><div><b>${b.name}</b><small>${b.finale ? 'Final Collector · Night 8' : 'Collector'}</small></div></div><p>${b.desc}</p></div>${p.seen.bosses.includes(b.id) ? '' : '<span class="unseen-tag">Not yet met</span>'}</div>`).join('')}</div>`;
   } else if (tab === 'fortunes') {
     body = `<h3>Wax Seals <small>(one per tile, stamped by Fortunes, packs and some Spirits)</small></h3>
-      <div class="coll-grid">${SEAL_IDS.map((k) => `<div class="coll-card"><div class="variant-demo"><div class="tile suit-moon"><span class="rank">5</span><span class="glyph">${suitSvg('moon')}</span><span class="seal-dot seal-${k}"></span></div></div><div class="info"><b>${SEALS[k].name}</b><p>${SEALS[k].desc}</p></div></div>`).join('')}</div>
+      <div class="coll-grid">${SEAL_IDS.map((k) => `<div class="coll-card"><div class="variant-demo"><div class="tile suit-moon"><span class="rank">5</span><span class="glyph">${suitInked('moon')}</span><span class="seal-dot seal-${k}"></span></div></div><div class="info"><b>${SEALS[k].name}</b><p>${SEALS[k].desc}</p></div></div>`).join('')}</div>
       <h3>Fortunes <small>(one-shot consumables: hold a few, use them any time)</small></h3>
       <div class="coll-grid">${FORTUNES.map((f) => `<div class="coll-card">${fortuneInfoHtml(f)}</div>`).join('')}</div>`;
   } else if (tab === 'variants') {
-    const sample = (cls: string, label: string, desc: string) => `<div class="coll-card"><div class="variant-demo"><div class="tile suit-moon ${cls}"><span class="rank">5</span><span class="glyph">${suitSvg('moon')}</span></div></div><div class="info"><b>${label}</b><p>${desc}</p></div></div>`;
+    const sample = (cls: string, label: string, desc: string) => `<div class="coll-card"><div class="variant-demo"><div class="tile suit-moon ${cls}"><span class="rank">5</span><span class="glyph">${suitInked('moon')}</span></div></div><div class="info"><b>${label}</b><p>${desc}</p></div></div>`;
     body = `<h3>Editions <small>(rare variants on tiles, Spirit Tiles and trinkets)</small></h3><div class="coll-grid">${(['gilt', 'lacquer', 'moonlit', 'eclipse'] as Edition[]).map((e) => sample(`ed-${e}`, EDITIONS[e].name, `On a tile: ${EDITIONS[e].tileDesc} On a trinket: ${EDITIONS[e].trinketDesc}`)).join('')}</div>
       <h3>Enhancements <small>(on plain tiles)</small></h3><div class="coll-grid">${(['gilded', 'inked', 'ember', 'glass'] as const).map((e) => sample(`enh-${e}`, ENH_INFO[e].label, ENH_INFO[e].desc)).join('')}</div>`;
   } else if (tab === 'achievements') {
