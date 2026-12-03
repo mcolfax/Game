@@ -19,7 +19,6 @@ Same grinning Moon as the app icon, "ink & gold night market" palette, lantern s
 
 - **GitHub release:** every release gets `steam-store-art-vX.Y.Z.zip` (the eight PNGs above) attached by the
   `store-art` job in `.github/workflows/desktop-release.yml`.
-- **Windows installer / macOS DMG:** `python3 art/steam/make_steam.py --installer` writes `src-tauri/installer/`
-  (setup header + sidebar BMPs, DMG background), which `src-tauri/tauri.conf.json` uses for the build.
+- **Windows installer / macOS DMG / app icons:** the release build regenerates `src-tauri/installer/` (via `make_steam.py --installer`) and the icon set (`tauri icon art/app-icon.png`) from source before bundling, so no manual step is needed.
 - **Steam itself** still needs the PNGs uploaded by hand in Steamworks; there is no way to feed it from a build.
-- After changing the art, rerun `make_steam.py` (and `--installer`) and commit the output; CI only packages the committed files.
+- To change the art, edit `make_steam.py` (or the Moon/suit sources it reads) and push. CI redraws everything on release; committing the regenerated files is optional and only helps local previews.
