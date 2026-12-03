@@ -29,6 +29,7 @@ import { tipContent } from './ui/components';
 import { initInputSensing } from './ui/input';
 import { initGamepad, padAfterRender } from './ui/gamepad';
 import { startMarketSwirl } from './ui/swirl';
+import { startLoomBackground } from './ui/loom-bg';
 import { startMarketTextFit } from './ui/fit';
 import { initPlaytest, isPlaytestOwner, loadInbox, noteRunStart, sendFeedback, sendRunSummary, submitDaily, loadDailyBoard, hasBoard } from './ui/playtest';
 
@@ -957,5 +958,6 @@ if (import.meta.env.DEV) {
 }
 
 startMarketSwirl();
+startLoomBackground();
 startMarketTextFit();
 render();

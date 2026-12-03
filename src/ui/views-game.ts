@@ -347,7 +347,9 @@ function rewardOverlay(r: RunState): string {
 }
 
 export function playView(r: RunState): string {
-  return `<div class="screen play">
+  // data-scene / data-night pick the Loom background (src/ui/loom-bg.ts): the Collector's own on their round.
+  const scene = activeBoss(r)?.id ?? '';
+  return `<div class="screen play" data-scene="${scene}" data-night="${r.night}">
     ${topbar(r, false)}
     ${leftPanel(r)}
     ${boardHtml(r)}

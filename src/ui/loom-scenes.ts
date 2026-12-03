@@ -1,0 +1,336 @@
+// Loom backgrounds: the generative scenes behind a round. Pure code, no DOM and no images, so it costs nothing to ship.
+//
+// Every scene is a 5-colour ramp (dark → light) driving a per-pixel field on a low-res canvas, plus a few stateless
+// particle layers (embers, lanterns, confetti…). A round normally gets the standard "gold thread on indigo cloth" scene
+// (which deepens from Night 1 to Night 8); a Collector's round swaps in that Collector's own scene, whose colours are
+// lifted from the Collector's portrait and whose motion matches what they are (the Tide rolls, the Spider's web
+// sways, the Juggler's balls arc). The DOM side lives in loom-bg.ts.
+
+type Rgb = [number, number, number];
+export type FieldKind = 'loom' | 'fog' | 'tide' | 'moon' | 'web' | 'lattice' | 'bars' | 'vortex' | 'blobs' | 'rings';
+export type PartStyle = 'embers' | 'flakes' | 'glints' | 'lanterns' | 'confetti' | 'juggle' | 'coins' | 'wind';
+
+export interface Part { s: PartStyle; c: string | string[]; n?: number }
+export interface Scene {
+  pal: [string, string, string, string, string]; // dark → light
+  field: FieldKind;
+  speed?: number; // multiplies time for the field and the particles
+  opt?: Record<string, number>;
+  parts?: Part[];
+}
+
+const S = (field: FieldKind, pal: Scene['pal'], parts: Part[] = [], opt: Record<string, number> = {}, speed = 1): Scene => ({ field, pal, parts, opt, speed });
+
+/** The standard scene: Night 1 (early, blue-indigo) and Night 8 (deep plum); the game lerps between them. */
+const STD_EARLY: Scene['pal'] = ['#0b0a1f', '#141238', '#1e1c52', '#2b3068', '#7a6638'];
+const STD_LATE: Scene['pal'] = ['#0d0818', '#1b0f2f', '#2f1348', '#46185c', '#92602e'];
+const STD_PARTS: Part[] = [{ s: 'embers', c: '#ffd98a', n: 0.7 }, { s: 'glints', c: '#cfd6ff', n: 0.7 }];
+
+/** One scene per Collector id (src/game/bosses.ts). Colours come from the portraits in src/assets/art/collector. */
+export const COLLECTOR_SCENES: Record<string, Scene> = {
+  // The ledger: a ruled grid of columns drifting upward, paper-pale glints like figures being tallied.
+  tax_man: S('lattice', ['#0c0a0d', '#1a1519', '#2c2429', '#4a3b3a', '#8a7667'], [{ s: 'glints', c: '#ddcec1', n: 0.8 }], { ang: 0, size: 6.5, mirror: 0 }, 0.7),
+  // Slow grey banks of fog, nothing else.
+  fog: S('fog', ['#14121c', '#211e2d', '#33303f', '#4d4a58', '#7f7c86'], [], {}, 0.8),
+  // Heavy brown dusk; dust motes drift down.
+  ox: S('blobs', ['#0d0707', '#1f1210', '#33201a', '#4f3226', '#8b5543'], [{ s: 'flakes', c: '#8b5a46', n: 0.8 }], { n: 4, r: 0.2 }, 0.5),
+  // A woven lattice of silk, crossing diagonals.
+  weaver: S('lattice', ['#0a0808', '#17110f', '#251a16', '#3a2a22', '#7a5c48'], [{ s: 'glints', c: '#cdbba9', n: 0.6 }], { ang: 0.785, size: 7.5, mirror: 0, wobble: 1 }, 0.8),
+  // A hungry maw: dark spiral drawing inward, embers pulled up with it.
+  glutton: S('vortex', ['#150a14', '#2a1222', '#4a1f30', '#8f4145', '#e0764f'], [{ s: 'embers', c: '#fb945e', n: 0.8 }], { arms: 5, tight: 9, hole: 0.2 }, 0.8),
+  // Smoke and shadow with a single pale gleam.
+  thief: S('blobs', ['#060606', '#121013', '#201b20', '#352e33', '#6a5d62'], [{ s: 'glints', c: '#a2948d', n: 0.35 }], { n: 5, r: 0.17, inv: 1 }, 0.9),
+  // The mirror: the same lattice, reflected down the middle, amber on dark.
+  crooked: S('lattice', ['#120c12', '#241824', '#3d2a2c', '#7a563e', '#f3b877'], [{ s: 'glints', c: '#f9ecda', n: 0.9 }], { ang: 0.52, size: 5, mirror: 1 }, 0.8),
+  // Cold ash and falling flakes with a few live embers.
+  ash: S('fog', ['#0e0f14', '#1c1d23', '#2e2a30', '#4a3d42', '#8a6a5a'], [{ s: 'flakes', c: '#7a6e78', n: 1.3 }, { s: 'embers', c: '#fdb36a', n: 0.5 }], {}, 0.5),
+  // Temple stillness: slow round ripples, one dim lantern glint.
+  hollow_monk: S('rings', ['#0b0908', '#171210', '#261d19', '#3f3128', '#765b4c'], [{ s: 'glints', c: '#b68b72', n: 0.4 }], { square: 0, k: 15 }, 0.55),
+  // Iron bars, crimson light behind them, gold glints off the lock.
+  gate: S('bars', ['#0b0910', '#1c0f1a', '#3a1626', '#6e2a3e', '#c04a56'], [{ s: 'glints', c: '#e8c27a', n: 0.5 }], { n: 7, beam: 0 }, 0.8),
+  // A sleeping moon, warm and small, with slow drifting cloud.
+  sleeper: S('moon', ['#0e0b1e', '#1f1736', '#3a2748', '#6c4458', '#f2a070'], [{ s: 'glints', c: '#f9d0b0', n: 0.5 }], { cx: 0.52, cy: -0.2, rad: 0.13, glow: 3.2 }, 0.5),
+  // A web in each corner, swaying.
+  spider: S('web', ['#070607', '#14110f', '#241d1b', '#4a3d38', '#c8b6a6'], [{ s: 'glints', c: '#e1ccbb', n: 0.4 }], {}, 0.7),
+  // Rolling water, copper foam.
+  tide: S('tide', ['#0a1018', '#121b25', '#1e2c3a', '#3a4a52', '#b78e78'], [], { amp: 1 }, 1),
+  // Black water, lanterns drifting up through the dark.
+  ferryman: S('tide', ['#0b0812', '#190f1f', '#2a1828', '#4a2a36', '#c0804a'], [{ s: 'lanterns', c: '#ffc27a', n: 1 }], { amp: 0.45 }, 0.55),
+  // Wind: fast dusty streaks and blowing flakes, sunset red.
+  wanderer: S('fog', ['#0c0b14', '#1a1420', '#2e1f28', '#5a3434', '#d9855a'], [{ s: 'wind', c: '#e8a37a', n: 1 }, { s: 'flakes', c: '#b86a50', n: 0.8 }], {}, 1.6),
+  // Vermilion torii pillars across a navy night.
+  toll_keeper: S('bars', ['#070a18', '#101730', '#2a1c3a', '#662e35', '#e0643f'], [{ s: 'embers', c: '#df8f67', n: 0.5 }], { n: 4, beam: 1 }, 0.6),
+  // Tropical green, feathers and confetti drifting down.
+  parrot: S('fog', ['#071410', '#0f2a1e', '#1c4a32', '#3a7a50', '#8abb71'], [{ s: 'confetti', c: ['#8abb71', '#e8c35a', '#d94a4a'], n: 0.9 }], {}, 0.8),
+  // Dark red vault; gold flecks tumble.
+  miser: S('blobs', ['#0c0709', '#1c0f12', '#35181a', '#5a2c26', '#b7664f'], [{ s: 'coins', c: '#e7b87f', n: 1 }], { n: 4, r: 0.16 }, 0.5),
+  // Warm market dusk with a bell's worth of lanterns.
+  hawker: S('fog', ['#120a10', '#241320', '#432236', '#7a4040', '#e8a050'], [{ s: 'lanterns', c: '#ffbf6a', n: 1.2 }, { s: 'glints', c: '#ffe0a8', n: 0.5 }], {}, 0.7),
+  // Violet circus, bright balls arcing from hand to hand.
+  juggler: S('fog', ['#120a22', '#251238', '#4a1f4a', '#a04a5a', '#fa9466'], [{ s: 'juggle', c: ['#fa9466', '#fec57a', '#6fd0c0', '#e86a8a', '#f6f0d8'], n: 1 }, { s: 'confetti', c: ['#fec57a', '#6fd0c0', '#e86a8a'], n: 0.4 }], {}, 0.9),
+  // A void with a bright maw: a vortex drawing stars in.
+  star_eater: S('vortex', ['#07031a', '#170a36', '#341931', '#83314d', '#f49c6b'], [{ s: 'glints', c: '#ffd0a0', n: 0.9 }], { arms: 3, tight: 14, hole: 0.12 }, 1.1),
+  // Square frames closing in on the loom.
+  corners: S('rings', ['#0a0709', '#190f13', '#2c1b1d', '#4c2e29', '#b37d67'], [{ s: 'glints', c: '#c89580', n: 0.4 }], { square: 1, k: 11 }, 0.5),
+  // The Moon herself: big, pale, lit.
+  moon_herself: S('moon', ['#07070f', '#12111e', '#1f1e38', '#44406a', '#f1dccb'], [{ s: 'glints', c: '#e8ecff', n: 1 }], { cx: 0.5, cy: -0.14, rad: 0.27, glow: 2.4 }, 0.5),
+  // A black disc, orange corona.
+  eclipse: S('moon', ['#030303', '#0d0a0a', '#251612', '#6a3c20', '#e49a58'], [{ s: 'embers', c: '#e49a58', n: 0.4 }], { cx: 0.46, cy: -0.14, rad: 0.24, glow: 4.5, dark: 1 }, 0.6),
+  // Red moon, low and enormous; embers rise.
+  blood_moon: S('moon', ['#0d0309', '#27101e', '#5a1022', '#9c1228', '#f3786a'], [{ s: 'embers', c: '#f3786a', n: 0.9 }], { cx: 0.42, cy: -0.1, rad: 0.3, glow: 2.8 }, 0.5),
+  // Pooling ink, almost black, with a rust gleam.
+  ink_thief: S('blobs', ['#020101', '#0c0908', '#1d1412', '#3a2520', '#97634c'], [{ s: 'glints', c: '#97634c', n: 0.3 }], { n: 6, r: 0.17, inv: 1 }, 0.7),
+};
+
+export const STANDARD_SCENE: Scene = S('loom', STD_EARLY, STD_PARTS, {}, 1);
+
+/** The scene for a round: the Collector's, else the standard one, shaded for the Night (1..8). */
+export function sceneFor(collectorId: string | null | undefined, night = 1): Scene {
+  if (collectorId && COLLECTOR_SCENES[collectorId]) return COLLECTOR_SCENES[collectorId];
+  const k = Math.max(0, Math.min(1, (night - 1) / 7));
+  const pal = STD_EARLY.map((c, i) => mix(hex(c), hex(STD_LATE[i]), k)).map(toHex) as Scene['pal'];
+  return { ...STANDARD_SCENE, pal };
+}
+
+// ---------------------------------------------------------------------------------------------- colour helpers
+
+function hex(c: string): Rgb { return [parseInt(c.slice(1, 3), 16), parseInt(c.slice(3, 5), 16), parseInt(c.slice(5, 7), 16)]; }
+function toHex([r, g, b]: Rgb): string { return '#' + [r, g, b].map((v) => Math.round(v).toString(16).padStart(2, '0')).join(''); }
+function mix(a: Rgb, b: Rgb, k: number): Rgb { return [a[0] + (b[0] - a[0]) * k, a[1] + (b[1] - a[1]) * k, a[2] + (b[2] - a[2]) * k]; }
+const clamp01 = (x: number) => (x < 0 ? 0 : x > 1 ? 1 : x);
+const smooth = (a: number, b: number, x: number) => { const t = clamp01((x - a) / (b - a)); return t * t * (3 - 2 * t); };
+const fract = (x: number) => x - Math.floor(x);
+const hash = (i: number, k: number) => fract(Math.sin(i * 127.1 + k * 311.7) * 43758.5453);
+const px = ([r, g, b]: Rgb) => (255 << 24) | (b << 16) | (g << 8) | r; // little-endian RGBA
+
+// ---------------------------------------------------------------------------------------------- fields
+// A field returns 0..1 for a pixel at (u, v) (u spans -1..1, v spans ±H/W), polar (r, th), at time t.
+
+type Field = (u: number, v: number, r: number, th: number, t: number, o: Record<string, number>) => number;
+
+const FIELDS: Record<FieldKind, Field> = {
+  // Horizontal silk threads that drift and shear, with a faint cross-thread shimmer. Gold only on the crests.
+  loom: (u, v, _r, _th, t) => {
+    const warp = 1.4 * Math.sin(u * 2.6 + t * 0.21) + 1.1 * Math.sin(v * 3.4 - t * 0.17 + u * 1.2);
+    const thread = Math.sin(v * 15 + warp * 1.7 + t * 0.33) * 0.5 + 0.5;
+    const cross = Math.sin(u * 8 - v * 5 + 1.3 * Math.sin(v * 2 + t * 0.13) + t * 0.2) * 0.5 + 0.5;
+    const s = 0.1 + 0.4 * thread * (0.5 + 0.5 * cross) + 0.03 * Math.sin(u * 1.7 + t * 0.09);
+    return thread > 0.99 && cross > 0.5 ? 0.9 : s; // a gold thread catches the light only now and then
+  },
+  // Rolling banks of fog.
+  fog: (u, v, _r, _th, t) => {
+    const a = Math.sin(u * 1.9 + t * 0.18 + 1.5 * Math.sin(v * 3 - t * 0.12));
+    const b = Math.sin(v * 6 + u * 0.8 - t * 0.14);
+    const c = Math.sin(u * 5 - v * 2 + t * 0.3 + 2 * a);
+    return clamp01(0.3 + 0.2 * a + 0.16 * b + 0.07 * c);
+  },
+  // Wave bands rolling up the screen with bright crests.
+  tide: (u, v, _r, _th, t, o) => {
+    const amp = o.amp ?? 1;
+    const w = Math.sin(v * 9 + amp * 0.9 * Math.sin(u * 3.2 + t * 0.5) - t * 0.7) * 0.5 + 0.5;
+    const swell = Math.sin(v * 2.1 + u * 0.9 - t * 0.3) * 0.5 + 0.5;
+    return clamp01(0.1 + 0.4 * w * (0.5 + 0.5 * swell) + (w > 0.9 ? 0.3 * amp : 0) + 0.08 * swell);
+  },
+  // A big moon (or an eclipse: dark disc, burning corona) with cloud drifting across the sky.
+  moon: (u, v, _r, th, t, o) => {
+    const dx = u - o.cx, dy = v - o.cy, d = Math.hypot(dx, dy);
+    const cloud = 0.5 + 0.5 * Math.sin(u * 3.1 + t * 0.15 + 1.3 * Math.sin(v * 3.6 - t * 0.11));
+    const haze = 0.1 + 0.1 * cloud;
+    if (o.dark) {
+      const ring = Math.exp(-(((d - o.rad) / 0.055) ** 2)) * (0.75 + 0.25 * Math.sin(th * 9 + t * 0.9));
+      const glow = Math.exp(-Math.max(0, d - o.rad) * o.glow) * 0.45;
+      return d < o.rad ? 0.02 : clamp01(haze * 0.4 + glow + ring * 0.9);
+    }
+    if (d < o.rad) return 0.9 + 0.1 * Math.sin(dx * 26 + dy * 19 + 3 * Math.sin(dy * 40)); // faint maria
+    const glow = Math.exp(-(d - o.rad) * o.glow);
+    return clamp01(haze + glow * 0.62 * (0.8 + 0.2 * Math.sin(t * 0.4)) - cloud * 0.04 * glow);
+  },
+  // A cobweb in the top-right and bottom-left corners; the whole thing sways.
+  web: (u, v, _r, _th, t) => {
+    let best = 0;
+    for (let c = 0; c < 2; c++) {
+      const sgn = c ? -1 : 1;
+      const dx = (u - sgn * 0.98) * sgn, dy = (v + sgn * 0.52) * -sgn; // measured into the screen from that corner
+      const d = Math.hypot(dx, dy) + 0.012 * Math.sin(t * 0.6 + c);
+      const a = Math.atan2(dy, dx); // 0..π/2 across the quarter
+      const spoke = Math.abs(fract((a / (Math.PI / 2)) * 6 + 0.012 * Math.sin(t * 0.5 + d * 6)) - 0.5);
+      const ringV = Math.abs(fract(d * 6.5 + 0.03 * Math.sin(a * 6 + t * 0.4)) - 0.5);
+      const ring = ringV < 0.045 && d < 1.15 ? 1 : 0;
+      const sp = spoke < 0.02 && d < 1.2 ? 1 : 0;
+      best = Math.max(best, (ring || sp) * (0.78 - d * 0.5));
+    }
+    return clamp01(0.08 + best + 0.03 * Math.sin(u * 3 + v * 2 + t * 0.2));
+  },
+  // Crossing ruled lines (a ledger, a weave, a mirror).
+  lattice: (u0, v, _r, _th, t, o) => {
+    const u = o.mirror ? Math.abs(u0) : u0;
+    const ca = Math.cos(o.ang), sa = Math.sin(o.ang);
+    const wob = (o.wobble ?? 0) * 0.04 * Math.sin(u * 5 + t * 0.4);
+    const x = (u * ca - v * sa) * o.size + wob * o.size, y = (u * sa + v * ca) * o.size - t * 0.12 + wob * o.size;
+    const lx = Math.abs(fract(x) - 0.5), ly = Math.abs(fract(y) - 0.5);
+    const line = Math.max(lx, ly) > 0.44 ? 1 : 0; // lx/ly are distances from a cell's middle: near 0.5 = on a line
+    const node = lx > 0.4 && ly > 0.4 ? 1 : 0;
+    const pulse = 0.5 + 0.5 * Math.sin(v * 3.2 - t * 0.5 + u * 1.5);
+    return clamp01(0.12 + 0.03 * Math.sin(u * 2 + t * 0.2) + line * (0.22 + 0.25 * pulse) + node * 0.25);
+  },
+  // Vertical bars (iron gate or torii pillars) lit from behind, glow sliding down them.
+  bars: (u, v, _r, _th, t, o) => {
+    const n = o.n;
+    const x = (u * 0.5 + 0.5) * n, i = Math.floor(x), fx = fract(x);
+    const bar = fx > 0.4 && fx < 0.6 ? 1 : 0;
+    const slide = 0.5 + 0.5 * Math.sin(v * 3 - t * 0.5 + i * 1.7);
+    let s = 0.1 + bar * (0.2 + 0.4 * slide) + (bar ? 0 : 0.05 * slide);
+    if (o.beam) { // torii crossbeams
+      const b1 = Math.abs(v + 0.3) < 0.035 ? 1 : 0, b2 = Math.abs(v + 0.18) < 0.02 ? 1 : 0;
+      s = Math.max(s, (b1 || b2) ? 0.5 + 0.3 * slide : 0);
+    }
+    return clamp01(s);
+  },
+  // A spiral drawn inward to a dark hole with a bright rim.
+  vortex: (_u, _v, r, th, t, o) => {
+    const s = Math.sin(o.arms * th + o.tight * Math.log(r + 0.06) + t * 0.5 + 0.8 * Math.sin(r * 4 - t * 0.2)) * 0.5 + 0.5;
+    const rim = Math.exp(-(((r - o.hole) / 0.05) ** 2)) * 0.6;
+    return clamp01((s * 0.5 + 0.08) * smooth(o.hole * 0.5, o.hole * 1.6, r) + rim);
+  },
+  // Smoky metaballs wandering on slow Lissajous paths.
+  blobs: (u, v, _r, _th, t, o) => {
+    let f = 0;
+    for (let i = 0; i < o.n; i++) {
+      const bx = Math.sin(t * (0.11 + i * 0.037) + i * 2.1) * 0.85, by = Math.cos(t * (0.09 + i * 0.043) + i * 1.3) * 0.45;
+      const dx = u - bx, dy = (v - by) * 1.3;
+      f += (o.r * o.r) / (dx * dx + dy * dy + 0.004);
+    }
+    if (o.inv) return clamp01(0.5 - f * 0.4 + 0.12 * Math.sin(u * 2.6 - v * 1.4 + t * 0.2)); // dark pools on a faint murk
+    return clamp01(f * 0.34 + 0.04 * Math.sin(u * 3 - t * 0.2));
+  },
+  // Concentric ripples from the middle (round) or nested frames (square).
+  rings: (u, v, r, _th, t, o) => {
+    const d = o.square ? Math.max(Math.abs(u), Math.abs(v) * 1.6) : r;
+    const w = Math.sin(d * o.k - t * 0.9) * 0.5 + 0.5;
+    return clamp01(0.08 + 0.5 * w * (1 - d * 0.5) + (w > 0.93 ? 0.25 : 0));
+  },
+};
+
+// ---------------------------------------------------------------------------------------------- particles
+// Stateless: a particle's position is a pure function of time, so there is nothing to simulate and a still frame works.
+
+type Plot = (x: number, y: number, rgb: Rgb, a: number) => void;
+
+function cols(c: string | string[]): Rgb[] { return (Array.isArray(c) ? c : [c]).map(hex); }
+
+const PARTS: Record<PartStyle, { n: number; draw: (p: Part, plot: Plot, W: number, H: number, t: number) => void }> = {
+  embers: { n: 30, draw: (p, plot, W, H, t) => {
+    const cs = cols(p.c);
+    for (let i = 0; i < countOf(p, 30); i++) {
+      const sp = 0.025 + hash(i, 3) * 0.04, x = hash(i, 1) + 0.025 * Math.sin(t * 0.6 + i * 2.3), y = fract(hash(i, 2) - t * sp);
+      const flick = 0.45 + 0.55 * Math.sin(t * 3 + i * 5) ** 2;
+      plot(x * W, y * H, cs[i % cs.length], flick * (0.4 + 0.6 * Math.sin(y * Math.PI)));
+    }
+  } },
+  flakes: { n: 44, draw: (p, plot, W, H, t) => {
+    const cs = cols(p.c);
+    for (let i = 0; i < countOf(p, 44); i++) {
+      const sp = 0.02 + hash(i, 3) * 0.035, x = hash(i, 1) + 0.04 * Math.sin(t * 0.4 + i * 1.7), y = fract(hash(i, 2) + t * sp);
+      plot(x * W, y * H, cs[i % cs.length], 0.35 + 0.4 * hash(i, 4));
+    }
+  } },
+  glints: { n: 26, draw: (p, plot, W, H, t) => {
+    const cs = cols(p.c);
+    for (let i = 0; i < countOf(p, 26); i++) {
+      const a = Math.max(0, Math.sin(t * (0.5 + hash(i, 3)) + hash(i, 4) * 6.28)) ** 6;
+      if (a < 0.05) continue;
+      const x = Math.round(hash(i, 1) * W), y = Math.round(hash(i, 2) * H), c = cs[i % cs.length];
+      plot(x, y, c, a);
+      if (a > 0.55) { plot(x - 1, y, c, a * 0.5); plot(x + 1, y, c, a * 0.5); plot(x, y - 1, c, a * 0.5); plot(x, y + 1, c, a * 0.5); }
+    }
+  } },
+  lanterns: { n: 7, draw: (p, plot, W, H, t) => {
+    const cs = cols(p.c);
+    for (let i = 0; i < countOf(p, 7); i++) {
+      const sp = 0.012 + hash(i, 3) * 0.014, x = (hash(i, 1) + 0.04 * Math.sin(t * 0.3 + i * 2.2)) * W, y = fract(hash(i, 2) - t * sp) * H;
+      const c = cs[i % cs.length], fade = Math.sin(fract(y / H) * Math.PI), fl = 0.8 + 0.2 * Math.sin(t * 2.2 + i * 4);
+      for (let dy = -3; dy <= 3; dy++) for (let dx = -3; dx <= 3; dx++) {
+        const d = Math.hypot(dx, dy * 0.8); if (d > 3.2) continue;
+        plot(x + dx, y + dy, c, (d < 1.3 ? 0.95 : 0.22 * (1 - d / 3.2)) * fade * fl);
+      }
+      plot(x, y - 3, c, 0.6 * fade); // the little hanger
+    }
+  } },
+  confetti: { n: 34, draw: (p, plot, W, H, t) => {
+    const cs = cols(p.c);
+    for (let i = 0; i < countOf(p, 34); i++) {
+      const sp = 0.03 + hash(i, 3) * 0.05, x = (hash(i, 1) + 0.05 * Math.sin(t * 0.9 + i * 1.9)) * W, y = fract(hash(i, 2) + t * sp) * H;
+      const c = cs[i % cs.length], flip = Math.sin(t * 2.5 + i * 3) > 0;
+      const a = 0.45 + 0.4 * hash(i, 5);
+      plot(x, y, c, a); plot(x + (flip ? 1 : 0), y + (flip ? 0 : 1), c, a * 0.8);
+    }
+  } },
+  juggle: { n: 6, draw: (p, plot, W, H, t) => {
+    const cs = cols(p.c), n = countOf(p, 6);
+    for (let i = 0; i < n; i++) {
+      const phase = t * 0.42 + i / n, k = Math.floor(phase), f = phase - k;
+      const left = 0.08, right = 0.92, dir = (k + i) % 2 ? 1 : -1;
+      const x = (dir > 0 ? left + (right - left) * f : right - (right - left) * f) * W;
+      const y = (0.9 - 0.62 * 4 * f * (1 - f)) * H; // an arc between the two hands
+      const c = cs[i % cs.length];
+      for (let dy = 0; dy < 3; dy++) for (let dx = 0; dx < 3; dx++) if (dx + dy !== 0 && dx + dy !== 4 && dx - dy !== 2 && dy - dx !== 2) plot(x + dx - 1, y + dy - 1, c, 0.9);
+    }
+  } },
+  coins: { n: 22, draw: (p, plot, W, H, t) => {
+    const cs = cols(p.c);
+    for (let i = 0; i < countOf(p, 22); i++) {
+      const sp = 0.03 + hash(i, 3) * 0.05, x = (hash(i, 1) + 0.02 * Math.sin(t * 0.7 + i)) * W, y = fract(hash(i, 2) + t * sp) * H;
+      const wdt = Math.abs(Math.sin(t * 2.4 + i * 2.7)), c = cs[i % cs.length]; // a spinning coin: its width opens and closes
+      plot(x, y, c, 0.9); plot(x, y + 1, c, 0.9);
+      if (wdt > 0.35) { plot(x + 1, y, c, 0.8); plot(x + 1, y + 1, c, 0.8); }
+      if (wdt > 0.75) { plot(x - 1, y, c, 0.7); plot(x - 1, y + 1, c, 0.7); }
+    }
+  } },
+  wind: { n: 16, draw: (p, plot, W, H, t) => {
+    const cs = cols(p.c);
+    for (let i = 0; i < countOf(p, 16); i++) {
+      const sp = 0.12 + hash(i, 3) * 0.14, x = fract(hash(i, 1) + t * sp) * (W + 20) - 10, y = (hash(i, 2) + 0.01 * Math.sin(t + i)) * H, len = 5 + Math.floor(hash(i, 4) * 6);
+      for (let k = 0; k < len; k++) plot(x - k, y, cs[0], 0.4 * (1 - k / len));
+    }
+  } },
+};
+function countOf(p: Part, base: number): number { return Math.max(1, Math.round(base * (p.n ?? 1))); }
+
+// ---------------------------------------------------------------------------------------------- renderer
+
+export interface LoomRenderer { draw(buf: Uint32Array, t: number): void }
+
+/** Build a renderer for a scene at W×H pixels. `draw` fills the whole buffer (W*H little-endian RGBA pixels) for time t (s). */
+export function makeRenderer(scene: Scene, W: number, H: number): LoomRenderer {
+  const n = W * H;
+  const xs = new Float32Array(n), ys = new Float32Array(n), rr = new Float32Array(n), th = new Float32Array(n);
+  for (let y = 0, i = 0; y < H; y++) for (let x = 0; x < W; x++, i++) {
+    const u = (x - W / 2) / (W / 2), v = (y - H / 2) / (W / 2);
+    xs[i] = u; ys[i] = v; rr[i] = Math.hypot(u, v); th[i] = Math.atan2(v, u);
+  }
+  const palRgb = scene.pal.map(hex);
+  const pal = new Uint32Array(palRgb.map(px));
+  const field = FIELDS[scene.field], o = scene.opt ?? {}, speed = scene.speed ?? 1;
+  const last = pal.length - 1;
+  const plot: Plot = (x, y, c, a) => {
+    const ix = Math.round(x), iy = Math.round(y);
+    if (ix < 0 || iy < 0 || ix >= W || iy >= H || a <= 0.02) return;
+    const j = iy * W + ix, d = buf_ref!;
+    const q = d[j], dr = q & 255, dg = (q >> 8) & 255, db = (q >> 16) & 255, k = a > 1 ? 1 : a;
+    d[j] = px([dr + (c[0] - dr) * k, dg + (c[1] - dg) * k, db + (c[2] - db) * k]);
+  };
+  let buf_ref: Uint32Array | null = null;
+  return {
+    draw(buf, time) {
+      const t = time * speed;
+      for (let i = 0; i < n; i++) {
+        let l = Math.floor(field(xs[i], ys[i], rr[i], th[i], t, o) * pal.length);
+        if (l < 0) l = 0; else if (l > last) l = last;
+        if (rr[i] > 1.05 && l > 0) l--; // darker corners
+        buf[i] = pal[l];
+      }
+      buf_ref = buf;
+      for (const p of scene.parts ?? []) PARTS[p.s].draw(p, plot, W, H, t);
+    },
+  };
+}

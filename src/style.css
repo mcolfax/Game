@@ -1816,3 +1816,15 @@ html.stage-small .hour-card { gap: 2px; }
 /* Small screens: the run's details (satchel, Debt, seed) are on the end screen; the Collector rule stays. */
 html.stage-small .panel.right .run-info { display: none; }
 html.stage-small .panel.right .side-btn > small { display: none; }
+
+/* ---- Loom background (src/ui/loom-bg.ts): a live pixel scene behind a round, the Collector's own on their round. */
+.screen.play { position: relative; isolation: isolate; }
+.loom-bg { position: fixed; inset: 0; width: 100vw; height: 100vh; z-index: -1; pointer-events: none; image-rendering: pixelated; display: none; opacity: 1; transition: opacity 0.9s ease; }
+html.staged .loom-bg { width: 100%; height: 100%; }
+/* A soft vignette keeps the Loom and the panels readable over any scene. */
+.screen.play::after {
+  content: ''; position: fixed; inset: 0; z-index: -1; pointer-events: none;
+  background: radial-gradient(ellipse at 50% 48%, #0000 30%, #07051aa6 100%), #0b081c66;
+}
+html:has(.screen.play) { background: #0c0920; }
+body:has(.screen.play) { background: transparent; }
