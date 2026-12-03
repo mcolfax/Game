@@ -104,7 +104,7 @@ export function menuView(): string {
     ${status}
     <div class="dawn-foot">
       ${settingsToggles()}
-      ${inApp ? '<button class="btn quit-btn" data-act="quit">Quit</button>' : ''}
+      ${inApp ? '<button class="mini" data-act="check-updates">⟳ Check for updates</button><button class="btn quit-btn" data-act="quit">Quit</button>' : ''}
       <p class="fine"><span class="ver">${GAME_VERSION}</span> <span class="kbd-only">· keyboard: ↑ ↓ Enter in the menu · 1–9 select · Q W E / A S D / Z X C place · B burn · Space tally${inApp ? ' · Esc leaves fullscreen' : ''}</span></p>
     </div>
   </div>`;
@@ -385,7 +385,7 @@ export function pauseModal(): string {
       <button class="btn" data-act="help" data-from="pause">Rules</button>
       ${inRun ? '<button class="btn" data-act="patterns">Patterns</button><button class="btn" data-act="bag">Your Bag</button>' : ''}
       <button class="btn" data-act="menu">${inRun ? 'Main menu (your run is saved)' : 'Main menu'}</button>
-      ${inApp ? '<button class="btn quit-btn" data-act="quit">Quit game</button>' : ''}
+      ${inApp ? '<button class="btn" data-act="check-updates">Check for updates</button><button class="btn quit-btn" data-act="quit">Quit game</button>' : ''}
     </div>
     ${settingsToggles()}
   </div></div>`;

@@ -25,6 +25,8 @@
     "vitest": "^2.1.9"
   },
   "dependencies": {
-    "@tauri-apps/api": "^2.13.0"
+    "@tauri-apps/api": "^2.13.0",
+    "@tauri-apps/plugin-process": "^2.4.0",
+    "@tauri-apps/plugin-updater": "^2.14.1"
   }
 }

@@ -1,13 +1,15 @@
 {
   "$schema": "../gen/schemas/desktop-schema.json",
   "identifier": "default",
-  "description": "enables the default permissions, plus fullscreen toggling (Esc, F11, the menu) and Quit",
+  "description": "enables the default permissions, plus fullscreen toggling (Esc, F11, the menu), Quit, and the in-game updater (check, download, restart)",
   "windows": [
     "main"
   ],
   "permissions": [
     "core:default",
     "core:window:allow-set-fullscreen",
-    "core:window:allow-close"
+    "core:window:allow-close",
+    "updater:default",
+    "process:allow-restart"
   ]
 }

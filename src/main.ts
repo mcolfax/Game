@@ -1,6 +1,7 @@
 import { initMoonTalk, moveMenuFocus, resetMenuTalk } from './ui/moon-talk';
 import './fonts.css';
 import { initStage, refitStage } from './ui/stage';
+import { checkForUpdates, initUpdater } from './ui/updater';
 import { inApp, isFullscreen, setFullscreen, quitApp } from './ui/native';
 import './style.css';
 import type { RunState, ScoreEvent } from './game/types';
@@ -829,6 +830,7 @@ function act(name: string, el: HTMLElement, e: Event) {
     case 'portrait': S.ui.portrait = !S.ui.portrait; saveSettings(); refitStage(); render(); break;
     case 'text-size': S.ui.textSize = S.ui.textSize === 'auto' ? 'large' : S.ui.textSize === 'large' ? 'normal' : 'auto'; saveSettings(); refitStage(); render(); break;
     case 'quit': void quitApp(); break;
+    case 'check-updates': void checkForUpdates(true); break;
   }
 }
 
@@ -952,6 +954,7 @@ window.addEventListener('keydown', (e) => {
 // Keyboard hints only where there is a keyboard; playtest feedback only on the hosted page.
 initInputSensing(render);
 initGamepad(kickMusic);
+initUpdater();
 initMoonTalk();
 initPlaytest(render);
 

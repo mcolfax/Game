@@ -15,9 +15,12 @@ update themselves.
    the warning, then go to **System Settings → Privacy & Security**, scroll down, click **Open Anyway** and
    confirm. On Windows, SmartScreen may show "Windows protected your PC": click **More info**, then **Run anyway**.
 
-You only do this once. On every launch after that the game checks for a new version, downloads it in the
-background and asks **Restart now?** If you choose Later, the new version starts the next time you open the
-game. Saves are kept across updates.
+You only do this once. On every launch after that the game checks for a new version and, if there is one,
+shows a banner at the top with the download's progress (the Linux AppImage is about 150 MB), then a
+**Restart now** button. Choose Later and the new version starts the next time you open the game; close the
+game mid-download and the next launch starts it again. A failed update says why, with **Try again**. The
+main menu and pause menu also have **Check for updates**. Saves are kept across updates.
+(Versions up to 0.9.5 updated silently with no progress shown.)
 
 ## Shipping an update
 
