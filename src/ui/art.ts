@@ -9,7 +9,7 @@ for (const [path, url] of Object.entries(files)) {
   if (m) ART[`${m[1]}:${m[2]}`] = url;
 }
 
-export type ArtKind = 'trinket' | 'spirit' | 'charter' | 'pack' | 'fortune' | 'collector';
+export type ArtKind = 'trinket' | 'spirit' | 'charter' | 'pack' | 'fortune' | 'collector' | 'moon';
 
 export function artUrl(kind: ArtKind, id: string): string | null {
   return ART[`${kind}:${id}`] ?? null;

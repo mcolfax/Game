@@ -1,4 +1,8 @@
 import type { Suit } from '../game/types';
+import { artUrl } from './art';
+
+/** The Moon's moods (src/assets/art/moon/<mood>.webp); views pick one with moonMood(). */
+export type MoonMood = 'smug' | 'greedy' | 'impatient' | 'furious' | 'grin' | 'stunned' | 'laugh';
 
 // Hand-drawn-feeling suit glyphs as inline SVG (no image assets needed).
 export function suitSvg(suit: Suit, size = 40): string {
@@ -15,8 +19,10 @@ export function suitSvg(suit: Suit, size = 40): string {
   }
 }
 
-export function moonArt(): string {
-  return `<svg class="moon-art" viewBox="0 0 200 200" aria-hidden="true">
+export function moonArt(mood: MoonMood = 'smug', cls = 'moon-art'): string {
+  const url = artUrl('moon', mood);
+  if (url) return `<img class="${cls} moon-img mood-${mood}" src="${url}" alt="" draggable="false">`;
+  return `<svg class="${cls}" viewBox="0 0 200 200" aria-hidden="true">
     <defs>
       <radialGradient id="mg" cx="40%" cy="38%" r="65%"><stop offset="0" stop-color="#fff6dc"/><stop offset=".7" stop-color="#f0d79a"/><stop offset="1" stop-color="#c79a4a"/></radialGradient>
     </defs>
@@ -42,9 +48,20 @@ export function moonPath(f: number, cx = 50, cy = 50, r = 40): string {
 
 let moonUid = 0;
 /** The Moon as a debt meter: dark where still owed, lit where repaid. */
-export function moonPhaseSvg(f: number, opts: { cls?: string; size?: number; face?: boolean } = {}): string {
+export function moonPhaseSvg(f: number, opts: { cls?: string; size?: number; face?: boolean; mood?: MoonMood } = {}): string {
   const id = `mp${++moonUid}`;
   const full = f >= 0.999;
+  const url = artUrl('moon', opts.mood ?? 'smug');
+  if (url) {
+    // The illustrated Moon: a faint ghost where the debt is still owed, lit from the right as it is repaid.
+    const img = `<image href="${url}" x="9" y="9" width="82" height="82" preserveAspectRatio="xMidYMid meet"/>`;
+    return `<svg class="moon-phase has-art ${opts.cls ?? ''} ${full ? 'is-full' : ''}" viewBox="0 0 100 100" ${opts.size ? `width="${opts.size}" height="${opts.size}"` : ''} aria-hidden="true">
+    <defs><clipPath id="${id}c"><path class="mp-clip" d="${moonPath(f)}"/></clipPath></defs>
+    <circle cx="50" cy="50" r="40" class="mp-dark"/>
+    <g opacity=".16">${img}</g>
+    <g clip-path="url(#${id}c)">${img}</g>
+  </svg>`;
+  }
   return `<svg class="moon-phase ${opts.cls ?? ''} ${full ? 'is-full' : ''}" viewBox="0 0 100 100" ${opts.size ? `width="${opts.size}" height="${opts.size}"` : ''} aria-hidden="true">
     <defs>
       <radialGradient id="${id}g" cx="42%" cy="38%" r="70%"><stop offset="0" stop-color="#fff6dc"/><stop offset=".7" stop-color="#f0d79a"/><stop offset="1" stop-color="#c79a4a"/></radialGradient>

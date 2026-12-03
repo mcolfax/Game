@@ -23,7 +23,7 @@ import { charterChips, tagChips, charterInfoHtml, spiritTileInfo } from './compo
 import { artImg, collectorPic } from './art';
 import { TAG_BY_ID } from '../game/tags';
 import { tileHtml, trinketInfoHtml, trinketSlotHtml, spiritInfoHtml, ENH_INFO, SUIT_NAME, tileName, g, fortuneInfoHtml } from './components';
-import { moonArt, moonPhaseSvg } from './icons';
+import { moonArt, moonPhaseSvg, type MoonMood } from './icons';
 import { dailyReach, prettyDay, boardHtml as dailyBoardHtml } from './views-menu';
 import { touchUI } from './input';
 import { playtestMode } from './playtest';
@@ -56,10 +56,20 @@ export function moonProgress(r: RunState): { paid: number; total: number } {
   return { paid: Math.min(total, paid), total };
 }
 
+/** Which face the Moon wears: its mood darkens as the Nights run out; it grins through Collector rounds,
+ *  is stunned when you win and laughs when you lose. */
+export function moonMood(r: RunState | null): MoonMood {
+  if (!r || r.tutorial) return 'smug';
+  if (r.phase === 'victory') return 'stunned';
+  if (r.phase === 'gameover') return 'laugh';
+  if (r.phase === 'play' && activeBoss(r)) return 'grin';
+  return r.night <= 2 ? 'smug' : r.night <= 4 ? 'greedy' : r.night <= 6 ? 'impatient' : 'furious';
+}
+
 export function topbar(r: RunState | null, inShop: boolean): string {
   const mp = r && !r.tutorial ? moonProgress(r) : null;
   return `<header class="topbar">
-    <button class="brand" data-act="menu" title="${mp ? `Main menu · Debt to the Moon: ${mp.paid} of ${mp.total} rounds repaid` : 'Main menu'}">${mp ? `<span class="brand-phase">${moonPhaseSvg(mp.paid / mp.total)}</span>` : '<span class="brand-moon">☾</span>'} Debt to the Moon</button>
+    <button class="brand" data-act="menu" title="${mp ? `Main menu · Debt to the Moon: ${mp.paid} of ${mp.total} rounds repaid` : 'Main menu'}">${mp ? `<span class="brand-phase">${moonPhaseSvg(mp.paid / mp.total, { mood: moonMood(r) })}</span>` : '<span class="brand-moon">☾</span>'} Debt to the Moon</button>
     ${r ? rackHtml(r, inShop) : ''}
     <div class="settings">
       <button class="icon-btn" data-act="speed" title="Scoring speed">${S.ui.speed}×</button>
@@ -307,7 +317,7 @@ function moonLedger(r: RunState): string {
     return `<i class="${i < paid ? 'on' : i === paid ? 'on new' : ''} ${h === 2 ? 'boss' : ''}"></i>`;
   }).join('')}</span>`).join('');
   return `<div class="moon-ledger" data-from="${(paid - 1) / total}" data-to="${paid / total}">
-    ${moonPhaseSvg((paid - 1) / total, { cls: 'ml-moon', face: paid >= total })}
+    ${moonPhaseSvg((paid - 1) / total, { cls: 'ml-moon', face: paid >= total, mood: moonMood(r) })}
     <div class="ml-text"><b>${paid} of ${total}</b> rounds repaid to the Moon</div>
     <div class="ml-track">${nights}</div>
   </div>`;
@@ -682,7 +692,7 @@ export function endView(r: RunState): string {
   const hours = r.stats.hours ?? [];
   return `<div class="screen end ${won ? 'won' : 'lost'}">
     <div class="sheet">
-      ${won ? moonArt() : moonPhaseSvg(moonProgress(r).paid / moonProgress(r).total, { cls: 'moon-art end-phase' })}
+      ${won ? moonArt('stunned') : moonArt('laugh', 'moon-art end-phase')}
       <h1>${won ? 'Dawn, Debt-Free' : r.endless ? 'The Endless Night Ends' : 'The Moon Collects'}</h1>
       <p class="sub">${won ? `Eight nights paid in full${BOSS_BY_ID[r.bossId]?.finale ? `, and ${BOSS_BY_ID[r.bossId].name} sent home` : ''}. The Moon tips its hat.` : r.gameOverReason}</p>
       ${!won && r.stats.death ? `<p class="cause">${r.stats.death}</p>` : ''}

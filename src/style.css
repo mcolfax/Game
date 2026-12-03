@@ -1640,3 +1640,8 @@ table.board td:first-child { font-family: var(--mono); color: var(--muted); widt
 .screen.end .boss-tip p { margin: 0; }
 .screen.end .boss-tip .collector-art { flex: none; }
 .coll-card.unseen .collector-art { filter: brightness(0) drop-shadow(0 0 1px #8a7fa8); opacity: 0.55; }
+
+/* The illustrated Moon (src/assets/art/moon/<mood>.webp, chosen by moonMood()). */
+img.moon-img { object-fit: contain; display: block; margin-left: auto; margin-right: auto; }
+.screen.end.lost img.moon-art { filter: drop-shadow(0 0 40px #e5533a66); }
+.moon-phase.has-art .mp-dark { fill: #14112a; }
