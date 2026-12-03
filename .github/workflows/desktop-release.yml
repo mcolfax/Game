@@ -80,7 +80,7 @@ jobs:
           GH_TOKEN: ${{ secrets.RELEASES_TOKEN }}
           V: ${{ needs.check.outputs.version }}
         run: |
-          pip install pillow
+          pip install pillow numpy
           python art/steam/make_steam.py
           zip -j "steam-store-art-v$V.zip" art/steam/out/*.png
           gh release upload "v$V" "steam-store-art-v$V.zip" -R mcolfax/debt-to-the-moon-releases --clobber
@@ -134,7 +134,7 @@ jobs:
       - name: Generate installer art and app icons
         shell: bash
         run: |
-          pip install pillow
+          pip install pillow numpy
           python art/steam/make_steam.py --installer
           npm run tauri icon art/app-icon.png
 
