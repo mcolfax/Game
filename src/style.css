@@ -1646,9 +1646,9 @@ img.moon-img { object-fit: contain; display: block; margin-left: auto; margin-ri
 .screen.end.lost img.moon-art { filter: drop-shadow(0 0 40px #e5533a66); }
 .moon-phase.has-art .mp-dark { fill: #14112a; }
 
-/* ---- Round sidebar: a moneylender's ledger (visuals session). Lanterns for the night's three rounds, the debt
-   and score on a ruled paper slip, Chips on a jade counting tile and Mult as a red ink seal, counters as ledger
-   rows with drawn marks, the tithe on a red paper tag and Fortunes as talisman slips. */
+/* ---- Round sidebar (visuals session): lanterns for the night's three rounds, Chips on a jade counting tile and Mult
+   as a red ink seal, counters as quiet ledger rows with drawn marks (the dawn tithe is the last row), and Fortunes
+   on an even grid. */
 .hour-card .hour-dots { gap: 9px; padding: 0 3px; align-items: flex-start; background: linear-gradient(#0000 1px, #8a7a5a 1px 2px, #0000 2px) 0 0 / 100% 4px no-repeat; }
 .hour-card .hour-dots i { width: 12px; height: 16px; margin-top: 3px; border: none; border-radius: 45%; position: relative; background: #2c2645; box-shadow: inset 0 0 0 1px #4d4568; }
 .hour-card .hour-dots i::before, .hour-card .hour-dots i::after { content: ''; position: absolute; left: 3px; right: 3px; height: 2px; background: #8a7a5a; border-radius: 1px; }
@@ -1656,76 +1656,39 @@ img.moon-img { object-fit: contain; display: block; margin-left: auto; margin-ri
 .hour-card .hour-dots i.done { background: repeating-linear-gradient(180deg, #b0662a 0 3px, #9a5522 3px 4px); box-shadow: none; }
 .hour-card .hour-dots i.now { background: repeating-linear-gradient(180deg, #ffd27a 0 3px, #f2a845 3px 4px); box-shadow: 0 0 10px #ffb84a, 0 0 22px #ff9a3a88; }
 
-.slip {
-  --ink: #2a1d14; --ink2: #7a6448; --red: #b8321f;
-  position: relative; color: var(--ink); padding: 10px 12px 6px 18px; border-radius: 3px;
-  background:
-    linear-gradient(90deg, #0000 10px, #d0614a66 10px 11px, #0000 11px),
-    repeating-linear-gradient(180deg, #0000 0 23px, #c9b48a66 23px 24px),
-    linear-gradient(180deg, #f6ebd2, #ecdcb8);
-  box-shadow: 0 2px 0 #b89c6a, 0 10px 18px #0009; transform: rotate(-0.5deg);
-}
-.slip .ledger label, .slip .cm-total small { color: var(--ink2); }
-.slip .ledger .score { color: var(--ink); }
-.slip .ledger .of { color: var(--ink2); }
-.slip .ledger .target { color: var(--red); }
-.slip .ledger-moon { filter: drop-shadow(0 2px 3px #5a3e1a55); }
-.slip .moon-phase .mp-dark { fill: #e3d1a9; }
-.slip .moon-phase.has-art g[opacity] { opacity: 0.22; }
-.slip .cm { gap: 10px; }
-.slip .cm .chips {
-  color: #f1fff6; background: linear-gradient(180deg, #3fa67f, #2a7c5c); border: none; border-radius: 7px;
-  box-shadow: inset 0 1px 0 #8fe0bd, 0 4px 0 #1b513c, 0 6px 8px #0004;
-}
-.slip .cm .mult {
-  color: #fff3e4; background: #c2412b; border: none; border-radius: 3px; transform: rotate(-2.5deg);
-  box-shadow: inset 0 0 0 2px #c2412b, inset 0 0 0 3.5px #ffe7d488, 0 2px 4px #0004;
-}
-.slip .cm .x { color: var(--ink2); font-size: 1.3rem; }
-.slip .cm-total { color: var(--ink); }
-.slip .cm-total.pays { color: #2f7a3a; }
+.panel.left .cm { gap: 10px; }
+.panel.left .cm .chips { color: #5fd3a2; background: #111a1d; border: 1px solid #2f8a6799; border-radius: 8px; box-shadow: inset 0 -3px 0 #2f8a6766; }
+.panel.left .cm .mult { color: #ff8a6e; background: #1c1216; border: 1px solid #b9402b; border-radius: 3px; box-shadow: inset 0 0 0 3px #1c1216, inset 0 0 0 4px #b9402b88; }
 
 .counters.ledger-rows { display: flex; flex-direction: column; gap: 0; border: none; padding: 0; text-align: left; }
 .counters.ledger-rows > div { display: grid; grid-template-columns: 58px 1fr auto; align-items: center; justify-items: start; gap: 8px; padding: 6px 4px; border: none; border-bottom: 1px dashed var(--line); }
+.counters.ledger-rows > div:last-child { border-bottom: none; }
 .counters.ledger-rows > div + div { border-left: none; }
 .counters.ledger-rows label { font-size: 0.8rem; }
 .counters.ledger-rows b { font-size: 1.15rem; justify-self: end; }
+.counters.ledger-rows .row-tithe b { color: var(--gold2); font-size: 1rem; }
 .pips { display: flex; gap: 5px; align-items: center; flex-wrap: wrap; min-height: 16px; }
-.pips em { font-style: normal; font-family: var(--mono); font-size: 0.75rem; color: var(--muted); }
-.pip-tally { width: 4px; height: 16px; border-radius: 1px; background: var(--chips); box-shadow: 0 0 6px color-mix(in srgb, var(--chips) 50%, transparent); }
+.pips em { font-style: normal; font-family: var(--mono); font-size: 0.72rem; color: var(--muted); }
+.pip-tally { width: 4px; height: 16px; border-radius: 1px; background: var(--chips); }
 .pip-burn { width: 11px; height: 15px; background: var(--danger); clip-path: polygon(50% 0, 70% 30%, 85% 22%, 92% 60%, 75% 92%, 50% 100%, 25% 92%, 8% 60%, 20% 35%, 35% 45%); }
 .pip-coin { width: 15px; height: 15px; border-radius: 50%; background: var(--gold2); position: relative; box-shadow: inset 0 0 0 1.5px #b07a22; }
 .pip-coin::after { content: ''; position: absolute; inset: 5px; background: var(--panel); }
+.pip-dawn { width: 16px; height: 8px; border-radius: 8px 8px 0 0; background: #e8a94a; box-shadow: 0 1px 0 #8a7a5a; }
 
-.panel.left .tithe {
-  align-self: center; position: relative; color: #ffe9d6; background: #b8321f; padding: 5px 14px 5px 22px;
-  clip-path: polygon(12px 0, 100% 0, 100% 100%, 12px 100%, 0 50%); box-shadow: inset 0 -2px 0 #0003;
-}
-.panel.left .tithe::before { content: ''; position: absolute; left: 10px; top: 50%; width: 5px; height: 5px; margin-top: -2.5px; border-radius: 50%; background: var(--panel); }
-.panel.left .tithe b { color: #fff; }
+/* Fortunes: equal tiles on a grid, glyph and name centred; extra slots wrap into tidy rows. */
+.panel.left .ft-slots { display: grid; grid-template-columns: repeat(auto-fit, minmax(68px, 1fr)); gap: 6px; }
+.panel.left .fortune { width: auto; max-width: none; min-height: 54px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; padding: 6px 4px; text-align: center; }
+.panel.left .fortune .fn { width: 100%; text-align: center; }
 
-.panel.left .fortune:not(.empty) {
-  background: linear-gradient(180deg, #f4dc86, #e2b84e); border: none; border-radius: 2px; color: #8a1f12;
-  box-shadow: inset 0 0 0 2px #b8321f44, 0 3px 6px #0005;
-}
-.panel.left .fortune:not(.empty) .fg { color: #b8321f; }
-.panel.left .fortune:not(.empty) .fn { color: #5a1a10; }
-.panel.left .fortune.open { box-shadow: inset 0 0 0 2px #b8321f, 0 0 0 2px var(--gold2), 0 3px 6px #0005; }
 @media (max-width: 640px) {
-  /* Phones: the status strip places the debt line and the score separately, so each gets its own scrap of paper. */
-  .panel.left .slip { display: contents; }
-  .panel.left .slip > .ledger, .panel.left .slip > .cm-wrap {
-    color: #2a1d14; border-radius: 3px; padding: 4px 8px;
-    background: repeating-linear-gradient(180deg, #0000 0 15px, #c9b48a55 15px 16px), linear-gradient(180deg, #f6ebd2, #ecdcb8);
-    box-shadow: 0 2px 0 #b89c6a, 0 6px 10px #0008;
-  }
-  .panel.left .slip .cm .chips, .panel.left .slip .cm .mult { border-radius: 6px; }
   .panel.left .hour-card .hour-dots i { width: 8px; height: 11px; margin-top: 2px; }
   .counters.ledger-rows { flex-direction: row; gap: 6px; }
   .panel.left .counters.ledger-rows > div { display: flex; align-items: center; gap: 5px; padding: 2px 7px; border: 1px solid var(--line); border-radius: 9px; background: var(--bg2); }
-  .panel.left .counters.ledger-rows label, .pips em.pip-none { display: none; }
+  .panel.left .counters.ledger-rows label, .pips em, .counters.ledger-rows .row-tithe { display: none; }
   .pips { gap: 2px; min-height: 0; flex-wrap: nowrap; }
   .pip-tally { width: 3px; height: 12px; }
   .pip-burn { width: 8px; height: 11px; }
   .pip-coin { width: 12px; height: 12px; } .pip-coin::after { inset: 4px; }
+  .panel.left .ft-slots { display: flex; }
+  .panel.left .fortune { width: 34px; max-width: 34px; min-height: 28px; }
 }
