@@ -26,7 +26,7 @@ import { tileHtml, trinketInfoHtml, trinketSlotHtml, spiritInfoHtml, ENH_INFO, S
 import { moonArt, moonPath, moonPhaseSvg, type MoonMood } from './icons';
 import { failCause, failQuip, winQuip } from './moon-talk';
 import { collectorExit } from './collector-lines';
-import { dailyReach, prettyDay, boardHtml as dailyBoardHtml, pauseModal } from './views-menu';
+import { dailyReach, prettyDay, boardHtml as dailyBoardHtml, pauseModal, quickRefHtml, inboxModal } from './views-menu';
 import { touchUI } from './input';
 import { playtestMode } from './playtest';
 import { esc } from './components';
@@ -136,7 +136,7 @@ function pips(n: number, cls: string, max = 8): string {
 
 function leftPanel(r: RunState): string {
   const f = Math.min(1, r.score / Math.max(1, r.target));
-  return `<aside class="panel left">
+  return `<aside class="panel left ${r.hour === 2 ? 'boss-hour' : ''}">
     ${hourCard(r)}
     <div class="ledger" title="Pay the round's debt before your Tallies run out. The moon fills as you pay.">
       <span class="ledger-moon">${moonPhaseSvg(f, { size: 54, mood: moonMood(r) })}</span>
@@ -198,9 +198,6 @@ function rightPanel(r: RunState): string {
       <span class="sb-head"><b>Bag</b><span class="bag-num">${left.length}<small>/${r.bag.length}</small></span><kbd>V</kbd></span>
       <span class="bag-suits">${bySuit.filter((x) => x.n || x.su !== 'omen').map((x) => `<span class="bs suit-${x.su}" title="${SUIT_NAME[x.su]}s left">${x.su === 'omen' ? '✦' : suitSvg(x.su, 14)}<b>${x.n}</b></span>`).join('')}${sp.length ? `<span class="bs bs-spirit" title="Spirit Tiles left">${g('✺')}<b>${spLeft}</b></span>` : ''}</span>
     </button>
-    <div class="spirit-strip" title="Spirit Tiles in your bag">
-      ${sp.map((t) => `<span class="sp-chip rar-${SPIRIT_BY_ID[t.spirit!.id].rarity}" data-tip="tile:${t.id}">${artIcon('spirit', t.spirit!.id, g(SPIRIT_BY_ID[t.spirit!.id].glyph))}</span>`).join('') || '<span class="muted">No Spirit Tiles yet</span>'}
-    </div>
     ${tonightCard(r)}
     ${r.tutorial ? '' : runInfoCard(r)}
   </aside>`;
@@ -790,9 +787,22 @@ function winEndView(r: RunState): string {
         <button class="btn" data-act="new-run">New Run</button>
         <button class="btn" data-act="retry">Retry Seed</button>
         <button class="btn" data-act="menu">Main Menu</button>
+        <button class="btn end-details-btn" data-act="run-details">Run details</button>
         ${playtestMode() === 'on' ? '<button class="btn" data-act="feedback">✎ How was that run?</button>' : ''}
       </div>
-      ${runChart(hours)}
+      <div class="end-details">${runDetailsHtml(r)}</div>
+    </div>
+  </div>`;
+}
+
+/**
+ * The run's chart, stats and final bag. Below the summary on a scrolling page; on the stage (where screens
+ * never scroll) it opens in its own window from the "Run details" button instead.
+ */
+export function runDetailsHtml(r: RunState): string {
+  const sat = SATCHEL_BY_ID[r.satchelId];
+  const hours = r.stats.hours ?? [];
+  return `${runChart(hours)}
       <div class="end-grid">
         ${r.stats.best ? bestTallyHtml(r.stats.best) : ''}
         <ul class="stats">
@@ -802,9 +812,7 @@ function winEndView(r: RunState): string {
           <li><span>Seed</span><b>${r.seedText}</b></li>
         </ul>
       </div>
-      ${finalBagHtml(r)}
-    </div>
-  </div>`;
+      ${finalBagHtml(r)}`;
 }
 
 /** Eight small moons: the nights paid in full, the night the run fell on (red), and those never reached. */
@@ -819,7 +827,6 @@ function fallenMoons(night: number): string {
 /** The screen after a lost run: the Moon's one parting line, a stamped statement of account, and what to learn from it. */
 function lostEndView(r: RunState): string {
   const sat = SATCHEL_BY_ID[r.satchelId];
-  const hours = r.stats.hours ?? [];
   const cause = failCause(r.gameOverReason, r.hour);
   const boss = cause === 'collector' ? BOSS_BY_ID[r.bossId] : undefined;
   const tithe = r.reward?.tithe ?? 0;
@@ -866,22 +873,11 @@ function lostEndView(r: RunState): string {
         <button class="btn primary big" data-act="new-run">New Run</button>
         <button class="btn" data-act="retry">Retry Seed</button>
         <button class="btn" data-act="menu">Main Menu</button>
+        <button class="btn end-details-btn" data-act="run-details">Run details</button>
         ${playtestMode() === 'on' ? '<button class="btn" data-act="feedback">✎ How was that run?</button>' : ''}
       </div>
       ${unlockedNowHtml()}
-      ${runChart(hours)}
-      <div class="end-grid">
-        ${r.stats.best ? bestTallyHtml(r.stats.best) : ''}
-        <ul class="stats">
-          <li><span>Reached</span><b>Night ${r.night} · ${HOUR_NAMES[r.hour]}</b></li>
-          <li><span>Satchel · Debt</span><b>${sat.name} · ${r.debt}</b></li>
-          <li><span>Tallies · Fortunes used</span><b>${r.stats.tallies} · ${r.stats.fortunesUsed}</b></li>
-          <li><span>Most lines in one Tally</span><b>${r.stats.bestLines}</b></li>
-          <li><span>Gold earned</span><b>$${r.stats.goldEarned}</b></li>
-          <li><span>Seed</span><b>${r.seedText}</b></li>
-        </ul>
-      </div>
-      ${finalBagHtml(r)}
+      <div class="end-details">${runDetailsHtml(r)}</div>
     </div>
   </div>`;
 }
@@ -911,6 +907,17 @@ export function modalHtml(): string {
   const m = S.ui.modal;
   if (!m) return '';
   if (m === 'pause') return pauseModal();
+  if (m === 'inbox') return inboxModal();
+  if (m === 'quick-ref') {
+    return `<div class="overlay" data-act="close-bg"><div class="sheet quick-ref-sheet">${quickRefHtml()}
+      <div class="row-actions"><button class="btn primary" data-act="close">Close</button></div></div></div>`;
+  }
+  if (m === 'run-details' && S.run) {
+    return `<div class="overlay" data-act="close-bg"><div class="sheet run-details-sheet">
+      <h2>Run details</h2>${runDetailsHtml(S.run)}
+      <div class="row-actions"><button class="btn primary" data-act="close">Close</button></div>
+    </div></div>`;
+  }
   if (m === 'help') {
     return `<div class="overlay" data-act="close-bg"><div class="sheet help">
       <h2>How to Play</h2>${rulesHtml()}
@@ -944,17 +951,16 @@ export function modalHtml(): string {
   const remainingOnly = live && !erasing && S.ui.bagView === 'remaining';
   const shown = (t: Tile) => !remainingOnly || inPile.has(t.id);
   const faded = (id: number) => (live && !inPile.has(id) ? 'drawn' : '');
-  const sp = r.bag.filter((t) => t.spirit && shown(t));
-  const spiritRow = sp.length && !erasing
-    ? `<div class="bag-row"><h4>Spirit Tiles · ${sp.length}/${spiritSlots(r)}</h4><div class="bag-tiles">${sp.map((t) => tileHtml(t, { cls: `mini-tile ${faded(t.id)}` })).join('')}</div></div>`
-    : '';
+  // Spirit Tiles sit in their own suit's section, after the plain tiles of the same rank.
   const groups = (['coin', 'moon', 'knot', 'omen'] as const).map((s) => {
-    const ts = r.bag.filter((t) => t.suit === s && !t.spirit && shown(t)).sort((a, b) => a.rank - b.rank);
+    const ts = r.bag.filter((t) => t.suit === s && shown(t) && !(erasing && t.spirit)).sort((a, b) => a.rank - b.rank || +!!a.spirit - +!!b.spirit);
     if (!ts.length) return '';
-    return `<div class="bag-row"><h4>${SUIT_NAME[s]}s · ${ts.length}</h4><div class="bag-tiles">${ts.map((t) =>
-      tileHtml(t, { cls: `mini-tile ${faded(t.id)} ${erasing ? 'erasable' : ''}`, attrs: erasing ? `data-act="erase" data-id="${t.id}"` : '' }),
+    const nsp = ts.filter((t) => t.spirit).length;
+    return `<div class="bag-row"><h4>${SUIT_NAME[s]}s · ${ts.length}${nsp ? ` <small class="bag-sp-count">incl. ${nsp} Spirit${nsp > 1 ? 's' : ''}</small>` : ''}</h4><div class="bag-tiles">${ts.map((t) =>
+      tileHtml(t, { cls: `mini-tile ${faded(t.id)} ${erasing && !t.spirit ? 'erasable' : ''}`, attrs: erasing ? `data-act="erase" data-id="${t.id}"` : '' }),
     ).join('')}</div></div>`;
   }).join('');
+  const spAll = spirits(r).length;
   return `<div class="overlay" data-act="close-bg"><div class="sheet bag">
     <h2>${erasing ? `Erase a tile ($${price(r, ERASER_COST)})` : 'Your Bag'}</h2>
     ${live && !erasing ? `<nav class="tabs bag-tabs">
@@ -962,7 +968,7 @@ export function modalHtml(): string {
         <button class="tab ${remainingOnly ? '' : 'on'}" data-act="bag-view" data-id="all">Whole bag · ${r.bag.length}</button></nav>` : ''}
     <p class="sub">${erasing ? 'Choose a plain tile to remove forever. Thinner bags mean likelier patterns. (Sell spirits from the shelf instead.)' : live ? (remainingOnly ? 'Tiles still in the draw pile this round. Your hand, the Loom and burned tiles come back next round.' : 'Faded tiles are already drawn this round.') + ' Hover or hold a tile to inspect it.' : `${r.bag.length} tiles. Every round starts with the whole bag shuffled.`}</p>
     ${erasing ? '' : bagGrid(remainingOnly ? r.drawPile : r.bag, r.bag)}
-    ${spiritRow}${groups}
+    ${erasing ? '' : `<p class="bag-sp-slots">Spirit Tiles: ${spAll} of ${spiritSlots(r)} slots</p>`}${groups}
     <button class="btn" data-act="close">Close</button>
   </div></div>`;
 }

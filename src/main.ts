@@ -23,7 +23,7 @@ import { lockedContent, isUnlocked, KIND_LABEL } from './game/unlocks';
 import { sfx, setMuted, preloadMusic, startMusic, stopMusic, setMood, duckMusic, musicState } from './ui/audio';
 import { shake, traceLine, callout, calloutBelow, coinBurst, paidStamp, hitPulse, fortuneCast, playMoonLedger, LINE_CELLS } from './ui/juice';
 import { SPIRIT_BY_ID } from './game/spirits';
-import { S, saveSettings, type CollectionTab, type Screen } from './ui/store';
+import { S, saveSettings, type CollectionTab, type RecordsTab, type Screen } from './ui/store';
 import { playView, shopView, endView, modalHtml, projectionHtml } from './ui/views-game';
 import { menuView, setupView, trainingView, collectionView, recordsView, challengesView } from './ui/views-menu';
 import { coachHtml, tutAdvance, tutEvent, tutNext, tutHighlight, startLesson } from './ui/tutorial';
@@ -714,9 +714,12 @@ function act(name: string, el: HTMLElement, e: Event) {
       startRun(undefined, undefined, el.dataset.id!);
       break;
     }
-    case 'col-tab': S.ui.collectionTab = el.dataset.id as CollectionTab; render(); break;
+    case 'col-tab': S.ui.collectionTab = el.dataset.id as CollectionTab; S.ui.collectionPage = 0; S.ui.collectionPick = null; render(); break;
+    case 'col-page': S.ui.collectionPage = Math.max(0, Number(el.dataset.n)); S.ui.collectionPick = null; render(); break;
+    case 'col-pick': S.ui.collectionPick = el.dataset.id!; render(); break;
     case 'col-level': S.ui.collectionLevel = Number(el.dataset.lv); render(); break;
-    case 'pick-satchel': S.ui.setup.satchelId = el.dataset.id!; sfx.select(); render(); break;
+    case 'pick-satchel': S.ui.setup.satchelId = el.dataset.id!; S.ui.setupPeek = null; sfx.select(); render(); break;
+    case 'peek-satchel': S.ui.setupPeek = el.dataset.id!; render(); break;
     case 'pick-debt': S.ui.setup.debt = Number(el.dataset.lv); sfx.select(); render(); break;
     case 'start': startRun(); break;
     case 'new-run': S.run = null; go('setup'); break;
@@ -844,6 +847,11 @@ function act(name: string, el: HTMLElement, e: Event) {
     case 'portrait': S.ui.portrait = !S.ui.portrait; saveSettings(); refitStage(); render(); break;
     case 'text-size': S.ui.textSize = S.ui.textSize === 'auto' ? 'large' : S.ui.textSize === 'large' ? 'normal' : 'auto'; saveSettings(); refitStage(); render(); break;
     case 'quit': void quitApp(); break;
+    case 'rec-tab': S.ui.recordsTab = el.dataset.id as RecordsTab; S.ui.recordsPage = 0; if (S.ui.recordsTab === 'leaderboard') refreshBoard(S.ui.boardDay || dailyKey()); render(); break;
+    case 'rec-page': S.ui.recordsPage = Math.max(0, Number(el.dataset.n)); render(); break;
+    case 'inbox': S.ui.modal = 'inbox'; refreshInbox(); render(); break;
+    case 'quick-ref': S.ui.modal = 'quick-ref'; render(); break;
+    case 'run-details': S.ui.modal = 'run-details'; render(); break;
     case 'check-updates': void checkForUpdates(true); break;
   }
 }
