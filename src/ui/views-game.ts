@@ -23,7 +23,8 @@ import { charterChips, tagChips, charterInfoHtml, spiritTileInfo } from './compo
 import { artImg, artIcon, collectorPic } from './art';
 import { TAG_BY_ID } from '../game/tags';
 import { tileHtml, trinketInfoHtml, trinketSlotHtml, spiritInfoHtml, ENH_INFO, SUIT_NAME, tileName, g, fortuneInfoHtml } from './components';
-import { moonArt, moonPhaseSvg, type MoonMood } from './icons';
+import { moonArt, moonPath, moonPhaseSvg, type MoonMood } from './icons';
+import { failCause, failQuip } from './moon-talk';
 import { dailyReach, prettyDay, boardHtml as dailyBoardHtml } from './views-menu';
 import { touchUI } from './input';
 import { playtestMode } from './playtest';
@@ -694,8 +695,14 @@ function dailyEndHtml(r: RunState): string {
   </div>`;
 }
 
+function unlockedNowHtml(): string {
+  return S.unlockedNow.length ? `<div class="unlocks"><h3>Unlocked for every future run</h3><div class="unlock-cards">${S.unlockedNow.map((u) => `<div class="unlock-card k-${u.kind}">
+          <span class="u-glyph">${u.kind === 'debt' ? g(u.glyph) : artIcon(u.kind, u.id, g(u.glyph))}</span><small>${u.kind === 'debt' ? 'Debt level' : KIND_LABEL[u.kind]}</small><b>${u.name}</b><p>${u.cond}</p></div>`).join('')}</div></div>` : '';
+}
+
 export function endView(r: RunState): string {
   const won = r.phase === 'victory';
+  if (!won) return lostEndView(r);
   const sat = SATCHEL_BY_ID[r.satchelId];
   const hours = r.stats.hours ?? [];
   return `<div class="screen end ${won ? 'won' : 'lost'}">
@@ -706,8 +713,7 @@ export function endView(r: RunState): string {
       ${!won && r.stats.death ? `<p class="cause">${r.stats.death}</p>` : ''}
       ${!won && r.hour === 2 && !r.gameOverReason.includes('tithe') && BOSS_TIPS[r.bossId] ? `<div class="boss-tip">${collectorPic(r.bossId, '', 'lg')}<p><b>How to beat ${BOSS_BY_ID[r.bossId].name}:</b> ${BOSS_TIPS[r.bossId]}</p></div>` : ''}
       ${r.daily ? dailyEndHtml(r) : ''}
-      ${S.unlockedNow.length ? `<div class="unlocks"><h3>Unlocked for every future run</h3><div class="unlock-cards">${S.unlockedNow.map((u) => `<div class="unlock-card k-${u.kind}">
-          <span class="u-glyph">${u.kind === 'debt' ? g(u.glyph) : artIcon(u.kind, u.id, g(u.glyph))}</span><small>${u.kind === 'debt' ? 'Debt level' : KIND_LABEL[u.kind]}</small><b>${u.name}</b><p>${u.cond}</p></div>`).join('')}</div></div>` : ''}
+      ${unlockedNowHtml()}
       <div class="title-actions">
         ${won ? '<button class="btn primary big" data-act="endless">Keep Weaving (Endless) →</button>' : ''}
         <button class="btn ${won ? '' : 'primary big'}" data-act="new-run">New Run</button>
@@ -715,6 +721,85 @@ export function endView(r: RunState): string {
         <button class="btn" data-act="menu">Main Menu</button>
         ${playtestMode() === 'on' ? '<button class="btn" data-act="feedback">✎ How was that run?</button>' : ''}
       </div>
+      ${runChart(hours)}
+      <div class="end-grid">
+        ${r.stats.best ? bestTallyHtml(r.stats.best) : ''}
+        <ul class="stats">
+          <li><span>Reached</span><b>Night ${r.night} · ${HOUR_NAMES[r.hour]}</b></li>
+          <li><span>Satchel · Debt</span><b>${sat.name} · ${r.debt}</b></li>
+          <li><span>Tallies · Fortunes used</span><b>${r.stats.tallies} · ${r.stats.fortunesUsed}</b></li>
+          <li><span>Most lines in one Tally</span><b>${r.stats.bestLines}</b></li>
+          <li><span>Gold earned</span><b>$${r.stats.goldEarned}</b></li>
+          <li><span>Seed</span><b>${r.seedText}</b></li>
+        </ul>
+      </div>
+      ${finalBagHtml(r)}
+    </div>
+  </div>`;
+}
+
+/** Eight small moons: the nights paid in full, the night the run fell on (red), and those never reached. */
+function fallenMoons(night: number): string {
+  return `<ol class="fall-moons" aria-label="Fell on night ${night} of ${NIGHTS}">${Array.from({ length: NIGHTS }, (_, i) => {
+    const st = i + 1 < night ? 'done' : i + 1 === night ? 'fall' : 'todo';
+    const path = moonPath(st === 'todo' ? 0 : st === 'fall' ? 0.4 : 1);
+    return `<li class="${st}"><svg viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="40" class="dk"/>${path ? `<path d="${path}" class="lit"/>` : ''}</svg></li>`;
+  }).join('')}</ol>`;
+}
+
+/** The screen after a lost run: the Moon's one parting line, a stamped statement of account, and what to learn from it. */
+function lostEndView(r: RunState): string {
+  const sat = SATCHEL_BY_ID[r.satchelId];
+  const hours = r.stats.hours ?? [];
+  const cause = failCause(r.gameOverReason, r.hour);
+  const boss = cause === 'collector' ? BOSS_BY_ID[r.bossId] : undefined;
+  const tithe = r.reward?.tithe ?? 0;
+  // [what was asked, what the run had, label of the have-row, unit]
+  const owed = cause === 'tithe' ? tithe : r.target;
+  const had = cause === 'tithe' ? r.gold : r.score;
+  const short = Math.max(0, owed - had);
+  const rows: [string, string][] = cause === 'bag'
+    ? [['Tiles left to draw', '0']]
+    : [[cause === 'tithe' ? 'Tithe due' : boss ? `${boss.name} wanted` : `${HOUR_NAMES[r.hour]} wanted`, `${cause === 'tithe' ? '$' : ''}${fmt(owed)}`], [cause === 'tithe' ? 'Gold in hand' : 'Woven', `${cause === 'tithe' ? '$' : ''}${fmt(had)}`]];
+  const stamp = cause === 'tithe' ? 'SHORT' : cause === 'bag' ? 'EMPTY' : 'UNPAID';
+  const mood: MoonMood = cause === 'tithe' ? 'smug' : cause === 'bag' ? 'grin' : 'laugh';
+  r.stats.quip ||= failQuip({ reason: r.gameOverReason, hour: r.hour, night: r.night, boss: boss?.name ?? 'The Collector', short: cause === 'tithe' ? `$${fmt(short)}` : fmt(short) });
+  const tip = boss && BOSS_TIPS[boss.id] ? BOSS_TIPS[boss.id] : r.stats.death;
+  const teachName = boss ? boss.name : cause === 'tithe' ? 'The tithe' : cause === 'bag' ? 'The empty bag' : `${HOUR_NAMES[r.hour]} unpaid`;
+  const sub = boss ? `Collector · Night ${r.night}` : 'What went wrong';
+  return `<div class="screen end lost lost-v2">
+    <div class="sheet">
+      <div class="lost-hero">
+        ${moonArt(mood, 'moon-art lost-moon')}
+        <div class="lost-bubble" role="status"><div class="who">The Moon</div><p>${esc(r.stats.quip)}</p></div>
+      </div>
+      <h1>${r.endless ? 'The Endless Night Ends' : 'The Moon Collects'}</h1>
+      <p class="lost-reach">Fell on <b>Night ${r.night}</b> · ${HOUR_NAMES[r.hour]} · ${sat.name}, Debt ${r.debt}</p>
+      <div class="lost-board">
+        <section class="stmt" aria-label="Statement of account">
+          <div class="st-head"><h2>Statement of account<br>Night ${r.night} of ${NIGHTS}</h2><div class="stamp">${stamp}</div></div>
+          <dl class="st-rows">
+            <div class="paid"><dt>Nights settled</dt><span class="lead"></span><dd>${r.night - 1} of ${NIGHTS}</dd></div>
+            ${rows.map(([k, v]) => `<div><dt>${k}</dt><span class="lead"></span><dd>${v}</dd></div>`).join('')}
+            <div class="short"><dt>${cause === 'bag' ? 'Tallies unplayed' : 'Still owed'}</dt><span class="lead"></span><dd>${cause === 'bag' ? r.talliesLeft : `${cause === 'tithe' ? '$' : ''}${fmt(short)}`}</dd></div>
+          </dl>
+          <div class="st-track"><div class="cap"><span>The eight nights</span><span>${r.night - 1} paid · fell on ${r.night}</span></div>${fallenMoons(r.night)}</div>
+        </section>
+        <aside class="teach ${boss ? '' : 'moonish'}">
+          ${boss ? collectorPic(boss.id, '', 'lg') : moonArt(mood, 'moon-art teach-moon')}
+          <h3>${teachName}</h3>
+          <div class="sub">${sub}</div>
+          <p class="tip"><b>${boss ? `How to beat ${boss.name}:` : 'Next time:'}</b> ${tip}</p>
+        </aside>
+      </div>
+      ${r.daily ? dailyEndHtml(r) : ''}
+      <div class="title-actions">
+        <button class="btn primary big" data-act="new-run">New Run</button>
+        <button class="btn" data-act="retry">Retry Seed</button>
+        <button class="btn" data-act="menu">Main Menu</button>
+        ${playtestMode() === 'on' ? '<button class="btn" data-act="feedback">✎ How was that run?</button>' : ''}
+      </div>
+      ${unlockedNowHtml()}
       ${runChart(hours)}
       <div class="end-grid">
         ${r.stats.best ? bestTallyHtml(r.stats.best) : ''}

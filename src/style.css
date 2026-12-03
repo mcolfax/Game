@@ -215,6 +215,60 @@ html.staged .screen.dawn {
 @container dawn (max-height: 780px) { .dawn-foot .fine .kbd-only { display: none; } .dawn-status { padding: 12px 14px; } .dawn-status dl { gap: 6px; } .dawn-nights { margin-bottom: 8px; } .dawn-bubble p { font-size: .98rem; } }
 @media (prefers-reduced-motion: reduce) { .dawn-bubble, .dawn-list::after { transition: none; } }
 
+
+/* ---------- run lost: the Moon's parting word, a stamped statement, and the lesson ---------- */
+.screen.end.lost-v2 .sheet { max-width: 880px; }
+.lost-hero { display: grid; grid-template-columns: 150px minmax(0, 1fr); gap: 18px; align-items: center; max-width: 700px; margin: 0 auto; text-align: left; }
+.lost-hero .lost-moon { width: 150px; height: 150px; animation: none; }
+.lost-bubble { position: relative; background: var(--panel); border: 1px solid var(--line); border-radius: 16px; padding: 12px 20px; height: 132px; display: flex; flex-direction: column; justify-content: center; gap: 4px; overflow: hidden; }
+.lost-bubble::before { content: ''; position: absolute; left: -7px; top: 50%; width: 12px; height: 12px; margin-top: -6px; background: var(--panel); border-left: 1px solid var(--line); border-bottom: 1px solid var(--line); transform: rotate(45deg); }
+.lost-bubble .who { font-family: var(--mono); font-size: .62rem; letter-spacing: .12em; text-transform: uppercase; color: var(--gold); }
+.lost-bubble p { margin: 0; font-family: var(--display); font-style: italic; font-size: 1.3rem; line-height: 1.3; overflow: hidden; }
+.screen.end.lost-v2 h1 { margin: 18px 0 6px; font-size: clamp(1.9rem, 5vw, 2.9rem); line-height: 1; }
+.lost-reach { margin: 0; font-family: var(--mono); font-size: .76rem; color: var(--muted); }
+.lost-reach b { color: var(--gold2); font-weight: 600; }
+.lost-board { display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr); gap: 22px; margin: 24px auto 14px; text-align: left; align-items: stretch; }
+.stmt { position: relative; background: linear-gradient(180deg, #241d3f, #1d1835); border: 1px solid var(--line); border-radius: 6px; padding: 18px 22px 20px; box-shadow: 0 16px 34px #0008; }
+.stmt::before { content: ''; position: absolute; inset: 6px; border: 1px solid rgba(232, 176, 74, .22); border-radius: 3px; pointer-events: none; }
+.stmt .st-head { display: flex; justify-content: space-between; align-items: center; gap: 12px; margin-bottom: 14px; }
+.stmt .st-head h2 { margin: 0; font-family: var(--mono); font-size: .66rem; letter-spacing: .2em; text-transform: uppercase; color: var(--gold); font-weight: 600; line-height: 1.5; }
+.stmt .stamp { flex: none; transform: rotate(-6deg); border: 3px solid var(--danger); color: var(--danger); border-radius: 8px; padding: 1px 12px; font: 800 1.25rem var(--display); letter-spacing: .14em; background: #e5533a12; }
+.st-rows { display: grid; gap: 9px; margin: 0; }
+.st-rows div { display: flex; align-items: baseline; gap: 8px; }
+.st-rows dt { color: var(--muted); font-size: .9rem; }
+.st-rows .lead { flex: 1; border-bottom: 1px dotted var(--line); transform: translateY(-3px); min-width: 8px; }
+.st-rows dd { margin: 0; font-family: var(--mono); font-weight: 600; font-size: .88rem; text-align: right; }
+.st-rows .paid dd { color: var(--chips); }
+.st-rows .short dd { color: var(--danger); font-size: 1.15rem; }
+.st-rows .short dt { color: var(--ink); font-weight: 700; }
+.st-track { margin-top: 16px; }
+.st-track .cap { display: flex; justify-content: space-between; gap: 8px; font-family: var(--mono); font-size: .62rem; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); margin-bottom: 6px; }
+.fall-moons { list-style: none; display: grid; grid-template-columns: repeat(8, 1fr); gap: 5px; padding: 0; margin: 0; }
+.fall-moons svg { width: 100%; height: auto; display: block; }
+.fall-moons .dk { fill: #17142c; stroke: var(--line); stroke-width: 4; }
+.fall-moons .lit { fill: #cdbb86; }
+.fall-moons .fall .dk { stroke: var(--danger); }
+.fall-moons .fall .lit { fill: #8b3a2b; }
+.fall-moons .fall { filter: drop-shadow(0 0 6px rgba(229, 83, 58, .7)); }
+.lost-board .teach { border: 1px solid #e5533a55; background: #e5533a0f; border-radius: 14px; padding: 16px; display: grid; gap: 10px; align-content: start; justify-items: center; text-align: center; }
+.lost-board .teach > img, .lost-board .teach > .collector-pic { width: 132px; height: 132px; }
+.lost-board .teach .teach-moon { width: 112px; height: 112px; animation: none; filter: grayscale(.3); }
+.lost-board .teach h3 { margin: 0; font-size: 1.2rem; font-weight: 800; text-align: center; }
+.lost-board .teach .sub { font-family: var(--mono); font-size: .64rem; letter-spacing: .1em; text-transform: uppercase; color: var(--danger); margin-top: -4px; }
+.lost-board .teach .tip { margin: 0; text-align: left; font-size: .93rem; line-height: 1.45; border-top: 1px solid #e5533a44; padding-top: 10px; }
+.lost-board .teach .tip b { color: var(--gold2); }
+.lost-board .teach.moonish { border-color: #e8b04a55; background: #e8b04a0f; }
+.lost-board .teach.moonish .sub { color: var(--gold); }
+@media (max-width: 700px) { .lost-board { grid-template-columns: minmax(0, 1fr); } }
+@media (max-width: 560px) {
+  .lost-hero { grid-template-columns: 88px minmax(0, 1fr); gap: 12px; }
+  .lost-hero .lost-moon { width: 88px; height: 88px; }
+  .lost-bubble { height: 124px; padding: 10px 14px; }
+  .lost-bubble p { font-size: 1.08rem; }
+  .stmt { padding: 16px 14px; }
+  .stmt .st-head { align-items: flex-start; }
+}
+
 /* ---------- play layout ---------- */
 .screen.play, .screen.shop {
   min-height: 100vh;

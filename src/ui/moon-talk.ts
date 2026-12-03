@@ -11,9 +11,11 @@
 
 export type TalkKey =
   | 'continue' | 'new' | 'daily' | 'challengesLocked' | 'challengesOpen'
-  | 'training' | 'collection' | 'records' | 'rules';
+  | 'training' | 'collection' | 'records' | 'rules'
+  // The Moon's parting words when a run is lost (see failQuip): by how it ended, plus early and late falls.
+  | 'failCollector' | 'failHour' | 'failTithe' | 'failBag' | 'failEarly' | 'failLate';
 
-/** {n} is replaced with the night of the saved run. */
+/** {n} is the night; on the fail screen {boss} is the Collector's name and {short} how far short the run fell. */
 export const MOON_LINES: Record<TalkKey, string[]> = {
   continue: [
     'Night {n} already? I remember every coin you still owe.',
@@ -173,6 +175,94 @@ export const MOON_LINES: Record<TalkKey, string[]> = {
     "Seals, Fortunes, Spirits. There's more to learn than you'd think.",
     'Every rule here exists to help you. Mostly.',
   ],
+  failCollector: [
+    'So close. Do remember that closeness pays nothing.',
+    '{boss} sends regards. And an invoice.',
+    "You were {short} short. I'd call that a rounding error if I were kind.",
+    "The Collector doesn't do charity. Neither do I.",
+    "I'll keep your satchel warm. For a fee.",
+    'Night {n}. Brave. Brief, but brave.',
+    '{boss} left happy. I\'m told that\'s rare.',
+    'You should see your face. I have, and I treasure it.',
+    'A Collector always gets paid. Sometimes in lessons.',
+    '{boss} has a long memory. Mine is longer.',
+    'Another Collector sent home satisfied. Thank you for your service.',
+    "Don't look so glum. The ledger looks delightful.",
+    "Hand them the tiles, they'll hand you a lesson.",
+    'You wove well. Just not well enough. Such is commerce.',
+    'There is always the next night. For someone else, today.',
+    "It's only debt. Eternal, compounding debt.",
+  ],
+  failHour: [
+    'Short again. The ledger is nothing if not consistent.',
+    "You were {short} short. I'll round up. In my favor.",
+    'The hour ended. You, regrettably, did not finish.',
+    'Night {n}, and already out of road.',
+    'The clock is the only creditor that never negotiates. Except me.',
+    "Close doesn't count. I checked.",
+    "I'd say 'better luck next time', but luck is mine to allot.",
+    "Every hour has a price. This one was a little out of your range.",
+    "You'll have wanted a few more lines about now.",
+    'A lovely attempt, charmingly insufficient.',
+    'Debt is patient. You, evidently, are not.',
+    'The Loom is quiet. So, I imagine, is your pride.',
+    "Weave faster, or weave wiser. I'm indifferent. Both pay me.",
+    "Don't worry. The tiles will be shuffled again soon.",
+    "It's a long game. Longer than you lasted.",
+    'I will remember this evening fondly. You may not.',
+  ],
+  failTithe: [
+    'My tithe grows. Your gold, less so.',
+    'You spent it all? Bold. Wrong, but bold.',
+    'Keep some gold back next time. Hope is not currency.',
+    '{short} short of my tithe. How very you.',
+    'The Night Market was lovely, wasn\'t it? Shame about the bill.',
+    'Interest has no sense of humor. Neither do I, tonight.',
+    'Saving is a skill. You have other skills.',
+    'I did warn you. In small print.',
+    'A purse emptied on trinkets is a purse emptied.',
+    "You can't tithe in good intentions. I tried.",
+    'I do admire a spender. Specifically, yours.',
+    'The tithe is not a suggestion. It is a tithe.',
+    'You shopped like a gambler and paid like a poet.',
+    'Every coin you spent made my night. Thank you.',
+    'The ledger sums to one thing: you owe me.',
+    'Next time, a little prudence. I find it so hard to enjoy.',
+  ],
+  failBag: [
+    'An empty bag is a very honest bag.',
+    'Out of tiles and out of ideas. Efficient!',
+    'You wove until there was nothing left to weave.',
+    'Next time, keep a tile or two in reserve. For appearances.',
+    'A bag that runs dry is a lesson wearing a hat.',
+    'Nothing left to draw. How poetic. How final.',
+    'Burn less, weave more. Or so the sages say.',
+    'I almost felt sorry. Almost.',
+    'You emptied the bag. The bag will not forget.',
+    'Even the Loom needs raw material. Who knew?',
+    'No tiles, no lines, no mercy.',
+    "That's the bottom of the bag. And of your plan.",
+    'The tiles were not infinite. I did say.',
+    'Spent. Every last tile. A thorough waste.',
+    'The bag is empty, the ledger is not.',
+    'Count your tiles next time. Counting is free.',
+  ],
+  failEarly: [
+    'Night {n}? We had barely been introduced.',
+    "Already? I hadn't even warmed up the ledger.",
+    'Night {n}. A bold start. A short one.',
+    'The market has barely opened. Do come again.',
+    "Don't fret. Everyone starts with a small failure.",
+    'So early! The tithe is almost embarrassed for you.',
+  ],
+  failLate: [
+    'Night {n}. So close to dawn. I do love a near thing.',
+    'Almost out of debt. Almost is my favorite word.',
+    'Night {n}. You made it far. Farther than most. I mean it.',
+    'So near the end. The ending, naturally, was mine.',
+    'You nearly had me. I nearly worried.',
+    'What a fall from that height. Magnificent.',
+  ],
 };
 
 // ---------- the shuffle bag ----------
@@ -204,7 +294,7 @@ function saveBags(): void {
 export function _forgetBagCache(): void { bags = null; }
 
 /** The next line for an item. Every line plays once before any repeats; a new bag never opens on the last line played. */
-export function pickLine(key: TalkKey, ctx: { night?: number } = {}, rnd: () => number = Math.random): string {
+export function pickLine(key: TalkKey, ctx: { night?: number; boss?: string; short?: string } = {}, rnd: () => number = Math.random): string {
   const pool = MOON_LINES[key];
   const all = loadBags();
   const bag = all[key] ?? (all[key] = { rest: [], last: -1 });
@@ -217,7 +307,7 @@ export function pickLine(key: TalkKey, ctx: { night?: number } = {}, rnd: () => 
   }
   bag.last = bag.rest.pop()!;
   saveBags();
-  return pool[bag.last].replace('{n}', String(ctx.night ?? 1));
+  return pool[bag.last].replace('{n}', String(ctx.night ?? 1)).replace('{boss}', ctx.boss ?? 'The Collector').replace('{short}', ctx.short ?? '');
 }
 
 // ---------- the bubble on screen ----------
@@ -354,4 +444,23 @@ export function initMoonTalk(): void {
   }, true);
   // A long press must not pop the browser's context menu or select text.
   document.addEventListener('contextmenu', (e) => { if (from(e.target)) e.preventDefault(); });
+}
+
+// ---------- the Moon's parting words on a lost run ----------
+
+export type FailCause = 'collector' | 'hour' | 'tithe' | 'bag';
+
+/** How a lost run ended, from the reason the game recorded. */
+export function failCause(reason: string, hour: number): FailCause {
+  if (/tithe/i.test(reason)) return 'tithe';
+  if (/bag ran out/i.test(reason)) return 'bag';
+  return hour === 2 ? 'collector' : 'hour';
+}
+
+/** One quip for a lost run, picked once when the screen first shows (the caller keeps it, so it never changes). */
+export function failQuip(c: { reason: string; hour: number; night: number; boss: string; short: string }, rnd: () => number = Math.random): string {
+  const cause = failCause(c.reason, c.hour);
+  const key: TalkKey = c.night <= 2 && rnd() < 0.4 ? 'failEarly' : c.night >= 7 && rnd() < 0.4 ? 'failLate'
+    : cause === 'collector' ? 'failCollector' : cause === 'hour' ? 'failHour' : cause === 'tithe' ? 'failTithe' : 'failBag';
+  return pickLine(key, { night: c.night, boss: c.boss, short: c.short }, rnd);
 }
