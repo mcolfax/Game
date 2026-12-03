@@ -1,4 +1,4 @@
-import { artImg, collectorPic } from './art';
+import { artImg, artIcon, collectorPic } from './art';
 import { BOSS_BY_ID } from '../game/bosses';
 import { CHALLENGE_BY_ID } from '../game/challenges';
 // Shared HTML building blocks: tiles, spirit/trinket cards and tooltip content.
@@ -83,7 +83,7 @@ export function editionTag(e: Edition): string {
 
 export function spiritInfoHtml(d: SpiritDef, level: number, edition: Edition, n = 0): string {
   return `<div class="info spirit-info">
-    <div class="info-head"><span class="info-glyph rar-${d.rarity}">${g(d.glyph)}</span>
+    <div class="info-head"><span class="info-glyph rar-${d.rarity}">${artIcon('trinket', d.id, g(d.glyph))}</span>
       <div><b>${d.name}</b><small>${d.rarity} spirit · Lv ${level}</small></div></div>
     <div class="tags"><span class="tag">${d.trigger}</span><span class="tag imp">${d.impact}</span>${editionTag(edition)}</div>
     <p>${d.desc(level, n)}</p>
@@ -104,7 +104,7 @@ export function trinketInfoHtml(t: { id: string; edition: Edition; n?: number },
   const d = TRINKET_BY_ID[t.id];
   const desc = d.liveDesc && run ? d.liveDesc({ uid: 0, id: t.id, n: t.n ?? 0, edition: t.edition }, run) : d.desc;
   return `<div class="info">
-    <div class="info-head"><span class="info-glyph rar-${d.rarity}">${g(d.glyph)}</span><div><b>${d.name}</b><small>${d.rarity} trinket</small></div></div>
+    <div class="info-head"><span class="info-glyph rar-${d.rarity}">${artIcon('trinket', d.id, g(d.glyph))}</span><div><b>${d.name}</b><small>${d.rarity} trinket</small></div></div>
     ${t.edition !== 'base' ? `<div class="tags">${editionTag(t.edition)}</div>` : ''}
     <p>${desc}</p>
     ${t.edition !== 'base' ? `<p class="ed-line">${EDITIONS[t.edition].name}: ${EDITIONS[t.edition].trinketDesc}</p>` : ''}
@@ -153,33 +153,33 @@ export function tipContent(key: string, run: RunState | null): string | null {
   if (kind === 'charter') return CHARTER_BY_ID[a] ? charterInfoHtml(CHARTER_BY_ID[a]) : null;
   if (kind === 'collector') { const b2 = BOSS_BY_ID[a]; return b2 ? `<div class="info"><div class="info-head"><span class="info-glyph boss-g">${collectorPic(b2.id, g(b2.glyph), 'md')}</span><div><b>${b2.name}</b><small>${b2.finale ? 'The final Collector' : "Tonight's Collector"}</small></div></div><p>${b2.desc}</p></div>` : null; }
   if (kind === 'tag') return TAG_BY_ID[a] ? tagInfoHtml(TAG_BY_ID[a]) : null;
-  if (kind === 'challenge') { const ch = CHALLENGE_BY_ID[a]; return ch ? `<div class="info"><b>${g(ch.glyph)} ${ch.name}</b> <small>Challenge</small><ul class="small">${ch.rules.map((x) => `<li>${x}</li>`).join('')}</ul></div>` : null; }
+  if (kind === 'challenge') { const ch = CHALLENGE_BY_ID[a]; return ch ? `<div class="info"><b>${artIcon('challenge', ch.id, g(ch.glyph))} ${ch.name}</b> <small>Challenge</small><ul class="small">${ch.rules.map((x) => `<li>${x}</li>`).join('')}</ul></div>` : null; }
   return null;
 }
 
 export function trinketSlotHtml(t: TrinketInst, opts: { disabled?: boolean; open?: boolean; body: string }): string {
   const d = TRINKET_BY_ID[t.id];
   return `<div class="trinket rarity-${d.rarity} ed-${t.edition} ${opts.disabled ? 'disabled' : ''} ${opts.open ? 'open' : ''}" data-trinket="${t.uid}" data-act="trinket" data-uid="${t.uid}">
-    <span class="tg">${g(d.glyph)}</span>
+    <span class="tg">${artIcon('trinket', d.id, g(d.glyph))}</span>
     <div class="tip">${opts.body}</div>
   </div>`;
 }
 
 export function charterInfoHtml(c: CharterDef): string {
   const next = c.tier === 1 ? Object.values(CHARTER_BY_ID).find((x) => x.requires === c.id) : undefined;
-  return `<div class="info"><b>${g(c.glyph)} ${c.name}</b> <small>Charter · tier ${c.tier}</small><p>${c.desc}</p>${next ? `<p class="muted">Unlocks <b>${next.name}</b> in later markets.</p>` : ''}</div>`;
+  return `<div class="info"><b>${artIcon('charter', c.id, g(c.glyph))} ${c.name}</b> <small>Charter · tier ${c.tier}</small><p>${c.desc}</p>${next ? `<p class="muted">Unlocks <b>${next.name}</b> in later markets.</p>` : ''}</div>`;
 }
 
 export function tagInfoHtml(t: TagDef): string {
-  return `<div class="info"><b>${g(t.glyph)} ${t.name}</b> <small>Tag</small><p>${t.desc}</p></div>`;
+  return `<div class="info"><b>${artIcon('tag', t.id, g(t.glyph))} ${t.name}</b> <small>Tag</small><p>${t.desc}</p></div>`;
 }
 
 /** Tags waiting to act (or acting in this market) as small chips. */
 export function tagChips(ids: string[]): string {
-  return ids.map((id) => `<span class="tag-chip" data-tip="tag:${id}">${g(TAG_BY_ID[id].glyph)}</span>`).join('');
+  return ids.map((id) => `<span class="tag-chip" data-tip="tag:${id}">${artIcon('tag', id, g(TAG_BY_ID[id].glyph))}</span>`).join('');
 }
 
 /** Owned Charters as small chips (hover for details). */
 export function charterChips(ids: string[]): string {
-  return ids.map((id) => `<span class="charter-chip" data-tip="charter:${id}">${g(CHARTER_BY_ID[id].glyph)}</span>`).join('');
+  return ids.map((id) => `<span class="charter-chip" data-tip="charter:${id}">${artIcon('charter', id, g(CHARTER_BY_ID[id].glyph))}</span>`).join('');
 }

@@ -20,7 +20,7 @@ import { S } from './store';
 import { suitSvg } from './icons';
 import { CHARTER_BY_ID } from '../game/charters';
 import { charterChips, tagChips, charterInfoHtml, spiritTileInfo } from './components';
-import { artImg, collectorPic } from './art';
+import { artImg, artIcon, collectorPic } from './art';
 import { TAG_BY_ID } from '../game/tags';
 import { tileHtml, trinketInfoHtml, trinketSlotHtml, spiritInfoHtml, ENH_INFO, SUIT_NAME, tileName, g, fortuneInfoHtml } from './components';
 import { moonArt, moonPhaseSvg, type MoonMood } from './icons';
@@ -102,7 +102,7 @@ function skipButton(r: RunState): string {
   if (!canSkip(r)) return '';
   const t = TAG_BY_ID[r.skipTag!];
   return `<button class="skip-btn" data-act="skip-round" data-tip="tag:${t.id}" title="Skip ${HOUR_NAMES[r.hour]}: no pay and no market after it, but take the Tag.">
-    <span>Skip ${HOUR_NAMES[r.hour]} for</span> <b>${g(t.glyph)} ${t.name}</b></button>`;
+    <span>Skip ${HOUR_NAMES[r.hour]} for</span> <b>${artIcon('tag', t.id, g(t.glyph))} ${t.name}</b></button>`;
 }
 
 const esc2 = (s: string) => s.replace(/"/g, '&quot;');
@@ -197,7 +197,7 @@ function rightPanel(r: RunState): string {
       <span class="bag-suits">${bySuit.filter((x) => x.n || x.su !== 'omen').map((x) => `<span class="bs suit-${x.su}" title="${SUIT_NAME[x.su]}s left">${x.su === 'omen' ? '✦' : suitSvg(x.su, 14)}<b>${x.n}</b></span>`).join('')}${sp.length ? `<span class="bs bs-spirit" title="Spirit Tiles left">${g('✺')}<b>${spLeft}</b></span>` : ''}</span>
     </button>
     <div class="spirit-strip" title="Spirit Tiles in your bag">
-      ${sp.map((t) => `<span class="sp-chip rar-${SPIRIT_BY_ID[t.spirit!.id].rarity}" data-tip="tile:${t.id}">${g(SPIRIT_BY_ID[t.spirit!.id].glyph)}</span>`).join('') || '<span class="muted">No Spirit Tiles yet</span>'}
+      ${sp.map((t) => `<span class="sp-chip rar-${SPIRIT_BY_ID[t.spirit!.id].rarity}" data-tip="tile:${t.id}">${artIcon('spirit', t.spirit!.id, g(SPIRIT_BY_ID[t.spirit!.id].glyph))}</span>`).join('') || '<span class="muted">No Spirit Tiles yet</span>'}
     </div>
     ${tonightCard(r)}
     ${r.tutorial ? '' : runInfoCard(r)}
@@ -398,7 +398,7 @@ function wareFace(item: ShopItem, r: RunState): { art: string; name: string; kin
   const now = patternValue(item.pattern!, lv);
   const nxt = patternValue(item.pattern!, lv + 1);
   return {
-    art: '<span class="ware-glyph star">✦</span>', name: p.star, kind: `${p.name} → Lv ${lv + 1}`, cls: 'star-card', tip: '',
+    art: artImg('star', item.pattern!) || '<span class="ware-glyph star">✦</span>', name: p.star, kind: `${p.name} → Lv ${lv + 1}`, cls: 'star-card', tip: '',
     detail: `<div class="info"><b>${p.star}</b> <small>Constellation</small><p>Raise <b>${p.name}</b> to level ${lv + 1}:<br><span class="c">${now.chips}→${nxt.chips}</span> Chips × <span class="m">${now.mult}→${nxt.mult}</span> Mult</p></div>`,
   };
 }
@@ -707,7 +707,7 @@ export function endView(r: RunState): string {
       ${!won && r.hour === 2 && !r.gameOverReason.includes('tithe') && BOSS_TIPS[r.bossId] ? `<div class="boss-tip">${collectorPic(r.bossId, '', 'lg')}<p><b>How to beat ${BOSS_BY_ID[r.bossId].name}:</b> ${BOSS_TIPS[r.bossId]}</p></div>` : ''}
       ${r.daily ? dailyEndHtml(r) : ''}
       ${S.unlockedNow.length ? `<div class="unlocks"><h3>Unlocked for every future run</h3><div class="unlock-cards">${S.unlockedNow.map((u) => `<div class="unlock-card k-${u.kind}">
-          <span class="u-glyph">${g(u.glyph)}</span><small>${u.kind === 'debt' ? 'Debt level' : KIND_LABEL[u.kind]}</small><b>${u.name}</b><p>${u.cond}</p></div>`).join('')}</div></div>` : ''}
+          <span class="u-glyph">${u.kind === 'debt' ? g(u.glyph) : artIcon(u.kind, u.id, g(u.glyph))}</span><small>${u.kind === 'debt' ? 'Debt level' : KIND_LABEL[u.kind]}</small><b>${u.name}</b><p>${u.cond}</p></div>`).join('')}</div></div>` : ''}
       <div class="title-actions">
         ${won ? '<button class="btn primary big" data-act="endless">Keep Weaving (Endless) →</button>' : ''}
         <button class="btn ${won ? '' : 'primary big'}" data-act="new-run">New Run</button>

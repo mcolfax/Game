@@ -17,7 +17,7 @@ import type { Edition } from '../game/types';
 import { S, type CollectionTab } from './store';
 import { g, spiritInfoHtml, trinketInfoHtml, fortuneInfoHtml, ENH_INFO, esc as escHtml } from './components';
 import { moonArt, suitInked } from './icons';
-import { collectorPic } from './art';
+import { artIcon, collectorPic } from './art';
 import { LESSONS } from './tutorial';
 import { CHALLENGES, CHALLENGE_UNLOCK_NIGHT, CHALLENGE_BY_ID } from '../game/challenges';
 
@@ -86,7 +86,7 @@ export function challengesView(): string {
   const cards = CHALLENGES.map((c) => {
     const won = p.challengesWon.includes(c.id);
     return `<li class="lesson challenge ${won ? 'won' : ''}">
-      <span class="ch-glyph">${g(c.glyph)}</span>
+      <span class="ch-glyph">${artIcon('challenge', c.id, g(c.glyph))}</span>
       <div class="ch-body">
         <b>${c.name}${won ? ' <span class="ch-won">✓ won</span>' : ''}</b>
         <p>${c.blurb}</p>
@@ -118,7 +118,7 @@ export function setupView(): string {
     const u = unlockFor('satchel', s.id);
     return `<button class="satchel ${open ? '' : 'locked'} ${st.satchelId === s.id ? 'chosen' : ''}" ${open ? `data-act="pick-satchel" data-id="${s.id}"` : 'disabled'}>
       ${open ? debtSticker(p, s.id) : ''}
-      <span class="sat-glyph">${open ? g(s.glyph) : '⊘'}</span>
+      <span class="sat-glyph">${open ? artIcon('satchel', s.id, g(s.glyph)) : '⊘'}</span>
       <b>${open ? s.name : '???'}</b>
       <p>${open ? s.desc : `Locked: ${u?.cond ?? ''}`}</p>
       ${!open && u ? progressHtml(u, p) : ''}
@@ -209,7 +209,7 @@ export function collectionView(): string {
       const got = (p.achievements ?? []).includes(a.id);
       const pr = !got && a.progress ? a.progress(p) : null;
       return `<li class="unlock-row ach-row ${got ? 'done' : ''}">
-        <span class="u-glyph">${g(a.glyph)}</span>
+        <span class="u-glyph">${artIcon('achievement', a.id, g(a.glyph))}</span>
         <div><b>${a.name}</b></div>
         <div class="u-cond">${a.desc}${pr ? `<span class="u-prog"><i style="width:${Math.round((100 * pr[0]) / pr[1])}%"></i></span><small>${pr[0]} / ${pr[1]}</small>` : ''}</div>
         <span class="u-state">${got ? 'Earned' : ''}</span></li>`;
@@ -228,7 +228,7 @@ export function collectionView(): string {
   } else {
     body = `<div class="coll-grid">${SATCHELS.map((s) => {
       const open = isUnlocked(p, 'satchel', s.id);
-      return `<div class="coll-card ${open ? '' : 'unseen'}">${open ? debtSticker(p, s.id) : ''}<div class="info"><div class="info-head"><span class="info-glyph">${g(s.glyph)}</span><div><b>${s.name}</b><small>${open ? (p.satchelWins[s.id] ? `Won up to Debt ${p.satchelWins[s.id]}` : 'Unlocked · not yet won') : `Unlock: ${unlockFor('satchel', s.id)?.cond}`}</small></div></div><p>${s.desc}</p></div></div>`;
+      return `<div class="coll-card ${open ? '' : 'unseen'}">${open ? debtSticker(p, s.id) : ''}<div class="info"><div class="info-head"><span class="info-glyph">${artIcon('satchel', s.id, g(s.glyph))}</span><div><b>${s.name}</b><small>${open ? (p.satchelWins[s.id] ? `Won up to Debt ${p.satchelWins[s.id]}` : 'Unlocked · not yet won') : `Unlock: ${unlockFor('satchel', s.id)?.cond}`}</small></div></div><p>${s.desc}</p></div></div>`;
     }).join('')}</div>`;
   }
   return `<div class="screen menu-screen">
