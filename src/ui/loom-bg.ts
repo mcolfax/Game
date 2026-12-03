@@ -2,6 +2,7 @@
 // (same look as the market swirl in swirl.ts). The scene comes from src/ui/loom-scenes.ts: the standard one, or the
 // Collector's own on a Collector round. The play screen tells us which with data-scene / data-night.
 // A still frame for players who prefer reduced motion; it sleeps whenever there is no round on screen.
+import { reducedMotion } from './a11y';
 import { makeRenderer, sceneFor, type LoomRenderer } from './loom-scenes';
 
 const W = 320;   // pixels across (finer than the market swirl so particles stay small); height follows the window's shape
@@ -13,7 +14,7 @@ export function startLoomBackground(): void {
   cv.setAttribute('aria-hidden', 'true');
   document.body.prepend(cv);
   const ctx = cv.getContext('2d')!;
-  const still = matchMedia('(prefers-reduced-motion: reduce)');
+  const still = { get matches() { return reducedMotion(); } };
 
   let H = 0, img: ImageData, buf: Uint32Array;
   let key = '', renderer: LoomRenderer | null = null;

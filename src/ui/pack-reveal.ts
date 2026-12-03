@@ -13,7 +13,6 @@ type Pack = NonNullable<RunState['pack']>;
 let cur: { pack: Pack; t0: number; total: number; plan: Plan; timers: number[] } | null = null;
 
 const RARITY_RANK: Record<string, number> = { common: 0, uncommon: 1, rare: 2, legendary: 3 };
-const reduced = () => typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)').matches;
 /** Time scale: the scoring-speed setting also quickens the reveal. */
 export const revealK = () => 1 / Math.max(1, S.ui.speed || 1);
 
@@ -30,7 +29,7 @@ export function optionRank(o: Pack['options'][number]): number {
 export function startReveal(p: Pack | null | undefined) {
   stopTimers();
   cur = null;
-  if (!p || reduced()) return;
+  if (!p) return;
   const tier = revealTier(p.options.map(optionRank), p.name.startsWith('Big'));
   const plan = planReveal(p.kind, tier, S.ui.fx, S.ui.shake);
   if (!plan) return;

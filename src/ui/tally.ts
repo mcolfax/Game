@@ -1,6 +1,7 @@
 // Counts the payout lines up as they appear (the sheet is built by rewardOverlay in views-game.ts).
 // The markup already holds the final figures, so with no script, or with reduced motion, the sheet is simply complete.
 import { fmt } from '../game/scoring';
+import { reducedMotion } from './a11y';
 
 const COUNT_MS = 380;
 let raf = 0;
@@ -8,7 +9,7 @@ let raf = 0;
 export function playTally(): void {
   cancelAnimationFrame(raf);
   const sheet = document.querySelector<HTMLElement>('.sheet.reward');
-  if (!sheet || sheet.classList.contains('rw-done') || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  if (!sheet || sheet.classList.contains('rw-done') || reducedMotion()) return;
   const nums = [...sheet.querySelectorAll<HTMLElement>('.num')];
   const t0 = performance.now() - Number(sheet.dataset.el || 0);
   const draw = (e: HTMLElement, v: number) => { e.textContent = `${e.dataset.pre}${fmt(Math.round(v))}${e.dataset.post}`; };

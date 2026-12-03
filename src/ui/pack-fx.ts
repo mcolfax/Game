@@ -33,6 +33,8 @@ export interface Plan {
 }
 
 /** Flash colour per pack, then rarer reveals glow gold / legendary pink (those are theme variables, so colour-blind modes follow). */
+/** The flash never gets brighter than this share of the sheet, and happens once, so it stays clear of flash-safety limits. */
+export const MAX_PEAK = 0.7;
 export const KIND_RING: Record<PackKindId, string> = { fortune: '#6fe0a8', tile: '#ffc060', star: '#d9b8ff', spirit: '#7fe0f0' };
 const BIT_COLORS = ['#c3402b', '#a3301f', '#e4684f', '#e8b04a', '#ffd98a', '#fff7d6'];
 
@@ -70,7 +72,7 @@ export function planReveal(kind: PackKindId, tier: number, level: FxLevel, scree
     angles: [0, 1, 2, 3].map((i) => amin + ((amax - amin) * i) / 3),
     bright: [0, 1, 2, 3].map((i) => 1 + (glow - 1) * step(i)),
     scales: [0, 1, 2, 3].map((i) => 1 + (swell - 1) * step(i)),
-    flashMs: 520, peak: 0.55 + 0.08 * tier, ring, burstScale: 1.85, burstMs: 220, bits,
+    flashMs: 520, peak: Math.min(MAX_PEAK, 0.55 + 0.08 * tier), ring, burstScale: 1.85, burstMs: 220, bits,
     jolt: screenShake ? 8 + 2 * tier : 0,
     cardMs: 420, stagger: 135, startScale: 0.45, overshoot: 1.14, fly: true, detailsAfter: 380,
     totalMs: (n) => Math.max(1120 + 60 + Math.max(0, n - 1) * 135 + 420, 1120 + 380 + 300) + 150,

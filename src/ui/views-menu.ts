@@ -474,32 +474,36 @@ function setRow(name: string, hint: string, key: string, choices: [string, strin
     <div class="seg" role="group" aria-label="${name}">${choices.map(([v, l]) => `<button class="seg-btn ${v === cur ? 'on' : ''}" data-act="set" data-key="${key}" data-val="${v}" aria-pressed="${v === cur}">${l}</button>`).join('')}</div></div>`;
 }
 
-/** The settings window: everything the player can tune, in one place, opened from the main menu or the pause menu. */
+/** The settings window: everything the player can tune, in one place, opened from the main menu or the pause menu.
+ *  Three tabs keep it a fixed size that fits the stage without scrolling (see html.staged .sheet.prefs). */
 export function settingsModal(): string {
   const onOff: [string, string][] = [['on', 'On'], ['off', 'Off']];
   const b = (v: boolean) => (v ? 'on' : 'off');
   const modes = COLOR_ORDER.map((k) => [k, COLOR_MODES[k].label] as [string, string]);
   const back = S.ui.helpFromPause ? '<button class="btn primary" data-act="pause">← Back</button>' : '<button class="btn primary" data-act="close">Done</button>';
-  const display = [
-    canFullscreen() && !isPhone() && !isHandheld() ? setRow('Fullscreen', 'Fill the screen.', 'fullscreen', onOff, b(S.ui.fullscreen)) : '',
-    !isPhone() ? setRow('Text size', 'Automatic grows text on big screens.', 'textSize', [['auto', 'Automatic'], ['normal', 'Standard'], ['large', 'Large']], S.ui.textSize) : '',
-    isPhone() ? setRow('Upright play', 'Hold the phone upright.', 'portrait', onOff, b(S.ui.portrait)) : '',
-  ].join('');
-  return `<div class="overlay" data-act="close-bg"><div class="sheet prefs">
-    <h2>Settings</h2>
-    <section><h3>Sound</h3>
+  const tab = S.ui.settingsTab;
+  const panels: Record<string, string> = {
+    game: `<h3>Sound</h3>
       ${setRow('Music', 'The night-market tune.', 'music', onOff, b(S.ui.music))}
       ${setRow('Sound effects', 'Plucks, chimes and coins.', 'sound', onOff, b(!S.ui.muted))}
-    </section>
-    <section><h3>Play</h3>
-      ${setRow('Game speed', 'How fast scoring plays out.', 'speed', [['1', 'Normal'], ['2', 'Fast'], ['4', 'Fastest']], String(S.ui.speed))}
-    </section>
-    ${display ? `<section><h3>Display</h3>${display}</section>` : ''}
-    <section><h3>Accessibility</h3>
-      ${setRow('Pack-opening effects', 'Full: shake, flash and sparks. Gentle: a soft glow and fade. Off: packs just open.', 'fx', [['full', 'Full'], ['gentle', 'Gentle'], ['off', 'Off']], S.ui.fx)}
-      ${setRow('Screen shake', 'A small jolt on big moments.', 'shake', onOff, b(S.ui.shake))}
-      ${setRow('Colour vision', COLOR_MODES[S.ui.colorMode].blurb, 'colorMode', modes, S.ui.colorMode)}
-    </section>
+      <h3>Play</h3>
+      ${setRow('Game speed', 'How fast scoring plays out.', 'speed', [['1', 'Normal'], ['2', 'Fast'], ['4', 'Fastest']], String(S.ui.speed))}`,
+    display: `${canFullscreen() && !isPhone() && !isHandheld() ? setRow('Fullscreen', 'Fill the screen.', 'fullscreen', onOff, b(S.ui.fullscreen)) : ''}
+      ${!isPhone() ? setRow('Text size', 'Automatic grows text on big screens.', 'textSize', [['auto', 'Automatic'], ['normal', 'Standard'], ['large', 'Large']], S.ui.textSize) : ''}
+      ${setRow('Font', 'Plain is a very legible typeface for all text.', 'font', [['normal', 'Game'], ['plain', 'Plain']], S.ui.font)}
+      ${setRow('High contrast', 'Brighter text and stronger borders.', 'contrast', onOff, b(S.ui.contrast))}
+      ${isPhone() ? setRow('Upright play', 'Hold the phone upright.', 'portrait', onOff, b(S.ui.portrait)) : ''}`,
+    access: `${setRow('Motion', 'Full: shake, flash and sparks. Reduced: soft fades only. Off: nothing moves.', 'fx', [['full', 'Full'], ['gentle', 'Reduced'], ['off', 'Off']], S.ui.fx)}
+      ${setRow('Screen shake', 'A small jolt on big moments (Full motion only).', 'shake', onOff, b(S.ui.shake))}
+      ${setRow('Colour vision', 'Palettes for red–green or blue–yellow colour blindness.', 'colorMode', modes, S.ui.colorMode)}
+      ${setRow('Rarity marks', 'Shows rarity as diamonds (◆ to ◆◆◆◆) as well as colour.', 'marks', onOff, b(S.ui.marks))}
+      ${setRow('Inspecting tiles', 'Tap first: one tap reads a tile, a second tap uses it. No holding.', 'inspect', [['hover', 'Hover or hold'], ['tap', 'Tap first']], S.ui.inspect)}`,
+  };
+  const tabs: [string, string][] = [['game', 'Sound & play'], ['display', 'Display'], ['access', 'Accessibility']];
+  return `<div class="overlay" data-act="close-bg"><div class="sheet prefs">
+    <h2>Settings</h2>
+    <nav class="tabs" role="tablist">${tabs.map(([id, l]) => `<button class="tab ${tab === id ? 'on' : ''}" role="tab" aria-selected="${tab === id}" data-act="settings-tab" data-id="${id}">${l}</button>`).join('')}</nav>
+    <div class="prefs-body" role="tabpanel">${panels[tab]}</div>
     <div class="row-actions">${back}</div>
   </div></div>`;
 }

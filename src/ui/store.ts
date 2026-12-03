@@ -30,8 +30,18 @@ export const S = {
     muted: false,
     music: true,
     shake: true,
-    /** Reveal effects (pack opening): full, gentle (no flashes, shaking or sparks) or off. Off by default when the system asks for reduced motion. */
+    /** Motion: full, gentle ("Reduced": no flashes, shaking, sparks or looping motion) or off (nothing moves). Off by default when the system asks for reduced motion. */
     fx: ((typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)').matches) ? 'off' : 'full') as FxLevel,
+    /** Higher contrast: brighter secondary text and stronger borders. */
+    contrast: false,
+    /** Body font: the game's own, or a plain, very legible one (Atkinson Hyperlegible). */
+    font: 'normal' as 'normal' | 'plain',
+    /** Rarity shown by pips on cards as well as by colour. */
+    marks: false,
+    /** Inspecting tiles: hover or press-and-hold, or tap once to read and again to use. */
+    inspect: 'hover' as 'hover' | 'tap',
+    /** Which tab of the Settings window is open. */
+    settingsTab: 'game' as 'game' | 'display' | 'access',
     /** Colour-blind palette. */
     colorMode: 'off' as ColorMode,
     /** Phones: play held upright instead of being asked to turn sideways. */
@@ -88,9 +98,13 @@ try {
   if (typeof s.portrait === 'boolean') S.ui.portrait = s.portrait;
   if (s.fx === 'full' || s.fx === 'gentle' || s.fx === 'off') S.ui.fx = s.fx;
   if (s.colorMode === 'off' || s.colorMode === 'redgreen' || s.colorMode === 'blueyellow') S.ui.colorMode = s.colorMode;
+  if (typeof s.contrast === 'boolean') S.ui.contrast = s.contrast;
+  if (s.font === 'normal' || s.font === 'plain') S.ui.font = s.font;
+  if (typeof s.marks === 'boolean') S.ui.marks = s.marks;
+  if (s.inspect === 'hover' || s.inspect === 'tap') S.ui.inspect = s.inspect;
   if (s.textSize === 'auto' || s.textSize === 'large' || s.textSize === 'normal') S.ui.textSize = s.textSize;
 } catch { /* storage unavailable */ }
 
 export function saveSettings() {
-  try { localStorage.setItem(SETTINGS_KEY, JSON.stringify({ speed: S.ui.speed, muted: S.ui.muted, music: S.ui.music, shake: S.ui.shake, fx: S.ui.fx, colorMode: S.ui.colorMode, portrait: S.ui.portrait, textSize: S.ui.textSize })); } catch { /* ignore */ }
+  try { localStorage.setItem(SETTINGS_KEY, JSON.stringify({ speed: S.ui.speed, muted: S.ui.muted, music: S.ui.music, shake: S.ui.shake, fx: S.ui.fx, colorMode: S.ui.colorMode, portrait: S.ui.portrait, textSize: S.ui.textSize, contrast: S.ui.contrast, font: S.ui.font, marks: S.ui.marks, inspect: S.ui.inspect })); } catch { /* ignore */ }
 }

@@ -45,8 +45,10 @@ Rule: at most **one gold element and one red element per screen region** pulls t
 - **Tiles** are the hero object: ivory with thick bottom edge. Suits must be drawn on the same pixel grid
   as the item art (suit style still to be chosen from `art/suits`).
 - **Motion:** stepped (not eased) for sprites; eased for panels. Reduced motion is always respected.
-- **Pack reveal:** shake, flash, fan out. Intensity scales with the best rarity in the pack (+1 for a Big pack): more sparks, a brighter flash, and a rare or legendary ring colour. Settings > Accessibility > Pack-opening effects: Full / Gentle (soft glow and fade, no shake, flash, sparks or jolt) / Off. It defaults to Off when the OS asks for reduced motion.
+- **Motion setting** (Settings > Accessibility): Full / Reduced / Off, on `<html data-motion>`. Reduced stops looping motion and any flash, shake or sparks and keeps soft fades; Off makes every CSS animation instant. Scripted effects (tally count-up, juice, loom and market backgrounds) read the same value through `reducedMotion()` in `src/ui/a11y.ts`. It defaults to Off when the OS asks for reduced motion.
+- **Pack reveal:** shake, flash, fan out. Intensity scales with the best rarity in the pack (+1 for a Big pack): more sparks, a brighter flash, and a rare or legendary ring colour. Flash safety: one flash per pack, peak capped at 70% (`MAX_PEAK`), at least 334 ms long, brightness only ever builds (tests in `tests/a11y.test.ts`).
 - **Colour-blind modes:** Settings > Accessibility > Colour vision: Standard / Red–green / Blue–yellow. Modes swap the score and rarity tokens (palettes checked by simulation, see `tests/colorblind.test.ts`) and give seals distinct shapes. Never add a meaning that only colour carries.
+- **Other accessibility options:** High contrast (7:1 secondary text, 3:1 borders, checked in tests), Plain font (Atkinson Hyperlegible, bundled), Rarity marks (◆ to ◆◆◆◆ pips on every rarity-coloured card, added by `markRarity`), and "Tap first" inspecting (first tap reads a tile, second uses it).
 - **Sound:** pentatonic plucks, wind-chime feel (unchanged).
 
 ## 6. Voice
@@ -66,4 +68,5 @@ Pack art, tile suits, soft-UI panels, type mix (serif vs pixel logo), Rules text
 Collection screens, tutorial tip overlapping Burn, stale art docs.
 
 ## 9. Settings
-One Settings window (main menu and pause menu) holds every option, grouped Sound, Play, Display, Accessibility. Each row has a plain name, a one-line hint and a segmented control with the current choice lit. New options go there, never as loose buttons on the menus.
+One Settings window (main menu and pause menu) holds every option in three tabs: Sound & play, Display, Accessibility. Each row has a plain name, a one-line hint and a segmented control with the current choice lit. New options go there, never as loose buttons on the menus.
+The window is a fixed-size sheet (500 px, capped at 92% of the stage height) so it fits the scaled stage with no scrolling and does not jump between tabs. Keep each tab to about five rows; add a tab rather than a scrollbar. `tests`: sizes 1920×1080 down to 800×600 were checked in a browser.

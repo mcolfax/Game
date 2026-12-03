@@ -2,6 +2,7 @@
 // It never loops: the arms are bent by a few slow waves whose speeds have irrational ratios.
 // Shown only while the market screen is on; a still frame for players who prefer reduced motion.
 
+import { reducedMotion } from './a11y';
 const PAL = [[17, 13, 40], [40, 20, 70], [66, 32, 100], [18, 70, 82], [30, 104, 108]]; // ink, plum, violet, deep teal, teal
 const W = 240;       // pixels across; height follows the window's shape
 const FPS = 12;      // choppy on purpose, like pixel art (and cheap)
@@ -12,7 +13,7 @@ export function startMarketSwirl(): void {
   cv.setAttribute('aria-hidden', 'true');
   document.body.prepend(cv);
   const ctx = cv.getContext('2d')!;
-  const still = matchMedia('(prefers-reduced-motion: reduce)');
+  const still = { get matches() { return reducedMotion(); } };
   const pal = new Uint32Array(PAL.map(([r, g, b]) => (255 << 24) | (b << 16) | (g << 8) | r)); // little-endian RGBA
 
   let H = 0, img: ImageData, buf: Uint32Array, rr: Float32Array, th: Float32Array, xs: Float32Array, ys: Float32Array;

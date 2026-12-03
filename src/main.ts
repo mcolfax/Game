@@ -23,7 +23,8 @@ import { lockedContent, isUnlocked, KIND_LABEL } from './game/unlocks';
 import { sfx, setMuted, preloadMusic, startMusic, stopMusic, setMood, duckMusic, musicState } from './ui/audio';
 import { shake, traceLine, callout, calloutBelow, coinBurst, paidStamp, hitPulse, fortuneCast, playMoonLedger, LINE_CELLS } from './ui/juice';
 import { startReveal, skipReveal, placeRevealFx } from './ui/pack-reveal';
-import { applyColorMode, COLOR_ORDER } from './ui/colorblind';
+import { COLOR_ORDER } from './ui/colorblind';
+import { applyA11y, markRarity } from './ui/a11y';
 import { SPIRIT_BY_ID } from './game/spirits';
 import { S, saveSettings, type CollectionTab, type RecordsTab, type Screen } from './ui/store';
 import { playView, shopView, endView, modalHtml, projectionHtml } from './ui/views-game';
@@ -219,13 +220,18 @@ function setOption(key: string, val: string): void {
     case 'speed': S.ui.speed = Number(val) || 1; break;
     case 'shake': S.ui.shake = val === 'on'; break;
     case 'fx': if (val === 'full' || val === 'gentle' || val === 'off') S.ui.fx = val; break;
-    case 'colorMode': if ((COLOR_ORDER as string[]).includes(val)) { S.ui.colorMode = val as typeof S.ui.colorMode; applyColorMode(S.ui.colorMode); } break;
+    case 'colorMode': if ((COLOR_ORDER as string[]).includes(val)) { S.ui.colorMode = val as typeof S.ui.colorMode; } break;
     case 'portrait': S.ui.portrait = val === 'on'; break;
+    case 'font': if (val === 'normal' || val === 'plain') S.ui.font = val; break;
+    case 'contrast': S.ui.contrast = val === 'on'; break;
+    case 'marks': S.ui.marks = val === 'on'; break;
+    case 'inspect': if (val === 'hover' || val === 'tap') { S.ui.inspect = val; inspected = ''; hideTip(); } break;
     case 'textSize': if (val === 'auto' || val === 'large' || val === 'normal') { S.ui.textSize = val; refitStage(); } break;
     case 'fullscreen': void setFullscreen(val === 'on').then(syncFullscreen); return;
     default: return;
   }
   saveSettings();
+  applyA11y();
   render();
 }
 
@@ -282,6 +288,7 @@ function render() {
   }
   padAfterRender();
   placeRevealFx();
+  markRarity(app);
   playTally();
   renderCoach();
 }
@@ -367,11 +374,26 @@ document.addEventListener('mouseover', (e) => {
   if (cell !== previewCell) setProjection(cell);
 });
 
+// "Tap first" inspecting (Settings > Accessibility): the first tap on a tile only shows its details; a second tap on the
+// same tile does what a tap normally does. Nothing has to be held. Tapping anywhere else just closes the details.
+let inspected = '';
+document.addEventListener('click', (e) => {
+  if (S.ui.inspect !== 'tap') return;
+  const el = (e.target as HTMLElement).closest<HTMLElement>('[data-tip^="tile:"]');
+  if (!el) { inspected = ''; hideTip(); return; }
+  const key = el.dataset.tip!;
+  if (inspected === key) { inspected = ''; hideTip(); return; }
+  inspected = key;
+  showTip(el);
+  e.stopPropagation();
+  e.preventDefault();
+}, { capture: true });
+
 // Touch: press and hold a tile (or anything with a tooltip) to read it. The tap that ends a hold is swallowed.
 let holdTimer = 0;
 let held = false;
 document.addEventListener('pointerdown', (e) => {
-  if (e.pointerType === 'mouse') return;
+  if (e.pointerType === 'mouse' || S.ui.inspect === 'tap') return;
   const el = (e.target as HTMLElement).closest<HTMLElement>('[data-tip]');
   held = false;
   clearTimeout(holdTimer);
@@ -849,6 +871,7 @@ function act(name: string, el: HTMLElement, e: Event) {
     case 'patterns': S.ui.modal = 'patterns'; tutEvent('patterns'); render(); break;
     case 'eraser': S.ui.modal = 'eraser'; render(); break;
     case 'erase': if (r && eraseTile(r, Number(el.dataset.id))) { sfx.burn(); S.ui.modal = null; } else sfx.error(); render(); break;
+    case 'settings-tab': { const t = el.dataset.id; if (t === 'game' || t === 'display' || t === 'access') { S.ui.settingsTab = t; render(); } break; }
     case 'settings': S.ui.helpFromPause = el.dataset.from === 'pause'; S.ui.modal = 'settings'; render(); break;
     case 'set': setOption(el.dataset.key ?? '', el.dataset.val ?? ''); break;
     case 'help': S.ui.helpFromPause = el.dataset.from === 'pause'; S.ui.modal = 'help'; render(); break;
@@ -1032,7 +1055,7 @@ startMarketTextFit();
 function boot() {
   if (booted) return;
   booted = true;
-  applyColorMode(S.ui.colorMode);
+  applyA11y();
   render();
   initUpdater(); // quiet background update checks from here on
   // Let the menu paint underneath, then fade the loading screen off it.

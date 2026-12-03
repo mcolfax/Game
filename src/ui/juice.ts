@@ -1,9 +1,9 @@
 // Game-feel effects: screen shake, line traces, spirit callouts, the "on fire" glow, the PAID stamp
 // and coin bursts. Everything here is cosmetic and respects reduced-motion and the shake setting.
 import { S } from './store';
+import { reducedMotion } from './a11y';
 
 import { moonPath } from './icons';
-const reducedMotion = () => typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)').matches;
 const motionOk = () => S.ui.shake && !reducedMotion();
 
 export const LINE_CELLS: Record<string, number[]> = {
