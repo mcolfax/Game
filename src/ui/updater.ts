@@ -1,14 +1,15 @@
 // Desktop app self-update. Nobody has to ask for it.
 //
-// 1. At launch (updateAtBoot) the loading screen asks the releases page for a newer version. If there is one it
-//    is downloaded and installed right there, with progress on the loading bar, and the app relaunches into it
-//    before the menu ever shows. No network, or no newer release, just carries on to the menu.
+// 1. At launch (checkAtLaunch) a quick check runs BEFORE any screen is drawn. If there is a newer version it is
+//    downloaded and installed on the loading screen (applyAtLaunch) and the app relaunches into it, so the studio
+//    card is never shown twice. No network, or no newer release, just carries on to the studio card and menu.
 // 2. While the game stays open (initUpdater) the same check repeats quietly in the background. A found update
 //    downloads while the player keeps playing, then a banner offers "Restart now" (runs are saved, so Later is safe).
 import { inApp } from './native';
 import { setBootStatus } from './boot';
 
-const CHECK_TIMEOUT_MS = 8000;            // how long the launch check may hold the menu back
+const LAUNCH_CHECK_MS = 3000;             // the launch check is quick: it only delays the first screen this long if the network is slow
+const CHECK_TIMEOUT_MS = 8000;            // background checks may take longer
 const FIRST_POLL_MS = 90 * 1000;          // first background check, shortly after the menu appears
 const POLL_MS = 20 * 60 * 1000;           // then every 20 minutes
 const FOCUS_RECHECK_MS = 10 * 60 * 1000;  // and when the window comes back to the front after this long
@@ -68,26 +69,40 @@ async function install(update: { downloadAndInstall: (cb: (ev: any) => void) => 
   });
 }
 
+type Pending = Awaited<ReturnType<typeof import('@tauri-apps/plugin-updater')['check']>>;
+
 /**
- * Launch-time update, run behind the loading screen. Resolves when the game should carry on to the menu
- * (nothing newer, offline, or anything failed). After a successful install it relaunches the app instead.
+ * The very first thing the app does, before any screen is drawn: a quick look for a newer release.
+ * Returns it if there is one, else null (nothing newer, offline, slow, or not the desktop app), so the
+ * game carries on to the studio card as normal and players never see it twice.
  */
-export async function updateAtBoot(): Promise<void> {
-  if (!enabled) return;
+export async function checkAtLaunch(): Promise<Pending> {
+  if (!enabled) return null;
   bootUpdating = true;
   lastCheck = Date.now();
   try {
     const { check } = await import('@tauri-apps/plugin-updater');
-    const update = await check({ timeout: CHECK_TIMEOUT_MS });
-    if (!update) return;
+    const update = await check({ timeout: LAUNCH_CHECK_MS });
+    if (!update) bootUpdating = false;
+    return update;
+  } catch (e) {
+    // Offline, or the newest release is still being built: play on. The background check tries again later.
+    console.warn('launch update check:', e);
+    bootUpdating = false;
+    return null;
+  }
+}
+
+/** Download and install the update found at launch on the loading screen, then relaunch into it. Returns only if that failed. */
+export async function applyAtLaunch(update: NonNullable<Pending>): Promise<void> {
+  try {
     setBootStatus(`Updating to ${update.version}…`, 0);
     await install(update, (p) => setBootStatus(`Updating to ${update.version}… ${p}%`, p));
     setBootStatus('Restarting…', 100);
     await restart();
     await new Promise((r) => setTimeout(r, 6000)); // relaunch normally ends the app here; if it didn't, carry on
   } catch (e) {
-    // Offline, or the newest release is still being built: play on. The background check tries again later.
-    console.warn('launch update check:', e);
+    console.warn('launch update install:', e);
   } finally {
     bootUpdating = false;
   }

@@ -1,7 +1,7 @@
 import { initMoonTalk, moveMenuFocus, resetMenuTalk } from './ui/moon-talk';
 import './fonts.css';
 import { initStage, refitStage } from './ui/stage';
-import { initUpdater, updateAtBoot, isBootUpdating } from './ui/updater';
+import { initUpdater, checkAtLaunch, applyAtLaunch, isBootUpdating } from './ui/updater';
 import { inApp, isFullscreen, setFullscreen, quitApp } from './ui/native';
 import './style.css';
 import type { RunState, ScoreEvent, Tile } from './game/types';
@@ -1013,8 +1013,21 @@ function boot() {
   // Let the menu paint underneath, then fade the loading screen off it.
   requestAnimationFrame(() => requestAnimationFrame(hideBoot));
 }
-// The studio card plays first while loading (and, in the desktop app, the update check) runs behind it. If an update
-// is found it downloads and installs on the loading screen, then the app relaunches; otherwise on to the menu.
-void Promise.all([runStudio().then(() => runBoot(inApp && S.ui.music ? [preloadMusic()] : [])), updateAtBoot()]).then(boot, boot);
+// Launch order: (1) a quick update check, before any screen is drawn; if a newer version exists it installs on the loading
+// screen and the app relaunches (so the studio card is never seen twice); (2) otherwise the studio card, (3) the loading
+// screen (at least 4s, until fonts, art and music are loaded), (4) the menu.
+async function launch() {
+  const update = await checkAtLaunch();
+  if (update) {
+    document.getElementById('studio')?.remove();
+    document.documentElement.classList.remove('pre');
+    await applyAtLaunch(update); // returns only if the install failed: carry on to the menu
+  } else {
+    document.documentElement.classList.remove('pre');
+  }
+  await runStudio();
+  await runBoot(inApp && S.ui.music ? [preloadMusic()] : []);
+}
+void launch().then(boot, boot);
 // Safety net: a stuck load never keeps the menu away, but a real update download is allowed to finish.
 setTimeout(function waitThenBoot() { if (isBootUpdating()) setTimeout(waitThenBoot, 1000); else boot(); }, 30000);
