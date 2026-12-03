@@ -1765,3 +1765,15 @@ html.staged .mkt-lower .table-info > .table-hint { display: none; }
 html.staged .mkt-lower .table-info:not(:has(.table-detail.on:not(.table-hint))) { display: none; }
 /* A backdrop blur inside the scaled stage smears mirrored copies of the panels at the edges, so the stage dims instead. */
 html.staged .overlay { backdrop-filter: none; background: #070510c4; }
+
+/* ---- Loom background (src/ui/loom-bg.ts): a live pixel scene behind a round, the Collector's own on their round. */
+.screen.play { position: relative; isolation: isolate; }
+.loom-bg { position: fixed; inset: 0; width: 100vw; height: 100vh; z-index: -1; pointer-events: none; image-rendering: pixelated; display: none; opacity: 1; transition: opacity 0.9s ease; }
+html.staged .loom-bg { width: 100%; height: 100%; }
+/* A soft vignette keeps the Loom and the panels readable over any scene. */
+.screen.play::after {
+  content: ''; position: fixed; inset: 0; z-index: -1; pointer-events: none;
+  background: radial-gradient(ellipse at 50% 48%, #0000 30%, #07051aa6 100%), #0b081c66;
+}
+html:has(.screen.play) { background: #0c0920; }
+body:has(.screen.play) { background: transparent; }

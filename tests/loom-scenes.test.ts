@@ -1,0 +1,30 @@
+import { describe, expect, it } from 'vitest';
+import { BOSSES } from '../src/game/bosses';
+import { COLLECTOR_SCENES, makeRenderer, sceneFor } from '../src/ui/loom-scenes';
+
+describe('loom background scenes', () => {
+  it('has a scene for every Collector, and none for ids that do not exist', () => {
+    const ids = BOSSES.map((b) => b.id).sort();
+    expect(Object.keys(COLLECTOR_SCENES).sort()).toEqual(ids);
+  });
+
+  it('falls back to the standard scene for no Collector, and deepens it with the Night', () => {
+    const early = sceneFor(null, 1), late = sceneFor('', 8);
+    expect(early.field).toBe('loom');
+    expect(late.pal).not.toEqual(early.pal);
+    expect(sceneFor('nobody', 3).field).toBe('loom');
+  });
+
+  it('renders every scene into opaque pixels at landscape and portrait sizes, at any time', () => {
+    const scenes = [sceneFor(null, 1), sceneFor(null, 8), ...Object.values(COLLECTOR_SCENES)];
+    for (const [w, h] of [[96, 54], [60, 130]]) {
+      for (const sc of scenes) {
+        const r = makeRenderer(sc, w, h), buf = new Uint32Array(w * h);
+        for (const t of [0, 2000, 31337.5]) {
+          r.draw(buf, t);
+          for (let i = 0; i < buf.length; i++) if (buf[i] >>> 24 !== 255) throw new Error(`transparent pixel in ${sc.field} at t=${t}`);
+        }
+      }
+    }
+  });
+});
