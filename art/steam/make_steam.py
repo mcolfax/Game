@@ -256,7 +256,7 @@ def plaque(width):
 def wordmark(width, style="A_gilded"):
     if style == "B_pixel":
         # pixel size follows the Moon so the type and the art share one grid
-        p = max(2, round(width / 150))
+        p = max(1, round(width / 150))
         return pixelize(wordmark_gilded(width), p)
     if style == "C_cream":
         return wordmark_gilded(width, moon_fill=((255, 250, 236), (222, 206, 170)), top_fill=GOLD)
@@ -307,7 +307,7 @@ def tall(w, h, u, name, style="A_gilded", out=None):
     return im
 
 
-def main(style="A_gilded"):
+def main(style="B_pixel"):
     wide(616, 353, 4, 11, "capsule_main_616x353.png", style)
     wide(460, 215, 3, 12, "capsule_header_460x215.png", style)
     wide(231, 87, 2, 13, "capsule_small_231x87.png", style)
@@ -362,4 +362,4 @@ if __name__ == "__main__":
     if "--options" in sys.argv:
         options()
     else:
-        main(next((a.split("=")[1] for a in sys.argv if a.startswith("--style=")), "A_gilded"))
+        main(next((a.split("=")[1] for a in sys.argv if a.startswith("--style=")), "B_pixel"))
