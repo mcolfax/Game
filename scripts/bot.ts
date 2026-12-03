@@ -1,7 +1,7 @@
 // A heuristic bot that plays whole runs (placement, burns, shopping, upgrades) for balance testing.
 // It is deliberately "decent, not optimal": a median human should do at least as well.
 import {
-  newRun, place, landingCell, burn, applyTally, collectReward, buy, checkBuy, leaveShop, openCells, reroll, buyCharter, charterCost,
+  newRun, place, landingCell, activeBoss, burn, applyTally, collectReward, buy, checkBuy, leaveShop, openCells, reroll, buyCharter, charterCost,
   upgradeSpirit, spirits, titheFor, spiritUpgradeCost, MAX_SPIRIT_LEVEL, trinketSlots,
   useFortune, pickPack, checkPick, closePack, fortuneSlots, spiritSlots, fortuneTargets,
 } from '../src/game/run';
@@ -58,13 +58,16 @@ function bestMove(run: RunState): [number, number] | null {
   const open = openCells(run);
   if (!open.length || !run.hand.length) return null;
   // Keep "while held" spirits in hand unless they are all we have.
-  const playable = run.hand.map((t, i) => i).filter((i) => !isHeldSpirit(run.hand[i]));
+  // The Masked Guest: Spirits in hand look plain, so a fair bot judges them as plain tiles.
+  const masked = !!activeBoss(run)?.maskSpirits;
+  const seen = (t: Tile): Tile => (masked && t.spirit ? { ...t, spirit: undefined, enh: 'none', edition: 'base', seal: undefined } : t);
+  const playable = run.hand.map((t, i) => i).filter((i) => masked || !isHeldSpirit(run.hand[i]));
   const choices = playable.length ? playable : run.hand.map((_, i) => i);
   let best: [number, number] | null = null;
   let bestV = -Infinity;
   const tried = new Set<string>();
   for (const h of choices) {
-    const t = run.hand[h];
+    const t = seen(run.hand[h]);
     const key = t.spirit ? `s${t.id}` : `${t.suit}${t.rank}${t.enh}${t.edition}`;
     if (tried.has(key)) continue;
     tried.add(key);
@@ -256,7 +259,8 @@ function shop(run: RunState, r: Rng, favPatterns: PatternId[], rec: RunRecord) {
 
 // ---------------------------------------------------------------- full run
 
-export function playRun(seed: string, satchelId: string, debt: number, botSeed = 1, challenge?: string): RunRecord {
+/** `forceBoss`: every night before the last brings this Collector (scripts/collector-probe.ts). */
+export function playRun(seed: string, satchelId: string, debt: number, botSeed = 1, challenge?: string, forceBoss?: string): RunRecord {
   const run = newRun({ seedText: seed, satchelId, debt, challenge });
   const r = makeRng(botSeed);
   const patternCount: Partial<Record<PatternId, number>> = {};
@@ -266,6 +270,7 @@ export function playRun(seed: string, satchelId: string, debt: number, botSeed =
   };
   let guard = 0;
   while (guard++ < 2000) {
+    if (forceBoss && run.hour < 2 && run.night < 8) run.bossId = forceBoss;
     if (run.phase === 'play') {
       const res = playTally(run);
       for (const l of res.lines) patternCount[l.pattern] = (patternCount[l.pattern] ?? 0) + 1;
