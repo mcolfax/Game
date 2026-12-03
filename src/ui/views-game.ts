@@ -25,7 +25,7 @@ import { TAG_BY_ID } from '../game/tags';
 import { tileHtml, trinketInfoHtml, trinketSlotHtml, spiritInfoHtml, ENH_INFO, SUIT_NAME, tileName, g, fortuneInfoHtml } from './components';
 import { moonArt, moonPath, moonPhaseSvg, type MoonMood } from './icons';
 import { failCause, failQuip } from './moon-talk';
-import { dailyReach, prettyDay, boardHtml as dailyBoardHtml } from './views-menu';
+import { dailyReach, prettyDay, boardHtml as dailyBoardHtml, pauseModal } from './views-menu';
 import { touchUI } from './input';
 import { playtestMode } from './playtest';
 import { esc } from './components';
@@ -843,10 +843,11 @@ export function rulesHtml(): string {
 export function modalHtml(): string {
   const m = S.ui.modal;
   if (!m) return '';
+  if (m === 'pause') return pauseModal();
   if (m === 'help') {
     return `<div class="overlay" data-act="close-bg"><div class="sheet help">
       <h2>How to Play</h2>${rulesHtml()}
-      <div class="row-actions"><button class="btn primary" data-act="close">Got it</button><button class="btn" data-act="training">Open Training</button></div>
+      <div class="row-actions"><button class="btn primary" data-act="${S.ui.helpFromPause ? 'pause' : 'close'}">${S.ui.helpFromPause ? '← Back' : 'Got it'}</button><button class="btn" data-act="training">Open Training</button></div>
     </div></div>`;
   }
   if (m === 'welcome') {

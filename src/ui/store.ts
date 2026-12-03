@@ -3,7 +3,7 @@ import { loadProfile, type Profile, type UnlockNote } from '../game/profile';
 import type { Inbox, BoardRow } from './playtest';
 
 export type Screen = 'menu' | 'setup' | 'game' | 'training' | 'collection' | 'records' | 'challenges';
-export type Modal = null | 'bag' | 'eraser' | 'help' | 'welcome' | 'abandon' | 'patterns' | 'feedback';
+export type Modal = null | 'bag' | 'eraser' | 'help' | 'welcome' | 'abandon' | 'patterns' | 'feedback' | 'pause';
 export type CollectionTab = 'achievements' | 'spirits' | 'trinkets' | 'collectors' | 'variants' | 'satchels' | 'unlocks' | 'fortunes';
 
 export interface TutState {
@@ -29,6 +29,8 @@ export const S = {
     shake: true,
     /** Phones: play held upright instead of being asked to turn sideways. */
     portrait: false,
+    /** Rules were opened from the pause menu, so closing them goes back there. */
+    helpFromPause: false,
     /** How big the game is drawn on the stage (see stage.ts). */
     textSize: 'auto' as 'auto' | 'large' | 'normal',
     /** Fullscreen right now (kept in sync by main.ts, for the menu's label). */

@@ -658,7 +658,7 @@ function act(name: string, el: HTMLElement, e: Event) {
   const r = S.run;
   switch (name) {
     // ---- menus
-    case 'menu': leaveLesson(); go('menu'); break;
+    case 'menu': S.ui.modal = null; leaveLesson(); go('menu'); break;
     case 'setup':
       leaveLesson();
       {
@@ -801,7 +801,8 @@ function act(name: string, el: HTMLElement, e: Event) {
     case 'patterns': S.ui.modal = 'patterns'; tutEvent('patterns'); render(); break;
     case 'eraser': S.ui.modal = 'eraser'; render(); break;
     case 'erase': if (r && eraseTile(r, Number(el.dataset.id))) { sfx.burn(); S.ui.modal = null; } else sfx.error(); render(); break;
-    case 'help': S.ui.modal = 'help'; render(); break;
+    case 'help': S.ui.helpFromPause = el.dataset.from === 'pause'; S.ui.modal = 'help'; render(); break;
+    case 'pause': if (S.ui.modal === 'welcome') break; S.ui.helpFromPause = false; S.ui.modal = S.ui.modal === 'pause' ? null : 'pause'; render(); break;
     case 'close': S.ui.modal = null; S.ui.pendingChallenge = null; render(); break;
     // ---- playtest feedback
     case 'feedback':

@@ -3,7 +3,8 @@
 // (spatial navigation), A presses it, B backs out, and the face buttons double as shortcuts:
 //   A  press the highlighted button / tile / cell     B  close a sheet (Escape)
 //   X  Burn the selected tiles                        Y  Tally
-//   LB / RB  previous / next tile in hand             Start  Rules
+//   LB / RB  previous / next tile in hand             Start  pause menu
+//   Right stick scrolls a long sheet (rules, bag); so does pushing past its last button
 // Works on every screen, because every interactive element carries a `data-act`.
 
 const FOCUSABLE = '[data-act]:not([disabled]):not(.overlay):not([data-act="close-bg"])';
@@ -83,7 +84,17 @@ function move(dir: Dir): void {
     const score = along + across * 2.5;
     if (score < bestScore) { bestScore = score; best = el; }
   }
-  if (best) { focusKey = keyOf(best); paint(true); }
+  if (best) { focusKey = keyOf(best); paint(true); return; }
+  // Nothing further that way: scroll the open sheet instead (long rules have few buttons).
+  if (dir === 'up' || dir === 'down') scrollSheet(dir === 'up' ? -0.4 : 0.4, true);
+}
+
+/** Scroll the top sheet by a fraction of its height. */
+function scrollSheet(frac: number, smooth = false): void {
+  const sheets = document.querySelectorAll<HTMLElement>('#app .overlay .sheet');
+  const sh = sheets[sheets.length - 1];
+  if (!sh || sh.scrollHeight <= sh.clientHeight) return;
+  sh.scrollBy({ top: sh.clientHeight * frac, behavior: smooth ? 'smooth' : 'auto' });
 }
 
 function press(): void {
@@ -94,6 +105,16 @@ function press(): void {
 
 function key(k: string): void {
   window.dispatchEvent(new KeyboardEvent('keydown', { key: k, bubbles: true }));
+}
+
+/** Start: open (or close) the pause menu. Clicks a hidden button so main.ts's action handler runs. */
+function pause(): void {
+  const b = document.createElement('button');
+  b.dataset.act = 'pause';
+  b.hidden = true;
+  document.getElementById('app')?.appendChild(b);
+  b.click();
+  b.remove();
 }
 
 function cycleHand(step: 1 | -1): void {
@@ -121,7 +142,9 @@ function poll(now: number): void {
   if (!pad) { raf = 0; return; }
   const b = (i: number) => !!pad.buttons[i]?.pressed;
   const ax = pad.axes[0] ?? 0, ay = pad.axes[1] ?? 0;
-  const any = pad.buttons.some((x) => x.pressed) || Math.abs(ax) > STICK || Math.abs(ay) > STICK;
+  const ry = pad.axes[3] ?? 0;
+  const any = pad.buttons.some((x) => x.pressed) || Math.abs(ax) > STICK || Math.abs(ay) > STICK || Math.abs(ry) > STICK;
+  if (Math.abs(ry) > 0.2) scrollSheet(ry * 0.03);
   if (any) onActivity();
   if (any && !active) { active = true; document.documentElement.classList.add('pad'); paint(); held.clear(); for (let i = 0; i < pad.buttons.length; i++) if (pad.buttons[i].pressed) held.set(`b${i}`, now); }
   else if (active) {
@@ -135,7 +158,7 @@ function poll(now: number): void {
     edge(`b${BTN.Y}`, b(BTN.Y), false, () => key(' '), now);
     edge(`b${BTN.LB}`, b(BTN.LB), true, () => cycleHand(-1), now);
     edge(`b${BTN.RB}`, b(BTN.RB), true, () => cycleHand(1), now);
-    edge(`b${BTN.START}`, b(BTN.START), false, () => (document.querySelector<HTMLElement>('[data-act="help"]'))?.click(), now);
+    edge(`b${BTN.START}`, b(BTN.START), false, pause, now);
   }
   raf = requestAnimationFrame(poll);
 }

@@ -554,7 +554,13 @@ html.staged .screen.dawn {
 .tithe-pay b { font-family: var(--mono); }
 .tithe-pay.short { background: #3a1420; }
 .sheet.reward .btn { width: 100%; margin-top: 10px; }
+.sheet.help { max-width: 920px; width: min(920px, 94vw); }
+html.staged .sheet.help { width: min(920px, 92%); }
 .help ol { padding-left: 20px; line-height: 1.5; }
+.sheet.pause { max-width: 460px; text-align: center; }
+.pause-list { display: flex; flex-direction: column; gap: 8px; margin: 12px 0 16px; }
+.pause-list .btn { width: 100%; }
+.sheet.pause .toggles { display: flex; flex-wrap: wrap; gap: 6px; justify-content: center; }
 .help li { margin-bottom: 6px; }
 .help h3 { color: var(--gold2); margin-bottom: 4px; }
 .help-patterns { padding-left: 18px; columns: 2; font-size: 0.9rem; }
@@ -977,6 +983,8 @@ button.brand:hover .brand-moon { text-shadow: 0 0 12px var(--gold); }
 
 /* ---------- toasts ---------- */
 #toast-root { position: fixed; left: 16px; bottom: 16px; z-index: 250; display: flex; flex-direction: column; gap: 8px; max-width: 360px; }
+/* A sheet (rules, pause menu, bag) covers the tips while it is open. */
+body:has(#app .overlay) #toast-root { visibility: hidden; }
 .toast { display: flex; gap: 10px; align-items: flex-start; background: #1a1531f2; border: 1px solid var(--line); border-left: 4px solid var(--chips); border-radius: 12px; padding: 10px 12px; box-shadow: 0 10px 24px #000a; animation: slide-in 0.25s; font-size: 0.9rem; transition: opacity 0.4s, transform 0.4s; }
 .toast.t-hint { border-left-color: var(--gold); }
 .toast.t-ability { border-left-color: var(--uncommon); }

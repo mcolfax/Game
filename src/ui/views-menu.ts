@@ -103,14 +103,7 @@ export function menuView(): string {
     </div>
     ${status}
     <div class="dawn-foot">
-      <div class="toggles">
-        <button class="mini ${S.ui.music ? 'on' : ''}" data-act="music">♫ Music ${S.ui.music ? 'on' : 'off'}</button>
-        <button class="mini ${!S.ui.muted ? 'on' : ''}" data-act="mute">♪ Sound ${S.ui.muted ? 'off' : 'on'}</button>
-        <button class="mini ${S.ui.shake ? 'on' : ''}" data-act="shake">≋ Screen shake ${S.ui.shake ? 'on' : 'off'}</button>
-        ${canFullscreen() && !isPhone() ? `<button class="mini ${S.ui.fullscreen ? 'on' : ''}" data-act="fullscreen">⛶ Fullscreen ${S.ui.fullscreen ? 'on' : 'off'}</button>` : ''}
-        ${!isPhone() ? `<button class="mini ${S.ui.textSize !== 'normal' ? 'on' : ''}" data-act="text-size">Aa Text size: ${S.ui.textSize === 'auto' ? 'auto' : S.ui.textSize === 'large' ? 'large' : 'normal'}</button>` : ''}
-        ${isPhone() ? `<button class="mini ${S.ui.portrait ? 'on' : ''}" data-act="portrait">▯ Upright play ${S.ui.portrait ? 'on' : 'off'}</button>` : ''}
-      </div>
+      ${settingsToggles()}
       ${inApp ? '<button class="btn quit-btn" data-act="quit">Quit</button>' : ''}
       <p class="fine"><span class="ver">${GAME_VERSION}</span> <span class="kbd-only">· keyboard: ↑ ↓ Enter in the menu · 1–9 select · Q W E / A S D / Z X C place · B burn · Space tally${inApp ? ' · Esc leaves fullscreen' : ''}</span></p>
     </div>
@@ -368,4 +361,32 @@ function inboxHtml(): string {
     </div>
     ${topDeaths ? `<p class="muted">Collectors ending the most runs: ${topDeaths}</p>` : ''}
     ${notes ? `<ul class="fb-notes">${notes}</ul>` : '<p class="muted">No written notes yet.</p>'}`;
+}
+
+/** The settings buttons, shared by the main menu and the pause menu. */
+export function settingsToggles(): string {
+  return `<div class="toggles">
+        <button class="mini ${S.ui.music ? 'on' : ''}" data-act="music">♫ Music ${S.ui.music ? 'on' : 'off'}</button>
+        <button class="mini ${!S.ui.muted ? 'on' : ''}" data-act="mute">♪ Sound ${S.ui.muted ? 'off' : 'on'}</button>
+        <button class="mini ${S.ui.shake ? 'on' : ''}" data-act="shake">≋ Screen shake ${S.ui.shake ? 'on' : 'off'}</button>
+        ${canFullscreen() && !isPhone() ? `<button class="mini ${S.ui.fullscreen ? 'on' : ''}" data-act="fullscreen">⛶ Fullscreen ${S.ui.fullscreen ? 'on' : 'off'}</button>` : ''}
+        ${!isPhone() ? `<button class="mini ${S.ui.textSize !== 'normal' ? 'on' : ''}" data-act="text-size">Aa Text size: ${S.ui.textSize}</button>` : ''}
+        ${isPhone() ? `<button class="mini ${S.ui.portrait ? 'on' : ''}" data-act="portrait">▯ Upright play ${S.ui.portrait ? 'on' : 'off'}</button>` : ''}
+      </div>`;
+}
+
+/** The pause menu (controller Start, or the ☰ button): resume, rules, settings, back to the title, quit. */
+export function pauseModal(): string {
+  const inRun = S.screen === 'game' && !!S.run;
+  return `<div class="overlay" data-act="close-bg"><div class="sheet pause">
+    <h2>Paused</h2>
+    <div class="pause-list">
+      <button class="btn primary big" data-act="close">Resume</button>
+      <button class="btn" data-act="help" data-from="pause">Rules</button>
+      ${inRun ? '<button class="btn" data-act="patterns">Patterns</button><button class="btn" data-act="bag">Your Bag</button>' : ''}
+      <button class="btn" data-act="menu">${inRun ? 'Main menu (your run is saved)' : 'Main menu'}</button>
+      ${inApp ? '<button class="btn quit-btn" data-act="quit">Quit game</button>' : ''}
+    </div>
+    ${settingsToggles()}
+  </div></div>`;
 }
