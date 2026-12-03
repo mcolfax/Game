@@ -8,9 +8,16 @@
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
     <title>Debt to the Moon</title>
     <meta name="color-scheme" content="dark" />
+    <!-- Painted before any script or stylesheet runs: no white flash, and something to look at while the
+         desktop app warms up its audio (see the boot code at the end of src/main.ts). -->
+    <style>
+      html, body { margin: 0; height: 100%; background: #0e0c1d; }
+      .boot-splash { position: fixed; inset: 0; display: grid; place-content: center; justify-items: center; gap: 14px; color: #f3e3a0; font: 600 1.4rem Georgia, serif; letter-spacing: 0.04em; }
+      .boot-splash i { width: 54px; height: 54px; border-radius: 50%; background: radial-gradient(circle at 35% 35%, #fff6d0, #f3e3a0 55%, #b9954a); box-shadow: 0 0 40px #f3e3a055; }
+    </style>
   </head>
-  <body>
-    <div id="app"></div>
+  <body style="background:#0e0c1d">
+    <div id="app"><div class="boot-splash"><i></i>Debt to the Moon</div></div>
     <script type="module" src="/src/main.ts"></script>
   </body>
 </html>

@@ -1101,7 +1101,9 @@ body:has(#app .overlay) #toast-root { visibility: hidden; }
 /* ---------------------------------------------------------------- v0.4 game feel */
 .loom { position: relative; }
 .trace { position: absolute; inset: 0; pointer-events: none; z-index: 3; overflow: visible; }
-.trace line { stroke: var(--gold2); stroke-width: 7; stroke-linecap: round; filter: drop-shadow(0 0 8px var(--gold)) drop-shadow(0 0 16px #e8b04a88); opacity: 0.85; }
+.trace line { stroke: var(--gold2); stroke-width: 7; stroke-linecap: round; opacity: 0.85; }
+.trace line.glow { stroke: var(--gold); stroke-width: 15; opacity: 0.3; }
+.trace line.glow2 { stroke: #e8b04a; stroke-width: 26; opacity: 0.14; }
 .callout {
   position: fixed; z-index: 60; transform: translate(-50%, -100%); pointer-events: none; white-space: nowrap;
   font-family: 'Fraunces', serif; font-weight: 700; font-size: 0.85rem; padding: 3px 10px; border-radius: 999px;
@@ -1125,7 +1127,7 @@ body:has(#app .overlay) #toast-root { visibility: hidden; }
 .cm.ablaze::before {
   content: ''; position: absolute; inset: -10px -6px; z-index: 0; border-radius: 16px;
   background: radial-gradient(ellipse at 50% 100%, #ff9a3c 0%, #e0475c 35%, transparent 70%);
-  filter: blur(8px); animation: flame 0.35s ease-in-out infinite alternate;
+  animation: flame 0.35s ease-in-out infinite alternate; will-change: transform, opacity;
 }
 .cm.ablaze .chips, .cm.ablaze .mult { position: relative; z-index: 1; box-shadow: 0 0 22px #ff9a3ccc; }
 .cm.ablaze .x { position: relative; z-index: 1; }
@@ -1959,6 +1961,8 @@ img.moon-img { object-fit: contain; display: block; margin-left: auto; margin-ri
 /* ---------- stage: the game fits the window (see src/ui/stage.ts) ---------- */
 /* #app is laid out at >= 1280x800 and scaled to the window; --sh is the stage height in layout px. */
 html.staged, html.staged body { height: 100%; overflow: hidden; }
+/* The stage never scrolls, and a fixed background is repainted whole whenever anything above it changes. */
+html.staged body { background-attachment: scroll; }
 html.staged #app { position: fixed; top: 0; left: 0; transform-origin: 0 0; overflow: hidden; }
 html.staged {
   --cs: clamp(66px, calc(var(--sh) * 0.11), 112px);

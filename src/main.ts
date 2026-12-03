@@ -37,6 +37,8 @@ import { startMarketTextFit } from './ui/fit';
 import { initPlaytest, isPlaytestOwner, loadInbox, noteRunStart, sendFeedback, sendRunSummary, submitDaily, loadDailyBoard, hasBoard } from './ui/playtest';
 
 setMuted(S.ui.muted);
+// Nothing is drawn until boot() at the bottom (the page's own splash shows until then).
+let booted = false;
 
 const app = document.getElementById('app')!;
 initStage(app, () => { syncFullscreen(); render(); });
@@ -207,6 +209,7 @@ document.addEventListener('pointerdown', kickMusic, { capture: true });
 document.addEventListener('keydown', kickMusic, { capture: true });
 
 function render() {
+  if (!booted) return;
   syncMood();
   const r = S.run;
   if (S.screen === 'game' && r) {
@@ -573,6 +576,9 @@ async function doTally() {
   if (!canTally(r)) { if (activeBoss(r)?.fullLoom && r.grid.some((g) => g)) toast('The Hawker only takes a full Loom.', 'info', 1800); return; }
   S.ui.animating = true;
   S.ui.selected = [];
+  // While the Tally plays the Loom's animated backdrop holds still (loom-bg.ts): its per-frame redraw competes
+  // with the score animation for the same thread.
+  document.documentElement.classList.add('tallying');
   render();
   const res: ScoreResult = scoreTally(r);
   const sp = S.ui.speed;
@@ -627,6 +633,7 @@ async function doTally() {
   if (res.gold) popup($('#gold'), `+$${res.gold}`, 'gold');
   await sleep((paid ? 900 : 450) / sp);
   duckMusic(false);
+  document.documentElement.classList.remove('tallying');
   applyTally(r, res);
   tutEvent('tally');
   S.ui.lastTotal = res.total;
@@ -960,7 +967,6 @@ if (inApp) {
   document.documentElement.classList.add('in-app');
   document.addEventListener('contextmenu', (e) => { if (!(e.target as HTMLElement).closest('input, textarea')) e.preventDefault(); });
 }
-if (inApp && S.ui.music) setTimeout(preloadMusic, 400);
 initMoonTalk();
 initPlaytest(render);
 
@@ -975,4 +981,21 @@ if (import.meta.env.DEV) {
 startMarketSwirl();
 startLoomBackground();
 startMarketTextFit();
-render();
+
+// Boot. In the desktop app the audio engine is warmed up first (GStreamer starts and decodes the theme, which
+// can stall the page for a few seconds on a Steam Deck). That happens behind the splash screen from index.html,
+// rather than as a menu that looks ready but doesn't respond. Two frames are let through first so the splash is
+// really on screen, and a timeout means a stuck decode can never keep the menu away.
+function boot() {
+  if (booted) return;
+  booted = true;
+  render();
+}
+if (inApp && S.ui.music) {
+  requestAnimationFrame(() => requestAnimationFrame(() => {
+    void Promise.race([preloadMusic(), sleep(8000)]).then(boot, boot);
+  }));
+  setTimeout(boot, 12000);
+} else {
+  boot();
+}

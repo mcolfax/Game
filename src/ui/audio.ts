@@ -21,7 +21,9 @@ function ctx(): AudioContext | null {
   if (muted) return null;
   if (!ac) {
     try {
-      ac = new AudioContext();
+      // 'playback' asks for a larger output buffer: a handheld that is busy drawing would otherwise let the
+      // small default one run dry, which is heard as crackle.
+      ac = new AudioContext({ latencyHint: 'playback' });
       sfxBus = ac.createGain();
       sfxBus.gain.value = 1;
       sfxBus.connect(ac.destination);
@@ -40,8 +42,9 @@ function ctx(): AudioContext | null {
       lfoCutoff.gain.value = 0;
       lfoPitch = ac.createGain();
       lfoPitch.gain.value = 0;
-      lfo.connect(lfoCutoff).connect(musicFilter.frequency);
-      lfo.connect(lfoPitch);
+      // Not wired up until a run is lost (see wobble()): an audio parameter with a live input is computed for
+      // every sample instead of once per block, which costs a lot of audio-thread time on a handheld, and
+      // the pitch input sits on the long music voice.
       lfo.start();
     } catch {
       return null;
@@ -180,7 +183,7 @@ function startVoice(a: AudioContext, offset: number, fadeIn: number): void {
   const src = a.createBufferSource();
   src.buffer = buffer;
   src.playbackRate.value = rate;
-  if (lfoPitch) lfoPitch.connect(src.detune);
+  if (wobbling && lfoPitch) lfoPitch.connect(src.detune);
   const gain = a.createGain();
   const t = a.currentTime;
   gain.gain.setValueAtTime(fadeIn ? 0.0001 : 1, t);
@@ -206,10 +209,35 @@ function tickLoop(): void {
   }
 }
 
+let wobbling = false;
+let wobbleOff: number | null = null;
+/** Connect (or, once it has faded out, disconnect) the slow wobble of the fail state. */
+function wobble(on: boolean, glide: number): void {
+  if (!lfo || !lfoCutoff || !lfoPitch || !musicFilter) return;
+  if (wobbleOff !== null) { clearTimeout(wobbleOff); wobbleOff = null; }
+  if (on) {
+    if (wobbling) return;
+    wobbling = true;
+    lfo.connect(lfoCutoff);
+    lfoCutoff.connect(musicFilter.frequency);
+    lfo.connect(lfoPitch);
+    for (const v of voices) lfoPitch.connect(v.src.detune);
+  } else if (wobbling) {
+    wobbleOff = window.setTimeout(() => {
+      wobbleOff = null;
+      wobbling = false;
+      lfo?.disconnect();
+      lfoCutoff?.disconnect();
+      lfoPitch?.disconnect();
+    }, glide * 4000 + 300);
+  }
+}
+
 function applyMood(a: AudioContext, glide: number): void {
   if (!musicFilter || !lfoCutoff || !lfoPitch) return;
   const t = a.currentTime;
   const fail = mood === 'fail';
+  wobble(fail, glide);
   const cutoff = fail ? 480 : mood === 'market' ? 6500 : OPEN_HZ;
   musicFilter.frequency.cancelScheduledValues(t);
   musicFilter.frequency.setTargetAtTime(cutoff, t, fail ? glide * 0.6 : glide);
@@ -233,9 +261,9 @@ function applyMood(a: AudioContext, glide: number): void {
  * Decode the theme ahead of time (desktop app). On Linux the first decode starts GStreamer, which scans its
  * plugins and can stall the page for a moment: better on the title screen than on the player's first press.
  */
-export function preloadMusic(): void {
+export function preloadMusic(): Promise<void> {
   const a = ctx();
-  if (a) void loadTheme(a);
+  return a ? loadTheme(a) : Promise.resolve();
 }
 
 export function startMusic() {
