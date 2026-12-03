@@ -517,3 +517,8 @@ The Moon (its face never changes) answers each row from `src/ui/moon-talk.ts`: a
 On touch there is no hover, so pressing and holding a row (~0.4 s) makes the Moon speak without opening it; a quick tap opens it. Locked rows use `aria-disabled` (not `disabled`) so they can still be held and heard.
 
 Rule: the bubble must never resize or move anything. It is a fixed-size box reserved at all times (opacity only); long lines shrink their own font via `fitText`. Keep that true for any new talking element. Bubble state lives in module scope because the whole screen re-renders on every state change.
+
+## Win screens
+
+- **Collector cleared (nights 1–7)**: no Moon. The Collector's stamped SENT HOME portrait, a fixed parting line and the rule lifted (`collector-lines.ts`), the eight-night track, then the payout lines tally one after another (`tally.ts`, CSS delays) and reveal the purse and what is left after the tithe. Finished or reduced-motion sheets show final figures instantly.
+- **Dawn, Debt-Free (final win)**: the Moon with one fixed quip (`winQuip`, stored in `stats.quip`; pools for base, hard debts, Daily, and each finale Collector), a jade PAID IN FULL statement, and a SENT HOME panel for the finale Collector.
