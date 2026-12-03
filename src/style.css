@@ -475,6 +475,11 @@ html.stage-small .rw-track, html.stage-small .rw-rule { display: none; }
   position: relative;
 }
 .loom.boss-loom { box-shadow: inset 0 0 0 2px #e5533a88, 0 20px 50px #000a, 0 0 80px #e5533a22; }
+/* Cell placement also lives in the stylesheet, not only in the inline style attribute: if a webview's CSP ever
+   blocks inline styles the Loom must still sit in its 3x3. */
+.cell[data-cell='0'] { grid-area: g0; } .cell[data-cell='1'] { grid-area: g1; } .cell[data-cell='2'] { grid-area: g2; }
+.cell[data-cell='3'] { grid-area: g3; } .cell[data-cell='4'] { grid-area: g4; } .cell[data-cell='5'] { grid-area: g5; }
+.cell[data-cell='6'] { grid-area: g6; } .cell[data-cell='7'] { grid-area: g7; } .cell[data-cell='8'] { grid-area: g8; }
 .m-d0 { grid-area: md0; } .m-d1 { grid-area: md1; }
 .m-c0 { grid-area: mc0; } .m-c1 { grid-area: mc1; } .m-c2 { grid-area: mc2; }
 .m-r0 { grid-area: mr0; } .m-r1 { grid-area: mr1; } .m-r2 { grid-area: mr2; }
@@ -869,6 +874,7 @@ button.brand:hover .brand-moon { text-shadow: 0 0 12px var(--gold); }
 .u-prog i { display: block; height: 100%; background: var(--gold); }
 .ach-row:not(.done) .u-glyph { opacity: 0.35; filter: grayscale(1); }
 .tile.in-hand { touch-action: none; }
+.tile.drag-ghost { animation: none !important; transition: none !important; }
 .drag-ghost { position: fixed; left: 0; top: 0; z-index: 200; pointer-events: none; margin: 0; box-shadow: 0 18px 30px #000a; opacity: 0.95; transition: none; }
 .tile.in-hand.dragging { opacity: 0.3; }
 .cell.drag-over { border-color: var(--gold); box-shadow: 0 0 0 2px var(--gold) inset, 0 0 18px #e8b04a55; background: #3a2f5a; }
