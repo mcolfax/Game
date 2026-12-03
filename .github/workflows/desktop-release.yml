@@ -52,9 +52,12 @@ jobs:
           V: ${{ needs.check.outputs.version }}
         run: |
           if [ -z "$GH_TOKEN" ]; then echo "::error::The RELEASES_TOKEN secret is missing or empty."; exit 1; fi
-          if gh release view "v$V" -R mcolfax/debt-to-the-moon-releases >/dev/null 2>&1; then echo "v$V exists, adding files to it."; exit 0; fi
+          # `gh release view` can't see a draft by tag, so look through the list (drafts included).
+          if gh release list -R mcolfax/debt-to-the-moon-releases --limit 100 --json tagName --jq '.[].tagName' | grep -qx "v$V"; then echo "v$V exists, adding files to it."; exit 0; fi
+          # Created as a DRAFT: the updater reads releases/latest, so the release must stay invisible until every
+          # build is attached (the `publish` job below). Otherwise "latest" is an empty release and updates fail.
           # Report GitHub's exact answer as an annotation, so a bad token says why.
-          if ! out=$(gh release create "v$V" -R mcolfax/debt-to-the-moon-releases --title "Debt to the Moon v$V" \
+          if ! out=$(gh release create "v$V" --draft -R mcolfax/debt-to-the-moon-releases --title "Debt to the Moon v$V" \
             --notes "Download the file for your computer below. Already installed? The game updates itself on launch." 2>&1); then
             echo "::error::Could not create the release: $(echo "$out" | tr '\n' ' ')"; exit 1
           fi
@@ -149,7 +152,28 @@ jobs:
           tagName: v__VERSION__
           releaseName: Debt to the Moon v__VERSION__
           releaseBody: Download the file for your computer below. Already installed? The game updates itself on launch.
-          releaseDraft: false
+          releaseDraft: true
           prerelease: false
           includeUpdaterJson: true
           args: ${{ matrix.args }}
+
+  # Make the release public only once everything is attached, so "latest" never points at a half-built one.
+  # Runs only if every build (and the art zip) succeeded; otherwise the draft stays hidden and the previous
+  # version remains the one installed games update from.
+  publish:
+    needs: [check, build, store-art]
+    runs-on: ubuntu-latest
+    steps:
+      - env:
+          GH_TOKEN: ${{ secrets.RELEASES_TOKEN }}
+          V: ${{ needs.check.outputs.version }}
+        run: |
+          repo=mcolfax/debt-to-the-moon-releases
+          rel=$(gh api "repos/$repo/releases?per_page=100" --jq ".[] | select(.tag_name==\"v$V\") | .id" | head -n1)
+          if [ -z "$rel" ]; then echo "::error::Release v$V not found."; exit 1; fi
+          # The update file must list every platform the app ships on, or installed games can't update.
+          asset=$(gh api "repos/$repo/releases/$rel/assets?per_page=100" --jq '.[] | select(.name=="latest.json") | .id')
+          if [ -z "$asset" ]; then echo "::error::latest.json is missing from v$V."; exit 1; fi
+          gh api -H "Accept: application/octet-stream" "repos/$repo/releases/assets/$asset" > latest.json
+          node -e "const p=require('./latest.json').platforms||{}; const need=['darwin-aarch64','windows-x86_64','linux-x86_64']; const miss=need.filter(k=>!p[k]); if(miss.length){console.error('latest.json lacks: '+miss.join(', ')); process.exit(1)}"
+          gh api -X PATCH "repos/$repo/releases/$rel" -F draft=false -f make_latest=true --jq '.html_url'
