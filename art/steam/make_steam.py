@@ -308,6 +308,10 @@ def tall(w, h, u, name, style="A_gilded", out=None):
 
 
 def main(style="B_pixel"):
+    os.makedirs(OUT, exist_ok=True)
+    for f in os.listdir(OUT):  # drop stale files from earlier runs so the release zip only holds the current set
+        if f.endswith(".png"):
+            os.remove(os.path.join(OUT, f))
     wide(616, 353, 4, 11, "capsule_main_616x353.png", style)
     wide(460, 215, 3, 12, "capsule_header_460x215.png", style)
     wide(231, 87, 2, 13, "capsule_small_231x87.png", style)
