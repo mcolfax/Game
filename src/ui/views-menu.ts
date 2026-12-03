@@ -42,6 +42,11 @@ function lockedCard(u: UnlockDef, p: Profile): string {
   return `<div class="coll-card locked-card"><div class="info"><div class="info-head"><span class="info-glyph">⊘</span><div><b>Locked ${KIND_LABEL[u.kind]}</b><small>Unlock: ${u.cond}</small></div></div>${progressHtml(u, p)}</div></div>`;
 }
 
+/** A collection entry the player hasn't come across yet: a dark silhouette and "???", nothing given away. */
+function mysteryCard(art: string, label: string, hint = 'Not yet found'): string {
+  return `<div class="coll-card mystery"><div class="info"><div class="info-head"><span class="info-glyph mystery-art">${art}</span><div><b>???</b><small>${label}</small></div></div><p class="mystery-hint">${hint}</p></div></div>`;
+}
+
 function backBar(title: string): string {
   return `<header class="menu-bar"><button class="btn" data-act="menu">← Menu</button><h1>${title}</h1><span></span></header>`;
 }
@@ -212,31 +217,38 @@ export function collectionView(): string {
   const tab = S.ui.collectionTab;
   const unlockedCount = UNLOCKS.filter((u) => p.unlocks.includes(unlockKey(u))).length;
   const achCount = ACHIEVEMENTS.filter((a) => (p.achievements ?? []).includes(a.id)).length;
-  const tabs: [CollectionTab, string][] = [['unlocks', `Unlocks ${unlockedCount}/${UNLOCKS.length}`], ['achievements', `Achievements ${achCount}/${ACHIEVEMENTS.length}`], ['spirits', `Spirit Tiles ${p.seen.spirits.length}/${SPIRITS.length}`], ['trinkets', `Trinkets ${p.seen.trinkets.length}/${TRINKETS.length}`], ['collectors', `Collectors ${p.seen.bosses.length}/${BOSSES.length}`], ['fortunes', 'Fortunes & Seals'], ['variants', 'Editions & Enhancements'], ['satchels', 'Satchels']];
+  const tabs: [CollectionTab, string][] = [['unlocks', `Unlocks ${unlockedCount}/${UNLOCKS.length}`], ['achievements', `Achievements ${achCount}/${ACHIEVEMENTS.length}`], ['spirits', `Spirit Tiles ${p.seen.spirits.length}/${SPIRITS.length}`], ['trinkets', `Trinkets ${p.seen.trinkets.length}/${TRINKETS.length}`], ['collectors', `Collectors ${p.seen.bosses.length}/${BOSSES.length}`], ['fortunes', `Fortunes & Seals ${p.seen.fortunes.filter((id) => FORTUNES.some((f) => f.id === id)).length + p.seen.seals.length}/${FORTUNES.length + SEAL_IDS.length}`], ['variants', `Editions & Enhancements ${p.seen.editions.length + p.seen.enhancements.length}/8`], ['satchels', `Satchels ${SATCHELS.filter((s) => isUnlocked(p, 'satchel', s.id)).length}/${SATCHELS.length}`]];
   let body = '';
   if (tab === 'spirits') {
     const lvl = S.ui.collectionLevel;
     body = `<div class="lv-toggle">Preview level: ${[1, 2, 3].map((l) => `<button class="mini ${l === lvl ? 'on' : ''}" data-act="col-level" data-lv="${l}">Lv ${l}</button>`).join('')}</div>
       <div class="coll-grid">${(['common', 'uncommon', 'rare', 'legendary'] as const).map((rar) =>
-        SPIRITS.filter((s) => s.rarity === rar).map((s) => !isUnlocked(p, 'spirit', s.id) ? lockedCard(unlockFor('spirit', s.id)!, p) : `<div class="coll-card ${p.seen.spirits.includes(s.id) ? '' : 'unseen'}">${spiritInfoHtml(s, lvl, 'base')}${p.seen.spirits.includes(s.id) ? '' : '<span class="unseen-tag">Not yet found</span>'}</div>`).join('')).join('')}</div>`;
+        SPIRITS.filter((s) => s.rarity === rar).map((s) => !isUnlocked(p, 'spirit', s.id) ? lockedCard(unlockFor('spirit', s.id)!, p)
+          : p.seen.spirits.includes(s.id) ? `<div class="coll-card">${spiritInfoHtml(s, lvl, 'base')}</div>`
+          : mysteryCard(artIcon('spirit', s.id, '?'), `${rar[0].toUpperCase()}${rar.slice(1)} Spirit Tile`)).join('')).join('')}</div>`;
   } else if (tab === 'trinkets') {
-    body = `<div class="coll-grid">${TRINKETS.map((t) => !isUnlocked(p, 'trinket', t.id) ? lockedCard(unlockFor('trinket', t.id)!, p) : `<div class="coll-card ${p.seen.trinkets.includes(t.id) ? '' : 'unseen'}">${trinketInfoHtml({ id: t.id, edition: 'base' }, null)}${p.seen.trinkets.includes(t.id) ? '' : '<span class="unseen-tag">Not yet found</span>'}</div>`).join('')}</div>`;
+    body = `<div class="coll-grid">${TRINKETS.map((t) => !isUnlocked(p, 'trinket', t.id) ? lockedCard(unlockFor('trinket', t.id)!, p)
+      : p.seen.trinkets.includes(t.id) ? `<div class="coll-card">${trinketInfoHtml({ id: t.id, edition: 'base' }, null)}</div>`
+      : mysteryCard(artIcon('trinket', t.id, '?'), 'Trinket')).join('')}</div>`;
   } else if (tab === 'collectors') {
     body = `<div class="coll-grid">${BOSSES.map((b) => `<div class="coll-card ${p.seen.bosses.includes(b.id) ? '' : 'unseen'}"><div class="info"><div class="info-head"><span class="info-glyph boss-g">${collectorPic(b.id, g(b.glyph), 'lg')}</span><div><b>${b.name}</b><small>${b.finale ? 'Final Collector · Night 8' : 'Collector'}</small></div></div><p>${b.desc}</p></div>${p.seen.bosses.includes(b.id) ? '' : '<span class="unseen-tag">Not yet met</span>'}</div>`).join('')}</div>`;
   } else if (tab === 'fortunes') {
     body = `<h3>Wax Seals <small>(one per tile, stamped by Fortunes, packs and some Spirits)</small></h3>
-      <div class="coll-grid">${SEAL_IDS.map((k) => `<div class="coll-card"><div class="variant-demo"><div class="tile suit-moon"><span class="rank">5</span><span class="glyph">${suitInked('moon')}</span><span class="seal-dot seal-${k}"></span></div></div><div class="info"><b>${SEALS[k].name}</b><p>${SEALS[k].desc}</p></div></div>`).join('')}</div>
+      <div class="coll-grid">${SEAL_IDS.map((k) => !p.seen.seals.includes(k) ? mysteryCard('?', 'Wax Seal') : `<div class="coll-card"><div class="variant-demo"><div class="tile suit-moon"><span class="rank">5</span><span class="glyph">${suitInked('moon')}</span><span class="seal-dot seal-${k}"></span></div></div><div class="info"><b>${SEALS[k].name}</b><p>${SEALS[k].desc}</p></div></div>`).join('')}</div>
       <h3>Fortunes <small>(one-shot consumables: hold a few, use them any time)</small></h3>
-      <div class="coll-grid">${FORTUNES.map((f) => `<div class="coll-card">${fortuneInfoHtml(f)}</div>`).join('')}</div>`;
+      <div class="coll-grid">${FORTUNES.map((f) => p.seen.fortunes.includes(f.id) ? `<div class="coll-card">${fortuneInfoHtml(f)}</div>` : mysteryCard(artIcon('fortune', f.id, '?'), 'Fortune')).join('')}</div>`;
   } else if (tab === 'variants') {
-    const sample = (cls: string, label: string, desc: string) => `<div class="coll-card"><div class="variant-demo"><div class="tile suit-moon ${cls}"><span class="rank">5</span><span class="glyph">${suitInked('moon')}</span></div></div><div class="info"><b>${label}</b><p>${desc}</p></div></div>`;
-    body = `<h3>Editions <small>(rare variants on tiles, Spirit Tiles and trinkets)</small></h3><div class="coll-grid">${(['gilt', 'lacquer', 'moonlit', 'eclipse'] as Edition[]).map((e) => sample(`ed-${e}`, EDITIONS[e].name, `On a tile: ${EDITIONS[e].tileDesc} On a trinket: ${EDITIONS[e].trinketDesc}`)).join('')}</div>
-      <h3>Enhancements <small>(on plain tiles)</small></h3><div class="coll-grid">${(['gilded', 'inked', 'ember', 'glass'] as const).map((e) => sample(`enh-${e}`, ENH_INFO[e].label, ENH_INFO[e].desc)).join('')}</div>`;
+    const sample = (cls: string, label: string, desc: string, seen = true, kind = '') => !seen ? mysteryCard('?', kind) : `<div class="coll-card"><div class="variant-demo"><div class="tile suit-moon ${cls}"><span class="rank">5</span><span class="glyph">${suitInked('moon')}</span></div></div><div class="info"><b>${label}</b><p>${desc}</p></div></div>`;
+    body = `<h3>Editions <small>(rare variants on tiles, Spirit Tiles and trinkets)</small></h3><div class="coll-grid">${(['gilt', 'lacquer', 'moonlit', 'eclipse'] as Edition[]).map((e) => sample(`ed-${e}`, EDITIONS[e].name, `On a tile: ${EDITIONS[e].tileDesc} On a trinket: ${EDITIONS[e].trinketDesc}`, p.seen.editions.includes(e), 'Edition')).join('')}</div>
+      <h3>Enhancements <small>(on plain tiles)</small></h3><div class="coll-grid">${(['gilded', 'inked', 'ember', 'glass'] as const).map((e) => sample(`enh-${e}`, ENH_INFO[e].label, ENH_INFO[e].desc, p.seen.enhancements.includes(e), 'Enhancement')).join('')}</div>`;
   } else if (tab === 'achievements') {
     const groups = [...new Set(ACHIEVEMENTS.map((a) => a.group))];
     const row = (a: (typeof ACHIEVEMENTS)[number]) => {
       const got = (p.achievements ?? []).includes(a.id);
       const pr = !got && a.progress ? a.progress(p) : null;
+      if (a.secret && !got) {
+        return `<li class="unlock-row ach-row secret"><span class="u-glyph">?</span><div><b>???</b></div><div class="u-cond">Secret achievement. Keep playing and you may stumble on it.</div><span class="u-state"></span></li>`;
+      }
       return `<li class="unlock-row ach-row ${got ? 'done' : ''}">
         <span class="u-glyph">${artIcon('achievement', a.id, g(a.glyph))}</span>
         <div><b>${a.name}</b></div>
@@ -257,6 +269,7 @@ export function collectionView(): string {
   } else {
     body = `<div class="coll-grid">${SATCHELS.map((s) => {
       const open = isUnlocked(p, 'satchel', s.id);
+      if (!open) return mysteryCard(artIcon('satchel', s.id, '?'), 'Satchel', `Unlock: ${unlockFor('satchel', s.id)?.cond ?? 'keep playing'}`);
       return `<div class="coll-card ${open ? '' : 'unseen'}">${open ? debtSticker(p, s.id) : ''}<div class="info"><div class="info-head"><span class="info-glyph">${artIcon('satchel', s.id, g(s.glyph))}</span><div><b>${s.name}</b><small>${open ? (p.satchelWins[s.id] ? `Won up to Debt ${p.satchelWins[s.id]}` : 'Unlocked · not yet won') : `Unlock: ${unlockFor('satchel', s.id)?.cond}`}</small></div></div><p>${s.desc}</p></div></div>`;
     }).join('')}</div>`;
   }

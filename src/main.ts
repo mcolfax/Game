@@ -4,7 +4,7 @@ import { initStage, refitStage } from './ui/stage';
 import { checkForUpdates, initUpdater } from './ui/updater';
 import { inApp, isFullscreen, setFullscreen, quitApp } from './ui/native';
 import './style.css';
-import type { RunState, ScoreEvent } from './game/types';
+import type { RunState, ScoreEvent, Tile } from './game/types';
 import {
   newRun, place, burn, applyTally, collectReward, buy, sell, reroll, leaveShop, eraseTile, moveTrinket,
   sellSpirit, upgradeSpirit, continueEndless, gridFull, activeBoss,
@@ -144,12 +144,24 @@ function announceAchievements(list: AchDef[]) {
 function syncRun(r: RunState) {
   if (r.tutorial) return;
   let changed = markSeen(S.profile, 'bosses', r.bossId);
+  const see = (kind: Parameters<typeof markSeen>[1], id: string | undefined) => { if (id) changed = markSeen(S.profile, kind, id) || changed; };
+  // A tile shows its Spirit, Seal, Edition and Enhancement: seeing the tile counts as seeing each of them.
+  const seeTile = (t: Tile | undefined) => {
+    if (!t) return;
+    see('spirits', t.spirit?.id);
+    see('seals', t.seal);
+    if (t.edition !== 'base') see('editions', t.edition);
+    if (t.enh !== 'none') see('enhancements', t.enh);
+  };
   for (const it of r.shop) {
-    if (it.kind === 'trinket') changed = markSeen(S.profile, 'trinkets', it.trinketId!) || changed;
-    if (it.kind === 'spirit') changed = markSeen(S.profile, 'spirits', it.tile!.spirit!.id) || changed;
+    if (it.kind === 'trinket') { see('trinkets', it.trinketId); if (it.edition && it.edition !== 'base') see('editions', it.edition); }
+    seeTile(it.tile);
   }
-  for (const t of r.bag) if (t.spirit) changed = markSeen(S.profile, 'spirits', t.spirit.id) || changed;
-  for (const t of r.trinkets) changed = markSeen(S.profile, 'trinkets', t.id) || changed;
+  for (const o of r.pack?.options ?? []) { see('fortunes', o.fortuneId); seeTile(o.tile); }
+  for (const t of r.bag) seeTile(t);
+  for (const t of r.grid) seeTile(t ?? undefined);
+  for (const t of r.trinkets) { see('trinkets', t.id); if (t.edition !== 'base') see('editions', t.edition); }
+  for (const f of r.fortunes) see('fortunes', f);
 
   if (r.phase === 'gameover' || r.phase === 'victory') {
     const key = `${r.seedText}|${r.phase}|${r.endless}|${r.night}`;

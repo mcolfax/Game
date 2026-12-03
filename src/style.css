@@ -2015,3 +2015,12 @@ body:has(.screen.play) { background: transparent; }
 /* Desktop app (Steam Deck touchscreen too): no text selection or tap flashes, as in a native game. */
 html.in-app body { -webkit-user-select: none; user-select: none; -webkit-tap-highlight-color: transparent; touch-action: manipulation; }
 html.in-app input, html.in-app textarea { -webkit-user-select: text; user-select: text; }
+
+/* Collection entries not yet found: blacked-out silhouette, red border, "???" (Collectors use the same look). */
+.coll-card.mystery, .coll-card.unseen { border-color: color-mix(in srgb, var(--danger) 70%, transparent); background: #0b0814; }
+.coll-card.mystery .mystery-art { color: var(--muted); font-size: 1.6rem; }
+.coll-card.mystery .mystery-art img { filter: brightness(0) drop-shadow(0 0 1px #8a7fa8); opacity: 0.7; }
+.coll-card.mystery .info b { letter-spacing: 0.2em; color: var(--muted); }
+.coll-card.mystery .mystery-hint { color: var(--muted); font-size: 0.85rem; margin: 6px 0 0; }
+.ach-row.secret { opacity: 0.75; }
+.ach-row.secret .u-glyph { color: var(--muted); }

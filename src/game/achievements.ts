@@ -20,6 +20,8 @@ export interface AchDef {
   desc: string;
   glyph: string;
   group: 'Progress' | 'Scoring' | 'Building' | 'Collectors' | 'Collection';
+  /** Hidden as "???" until earned: the surprising ones players should stumble on. */
+  secret?: boolean;
   check(c: AchCtx): boolean;
   progress?(p: Profile): [number, number];
 }
@@ -37,7 +39,7 @@ export const ACHIEVEMENTS: AchDef[] = [
   { id: 'ACH_DEBT_3', name: 'Deep in Debt', desc: 'Win on Debt 3 or higher.', glyph: '⚖', group: 'Progress', check: (c) => c.p.maxDebtWon >= 3, progress: (p) => [Math.min(3, p.maxDebtWon), 3] },
   { id: 'ACH_DEBT_8', name: 'Paid in Full', desc: 'Win on Debt 8.', glyph: '♚', group: 'Progress', check: (c) => c.p.maxDebtWon >= 8, progress: (p) => [Math.min(8, p.maxDebtWon), 8] },
   { id: 'ACH_DEBT_6', name: "The Moon's Equal", desc: 'Win on Debt 6.', glyph: '♛', group: 'Progress', check: (c) => c.p.maxDebtWon >= 6, progress: (p) => [Math.min(6, p.maxDebtWon), 6] },
-  { id: 'ACH_ENDLESS_12', name: 'Endless Night', desc: 'Reach Night 12 in Endless mode.', glyph: '∞', group: 'Progress', check: (c) => R(c, (r) => r.endless && r.night >= 12) },
+  { id: 'ACH_ENDLESS_12', secret: true, name: 'Endless Night', desc: 'Reach Night 12 in Endless mode.', glyph: '∞', group: 'Progress', check: (c) => R(c, (r) => r.endless && r.night >= 12) },
   {
     id: 'ACH_SATCHELS_5', name: 'Well Travelled', desc: 'Win with 5 different satchels.', glyph: '⚘', group: 'Progress',
     check: (c) => Object.keys(c.p.satchelWins).length >= 5, progress: (p) => [Math.min(5, Object.keys(p.satchelWins).length), 5],
@@ -63,10 +65,10 @@ export const ACHIEVEMENTS: AchDef[] = [
   { id: 'ACH_TALLY_1M', name: 'To the Moon', desc: 'Score 1,000,000 in one Tally.', glyph: '✹', group: 'Scoring', check: (c) => c.p.bestTally >= 1e6 || R(c, (r) => r.stats.bestTally >= 1e6) },
   { id: 'ACH_ALL_LINES', name: 'Full Loom', desc: 'Score all 8 lines in one Tally.', glyph: '⊞', group: 'Scoring', check: (c) => R(c, (r) => r.stats.bestLines >= 8) },
   { id: 'ACH_ECHO', name: 'Perfect Echo', desc: 'Score an Echo (three identical tiles).', glyph: '≡', group: 'Scoring', check: (c) => feat(c, 'echo') },
-  { id: 'ACH_ECHO_3', name: 'Hall of Mirrors', desc: 'Score 3 Echoes in one Tally.', glyph: '⧉', group: 'Scoring', check: (c) => feat(c, 'echo3') },
-  { id: 'ACH_OVERKILL', name: 'Overpaid', desc: "Score 10× a round's whole debt in one Tally.", glyph: '⇈', group: 'Scoring', check: (c) => feat(c, 'overkill') },
-  { id: 'ACH_ONE_TALLY', name: 'One and Done', desc: 'Pay a Collector round with your first Tally.', glyph: '①', group: 'Scoring', check: (c) => feat(c, 'oneTallyBoss') },
-  { id: 'ACH_CLUTCH', name: 'Just in Time', desc: 'Pay a Collector round on your very last Tally.', glyph: '⌛', group: 'Scoring', check: (c) => feat(c, 'clutch') },
+  { id: 'ACH_ECHO_3', secret: true, name: 'Hall of Mirrors', desc: 'Score 3 Echoes in one Tally.', glyph: '⧉', group: 'Scoring', check: (c) => feat(c, 'echo3') },
+  { id: 'ACH_OVERKILL', secret: true, name: 'Overpaid', desc: "Score 10× a round's whole debt in one Tally.", glyph: '⇈', group: 'Scoring', check: (c) => feat(c, 'overkill') },
+  { id: 'ACH_ONE_TALLY', secret: true, name: 'One and Done', desc: 'Pay a Collector round with your first Tally.', glyph: '①', group: 'Scoring', check: (c) => feat(c, 'oneTallyBoss') },
+  { id: 'ACH_CLUTCH', secret: true, name: 'Just in Time', desc: 'Pay a Collector round on your very last Tally.', glyph: '⌛', group: 'Scoring', check: (c) => feat(c, 'clutch') },
   // Building
   { id: 'ACH_SPIRITS_5', name: 'Haunted Satchel', desc: 'Own 5 Spirit Tiles at once.', glyph: '✺', group: 'Building', check: (c) => R(c, (r) => r.bag.filter((t) => t.spirit).length >= 5) },
   { id: 'ACH_LEGENDARY', name: 'Legend of the Market', desc: 'Own a legendary Spirit Tile.', glyph: '❖', group: 'Building', check: (c) => R(c, (r) => r.bag.some((t) => t.spirit && SPIRIT_BY_ID[t.spirit.id].rarity === 'legendary')) },
@@ -74,11 +76,11 @@ export const ACHIEVEMENTS: AchDef[] = [
   { id: 'ACH_FULL_RACK', name: 'Full Rack', desc: 'Fill every trinket slot.', glyph: '▤', group: 'Building', check: (c) => R(c, (r) => r.trinkets.length >= trinketSlots(r)) },
   { id: 'ACH_PATTERN_LV5', name: 'Stargazer', desc: 'Raise a pattern to level 5.', glyph: '✧', group: 'Building', check: (c) => R(c, (r) => Math.max(...Object.values(r.levels)) >= 5) },
   { id: 'ACH_FORTUNES_10', name: 'Fortune Favours', desc: 'Use 10 Fortunes in one run.', glyph: '☸', group: 'Building', check: (c) => R(c, (r) => r.stats.fortunesUsed >= 10) },
-  { id: 'ACH_ALL_SEALS', name: 'Signed and Sealed', desc: 'Own tiles with all 4 kinds of Wax Seal.', glyph: '✾', group: 'Building', check: (c) => R(c, (r) => new Set(r.bag.map((t) => t.seal).filter(Boolean)).size >= 4) },
-  { id: 'ACH_RICH', name: 'Moneybags', desc: 'Hold $50 at once.', glyph: '¤', group: 'Building', check: (c) => R(c, (r) => r.gold >= 50) },
-  { id: 'ACH_THIN_BAG', name: 'Less Is More', desc: 'Get your bag down to 20 tiles or fewer.', glyph: '◡', group: 'Building', check: (c) => R(c, (r) => r.bag.length <= 20) },
+  { id: 'ACH_ALL_SEALS', secret: true, name: 'Signed and Sealed', desc: 'Own tiles with all 4 kinds of Wax Seal.', glyph: '✾', group: 'Building', check: (c) => R(c, (r) => new Set(r.bag.map((t) => t.seal).filter(Boolean)).size >= 4) },
+  { id: 'ACH_RICH', secret: true, name: 'Moneybags', desc: 'Hold $50 at once.', glyph: '¤', group: 'Building', check: (c) => R(c, (r) => r.gold >= 50) },
+  { id: 'ACH_THIN_BAG', secret: true, name: 'Less Is More', desc: 'Get your bag down to 20 tiles or fewer.', glyph: '◡', group: 'Building', check: (c) => R(c, (r) => r.bag.length <= 20) },
   { id: 'ACH_CHARTERED', name: 'By Royal Charter', desc: 'Sign 5 Charters in one run.', glyph: '✍', group: 'Building', check: (c) => R(c, (r) => (r.charters ?? []).length >= 5) },
-  { id: 'ACH_FAT_BAG', name: 'Magpie', desc: 'Grow your bag to 40 tiles or more.', glyph: '◓', group: 'Building', check: (c) => R(c, (r) => r.bag.length >= 40) },
+  { id: 'ACH_FAT_BAG', secret: true, name: 'Magpie', desc: 'Grow your bag to 40 tiles or more.', glyph: '◓', group: 'Building', check: (c) => R(c, (r) => r.bag.length >= 40) },
   // Collectors
   {
     id: 'ACH_FINALES', name: 'Every Face of the Moon', desc: 'Beat all three final Collectors.', glyph: '◯', group: 'Collectors',
