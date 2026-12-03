@@ -104,6 +104,15 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
+      # The Mac icon (src-tauri/icons/icon.icon) is compiled by actool, which needs Xcode 26. Without it macOS Tahoe
+      # shrinks the icon onto a grey tile instead of filling the whole icon.
+      - name: Select Xcode 26
+        if: matrix.platform == 'macos-latest'
+        run: |
+          x=$(ls -d /Applications/Xcode_26*.app 2>/dev/null | sort -V | tail -n1)
+          if [ -n "$x" ]; then sudo xcode-select -s "$x"; else echo "::warning::Xcode 26 not found; the Mac icon will show on a grey tile."; fi
+          xcodebuild -version
+
       - uses: actions/setup-node@v4
         with:
           node-version: 20
