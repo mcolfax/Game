@@ -1,6 +1,7 @@
 import { SATCHELS, SATCHEL_BY_ID, DEBTS } from '../game/satchels';
 import { canFullscreen, inApp, isHandheld } from './native';
 import { isPhone } from './stage';
+import { COLOR_MODES } from './colorblind';
 import { playtestMode, isPlaytestOwner, GAME_VERSION, hasBoard } from './playtest';
 import { BOSS_BY_ID as BOSSES_BY_ID } from '../game/bosses';
 import { SPIRITS } from '../game/spirits';
@@ -473,6 +474,8 @@ export function settingsToggles(): string {
         <button class="mini ${S.ui.music ? 'on' : ''}" data-act="music">♫ Music ${S.ui.music ? 'on' : 'off'}</button>
         <button class="mini ${!S.ui.muted ? 'on' : ''}" data-act="mute">♪ Sound ${S.ui.muted ? 'off' : 'on'}</button>
         <button class="mini ${S.ui.shake ? 'on' : ''}" data-act="shake">≋ Screen shake ${S.ui.shake ? 'on' : 'off'}</button>
+        <button class="mini ${S.ui.fx !== 'off' ? 'on' : ''}" data-act="fx" title="Pack-opening effects. Gentle: no flashes, shaking or sparks. Off: packs open instantly.">✦ Effects: ${S.ui.fx}</button>
+        <button class="mini ${S.ui.colorMode !== 'off' ? 'on' : ''}" data-act="color-mode" title="${COLOR_MODES[S.ui.colorMode].blurb.replace(/"/g, '&quot;')}">◐ Colours: ${COLOR_MODES[S.ui.colorMode].label}</button>
         ${canFullscreen() && !isPhone() && !isHandheld() ? `<button class="mini ${S.ui.fullscreen ? 'on' : ''}" data-act="fullscreen">⛶ Fullscreen ${S.ui.fullscreen ? 'on' : 'off'}</button>` : ''}
         ${!isPhone() ? `<button class="mini ${S.ui.textSize !== 'normal' ? 'on' : ''}" data-act="text-size">Aa Text size: ${S.ui.textSize}</button>` : ''}
         ${isPhone() ? `<button class="mini ${S.ui.portrait ? 'on' : ''}" data-act="portrait">▯ Upright play ${S.ui.portrait ? 'on' : 'off'}</button>` : ''}

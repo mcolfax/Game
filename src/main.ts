@@ -22,7 +22,8 @@ import { saveProfile, saveRun, loadRun, clearRun, recordRunEnd, markSeen, notePr
 import { lockedContent, isUnlocked, KIND_LABEL } from './game/unlocks';
 import { sfx, setMuted, preloadMusic, startMusic, stopMusic, setMood, duckMusic, musicState } from './ui/audio';
 import { shake, traceLine, callout, calloutBelow, coinBurst, paidStamp, hitPulse, fortuneCast, playMoonLedger, LINE_CELLS } from './ui/juice';
-import { startReveal, skipReveal } from './ui/pack-reveal';
+import { startReveal, skipReveal, placeRevealFx } from './ui/pack-reveal';
+import { applyColorMode, COLOR_ORDER } from './ui/colorblind';
 import { SPIRIT_BY_ID } from './game/spirits';
 import { S, saveSettings, type CollectionTab, type RecordsTab, type Screen } from './ui/store';
 import { playView, shopView, endView, modalHtml, projectionHtml } from './ui/views-game';
@@ -262,6 +263,7 @@ function render() {
     if (r.phase === 'reward') playMoonLedger(`${r.seedText}|${r.night}|${r.hour}`);
   }
   padAfterRender();
+  placeRevealFx();
   playTally();
   renderCoach();
 }
@@ -852,6 +854,8 @@ function act(name: string, el: HTMLElement, e: Event) {
     case 'speed': S.ui.speed = S.ui.speed >= 4 ? 1 : S.ui.speed * 2; saveSettings(); render(); break;
     case 'mute': S.ui.muted = !S.ui.muted; setMuted(S.ui.muted); saveSettings(); render(); break;
     case 'music': S.ui.music = !S.ui.music; if (S.ui.music) startMusic(); else stopMusic(); saveSettings(); render(); break;
+    case 'fx': S.ui.fx = S.ui.fx === 'full' ? 'gentle' : S.ui.fx === 'gentle' ? 'off' : 'full'; saveSettings(); render(); break;
+    case 'color-mode': S.ui.colorMode = COLOR_ORDER[(COLOR_ORDER.indexOf(S.ui.colorMode) + 1) % COLOR_ORDER.length]; applyColorMode(S.ui.colorMode); saveSettings(); render(); break;
     case 'shake': S.ui.shake = !S.ui.shake; saveSettings(); render(); break;
     case 'fullscreen': void setFullscreen(!S.ui.fullscreen).then(syncFullscreen); break;
     case 'portrait': S.ui.portrait = !S.ui.portrait; saveSettings(); refitStage(); render(); break;
@@ -1010,6 +1014,7 @@ startMarketTextFit();
 function boot() {
   if (booted) return;
   booted = true;
+  applyColorMode(S.ui.colorMode);
   render();
   initUpdater(); // quiet background update checks from here on
   // Let the menu paint underneath, then fade the loading screen off it.

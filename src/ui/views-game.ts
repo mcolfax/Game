@@ -21,7 +21,7 @@ import { suitSvg } from './icons';
 import { CHARTER_BY_ID } from '../game/charters';
 import { charterChips, tagChips, charterInfoHtml, spiritTileInfo } from './components';
 import { artImg, artIcon, collectorPic } from './art';
-import { revealElapsed, revealK } from './pack-reveal';
+import { revealState, revealVars, revealBitsHtml } from './pack-reveal';
 import { TAG_BY_ID } from '../game/tags';
 import { tileHtml, trinketInfoHtml, trinketSlotHtml, spiritInfoHtml, ENH_INFO, SUIT_NAME, tileName, g, fortuneInfoHtml } from './components';
 import { moonArt, moonPath, moonPhaseSvg, type MoonMood } from './icons';
@@ -558,16 +558,15 @@ function packOverlay(r: RunState): string {
   const detail = `<div class="pack-details">${details}${focus < 0 ? '<div class="pack-detail on"><p class="muted">All picks made.</p></div>' : ''}</div>`;
   const dealt = p.dealt.length ? `<div class="pack-dealt ${targeting ? '' : 'idle'}"><h4>Tiles from your bag <small>${targeting ? 'changes are permanent' : 'for Fortunes that change tiles'}</small></h4>
     <div class="bag-tiles">${p.dealt.map((t) => tileHtml(t, { cls: `mini-tile ${targeting && S.ui.packSel.includes(t.id) ? 'sel' : ''}`, attrs: targeting ? `data-act="pack-tile" data-id="${t.id}"` : '' })).join('')}</div></div>` : '';
-  // Just bought: the envelope shakes and flashes before the choices appear (see pack-reveal.ts). Clicking skips it.
-  const el = revealElapsed(p);
-  const reveal = el !== null;
-  const revealVars = reveal ? `--el:${(-el!).toFixed(0)}ms;--k:${revealK()};` : '';
-  const envelope = reveal ? `<div class="pk-envelope" aria-hidden="true">${artImg('pack', p.kind)}</div><div class="pk-flash" aria-hidden="true"></div>` : '';
-  return `<div class="overlay pack-overlay"><div class="sheet pack-sheet pack-${p.kind}${reveal ? ' revealing' : ''}" style="${revealVars}">
-    ${reveal ? '<div class="pk-skipper" data-act="pack-skip-anim"></div>' : ''}
+  // Just bought: the envelope shakes and bursts before the choices appear (see pack-reveal.ts). Clicking skips it.
+  const rv = revealState(p);
+  const envelope = rv ? `<div class="pk-envelope" aria-hidden="true">${artImg('pack', p.kind)}</div>` : '';
+  const fxLayer = rv ? `<div class="pk-fx" aria-hidden="true"><div class="pk-ring"></div>${revealBitsHtml(rv.plan)}</div>` : '';
+  return `<div class="overlay pack-overlay"><div class="sheet pack-sheet pack-${p.kind}${rv ? ` revealing fx-${rv.plan.level}${rv.plan.jolt ? ' jolt' : ''}` : ''}" style="${rv ? revealVars(rv.plan, rv.el) : ''}">
+    ${rv ? '<div class="pk-skipper" data-act="pack-skip-anim"></div>' : ''}${fxLayer}
     <div class="pack-top"><h2>${p.name}</h2><span class="pack-left">Choose ${left} more</span>
       <button class="btn pack-skip" data-act="pack-skip">${p.taken.length ? 'Done' : 'Skip pack'}</button></div>
-    <div class="pack-stage"><div class="ware-row pack-row" style="--n:${p.options.length}">${cards}</div>${envelope}</div>
+    <div class="pack-stage" style="--n:${p.options.length}"><div class="ware-row pack-row" style="--n:${p.options.length}">${cards}</div>${envelope}</div>
     ${detail}
     ${dealt}
     ${p.dealt.length && r.fortunes.length ? fortuneTray(r) : ''}
