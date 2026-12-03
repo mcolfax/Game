@@ -52,9 +52,9 @@ const TARGET_MULT: Record<string, number> = {
   gate: 0.5, // same shape as the Crooked Mirror
   parrot: 0.6, // probe: 0.47× (the bot never avoids repeats; people can)
   juggler: 0.9, // probe: 0.86×
-  star_eater: 0.85,
-  funhouse: 0.85, // nothing is lost, but every placement has to be thought through backwards
-  masked_guest: 0.85, // Spirits get placed blind // build counter: the probe's fresh runs have no levels to eat (1.00×)
+  star_eater: 0.85, // build counter: the probe's fresh runs have no levels to eat (1.00×)
+  funhouse: 0.95, // collector-probe: 1.8% of its rounds lost at 0.85 (easiest); the bot never misreads the mirror, people will
+  masked_guest: 0.95, // collector-probe with a blind bot: 2.5% at 0.85, vs 3.9% for the Fog at full debt
   // Build counters: tuned from deaths in docs/balance-report.md (the probe's starting bag has no build).
   ink_thief: 0.7,
   sleeper: 0.75,
