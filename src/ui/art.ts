@@ -20,3 +20,9 @@ export function artImg(kind: ArtKind, id: string): string {
   const u = artUrl(kind, id);
   return u ? `<img class="art-img" src="${u}" alt="" draggable="false">` : '';
 }
+
+/** A Collector's portrait, or its symbol when it has no art yet. `size` picks the CSS size class. */
+export function collectorPic(id: string, glyphHtml: string, size: 'sm' | 'md' | 'lg' = 'md'): string {
+  const u = artUrl('collector', id);
+  return u ? `<img class="art-img collector-art ca-${size}" src="${u}" alt="" draggable="false">` : glyphHtml;
+}

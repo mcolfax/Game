@@ -1601,3 +1601,19 @@ body:has(.screen.shop) { background: transparent; }
 table.board tr.you td { background: color-mix(in srgb, var(--gold) 14%, transparent); font-weight: 700; }
 table.board td:first-child { font-family: var(--mono); color: var(--muted); width: 2.5em; }
 .daily-end .daily-board { width: 100%; text-align: left; margin-top: 8px; }
+
+/* ---------- Collector portraits (pixel art; symbols remain the fallback) ---------- */
+.collector-art { image-rendering: pixelated; filter: drop-shadow(0 3px 6px #000b); }
+.collector-art.ca-sm { width: 22px; height: 22px; display: inline-block; vertical-align: -6px; filter: none; }
+.collector-art.ca-md { width: 52px; height: 52px; }
+.collector-art.ca-lg { width: 72px; height: 72px; }
+.boss .bg:has(.collector-art) { flex: none; }
+.boss.upcoming .collector-art { opacity: 0.85; }
+.panel.left .boss .collector-art.ca-md { width: 40px; height: 40px; }
+.mkt-notes .boss-warn .bw-head { display: flex; align-items: center; gap: 8px; }
+.mkt-notes .boss-warn .collector-art.ca-md { width: 44px; height: 44px; }
+.info-glyph.boss-g:has(.collector-art) { width: 72px; height: 72px; padding: 0; background: radial-gradient(circle at 50% 45%, #3a1f2c, var(--bg2) 70%); }
+.screen.end .boss-tip { display: flex; gap: 12px; align-items: center; }
+.screen.end .boss-tip p { margin: 0; }
+.screen.end .boss-tip .collector-art { flex: none; }
+.coll-card.unseen .collector-art { filter: brightness(0) drop-shadow(0 0 1px #8a7fa8); opacity: 0.55; }

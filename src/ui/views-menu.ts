@@ -17,6 +17,7 @@ import type { Edition } from '../game/types';
 import { S, type CollectionTab } from './store';
 import { g, spiritInfoHtml, trinketInfoHtml, fortuneInfoHtml, ENH_INFO, esc as escHtml } from './components';
 import { moonArt, suitSvg } from './icons';
+import { collectorPic } from './art';
 import { LESSONS } from './tutorial';
 import { CHALLENGES, CHALLENGE_UNLOCK_NIGHT, CHALLENGE_BY_ID } from '../game/challenges';
 
@@ -192,7 +193,7 @@ export function collectionView(): string {
   } else if (tab === 'trinkets') {
     body = `<div class="coll-grid">${TRINKETS.map((t) => !isUnlocked(p, 'trinket', t.id) ? lockedCard(unlockFor('trinket', t.id)!, p) : `<div class="coll-card ${p.seen.trinkets.includes(t.id) ? '' : 'unseen'}">${trinketInfoHtml({ id: t.id, edition: 'base' }, null)}${p.seen.trinkets.includes(t.id) ? '' : '<span class="unseen-tag">Not yet found</span>'}</div>`).join('')}</div>`;
   } else if (tab === 'collectors') {
-    body = `<div class="coll-grid">${BOSSES.map((b) => `<div class="coll-card ${p.seen.bosses.includes(b.id) ? '' : 'unseen'}"><div class="info"><div class="info-head"><span class="info-glyph boss-g">${g(b.glyph)}</span><div><b>${b.name}</b><small>${b.finale ? 'Final Collector · Night 8' : 'Collector'}</small></div></div><p>${b.desc}</p></div>${p.seen.bosses.includes(b.id) ? '' : '<span class="unseen-tag">Not yet met</span>'}</div>`).join('')}</div>`;
+    body = `<div class="coll-grid">${BOSSES.map((b) => `<div class="coll-card ${p.seen.bosses.includes(b.id) ? '' : 'unseen'}"><div class="info"><div class="info-head"><span class="info-glyph boss-g">${collectorPic(b.id, g(b.glyph), 'lg')}</span><div><b>${b.name}</b><small>${b.finale ? 'Final Collector · Night 8' : 'Collector'}</small></div></div><p>${b.desc}</p></div>${p.seen.bosses.includes(b.id) ? '' : '<span class="unseen-tag">Not yet met</span>'}</div>`).join('')}</div>`;
   } else if (tab === 'fortunes') {
     body = `<h3>Wax Seals <small>(one per tile, stamped by Fortunes, packs and some Spirits)</small></h3>
       <div class="coll-grid">${SEAL_IDS.map((k) => `<div class="coll-card"><div class="variant-demo"><div class="tile suit-moon"><span class="rank">5</span><span class="glyph">${suitSvg('moon')}</span><span class="seal-dot seal-${k}"></span></div></div><div class="info"><b>${SEALS[k].name}</b><p>${SEALS[k].desc}</p></div></div>`).join('')}</div>
