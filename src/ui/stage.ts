@@ -1,45 +1,137 @@
-// Fit the whole game inside the window, like a game stage.
+// Fit the whole game inside the window, like a game stage, on every screen.
 //
-// The game is laid out for a 1440×900 window (a typical laptop). On a window at least STAGE_MIN_WIDTH wide, #app is given a
-// layout size of at least 1440×900 (matching the window's shape, so there are no bars) and scaled to
-// fill the window exactly, so nothing ever needs a page scroll. Narrower screens (phones, small tablets)
-// keep the normal responsive layout.
+// Held sideways (any desktop window, a Steam Deck, a tablet or phone in landscape) the game is laid out on a
+// stage that matches the window's shape and is scaled to fill it exactly, so nothing ever needs a page
+// scroll. Big screens use a 1440×900 stage; small ones (a phone on its side) a compact 1024×640 one, so
+// text stays readable. Phones held upright are asked to turn sideways, unless the player chose upright
+// play in the main menu; upright play (and tall tablets) use the responsive layout instead.
+import { S, saveSettings } from './store';
+import { canFullscreen, inApp, setFullscreen } from './native';
 
 export const STAGE_W = 1440;
 export const STAGE_H = 900;
-const STAGE_MIN_WIDTH = 1000;
+const SMALL_W = 1024;
+const SMALL_H = 640;
+/** Below this scale the big stage's text gets too small, so the compact stage takes over. */
+const MIN_SCALE = 0.66;
 
 let scale = 1;
+
+// The stylesheet's width breakpoints (phones, small windows) are written against the window's width. On the stage
+// the layout is at least 1024 wide whatever the window is, so each width-only media rule is re-pointed at the
+// stage's layout width instead (and restored when the stage is off).
+type WidthRule = { rule: CSSMediaRule; text: string; conds: [string, number][] };
+let widthRules: WidthRule[] | null = null;
+function collectWidthRules(): WidthRule[] {
+  const out: WidthRule[] = [];
+  for (const sheet of Array.from(document.styleSheets)) {
+    let rules: CSSRuleList;
+    try { rules = sheet.cssRules; } catch { continue; }
+    for (const rule of Array.from(rules)) {
+      if (!(rule instanceof CSSMediaRule)) continue;
+      const text = rule.media.mediaText;
+      if (text.includes(',')) continue;
+      const parts = text.split(/\s+and\s+/i);
+      const conds = parts.map((p) => /^\(\s*(min|max)-width:\s*(\d+(?:\.\d+)?)px\s*\)$/i.exec(p.trim()));
+      if (!conds.length || conds.some((c) => !c)) continue;
+      out.push({ rule, text, conds: conds.map((c) => [c![1].toLowerCase(), Number(c![2])]) });
+    }
+  }
+  return out;
+}
+function pointWidthRules(layoutWidth: number | null): void {
+  widthRules ??= collectWidthRules();
+  for (const w of widthRules) {
+    const want = layoutWidth === null ? w.text
+      : w.conds.every(([k, n]) => (k === 'min' ? layoutWidth >= n : layoutWidth <= n)) ? 'all' : 'not all';
+    if (w.rule.media.mediaText !== want) w.rule.media.mediaText = want;
+  }
+}
 
 /** The stage's current scale (1 when the stage is off). Layout px × scale = screen px. */
 export function stageScale(): number {
   return scale;
 }
 
+/** A phone (not a tablet): a touch screen whose short side is phone-sized. */
+export function isPhone(): boolean {
+  return matchMedia('(pointer: coarse)').matches && Math.min(screen.width, screen.height) <= 540;
+}
+
 export function fitStage(app: HTMLElement): void {
   const iw = window.innerWidth;
   const ih = window.innerHeight;
   const root = document.documentElement;
-  if (iw < STAGE_MIN_WIDTH) {
+  const phone = isPhone();
+  const upright = ih > iw;
+  root.classList.toggle('phone', phone);
+  root.classList.toggle('turn-phone', phone && upright && !S.ui.portrait);
+  const staged = iw >= ih * 0.95 && !(phone && upright);
+  if (!staged) {
     scale = 1;
-    root.classList.remove('staged');
+    root.classList.remove('staged', 'stage-small');
     app.style.cssText = '';
     root.style.removeProperty('--sh');
+    pointWidthRules(null);
     return;
   }
   scale = Math.min(iw / STAGE_W, ih / STAGE_H);
+  const small = scale < MIN_SCALE;
+  if (small) scale = Math.min(iw / SMALL_W, ih / SMALL_H);
   const w = iw / scale;
   const h = ih / scale;
   root.classList.add('staged');
+  root.classList.toggle('stage-small', small);
   root.style.setProperty('--sh', `${h}px`);
+  pointWidthRules(w);
   app.style.cssText = `width:${w}px;height:${h}px;transform:scale(${scale});`;
 }
 
-export function initStage(app: HTMLElement): void {
+/** The "turn your phone" card shown over the game when a phone is held upright. */
+function turnCard(onChange: () => void): void {
+  const el = document.createElement('div');
+  el.id = 'turn-phone';
+  el.innerHTML = `<div class="turn-inner">
+    <div class="turn-icon" aria-hidden="true"><i></i></div>
+    <h2>Turn your phone sideways</h2>
+    <p>Debt to the Moon plays best held landscape.</p>
+    <button class="mini" data-turn="upright">Play upright instead</button>
+    <small>You can change this later in the main menu.</small>
+  </div>`;
+  el.querySelector('[data-turn]')!.addEventListener('click', () => {
+    S.ui.portrait = true;
+    saveSettings();
+    onChange();
+  });
+  document.body.appendChild(el);
+}
+
+export function initStage(app: HTMLElement, onChange: () => void = () => undefined): void {
+  const refit = () => { fitStage(app); onChange(); };
+  turnCard(refit);
   fitStage(app);
   let raf = 0;
-  window.addEventListener('resize', () => {
-    cancelAnimationFrame(raf);
-    raf = requestAnimationFrame(() => fitStage(app));
-  });
+  const later = () => { cancelAnimationFrame(raf); raf = requestAnimationFrame(refit); };
+  window.addEventListener('resize', later);
+  screen.orientation?.addEventListener?.('change', later);
+
+  // Phones (Android): the first tap goes fullscreen and holds landscape, like a native game.
+  // iPhones can't do either from a web page, so they rely on the turn card above.
+  if (!inApp) {
+    const first = () => {
+      if (!isPhone() || S.ui.portrait || !canFullscreen()) return;
+      window.removeEventListener('pointerup', first, true);
+      void setFullscreen(true).then(() => {
+        const o = screen.orientation as ScreenOrientation & { lock?: (o: string) => Promise<void> };
+        return o?.lock?.('landscape');
+      }).catch(() => undefined);
+    };
+    window.addEventListener('pointerup', first, true);
+  }
+}
+
+/** Re-fit now (after the upright-play setting changes). */
+export function refitStage(): void {
+  const app = document.getElementById('app');
+  if (app) fitStage(app);
 }

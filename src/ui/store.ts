@@ -27,6 +27,10 @@ export const S = {
     muted: false,
     music: true,
     shake: true,
+    /** Phones: play held upright instead of being asked to turn sideways. */
+    portrait: false,
+    /** Fullscreen right now (kept in sync by main.ts, for the menu's label). */
+    fullscreen: false,
     seedInput: '',
     /** A challenge waiting for the player to abandon their saved run. */
     pendingChallenge: null as string | null,
@@ -64,8 +68,9 @@ try {
   if (typeof s.muted === 'boolean') S.ui.muted = s.muted;
   if (typeof s.music === 'boolean') S.ui.music = s.music;
   if (typeof s.shake === 'boolean') S.ui.shake = s.shake;
+  if (typeof s.portrait === 'boolean') S.ui.portrait = s.portrait;
 } catch { /* storage unavailable */ }
 
 export function saveSettings() {
-  try { localStorage.setItem(SETTINGS_KEY, JSON.stringify({ speed: S.ui.speed, muted: S.ui.muted, music: S.ui.music, shake: S.ui.shake })); } catch { /* ignore */ }
+  try { localStorage.setItem(SETTINGS_KEY, JSON.stringify({ speed: S.ui.speed, muted: S.ui.muted, music: S.ui.music, shake: S.ui.shake, portrait: S.ui.portrait })); } catch { /* ignore */ }
 }

@@ -1769,3 +1769,50 @@ html.staged .overlay { backdrop-filter: none; background: #070510c4; }
 /* The Funhouse: the cell a tile will land in (opposite the one under the pointer). */
 .cell.landing { border-color: var(--gold); box-shadow: 0 0 0 2px var(--gold) inset, 0 0 18px #e8b04a55; background: #3a2f5a; }
 .loom.mirrored .cell:not(.sealed) { cursor: pointer; }
+
+/* ---------- phones held upright: ask to turn sideways (see stage.ts) ---------- */
+#turn-phone { display: none; }
+html.turn-phone #turn-phone {
+  display: grid; place-items: center; position: fixed; inset: 0; z-index: 1000; padding: 24px;
+  background: radial-gradient(ellipse at 50% 35%, #2a2350, #0e0c1d 70%); text-align: center; color: var(--ink);
+}
+html.turn-phone body { overflow: hidden; }
+.turn-inner { display: flex; flex-direction: column; align-items: center; gap: 12px; max-width: 300px; }
+.turn-inner h2 { margin: 6px 0 0; color: var(--gold2); font-size: 1.4rem; }
+.turn-inner p { margin: 0; color: var(--muted); }
+.turn-inner small { color: var(--muted); opacity: 0.7; font-size: 0.75rem; }
+.turn-icon { width: 46px; height: 76px; border: 3px solid var(--gold2); border-radius: 9px; position: relative; animation: turn-phone 2.4s ease-in-out infinite; }
+.turn-icon i { position: absolute; left: 50%; bottom: 5px; width: 10px; height: 3px; margin-left: -5px; border-radius: 2px; background: var(--gold2); }
+@keyframes turn-phone { 0%, 25% { transform: rotate(0); } 55%, 85% { transform: rotate(-90deg); } 100% { transform: rotate(0); } }
+@media (prefers-reduced-motion: reduce) { .turn-icon { animation: none; transform: rotate(-90deg); } }
+
+.quit-btn { margin-top: 14px; min-width: 120px; }
+
+/* ---------- compact stage (a phone or small window held sideways: about 1024×640 of layout) ---------- */
+html.stage-small .screen.play, html.stage-small .screen.shop { gap: 8px; padding: 8px 12px; }
+html.stage-small .screen.play { grid-template-columns: minmax(220px, 250px) 1fr minmax(210px, 240px); }
+html.stage-small .topbar { gap: 10px; }
+html.stage-small .trinket { width: 46px; height: 46px; border-radius: 10px; }
+html.stage-small .trinket .tg { font-size: 22px; }
+html.stage-small .panel { padding: 10px; gap: 6px; border-radius: 14px; }
+html.stage-small .panel.left .ledger-moon { display: none; }
+html.stage-small .panel.left .ledger .score { font-size: 1.9rem; }
+html.stage-small .hour-name { font-size: 1.3rem; }
+html.stage-small .cm-total { min-height: 1.6em; }
+html.stage-small .screen.end, html.stage-small .screen.menu-screen, html.stage-small .screen.title { padding-top: 12px; padding-bottom: 12px; }
+/* The market fits by scrolling inside itself if it must; the page never scrolls. */
+html.staged .screen.shop .market { min-height: 0; overflow-y: auto; scrollbar-width: thin; scrollbar-color: var(--line) transparent; }
+html.stage-small .market h1 { font-size: 1.6rem; }
+html.stage-small .market .sub { display: none; }
+html.stage-small .panel.left .ledger label { display: none; }
+html.stage-small .panel.left .cm-total { min-height: 0; }
+html.stage-small .counters.ledger-rows > div { padding: 2px 4px; }
+html.stage-small .counters.ledger-rows > .money-row { padding: 2px 0 0; margin-top: 0; }
+html.stage-small .hour-card { padding: 8px 10px; }
+html.stage-small .panel.left .fortune { min-height: 40px; }
+html.stage-small .panel { gap: 4px; }
+html.stage-small .panel.left .skip-btn { padding-top: 4px; padding-bottom: 4px; }
+html.stage-small .hour-card { gap: 2px; }
+/* Small screens: the run's details (satchel, Debt, seed) are on the end screen; the Collector rule stays. */
+html.stage-small .panel.right .run-info { display: none; }
+html.stage-small .panel.right .side-btn > small { display: none; }

@@ -1,4 +1,6 @@
 import { SATCHELS, SATCHEL_BY_ID, DEBTS } from '../game/satchels';
+import { canFullscreen, inApp } from './native';
+import { isPhone } from './stage';
 import { playtestMode, isPlaytestOwner, GAME_VERSION, hasBoard } from './playtest';
 import { BOSS_BY_ID as BOSSES_BY_ID } from '../game/bosses';
 import { SPIRITS } from '../game/spirits';
@@ -70,8 +72,11 @@ export function menuView(): string {
         <button class="mini ${S.ui.music ? 'on' : ''}" data-act="music">♫ Music ${S.ui.music ? 'on' : 'off'}</button>
         <button class="mini ${!S.ui.muted ? 'on' : ''}" data-act="mute">♪ Sound ${S.ui.muted ? 'off' : 'on'}</button>
         <button class="mini ${S.ui.shake ? 'on' : ''}" data-act="shake">≋ Screen shake ${S.ui.shake ? 'on' : 'off'}</button>
+        ${canFullscreen() && !isPhone() ? `<button class="mini ${S.ui.fullscreen ? 'on' : ''}" data-act="fullscreen">⛶ Fullscreen ${S.ui.fullscreen ? 'on' : 'off'}</button>` : ''}
+        ${isPhone() ? `<button class="mini ${S.ui.portrait ? 'on' : ''}" data-act="portrait">▯ Upright play ${S.ui.portrait ? 'on' : 'off'}</button>` : ''}
       </div>
-      <p class="fine"><span class="ver">${GAME_VERSION}</span> · ${p.runs} runs · ${p.wins} wins <span class="kbd-only">· keyboard: 1–9 select · Q W E / A S D / Z X C place · B burn · Space tally</span></p>
+      ${inApp ? '<button class="btn quit-btn" data-act="quit">Quit</button>' : ''}
+      <p class="fine"><span class="ver">${GAME_VERSION}</span> · ${p.runs} runs · ${p.wins} wins <span class="kbd-only">· keyboard: 1–9 select · Q W E / A S D / Z X C place · B burn · Space tally${inApp ? ' · Esc leaves fullscreen' : ''}</span></p>
     </div>
   </div>`;
 }

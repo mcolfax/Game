@@ -1,5 +1,6 @@
 import './fonts.css';
-import { initStage } from './ui/stage';
+import { initStage, refitStage } from './ui/stage';
+import { inApp, isFullscreen, setFullscreen, quitApp } from './ui/native';
 import './style.css';
 import type { RunState, ScoreEvent } from './game/types';
 import {
@@ -34,7 +35,12 @@ import { initPlaytest, isPlaytestOwner, loadInbox, noteRunStart, sendFeedback, s
 setMuted(S.ui.muted);
 
 const app = document.getElementById('app')!;
-initStage(app);
+initStage(app, () => { syncFullscreen(); render(); });
+// The menu's Fullscreen label follows the real state (Esc, F11, the OS's own controls).
+function syncFullscreen() {
+  void isFullscreen().then((f) => { if (f !== S.ui.fullscreen) { S.ui.fullscreen = f; render(); } });
+}
+syncFullscreen();
 const coachRoot = mk('coach-root');
 const toastRoot = mk('toast-root');
 const tipRoot = mk('tip-root');
@@ -815,11 +821,18 @@ function act(name: string, el: HTMLElement, e: Event) {
     case 'mute': S.ui.muted = !S.ui.muted; setMuted(S.ui.muted); saveSettings(); render(); break;
     case 'music': S.ui.music = !S.ui.music; if (S.ui.music) startMusic(); else stopMusic(); saveSettings(); render(); break;
     case 'shake': S.ui.shake = !S.ui.shake; saveSettings(); render(); break;
+    case 'fullscreen': void setFullscreen(!S.ui.fullscreen).then(syncFullscreen); break;
+    case 'portrait': S.ui.portrait = !S.ui.portrait; saveSettings(); refitStage(); render(); break;
+    case 'quit': void quitApp(); break;
   }
 }
 
 document.addEventListener('click', (e) => {
-  const el = (e.target as HTMLElement).closest<HTMLElement>('[data-act]');
+  let target = e.target as HTMLElement;
+  // The market's tilted (3D) Spirit table: a press can register on the table itself while the pointer is on a
+  // Spirit (the slot lifts on hover), so the click falls through to the table. Ask what is really under the pointer.
+  if (target.classList?.contains('table-top') && e.clientX) target = (document.elementFromPoint(e.clientX, e.clientY) as HTMLElement) ?? target;
+  const el = target.closest<HTMLElement>('[data-act]');
   if (!el || (el as HTMLButtonElement).disabled) return;
   e.stopPropagation();
   act(el.dataset.act!, el, e);
@@ -907,6 +920,10 @@ window.addEventListener('keydown', (e) => {
   }
   if (e.key === 'Escape' && S.ui.modal && S.ui.modal !== 'welcome') { S.ui.modal = null; render(); return; }
   if (e.key === 'Escape' && S.ui.ware !== null) { S.ui.ware = null; render(); return; }
+  // Desktop app: Esc with nothing open leaves fullscreen (then the window closes like any other); F11 toggles it.
+  // A controller's B button sends a synthetic Escape, which must not do this.
+  if (e.key === 'Escape' && e.isTrusted && inApp && S.ui.fullscreen) { void setFullscreen(false).then(syncFullscreen); return; }
+  if (e.key === 'F11') { e.preventDefault(); void setFullscreen(!S.ui.fullscreen).then(syncFullscreen); return; }
   const r = S.run;
   if (S.screen === 'game' && r && (S.ui.modal === null || S.ui.modal === 'bag' || S.ui.modal === 'patterns') && (e.key === 'p' || e.key === 'P' || e.key === 'v' || e.key === 'V')) {
     const want = e.key.toLowerCase() === 'p' ? 'patterns' : 'bag';

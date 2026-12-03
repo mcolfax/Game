@@ -122,7 +122,9 @@ public release, and Steam installs don't show these warnings.
 - Music plays after your first click, and the market art and swirl show.
 - Progress is saved between launches (it lives in the app's own storage, separate from the browser).
 - A controller works: plug it in, press any button, and the highlight appears.
-- Fullscreen: the window is resizable. A fullscreen toggle is a small addition if wanted.
+- Fullscreen: the app opens fullscreen. Esc (with nothing open) leaves it, so the window can be closed like any
+  other; F11 or the main menu's Fullscreen toggle switches it back. The main menu also has Quit.
+- Any window size or shape fits without scrolling (the game is scaled to fit; see `src/ui/stage.ts`).
 
 ## Later, for Steam
 

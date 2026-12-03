@@ -23,7 +23,7 @@ const js = readFileSync(jsFile, 'utf8')
     JSON.stringify(`data:${MIME[ext]};base64,${readFileSync(join(assets, name)).toString('base64')}`))
   .replace(/<\/script/g, '<\\/script');
 
-const html = `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Debt to the Moon</title>
+const html = `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><title>Debt to the Moon</title>
 <style>:root{color-scheme:dark} html,body{background:#0e0c1d}
 ${css}</style></head><body><div id="app"></div><script type="module">${js}</script></body></html>`;
 
