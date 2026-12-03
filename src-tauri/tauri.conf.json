@@ -1,7 +1,7 @@
 {
   "$schema": "../node_modules/@tauri-apps/cli/config.schema.json",
   "productName": "Debt to the Moon",
-  "version": "0.9.0",
+  "version": "0.9.2",
   "identifier": "com.debttothemoon.game",
   "build": {
     "frontendDist": "../dist",
@@ -15,8 +15,8 @@
         "title": "Debt to the Moon",
         "width": 1280,
         "height": 800,
-        "minWidth": 960,
-        "minHeight": 600,
+        "minWidth": 1024,
+        "minHeight": 640,
         "resizable": true,
         "fullscreen": false,
         "center": true

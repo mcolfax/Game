@@ -1,4 +1,5 @@
 import './fonts.css';
+import { initStage } from './ui/stage';
 import './style.css';
 import type { RunState, ScoreEvent } from './game/types';
 import {
@@ -33,6 +34,7 @@ import { initPlaytest, isPlaytestOwner, loadInbox, noteRunStart, sendFeedback, s
 setMuted(S.ui.muted);
 
 const app = document.getElementById('app')!;
+initStage(app);
 const coachRoot = mk('coach-root');
 const toastRoot = mk('toast-root');
 const tipRoot = mk('tip-root');
@@ -246,6 +248,8 @@ function renderCoach() {
 // ---------------------------------------------------------------- tooltips
 
 function showTip(el: HTMLElement) {
+  // A picked Spirit on the market table already shows its details card.
+  if (el.closest('.table-slot.sel')) return hideTip();
   const html = tipContent(el.dataset.tip!, S.run);
   if (!html) return;
   tipRoot.innerHTML = html;
