@@ -48,8 +48,13 @@ jobs:
           GH_TOKEN: ${{ secrets.RELEASES_TOKEN }}
           V: ${{ needs.check.outputs.version }}
         run: |
-          gh release create "v$V" -R mcolfax/debt-to-the-moon-releases --title "Debt to the Moon v$V" \
-            --notes "Download the file for your computer below. Already installed? The game updates itself on launch."
+          if [ -z "$GH_TOKEN" ]; then echo "::error::The RELEASES_TOKEN secret is missing or empty."; exit 1; fi
+          # Report GitHub's exact answer as an annotation, so a bad token says why.
+          if ! out=$(gh release create "v$V" -R mcolfax/debt-to-the-moon-releases --title "Debt to the Moon v$V" \
+            --notes "Download the file for your computer below. Already installed? The game updates itself on launch." 2>&1); then
+            echo "::error::Could not create the release: $(echo "$out" | tr '\n' ' ')"; exit 1
+          fi
+          echo "$out"
 
   build:
     needs: [check, release]
