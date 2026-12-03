@@ -108,6 +108,7 @@ export function menuView(): string {
         <button class="mini ${!S.ui.muted ? 'on' : ''}" data-act="mute">♪ Sound ${S.ui.muted ? 'off' : 'on'}</button>
         <button class="mini ${S.ui.shake ? 'on' : ''}" data-act="shake">≋ Screen shake ${S.ui.shake ? 'on' : 'off'}</button>
         ${canFullscreen() && !isPhone() ? `<button class="mini ${S.ui.fullscreen ? 'on' : ''}" data-act="fullscreen">⛶ Fullscreen ${S.ui.fullscreen ? 'on' : 'off'}</button>` : ''}
+        ${!isPhone() ? `<button class="mini ${S.ui.textSize !== 'normal' ? 'on' : ''}" data-act="text-size">Aa Text size: ${S.ui.textSize === 'auto' ? 'auto' : S.ui.textSize === 'large' ? 'large' : 'normal'}</button>` : ''}
         ${isPhone() ? `<button class="mini ${S.ui.portrait ? 'on' : ''}" data-act="portrait">▯ Upright play ${S.ui.portrait ? 'on' : 'off'}</button>` : ''}
       </div>
       ${inApp ? '<button class="btn quit-btn" data-act="quit">Quit</button>' : ''}

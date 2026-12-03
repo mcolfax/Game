@@ -46,6 +46,7 @@ jobs:
     if: needs.check.outputs.released == 'false'
     runs-on: ubuntu-latest
     steps:
+      - uses: actions/checkout@v4
       - env:
           GH_TOKEN: ${{ secrets.RELEASES_TOKEN }}
           V: ${{ needs.check.outputs.version }}
@@ -58,6 +59,13 @@ jobs:
             echo "::error::Could not create the release: $(echo "$out" | tr '\n' ' ')"; exit 1
           fi
           echo "$out"
+      # The app icon as a plain picture, for a Steam shortcut (Steam can't read it from the AppImage).
+      - env:
+          GH_TOKEN: ${{ secrets.RELEASES_TOKEN }}
+          V: ${{ needs.check.outputs.version }}
+        run: |
+          cp src-tauri/icons/icon.png debt-to-the-moon-icon.png
+          gh release upload "v$V" debt-to-the-moon-icon.png -R mcolfax/debt-to-the-moon-releases --clobber
 
   build:
     needs: [check, release]
@@ -92,7 +100,9 @@ jobs:
         if: matrix.platform == 'ubuntu-22.04'
         run: |
           sudo apt-get update
-          sudo apt-get install -y libwebkit2gtk-4.1-dev libappindicator3-dev librsvg2-dev patchelf
+          # GStreamer: the AppImage bundles it (bundleMediaFramework) so the Linux build / Steam Deck can play the music.
+          sudo apt-get install -y libwebkit2gtk-4.1-dev libappindicator3-dev librsvg2-dev patchelf \
+            gstreamer1.0-plugins-base gstreamer1.0-plugins-good gstreamer1.0-plugins-bad gstreamer1.0-plugins-ugly gstreamer1.0-libav
 
       - run: npm ci
 

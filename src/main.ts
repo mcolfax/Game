@@ -826,6 +826,7 @@ function act(name: string, el: HTMLElement, e: Event) {
     case 'shake': S.ui.shake = !S.ui.shake; saveSettings(); render(); break;
     case 'fullscreen': void setFullscreen(!S.ui.fullscreen).then(syncFullscreen); break;
     case 'portrait': S.ui.portrait = !S.ui.portrait; saveSettings(); refitStage(); render(); break;
+    case 'text-size': S.ui.textSize = S.ui.textSize === 'auto' ? 'large' : S.ui.textSize === 'large' ? 'normal' : 'auto'; saveSettings(); refitStage(); render(); break;
     case 'quit': void quitApp(); break;
   }
 }
@@ -949,7 +950,7 @@ window.addEventListener('keydown', (e) => {
 
 // Keyboard hints only where there is a keyboard; playtest feedback only on the hosted page.
 initInputSensing(render);
-initGamepad();
+initGamepad(kickMusic);
 initMoonTalk();
 initPlaytest(render);
 

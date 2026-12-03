@@ -29,6 +29,8 @@ export const S = {
     shake: true,
     /** Phones: play held upright instead of being asked to turn sideways. */
     portrait: false,
+    /** How big the game is drawn on the stage (see stage.ts). */
+    textSize: 'auto' as 'auto' | 'large' | 'normal',
     /** Fullscreen right now (kept in sync by main.ts, for the menu's label). */
     fullscreen: false,
     seedInput: '',
@@ -69,8 +71,9 @@ try {
   if (typeof s.music === 'boolean') S.ui.music = s.music;
   if (typeof s.shake === 'boolean') S.ui.shake = s.shake;
   if (typeof s.portrait === 'boolean') S.ui.portrait = s.portrait;
+  if (s.textSize === 'auto' || s.textSize === 'large' || s.textSize === 'normal') S.ui.textSize = s.textSize;
 } catch { /* storage unavailable */ }
 
 export function saveSettings() {
-  try { localStorage.setItem(SETTINGS_KEY, JSON.stringify({ speed: S.ui.speed, muted: S.ui.muted, music: S.ui.music, shake: S.ui.shake, portrait: S.ui.portrait })); } catch { /* ignore */ }
+  try { localStorage.setItem(SETTINGS_KEY, JSON.stringify({ speed: S.ui.speed, muted: S.ui.muted, music: S.ui.music, shake: S.ui.shake, portrait: S.ui.portrait, textSize: S.ui.textSize })); } catch { /* ignore */ }
 }

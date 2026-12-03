@@ -39,6 +39,9 @@
     "category": "Game",
     "shortDescription": "A night-market roguelike of tiles, lines and lunar debt.",
     "createUpdaterArtifacts": true,
+    "linux": {
+      "appimage": { "bundleMediaFramework": true }
+    },
     "macOS": {
       "signingIdentity": "-",
       "minimumSystemVersion": "11.0"

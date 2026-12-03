@@ -12,8 +12,15 @@ export const STAGE_W = 1440;
 export const STAGE_H = 900;
 const SMALL_W = 1024;
 const SMALL_H = 640;
-/** Below this scale the big stage's text gets too small, so the compact stage takes over. */
-const MIN_SCALE = 0.66;
+/**
+ * Below this scale the big stage's text gets too small, so the compact stage (bigger text) takes over.
+ * Auto switches as soon as the big stage would shrink at all: a Steam Deck (1280×800) or a laptop window
+ * then shows the compact stage at 1.25×. "Large" always uses the compact stage; "Normal" keeps the big one
+ * down to 0.66×, as before.
+ */
+function minScale(): number {
+  return S.ui.textSize === 'large' ? Infinity : S.ui.textSize === 'normal' ? 0.66 : 0.99;
+}
 
 let scale = 1;
 
@@ -76,7 +83,7 @@ export function fitStage(app: HTMLElement): void {
     return;
   }
   scale = Math.min(iw / STAGE_W, ih / STAGE_H);
-  const small = scale < MIN_SCALE;
+  const small = scale < minScale();
   if (small) scale = Math.min(iw / SMALL_W, ih / SMALL_H);
   const w = iw / scale;
   const h = ih / scale;

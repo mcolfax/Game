@@ -15,6 +15,8 @@ type Dir = 'up' | 'down' | 'left' | 'right';
 
 let focusKey: string | null = null;
 let active = false;
+/** Told about any controller press (the first one starts the music, which needs a user gesture). */
+let onActivity: () => void = () => undefined;
 let raf = 0;
 const held = new Map<string, number>();
 
@@ -120,6 +122,7 @@ function poll(now: number): void {
   const b = (i: number) => !!pad.buttons[i]?.pressed;
   const ax = pad.axes[0] ?? 0, ay = pad.axes[1] ?? 0;
   const any = pad.buttons.some((x) => x.pressed) || Math.abs(ax) > STICK || Math.abs(ay) > STICK;
+  if (any) onActivity();
   if (any && !active) { active = true; document.documentElement.classList.add('pad'); paint(); held.clear(); for (let i = 0; i < pad.buttons.length; i++) if (pad.buttons[i].pressed) held.set(`b${i}`, now); }
   else if (active) {
     edge('up', b(BTN.UP) || ay < -STICK, true, () => move('up'), now);
@@ -142,7 +145,8 @@ export function padAfterRender(): void {
   if (active) paint();
 }
 
-export function initGamepad(): void {
+export function initGamepad(activity?: () => void): void {
+  if (activity) onActivity = activity;
   const start = () => { if (!raf) raf = requestAnimationFrame(poll); };
   addEventListener('gamepadconnected', start);
   // The mouse or touch takes over again: hide the highlight until the pad is used.
