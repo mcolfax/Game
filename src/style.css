@@ -1673,7 +1673,6 @@ img.moon-img { object-fit: contain; display: block; margin-left: auto; margin-ri
 .pip-burn { width: 11px; height: 15px; background: var(--danger); clip-path: polygon(50% 0, 70% 30%, 85% 22%, 92% 60%, 75% 92%, 50% 100%, 25% 92%, 8% 60%, 20% 35%, 35% 45%); }
 .pip-coin { width: 15px; height: 15px; border-radius: 50%; background: var(--gold2); position: relative; box-shadow: inset 0 0 0 1.5px #b07a22; }
 .pip-coin::after { content: ''; position: absolute; inset: 5px; background: var(--panel); }
-.pip-dawn { width: 16px; height: 8px; border-radius: 8px 8px 0 0; background: #e8a94a; box-shadow: 0 1px 0 #8a7a5a; }
 
 /* Fortunes: equal tiles on a grid, glyph and name centred; extra slots wrap into tidy rows. */
 .panel.left .ft-slots { display: grid; grid-template-columns: repeat(auto-fit, minmax(68px, 1fr)); gap: 6px; }
@@ -1690,5 +1689,6 @@ img.moon-img { object-fit: contain; display: block; margin-left: auto; margin-ri
   .pip-burn { width: 8px; height: 11px; }
   .pip-coin { width: 12px; height: 12px; } .pip-coin::after { inset: 4px; }
   .panel.left .ft-slots { display: flex; }
+  .panel.left .counters.ledger-rows > .row-tithe { display: none; }
   .panel.left .fortune { width: 34px; max-width: 34px; min-height: 28px; }
 }

@@ -146,7 +146,7 @@ function leftPanel(r: RunState): string {
       <div title="Tallies left: each one scores the Loom"><label>Tallies</label><span class="pips">${pips(r.talliesLeft, 'pip-tally')}</span><b class="c-tally">${r.talliesLeft}</b></div>
       <div title="Burns left: swap out tiles from your hand"><label>Burns</label><span class="pips">${pips(r.burnsLeft, 'pip-burn')}</span><b class="c-burn">${r.burnsLeft}</b></div>
       <div title="Your gold"><label>Purse</label><span class="pips"><i class="pip-coin"></i></span><b class="c-gold" id="gold">$${r.gold}</b></div>
-      <div class="row-tithe" title="Paid to the Moon at dawn, after the Collector's round"><label>Tithe</label><span class="pips"><i class="pip-dawn"></i><em>at dawn</em></span><b>$${titheFor(r, r.night)}</b></div>
+      <div class="row-tithe" title="Paid to the Moon at dawn, after the Collector's round"><label>Tithe</label><span class="pips"></span><b>$${titheFor(r, r.night)}</b></div>
     </div>
     ${fortuneTray(r)}
   </aside>`;
