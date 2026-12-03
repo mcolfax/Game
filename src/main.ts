@@ -32,6 +32,7 @@ import { initInputSensing } from './ui/input';
 import { playTally } from './ui/tally';
 import { initGamepad, padAfterRender } from './ui/gamepad';
 import { startMarketSwirl } from './ui/swirl';
+import { runBoot, hideBoot } from './ui/boot';
 import { startLoomBackground } from './ui/loom-bg';
 import { startMarketTextFit } from './ui/fit';
 import { initPlaytest, isPlaytestOwner, loadInbox, noteRunStart, sendFeedback, sendRunSummary, submitDaily, loadDailyBoard, hasBoard } from './ui/playtest';
@@ -982,20 +983,15 @@ startMarketSwirl();
 startLoomBackground();
 startMarketTextFit();
 
-// Boot. In the desktop app the audio engine is warmed up first (GStreamer starts and decodes the theme, which
-// can stall the page for a few seconds on a Steam Deck). That happens behind the splash screen from index.html,
-// rather than as a menu that looks ready but doesn't respond. Two frames are let through first so the splash is
-// really on screen, and a timeout means a stuck decode can never keep the menu away.
+// Boot. The loading screen from index.html stays up while fonts, art and (in the desktop app) the music are loaded
+// and decoded behind it (src/ui/boot.ts), so the menu that appears is already warm: on a Steam Deck the audio
+// engine's start-up can otherwise stall the page for seconds. A timeout means nothing can keep the menu away.
 function boot() {
   if (booted) return;
   booted = true;
   render();
+  // Let the menu paint underneath, then fade the loading screen off it.
+  requestAnimationFrame(() => requestAnimationFrame(hideBoot));
 }
-if (inApp && S.ui.music) {
-  requestAnimationFrame(() => requestAnimationFrame(() => {
-    void Promise.race([preloadMusic(), sleep(8000)]).then(boot, boot);
-  }));
-  setTimeout(boot, 12000);
-} else {
-  boot();
-}
+void runBoot(inApp && S.ui.music ? [preloadMusic()] : []).then(boot, boot);
+setTimeout(boot, 15000);

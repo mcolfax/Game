@@ -32,3 +32,8 @@ export function artIcon(kind: ArtKind, id: string, fallback: string): string {
   const u = artUrl(kind, id);
   return u ? `<img class="art-icon" src="${u}" alt="" draggable="false">` : fallback;
 }
+
+/** Every illustration's URL, for the loading screen to warm up. */
+export function allArtUrls(): string[] {
+  return Object.values(ART);
+}
