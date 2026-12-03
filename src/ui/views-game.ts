@@ -304,7 +304,7 @@ function handBar(r: RunState): string {
     const held = t.spirit && SPIRIT_BY_ID[t.spirit.id].onHeld ? 'held-power' : '';
     const fresh = dealt.has(t.id) ? '' : 'fresh';
     dealt.add(t.id);
-    return tileHtml(t, { hidden: boss?.hideSuits, masked: boss?.maskSpirits, cls: `in-hand ${sel} ${held} ${fresh}`, attrs: `data-act="hand" data-id="${t.id}" data-hand-tile="${t.id}" draggable="true" data-i="${i}" style="--i:${i}"` });
+    return tileHtml(t, { hidden: boss?.hideSuits, masked: boss?.maskSpirits, cls: `in-hand ${sel} ${held} ${fresh}`, attrs: `data-act="hand" data-id="${t.id}" data-hand-tile="${t.id}" draggable="false" data-i="${i}" style="--i:${i}"` });
   }).join('');
   const placed = canTally(r);
   const canBurn = !busy && r.burnsLeft > 0 && S.ui.selected.length > 0;

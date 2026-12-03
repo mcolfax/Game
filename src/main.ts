@@ -845,19 +845,21 @@ document.addEventListener('click', (e) => {
   act(el.dataset.act!, el, e);
 });
 
-// Touch and pen: drag a hand tile onto a cell. A floating copy follows the finger, the cell under it
-// lights up with the score preview, and letting go places the tile. A short tap still selects.
-let touchDrag: { id: number; src: HTMLElement; x0: number; y0: number; ghost: HTMLElement | null; cell: number } | null = null;
+// Drag a hand tile onto a cell, with a finger, pen, mouse or trackpad. One pointer-based system for all of
+// them: a Steam Deck's touchscreen can arrive as touch or (under Steam's mouse emulation) as a mouse, and
+// either way it must drag. A floating copy follows the pointer, the cell under it lights up with the score
+// preview, and letting go places the tile. A short tap or click still selects.
+let touchDrag: { id: number; src: HTMLElement; x0: number; y0: number; ghost: HTMLElement | null; cell: number; finger: boolean } | null = null;
 let swallowClick = false;
 app.addEventListener('pointerdown', (e) => {
-  if (e.pointerType === 'mouse' || S.ui.animating || S.run?.phase !== 'play') return;
+  if ((e.pointerType === 'mouse' && e.button !== 0) || S.ui.animating || S.run?.phase !== 'play') return;
   const src = (e.target as HTMLElement).closest<HTMLElement>('[data-act="hand"]');
   if (!src) return;
-  touchDrag = { id: Number(src.dataset.id), src, x0: e.clientX, y0: e.clientY, ghost: null, cell: -1 };
+  touchDrag = { id: Number(src.dataset.id), src, x0: e.clientX, y0: e.clientY, ghost: null, cell: -1, finger: e.pointerType !== 'mouse' };
 });
 document.addEventListener('pointermove', (e) => {
   const d = touchDrag;
-  if (!d || e.pointerType === 'mouse') return;
+  if (!d) return;
   if (!d.ghost) {
     if (Math.hypot(e.clientX - d.x0, e.clientY - d.y0) < 10) return;
     clearTimeout(holdTimer);
@@ -869,11 +871,12 @@ document.addEventListener('pointermove', (e) => {
     d.ghost.style.height = `${rect.height}px`;
     document.body.appendChild(d.ghost);
     d.src.classList.add('dragging');
-    navigator.vibrate?.(8);
+    if (d.finger) navigator.vibrate?.(8);
   }
-  d.ghost.style.transform = `translate(${e.clientX - d.ghost.offsetWidth / 2}px, ${e.clientY - d.ghost.offsetHeight * 0.9}px) rotate(-4deg) scale(1.08)`;
-  // Look for the cell just above the finger, so the finger doesn't hide the target.
-  const under = document.elementFromPoint(e.clientX, e.clientY - d.ghost.offsetHeight * 0.4)?.closest<HTMLElement>('.cell');
+  // A finger hides what's under it, so the tile rides above it and aims just above the fingertip.
+  const lift = d.finger ? 0.9 : 0.5;
+  d.ghost.style.transform = `translate(${e.clientX - d.ghost.offsetWidth / 2}px, ${e.clientY - d.ghost.offsetHeight * lift}px) rotate(-4deg) scale(1.08)`;
+  const under = document.elementFromPoint(e.clientX, e.clientY - (d.finger ? d.ghost.offsetHeight * 0.4 : 0))?.closest<HTMLElement>('.cell');
   const r = S.run;
   const picked = under ? Number(under.dataset.i) : -1;
   const cell = r && picked >= 0 && canPlace(r, r.hand.findIndex((t) => t.id === d.id), picked) ? picked : -1;
@@ -899,26 +902,8 @@ function endTouchDrag(drop: boolean) {
 document.addEventListener('pointerup', () => endTouchDrag(true));
 document.addEventListener('pointercancel', () => endTouchDrag(false));
 document.addEventListener('click', (e) => { if (swallowClick) { swallowClick = false; e.stopPropagation(); e.preventDefault(); } }, { capture: true });
-
-// Drag and drop from hand to cell with a mouse (click-to-place works everywhere).
-app.addEventListener('dragstart', (e) => {
-  const el = (e.target as HTMLElement).closest<HTMLElement>('[data-act="hand"]');
-  if (!el || S.ui.animating) return;
-  e.dataTransfer?.setData('text/plain', el.dataset.id!);
-  el.classList.add('dragging');
-  hideTip();
-});
-app.addEventListener('dragover', (e) => {
-  if ((e.target as HTMLElement).closest('.cell')) e.preventDefault();
-});
-app.addEventListener('drop', (e) => {
-  const cell = (e.target as HTMLElement).closest<HTMLElement>('.cell');
-  const id = e.dataTransfer?.getData('text/plain');
-  if (!cell || !id) return;
-  e.preventDefault();
-  placeAt(Number(cell.dataset.i), Number(id));
-});
-
+// The browser's own drag (images, text) would fight the pointer drag above.
+app.addEventListener('dragstart', (e) => e.preventDefault());
 window.addEventListener('keydown', (e) => {
   if ((e.target as HTMLElement).tagName === 'TEXTAREA' && e.key !== 'Escape') return;
   if ((e.target as HTMLElement).tagName === 'INPUT') {
@@ -955,6 +940,12 @@ window.addEventListener('keydown', (e) => {
 initInputSensing(render);
 initGamepad(kickMusic);
 initUpdater();
+// The desktop app is a game, not a web page: no browser context menu (a long touch on the Steam Deck opens
+// it) and no text selection while dragging tiles.
+if (inApp) {
+  document.documentElement.classList.add('in-app');
+  document.addEventListener('contextmenu', (e) => { if (!(e.target as HTMLElement).closest('input, textarea')) e.preventDefault(); });
+}
 if (inApp && S.ui.music) setTimeout(preloadMusic, 400);
 initMoonTalk();
 initPlaytest(render);

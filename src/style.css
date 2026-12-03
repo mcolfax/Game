@@ -2011,3 +2011,7 @@ body:has(.screen.play) { background: transparent; }
 #update-banner .upd-bar b { display: block; height: 100%; background: var(--gold); transition: width 0.3s; }
 #update-banner small { opacity: 0.75; font-size: 13px; }
 #update-banner.upd-error { border-color: #e2643a; }
+
+/* Desktop app (Steam Deck touchscreen too): no text selection or tap flashes, as in a native game. */
+html.in-app body { -webkit-user-select: none; user-select: none; -webkit-tap-highlight-color: transparent; touch-action: manipulation; }
+html.in-app input, html.in-app textarea { -webkit-user-select: text; user-select: text; }
