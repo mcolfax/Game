@@ -1,7 +1,12 @@
 // WebAudio: a tiny synth for sound effects, plus the looping theme ("Smoky Shuffle").
 import themeUrl from '../assets/music/smoky-shuffle.mp3?url';
 
-let ac: AudioContext | null = null;
+// Two separate contexts, on purpose. Every sound effect adds and removes nodes (oscillators, gains, filters),
+// and in WebKitGTK (the Steam Deck / Linux webview) changing a graph takes a lock the audio thread also needs:
+// when the audio thread loses that race it skips a block, which is heard as the music stuttering exactly when
+// a Tally fires off a burst of effects. Each context has its own graph and lock, so the music never waits.
+let ac: AudioContext | null = null;      // music
+let sfxAc: AudioContext | null = null;   // sound effects
 let muted = false;
 let sfxBus: GainNode | null = null;
 let musicBus: GainNode | null = null;
@@ -24,9 +29,6 @@ function ctx(): AudioContext | null {
       // 'playback' asks for a larger output buffer: a handheld that is busy drawing would otherwise let the
       // small default one run dry, which is heard as crackle.
       ac = new AudioContext({ latencyHint: 'playback' });
-      sfxBus = ac.createGain();
-      sfxBus.gain.value = 1;
-      sfxBus.connect(ac.destination);
       // Music: voices -> musicBus (level) -> musicFilter (the "underwater" low-pass) -> out.
       musicFilter = ac.createBiquadFilter();
       musicFilter.type = 'lowpass';
@@ -54,8 +56,27 @@ function ctx(): AudioContext | null {
   return ac;
 }
 
-function tone(freq: number, dur: number, type: OscillatorType = 'triangle', vol = 0.07, delay = 0, slide = 0, bus: AudioNode | null = sfxBus) {
-  const a = ctx();
+/** The sound-effects context (its own graph, see the top of the file). Effects are short, so it keeps the default latency. */
+function sfxCtx(): AudioContext | null {
+  if (muted) return null;
+  if (!sfxAc) {
+    try {
+      sfxAc = new AudioContext();
+      sfxBus = sfxAc.createGain();
+      sfxBus.gain.value = 1;
+      sfxBus.connect(sfxAc.destination);
+    } catch {
+      sfxAc = null;
+      return null;
+    }
+  }
+  if (sfxAc.state === 'suspended') void sfxAc.resume();
+  return sfxAc;
+}
+
+function tone(freq: number, dur: number, type: OscillatorType = 'triangle', vol = 0.07, delay = 0, slide = 0, bus: AudioNode | null = null) {
+  const a = sfxCtx();
+  bus ??= sfxBus;
   if (!a || !bus) return;
   const t0 = a.currentTime + delay;
   const o = a.createOscillator();
@@ -73,7 +94,7 @@ function tone(freq: number, dur: number, type: OscillatorType = 'triangle', vol 
 
 let noiseBuf: AudioBuffer | null = null;
 function noise(dur: number, vol: number, filter: BiquadFilterType, freq: number, delay = 0, sweepTo = 0) {
-  const a = ctx();
+  const a = sfxCtx();
   if (!a || !sfxBus) return;
   if (!noiseBuf) {
     noiseBuf = a.createBuffer(1, a.sampleRate, a.sampleRate);
