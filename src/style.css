@@ -162,9 +162,10 @@ html.staged .screen.dawn {
 .dawn-item b { font-family: var(--display); font-size: clamp(1.1rem, calc(var(--row) * .26), 1.4rem); font-weight: 700; white-space: nowrap; }
 .dawn-item small { font-family: var(--mono); font-size: .66rem; color: var(--muted); text-align: right; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .dawn-item.primary b { color: var(--gold2); }
-.dawn-item:hover:not(:disabled), .dawn-item:focus-visible, .dawn-item.cur:not(:disabled) { background: linear-gradient(90deg, rgba(232, 176, 74, .12), transparent); }
+.dawn-item:hover:not([aria-disabled]), .dawn-item:focus-visible, .dawn-item.cur:not([aria-disabled]) { background: linear-gradient(90deg, rgba(232, 176, 74, .12), transparent); }
 .dawn-item:focus-visible { outline: 2px solid var(--gold); outline-offset: -2px; }
-.dawn-item:disabled { opacity: .5; cursor: not-allowed; }
+.dawn-item { -webkit-touch-callout: none; -webkit-user-select: none; user-select: none; -webkit-tap-highlight-color: transparent; }
+.dawn-item[aria-disabled] { opacity: .5; cursor: not-allowed; }
 .dawn-item.pad-focus { outline: 2px solid var(--gold2); outline-offset: -2px; }
 .dawn-nav .fb-menu { margin: 10px 0 0 26px; }
 

@@ -224,6 +224,8 @@ export function pickLine(key: TalkKey, ctx: { night?: number } = {}, rnd: () => 
 
 const DWELL_MS = 220;   // a pointer sweeping down the list should not use up lines
 const SHOW_MS = 3800;
+const HOLD_MS = 380;    // touch: press and hold a row to hear the Moon; a plain tap opens it
+const HOLD_SLOP = 10;   // px a finger may drift during a hold
 
 /** What the bubble is doing right now. menuView() renders from this, because the whole screen is rebuilt on every change. */
 export const talk = {
@@ -287,7 +289,7 @@ function say(key: TalkKey): void {
   hideT = window.setTimeout(hide, SHOW_MS);
 }
 
-function activate(item: HTMLElement): void {
+function activate(item: HTMLElement, now = false): void {
   const list = item.closest<HTMLElement>('.dawn-list');
   if (!list) return;
   const idx = Number(item.dataset.idx);
@@ -299,9 +301,9 @@ function activate(item: HTMLElement): void {
   }
   const key = item.dataset.talk as TalkKey | undefined;
   if (!key) return;
-  if (talk.visible && talk.key === key) return; // already speaking about this one
+  if (!now && talk.visible && talk.key === key) return; // already speaking about this one
   clearTimeout(dwellT);
-  dwellT = window.setTimeout(() => say(key), DWELL_MS);
+  if (now) say(key); else dwellT = window.setTimeout(() => say(key), DWELL_MS);
 }
 
 /** Up / Down walk the main menu from the keyboard. */
@@ -324,4 +326,32 @@ export function initMoonTalk(): void {
   document.addEventListener('focusin', (e) => { const it = from(e.target); if (it) activate(it); });
   // The gamepad's highlight is a class, not focus: gamepad.ts announces each move.
   document.addEventListener('padfocus', (e) => { const it = from(e.target); if (it) activate(it); });
+
+  // Touch has no hover, so a press-and-hold plays the part: the Moon speaks, the bead moves, and lifting the finger
+  // does not open the row. A quick tap is an ordinary click.
+  let holdT = 0, sx = 0, sy = 0, swallow: HTMLElement | null = null, swallowT = 0;
+  const cancelHold = () => clearTimeout(holdT);
+  document.addEventListener('pointerdown', (e) => {
+    const it = e.pointerType === 'touch' ? from(e.target) : null;
+    if (!it) return;
+    sx = e.clientX; sy = e.clientY;
+    cancelHold();
+    holdT = window.setTimeout(() => {
+      swallow = it;
+      clearTimeout(swallowT);
+      swallowT = window.setTimeout(() => { swallow = null; }, 1500); // a hold that never lifts must not eat a later tap
+      activate(it, true);
+    }, HOLD_MS);
+  });
+  document.addEventListener('pointermove', (e) => { if (Math.hypot(e.clientX - sx, e.clientY - sy) > HOLD_SLOP) cancelHold(); });
+  document.addEventListener('pointerup', cancelHold);
+  document.addEventListener('pointercancel', cancelHold);
+  document.addEventListener('click', (e) => {
+    // A locked row stays focusable and touchable (so the Moon can explain it) but does nothing when pressed.
+    if (from(e.target)?.hasAttribute('aria-disabled')) { e.stopImmediatePropagation(); e.preventDefault(); swallow = null; return; }
+    if (swallow && from(e.target) === swallow) { e.stopImmediatePropagation(); e.preventDefault(); }
+    swallow = null;
+  }, true);
+  // A long press must not pop the browser's context menu or select text.
+  document.addEventListener('contextmenu', (e) => { if (from(e.target)) e.preventDefault(); });
 }

@@ -48,7 +48,7 @@ function backBar(title: string): string {
 
 /** Row of the Dawn Thread list: the whole row is the button, so it keeps its data-act. */
 function dawnItem(i: number, act: string, talk: TalkKey, name: string, note: string, opts: { primary?: boolean; disabled?: boolean } = {}): string {
-  return `<li><button class="dawn-item${opts.primary ? ' primary' : ''}${i === talkState.idx ? ' cur' : ''}" data-act="${act}" data-idx="${i}" data-talk="${talk}"${opts.disabled ? ' disabled' : ''}><b>${name}</b><small>${note}</small></button></li>`;
+  return `<li><button class="dawn-item${opts.primary ? ' primary' : ''}${i === talkState.idx ? ' cur' : ''}" data-act="${act}" data-idx="${i}" data-talk="${talk}"${opts.disabled ? ' aria-disabled="true"' : ''}><b>${name}</b><small>${note}</small></button></li>`;
 }
 
 /** Eight small moons, one per night: paid nights full, tonight lit gold, the rest waxing toward full. */
