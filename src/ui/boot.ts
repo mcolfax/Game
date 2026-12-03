@@ -3,8 +3,8 @@
 // afterwards doesn't stall. The bar tracks the real work; the screen stays at least MIN_MS so it never just flashes.
 import { allArtUrls } from './art';
 
-const MIN_MS = 2000; // the loading screen stays up at least this long (it starts when the studio card begins to fade)
-const MAX_MS = 10000;
+const MIN_MS = 4000; // the loading screen stays up at least this long (it starts when the studio card begins to fade)
+const MAX_MS = 25000; // only a badly stuck load gives up; the menu otherwise waits for everything
 const IMG_THREADS = 6;
 
 let barLocked = false; // once an update owns the bar, art loading stops moving it
@@ -27,7 +27,10 @@ export async function runBoot(extra: Promise<void>[] = []): Promise<void> {
   const urls = allArtUrls();
   const total = urls.length + 1 + extra.length * 4; // art files, fonts, and the music (weighted: it is the slow part)
   let done = 0;
-  const step = (n = 1) => { done += n; if (bar && !barLocked) bar.style.width = `${Math.min(100, (done / total) * 100)}%`; };
+  // The bar shows real progress, but never runs ahead of the minimum time, so it fills smoothly across the whole screen time.
+  const paint = () => { if (bar && !barLocked) bar.style.width = `${Math.min(done / total, (performance.now() - t0) / MIN_MS * 0.97, 1) * 100}%`; };
+  const step = (n = 1) => { done += n; paint(); };
+  const tick = setInterval(paint, 100);
 
   await frames(2); // make sure the splash is really on screen before anything heavy starts
 
@@ -47,9 +50,10 @@ export async function runBoot(extra: Promise<void>[] = []): Promise<void> {
   const art = Promise.all(Array.from({ length: IMG_THREADS }, worker));
 
   await Promise.race([Promise.all([fonts, art, ...music]), wait(MAX_MS)]);
-  if (bar && !barLocked) bar.style.width = '100%';
   const left = MIN_MS - (performance.now() - t0);
   if (left > 0) await wait(left);
+  clearInterval(tick);
+  if (bar && !barLocked) bar.style.width = '100%';
 }
 
 /** Fade the loading screen out (call once the menu is drawn underneath it). */
@@ -60,7 +64,7 @@ export function hideBoot(): void {
   setTimeout(() => el.remove(), 800);
 }
 
-const STUDIO_MS = 3000;  // the Mad Colfax card holds this long (then fades over the loading screen)
+const STUDIO_MS = 4000;  // the Mad Colfax card holds this long (then fades over the loading screen)
 
 /** The studio card ("A Mad Colfax production") that opens the game. Resolves when it has faded away; any key/click skips it. */
 export function runStudio(): Promise<void> {

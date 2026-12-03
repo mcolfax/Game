@@ -1004,4 +1004,4 @@ function boot() {
 // is found it downloads and installs on the loading screen, then the app relaunches; otherwise on to the menu.
 void Promise.all([runStudio().then(() => runBoot(inApp && S.ui.music ? [preloadMusic()] : [])), updateAtBoot()]).then(boot, boot);
 // Safety net: a stuck load never keeps the menu away, but a real update download is allowed to finish.
-setTimeout(function waitThenBoot() { if (isBootUpdating()) setTimeout(waitThenBoot, 1000); else boot(); }, 15000);
+setTimeout(function waitThenBoot() { if (isBootUpdating()) setTimeout(waitThenBoot, 1000); else boot(); }, 30000);
