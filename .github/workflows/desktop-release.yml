@@ -59,6 +59,19 @@ jobs:
           fi
           echo "$out"
 
+  # Attach the Steam store art (art/steam/out) to the release as one zip, every release.
+  store-art:
+    needs: [check, release]
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - env:
+          GH_TOKEN: ${{ secrets.RELEASES_TOKEN }}
+          V: ${{ needs.check.outputs.version }}
+        run: |
+          zip -j "steam-store-art-v$V.zip" art/steam/out/*.png
+          gh release upload "v$V" "steam-store-art-v$V.zip" -R mcolfax/debt-to-the-moon-releases --clobber
+
   build:
     needs: [check, release]
     strategy:

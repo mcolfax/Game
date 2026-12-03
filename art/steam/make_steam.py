@@ -330,6 +330,31 @@ def main(style="B_pixel"):
     save(canvas, "library_logo_1280x720.png")
 
 
+def installer(style="B_pixel"):
+    """OS installer art, committed to src-tauri/installer/ and wired up in tauri.conf.json:
+    Windows setup header (150x57) and sidebar (164x314) as BMP, macOS DMG window background (660x400)."""
+    dst = os.path.join(ROOT, "src-tauri/installer")
+    os.makedirs(dst, exist_ok=True)
+
+    im = scene(150, 57, 3, 51, lanterns=False, tiles=False)
+    put(im, wordmark(128, style), 75, 29)
+    im.convert("RGB").save(os.path.join(dst, "nsis-header.bmp"))
+
+    im = scene(164, 314, 4, 52, moon=(82, 95, 90), lanterns=False, tiles=False)
+    put(im, wordmark(142, style), 82, 232)
+    im.convert("RGB").save(os.path.join(dst, "nsis-sidebar.bmp"))
+
+    im = scene(660, 400, 4, 53, lanterns=False, tiles=False)
+    put(im, wordmark(300, style), 330, 84)
+    d = ImageDraw.Draw(im)
+    d.rectangle((292, 226, 340, 233), fill=GOLD + (255,))  # a gold "drag it across" arrow between the app and Applications slots
+    for i in range(6):
+        r = max(1, (5 - i) * 4)
+        d.rectangle((340 + i * 4, 230 - r, 343 + i * 4, 229 + r), fill=GOLD + (255,))
+    im.convert("RGB").save(os.path.join(dst, "dmg-background.png"), optimize=True)
+    print("installer art ->", dst)
+
+
 def options():
     """Every wordmark style on the main, small and vertical capsules, plus one comparison sheet."""
     sub = os.path.join(OUT, "options")
@@ -361,5 +386,7 @@ if __name__ == "__main__":
     import sys
     if "--options" in sys.argv:
         options()
+    elif "--installer" in sys.argv:
+        installer()
     else:
         main(next((a.split("=")[1] for a in sys.argv if a.startswith("--style=")), "B_pixel"))
