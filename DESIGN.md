@@ -452,7 +452,7 @@ stats already earned the first time they load.
 - Audio: soft pentatonic plucks that climb in pitch as a Tally chains. The goal is a wind-chime feel, not a casino jingle.
 - Music (v0.9): one recorded theme, "Smoky Shuffle", looped with a crossfade. When a run is lost it goes through a low-pass filter with a slow wobble and slows slightly, so it sounds underwater, and recovers when you leave the end screen.
 - Market (v0.9): framed cards with an illustration window, foil booster packs, a gilded Charter, and a slate table for Spirit Tiles. Item art drops into `src/assets/art/<kind>/<id>.webp` and replaces the glyph automatically (see `src/assets/art/README.md`).
-- Booster packs (v0.9.19): red lacquer lucky-money envelopes with a wax seal (the seal's colour and emblem say which pack). Opening one plays a short shake-and-flash (about 1 s): three shakes, a flash, then the choices pop in. Click skips it; reduced motion and resuming a saved run skip it. Logic and timings: `src/ui/pack-reveal.ts`.
+- Booster packs (v0.9.19): lucky-bag packets, paper pouches tied with cord and a wax seal, each pack kind with its own shape and colour (art/proposed-packs/C_*). Opening one plays a short shake-and-flash (about 1 s): three shakes, a flash, then the choices pop in. Click skips it; reduced motion and resuming a saved run skip it. Logic and timings: `src/ui/pack-reveal.ts`.
 - Tone: wry folk tale. The Moon is a sleepy creditor, and the Collectors are odd night-market characters.
 
 ## Balance notes

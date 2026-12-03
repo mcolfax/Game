@@ -10,3 +10,6 @@ Nothing here ships; the game still uses the current packs until one is chosen.
 `C2_*.png` are the selected, size-normalised envelope packets (stricter Recraft prompt: one red envelope shape,
 only the wax seal colour and emblem change; spirit seal emblem added by hand). They are the art for the
 opening animations prototyped in `docs/design/pack-open-animations.html`. Still not wired into the game.
+
+## Update
+The shipped pack art is the original `C_*` set (the first-round lucky-bag shapes). The normalised `C2_*` set is kept here as an alternative.
