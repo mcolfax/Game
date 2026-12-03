@@ -1,0 +1,65 @@
+# Debt to the Moon: Design Language (one page)
+
+Status: draft v1. The type system (section 3) is **pending a decision**; see `docs/design/type-options.html`.
+This page supersedes the art sections of DESIGN.md and `art/market-style.md` (both describe looks that did not ship).
+
+## 1. Principle
+**A pixel-art night market, lit by lanterns, told as a wry folk tale.** Everything the player looks at is
+hand-made-feeling and slightly worn: pixel art, hard edges, warm light on deep indigo. Nothing is glossy,
+neon, CRT or photoreal. When two choices conflict, the one closer to the Moon mascot wins.
+
+## 2. Pixel grid and rendering
+- **One grid.** Item art is authored at 64×64 (sources 256×256 webp); the Moon at its own grid. Scale only by
+  whole numbers and render with `image-rendering: pixelated`. Never smooth-scale pixel art.
+- **Outline:** 1 pixel, dark indigo-black (not pure black), on every sprite. Interior shading in 3 to 4 steps.
+- **Light:** warm from upper left, so highlights are cream or gold and shadows are indigo or plum.
+- **Silhouette first:** each item must read at 40 px. One focal object, centred, about 80% of the frame.
+- **Sets must match.** Packs (currently smoother and larger-pixel) need redrawing to this spec.
+
+## 3. Type system (PENDING)
+Roles, regardless of which faces win:
+| Role | Used for | Rule |
+|---|---|---|
+| Display | game title, screen titles, menu rows, buttons, item names | one face, set in whole-pixel sizes |
+| Prose | rules, tooltips, Moon speech, flavour text | highly readable; never below 15 px |
+| Numerals | scores, money, counts, prices | one face everywhere so a number always looks like a number |
+| Micro label | rarity, "OWED THIS ROUND", key hints | uppercase, wide tracking, small |
+Open question: which faces fill these roles. Recommendation: **option B** (Pixelify Sans for display and numerals,
+Fraunces for prose, Silkscreen for labels), with the logo's stepped-gold treatment on the title only.
+Whatever wins must be bundled locally (OFL), like Fraunces and JetBrains Mono today.
+
+## 4. Colour
+Keep the existing tokens in `src/style.css`; assign them meaning and stop adding new hues.
+| Token | Meaning |
+|---|---|
+| `--bg / --panel / --panel2` | night sky, surfaces, raised surfaces |
+| `--gold / --gold2` | money, the Moon, primary highlight. Never decoration |
+| `--lacquer` | primary action, the Loom frame, danger-adjacent warmth |
+| `--chips` jade, `--mult` violet | the score. Always these two, always together |
+| `--danger` | debt owed, Burn, Collectors |
+| Rarity: grey, teal, gold, pink | common, uncommon, rare, legendary. Used for rarity only |
+Rule: at most **one gold element and one red element per screen region** pulls the eye.
+
+## 5. Shape, depth and motion
+- **Panels:** 2 px hard border, small corner radius (4 px, not pill or soft), flat fill. No blur shadows;
+  use a 2 px hard offset shadow instead. Gold border only for the one thing that matters on the screen.
+- **Tiles** are the hero object: ivory with thick bottom edge. Suits must be drawn on the same pixel grid
+  as the item art (suit style still to be chosen from `art/suits`).
+- **Motion:** stepped (not eased) for sprites; eased for panels. Reduced motion is always respected.
+- **Sound:** pentatonic plucks, wind-chime feel (unchanged).
+
+## 6. Voice
+Wry folk tale. The Moon is a sleepy creditor; Collectors are odd market characters. Short sentences,
+concrete nouns, one joke per line at most. Rules text is plain and exact: it never uses the joke voice.
+
+## 7. Per-screen checklist (before a screen is called done)
+1. Uses only roles from section 3 and tokens from section 4.
+2. Every image is pixel-snapped and integer-scaled.
+3. Panels follow section 5; no leftover soft shadows or pill buttons.
+4. Has a real empty state (no blank half-screens, no bare `???` walls).
+5. Text passes the 15 px floor at the default size and at "Text size: large".
+6. Reads on a 1280×800 Steam Deck screen and with the controller.
+
+## 8. Known gaps this spec is meant to close
+Pack art, tile suits, soft-UI panels, type mix (serif vs pixel logo), Rules text wall, empty Records and
+Collection screens, tutorial tip overlapping Burn, stale art docs.
