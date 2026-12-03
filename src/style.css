@@ -106,6 +106,103 @@ b { font-weight: 700; }
 .fine { color: var(--muted); font-size: 0.75rem; font-family: var(--mono); margin-top: 26px; opacity: 0.7; }
 @keyframes float { 50% { transform: translateY(-8px) rotate(-3deg); } }
 
+
+/* ---------- title: Dawn Thread ---------- */
+/* Everything here has a fixed size where text changes (bubble, rows): the Moon talking never moves anything. */
+.screen.dawn {
+  --row: 54px;
+  display: grid; grid-template-columns: minmax(0, 520px); justify-content: center; align-content: center;
+  gap: 18px 56px; text-align: left; padding: 28px 24px; align-content: safe center;
+}
+.screen.dawn.has-run, .screen.dawn:has(.dawn-status) { grid-template-columns: minmax(0, 520px) minmax(0, 270px); }
+.dawn-main { min-width: 0; }
+.dawn-head h1 { margin: 0; text-align: left; }
+.dawn-head .tag { margin: 10px 0 0; padding: 0; background: none; border-radius: 0; font: italic 1rem var(--display); text-transform: none; letter-spacing: 0; color: var(--gold2); }
+.dawn-talk { display: grid; grid-template-columns: 112px minmax(0, 1fr); gap: 14px; align-items: center; margin: 22px 0 14px; }
+.dawn-talk .moon-art { width: 112px; height: 112px; }
+.dawn-bubble {
+  position: relative; height: 112px; display: flex; flex-direction: column; justify-content: center; overflow: hidden;
+  background: var(--panel); border: 1px solid var(--line); border-radius: 14px; padding: 10px 14px;
+  opacity: 0; transform: translateY(4px); transition: opacity .35s ease, transform .35s ease; pointer-events: none;
+}
+.dawn-bubble::before {
+  content: ''; position: absolute; left: -7px; top: 50%; width: 12px; height: 12px; margin-top: -6px;
+  background: var(--panel); border-left: 1px solid var(--line); border-bottom: 1px solid var(--line); transform: rotate(45deg);
+}
+.dawn-bubble.show { opacity: 1; transform: none; }
+.dawn-bubble .who { font-family: var(--mono); font-size: .62rem; letter-spacing: .12em; text-transform: uppercase; color: var(--gold); flex: none; margin-bottom: 4px; }
+.dawn-bubble p { margin: 0; flex: 1 1 0; min-height: 0; overflow: hidden; font-family: var(--display); font-style: italic; font-size: 1.05rem; line-height: 1.3; color: var(--ink); display: flex; align-items: center; }
+
+.dawn-list { list-style: none; margin: 0; padding: 0 0 0 26px; position: relative; --i: 0; }
+.dawn-list::before { content: ''; position: absolute; left: 7px; top: 8px; bottom: 8px; width: 2px; background: linear-gradient(var(--gold), rgba(232, 176, 74, .25)); border-radius: 1px; }
+.dawn-list::after {
+  content: ''; position: absolute; left: 1px; top: calc(var(--i) * var(--row) + var(--row) / 2 - 7px); width: 14px; height: 14px; border-radius: 50%;
+  background: radial-gradient(circle at 35% 35%, var(--gold2), var(--gold)); box-shadow: 0 0 12px rgba(255, 217, 138, .7);
+  transition: top .25s cubic-bezier(.3, .8, .3, 1);
+}
+.dawn-list li { margin: 0; }
+.dawn-item {
+  display: flex; align-items: baseline; justify-content: space-between; gap: 12px; width: 100%; height: var(--row);
+  padding: 0 14px; background: transparent; border: 0; border-bottom: 1px solid rgba(59, 52, 102, .55); border-radius: 0;
+  color: var(--ink); font: inherit; text-align: left; cursor: pointer; align-items: center;
+}
+.dawn-item b { font-family: var(--display); font-size: 1.35rem; font-weight: 700; white-space: nowrap; }
+.dawn-item small { font-family: var(--mono); font-size: .66rem; color: var(--muted); text-align: right; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.dawn-item.primary b { color: var(--gold2); }
+.dawn-item:hover:not(:disabled), .dawn-item:focus-visible, .dawn-item.cur:not(:disabled) { background: linear-gradient(90deg, rgba(232, 176, 74, .12), transparent); }
+.dawn-item:focus-visible { outline: 2px solid var(--gold); outline-offset: -2px; }
+.dawn-item:disabled { opacity: .5; cursor: not-allowed; }
+.dawn-item.pad-focus { outline: 2px solid var(--gold2); outline-offset: -2px; }
+.dawn-nav .fb-menu { margin: 10px 0 0 26px; }
+
+.dawn-status { align-self: center; background: var(--panel); border: 1px solid var(--line); border-radius: 14px; padding: 16px; }
+.dawn-nights { display: grid; grid-template-columns: repeat(8, 1fr); gap: 4px; list-style: none; margin: 0 0 14px; padding: 0; }
+.dawn-nights svg { width: 100%; height: auto; display: block; }
+.dawn-nights .dk { fill: #17142c; stroke: var(--line); stroke-width: 4; }
+.dawn-nights .lit { fill: #cdbb86; }
+.dawn-nights .now .lit { fill: var(--gold2); }
+.dawn-nights .now svg { filter: drop-shadow(0 0 5px rgba(255, 217, 138, .8)); }
+.dawn-status dl { margin: 0; display: grid; gap: 10px; }
+.dawn-status dl div { display: flex; justify-content: space-between; gap: 10px; align-items: baseline; }
+.dawn-status dt { font-family: var(--mono); font-size: .62rem; letter-spacing: .1em; text-transform: uppercase; color: var(--muted); }
+.dawn-status dd { margin: 0; font-family: var(--display); font-weight: 700; text-align: right; }
+
+.dawn-foot { grid-column: 1 / -1; text-align: center; }
+.dawn-foot .toggles { margin-top: 0; }
+.dawn-foot .fine { margin-top: 12px; }
+.dawn-foot .quit-btn { margin-top: 10px; }
+
+@media (max-width: 860px) { .screen.dawn, .screen.dawn:has(.dawn-status) { grid-template-columns: minmax(0, 520px); } }
+@media (max-width: 640px) {
+  .screen.dawn { --row: 52px; padding: 18px 14px; gap: 14px; }
+  .dawn-talk { grid-template-columns: 84px minmax(0, 1fr); gap: 12px; }
+  .dawn-talk .moon-art { width: 84px; height: 84px; }
+  .dawn-bubble { height: 112px; }
+  .dawn-bubble p { font-size: 1rem; }
+  .dawn-head h1 { font-size: clamp(2rem, 10vw, 2.6rem); }
+}
+
+/* Short, wide windows (a phone on its side): the Moon and title sit beside the list instead of above it. */
+@media (max-height: 560px) and (min-width: 700px) {
+  .screen.dawn, .screen.dawn:has(.dawn-status) { --row: 40px; grid-template-columns: minmax(0, 360px) minmax(0, 440px); grid-template-rows: auto auto 1fr auto; gap: 8px 40px; padding: 14px 20px; align-content: safe center; }
+  .dawn-main { display: contents; }
+  .dawn-head { grid-column: 1; grid-row: 1; }
+  .dawn-head h1 { font-size: 2.1rem; }
+  .dawn-head .tag { font-size: .85rem; }
+  .dawn-talk { grid-column: 1; grid-row: 2; margin: 6px 0 0; grid-template-columns: 64px minmax(0, 1fr); gap: 10px; }
+  .dawn-talk .moon-art { width: 64px; height: 64px; }
+  .dawn-bubble { height: 84px; padding: 6px 10px; }
+  .dawn-bubble p { font-size: .9rem; }
+  .dawn-nav { grid-column: 2; grid-row: 1 / span 3; align-self: center; }
+  .dawn-item b { font-size: 1.15rem; }
+  .dawn-status { grid-column: 1; grid-row: 3; align-self: start; padding: 10px 12px; }
+  .dawn-status dl { gap: 4px; }
+  .dawn-nights { margin-bottom: 8px; }
+  .dawn-foot { grid-row: 4; }
+  .dawn-foot .fine { display: none; }
+}
+@media (prefers-reduced-motion: reduce) { .dawn-bubble, .dawn-list::after { transition: none; } }
+
 /* ---------- play layout ---------- */
 .screen.play, .screen.shop {
   min-height: 100vh;

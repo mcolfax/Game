@@ -9,7 +9,7 @@ import { BOSSES } from '../game/bosses';
 import { FORTUNES } from '../game/fortunes';
 import { SEALS, SEAL_IDS } from '../game/seals';
 import { EDITIONS } from '../game/editions';
-import { HOUR_NAMES } from '../game/run';
+import { HOUR_NAMES, NIGHTS } from '../game/run';
 import { dailyKey, type DailyResult } from '../game/daily';
 import { ACHIEVEMENTS } from '../game/achievements';
 import { fmt } from '../game/scoring';
@@ -18,7 +18,8 @@ import { UNLOCKS, isUnlocked, unlockFor, unlockKey, unlockName, unlockGlyph, KIN
 import type { Edition } from '../game/types';
 import { S, type CollectionTab } from './store';
 import { g, spiritInfoHtml, trinketInfoHtml, fortuneInfoHtml, ENH_INFO, esc as escHtml } from './components';
-import { moonArt, suitInked } from './icons';
+import { moonArt, moonPath, suitInked } from './icons';
+import { talk as talkState, talkBubbleHtml, type TalkKey } from './moon-talk';
 import { artIcon, collectorPic } from './art';
 import { LESSONS } from './tutorial';
 import { CHALLENGES, CHALLENGE_UNLOCK_NIGHT, CHALLENGE_BY_ID } from '../game/challenges';
@@ -45,29 +46,63 @@ function backBar(title: string): string {
   return `<header class="menu-bar"><button class="btn" data-act="menu">← Menu</button><h1>${title}</h1><span></span></header>`;
 }
 
+/** Row of the Dawn Thread list: the whole row is the button, so it keeps its data-act. */
+function dawnItem(i: number, act: string, talk: TalkKey, name: string, note: string, opts: { primary?: boolean; disabled?: boolean } = {}): string {
+  return `<li><button class="dawn-item${opts.primary ? ' primary' : ''}${i === talkState.idx ? ' cur' : ''}" data-act="${act}" data-idx="${i}" data-talk="${talk}"${opts.disabled ? ' disabled' : ''}><b>${name}</b><small>${note}</small></button></li>`;
+}
+
+/** Eight small moons, one per night: paid nights full, tonight lit gold, the rest waxing toward full. */
+function nightMoons(night: number): string {
+  return `<ol class="dawn-nights" aria-label="Night ${night} of ${NIGHTS}">${Array.from({ length: NIGHTS }, (_, i) => {
+    const state = i + 1 < night ? 'done' : i + 1 === night ? 'now' : 'todo';
+    const path = moonPath(state === 'todo' ? 0 : state === 'now' ? 0.55 : 1);
+    return `<li class="${state}"><svg viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="40" class="dk"/>${path ? `<path d="${path}" class="lit"/>` : ''}</svg></li>`;
+  }).join('')}</ol>`;
+}
+
 export function menuView(): string {
   const saved = loadRun();
   const p = S.profile;
   const lessonsLeft = LESSONS.length - p.lessonsDone.length;
   const unlocked = UNLOCKS.filter((u) => p.unlocks.includes(unlockKey(u))).length;
-  return `<div class="screen title">
-    <div class="title-inner">
-      ${moonArt()}
-      <h1>Debt to the <span>Moon</span></h1>
-      <p class="tag">A night-market roguelike of tiles, lines and lunar debt.</p>
-      <nav class="menu-list">
-        ${saved ? `<button class="btn primary big" data-act="continue">Continue <small>Night ${saved.night} · ${HOUR_NAMES[saved.hour]} · ${SATCHEL_BY_ID[saved.satchelId]?.name ?? ''}</small></button>` : ''}
-        <button class="btn ${saved ? '' : 'primary'} big" data-act="setup">New Run</button>
-        ${dailyButton(p)}
-        ${challengesButton(p)}
-        <button class="btn big" data-act="training">Training ${lessonsLeft > 0 ? `<small>${lessonsLeft} lesson${lessonsLeft > 1 ? 's' : ''} to go</small>` : '<small>all lessons complete ✓</small>'}</button>
-        <div class="menu-row">
-          <button class="btn" data-act="collection">Collection <small>${unlocked}/${UNLOCKS.length} unlocked</small></button>
-          <button class="btn" data-act="records">Records</button>
-          <button class="btn" data-act="help">Rules</button>
-        </div>
+  const chOpen = p.furthestNight >= CHALLENGE_UNLOCK_NIGHT;
+  let i = 0;
+  const items = [
+    saved ? dawnItem(i++, 'continue', 'continue', 'Continue', `Night ${saved.night} · ${HOUR_NAMES[saved.hour]}`, { primary: true }) : '',
+    dawnItem(i++, 'setup', 'new', 'New Run', 'choose a satchel and a Debt', { primary: !saved }),
+    dawnItem(i++, 'daily', 'daily', 'Daily Moon', dailyNote(p)),
+    dawnItem(i++, 'challenges', chOpen ? 'challengesOpen' : 'challengesLocked', 'Challenges', chOpen ? `${p.challengesWon.length}/${CHALLENGES.length} won` : `reach Night ${CHALLENGE_UNLOCK_NIGHT} to unlock`, { disabled: !chOpen }),
+    dawnItem(i++, 'training', 'training', 'Training', lessonsLeft > 0 ? `${lessonsLeft} lesson${lessonsLeft > 1 ? 's' : ''} to go` : 'all lessons complete ✓'),
+    dawnItem(i++, 'collection', 'collection', 'Collection', `${unlocked}/${UNLOCKS.length} unlocked`),
+    dawnItem(i++, 'records', 'records', 'Records', `${p.runs} runs · ${p.wins} wins`),
+    dawnItem(i++, 'help', 'rules', 'Rules', 'how a night is played'),
+  ].join('');
+  const boss = saved ? BOSSES_BY_ID[saved.bossId] : undefined;
+  const status = saved ? `<aside class="dawn-status" aria-label="Saved run">
+      ${nightMoons(saved.night)}
+      <dl>
+        <div><dt>Tithe</dt><dd>${fmt(saved.target)}</dd></div>
+        <div><dt>Collector</dt><dd>${boss ? boss.name : '—'}</dd></div>
+        <div><dt>Satchel</dt><dd>${SATCHEL_BY_ID[saved.satchelId]?.name ?? ''}</dd></div>
+      </dl>
+    </aside>` : '';
+  return `<div class="screen title dawn">
+    <div class="dawn-main">
+      <header class="dawn-head">
+        <h1>Debt to the <span>Moon</span></h1>
+        <p class="tag">A night-market roguelike of tiles, lines and lunar debt.</p>
+      </header>
+      <div class="dawn-talk">
+        ${moonArt()}
+        ${talkBubbleHtml(saved?.night ?? 1)}
+      </div>
+      <nav class="dawn-nav" aria-label="Main menu">
+        <ul class="dawn-list" style="--i:${talkState.idx}">${items}</ul>
         ${playtestMode() === 'on' ? '<button class="btn fb-menu" data-act="feedback">✎ Send feedback</button>' : ''}
       </nav>
+    </div>
+    ${status}
+    <div class="dawn-foot">
       <div class="toggles">
         <button class="mini ${S.ui.music ? 'on' : ''}" data-act="music">♫ Music ${S.ui.music ? 'on' : 'off'}</button>
         <button class="mini ${!S.ui.muted ? 'on' : ''}" data-act="mute">♪ Sound ${S.ui.muted ? 'off' : 'on'}</button>
@@ -76,14 +111,9 @@ export function menuView(): string {
         ${isPhone() ? `<button class="mini ${S.ui.portrait ? 'on' : ''}" data-act="portrait">▯ Upright play ${S.ui.portrait ? 'on' : 'off'}</button>` : ''}
       </div>
       ${inApp ? '<button class="btn quit-btn" data-act="quit">Quit</button>' : ''}
-      <p class="fine"><span class="ver">${GAME_VERSION}</span> · ${p.runs} runs · ${p.wins} wins <span class="kbd-only">· keyboard: 1–9 select · Q W E / A S D / Z X C place · B burn · Space tally${inApp ? ' · Esc leaves fullscreen' : ''}</span></p>
+      <p class="fine"><span class="ver">${GAME_VERSION}</span> <span class="kbd-only">· keyboard: ↑ ↓ Enter in the menu · 1–9 select · Q W E / A S D / Z X C place · B burn · Space tally${inApp ? ' · Esc leaves fullscreen' : ''}</span></p>
     </div>
   </div>`;
-}
-
-function challengesButton(p: Profile): string {
-  const open = p.furthestNight >= CHALLENGE_UNLOCK_NIGHT;
-  return `<button class="btn big" data-act="challenges" ${open ? '' : 'disabled'}>Challenges <small>${open ? `${p.challengesWon.length}/${CHALLENGES.length} won` : `reach Night ${CHALLENGE_UNLOCK_NIGHT} to unlock`}</small></button>`;
 }
 
 export function challengesView(): string {
@@ -253,11 +283,10 @@ export function prettyDay(key: string): string {
   return new Date(y, m - 1, d).toLocaleDateString(undefined, { month: 'short', day: 'numeric' });
 }
 
-function dailyButton(p: Profile): string {
+function dailyNote(p: Profile): string {
   const key = dailyKey();
   const best = p.daily?.[key];
-  return `<button class="btn big daily-btn" data-act="daily">Daily Moon · ${prettyDay(key)}
-    <small>${best ? `your best today: ${dailyReach(best)} · ${best.attempts} ${best.attempts === 1 ? 'try' : 'tries'}` : 'one seed for everyone today'}</small></button>`;
+  return best ? `${prettyDay(key)} · best ${dailyReach(best)} · ${best.attempts} ${best.attempts === 1 ? 'try' : 'tries'}` : `${prettyDay(key)} · one seed for everyone`;
 }
 
 export function recordsView(): string {

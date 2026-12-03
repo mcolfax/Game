@@ -1,3 +1,4 @@
+import { initMoonTalk, moveMenuFocus, resetMenuTalk } from './ui/moon-talk';
 import './fonts.css';
 import { initStage, refitStage } from './ui/stage';
 import { inApp, isFullscreen, setFullscreen, quitApp } from './ui/native';
@@ -639,6 +640,7 @@ function refreshBoard(day = dailyKey()) {
 }
 
 function go(screen: Screen) {
+  resetMenuTalk(); // the Moon starts quiet each time the menu opens
   if (screen === 'records' && S.screen !== 'records') queueMicrotask(() => { refreshInbox(); refreshBoard(); });
   S.screen = screen;
   window.scrollTo(0, 0);
@@ -932,6 +934,7 @@ window.addEventListener('keydown', (e) => {
     render();
     return;
   }
+  if ((e.key === 'ArrowDown' || e.key === 'ArrowUp') && !S.ui.modal && document.querySelector('.dawn-list')) { e.preventDefault(); moveMenuFocus(e.key === 'ArrowDown' ? 1 : -1); return; }
   if (S.screen !== 'game' || !r || S.ui.modal) return;
   if (r.phase === 'reward' && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); $<HTMLElement>('[data-act="collect"]')?.click(); return; }
   if (r.phase !== 'play') return;
@@ -946,6 +949,7 @@ window.addEventListener('keydown', (e) => {
 // Keyboard hints only where there is a keyboard; playtest feedback only on the hosted page.
 initInputSensing(render);
 initGamepad();
+initMoonTalk();
 initPlaytest(render);
 
 // First launch: offer the training grounds.
