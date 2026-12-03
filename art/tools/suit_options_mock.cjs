@@ -31,12 +31,9 @@ const inked = {
     await p.screenshot({ fullPage: true, path: `${out}/opt-${name}.png`, clip: { x: bs.x - 8, y: bs.y - 8, width: bs.r - bs.x + 16, height: bs.b - bs.y + 16 } }); };
   const setAll = (fn) => p.evaluate(([fnSrc, orig]) => { const fn = eval(fnSrc); document.querySelectorAll('.hand .tile').forEach((t, i) => { const su = ['coin','moon','knot','omen'].find(s => t.classList.contains('suit-' + s)); const g = t.querySelector('.glyph'); g.removeAttribute('style'); g.innerHTML = orig[i]; fn(g, su); }); }, [fn.toString(), orig]);
   const imgOf = (urls, px) => `(g, su) => { g.innerHTML = '<img src="' + (${JSON.stringify(urls)})[su] + '" style="width:calc(var(--ts)*0.6);height:calc(var(--ts)*0.6);image-rendering:pixelated">'; }`;
-  await shot('now');
-  await setAll(`(g, su) => { g.innerHTML = (${JSON.stringify(inked)})[su].replace('<svg', '<svg width="' + (g.querySelector('svg')?.getAttribute('width') || 40) + '" height="' + (g.querySelector('svg')?.getAttribute('height') || 40) + '"'); }`); await shot('inked');
-  await setAll(`(g, su) => { g.style.filter = su === 'omen' ? 'drop-shadow(0 1.5px 0 #0009) drop-shadow(0 -1px 0 #ffffff22)' : 'drop-shadow(0 1.5px 0 #ffffffee) drop-shadow(0 -1.2px 0 #0000004d) saturate(.85) brightness(.92)'; }`); await shot('carved');
-  for (const gname of ['g28', 'g40']) {
-    const urls = {}; for (const s of ['coin','moon','knot','omen']) urls[s] = 'data:image/png;base64,' + fs.readFileSync(`art/suits/${gname}/${s}.png`).toString('base64');
-    await setAll(imgOf(urls)); await shot(gname);
+  for (const st of ['enamel', 'brush', 'gilded', 'sticker']) {
+    const urls = {}; for (const su of ['coin','moon','knot','omen']) urls[su] = 'data:image/png;base64,' + fs.readFileSync(`art/suits/${st}/${su}.png`).toString('base64');
+    await setAll(`(g, su) => { g.innerHTML = '<img src="' + (${JSON.stringify(urls)})[su] + '" style="width:calc(var(--ts)*0.62);height:calc(var(--ts)*0.62)">'; }`); await shot(st);
   }
   await b.close();
 })();
