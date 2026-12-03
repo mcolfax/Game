@@ -31,9 +31,11 @@ export function traceLine(lineId: string, ms: number) {
   const cells = LINE_CELLS[lineId];
   if (!loom || !cells) return;
   const box = loom.getBoundingClientRect();
+  // The SVG lives inside the Loom, in layout px; the window may show the game scaled (see stage.ts).
+  const k = loom.offsetWidth ? box.width / loom.offsetWidth : 1;
   const pts = cells.map((c) => {
     const r = document.querySelector(`[data-cell="${c}"]`)?.getBoundingClientRect();
-    return r ? [r.left + r.width / 2 - box.left, r.top + r.height / 2 - box.top] : null;
+    return r ? [(r.left + r.width / 2 - box.left) / k, (r.top + r.height / 2 - box.top) / k] : null;
   });
   if (pts.some((p) => !p)) return;
   const [a, , c] = pts as number[][];
@@ -42,8 +44,8 @@ export function traceLine(lineId: string, ms: number) {
   const ns = 'http://www.w3.org/2000/svg';
   const svg = document.createElementNS(ns, 'svg');
   svg.setAttribute('class', 'trace');
-  svg.setAttribute('width', String(box.width));
-  svg.setAttribute('height', String(box.height));
+  svg.setAttribute('width', String(box.width / k));
+  svg.setAttribute('height', String(box.height / k));
   const line = document.createElementNS(ns, 'line');
   line.setAttribute('x1', String(a[0] - dx));
   line.setAttribute('y1', String(a[1] - dy));

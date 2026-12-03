@@ -982,10 +982,10 @@ button.brand:hover .brand-moon { text-shadow: 0 0 12px var(--gold); }
 .pack-sheet > .row-actions { display: flex; justify-content: flex-end; }
 .seal-line { font-size: 0.85rem; }
 @media (max-height: 760px) {
-  .panel.left .fortune-tray { padding: 6px; gap: 4px; }
-  .panel.left .fortune .fn { display: none; }
-  .panel.left .fortune { min-height: 34px; }
-  .panel.left .tithe { padding-top: 4px; }
+  html:not(.staged) .panel.left .fortune-tray { padding: 6px; gap: 4px; }
+  html:not(.staged) .panel.left .fortune .fn { display: none; }
+  html:not(.staged) .panel.left .fortune { min-height: 34px; }
+  html:not(.staged) .panel.left .tithe { padding-top: 4px; }
 }
 
 /* ---------- right panel: Patterns & Bag buttons, bag grid ---------- */
@@ -1192,6 +1192,7 @@ button.brand:hover .brand-moon { text-shadow: 0 0 12px var(--gold); }
 .mkt-shelf h3 small { text-transform: none; letter-spacing: 0; font-size: 0.72rem; opacity: 0.8; }
 .mkt-shelf .charter-owned { margin: 0 0 0 auto; }
 .mkt-lower { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 14px; align-items: start; }
+.mkt-lower > .spirit-shelf { grid-column: 1 / -1; }
 .ware-row { display: flex; flex-wrap: wrap; gap: 12px; align-items: stretch; }
 .ware-slot > .ware { flex: 1; }
 .ware-slot { position: relative; width: 122px; display: flex; flex-direction: column; align-items: center; }
@@ -1721,3 +1722,46 @@ img.moon-img { object-fit: contain; display: block; margin-left: auto; margin-ri
 .info-glyph .art-icon, .u-glyph .art-icon, .ch-glyph .art-icon, .sat-glyph .art-icon { width: 1.6em; height: 1.6em; }
 .sp-chip .art-icon { width: 1.25em; height: 1.25em; }
 .ware .ware-art > .art-img { max-width: 100%; }
+
+
+/* ---------- stage: the game fits the window (see src/ui/stage.ts) ---------- */
+/* #app is laid out at >= 1280x800 and scaled to the window; --sh is the stage height in layout px. */
+html.staged, html.staged body { height: 100%; overflow: hidden; }
+html.staged #app { position: fixed; top: 0; left: 0; transform-origin: 0 0; overflow: hidden; }
+html.staged {
+  --cs: clamp(66px, calc(var(--sh) * 0.11), 112px);
+}
+html.staged .screen.title, html.staged .screen.end, html.staged .screen.menu-screen { min-height: 0; height: 100%; overflow-y: auto; }
+html.staged .screen.play, html.staged .screen.shop { min-height: 0; height: 100%; overflow: hidden; grid-template-rows: auto minmax(0, 1fr) auto; }
+html.staged .screen.shop { grid-template-rows: auto minmax(0, 1fr); }
+html.staged .tile.in-hand { --ts: clamp(58px, calc(var(--sh) * 0.085), 84px); }
+html.staged .hand { min-height: calc(clamp(58px, calc(var(--sh) * 0.085), 84px) + 24px); }
+html.staged .sheet { max-height: calc(var(--sh) * 0.92); }
+html.staged .sheet.bag { height: min(680px, calc(var(--sh) * 0.9)); }
+html.staged .market-swirl { width: 100%; height: 100%; }
+/* Spacing on the stage: the three columns share one row, so the side panels sit a little tighter. */
+html.staged .screen.play { gap: 10px; }
+html.staged .panel { gap: 8px; padding: 12px; }
+html.staged .panel.left .ledger-moon svg, html.staged .panel.left .ledger-moon img { width: 88px; height: 88px; }
+html.staged .counters.ledger-rows > div { padding: 4px 4px; }
+html.staged .counters.ledger-rows > .money-row { padding: 6px 0 0; margin-top: 2px; }
+html.staged .cm-total { min-height: 2.8em; }
+html.staged .hour-card { padding: 10px 12px; gap: 4px; }
+html.staged .panel.left .ledger-moon svg, html.staged .panel.left .ledger-moon img { width: 78px; height: 78px; }
+html.staged .cm-total { min-height: 2.6em; }
+/* Last resort for unusually tall states (a long Collector rule, extra Fortune slots): the panel scrolls, never the page. */
+html.staged .panel { min-height: 0; overflow-y: auto; scrollbar-width: thin; scrollbar-color: var(--line) transparent; }
+html.staged .panel.left .fortune-tray { padding: 6px; gap: 4px; }
+html.staged .panel.left .fortune { min-height: 48px; }
+
+/* Market on the stage: the Spirit table joins the Charter and packs row, and a Spirit's details open above it. */
+html.staged .market { max-width: 1320px; gap: 10px; }
+html.staged .mkt-lower { grid-template-columns: auto auto minmax(0, 1fr); align-items: stretch; }
+html.staged .mkt-lower > .spirit-shelf { grid-column: 3; position: relative; padding: 10px 12px 14px; display: flex; flex-direction: column; justify-content: center; }
+html.staged .mkt-lower .spirit-shelf .shelf-head { padding: 0 4px; }
+html.staged .mkt-lower .table-top { gap: 10px; padding: 16px 12px 20px; border-width: 8px; }
+html.staged .mkt-lower .table-info { position: absolute; left: 0; right: 0; bottom: calc(100% + 8px); margin: 0; z-index: 30; filter: drop-shadow(0 12px 24px #000c); }
+html.staged .mkt-lower .table-info > .table-hint { display: none; }
+html.staged .mkt-lower .table-info:not(:has(.table-detail.on:not(.table-hint))) { display: none; }
+/* A backdrop blur inside the scaled stage smears mirrored copies of the panels at the edges, so the stage dims instead. */
+html.staged .overlay { backdrop-filter: none; background: #070510c4; }

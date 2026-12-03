@@ -606,10 +606,10 @@ export function shopView(r: RunState): string {
           <div class="mkt-lower">
             <section class="mkt-shelf charter-shelf"><h3>Charter <small>lasts all run</small>${r.charters.length ? `<span class="charter-owned">${charterChips(r.charters)}</span>` : ''}</h3><div class="ware-row">${charterStall(r)}</div></section>
             ${packs ? `<section class="mkt-shelf"><h3>Booster packs</h3><div class="ware-row">${packs}</div></section>` : ''}
+            ${spiritShelf(r)}
           </div>
         </div>
       </div>
-      ${spiritShelf(r)}
     </div>
     ${r.pack ? packOverlay(r) : ''}
   </div>`;
