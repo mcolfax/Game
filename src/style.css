@@ -1662,17 +1662,21 @@ img.moon-img { object-fit: contain; display: block; margin-left: auto; margin-ri
 
 .counters.ledger-rows { display: flex; flex-direction: column; gap: 0; border: none; padding: 0; text-align: left; }
 .counters.ledger-rows > div { display: grid; grid-template-columns: 58px 1fr auto; align-items: center; justify-items: start; gap: 8px; padding: 6px 4px; border: none; border-bottom: 1px dashed var(--line); }
-.counters.ledger-rows > div:last-child { border-bottom: none; }
+.counters.ledger-rows > div:nth-last-child(2) { border-bottom: none; }
 .counters.ledger-rows > div + div { border-left: none; }
 .counters.ledger-rows label { font-size: 0.8rem; }
 .counters.ledger-rows b { font-size: 1.15rem; justify-self: end; }
-.counters.ledger-rows .row-tithe b { color: var(--gold2); font-size: 1rem; }
+.counters.ledger-rows > .money-row { display: grid; grid-template-columns: 1fr 1fr; justify-items: stretch; gap: 0; padding: 8px 0 2px; margin-top: 6px; border: none; }
+.money-row > div { display: flex; flex-direction: column; align-items: center; gap: 1px; text-align: center; }
+.money-row > div + div { border-left: 1px dashed var(--line); }
+.money-row label { font-size: 0.75rem; }
+.counters.ledger-rows .money-row b { justify-self: auto; font-size: 1.25rem; }
+.money-row .tithe-cell b { color: var(--ink); }
+.money-row .tithe-cell.short b { color: var(--danger); }
 .pips { display: flex; gap: 5px; align-items: center; flex-wrap: wrap; min-height: 16px; }
 .pips em { font-style: normal; font-family: var(--mono); font-size: 0.72rem; color: var(--muted); }
 .pip-tally { width: 4px; height: 16px; border-radius: 1px; background: var(--chips); }
 .pip-burn { width: 11px; height: 15px; background: var(--danger); clip-path: polygon(50% 0, 70% 30%, 85% 22%, 92% 60%, 75% 92%, 50% 100%, 25% 92%, 8% 60%, 20% 35%, 35% 45%); }
-.pip-coin { width: 15px; height: 15px; border-radius: 50%; background: var(--gold2); position: relative; box-shadow: inset 0 0 0 1.5px #b07a22; }
-.pip-coin::after { content: ''; position: absolute; inset: 5px; background: var(--panel); }
 
 /* Fortunes: equal tiles on a grid, glyph and name centred; extra slots wrap into tidy rows. */
 .panel.left .ft-slots { display: grid; grid-template-columns: repeat(auto-fit, minmax(68px, 1fr)); gap: 6px; }
@@ -1687,8 +1691,10 @@ img.moon-img { object-fit: contain; display: block; margin-left: auto; margin-ri
   .pips { gap: 2px; min-height: 0; flex-wrap: nowrap; }
   .pip-tally { width: 3px; height: 12px; }
   .pip-burn { width: 8px; height: 11px; }
-  .pip-coin { width: 12px; height: 12px; } .pip-coin::after { inset: 4px; }
   .panel.left .ft-slots { display: flex; }
-  .panel.left .counters.ledger-rows > .row-tithe { display: none; }
+  .panel.left .counters.ledger-rows > .money-row { display: flex; margin: 0; padding: 2px 7px; }
+  .panel.left .money-row .tithe-cell { display: none; }
+  .panel.left .money-row > div { border: none; background: none; padding: 0; }
+  .panel.left .counters.ledger-rows .money-row b { font-size: 0.95rem; }
   .panel.left .fortune { width: 34px; max-width: 34px; min-height: 28px; }
 }
