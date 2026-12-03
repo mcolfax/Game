@@ -131,6 +131,10 @@ export const sfx = {
   total: () => { [0, 2, 4, 7].forEach((s, i) => tone(note(s + 5, 262), 0.35, 'triangle', 0.05, i * 0.05)); },
   win: () => { [0, 2, 4, 5, 7, 9].forEach((s, i) => tone(note(s + 5, 262), 0.3, 'triangle', 0.05, i * 0.08)); },
   lose: () => { [4, 3, 1, 0].forEach((s, i) => tone(note(s, 196), 0.45, 'sawtooth', 0.035, i * 0.18)); },
+  /** Booster pack opening: three thumps (harder each time), a burst, then a pluck per choice landing. */
+  packShake: (i: number) => { tone(95 + i * 28, 0.12, 'square', 0.05 + i * 0.015); noise(0.06, 0.025 + i * 0.01, 'lowpass', 500 + i * 200); },
+  packBurst: () => { noise(0.35, 0.07, 'bandpass', 1500, 0, 3600); tone(784, 0.45, 'sine', 0.05); tone(1175, 0.55, 'sine', 0.03, 0.04); tone(392, 0.3, 'triangle', 0.04); },
+  packLand: (i: number) => tone(note(Math.min(i, 6) * 2 + 7, 262), 0.28, 'triangle', 0.05),
   buy: () => { tone(988, 0.07, 'sine', 0.05); tone(1480, 0.1, 'sine', 0.05, 0.07); },
   unlock: () => { [0, 4, 7, 12].forEach((s, i) => { tone(523 * Math.pow(2, s / 12), 0.6, 'sine', 0.04, i * 0.09); }); },
   error: () => tone(140, 0.15, 'square', 0.04),

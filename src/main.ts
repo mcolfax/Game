@@ -22,6 +22,7 @@ import { saveProfile, saveRun, loadRun, clearRun, recordRunEnd, markSeen, notePr
 import { lockedContent, isUnlocked, KIND_LABEL } from './game/unlocks';
 import { sfx, setMuted, preloadMusic, startMusic, stopMusic, setMood, duckMusic, musicState } from './ui/audio';
 import { shake, traceLine, callout, calloutBelow, coinBurst, paidStamp, hitPulse, fortuneCast, playMoonLedger, LINE_CELLS } from './ui/juice';
+import { startReveal, skipReveal } from './ui/pack-reveal';
 import { SPIRIT_BY_ID } from './game/spirits';
 import { S, saveSettings, type CollectionTab, type RecordsTab, type Screen } from './ui/store';
 import { playView, shopView, endView, modalHtml, projectionHtml } from './ui/views-game';
@@ -778,7 +779,7 @@ function act(name: string, el: HTMLElement, e: Event) {
     }
     // ---- market
     case 'ware': { const k = el.dataset.i ?? null; S.ui.ware = S.ui.ware === k ? null : k; sfx.select(); render(); break; }
-    case 'buy': S.ui.ware = null; S.ui.packOpt = -1; if (r && buy(r, Number(el.dataset.i))) { tutEvent('buy'); sfx.buy(); resetFortuneUi(); } else sfx.error(); render(); break;
+    case 'buy': S.ui.ware = null; S.ui.packOpt = -1; if (r && buy(r, Number(el.dataset.i))) { tutEvent('buy'); sfx.buy(); resetFortuneUi(); startReveal(r.pack); } else sfx.error(); render(); break;
     case 'sell': if (r && sell(r, Number(el.dataset.uid))) { tutEvent('sell'); sfx.gold(); } S.ui.openTrinket = -1; render(); break;
     case 'sell-spirit': if (r && sellSpirit(r, Number(el.dataset.id))) { tutEvent('sell'); sfx.gold(); } render(); break;
     case 'upgrade': if (r && upgradeSpirit(r, Number(el.dataset.id))) { tutEvent('upgrade'); sfx.xmult(); } else sfx.error(); render(); break;
@@ -819,6 +820,7 @@ function act(name: string, el: HTMLElement, e: Event) {
       render();
       break;
     }
+    case 'pack-skip-anim': skipReveal(); render(); break;
     case 'pack-skip': if (r) { S.ui.packOpt = -1; closePack(r); resetFortuneUi(); tutEvent('pack'); render(); } break;
     case 'leave': if (r) { S.ui.ware = null; resetFortuneUi(); leaveShop(r); tutEvent('leave'); S.ui.selected = []; S.ui.lastTotal = null; sfx.place(); render(); } break;
     // ---- modals & settings
