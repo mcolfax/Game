@@ -1,5 +1,5 @@
 import { describe, it, expect, beforeEach } from 'vitest';
-import { MOON_LINES, pickLine, failCause, failQuip, _forgetBagCache, type TalkKey } from '../src/ui/moon-talk';
+import { MOON_LINES, pickLine, failCause, failQuip, winQuip, _forgetBagCache, type TalkKey } from '../src/ui/moon-talk';
 
 const keys = Object.keys(MOON_LINES) as TalkKey[];
 
@@ -8,7 +8,7 @@ describe('Moon talk', () => {
 
   it('has plenty of lines per item and none duplicated', () => {
     for (const k of keys) {
-      expect(MOON_LINES[k].length, k).toBeGreaterThanOrEqual(k === 'failEarly' || k === 'failLate' ? 6 : 14);
+      expect(MOON_LINES[k].length, k).toBeGreaterThanOrEqual(/^(failEarly|failLate|winHerself|winEclipse|winBlood)$/.test(k) ? 6 : /^(winHard|winDaily)$/.test(k) ? 8 : 14);
       expect(new Set(MOON_LINES[k]).size, k).toBe(MOON_LINES[k].length);
     }
   });
@@ -50,6 +50,18 @@ describe('Moon talk', () => {
     for (let i = 0; i < 80; i++) {
       for (const [reason, hour, night] of [['The Collector left unpaid. The Moon remembers.', 2, 5], ['Dusk passed and your ledger came up short.', 0, 1], ["You could not pay the Moon's tithe of $18.", 2, 7], ['Your bag ran out of tiles.', 1, 3]] as const) {
         const q = failQuip({ reason, hour, night, boss: 'The Glutton', short: '260' });
+        expect(q).not.toMatch(/\{\w+\}/);
+      }
+    }
+  });
+});
+
+describe('winQuip', () => {
+  it('picks a filled-in line for every kind of win', () => {
+    for (const bossId of ['moon_herself', 'eclipse', 'blood_moon', 'x']) {
+      for (const debt of [0, 4, 9]) for (const daily of [false, true]) {
+        const q = winQuip({ debt, daily, bossId, night: 8 });
+        expect(q.length).toBeGreaterThan(0);
         expect(q).not.toMatch(/\{\w+\}/);
       }
     }
