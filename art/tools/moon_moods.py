@@ -20,19 +20,26 @@ MOODS = {
  "gloating_smirk": "gloating: smug half-lowered eyebrows, a self-satisfied closed-mouth smirk, symmetrical, one corner of the mouth raised",
  "gloating_grin":  "gloating: smug raised eyebrows, a wide symmetrical toothy grin with straight even teeth, mouth closed, cheeks puffed with pride",
  "gloating_laugh": "gloating: eyebrows arched high in triumph, a symmetrical open-mouth laugh, a neat open smile with a row of top teeth, no tongue",
+ # the laugh again with a tighter mask (brow strip + below the nose only) so the mouth cannot climb into the eyes
+ "laugh_a": "big triumphant cackle: eyebrows arched high, a wide symmetrical open mouth laughing below the nose, a row of top teeth, a little tongue, no extra eyes",
+ "laugh_b": "big triumphant cackle: eyebrows arched high, a wide symmetrical open mouth laughing below the nose, a row of top teeth, a little tongue, no extra eyes",
 }
+# mood: list of ellipses (x0, y0, x1, y1 as fractions) to redraw instead of the whole FACE (coins are always kept)
+REGIONS = {"laugh_a": [(0.20, 0.20, 0.80, 0.37), (0.22, 0.50, 0.78, 0.80)],
+           "laugh_b": [(0.20, 0.20, 0.80, 0.37), (0.22, 0.50, 0.78, 0.80)]}
 TINT = {"furious": (220, 60, 40, 0.28)}   # mood: (r, g, b, amount) flush over the moon after the redraw
 COINS = [(305, 435), (590, 432)]; COIN_R = 72; FACE = (0.18, 0.21, 0.82, 0.77)
 
-def face_mask(size):
+def face_mask(size, mood=None):
     from PIL import ImageDraw
     w, h = size; m = Image.new("L", size, 0); d = ImageDraw.Draw(m)
-    d.ellipse((w * FACE[0], h * FACE[1], w * FACE[2], h * FACE[3]), fill=255)
+    for r in REGIONS.get(mood, [FACE]):
+        d.ellipse((w * r[0], h * r[1], w * r[2], h * r[3]), fill=255)
     for cx, cy in COINS: d.ellipse((cx - COIN_R, cy - COIN_R, cx + COIN_R, cy + COIN_R), fill=0)
     return m
 
-def inpaint(prompt):
-    src = Image.open(SRC); mb = io.BytesIO(); face_mask(src.size).save(mb, "PNG")
+def inpaint(prompt, mood=None):
+    src = Image.open(SRC); mb = io.BytesIO(); face_mask(src.size, mood).save(mb, "PNG")
     b = "----" + uuid.uuid4().hex
     parts = [f'--{b}\r\nContent-Disposition: form-data; name="image"; filename="moon.png"\r\nContent-Type: image/png\r\n\r\n'.encode()
              + open(SRC, "rb").read() + b"\r\n",
@@ -66,12 +73,12 @@ def main():
     finish(Image.open("art/market/raw/moon.coin_eyes.cut.png").convert("RGBA"), "smug", a.out)  # the original
     for mood in a.moods.split(","):
         try:
-            raw = inpaint(BASE + MOODS[mood])
+            raw = inpaint(BASE + MOODS[mood], mood)
             raw.save(f"{a.out}/{mood}.raw.png")
             finish(cutout(raw), mood, a.out); print(mood, "ok"); continue
         except Exception as e:
             print(mood, "FAIL", str(getattr(e, "read", lambda: e)())[:200])
-    json.dump({"base": BASE, "moods": MOODS, "tint": TINT, "source": SRC, "coins": COINS}, open(f"{a.out}/prompts.json", "w"), indent=1)
+    json.dump({"base": BASE, "moods": MOODS, "regions": REGIONS, "tint": TINT, "source": SRC, "coins": COINS}, open(f"{a.out}/prompts.json", "w"), indent=1)
 
 if __name__ == "__main__":
     main()

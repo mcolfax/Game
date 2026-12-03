@@ -8,7 +8,39 @@
   "gloating": "gloating: smug raised eyebrows, mouth wide open in a big cackling laugh showing teeth and tongue",
   "gloating_smirk": "gloating: smug half-lowered eyebrows, a self-satisfied closed-mouth smirk, symmetrical, one corner of the mouth raised",
   "gloating_grin": "gloating: smug raised eyebrows, a wide symmetrical toothy grin with straight even teeth, mouth closed, cheeks puffed with pride",
-  "gloating_laugh": "gloating: eyebrows arched high in triumph, a symmetrical open-mouth laugh, a neat open smile with a row of top teeth, no tongue"
+  "gloating_laugh": "gloating: eyebrows arched high in triumph, a symmetrical open-mouth laugh, a neat open smile with a row of top teeth, no tongue",
+  "laugh_a": "big triumphant cackle: eyebrows arched high, a wide symmetrical open mouth laughing below the nose, a row of top teeth, a little tongue, no extra eyes",
+  "laugh_b": "big triumphant cackle: eyebrows arched high, a wide symmetrical open mouth laughing below the nose, a row of top teeth, a little tongue, no extra eyes"
+ },
+ "regions": {
+  "laugh_a": [
+   [
+    0.2,
+    0.2,
+    0.8,
+    0.37
+   ],
+   [
+    0.22,
+    0.5,
+    0.78,
+    0.8
+   ]
+  ],
+  "laugh_b": [
+   [
+    0.2,
+    0.2,
+    0.8,
+    0.37
+   ],
+   [
+    0.22,
+    0.5,
+    0.78,
+    0.8
+   ]
+  ]
  },
  "tint": {
   "furious": [
