@@ -1,5 +1,5 @@
 {
- "base": "pixel art face on a pale-gold moon, crisp pixels, dark pixel outline, keep the two round gold coin eyes with square holes; ",
+ "base": "pixel art face on a pale-gold moon, crisp pixels, dark pixel outline, keep the two round gold coin eyes with square holes and the long pointed nose; ",
  "moods": {
   "greedy": "greedy: eager raised eyebrows, a huge hungry grin showing teeth, tongue licking its upper lip, a drop of drool",
   "impatient": "impatient: flat annoyed eyebrows, a sour tight frown, a single bead of sweat on the forehead",
@@ -50,6 +50,48 @@
    0.28
   ]
  },
+ "nose": [
+  [
+   402,
+   322
+  ],
+  [
+   462,
+   322
+  ],
+  [
+   462,
+   452
+  ],
+  [
+   446,
+   486
+  ],
+  [
+   508,
+   532
+  ],
+  [
+   508,
+   642
+  ],
+  [
+   342,
+   642
+  ],
+  [
+   342,
+   556
+  ],
+  [
+   366,
+   452
+  ],
+  [
+   402,
+   440
+  ]
+ ],
  "source": "art/market/raw/moon.coin_eyes.png",
  "coins": [
   [

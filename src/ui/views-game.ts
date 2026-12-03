@@ -131,7 +131,7 @@ function leftPanel(r: RunState): string {
   return `<aside class="panel left">
     ${hourCard(r)}
     <div class="ledger" title="Pay the round's debt before your Tallies run out. The moon fills as you pay.">
-      <span class="ledger-moon">${moonPhaseSvg(f, { size: 54 })}</span>
+      <span class="ledger-moon">${moonPhaseSvg(f, { size: 54, mood: moonMood(r) })}</span>
       <div class="ledger-nums"><label>Owed this round</label>
         <div class="ledger-line"><b id="score" class="score">${fmt(r.score)}</b><span class="of">/</span><b class="target">${fmt(r.target)}</b></div></div>
     </div>

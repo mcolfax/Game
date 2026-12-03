@@ -9,7 +9,7 @@ import market_art as M
 from PIL import Image
 
 SRC = "art/market/raw/moon.coin_eyes.png"
-BASE = ("pixel art face on a pale-gold moon, crisp pixels, dark pixel outline, keep the two round gold coin eyes with square holes; ")
+BASE = ("pixel art face on a pale-gold moon, crisp pixels, dark pixel outline, keep the two round gold coin eyes with square holes and the long pointed nose; ")
 MOODS = {
  "greedy":    "greedy: eager raised eyebrows, a huge hungry grin showing teeth, tongue licking its upper lip, a drop of drool",
  "impatient": "impatient: flat annoyed eyebrows, a sour tight frown, a single bead of sweat on the forehead",
@@ -20,15 +20,21 @@ MOODS = {
  "gloating_smirk": "gloating: smug half-lowered eyebrows, a self-satisfied closed-mouth smirk, symmetrical, one corner of the mouth raised",
  "gloating_grin":  "gloating: smug raised eyebrows, a wide symmetrical toothy grin with straight even teeth, mouth closed, cheeks puffed with pride",
  "gloating_laugh": "gloating: eyebrows arched high in triumph, a symmetrical open-mouth laugh, a neat open smile with a row of top teeth, no tongue",
+ # nose-locked retakes
+ "stunned2": "shocked and stunned: eyebrows raised very high in two round arches, the mouth a big round open O, jaw dropped, a single tear, no frown",
+ "laugh2": "roaring with laughter: eyebrows arched high, a huge wide-open mouth below the nose laughing, top teeth and a tongue showing, mouth clearly open",
+ "greedy2": "greedy: eager raised eyebrows, a huge hungry open-mouthed grin showing teeth, licking its upper lip with its tongue, no drips",
  # the laugh again with a tighter mask (brow strip + below the nose only) so the mouth cannot climb into the eyes
  "laugh_a": "big triumphant cackle: eyebrows arched high, a wide symmetrical open mouth laughing below the nose, a row of top teeth, a little tongue, no extra eyes",
  "laugh_b": "big triumphant cackle: eyebrows arched high, a wide symmetrical open mouth laughing below the nose, a row of top teeth, a little tongue, no extra eyes",
 }
 # mood: list of ellipses (x0, y0, x1, y1 as fractions) to redraw instead of the whole FACE (coins are always kept)
-REGIONS = {"laugh_a": [(0.20, 0.20, 0.80, 0.37), (0.22, 0.50, 0.78, 0.80)],
+REGIONS = {"laugh2": [(0.20, 0.20, 0.80, 0.37), (0.22, 0.50, 0.78, 0.80)], "laugh_a": [(0.20, 0.20, 0.80, 0.37), (0.22, 0.50, 0.78, 0.80)],
            "laugh_b": [(0.20, 0.20, 0.80, 0.37), (0.22, 0.50, 0.78, 0.80)]}
 TINT = {"furious": (220, 60, 40, 0.28)}   # mood: (r, g, b, amount) flush over the moon after the redraw
 COINS = [(305, 435), (590, 432)]; COIN_R = 72; FACE = (0.18, 0.21, 0.82, 0.77)
+# The original's nose (raw pixels), kept exactly in every mood so the Moon is always recognisable.
+NOSE = [(402, 322), (462, 322), (462, 452), (446, 486), (508, 532), (508, 642), (342, 642), (342, 556), (366, 452), (402, 440)]
 
 def face_mask(size, mood=None):
     from PIL import ImageDraw
@@ -36,6 +42,7 @@ def face_mask(size, mood=None):
     for r in REGIONS.get(mood, [FACE]):
         d.ellipse((w * r[0], h * r[1], w * r[2], h * r[3]), fill=255)
     for cx, cy in COINS: d.ellipse((cx - COIN_R, cy - COIN_R, cx + COIN_R, cy + COIN_R), fill=0)
+    d.polygon([(x * w / 1024, y * h / 1024) for x, y in NOSE], fill=0)
     return m
 
 def inpaint(prompt, mood=None):
@@ -78,7 +85,7 @@ def main():
             finish(cutout(raw), mood, a.out); print(mood, "ok"); continue
         except Exception as e:
             print(mood, "FAIL", str(getattr(e, "read", lambda: e)())[:200])
-    json.dump({"base": BASE, "moods": MOODS, "regions": REGIONS, "tint": TINT, "source": SRC, "coins": COINS}, open(f"{a.out}/prompts.json", "w"), indent=1)
+    json.dump({"base": BASE, "moods": MOODS, "regions": REGIONS, "tint": TINT, "nose": NOSE, "source": SRC, "coins": COINS}, open(f"{a.out}/prompts.json", "w"), indent=1)
 
 if __name__ == "__main__":
     main()
