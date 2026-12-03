@@ -16,6 +16,10 @@ MOODS = {
  "furious":   "furious: sharp angry eyebrows slanting down, deep frown lines, gritted teeth bared in a snarl",
  "stunned":   "stunned and defeated: eyebrows raised very high, mouth hanging wide open in shock, a single tear",
  "gloating":  "gloating: smug raised eyebrows, mouth wide open in a big cackling laugh showing teeth and tongue",
+ # second round for gloating (the first came out with a lopsided, twisted mouth)
+ "gloating_smirk": "gloating: smug half-lowered eyebrows, a self-satisfied closed-mouth smirk, symmetrical, one corner of the mouth raised",
+ "gloating_grin":  "gloating: smug raised eyebrows, a wide symmetrical toothy grin with straight even teeth, mouth closed, cheeks puffed with pride",
+ "gloating_laugh": "gloating: eyebrows arched high in triumph, a symmetrical open-mouth laugh, a neat open smile with a row of top teeth, no tongue",
 }
 TINT = {"furious": (220, 60, 40, 0.28)}   # mood: (r, g, b, amount) flush over the moon after the redraw
 COINS = [(305, 435), (590, 432)]; COIN_R = 72; FACE = (0.18, 0.21, 0.82, 0.77)
