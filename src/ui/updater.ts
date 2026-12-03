@@ -81,6 +81,14 @@ export async function checkForUpdates(manual = false): Promise<void> {
   } catch (e) {
     // No network at launch is normal: only report it when the player asked.
     error = e instanceof Error ? e.message : String(e);
+    // The releases page answered but has no usable update file: the newest release is still being
+    // built, or none is published. That means nothing newer is available, not that something broke.
+    if (!version && /valid release JSON/i.test(error)) {
+      phase = manual ? 'none' : 'idle';
+      paint();
+      if (manual) setTimeout(() => { if (phase === 'none') { phase = 'idle'; paint(); } }, 4000);
+      return;
+    }
     phase = manual || version ? 'error' : 'idle';
     paint();
   }
