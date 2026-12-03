@@ -1,4 +1,5 @@
-import { artImg } from './art';
+import { artImg, collectorPic } from './art';
+import { BOSS_BY_ID } from '../game/bosses';
 import { CHALLENGE_BY_ID } from '../game/challenges';
 // Shared HTML building blocks: tiles, spirit/trinket cards and tooltip content.
 import type { Edition, Enh, RunState, Tile, TrinketInst } from '../game/types';
@@ -150,6 +151,7 @@ export function tipContent(key: string, run: RunState | null): string | null {
   }
   if (kind === 'trinketdef') return trinketInfoHtml({ id: a, edition: (b as Edition) || 'base' }, run);
   if (kind === 'charter') return CHARTER_BY_ID[a] ? charterInfoHtml(CHARTER_BY_ID[a]) : null;
+  if (kind === 'collector') { const b2 = BOSS_BY_ID[a]; return b2 ? `<div class="info"><div class="info-head"><span class="info-glyph boss-g">${collectorPic(b2.id, g(b2.glyph), 'md')}</span><div><b>${b2.name}</b><small>${b2.finale ? 'The final Collector' : "Tonight's Collector"}</small></div></div><p>${b2.desc}</p></div>` : null; }
   if (kind === 'tag') return TAG_BY_ID[a] ? tagInfoHtml(TAG_BY_ID[a]) : null;
   if (kind === 'challenge') { const ch = CHALLENGE_BY_ID[a]; return ch ? `<div class="info"><b>${g(ch.glyph)} ${ch.name}</b> <small>Challenge</small><ul class="small">${ch.rules.map((x) => `<li>${x}</li>`).join('')}</ul></div>` : null; }
   return null;

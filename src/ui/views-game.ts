@@ -20,7 +20,7 @@ import { S } from './store';
 import { suitSvg } from './icons';
 import { CHARTER_BY_ID } from '../game/charters';
 import { charterChips, tagChips, charterInfoHtml, spiritTileInfo } from './components';
-import { artImg } from './art';
+import { artImg, collectorPic } from './art';
 import { TAG_BY_ID } from '../game/tags';
 import { tileHtml, trinketInfoHtml, trinketSlotHtml, spiritInfoHtml, ENH_INFO, SUIT_NAME, tileName, g, fortuneInfoHtml } from './components';
 import { moonArt, moonPhaseSvg } from './icons';
@@ -74,15 +74,17 @@ export function topbar(r: RunState | null, inShop: boolean): string {
 function hourCard(r: RunState): string {
   const boss = activeBoss(r);
   const tonight = BOSS_BY_ID[r.bossId];
+  // In the Collector's round its rule is the headline; before that, one quiet line (the rule is a hover away).
+  const collector = r.tutorial && !boss ? '' : boss
+    ? `<div class="boss"><span class="bg">${collectorPic(boss.id, g(boss.glyph))}</span><div>${boss.finale ? '<small>The final Collector</small>' : ''}<b>${boss.name}</b><p>${boss.desc}</p></div></div>`
+    : `<div class="boss-next" data-tip="collector:${tonight.id}">${collectorPic(tonight.id, g(tonight.glyph), 'sm')}<span>${tonight.finale ? 'Final Collector' : 'Collector'}: <b>${tonight.name}</b></span></div>`;
   return `<div class="hour-card ${boss ? 'is-boss' : ''} ${tonight?.finale ? 'is-finale' : ''}">
-    <div class="night">Night ${r.night} <span>/ ${r.endless ? '∞' : NIGHTS}</span> · Round ${r.hour + 1}<span>/3</span></div>
-    <div class="hour-name">${HOUR_NAMES[r.hour]}</div>
-    <div class="hour-dots">${[0, 1, 2].map((h) => `<i class="${h < r.hour ? 'done' : h === r.hour ? 'now' : ''}"></i>`).join('')}</div>
-    ${skipButton(r)}
-    ${r.tutorial && !boss ? '' : boss
-      ? `<div class="boss"><span class="bg">${g(boss.glyph)}</span><div>${boss.finale ? '<small>The final Collector</small>' : ''}<b>${boss.name}</b><p>${boss.desc}</p></div></div>`
-      : `<div class="boss upcoming"><span class="bg">${g(tonight.glyph)}</span><div><small>${tonight.finale ? 'The final Collector' : "Tonight's Collector"}</small><b>${tonight.name}</b><p>${tonight.desc}</p></div></div>`}
-  </div>`;
+    <div class="hc-top"><span class="night">Night ${r.night}<span>/${r.endless ? '∞' : NIGHTS}</span></span>
+      <span class="hour-dots" title="Round ${r.hour + 1} of 3">${[0, 1, 2].map((h) => `<i class="${h < r.hour ? 'done' : h === r.hour ? 'now' : ''}"></i>`).join('')}</span></div>
+    <div class="hour-name">${boss ? 'The Collector' : HOUR_NAMES[r.hour]}</div>
+    ${collector}
+  </div>
+  ${skipButton(r)}`;
 }
 
 /** Skip Dusk or Midnight for a Tag (only before anything has been done this round). */
@@ -90,7 +92,7 @@ function skipButton(r: RunState): string {
   if (!canSkip(r)) return '';
   const t = TAG_BY_ID[r.skipTag!];
   return `<button class="skip-btn" data-act="skip-round" data-tip="tag:${t.id}" title="Skip ${HOUR_NAMES[r.hour]}: no pay and no market after it, but take the Tag.">
-    <span>Skip for</span> <b>${g(t.glyph)} ${t.name}</b></button>`;
+    <span>Skip ${HOUR_NAMES[r.hour]} for</span> <b>${g(t.glyph)} ${t.name}</b></button>`;
 }
 
 const esc2 = (s: string) => s.replace(/"/g, '&quot;');
@@ -115,19 +117,19 @@ export function projectionHtml(r: RunState, res?: { chips: number; mult: number;
 }
 
 function leftPanel(r: RunState): string {
-  const pct = Math.min(100, (r.score / r.target) * 100);
+  const f = Math.min(1, r.score / Math.max(1, r.target));
   return `<aside class="panel left">
     ${hourCard(r)}
-    <div class="ledger">
-      <div class="row"><label>Debt this round</label><b class="target">${fmt(r.target)}</b></div>
-      <div class="row"><label>Paid</label><b id="score" class="score">${fmt(r.score)}</b></div>
-      <div class="progress"><div style="width:${pct}%"></div></div>
+    <div class="ledger" title="Pay the round's debt before your Tallies run out. The moon fills as you pay.">
+      <span class="ledger-moon">${moonPhaseSvg(f, { size: 54 })}</span>
+      <div class="ledger-nums"><label>Owed this round</label>
+        <div class="ledger-line"><b id="score" class="score">${fmt(r.score)}</b><span class="of">/</span><b class="target">${fmt(r.target)}</b></div></div>
     </div>
     ${projectionHtml(r)}
     <div class="counters">
-      <div><label>Tallies</label><b class="c-tally">${r.talliesLeft}</b></div>
-      <div><label>Burns</label><b class="c-burn">${r.burnsLeft}</b></div>
-      <div><label>Purse</label><b class="c-gold" id="gold">$${r.gold}</b></div>
+      <div title="Tallies left: each one scores the Loom"><i class="ci ci-tally" aria-hidden="true"></i><b class="c-tally">${r.talliesLeft}</b><label>Tallies</label></div>
+      <div title="Burns left: swap out tiles from your hand"><i class="ci ci-burn" aria-hidden="true"></i><b class="c-burn">${r.burnsLeft}</b><label>Burns</label></div>
+      <div title="Your gold"><i class="ci ci-purse" aria-hidden="true"></i><b class="c-gold" id="gold">$${r.gold}</b><label>Purse</label></div>
     </div>
     <div class="tithe">Tithe due at dawn: <b>$${titheFor(r, r.night)}</b></div>
     ${fortuneTray(r)}
@@ -189,7 +191,7 @@ function tonightCard(r: RunState): string {
   const boss = BOSS_BY_ID[r.bossId];
   const rows = [0, 1, 2].map((h) => {
     const state = h < r.hour ? 'done' : h === r.hour ? 'now' : '';
-    const label = h === 2 ? `<span class="tn-boss">${g(boss.glyph)} ${boss.name}</span>` : HOUR_NAMES[h];
+    const label = h === 2 ? `<span class="tn-boss">${collectorPic(boss.id, g(boss.glyph), 'sm')} ${boss.name}</span>` : HOUR_NAMES[h];
     return `<li class="${state}"><span class="tn-mark">${state === 'done' ? '✓' : state === 'now' ? '▸' : ''}</span><span class="tn-name">${label}</span><b>${fmt(h === r.hour ? r.target : targetFor(r, r.night, h))}</b></li>`;
   }).join('');
   return `<section class="side-card tonight">
@@ -577,7 +579,7 @@ export function shopView(r: RunState): string {
           </div>
           <div class="mkt-notes">
             <div><span>Tithe at dawn</span><b>$${titheFor(r, r.night)}</b></div>
-            ${boss ? `<div class="boss-warn"><span>${g(boss.glyph)} ${boss.name}</span><small>${boss.desc}</small>${BOSS_TIPS[boss.id] ? `<small class="boss-tip-inline">Tip: ${BOSS_TIPS[boss.id]}</small>` : ''}</div>` : ''}
+            ${boss ? `<div class="boss-warn"><span class="bw-head">${collectorPic(boss.id, g(boss.glyph))}${boss.name}</span><small>${boss.desc}</small>${BOSS_TIPS[boss.id] ? `<small class="boss-tip-inline">Tip: ${BOSS_TIPS[boss.id]}</small>` : ''}</div>` : ''}
             ${r.marketTags.length ? `<div class="market-tags"><span>Tags in play</span>${tagChips(r.marketTags)}</div>` : ''}
           </div>
         </aside>
@@ -684,7 +686,7 @@ export function endView(r: RunState): string {
       <h1>${won ? 'Dawn, Debt-Free' : r.endless ? 'The Endless Night Ends' : 'The Moon Collects'}</h1>
       <p class="sub">${won ? `Eight nights paid in full${BOSS_BY_ID[r.bossId]?.finale ? `, and ${BOSS_BY_ID[r.bossId].name} sent home` : ''}. The Moon tips its hat.` : r.gameOverReason}</p>
       ${!won && r.stats.death ? `<p class="cause">${r.stats.death}</p>` : ''}
-      ${!won && r.hour === 2 && !r.gameOverReason.includes('tithe') && BOSS_TIPS[r.bossId] ? `<p class="boss-tip"><b>How to beat ${BOSS_BY_ID[r.bossId].name}:</b> ${BOSS_TIPS[r.bossId]}</p>` : ''}
+      ${!won && r.hour === 2 && !r.gameOverReason.includes('tithe') && BOSS_TIPS[r.bossId] ? `<div class="boss-tip">${collectorPic(r.bossId, '', 'lg')}<p><b>How to beat ${BOSS_BY_ID[r.bossId].name}:</b> ${BOSS_TIPS[r.bossId]}</p></div>` : ''}
       ${r.daily ? dailyEndHtml(r) : ''}
       ${S.unlockedNow.length ? `<div class="unlocks"><h3>Unlocked for every future run</h3><div class="unlock-cards">${S.unlockedNow.map((u) => `<div class="unlock-card k-${u.kind}">
           <span class="u-glyph">${g(u.glyph)}</span><small>${u.kind === 'debt' ? 'Debt level' : KIND_LABEL[u.kind]}</small><b>${u.name}</b><p>${u.cond}</p></div>`).join('')}</div></div>` : ''}
