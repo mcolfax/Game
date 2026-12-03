@@ -1,6 +1,6 @@
 # Debt to the Moon: Design Language (one page)
 
-Status: draft v1. The type system (section 3) is **pending a decision**; see `docs/design/type-options.html`.
+Status: draft v1.
 This page supersedes the art sections of DESIGN.md and `art/market-style.md` (both describe looks that did not ship).
 
 ## 1. Principle
@@ -16,7 +16,8 @@ neon, CRT or photoreal. When two choices conflict, the one closer to the Moon ma
 - **Silhouette first:** each item must read at 40 px. One focal object, centred, about 80% of the frame.
 - **Sets must match.** Packs (currently smoother and larger-pixel) need redrawing to this spec.
 
-## 3. Type system (PENDING)
+## 3. Type system (DECIDED: keep current fonts for now)
+Fraunces (display, prose) and JetBrains Mono (numerals, labels) stay. Two rounds of mocks are in `docs/design/type-options*.html` if this is revisited.
 Roles, regardless of which faces win:
 | Role | Used for | Rule |
 |---|---|---|
@@ -24,9 +25,7 @@ Roles, regardless of which faces win:
 | Prose | rules, tooltips, Moon speech, flavour text | highly readable; never below 15 px |
 | Numerals | scores, money, counts, prices | one face everywhere so a number always looks like a number |
 | Micro label | rarity, "OWED THIS ROUND", key hints | uppercase, wide tracking, small |
-Open question: which faces fill these roles. Recommendation: **option B** (Pixelify Sans for display and numerals,
-Fraunces for prose, Silkscreen for labels), with the logo's stepped-gold treatment on the title only.
-Whatever wins must be bundled locally (OFL), like Fraunces and JetBrains Mono today.
+Any new face must be bundled locally (OFL), like Fraunces and JetBrains Mono today.
 
 ## 4. Colour
 Keep the existing tokens in `src/style.css`; assign them meaning and stop adding new hues.
