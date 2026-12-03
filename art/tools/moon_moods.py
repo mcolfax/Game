@@ -1,0 +1,73 @@
+"""Coin Eyes moon in different moods, edited from the chosen original so it stays the same character.
+python3 art/tools/moon_moods.py [mood,...] [--out DIR]
+Recraft inpaint on art/market/raw/moon.coin_eyes.png: only the face (brows, nose, mouth) is redrawn; the two coin
+eyes and the rest of the moon are kept exactly. Colour moods (a red flush) are applied afterwards. Then the market
+pixel pipeline. "smug" is the original, unedited."""
+import argparse, base64, io, json, os, sys, urllib.request, uuid
+sys.path.insert(0, os.path.dirname(__file__))
+import market_art as M
+from PIL import Image
+
+SRC = "art/market/raw/moon.coin_eyes.png"
+BASE = ("pixel art face on a pale-gold moon, crisp pixels, dark pixel outline, keep the two round gold coin eyes with square holes; ")
+MOODS = {
+ "greedy":    "greedy: eager raised eyebrows, a huge hungry grin showing teeth, tongue licking its upper lip, a drop of drool",
+ "impatient": "impatient: flat annoyed eyebrows, a sour tight frown, a single bead of sweat on the forehead",
+ "furious":   "furious: sharp angry eyebrows slanting down, deep frown lines, gritted teeth bared in a snarl",
+ "stunned":   "stunned and defeated: eyebrows raised very high, mouth hanging wide open in shock, a single tear",
+ "gloating":  "gloating: smug raised eyebrows, mouth wide open in a big cackling laugh showing teeth and tongue",
+}
+TINT = {"furious": (220, 60, 40, 0.28)}   # mood: (r, g, b, amount) flush over the moon after the redraw
+COINS = [(305, 435), (590, 432)]; COIN_R = 72; FACE = (0.18, 0.21, 0.82, 0.77)
+
+def face_mask(size):
+    from PIL import ImageDraw
+    w, h = size; m = Image.new("L", size, 0); d = ImageDraw.Draw(m)
+    d.ellipse((w * FACE[0], h * FACE[1], w * FACE[2], h * FACE[3]), fill=255)
+    for cx, cy in COINS: d.ellipse((cx - COIN_R, cy - COIN_R, cx + COIN_R, cy + COIN_R), fill=0)
+    return m
+
+def inpaint(prompt):
+    src = Image.open(SRC); mb = io.BytesIO(); face_mask(src.size).save(mb, "PNG")
+    b = "----" + uuid.uuid4().hex
+    parts = [f'--{b}\r\nContent-Disposition: form-data; name="image"; filename="moon.png"\r\nContent-Type: image/png\r\n\r\n'.encode()
+             + open(SRC, "rb").read() + b"\r\n",
+             f'--{b}\r\nContent-Disposition: form-data; name="mask"; filename="mask.png"\r\nContent-Type: image/png\r\n\r\n'.encode()
+             + mb.getvalue() + b"\r\n"]
+    for k, v in {"prompt": prompt, "style": "digital_illustration", "response_format": "b64_json"}.items():
+        parts.append(f'--{b}\r\nContent-Disposition: form-data; name="{k}"\r\n\r\n{v}\r\n'.encode())
+    parts.append(f"--{b}--\r\n".encode())
+    req = urllib.request.Request(M.API + "/inpaint", b"".join(parts),
+                                 {**M.HDR, "Content-Type": f"multipart/form-data; boundary={b}"})
+    with urllib.request.urlopen(req, timeout=300) as r:
+        return Image.open(io.BytesIO(base64.b64decode(json.load(r)["data"][0]["b64_json"]))).convert("RGBA")
+
+def cutout(img):
+    buf = io.BytesIO(); img.save(buf, "PNG")
+    return Image.open(io.BytesIO(M.post("/removeBackground", files={"file": ("in.png", buf.getvalue())}))).convert("RGBA")
+
+def tint(img, mood):
+    if mood not in TINT: return img
+    r, g, b, k = TINT[mood]; over = Image.new("RGBA", img.size, (r, g, b, 255))
+    out = Image.blend(img, over, k); out.putalpha(img.getchannel("A")); return out
+
+def finish(cut, mood, out):
+    px = M.pixelate(tint(cut, mood), grid=96, margin=0.04, scale=4); px = px.crop(px.getbbox())
+    px.save(f"{out}/{mood}.png", optimize=True)
+
+def main():
+    ap = argparse.ArgumentParser(); ap.add_argument("moods", nargs="?", default=",".join(MOODS))
+    ap.add_argument("--out", default="art/moon/coin_eyes")
+    a = ap.parse_args(); os.makedirs(a.out, exist_ok=True)
+    finish(Image.open("art/market/raw/moon.coin_eyes.cut.png").convert("RGBA"), "smug", a.out)  # the original
+    for mood in a.moods.split(","):
+        try:
+            raw = inpaint(BASE + MOODS[mood])
+            raw.save(f"{a.out}/{mood}.raw.png")
+            finish(cutout(raw), mood, a.out); print(mood, "ok"); continue
+        except Exception as e:
+            print(mood, "FAIL", str(getattr(e, "read", lambda: e)())[:200])
+    json.dump({"base": BASE, "moods": MOODS, "tint": TINT, "source": SRC, "coins": COINS}, open(f"{a.out}/prompts.json", "w"), indent=1)
+
+if __name__ == "__main__":
+    main()
