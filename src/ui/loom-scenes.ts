@@ -70,6 +70,10 @@ export const COLLECTOR_SCENES: Record<string, Scene> = {
   juggler: S('fog', ['#120a22', '#251238', '#4a1f4a', '#a04a5a', '#fa9466'], [{ s: 'juggle', c: ['#fa9466', '#fec57a', '#6fd0c0', '#e86a8a', '#f6f0d8'], n: 1 }, { s: 'confetti', c: ['#fec57a', '#6fd0c0', '#e86a8a'], n: 0.4 }], {}, 0.9),
   // A void with a bright maw: a vortex drawing stars in.
   star_eater: S('vortex', ['#07031a', '#170a36', '#341931', '#83314d', '#f49c6b'], [{ s: 'glints', c: '#ffd0a0', n: 0.9 }], { arms: 3, tight: 14, hole: 0.12 }, 1.1),
+  // The Funhouse: a carnival hall of mirrors, the lattice folded back on itself, with drifting confetti.
+  funhouse: S('lattice', ['#100818', '#22102e', '#3e1a48', '#7a2f5c', '#f0a05a'], [{ s: 'confetti', c: ['#f0a05a', '#6fd0c0', '#e86a8a'], n: 0.6 }, { s: 'glints', c: '#ffe6c0', n: 0.5 }], { ang: 0.785, size: 6, mirror: 1, wobble: 1 }, 0.9),
+  // The Masked Guest: a candlelit masquerade, soft purple fog and the glint of masks.
+  masked_guest: S('fog', ['#0c0814', '#1a1026', '#2e1a3e', '#5a2e5e', '#d9a46a'], [{ s: 'lanterns', c: '#ffcf8a', n: 0.6 }, { s: 'glints', c: '#f2dcff', n: 0.7 }], {}, 0.6),
   // Square frames closing in on the loom.
   corners: S('rings', ['#0a0709', '#190f13', '#2c1b1d', '#4c2e29', '#b37d67'], [{ s: 'glints', c: '#c89580', n: 0.4 }], { square: 1, k: 11 }, 0.5),
   // The Moon herself: big, pale, lit.
