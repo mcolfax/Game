@@ -43,7 +43,7 @@ function current(): HTMLElement | null {
   return candidates().find((el) => keyOf(el) === focusKey) ?? null;
 }
 
-function paint(): void {
+function paint(announce = false): void {
   document.querySelectorAll('.pad-focus').forEach((e) => e.classList.remove('pad-focus'));
   if (!active) return;
   let el = current();
@@ -56,6 +56,7 @@ function paint(): void {
   }
   if (el) {
     el.classList.add('pad-focus');
+    if (announce) el.dispatchEvent(new CustomEvent('padfocus', { bubbles: true })); // the title screen's Moon reacts to pad moves
     el.scrollIntoView({ block: 'nearest', inline: 'nearest' });
   }
 }
@@ -80,7 +81,7 @@ function move(dir: Dir): void {
     const score = along + across * 2.5;
     if (score < bestScore) { bestScore = score; best = el; }
   }
-  if (best) { focusKey = keyOf(best); paint(); }
+  if (best) { focusKey = keyOf(best); paint(true); }
 }
 
 function press(): void {

@@ -338,6 +338,8 @@ export interface RunStats {
   best: BestTally | null;
   /** Why the run ended, in plain words (empty on a win). */
   death: string;
+  /** The Moon's parting line for a lost run, picked once so it stays the same while the screen is up. */
+  quip?: string;
   /** One-off feats for achievements (e.g. 'echo3', 'clutch'). */
   feats?: string[];
   /** Rounds skipped for Tags. */

@@ -507,3 +507,13 @@ Balance is tested with a bot that plays complete runs: `npm run balance`, about 
    Steam API path for achievements and cloud saves). The Vite build uses relative paths for this reason.
    ~~Bundle fonts locally~~ (done: Fraunces and JetBrains Mono, OFL). A Tauri wrapper lives in `src-tauri/` and builds on Linux; it still needs testing on Windows and macOS, a Steamworks binding (achievement ids already use Steam's `ACH_` style) and cloud saves.
 6. Steam page, demo for Next Fest. ~~Controller support~~ (done: spatial navigation with face-button shortcuts; tested with a simulated pad, still needs a pass on real hardware and Steam Deck).
+
+## Title screen: Dawn Thread
+
+The main menu is an editorial list on a gold thread; a bead slides to the row being pointed at, focused or padded onto. The saved-run panel (eight night-moons, tithe, Collector, satchel) appears only when there is a run to continue.
+
+The Moon (its face never changes) answers each row from `src/ui/moon-talk.ts`: a short line in a speech bubble that fades after ~3.8 s. Nothing is said on first load. Lines come from a shuffled bag per row, so every line plays before any repeats and the same line never plays twice in a row; bags persist in localStorage.
+
+On touch there is no hover, so pressing and holding a row (~0.4 s) makes the Moon speak without opening it; a quick tap opens it. Locked rows use `aria-disabled` (not `disabled`) so they can still be held and heard.
+
+Rule: the bubble must never resize or move anything. It is a fixed-size box reserved at all times (opacity only); long lines shrink their own font via `fitText`. Keep that true for any new talking element. Bubble state lives in module scope because the whole screen re-renders on every state change.
