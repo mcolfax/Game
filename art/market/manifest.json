@@ -1728,6 +1728,24 @@
    "id": "prism",
    "name": "The Lantern",
    "subject": "a constellation shaped like a paper lantern, gold stars and thin lines on a small dark blue night disc"
+  },
+  {
+   "kind": "collector_opt",
+   "id": "crooked_a",
+   "name": "The Crooked Mirror",
+   "subject": "a menacing ornate hand mirror tilted at an angle, its frame twisted and bent, a sly grinning face warped in the glass, cracked down the middle, dark purple and tarnished silver"
+  },
+  {
+   "kind": "collector_opt",
+   "id": "crooked_b",
+   "name": "The Crooked Mirror",
+   "subject": "a tall funhouse mirror with a bent wavy dark wooden frame, reflecting a stretched crooked leering moon face, rows of horizontal cracks across the glass"
+  },
+  {
+   "kind": "collector_opt",
+   "id": "crooked_c",
+   "name": "The Crooked Mirror",
+   "subject": "a sinister masked figure in a crooked top hat holding up a cracked mirror in front of its face, the mirror reflecting a twisted grin, purple and black"
   }
  ],
  "model": "recraftv4",
