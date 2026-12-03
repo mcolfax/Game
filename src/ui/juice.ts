@@ -19,7 +19,7 @@ export function shake(strength: number) {
   const frames: Keyframe[] = [];
   for (let i = 0; i < 6; i++) {
     const k = 1 - i / 6;
-    frames.push({ transform: `translate(${(Math.random() * 2 - 1) * s * k}px, ${(Math.random() * 2 - 1) * s * k}px) rotate(${(Math.random() * 2 - 1) * 0.3 * k}deg)` });
+    frames.push({ transform: `translate(${(Math.random() * 2 - 1) * s * k}px, ${(Math.random() * 2 - 1) * s * k}px)` });
   }
   frames.push({ transform: 'none' });
   el.animate(frames, { duration: 320, easing: 'ease-out' });
@@ -46,18 +46,24 @@ export function traceLine(lineId: string, ms: number) {
   svg.setAttribute('class', 'trace');
   svg.setAttribute('width', String(box.width / k));
   svg.setAttribute('height', String(box.height / k));
-  const line = document.createElementNS(ns, 'line');
-  line.setAttribute('x1', String(a[0] - dx));
-  line.setAttribute('y1', String(a[1] - dy));
-  line.setAttribute('x2', String(c[0] + dx));
-  line.setAttribute('y2', String(c[1] + dy));
   const len = Math.hypot(c[0] - a[0] + 2 * dx, c[1] - a[1] + 2 * dy);
-  line.style.strokeDasharray = `${len}`;
-  line.style.strokeDashoffset = `${len}`;
-  svg.appendChild(line);
+  // The glow is two wider, fainter strokes under the bright one: an SVG blur filter would be redrawn on every
+  // frame of the trace, which is what made scoring stutter on the Steam Deck.
+  const lines = ['glow2', 'glow', ''].map((cls) => {
+    const line = document.createElementNS(ns, 'line');
+    if (cls) line.setAttribute('class', cls);
+    line.setAttribute('x1', String(a[0] - dx));
+    line.setAttribute('y1', String(a[1] - dy));
+    line.setAttribute('x2', String(c[0] + dx));
+    line.setAttribute('y2', String(c[1] + dy));
+    line.style.strokeDasharray = `${len}`;
+    line.style.strokeDashoffset = `${len}`;
+    svg.appendChild(line);
+    return line;
+  });
   loom.appendChild(svg);
   const dur = Math.max(160, Math.min(420, ms));
-  line.animate([{ strokeDashoffset: len }, { strokeDashoffset: 0 }], { duration: dur, easing: 'cubic-bezier(.3,.8,.3,1)', fill: 'forwards' });
+  for (const line of lines) line.animate([{ strokeDashoffset: len }, { strokeDashoffset: 0 }], { duration: dur, easing: 'cubic-bezier(.3,.8,.3,1)', fill: 'forwards' });
   svg.animate([{ opacity: 1 }, { opacity: 1, offset: 0.7 }, { opacity: 0 }], { duration: dur + 600, fill: 'forwards' }).onfinish = () => svg.remove();
 }
 

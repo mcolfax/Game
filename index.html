@@ -8,8 +8,21 @@
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
     <title>Debt to the Moon</title>
     <meta name="color-scheme" content="dark" />
+    <!-- The loading screen: painted before any script or stylesheet runs (no white flash). src/ui/boot.ts fills the
+         bar while fonts, art and music load behind it, then fades it away once the menu is ready underneath. -->
+    <style>
+      html, body { margin: 0; height: 100%; background: #0e0c1d; }
+      #boot { position: fixed; inset: 0; z-index: 9999; display: grid; place-content: center; justify-items: center; gap: 34px;
+        background: radial-gradient(ellipse at 50% 115%, #2a1f4a 0%, #0e0c1d 62%); transition: opacity 0.45s ease; }
+      #boot.done { opacity: 0; pointer-events: none; }
+      #boot img { width: min(62vw, 640px); height: auto; image-rendering: pixelated; filter: drop-shadow(0 0 40px #f3c46a33); }
+      #boot .bar { width: min(34vw, 300px); height: 6px; border-radius: 3px; background: #ffffff14; overflow: hidden; }
+      #boot .bar i { display: block; height: 100%; width: 0; background: linear-gradient(90deg, #e8b04a, #ffd98a); transition: width 0.25s ease-out; }
+      #boot small { color: #8d86ad; font: 0.8rem Georgia, serif; letter-spacing: 0.14em; text-transform: uppercase; margin-top: -22px; }
+    </style>
   </head>
-  <body>
+  <body style="background:#0e0c1d">
+    <div id="boot"><img src="/src/assets/splash-logo.png" alt="Debt to the Moon" draggable="false" /><div class="bar"><i id="bootBar"></i></div><small>Opening the market…</small></div>
     <div id="app"></div>
     <script type="module" src="/src/main.ts"></script>
   </body>

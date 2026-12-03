@@ -32,11 +32,14 @@ import { initInputSensing } from './ui/input';
 import { playTally } from './ui/tally';
 import { initGamepad, padAfterRender } from './ui/gamepad';
 import { startMarketSwirl } from './ui/swirl';
+import { runBoot, hideBoot } from './ui/boot';
 import { startLoomBackground } from './ui/loom-bg';
 import { startMarketTextFit } from './ui/fit';
 import { initPlaytest, isPlaytestOwner, loadInbox, noteRunStart, sendFeedback, sendRunSummary, submitDaily, loadDailyBoard, hasBoard } from './ui/playtest';
 
 setMuted(S.ui.muted);
+// Nothing is drawn until boot() at the bottom (the page's own splash shows until then).
+let booted = false;
 
 const app = document.getElementById('app')!;
 initStage(app, () => { syncFullscreen(); render(); });
@@ -207,6 +210,7 @@ document.addEventListener('pointerdown', kickMusic, { capture: true });
 document.addEventListener('keydown', kickMusic, { capture: true });
 
 function render() {
+  if (!booted) return;
   syncMood();
   const r = S.run;
   if (S.screen === 'game' && r) {
@@ -573,6 +577,9 @@ async function doTally() {
   if (!canTally(r)) { if (activeBoss(r)?.fullLoom && r.grid.some((g) => g)) toast('The Hawker only takes a full Loom.', 'info', 1800); return; }
   S.ui.animating = true;
   S.ui.selected = [];
+  // While the Tally plays the Loom's animated backdrop holds still (loom-bg.ts): its per-frame redraw competes
+  // with the score animation for the same thread.
+  document.documentElement.classList.add('tallying');
   render();
   const res: ScoreResult = scoreTally(r);
   const sp = S.ui.speed;
@@ -627,6 +634,7 @@ async function doTally() {
   if (res.gold) popup($('#gold'), `+$${res.gold}`, 'gold');
   await sleep((paid ? 900 : 450) / sp);
   duckMusic(false);
+  document.documentElement.classList.remove('tallying');
   applyTally(r, res);
   tutEvent('tally');
   S.ui.lastTotal = res.total;
@@ -968,7 +976,6 @@ if (inApp) {
   document.documentElement.classList.add('in-app');
   document.addEventListener('contextmenu', (e) => { if (!(e.target as HTMLElement).closest('input, textarea')) e.preventDefault(); });
 }
-if (inApp && S.ui.music) setTimeout(preloadMusic, 400);
 initMoonTalk();
 initPlaytest(render);
 
@@ -983,4 +990,16 @@ if (import.meta.env.DEV) {
 startMarketSwirl();
 startLoomBackground();
 startMarketTextFit();
-render();
+
+// Boot. The loading screen from index.html stays up while fonts, art and (in the desktop app) the music are loaded
+// and decoded behind it (src/ui/boot.ts), so the menu that appears is already warm: on a Steam Deck the audio
+// engine's start-up can otherwise stall the page for seconds. A timeout means nothing can keep the menu away.
+function boot() {
+  if (booted) return;
+  booted = true;
+  render();
+  // Let the menu paint underneath, then fade the loading screen off it.
+  requestAnimationFrame(() => requestAnimationFrame(hideBoot));
+}
+void runBoot(inApp && S.ui.music ? [preloadMusic()] : []).then(boot, boot);
+setTimeout(boot, 15000);

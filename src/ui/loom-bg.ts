@@ -46,6 +46,7 @@ export function startLoomBackground(): void {
       }
     }
     if (still.matches && last > 0) return;
+    if (last > 0 && document.documentElement.classList.contains('tallying')) return; // hold the frame while the score plays
     if (now - last < 1000 / FPS) return;
     last = now;
     renderer.draw(buf, still.matches ? 2000 : now / 1000 - t0 + 2000);
