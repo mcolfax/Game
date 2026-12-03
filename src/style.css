@@ -1640,3 +1640,84 @@ table.board td:first-child { font-family: var(--mono); color: var(--muted); widt
 .screen.end .boss-tip p { margin: 0; }
 .screen.end .boss-tip .collector-art { flex: none; }
 .coll-card.unseen .collector-art { filter: brightness(0) drop-shadow(0 0 1px #8a7fa8); opacity: 0.55; }
+
+/* The illustrated Moon (src/assets/art/moon/<mood>.webp, chosen by moonMood()). */
+img.moon-img { object-fit: contain; display: block; margin-left: auto; margin-right: auto; }
+.screen.end.lost img.moon-art { filter: drop-shadow(0 0 40px #e5533a66); }
+.moon-phase.has-art .mp-dark { fill: #14112a; }
+
+/* ---- Round sidebar (visuals session): lanterns for the night's three rounds, Chips on a jade counting tile and Mult
+   as a red ink seal, counters as quiet ledger rows with drawn marks (the dawn tithe is the last row), and Fortunes
+   on an even grid. */
+.hour-card .hour-dots { gap: 9px; padding: 0 3px; align-items: flex-start; background: linear-gradient(#0000 1px, #8a7a5a 1px 2px, #0000 2px) 0 0 / 100% 4px no-repeat; }
+.hour-card .hour-dots i { width: 12px; height: 16px; margin-top: 3px; border: none; border-radius: 45%; position: relative; background: #2c2645; box-shadow: inset 0 0 0 1px #4d4568; }
+.hour-card .hour-dots i::before, .hour-card .hour-dots i::after { content: ''; position: absolute; left: 3px; right: 3px; height: 2px; background: #8a7a5a; border-radius: 1px; }
+.hour-card .hour-dots i::before { top: -2px; } .hour-card .hour-dots i::after { bottom: -2px; }
+.hour-card .hour-dots i.done { background: repeating-linear-gradient(180deg, #b0662a 0 3px, #9a5522 3px 4px); box-shadow: none; }
+.hour-card .hour-dots i.now { background: repeating-linear-gradient(180deg, #ffd27a 0 3px, #f2a845 3px 4px); box-shadow: 0 0 10px #ffb84a, 0 0 22px #ff9a3a88; }
+
+.panel.left .cm { gap: 10px; }
+.panel.left .cm .chips { color: #5fd3a2; background: #111a1d; border: 1px solid #2f8a6799; border-radius: 8px; box-shadow: inset 0 -3px 0 #2f8a6766; }
+.panel.left .cm .mult { color: #ff8a6e; background: #1c1216; border: 1px solid #b9402b; border-radius: 3px; box-shadow: inset 0 0 0 3px #1c1216, inset 0 0 0 4px #b9402b88; }
+
+.counters.ledger-rows { display: flex; flex-direction: column; gap: 0; border: none; padding: 0; text-align: left; }
+.counters.ledger-rows > div { display: grid; grid-template-columns: 58px 1fr auto; align-items: center; justify-items: start; gap: 8px; padding: 6px 4px; border: none; border-bottom: 1px dashed var(--line); }
+.counters.ledger-rows > div:nth-last-child(2) { border-bottom: none; }
+.counters.ledger-rows > div + div { border-left: none; }
+.counters.ledger-rows label { font-size: 0.8rem; }
+.counters.ledger-rows b { font-size: 1.15rem; justify-self: end; }
+.counters.ledger-rows > .money-row { display: grid; grid-template-columns: 1fr 1fr; justify-items: stretch; gap: 0; padding: 8px 0 2px; margin-top: 6px; border: none; }
+.money-row > div { display: flex; flex-direction: column; align-items: center; gap: 1px; text-align: center; }
+.money-row > div + div { border-left: 1px dashed var(--line); }
+.money-row label { font-size: 0.75rem; }
+.counters.ledger-rows .money-row b { justify-self: auto; font-size: 1.25rem; }
+.money-row .tithe-cell b { color: var(--ink); }
+.money-row .tithe-cell.short b { color: var(--danger); }
+.pips { display: flex; gap: 5px; align-items: center; flex-wrap: wrap; min-height: 16px; }
+.pips em { font-style: normal; font-family: var(--mono); font-size: 0.72rem; color: var(--muted); }
+.pip-tally { width: 4px; height: 16px; border-radius: 1px; background: var(--chips); }
+.pip-burn { width: 11px; height: 15px; background: var(--danger); clip-path: polygon(50% 0, 70% 30%, 85% 22%, 92% 60%, 75% 92%, 50% 100%, 25% 92%, 8% 60%, 20% 35%, 35% 45%); }
+
+/* Fortunes: equal tiles on a grid, glyph and name centred; extra slots wrap into tidy rows. */
+.panel.left .ft-slots { display: grid; grid-template-columns: repeat(auto-fit, minmax(68px, 1fr)); gap: 6px; }
+.panel.left .fortune { width: auto; max-width: none; min-height: 54px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; padding: 6px 4px; text-align: center; }
+.panel.left .fortune .fn { width: 100%; text-align: center; }
+
+@media (max-width: 640px) {
+  .panel.left .hour-card .hour-dots i { width: 8px; height: 11px; margin-top: 2px; }
+  .counters.ledger-rows { flex-direction: row; gap: 6px; }
+  .panel.left .counters.ledger-rows > div { display: flex; align-items: center; gap: 5px; padding: 2px 7px; border: 1px solid var(--line); border-radius: 9px; background: var(--bg2); }
+  .panel.left .counters.ledger-rows label, .pips em, .counters.ledger-rows .row-tithe { display: none; }
+  .pips { gap: 2px; min-height: 0; flex-wrap: nowrap; }
+  .pip-tally { width: 3px; height: 12px; }
+  .pip-burn { width: 8px; height: 11px; }
+  .panel.left .ft-slots { display: flex; }
+  .panel.left .counters.ledger-rows > .money-row { display: flex; margin: 0; padding: 2px 7px; }
+  .panel.left .money-row .tithe-cell { display: none; }
+  .panel.left .money-row > div { border: none; background: none; padding: 0; }
+  .panel.left .counters.ledger-rows .money-row b { font-size: 0.95rem; }
+  .panel.left .fortune { width: 34px; max-width: 34px; min-height: 28px; }
+}
+@media (min-width: 641px) {
+  /* The round's debt: the Moon large and centred, the amount under it. */
+  .panel.left .ledger { flex-direction: column; gap: 4px; text-align: center; padding: 2px 0 0; }
+  .panel.left .ledger-moon svg { width: 104px; height: 104px; }
+  .panel.left .ledger-line { justify-content: center; gap: 8px; }
+  .panel.left .ledger .score { font-size: 2.3rem; line-height: 1.05; }
+  .panel.left .ledger .target { font-size: 1.35rem; }
+  .panel.left .ledger .of { font-size: 1.2rem; }
+}
+
+/* Fortune pixel icons in the tray and in their info card (instead of text glyphs). */
+.fortune .fg.fg-art { width: 30px; height: 30px; display: grid; place-items: center; }
+.fortune .fg.fg-art .art-img { width: 100%; height: 100%; filter: drop-shadow(0 2px 2px #0008); }
+.info-glyph.fortune-g.has-art { width: 40px; height: 40px; display: grid; place-items: center; }
+.info-glyph.fortune-g.has-art .art-img { width: 100%; height: 100%; }
+@media (max-width: 640px) { .panel.left .fortune .fg.fg-art { width: 24px; height: 24px; } }
+
+/* Item art in place of a text symbol (artIcon): sized by the symbol's own font size. */
+.art-icon { width: 1.4em; height: 1.4em; object-fit: contain; display: inline-block; vertical-align: middle; filter: drop-shadow(0 1px 1px #0008); }
+.trinket .tg .art-icon { width: 1.7em; height: 1.7em; }
+.info-glyph .art-icon, .u-glyph .art-icon, .ch-glyph .art-icon, .sat-glyph .art-icon { width: 1.6em; height: 1.6em; }
+.sp-chip .art-icon { width: 1.25em; height: 1.25em; }
+.ware .ware-art > .art-img { max-width: 100%; }

@@ -16,8 +16,8 @@ import { UNLOCKS, isUnlocked, unlockFor, unlockKey, unlockName, unlockGlyph, KIN
 import type { Edition } from '../game/types';
 import { S, type CollectionTab } from './store';
 import { g, spiritInfoHtml, trinketInfoHtml, fortuneInfoHtml, ENH_INFO, esc as escHtml } from './components';
-import { moonArt, suitSvg } from './icons';
-import { collectorPic } from './art';
+import { moonArt, suitInked } from './icons';
+import { artIcon, collectorPic } from './art';
 import { LESSONS } from './tutorial';
 import { CHALLENGES, CHALLENGE_UNLOCK_NIGHT, CHALLENGE_BY_ID } from '../game/challenges';
 
@@ -86,7 +86,7 @@ export function challengesView(): string {
   const cards = CHALLENGES.map((c) => {
     const won = p.challengesWon.includes(c.id);
     return `<li class="lesson challenge ${won ? 'won' : ''}">
-      <span class="ch-glyph">${g(c.glyph)}</span>
+      <span class="ch-glyph">${artIcon('challenge', c.id, g(c.glyph))}</span>
       <div class="ch-body">
         <b>${c.name}${won ? ' <span class="ch-won">✓ won</span>' : ''}</b>
         <p>${c.blurb}</p>
@@ -118,7 +118,7 @@ export function setupView(): string {
     const u = unlockFor('satchel', s.id);
     return `<button class="satchel ${open ? '' : 'locked'} ${st.satchelId === s.id ? 'chosen' : ''}" ${open ? `data-act="pick-satchel" data-id="${s.id}"` : 'disabled'}>
       ${open ? debtSticker(p, s.id) : ''}
-      <span class="sat-glyph">${open ? g(s.glyph) : '⊘'}</span>
+      <span class="sat-glyph">${open ? artIcon('satchel', s.id, g(s.glyph)) : '⊘'}</span>
       <b>${open ? s.name : '???'}</b>
       <p>${open ? s.desc : `Locked: ${u?.cond ?? ''}`}</p>
       ${!open && u ? progressHtml(u, p) : ''}
@@ -196,11 +196,11 @@ export function collectionView(): string {
     body = `<div class="coll-grid">${BOSSES.map((b) => `<div class="coll-card ${p.seen.bosses.includes(b.id) ? '' : 'unseen'}"><div class="info"><div class="info-head"><span class="info-glyph boss-g">${collectorPic(b.id, g(b.glyph), 'lg')}</span><div><b>${b.name}</b><small>${b.finale ? 'Final Collector · Night 8' : 'Collector'}</small></div></div><p>${b.desc}</p></div>${p.seen.bosses.includes(b.id) ? '' : '<span class="unseen-tag">Not yet met</span>'}</div>`).join('')}</div>`;
   } else if (tab === 'fortunes') {
     body = `<h3>Wax Seals <small>(one per tile, stamped by Fortunes, packs and some Spirits)</small></h3>
-      <div class="coll-grid">${SEAL_IDS.map((k) => `<div class="coll-card"><div class="variant-demo"><div class="tile suit-moon"><span class="rank">5</span><span class="glyph">${suitSvg('moon')}</span><span class="seal-dot seal-${k}"></span></div></div><div class="info"><b>${SEALS[k].name}</b><p>${SEALS[k].desc}</p></div></div>`).join('')}</div>
+      <div class="coll-grid">${SEAL_IDS.map((k) => `<div class="coll-card"><div class="variant-demo"><div class="tile suit-moon"><span class="rank">5</span><span class="glyph">${suitInked('moon')}</span><span class="seal-dot seal-${k}"></span></div></div><div class="info"><b>${SEALS[k].name}</b><p>${SEALS[k].desc}</p></div></div>`).join('')}</div>
       <h3>Fortunes <small>(one-shot consumables: hold a few, use them any time)</small></h3>
       <div class="coll-grid">${FORTUNES.map((f) => `<div class="coll-card">${fortuneInfoHtml(f)}</div>`).join('')}</div>`;
   } else if (tab === 'variants') {
-    const sample = (cls: string, label: string, desc: string) => `<div class="coll-card"><div class="variant-demo"><div class="tile suit-moon ${cls}"><span class="rank">5</span><span class="glyph">${suitSvg('moon')}</span></div></div><div class="info"><b>${label}</b><p>${desc}</p></div></div>`;
+    const sample = (cls: string, label: string, desc: string) => `<div class="coll-card"><div class="variant-demo"><div class="tile suit-moon ${cls}"><span class="rank">5</span><span class="glyph">${suitInked('moon')}</span></div></div><div class="info"><b>${label}</b><p>${desc}</p></div></div>`;
     body = `<h3>Editions <small>(rare variants on tiles, Spirit Tiles and trinkets)</small></h3><div class="coll-grid">${(['gilt', 'lacquer', 'moonlit', 'eclipse'] as Edition[]).map((e) => sample(`ed-${e}`, EDITIONS[e].name, `On a tile: ${EDITIONS[e].tileDesc} On a trinket: ${EDITIONS[e].trinketDesc}`)).join('')}</div>
       <h3>Enhancements <small>(on plain tiles)</small></h3><div class="coll-grid">${(['gilded', 'inked', 'ember', 'glass'] as const).map((e) => sample(`enh-${e}`, ENH_INFO[e].label, ENH_INFO[e].desc)).join('')}</div>`;
   } else if (tab === 'achievements') {
@@ -209,7 +209,7 @@ export function collectionView(): string {
       const got = (p.achievements ?? []).includes(a.id);
       const pr = !got && a.progress ? a.progress(p) : null;
       return `<li class="unlock-row ach-row ${got ? 'done' : ''}">
-        <span class="u-glyph">${g(a.glyph)}</span>
+        <span class="u-glyph">${artIcon('achievement', a.id, g(a.glyph))}</span>
         <div><b>${a.name}</b></div>
         <div class="u-cond">${a.desc}${pr ? `<span class="u-prog"><i style="width:${Math.round((100 * pr[0]) / pr[1])}%"></i></span><small>${pr[0]} / ${pr[1]}</small>` : ''}</div>
         <span class="u-state">${got ? 'Earned' : ''}</span></li>`;
@@ -228,7 +228,7 @@ export function collectionView(): string {
   } else {
     body = `<div class="coll-grid">${SATCHELS.map((s) => {
       const open = isUnlocked(p, 'satchel', s.id);
-      return `<div class="coll-card ${open ? '' : 'unseen'}">${open ? debtSticker(p, s.id) : ''}<div class="info"><div class="info-head"><span class="info-glyph">${g(s.glyph)}</span><div><b>${s.name}</b><small>${open ? (p.satchelWins[s.id] ? `Won up to Debt ${p.satchelWins[s.id]}` : 'Unlocked · not yet won') : `Unlock: ${unlockFor('satchel', s.id)?.cond}`}</small></div></div><p>${s.desc}</p></div></div>`;
+      return `<div class="coll-card ${open ? '' : 'unseen'}">${open ? debtSticker(p, s.id) : ''}<div class="info"><div class="info-head"><span class="info-glyph">${artIcon('satchel', s.id, g(s.glyph))}</span><div><b>${s.name}</b><small>${open ? (p.satchelWins[s.id] ? `Won up to Debt ${p.satchelWins[s.id]}` : 'Unlocked · not yet won') : `Unlock: ${unlockFor('satchel', s.id)?.cond}`}</small></div></div><p>${s.desc}</p></div></div>`;
     }).join('')}</div>`;
   }
   return `<div class="screen menu-screen">

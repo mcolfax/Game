@@ -1,0 +1,106 @@
+{
+ "base": "pixel art face on a pale-gold moon, crisp pixels, dark pixel outline, keep the two round gold coin eyes with square holes and the long pointed nose; ",
+ "moods": {
+  "greedy": "greedy: eager raised eyebrows, a huge hungry grin showing teeth, tongue licking its upper lip, a drop of drool",
+  "impatient": "impatient: flat annoyed eyebrows, a sour tight frown, a single bead of sweat on the forehead",
+  "furious": "furious: sharp angry eyebrows slanting down, deep frown lines, gritted teeth bared in a snarl",
+  "stunned": "stunned and defeated: eyebrows raised very high, mouth hanging wide open in shock, a single tear",
+  "gloating": "gloating: smug raised eyebrows, mouth wide open in a big cackling laugh showing teeth and tongue",
+  "gloating_smirk": "gloating: smug half-lowered eyebrows, a self-satisfied closed-mouth smirk, symmetrical, one corner of the mouth raised",
+  "gloating_grin": "gloating: smug raised eyebrows, a wide symmetrical toothy grin with straight even teeth, mouth closed, cheeks puffed with pride",
+  "gloating_laugh": "gloating: eyebrows arched high in triumph, a symmetrical open-mouth laugh, a neat open smile with a row of top teeth, no tongue",
+  "laugh_a": "big triumphant cackle: eyebrows arched high, a wide symmetrical open mouth laughing below the nose, a row of top teeth, a little tongue, no extra eyes",
+  "laugh_b": "big triumphant cackle: eyebrows arched high, a wide symmetrical open mouth laughing below the nose, a row of top teeth, a little tongue, no extra eyes"
+ },
+ "regions": {
+  "laugh_a": [
+   [
+    0.2,
+    0.2,
+    0.8,
+    0.37
+   ],
+   [
+    0.22,
+    0.5,
+    0.78,
+    0.8
+   ]
+  ],
+  "laugh_b": [
+   [
+    0.2,
+    0.2,
+    0.8,
+    0.37
+   ],
+   [
+    0.22,
+    0.5,
+    0.78,
+    0.8
+   ]
+  ]
+ },
+ "tint": {
+  "furious": [
+   220,
+   60,
+   40,
+   0.28
+  ]
+ },
+ "nose": [
+  [
+   402,
+   322
+  ],
+  [
+   462,
+   322
+  ],
+  [
+   462,
+   452
+  ],
+  [
+   446,
+   486
+  ],
+  [
+   508,
+   532
+  ],
+  [
+   508,
+   642
+  ],
+  [
+   342,
+   642
+  ],
+  [
+   342,
+   556
+  ],
+  [
+   366,
+   452
+  ],
+  [
+   402,
+   440
+  ]
+ ],
+ "source": "art/market/raw/moon.coin_eyes.png",
+ "coins": [
+  [
+   305,
+   435
+  ],
+  [
+   590,
+   432
+  ]
+ ]
+}

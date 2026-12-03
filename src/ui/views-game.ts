@@ -20,10 +20,10 @@ import { S } from './store';
 import { suitSvg } from './icons';
 import { CHARTER_BY_ID } from '../game/charters';
 import { charterChips, tagChips, charterInfoHtml, spiritTileInfo } from './components';
-import { artImg, collectorPic } from './art';
+import { artImg, artIcon, collectorPic } from './art';
 import { TAG_BY_ID } from '../game/tags';
 import { tileHtml, trinketInfoHtml, trinketSlotHtml, spiritInfoHtml, ENH_INFO, SUIT_NAME, tileName, g, fortuneInfoHtml } from './components';
-import { moonArt, moonPhaseSvg } from './icons';
+import { moonArt, moonPhaseSvg, type MoonMood } from './icons';
 import { dailyReach, prettyDay, boardHtml as dailyBoardHtml } from './views-menu';
 import { touchUI } from './input';
 import { playtestMode } from './playtest';
@@ -56,10 +56,20 @@ export function moonProgress(r: RunState): { paid: number; total: number } {
   return { paid: Math.min(total, paid), total };
 }
 
+/** Which face the Moon wears: its mood darkens as the Nights run out; it grins through Collector rounds,
+ *  is stunned when you win and laughs when you lose. */
+export function moonMood(r: RunState | null): MoonMood {
+  if (!r || r.tutorial) return 'smug';
+  if (r.phase === 'victory') return 'stunned';
+  if (r.phase === 'gameover') return 'laugh';
+  if (r.phase === 'play' && activeBoss(r)) return 'grin';
+  return r.night <= 2 ? 'smug' : r.night <= 4 ? 'greedy' : r.night <= 6 ? 'impatient' : 'furious';
+}
+
 export function topbar(r: RunState | null, inShop: boolean): string {
   const mp = r && !r.tutorial ? moonProgress(r) : null;
   return `<header class="topbar">
-    <button class="brand" data-act="menu" title="${mp ? `Main menu · Debt to the Moon: ${mp.paid} of ${mp.total} rounds repaid` : 'Main menu'}">${mp ? `<span class="brand-phase">${moonPhaseSvg(mp.paid / mp.total)}</span>` : '<span class="brand-moon">☾</span>'} Debt to the Moon</button>
+    <button class="brand" data-act="menu" title="${mp ? `Main menu · Debt to the Moon: ${mp.paid} of ${mp.total} rounds repaid` : 'Main menu'}">${mp ? `<span class="brand-phase">${moonPhaseSvg(mp.paid / mp.total, { mood: moonMood(r) })}</span>` : '<span class="brand-moon">☾</span>'} Debt to the Moon</button>
     ${r ? rackHtml(r, inShop) : ''}
     <div class="settings">
       <button class="icon-btn" data-act="speed" title="Scoring speed">${S.ui.speed}×</button>
@@ -92,7 +102,7 @@ function skipButton(r: RunState): string {
   if (!canSkip(r)) return '';
   const t = TAG_BY_ID[r.skipTag!];
   return `<button class="skip-btn" data-act="skip-round" data-tip="tag:${t.id}" title="Skip ${HOUR_NAMES[r.hour]}: no pay and no market after it, but take the Tag.">
-    <span>Skip ${HOUR_NAMES[r.hour]} for</span> <b>${g(t.glyph)} ${t.name}</b></button>`;
+    <span>Skip ${HOUR_NAMES[r.hour]} for</span> <b>${artIcon('tag', t.id, g(t.glyph))} ${t.name}</b></button>`;
 }
 
 const esc2 = (s: string) => s.replace(/"/g, '&quot;');
@@ -116,22 +126,30 @@ export function projectionHtml(r: RunState, res?: { chips: number; mult: number;
     </div>${total}</div>`;
 }
 
+/** A row of small drawn marks (tally sticks, flames): what is left, at a glance. */
+function pips(n: number, cls: string, max = 8): string {
+  if (n <= 0) return '<em class="pip-none">none left</em>';
+  return n <= max ? `<i class="${cls}"></i>`.repeat(n) : `<i class="${cls}"></i><em>×${n}</em>`;
+}
+
 function leftPanel(r: RunState): string {
   const f = Math.min(1, r.score / Math.max(1, r.target));
   return `<aside class="panel left">
     ${hourCard(r)}
     <div class="ledger" title="Pay the round's debt before your Tallies run out. The moon fills as you pay.">
-      <span class="ledger-moon">${moonPhaseSvg(f, { size: 54 })}</span>
+      <span class="ledger-moon">${moonPhaseSvg(f, { size: 54, mood: moonMood(r) })}</span>
       <div class="ledger-nums"><label>Owed this round</label>
         <div class="ledger-line"><b id="score" class="score">${fmt(r.score)}</b><span class="of">/</span><b class="target">${fmt(r.target)}</b></div></div>
     </div>
     ${projectionHtml(r)}
-    <div class="counters">
-      <div title="Tallies left: each one scores the Loom"><i class="ci ci-tally" aria-hidden="true"></i><b class="c-tally">${r.talliesLeft}</b><label>Tallies</label></div>
-      <div title="Burns left: swap out tiles from your hand"><i class="ci ci-burn" aria-hidden="true"></i><b class="c-burn">${r.burnsLeft}</b><label>Burns</label></div>
-      <div title="Your gold"><i class="ci ci-purse" aria-hidden="true"></i><b class="c-gold" id="gold">$${r.gold}</b><label>Purse</label></div>
+    <div class="counters ledger-rows">
+      <div title="Tallies left: each one scores the Loom"><label>Tallies</label><span class="pips">${pips(r.talliesLeft, 'pip-tally')}</span><b class="c-tally">${r.talliesLeft}</b></div>
+      <div title="Burns left: swap out tiles from your hand"><label>Burns</label><span class="pips">${pips(r.burnsLeft, 'pip-burn')}</span><b class="c-burn">${r.burnsLeft}</b></div>
+      <div class="money-row">
+        <div title="Your gold"><label>Purse</label><b class="c-gold" id="gold">$${r.gold}</b></div>
+        <div class="tithe-cell ${r.gold < titheFor(r, r.night) ? 'short' : ''}" title="Paid to the Moon at dawn, after the Collector's round${r.gold < titheFor(r, r.night) ? '. Your purse cannot cover it yet.' : ''}"><label>Tithe</label><b>$${titheFor(r, r.night)}</b></div>
+      </div>
     </div>
-    <div class="tithe">Tithe due at dawn: <b>$${titheFor(r, r.night)}</b></div>
     ${fortuneTray(r)}
   </aside>`;
 }
@@ -149,7 +167,7 @@ export function fortuneTray(r: RunState): string {
     const id = r.fortunes[i];
     if (!id) { slots.push('<div class="fortune empty" title="Empty Fortune slot"></div>'); continue; }
     const f = FORTUNE_BY_ID[id];
-    slots.push(`<button class="fortune grp-${f.group.toLowerCase()} ${S.ui.fortune === i ? 'open' : ''}" data-act="fortune" data-i="${i}" data-tip="fortune:${id}"><span class="fg">${g(f.glyph)}</span><span class="fn">${f.name}</span></button>`);
+    slots.push(`<button class="fortune grp-${f.group.toLowerCase()} ${S.ui.fortune === i ? 'open' : ''}" data-act="fortune" data-i="${i}" data-tip="fortune:${id}"><span class="fg ${artImg('fortune', id) ? 'fg-art' : ''}">${artImg('fortune', id) || g(f.glyph)}</span><span class="fn">${f.name}</span></button>`);
   }
   const open = S.ui.fortune >= 0 && r.fortunes[S.ui.fortune] ? S.ui.fortune : -1;
   let panel = '';
@@ -179,7 +197,7 @@ function rightPanel(r: RunState): string {
       <span class="bag-suits">${bySuit.filter((x) => x.n || x.su !== 'omen').map((x) => `<span class="bs suit-${x.su}" title="${SUIT_NAME[x.su]}s left">${x.su === 'omen' ? '✦' : suitSvg(x.su, 14)}<b>${x.n}</b></span>`).join('')}${sp.length ? `<span class="bs bs-spirit" title="Spirit Tiles left">${g('✺')}<b>${spLeft}</b></span>` : ''}</span>
     </button>
     <div class="spirit-strip" title="Spirit Tiles in your bag">
-      ${sp.map((t) => `<span class="sp-chip rar-${SPIRIT_BY_ID[t.spirit!.id].rarity}" data-tip="tile:${t.id}">${g(SPIRIT_BY_ID[t.spirit!.id].glyph)}</span>`).join('') || '<span class="muted">No Spirit Tiles yet</span>'}
+      ${sp.map((t) => `<span class="sp-chip rar-${SPIRIT_BY_ID[t.spirit!.id].rarity}" data-tip="tile:${t.id}">${artIcon('spirit', t.spirit!.id, g(SPIRIT_BY_ID[t.spirit!.id].glyph))}</span>`).join('') || '<span class="muted">No Spirit Tiles yet</span>'}
     </div>
     ${tonightCard(r)}
     ${r.tutorial ? '' : runInfoCard(r)}
@@ -307,7 +325,7 @@ function moonLedger(r: RunState): string {
     return `<i class="${i < paid ? 'on' : i === paid ? 'on new' : ''} ${h === 2 ? 'boss' : ''}"></i>`;
   }).join('')}</span>`).join('');
   return `<div class="moon-ledger" data-from="${(paid - 1) / total}" data-to="${paid / total}">
-    ${moonPhaseSvg((paid - 1) / total, { cls: 'ml-moon', face: paid >= total })}
+    ${moonPhaseSvg((paid - 1) / total, { cls: 'ml-moon', face: paid >= total, mood: moonMood(r) })}
     <div class="ml-text"><b>${paid} of ${total}</b> rounds repaid to the Moon</div>
     <div class="ml-track">${nights}</div>
   </div>`;
@@ -380,7 +398,7 @@ function wareFace(item: ShopItem, r: RunState): { art: string; name: string; kin
   const now = patternValue(item.pattern!, lv);
   const nxt = patternValue(item.pattern!, lv + 1);
   return {
-    art: '<span class="ware-glyph star">✦</span>', name: p.star, kind: `${p.name} → Lv ${lv + 1}`, cls: 'star-card', tip: '',
+    art: artImg('star', item.pattern!) || '<span class="ware-glyph star">✦</span>', name: p.star, kind: `${p.name} → Lv ${lv + 1}`, cls: 'star-card', tip: '',
     detail: `<div class="info"><b>${p.star}</b> <small>Constellation</small><p>Raise <b>${p.name}</b> to level ${lv + 1}:<br><span class="c">${now.chips}→${nxt.chips}</span> Chips × <span class="m">${now.mult}→${nxt.mult}</span> Mult</p></div>`,
   };
 }
@@ -682,14 +700,14 @@ export function endView(r: RunState): string {
   const hours = r.stats.hours ?? [];
   return `<div class="screen end ${won ? 'won' : 'lost'}">
     <div class="sheet">
-      ${won ? moonArt() : moonPhaseSvg(moonProgress(r).paid / moonProgress(r).total, { cls: 'moon-art end-phase' })}
+      ${won ? moonArt('stunned') : moonArt('laugh', 'moon-art end-phase')}
       <h1>${won ? 'Dawn, Debt-Free' : r.endless ? 'The Endless Night Ends' : 'The Moon Collects'}</h1>
       <p class="sub">${won ? `Eight nights paid in full${BOSS_BY_ID[r.bossId]?.finale ? `, and ${BOSS_BY_ID[r.bossId].name} sent home` : ''}. The Moon tips its hat.` : r.gameOverReason}</p>
       ${!won && r.stats.death ? `<p class="cause">${r.stats.death}</p>` : ''}
       ${!won && r.hour === 2 && !r.gameOverReason.includes('tithe') && BOSS_TIPS[r.bossId] ? `<div class="boss-tip">${collectorPic(r.bossId, '', 'lg')}<p><b>How to beat ${BOSS_BY_ID[r.bossId].name}:</b> ${BOSS_TIPS[r.bossId]}</p></div>` : ''}
       ${r.daily ? dailyEndHtml(r) : ''}
       ${S.unlockedNow.length ? `<div class="unlocks"><h3>Unlocked for every future run</h3><div class="unlock-cards">${S.unlockedNow.map((u) => `<div class="unlock-card k-${u.kind}">
-          <span class="u-glyph">${g(u.glyph)}</span><small>${u.kind === 'debt' ? 'Debt level' : KIND_LABEL[u.kind]}</small><b>${u.name}</b><p>${u.cond}</p></div>`).join('')}</div></div>` : ''}
+          <span class="u-glyph">${u.kind === 'debt' ? g(u.glyph) : artIcon(u.kind, u.id, g(u.glyph))}</span><small>${u.kind === 'debt' ? 'Debt level' : KIND_LABEL[u.kind]}</small><b>${u.name}</b><p>${u.cond}</p></div>`).join('')}</div></div>` : ''}
       <div class="title-actions">
         ${won ? '<button class="btn primary big" data-act="endless">Keep Weaving (Endless) →</button>' : ''}
         <button class="btn ${won ? '' : 'primary big'}" data-act="new-run">New Run</button>

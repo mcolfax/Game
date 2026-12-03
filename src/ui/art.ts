@@ -9,7 +9,7 @@ for (const [path, url] of Object.entries(files)) {
   if (m) ART[`${m[1]}:${m[2]}`] = url;
 }
 
-export type ArtKind = 'trinket' | 'spirit' | 'charter' | 'pack' | 'fortune' | 'collector';
+export type ArtKind = 'trinket' | 'spirit' | 'charter' | 'pack' | 'fortune' | 'collector' | 'moon' | 'tag' | 'star' | 'satchel' | 'challenge' | 'achievement';
 
 export function artUrl(kind: ArtKind, id: string): string | null {
   return ART[`${kind}:${id}`] ?? null;
@@ -25,4 +25,10 @@ export function artImg(kind: ArtKind, id: string): string {
 export function collectorPic(id: string, glyphHtml: string, size: 'sm' | 'md' | 'lg' = 'md'): string {
   const u = artUrl('collector', id);
   return u ? `<img class="art-img collector-art ca-${size}" src="${u}" alt="" draggable="false">` : glyphHtml;
+}
+
+/** The item's art sized like the text symbol it replaces (1.4em, inline), or the fallback symbol when there is none. */
+export function artIcon(kind: ArtKind, id: string, fallback: string): string {
+  const u = artUrl(kind, id);
+  return u ? `<img class="art-icon" src="${u}" alt="" draggable="false">` : fallback;
 }

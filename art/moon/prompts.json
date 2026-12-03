@@ -1,0 +1,10 @@
+{
+ "style": "Detailed pixel art game character, crisp hand-placed pixels, dark pixel outline, soft cel shading with a bright highlight, warm limited palette, a single perfectly round full moon disc that fills the frame, the face drawn on the moon's surface with craters, centred and fully visible with a small margin, plain flat light cream background, no text, no frame, no stars around it.",
+ "options": {
+  "sleepy": "a sleepy, content pale-gold full moon with closed crescent eyes, rosy cheeks and a tiny smile, a soft nightcap hanging over one side",
+  "banker": "a stern pale-gold full moon creditor wearing a small gold monocle over one eye, raised eyebrow, thin satisfied smile, a tiny coin glinting",
+  "coin_eyes": "a sly grinning pale-gold full moon whose eyes are two gold coins with square holes, smug grin showing teeth",
+  "rabbit": "a pale silver-gold full moon whose craters form a white rabbit pounding a mortar, the moon has gentle half-closed eyes and a calm mouth",
+  "jade_mask": "a regal full moon wearing an ornate jade and gold opera mask over its eyes, serene closed mouth, small red forehead mark"
+ }
+}

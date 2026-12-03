@@ -1290,6 +1290,444 @@
    "id": "star_eater",
    "name": "The Star Eater",
    "subject": "a dark purple monster mouth swallowing a glowing star"
+  },
+  {
+   "kind": "tag",
+   "id": "purse",
+   "name": "Purse Tag",
+   "subject": "a small paper price tag on a string with a gold coin pinned to it"
+  },
+  {
+   "kind": "tag",
+   "id": "fortune",
+   "name": "Fortune Tag",
+   "subject": "a paper tag on a string with two folded paper talismans"
+  },
+  {
+   "kind": "tag",
+   "id": "stars",
+   "name": "Star Tag",
+   "subject": "a paper tag on a string with two bright gold stars"
+  },
+  {
+   "kind": "tag",
+   "id": "gild",
+   "name": "Gilt Tag",
+   "subject": "a paper tag on a string with a sheet of shining gold leaf"
+  },
+  {
+   "kind": "tag",
+   "id": "seal",
+   "name": "Wax Tag",
+   "subject": "a paper tag on a string stamped with a red wax seal"
+  },
+  {
+   "kind": "tag",
+   "id": "interest",
+   "name": "Ledger Tag",
+   "subject": "a paper tag on a string with a tiny ledger book and a plus sign made of coins"
+  },
+  {
+   "kind": "tag",
+   "id": "coupon",
+   "name": "Coupon Tag",
+   "subject": "a paper ticket with a dotted perforated line, a scissors cutting it, and a red sale star"
+  },
+  {
+   "kind": "tag",
+   "id": "reroll",
+   "name": "Lantern Tag",
+   "subject": "a paper tag on a string with a glowing red paper lantern painted on it"
+  },
+  {
+   "kind": "tag",
+   "id": "charter",
+   "name": "Seal of Office",
+   "subject": "a wax seal of office on a red ribbon"
+  },
+  {
+   "kind": "tag",
+   "id": "spirit_pack",
+   "name": "Spirit Tag",
+   "subject": "a paper tag on a string with a tiny teal booster pack"
+  },
+  {
+   "kind": "satchel",
+   "id": "plain",
+   "name": "Plain Satchel",
+   "subject": "a plain brown canvas satchel bag with a strap"
+  },
+  {
+   "kind": "satchel",
+   "id": "lantern",
+   "name": "Lantern Satchel",
+   "subject": "a satchel bag with a small glowing paper lantern hanging from its strap"
+  },
+  {
+   "kind": "satchel",
+   "id": "tide",
+   "name": "Tide Satchel",
+   "subject": "a blue satchel bag embroidered with waves and a crescent moon"
+  },
+  {
+   "kind": "satchel",
+   "id": "merchant",
+   "name": "Merchant's Purse",
+   "subject": "a plump red merchant's coin purse with gold coins spilling out"
+  },
+  {
+   "kind": "satchel",
+   "id": "gambler",
+   "name": "Gambler's Pouch",
+   "subject": "a black velvet gambler's pouch with dice tumbling out"
+  },
+  {
+   "kind": "satchel",
+   "id": "ascetic",
+   "name": "Ascetic's Bowl",
+   "subject": "a simple wooden alms bowl with a few tiles in it"
+  },
+  {
+   "kind": "satchel",
+   "id": "eclipse",
+   "name": "Eclipse Satchel",
+   "subject": "a dark satchel bag with an eclipse emblem, a black sun with a glowing ring"
+  },
+  {
+   "kind": "satchel",
+   "id": "scribe",
+   "name": "Scribe's Case",
+   "subject": "a long narrow lacquered black writing case, lid open, with calligraphy brushes and an ink stick inside"
+  },
+  {
+   "kind": "satchel",
+   "id": "festival",
+   "name": "Festival Satchel",
+   "subject": "a festive red satchel decorated with firecrackers and tassels"
+  },
+  {
+   "kind": "satchel",
+   "id": "pearl",
+   "name": "Pearl Satchel",
+   "subject": "a satchel bag with a shimmering pearl clasp"
+  },
+  {
+   "kind": "satchel",
+   "id": "pawn",
+   "name": "Pawnbroker's Chest",
+   "subject": "a small iron-banded pawnbroker's chest with a padlock"
+  },
+  {
+   "kind": "satchel",
+   "id": "fool",
+   "name": "Fool's Cup",
+   "subject": "a gold goblet cup with little jester bells hanging from its rim"
+  },
+  {
+   "kind": "satchel",
+   "id": "collector",
+   "name": "Collector's Box",
+   "subject": "an ornate wooden collector's box with a glowing rare tile inside"
+  },
+  {
+   "kind": "challenge",
+   "id": "ashless",
+   "name": "Ashless",
+   "subject": "a burnt-out match crossed out with a red stroke"
+  },
+  {
+   "kind": "challenge",
+   "id": "spirits_only",
+   "name": "Spirits Only",
+   "subject": "a glowing ghostly white spirit wisp with a small game tile inside it"
+  },
+  {
+   "kind": "challenge",
+   "id": "paper_moon",
+   "name": "Paper Moon",
+   "subject": "a flat paper cut-out crescent moon on a stick"
+  },
+  {
+   "kind": "challenge",
+   "id": "penny_pincher",
+   "name": "Penny Pincher",
+   "subject": "a single copper coin squeezed in a pinching pair of tweezers"
+  },
+  {
+   "kind": "challenge",
+   "id": "glass_loom",
+   "name": "Glass Loom",
+   "subject": "a cracked glass game tile"
+  },
+  {
+   "kind": "challenge",
+   "id": "fortunes_fool",
+   "name": "Fortune's Fool",
+   "subject": "a jester's hat with bells, with three paper fortune talismans tucked into it"
+  },
+  {
+   "kind": "achievement",
+   "id": "ACH_FIRST_TALLY",
+   "name": "First Thread",
+   "subject": "a single wooden spool of red thread with a small gold star"
+  },
+  {
+   "kind": "achievement",
+   "id": "ACH_NIGHT_2",
+   "name": "Dawn Breaks",
+   "subject": "a sunrise over a dark hill"
+  },
+  {
+   "kind": "achievement",
+   "id": "ACH_NIGHT_5",
+   "name": "Past Midnight",
+   "subject": "a clock face with the hands past midnight and a moon"
+  },
+  {
+   "kind": "achievement",
+   "id": "ACH_WIN",
+   "name": "Debt-Free",
+   "subject": "a torn-up debt contract with a gold seal"
+  },
+  {
+   "kind": "achievement",
+   "id": "ACH_DEBT_3",
+   "name": "Deep in Debt",
+   "subject": "a stack of three red debt slips"
+  },
+  {
+   "kind": "achievement",
+   "id": "ACH_DEBT_8",
+   "name": "Paid in Full",
+   "subject": "a heavy gold medal stamped PAID with a moon"
+  },
+  {
+   "kind": "achievement",
+   "id": "ACH_DEBT_6",
+   "name": "The Moon's Equal",
+   "subject": "a balance scale holding a coin and a moon, level"
+  },
+  {
+   "kind": "achievement",
+   "id": "ACH_ENDLESS_12",
+   "name": "Endless Night",
+   "subject": "an infinity sign made of night sky and stars"
+  },
+  {
+   "kind": "achievement",
+   "id": "ACH_SATCHELS_5",
+   "name": "Well Travelled",
+   "subject": "a stack of five travel bags"
+  },
+  {
+   "kind": "achievement",
+   "id": "ACH_DAILY_7",
+   "name": "Daily Devotion",
+   "subject": "a paper calendar page with a crescent moon"
+  },
+  {
+   "kind": "achievement",
+   "id": "ACH_CHALLENGE",
+   "name": "Rule Bender",
+   "subject": "a bent iron rule ruler"
+  },
+  {
+   "kind": "achievement",
+   "id": "ACH_CHALLENGES_ALL",
+   "name": "No Rule Unbroken",
+   "subject": "a broken chain with a gold crown"
+  },
+  {
+   "kind": "achievement",
+   "id": "ACH_SKIP_3",
+   "name": "Fashionably Late",
+   "subject": "a running clock with little wings"
+  },
+  {
+   "kind": "achievement",
+   "id": "ACH_TRAINING",
+   "name": "Apprentice Weaver",
+   "subject": "a small loom with a weaver's shuttle and a graduation tassel"
+  },
+  {
+   "kind": "achievement",
+   "id": "ACH_TALLY_10K",
+   "name": "Five Figures",
+   "subject": "a small pile of gold coins"
+  },
+  {
+   "kind": "achievement",
+   "id": "ACH_TALLY_100K",
+   "name": "Moonshot",
+   "subject": "a big heap of gold coins with a crescent moon behind"
+  },
+  {
+   "kind": "achievement",
+   "id": "ACH_TALLY_1M",
+   "name": "To the Moon",
+   "subject": "a rocket flying to the moon trailing gold coins"
+  },
+  {
+   "kind": "achievement",
+   "id": "ACH_ALL_LINES",
+   "name": "Full Loom",
+   "subject": "a small three by three grid of ivory game tiles with glowing gold lines across rows, columns and diagonals"
+  },
+  {
+   "kind": "achievement",
+   "id": "ACH_ECHO",
+   "name": "Perfect Echo",
+   "subject": "three identical game tiles in a row"
+  },
+  {
+   "kind": "achievement",
+   "id": "ACH_ECHO_3",
+   "name": "Hall of Mirrors",
+   "subject": "a hall of mirrors reflecting a tile many times"
+  },
+  {
+   "kind": "achievement",
+   "id": "ACH_OVERKILL",
+   "name": "Overpaid",
+   "subject": "a coin purse bursting open with coins exploding out"
+  },
+  {
+   "kind": "achievement",
+   "id": "ACH_ONE_TALLY",
+   "name": "One and Done",
+   "subject": "a single gold arrow hitting a bullseye"
+  },
+  {
+   "kind": "achievement",
+   "id": "ACH_CLUTCH",
+   "name": "Just in Time",
+   "subject": "an hourglass with its last grain of sand falling"
+  },
+  {
+   "kind": "achievement",
+   "id": "ACH_SPIRITS_5",
+   "name": "Haunted Satchel",
+   "subject": "five small ghostly spirit wisps around a satchel"
+  },
+  {
+   "kind": "achievement",
+   "id": "ACH_LEGENDARY",
+   "name": "Legend of the Market",
+   "subject": "a glowing legendary game tile with a golden halo"
+  },
+  {
+   "kind": "achievement",
+   "id": "ACH_SPIRIT_LV3",
+   "name": "Master Craft",
+   "subject": "a game tile with three gold stars above it"
+  },
+  {
+   "kind": "achievement",
+   "id": "ACH_FULL_RACK",
+   "name": "Full Rack",
+   "subject": "a wooden shelf full of little trinkets"
+  },
+  {
+   "kind": "achievement",
+   "id": "ACH_PATTERN_LV5",
+   "name": "Stargazer",
+   "subject": "a brass telescope pointing at five stars"
+  },
+  {
+   "kind": "achievement",
+   "id": "ACH_FORTUNES_10",
+   "name": "Fortune Favours",
+   "subject": "a fan of many yellow paper fortune talismans with red writing"
+  },
+  {
+   "kind": "achievement",
+   "id": "ACH_ALL_SEALS",
+   "name": "Signed and Sealed",
+   "subject": "four wax seals in red, gold, jade and indigo"
+  },
+  {
+   "kind": "achievement",
+   "id": "ACH_RICH",
+   "name": "Moneybags",
+   "subject": "a bulging bag of money with a gold coin"
+  },
+  {
+   "kind": "achievement",
+   "id": "ACH_THIN_BAG",
+   "name": "Less Is More",
+   "subject": "a nearly empty slim pouch"
+  },
+  {
+   "kind": "achievement",
+   "id": "ACH_CHARTERED",
+   "name": "By Royal Charter",
+   "subject": "a stack of royal charters with gold seals"
+  },
+  {
+   "kind": "achievement",
+   "id": "ACH_FAT_BAG",
+   "name": "Magpie",
+   "subject": "a magpie on an overstuffed bag of tiles"
+  },
+  {
+   "kind": "achievement",
+   "id": "ACH_FINALES",
+   "name": "Every Face of the Moon",
+   "subject": "three moon masks side by side"
+  },
+  {
+   "kind": "achievement",
+   "id": "ACH_ALL_COLLECTORS",
+   "name": "Seen Them All",
+   "subject": "a ring of small dark masks"
+  },
+  {
+   "kind": "achievement",
+   "id": "ACH_ALL_SPIRITS",
+   "name": "Curator of Spirits",
+   "subject": "a wooden display cabinet with glass doors full of small glowing game tiles"
+  },
+  {
+   "kind": "star",
+   "id": "echo",
+   "name": "The Twin Mirrors",
+   "subject": "a constellation of three identical stars mirrored in a round mirror, gold stars and thin lines on a small dark blue night disc"
+  },
+  {
+   "kind": "star",
+   "id": "triad",
+   "name": "The Three Sisters",
+   "subject": "a constellation of three bright stars in a triangle, gold stars and thin lines on a small dark blue night disc"
+  },
+  {
+   "kind": "star",
+   "id": "chain",
+   "name": "The Serpent",
+   "subject": "a constellation shaped like a winding serpent, gold stars and thin lines on a small dark blue night disc"
+  },
+  {
+   "kind": "star",
+   "id": "stair",
+   "name": "The Ladder",
+   "subject": "a constellation shaped like a ladder of stars, gold stars and thin lines on a small dark blue night disc"
+  },
+  {
+   "kind": "star",
+   "id": "thread",
+   "name": "The Loom",
+   "subject": "a constellation shaped like a loom with a thread, gold stars and thin lines on a small dark blue night disc"
+  },
+  {
+   "kind": "star",
+   "id": "pair",
+   "name": "The Lovers",
+   "subject": "a constellation of two stars joined by a heart-shaped line, gold stars on a small dark blue night disc"
+  },
+  {
+   "kind": "star",
+   "id": "prism",
+   "name": "The Lantern",
+   "subject": "a constellation shaped like a paper lantern, gold stars and thin lines on a small dark blue night disc"
   }
  ],
  "model": "recraftv4",

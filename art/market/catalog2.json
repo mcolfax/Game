@@ -1,0 +1,440 @@
+[
+ {
+  "kind": "tag",
+  "id": "purse",
+  "name": "Purse Tag",
+  "desc": "Gain $8 now."
+ },
+ {
+  "kind": "tag",
+  "id": "fortune",
+  "name": "Fortune Tag",
+  "desc": "Gain 2 random Fortunes (if you have room)."
+ },
+ {
+  "kind": "tag",
+  "id": "stars",
+  "name": "Star Tag",
+  "desc": "Level up 2 random patterns."
+ },
+ {
+  "kind": "tag",
+  "id": "gild",
+  "name": "Gilt Tag",
+  "desc": "3 random plain tiles in your bag become Gilded."
+ },
+ {
+  "kind": "tag",
+  "id": "seal",
+  "name": "Wax Tag",
+  "desc": "2 random tiles in your bag gain a random Wax Seal."
+ },
+ {
+  "kind": "tag",
+  "id": "interest",
+  "name": "Ledger Tag",
+  "desc": "Your next round pays double interest."
+ },
+ {
+  "kind": "tag",
+  "id": "coupon",
+  "name": "Coupon Tag",
+  "desc": "Next market: the first trinket and the first Spirit Tile on offer are free."
+ },
+ {
+  "kind": "tag",
+  "id": "reroll",
+  "name": "Lantern Tag",
+  "desc": "Next market: your first 3 rerolls are free."
+ },
+ {
+  "kind": "tag",
+  "id": "charter",
+  "name": "Seal of Office",
+  "desc": "Next market: the Charter costs $5 less."
+ },
+ {
+  "kind": "tag",
+  "id": "spirit_pack",
+  "name": "Spirit Tag",
+  "desc": "Next market: a free Spirit Pack."
+ },
+ {
+  "kind": "satchel",
+  "id": "plain",
+  "name": "Plain Satchel",
+  "desc": "Coins, Moons and Knots, 1 to 9. The honest way to owe the Moon."
+ },
+ {
+  "kind": "satchel",
+  "id": "lantern",
+  "name": "Lantern Satchel",
+  "desc": "Start with a random common Spirit Tile and +1 Spirit slot."
+ },
+ {
+  "kind": "satchel",
+  "id": "tide",
+  "name": "Tide Satchel",
+  "desc": "No Knots. Two of every Moon. Threads, Chains and Echoes come easily."
+ },
+ {
+  "kind": "satchel",
+  "id": "merchant",
+  "name": "Merchant's Purse",
+  "desc": "Start with $14, but every tithe is $3 higher."
+ },
+ {
+  "kind": "satchel",
+  "id": "gambler",
+  "name": "Gambler's Pouch",
+  "desc": "Adds 2 wild Omen tiles and starts with the Stray Cat trinket. Hand size −1."
+ },
+ {
+  "kind": "satchel",
+  "id": "ascetic",
+  "name": "Ascetic's Bowl",
+  "desc": "Only tiles 1 to 6 (18 tiles): a thin bag that redraws your best tiles often. +1 Burn every round. All debts ×1.25."
+ },
+ {
+  "kind": "satchel",
+  "id": "eclipse",
+  "name": "Eclipse Satchel",
+  "desc": "Start with a random uncommon Spirit in the Eclipse edition. All debts ×1.1."
+ },
+ {
+  "kind": "satchel",
+  "id": "scribe",
+  "name": "Scribe's Case",
+  "desc": "Every starting tile is Inked (+20 Chips when it scores). All debts ×1.45."
+ },
+ {
+  "kind": "satchel",
+  "id": "festival",
+  "name": "Festival Satchel",
+  "desc": "The Night Market has a third Spirit stall and Spirit Tiles cost $2 less. +1 Spirit slot."
+ },
+ {
+  "kind": "satchel",
+  "id": "pearl",
+  "name": "Pearl Satchel",
+  "desc": "Editions turn up three times as often, on everything."
+ },
+ {
+  "kind": "satchel",
+  "id": "pawn",
+  "name": "Pawnbroker's Chest",
+  "desc": "Start with $2, but interest is capped at $10 instead of $5."
+ },
+ {
+  "kind": "satchel",
+  "id": "fool",
+  "name": "Fool's Cup",
+  "desc": "Market rerolls always cost $1. One extra Omen in the bag."
+ },
+ {
+  "kind": "satchel",
+  "id": "collector",
+  "name": "Collector's Box",
+  "desc": "Start with a random Rare Spirit Tile. −1 Burn every round."
+ },
+ {
+  "kind": "challenge",
+  "id": "ashless",
+  "name": "Ashless",
+  "desc": "No Burns, ever. Play the hand you are dealt."
+ },
+ {
+  "kind": "challenge",
+  "id": "spirits_only",
+  "name": "Spirits Only",
+  "desc": "The trinket stalls are shut. Your Spirit Tiles must carry you."
+ },
+ {
+  "kind": "challenge",
+  "id": "paper_moon",
+  "name": "Paper Moon",
+  "desc": "Patterns never level up. Win on tiles, Spirits and trinkets."
+ },
+ {
+  "kind": "challenge",
+  "id": "penny_pincher",
+  "name": "Penny Pincher",
+  "desc": "Start broke and earn no interest. Every coin is earned."
+ },
+ {
+  "kind": "challenge",
+  "id": "glass_loom",
+  "name": "Glass Loom",
+  "desc": "Every tile is Glass: huge Mult, but your bag breaks as you play."
+ },
+ {
+  "kind": "challenge",
+  "id": "fortunes_fool",
+  "name": "Fortune's Fool",
+  "desc": "A Fortune for every Night, but a smaller hand."
+ },
+ {
+  "kind": "achievement",
+  "id": "ACH_FIRST_TALLY",
+  "name": "First Thread",
+  "desc": "Tally for the first time."
+ },
+ {
+  "kind": "achievement",
+  "id": "ACH_NIGHT_2",
+  "name": "Dawn Breaks",
+  "desc": "Survive your first Night."
+ },
+ {
+  "kind": "achievement",
+  "id": "ACH_NIGHT_5",
+  "name": "Past Midnight",
+  "desc": "Reach Night 5."
+ },
+ {
+  "kind": "achievement",
+  "id": "ACH_WIN",
+  "name": "Debt-Free",
+  "desc": "Win a run."
+ },
+ {
+  "kind": "achievement",
+  "id": "ACH_DEBT_3",
+  "name": "Deep in Debt",
+  "desc": "Win on Debt 3 or higher."
+ },
+ {
+  "kind": "achievement",
+  "id": "ACH_DEBT_8",
+  "name": "Paid in Full",
+  "desc": "Win on Debt 8."
+ },
+ {
+  "kind": "achievement",
+  "id": "ACH_DEBT_6",
+  "name": "The Moon's Equal",
+  "desc": "Win on Debt 6."
+ },
+ {
+  "kind": "achievement",
+  "id": "ACH_ENDLESS_12",
+  "name": "Endless Night",
+  "desc": "Reach Night 12 in Endless mode."
+ },
+ {
+  "kind": "achievement",
+  "id": "ACH_SATCHELS_5",
+  "name": "Well Travelled",
+  "desc": "Win with 5 different satchels."
+ },
+ {
+  "kind": "achievement",
+  "id": "ACH_DAILY_7",
+  "name": "Daily Devotion",
+  "desc": "Play the Daily Moon on 7 different days."
+ },
+ {
+  "kind": "achievement",
+  "id": "ACH_CHALLENGE",
+  "name": "Rule Bender",
+  "desc": "Win a Challenge run."
+ },
+ {
+  "kind": "achievement",
+  "id": "ACH_CHALLENGES_ALL",
+  "name": "No Rule Unbroken",
+  "desc": "Win every Challenge run."
+ },
+ {
+  "kind": "achievement",
+  "id": "ACH_SKIP_3",
+  "name": "Fashionably Late",
+  "desc": "Skip 3 rounds for Tags in one run."
+ },
+ {
+  "kind": "achievement",
+  "id": "ACH_TRAINING",
+  "name": "Apprentice Weaver",
+  "desc": "Finish every Training lesson."
+ },
+ {
+  "kind": "achievement",
+  "id": "ACH_TALLY_10K",
+  "name": "Five Figures",
+  "desc": "Score 10,000 in one Tally."
+ },
+ {
+  "kind": "achievement",
+  "id": "ACH_TALLY_100K",
+  "name": "Moonshot",
+  "desc": "Score 100,000 in one Tally."
+ },
+ {
+  "kind": "achievement",
+  "id": "ACH_TALLY_1M",
+  "name": "To the Moon",
+  "desc": "Score 1,000,000 in one Tally."
+ },
+ {
+  "kind": "achievement",
+  "id": "ACH_ALL_LINES",
+  "name": "Full Loom",
+  "desc": "Score all 8 lines in one Tally."
+ },
+ {
+  "kind": "achievement",
+  "id": "ACH_ECHO",
+  "name": "Perfect Echo",
+  "desc": "Score an Echo (three identical tiles)."
+ },
+ {
+  "kind": "achievement",
+  "id": "ACH_ECHO_3",
+  "name": "Hall of Mirrors",
+  "desc": "Score 3 Echoes in one Tally."
+ },
+ {
+  "kind": "achievement",
+  "id": "ACH_OVERKILL",
+  "name": "Overpaid",
+  "desc": "Score 10× a round's whole debt in one Tally."
+ },
+ {
+  "kind": "achievement",
+  "id": "ACH_ONE_TALLY",
+  "name": "One and Done",
+  "desc": "Pay a Collector round with your first Tally."
+ },
+ {
+  "kind": "achievement",
+  "id": "ACH_CLUTCH",
+  "name": "Just in Time",
+  "desc": "Pay a Collector round on your very last Tally."
+ },
+ {
+  "kind": "achievement",
+  "id": "ACH_SPIRITS_5",
+  "name": "Haunted Satchel",
+  "desc": "Own 5 Spirit Tiles at once."
+ },
+ {
+  "kind": "achievement",
+  "id": "ACH_LEGENDARY",
+  "name": "Legend of the Market",
+  "desc": "Own a legendary Spirit Tile."
+ },
+ {
+  "kind": "achievement",
+  "id": "ACH_SPIRIT_LV3",
+  "name": "Master Craft",
+  "desc": "Raise a Spirit Tile to level 3."
+ },
+ {
+  "kind": "achievement",
+  "id": "ACH_FULL_RACK",
+  "name": "Full Rack",
+  "desc": "Fill every trinket slot."
+ },
+ {
+  "kind": "achievement",
+  "id": "ACH_PATTERN_LV5",
+  "name": "Stargazer",
+  "desc": "Raise a pattern to level 5."
+ },
+ {
+  "kind": "achievement",
+  "id": "ACH_FORTUNES_10",
+  "name": "Fortune Favours",
+  "desc": "Use 10 Fortunes in one run."
+ },
+ {
+  "kind": "achievement",
+  "id": "ACH_ALL_SEALS",
+  "name": "Signed and Sealed",
+  "desc": "Own tiles with all 4 kinds of Wax Seal."
+ },
+ {
+  "kind": "achievement",
+  "id": "ACH_RICH",
+  "name": "Moneybags",
+  "desc": "Hold $50 at once."
+ },
+ {
+  "kind": "achievement",
+  "id": "ACH_THIN_BAG",
+  "name": "Less Is More",
+  "desc": "Get your bag down to 20 tiles or fewer."
+ },
+ {
+  "kind": "achievement",
+  "id": "ACH_CHARTERED",
+  "name": "By Royal Charter",
+  "desc": "Sign 5 Charters in one run."
+ },
+ {
+  "kind": "achievement",
+  "id": "ACH_FAT_BAG",
+  "name": "Magpie",
+  "desc": "Grow your bag to 40 tiles or more."
+ },
+ {
+  "kind": "achievement",
+  "id": "ACH_FINALES",
+  "name": "Every Face of the Moon",
+  "desc": "Beat all three final Collectors."
+ },
+ {
+  "kind": "achievement",
+  "id": "ACH_ALL_COLLECTORS",
+  "name": "Seen Them All",
+  "desc": "Meet every Collector."
+ },
+ {
+  "kind": "achievement",
+  "id": "ACH_ALL_SPIRITS",
+  "name": "Curator of Spirits",
+  "desc": "See every Spirit Tile."
+ },
+ {
+  "kind": "star",
+  "id": "echo",
+  "name": "The Twin Mirrors",
+  "desc": "Echo: Three identical tiles"
+ },
+ {
+  "kind": "star",
+  "id": "triad",
+  "name": "The Three Sisters",
+  "desc": "Triad: Three of the same number"
+ },
+ {
+  "kind": "star",
+  "id": "chain",
+  "name": "The Serpent",
+  "desc": "Chain: Consecutive numbers, one suit"
+ },
+ {
+  "kind": "star",
+  "id": "stair",
+  "name": "The Ladder",
+  "desc": "Stair: Consecutive numbers, any suits"
+ },
+ {
+  "kind": "star",
+  "id": "thread",
+  "name": "The Loom",
+  "desc": "Thread: All one suit"
+ },
+ {
+  "kind": "star",
+  "id": "pair",
+  "name": "The Lovers",
+  "desc": "Pair: Two of the same number"
+ },
+ {
+  "kind": "star",
+  "id": "prism",
+  "name": "The Lantern",
+  "desc": "Prism: One of each suit"
+ }
+]
