@@ -888,7 +888,11 @@ document.addEventListener('pointermove', (e) => {
     hideTip();
     const rect = d.src.getBoundingClientRect();
     d.ghost = d.src.cloneNode(true) as HTMLElement;
+    // The copy must not replay the hand's deal-in animation (it would override the transform below and swoop in from the screen's corner).
+    d.ghost.classList.remove('fresh', 'sel', 'dragging');
     d.ghost.classList.add('drag-ghost');
+    d.ghost.style.animation = 'none';
+    d.ghost.style.transition = 'none';
     d.ghost.style.width = `${rect.width}px`;
     d.ghost.style.height = `${rect.height}px`;
     document.body.appendChild(d.ghost);
@@ -932,7 +936,16 @@ window.addEventListener('keydown', (e) => {
     if (e.key === 'Enter') startRun();
     return;
   }
-  if (e.key === 'Escape' && S.ui.modal && S.ui.modal !== 'welcome') { S.ui.modal = null; render(); return; }
+  if (e.key === 'Escape' && S.ui.modal && S.ui.modal !== 'welcome') {
+    // Rules opened from the pause menu go back to it (like their "← Back" button); every other sheet just closes.
+    S.ui.modal = S.ui.modal === 'help' && S.ui.helpFromPause ? 'pause' : null;
+    S.ui.helpFromPause = false;
+    S.ui.pendingChallenge = null;
+    render();
+    return;
+  }
+  // Menu sub-screens (New Run, Training, Collection, Records, Challenges): Esc / the controller's B goes back to the main menu.
+  if (e.key === 'Escape' && !S.ui.modal && S.ui.ware === null && ['setup', 'training', 'collection', 'records', 'challenges'].includes(S.screen)) { act('menu', document.body, e); return; }
   if (e.key === 'Escape' && S.ui.ware !== null) { S.ui.ware = null; render(); return; }
   // Desktop app: Esc with nothing open leaves fullscreen (then the window closes like any other); F11 toggles it.
   // A controller's B button sends a synthetic Escape, which must not do this.

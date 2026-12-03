@@ -60,7 +60,9 @@ function paint(announce = false): void {
   if (el) {
     el.classList.add('pad-focus');
     if (announce) el.dispatchEvent(new CustomEvent('padfocus', { bubbles: true })); // the title screen's Moon reacts to pad moves
-    el.scrollIntoView({ block: 'nearest', inline: 'nearest' });
+    // Only follow the highlight when the player moved it. The default highlight (a sheet's "Got it" button sits at the
+    // bottom of a long one) and re-renders must not scroll a sheet away from its top.
+    if (announce) el.scrollIntoView({ block: 'nearest', inline: 'nearest' });
   }
 }
 
