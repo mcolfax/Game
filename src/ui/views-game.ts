@@ -126,20 +126,28 @@ export function projectionHtml(r: RunState, res?: { chips: number; mult: number;
     </div>${total}</div>`;
 }
 
+/** A row of small drawn marks (tally sticks, flames): what is left, at a glance. */
+function pips(n: number, cls: string, max = 8): string {
+  if (n <= 0) return '<em class="pip-none">none left</em>';
+  return n <= max ? `<i class="${cls}"></i>`.repeat(n) : `<i class="${cls}"></i><em>×${n}</em>`;
+}
+
 function leftPanel(r: RunState): string {
   const f = Math.min(1, r.score / Math.max(1, r.target));
   return `<aside class="panel left">
     ${hourCard(r)}
-    <div class="ledger" title="Pay the round's debt before your Tallies run out. The moon fills as you pay.">
-      <span class="ledger-moon">${moonPhaseSvg(f, { size: 54, mood: moonMood(r) })}</span>
-      <div class="ledger-nums"><label>Owed this round</label>
-        <div class="ledger-line"><b id="score" class="score">${fmt(r.score)}</b><span class="of">/</span><b class="target">${fmt(r.target)}</b></div></div>
+    <div class="slip">
+      <div class="ledger" title="Pay the round's debt before your Tallies run out. The moon fills as you pay.">
+        <span class="ledger-moon">${moonPhaseSvg(f, { size: 54, mood: moonMood(r) })}</span>
+        <div class="ledger-nums"><label>Owed this round</label>
+          <div class="ledger-line"><b id="score" class="score">${fmt(r.score)}</b><span class="of">/</span><b class="target">${fmt(r.target)}</b></div></div>
+      </div>
+      ${projectionHtml(r)}
     </div>
-    ${projectionHtml(r)}
-    <div class="counters">
-      <div title="Tallies left: each one scores the Loom"><i class="ci ci-tally" aria-hidden="true"></i><b class="c-tally">${r.talliesLeft}</b><label>Tallies</label></div>
-      <div title="Burns left: swap out tiles from your hand"><i class="ci ci-burn" aria-hidden="true"></i><b class="c-burn">${r.burnsLeft}</b><label>Burns</label></div>
-      <div title="Your gold"><i class="ci ci-purse" aria-hidden="true"></i><b class="c-gold" id="gold">$${r.gold}</b><label>Purse</label></div>
+    <div class="counters ledger-rows">
+      <div title="Tallies left: each one scores the Loom"><label>Tallies</label><span class="pips">${pips(r.talliesLeft, 'pip-tally')}</span><b class="c-tally">${r.talliesLeft}</b></div>
+      <div title="Burns left: swap out tiles from your hand"><label>Burns</label><span class="pips">${pips(r.burnsLeft, 'pip-burn')}</span><b class="c-burn">${r.burnsLeft}</b></div>
+      <div title="Your gold"><label>Purse</label><span class="pips"><i class="pip-coin"></i></span><b class="c-gold" id="gold">$${r.gold}</b></div>
     </div>
     <div class="tithe">Tithe due at dawn: <b>$${titheFor(r, r.night)}</b></div>
     ${fortuneTray(r)}
