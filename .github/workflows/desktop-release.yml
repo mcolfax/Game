@@ -32,7 +32,9 @@ jobs:
         run: |
           version=$(node -p "require('./package.json').version")
           echo "version=$version" >> "$GITHUB_OUTPUT"
-          if git ls-remote --exit-code --tags https://github.com/mcolfax/debt-to-the-moon-releases "refs/tags/v$version" >/dev/null; then
+          # Released means the update file lists the Mac and Windows builds; a bare or half-built release is rebuilt.
+          url="https://github.com/mcolfax/debt-to-the-moon-releases/releases/download/v$version/latest.json"
+          if curl -sfL "$url" -o latest.json && node -e "const p=require('./latest.json').platforms||{}; process.exit(p['darwin-aarch64']&&p['windows-x86_64']?0:1)"; then
             echo "released=true" >> "$GITHUB_OUTPUT"; echo "v$version is already released, nothing to do."
           else
             echo "released=false" >> "$GITHUB_OUTPUT"; echo "Building v$version."
@@ -49,6 +51,7 @@ jobs:
           V: ${{ needs.check.outputs.version }}
         run: |
           if [ -z "$GH_TOKEN" ]; then echo "::error::The RELEASES_TOKEN secret is missing or empty."; exit 1; fi
+          if gh release view "v$V" -R mcolfax/debt-to-the-moon-releases >/dev/null 2>&1; then echo "v$V exists, adding files to it."; exit 0; fi
           # Report GitHub's exact answer as an annotation, so a bad token says why.
           if ! out=$(gh release create "v$V" -R mcolfax/debt-to-the-moon-releases --title "Debt to the Moon v$V" \
             --notes "Download the file for your computer below. Already installed? The game updates itself on launch." 2>&1); then
