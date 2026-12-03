@@ -25,6 +25,7 @@ import { TAG_BY_ID } from '../game/tags';
 import { tileHtml, trinketInfoHtml, trinketSlotHtml, spiritInfoHtml, ENH_INFO, SUIT_NAME, tileName, g, fortuneInfoHtml } from './components';
 import { moonArt, moonPath, moonPhaseSvg, type MoonMood } from './icons';
 import { failCause, failQuip } from './moon-talk';
+import { collectorExit } from './collector-lines';
 import { dailyReach, prettyDay, boardHtml as dailyBoardHtml } from './views-menu';
 import { touchUI } from './input';
 import { playtestMode } from './playtest';
@@ -332,17 +333,48 @@ function moonLedger(r: RunState): string {
   </div>`;
 }
 
+// The payout tallies itself line by line. The screen is rebuilt on every state change, so the clock lives here:
+// a rebuild mid-tally carries on from where it was (negative delays), and a finished tally stays finished.
+const TALLY_STEP = 420;
+let tallyClock = { key: '', t0: 0 };
+
+/** One line of the tally: its label, the number it counts up to (ui/tally.ts), and when (ms) it appears. */
+function tallyRow(cls: string, label: string, value: number, pre: string, at: number, post = ''): string {
+  return `<li class="tr ${cls}" style="--at:${at}ms"><span>${label}</span><i></i><b class="num" data-to="${value}" data-pre="${pre}" data-post="${post}" data-at="${at}">${pre}${fmt(value)}${post}</b></li>`;
+}
+
 function rewardOverlay(r: RunState): string {
   const rw = r.reward!;
   const after = r.gold + rw.total;
-  return `<div class="overlay"><div class="sheet reward">
-    ${r.tutorial ? '' : moonLedger(r)}
-    <h2>${r.hour === 2 ? 'The Collector is Paid' : `${HOUR_NAMES[r.hour]} Settled`}</h2>
-    <p class="sub">Paid ${fmt(r.score)} against a debt of ${fmt(r.target)}</p>
-    <ul class="earnings">${rw.lines.map((l) => `<li><span>${l.label}</span><b>+$${l.amount}</b></li>`).join('')}</ul>
-    <div class="earn-total"><span>Earned</span><b>+$${rw.total}</b></div>
-    ${rw.tithe ? `<div class="tithe-pay ${after < rw.tithe ? 'short' : ''}"><span>The Moon's tithe</span><b>−$${rw.tithe}</b></div>
-      <p class="sub">${after < rw.tithe ? 'You cannot cover it…' : `You'll have $${after - rw.tithe} left.`}</p>` : ''}
+  const boss = r.hour === 2 ? BOSS_BY_ID[r.bossId] : undefined;
+  const key = `${r.seedText}.${r.night}.${r.hour}.${r.stats.tallies}`;
+  if (tallyClock.key !== key) tallyClock = { key, t0: performance.now() };
+  const elapsed = performance.now() - tallyClock.t0;
+  // Opening beats: the stamp, then the lines.
+  let at = boss ? 700 : 150;
+  const rows: string[] = [];
+  const next = () => { const t = at; at += TALLY_STEP; return t; };
+  rows.push(tallyRow('debt', 'Debt paid', r.score, '', next(), ` of ${fmt(r.target)}`));
+  for (const l of rw.lines) rows.push(tallyRow('', l.label, l.amount, '+$', next()));
+  rows.push(tallyRow('tot', 'Earned', rw.total, '+$', next()));
+  rows.push(tallyRow('purse', 'In your purse', after, '$', next()));
+  if (rw.tithe) {
+    rows.push(tallyRow('tithe', "The Moon's tithe", rw.tithe, '−$', next()));
+    rows.push(after < rw.tithe ? tallyRow('short', 'You cannot cover it', rw.tithe - after, '$', next(), ' short') : tallyRow('left', 'You will have left', after - rw.tithe, '$', next()));
+  }
+  const done = elapsed > at + 600;
+  const exit = boss ? collectorExit(boss.id) : null;
+  const moons = boss ? `<ol class="rw-moons" aria-label="Night ${r.night} of ${NIGHTS} paid">${Array.from({ length: NIGHTS }, (_, i) => `<li class="${i < r.night ? 'on' : ''}"><svg viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="40" class="dk"/>${i < r.night ? `<path d="${moonPath(1)}" class="lit"/>` : ''}</svg></li>`).join('')}</ol>` : '';
+  return `<div class="overlay"><div class="sheet reward ${boss ? 'rw-collector' : ''} ${done ? 'rw-done' : ''}" data-el="${Math.round(elapsed)}" style="--el:${Math.round(elapsed)}ms">
+    ${boss ? `<div class="rw-eyebrow">Night ${r.night} of ${NIGHTS} · Collector paid</div>
+      <div class="rw-pic">${collectorPic(boss.id, `<span class="rw-glyph">${g(boss.glyph)}</span>`, 'lg')}<span class="rw-stamp" style="--at:350ms">SENT HOME</span></div>
+      <h2>${boss.name}</h2>
+      <p class="rw-say">“${exit!.say}”</p>
+      <p class="rw-lift"><b>Their rule, lifted:</b> ${exit!.lifted}</p>
+      <div class="rw-track"><div class="cap"><span>The eight nights</span><span>${r.night} paid</span></div>${moons}</div>
+      <hr class="rw-rule">`
+      : `${r.tutorial ? '' : moonLedger(r)}<h2>${HOUR_NAMES[r.hour]} Settled</h2>`}
+    <ul class="tally">${rows.join('')}</ul>
     <button class="btn primary big" data-act="collect">${rw.tithe ? (after < rw.tithe ? 'Face the Moon' : 'Pay the Tithe') : 'To the Night Market'}</button>
   </div></div>`;
 }

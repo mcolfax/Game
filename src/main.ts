@@ -28,6 +28,7 @@ import { menuView, setupView, trainingView, collectionView, recordsView, challen
 import { coachHtml, tutAdvance, tutEvent, tutNext, tutHighlight, startLesson } from './ui/tutorial';
 import { tipContent } from './ui/components';
 import { initInputSensing } from './ui/input';
+import { playTally } from './ui/tally';
 import { initGamepad, padAfterRender } from './ui/gamepad';
 import { startMarketSwirl } from './ui/swirl';
 import { startMarketTextFit } from './ui/fit';
@@ -242,6 +243,7 @@ function render() {
     if (r.phase === 'reward') playMoonLedger(`${r.seedText}|${r.night}|${r.hour}`);
   }
   padAfterRender();
+  playTally();
   renderCoach();
 }
 
