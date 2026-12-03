@@ -5,7 +5,7 @@ import { playtestMode, isPlaytestOwner, GAME_VERSION, hasBoard } from './playtes
 import { BOSS_BY_ID as BOSSES_BY_ID } from '../game/bosses';
 import { SPIRITS } from '../game/spirits';
 import { TRINKETS } from '../game/trinkets';
-import { BOSSES } from '../game/bosses';
+import { BOSSES, BOSS_TIPS } from '../game/bosses';
 import { FORTUNES } from '../game/fortunes';
 import { SEALS, SEAL_IDS } from '../game/seals';
 import { EDITIONS } from '../game/editions';
@@ -16,7 +16,7 @@ import { fmt } from '../game/scoring';
 import { loadRun, type Profile } from '../game/profile';
 import { UNLOCKS, isUnlocked, unlockFor, unlockKey, unlockName, unlockGlyph, KIND_LABEL, type UnlockDef } from '../game/unlocks';
 import type { Edition } from '../game/types';
-import { S, type CollectionTab } from './store';
+import { S, type CollectionTab, type RecordsTab } from './store';
 import { g, spiritInfoHtml, trinketInfoHtml, fortuneInfoHtml, ENH_INFO, esc as escHtml } from './components';
 import { moonArt, moonPath, suitInked } from './icons';
 import { talk as talkState, talkBubbleHtml, type TalkKey } from './moon-talk';
@@ -40,11 +40,6 @@ function debtSticker(p: Profile, satchelId: string): string {
 
 function lockedCard(u: UnlockDef, p: Profile): string {
   return `<div class="coll-card locked-card"><div class="info"><div class="info-head"><span class="info-glyph">⊘</span><div><b>Locked ${KIND_LABEL[u.kind]}</b><small>Unlock: ${u.cond}</small></div></div>${progressHtml(u, p)}</div></div>`;
-}
-
-/** A collection entry the player hasn't come across yet: a dark silhouette and "???", nothing given away. */
-function mysteryCard(art: string, label: string, hint = 'Not yet found'): string {
-  return `<div class="coll-card mystery"><div class="info"><div class="info-head"><span class="info-glyph mystery-art">${art}</span><div><b>???</b><small>${label}</small></div></div><p class="mystery-hint">${hint}</p></div></div>`;
 }
 
 function backBar(title: string): string {
@@ -130,7 +125,7 @@ export function challengesView(): string {
       <button class="btn primary" data-act="start-challenge" data-id="${c.id}">Play</button>
     </li>`;
   }).join('');
-  return `<div class="screen menu-screen">
+  return `<div class="screen menu-screen challenges-screen">
     ${backBar('Challenges')}
     <section class="training">
       <p class="sub">Fixed rules that bend one part of the game hard. Each is played at Debt 1 with a set satchel. Wins here don't unlock Debts, but they are kept in your Records.</p>
@@ -150,7 +145,8 @@ export function setupView(): string {
   const satchels = SATCHELS.map((s) => {
     const open = isUnlocked(p, 'satchel', s.id);
     const u = unlockFor('satchel', s.id);
-    return `<button class="satchel ${open ? '' : 'locked'} ${st.satchelId === s.id ? 'chosen' : ''}" ${open ? `data-act="pick-satchel" data-id="${s.id}"` : 'disabled'}>
+    // Locked satchels can be picked out too, to read how to unlock them; Begin starts with the last open one chosen.
+    return `<button class="satchel ${open ? '' : 'locked'} ${st.satchelId === s.id && open ? 'chosen' : ''} ${S.ui.setupPeek === s.id ? 'peek' : ''}" data-act="${open ? 'pick-satchel' : 'peek-satchel'}" data-id="${s.id}">
       ${open ? debtSticker(p, s.id) : ''}
       <span class="sat-glyph">${open ? artIcon('satchel', s.id, g(s.glyph)) : '⊘'}</span>
       <b>${open ? s.name : '???'}</b>
@@ -158,18 +154,27 @@ export function setupView(): string {
       ${!open && u ? progressHtml(u, p) : ''}
     </button>`;
   }).join('');
+  const peek = S.ui.setupPeek ? SATCHELS.find((s) => s.id === S.ui.setupPeek) : null;
+  const shown = peek ?? SATCHEL_BY_ID[st.satchelId] ?? SATCHELS[0];
+  const shownOpen = isUnlocked(p, 'satchel', shown.id);
+  const shownUnlock = unlockFor('satchel', shown.id);
+  const satchelDetail = `<div class="satchel-detail ${shownOpen ? '' : 'locked'}">
+      <span class="sat-glyph">${shownOpen ? artIcon('satchel', shown.id, g(shown.glyph)) : '⊘'}</span>
+      <div><b>${shownOpen ? shown.name : '??? · Locked'}</b><p>${shownOpen ? shown.desc : `Unlock: ${shownUnlock?.cond ?? ''}`}</p>${!shownOpen && shownUnlock ? progressHtml(shownUnlock, p) : ''}</div>
+    </div>`;
   const debts = DEBTS.map((d) => {
     const open = d.level <= p.maxDebt;
     return `<button class="debt ${open ? '' : 'locked'} ${st.debt === d.level ? 'chosen' : ''}" ${open ? `data-act="pick-debt" data-lv="${d.level}"` : 'disabled'} title="${d.desc}">
       <b>${d.level}</b><span>${open ? d.name : 'Locked'}</span></button>`;
   }).join('');
   const chosenDebts = DEBTS.filter((d) => d.level <= st.debt && d.level > 1);
-  return `<div class="screen menu-screen">
+  return `<div class="screen menu-screen setup-screen">
     ${backBar('New Run')}
     <section class="setup">
       <h2>Choose a Satchel</h2>
       <p class="sub">Your starting bag of tiles. Win with a satchel to unlock a new one. The ☾ sticker shows the highest Debt you have won with it.</p>
       <div class="satchels">${satchels}</div>
+      ${satchelDetail}
       <h2>Choose your Debt</h2>
       <p class="sub">Higher Debts stack extra rules. Win at your highest Debt to unlock the next.</p>
       <div class="debts">${debts}</div>
@@ -182,20 +187,9 @@ export function setupView(): string {
   </div>`;
 }
 
-export function trainingView(): string {
-  const done = new Set(S.profile.lessonsDone);
-  const nextIdx = LESSONS.findIndex((l) => !done.has(l.id));
-  const items = LESSONS.map((l, i) => `<li class="lesson ${done.has(l.id) ? 'done' : ''} ${i === nextIdx ? 'next' : ''}">
-      <span class="ln">${done.has(l.id) ? '✓' : i + 1}</span>
-      <div><b>${l.title}</b><p>${l.blurb}</p></div>
-      <button class="btn ${i === nextIdx ? 'primary' : ''}" data-act="start-lesson" data-id="${l.id}">${done.has(l.id) ? 'Replay' : 'Start'}</button>
-    </li>`).join('');
-  return `<div class="screen menu-screen">
-    ${backBar('Training Grounds')}
-    <section class="training">
-      <p class="sub">Short hands-on lessons with a guide. Each uses a fixed setup so you can focus on one idea. Replay any of them whenever you like — nothing here affects your runs.</p>
-      <ol class="lessons">${items}</ol>
-      <div class="ref">
+/** Chips, Mult, scoring order, enhancements, editions and economy at a glance. On the stage it opens in a window. */
+export function quickRefHtml(): string {
+  return `<div class="ref">
         <h2>Quick Reference</h2>
         <div class="ref-grid">
           <div><h4>Scoring order</h4><ol class="small">
@@ -207,9 +201,100 @@ export function trainingView(): string {
           <div><h4>Editions</h4><ul class="small">${(['gilt', 'lacquer', 'moonlit', 'eclipse'] as Edition[]).map((e) => `<li><b>${EDITIONS[e].name}</b> — tile: ${EDITIONS[e].tileDesc} trinket: ${EDITIONS[e].trinketDesc}</li>`).join('')}</ul></div>
           <div><h4>Economy</h4><ul class="small"><li>Rounds pay $3 / $4 / $6</li><li>+$1 per unused Tally</li><li>Interest: $1 per $5 held, max $5</li><li>Tithe due after every Collector</li></ul></div>
         </div>
-      </div>
+      </div>`;
+}
+
+export function trainingView(): string {
+  const done = new Set(S.profile.lessonsDone);
+  const nextIdx = LESSONS.findIndex((l) => !done.has(l.id));
+  const items = LESSONS.map((l, i) => `<li class="lesson ${done.has(l.id) ? 'done' : ''} ${i === nextIdx ? 'next' : ''}">
+      <span class="ln">${done.has(l.id) ? '✓' : i + 1}</span>
+      <div><b>${l.title}</b><p>${l.blurb}</p></div>
+      <button class="btn ${i === nextIdx ? 'primary' : ''}" data-act="start-lesson" data-id="${l.id}">${done.has(l.id) ? 'Replay' : 'Start'}</button>
+    </li>`).join('');
+  return `<div class="screen menu-screen training-screen">
+    ${backBar('Training Grounds')}
+    <section class="training">
+      <p class="sub">Short hands-on lessons with a guide. Each uses a fixed setup so you can focus on one idea. Replay any of them whenever you like — nothing here affects your runs.</p>
+      <ol class="lessons">${items}</ol>
+      <button class="btn quick-ref-btn" data-act="quick-ref">Quick Reference</button>
+      <div class="ref-inline">${quickRefHtml()}</div>
     </section>
   </div>`;
+}
+
+/** One entry in the collection binder: a small tile on the page, and its full details when picked. */
+interface BinderEntry { key: string; icon: string; name: string; sub: string; cls: string; detail: () => string }
+
+/** Entries shown per page: the grid always fits the screen, so nothing scrolls. */
+function binderPageSize(list: boolean): number {
+  const small = document.documentElement.classList.contains('stage-small');
+  const staged = document.documentElement.classList.contains('staged');
+  if (list) return small ? 6 : staged ? 8 : 10;
+  return small ? 18 : staged ? 24 : 24;
+}
+
+function pager(page: number, pages: number): string {
+  if (pages <= 1) return '';
+  return `<nav class="binder-pager">
+    <button class="btn mini-btn" data-act="col-page" data-n="${page - 1}" ${page <= 0 ? 'disabled' : ''}>‹ Prev</button>
+    <span>Page ${page + 1} of ${pages}</span>
+    <button class="btn mini-btn" data-act="col-page" data-n="${page + 1}" ${page >= pages - 1 ? 'disabled' : ''}>Next ›</button>
+  </nav>`;
+}
+
+const mysteryDetail = (label: string, hint = 'Not yet found. Come across it in a run to add it here.') =>
+  `<div class="info mystery-info"><div class="info-head"><span class="info-glyph">?</span><div><b>???</b><small>${label}</small></div></div><p>${hint}</p></div>`;
+
+function collectionEntries(tab: CollectionTab, p: Profile): BinderEntry[] {
+  const demoTile = (cls: string, seal = '') => `<div class="tile suit-moon ${cls}"><span class="rank">5</span><span class="glyph">${suitInked('moon')}</span>${seal ? `<span class="seal-dot seal-${seal}"></span>` : ''}</div>`;
+  if (tab === 'spirits') {
+    return (['common', 'uncommon', 'rare', 'legendary'] as const).flatMap((rar) => SPIRITS.filter((s) => s.rarity === rar).map((s): BinderEntry => {
+      const label = `${rar[0].toUpperCase()}${rar.slice(1)} Spirit Tile`;
+      if (!isUnlocked(p, 'spirit', s.id)) { const u = unlockFor('spirit', s.id)!; return { key: s.id, icon: '⊘', name: 'Locked', sub: label, cls: 'locked', detail: () => lockedCard(u, p) }; }
+      if (!p.seen.spirits.includes(s.id)) return { key: s.id, icon: artIcon('spirit', s.id, '?'), name: '???', sub: rar, cls: 'mystery', detail: () => mysteryDetail(label) };
+      return { key: s.id, icon: artIcon('spirit', s.id, g(s.glyph)), name: s.name, sub: rar, cls: `rar-${rar}`, detail: () => `<div class="lv-toggle">Level: ${[1, 2, 3].map((l) => `<button class="mini ${l === S.ui.collectionLevel ? 'on' : ''}" data-act="col-level" data-lv="${l}">Lv ${l}</button>`).join('')}</div>${spiritInfoHtml(s, S.ui.collectionLevel, 'base')}` };
+    }));
+  }
+  if (tab === 'trinkets') {
+    return TRINKETS.map((t): BinderEntry => {
+      if (!isUnlocked(p, 'trinket', t.id)) { const u = unlockFor('trinket', t.id)!; return { key: t.id, icon: '⊘', name: 'Locked', sub: 'Trinket', cls: 'locked', detail: () => lockedCard(u, p) }; }
+      if (!p.seen.trinkets.includes(t.id)) return { key: t.id, icon: artIcon('trinket', t.id, '?'), name: '???', sub: 'Trinket', cls: 'mystery', detail: () => mysteryDetail('Trinket') };
+      return { key: t.id, icon: artIcon('trinket', t.id, g(t.glyph)), name: t.name, sub: 'Trinket', cls: '', detail: () => trinketInfoHtml({ id: t.id, edition: 'base' }, null) };
+    });
+  }
+  if (tab === 'collectors') {
+    return BOSSES.map((b): BinderEntry => {
+      const met = p.seen.bosses.includes(b.id);
+      const sub = b.finale ? 'Final Collector' : 'Collector';
+      return { key: b.id, icon: collectorPic(b.id, g(b.glyph), 'sm'), name: met ? b.name : '???', sub, cls: met ? '' : 'mystery',
+        detail: () => met ? `<div class="info"><div class="info-head"><span class="info-glyph boss-g">${collectorPic(b.id, g(b.glyph), 'lg')}</span><div><b>${b.name}</b><small>${b.finale ? 'Final Collector · Night 8' : 'Collector'}</small></div></div><p>${b.desc}</p>${BOSS_TIPS[b.id] ? `<p class="muted small">${BOSS_TIPS[b.id]}</p>` : ''}</div>` : mysteryDetail(sub, 'Not yet met. Every Night ends with a Collector.') };
+    });
+  }
+  if (tab === 'fortunes') {
+    const seals = SEAL_IDS.map((k): BinderEntry => p.seen.seals.includes(k)
+      ? { key: `seal-${k}`, icon: demoTile('mini-tile', k), name: SEALS[k].name, sub: 'Wax Seal', cls: '', detail: () => `<div class="info"><div class="variant-demo">${demoTile('', k)}</div><b>${SEALS[k].name}</b><small class="kind">Wax Seal</small><p>${SEALS[k].desc}</p></div>` }
+      : { key: `seal-${k}`, icon: '?', name: '???', sub: 'Wax Seal', cls: 'mystery', detail: () => mysteryDetail('Wax Seal') });
+    const fortunes = FORTUNES.map((f): BinderEntry => p.seen.fortunes.includes(f.id)
+      ? { key: f.id, icon: artIcon('fortune', f.id, g(f.glyph)), name: f.name, sub: 'Fortune', cls: '', detail: () => fortuneInfoHtml(f) }
+      : { key: f.id, icon: artIcon('fortune', f.id, '?'), name: '???', sub: 'Fortune', cls: 'mystery', detail: () => mysteryDetail('Fortune') });
+    return [...seals, ...fortunes];
+  }
+  if (tab === 'variants') {
+    const eds = (['gilt', 'lacquer', 'moonlit', 'eclipse'] as Edition[]).map((e): BinderEntry => p.seen.editions.includes(e)
+      ? { key: `ed-${e}`, icon: demoTile(`mini-tile ed-${e}`), name: EDITIONS[e].name, sub: 'Edition', cls: '', detail: () => `<div class="info"><div class="variant-demo">${demoTile(`ed-${e}`)}</div><b>${EDITIONS[e].name}</b><small class="kind">Edition</small><p>On a tile: ${EDITIONS[e].tileDesc}</p><p>On a trinket: ${EDITIONS[e].trinketDesc}</p></div>` }
+      : { key: `ed-${e}`, icon: '?', name: '???', sub: 'Edition', cls: 'mystery', detail: () => mysteryDetail('Edition') });
+    const enhs = (['gilded', 'inked', 'ember', 'glass'] as const).map((e): BinderEntry => p.seen.enhancements.includes(e)
+      ? { key: `enh-${e}`, icon: demoTile(`mini-tile enh-${e}`), name: ENH_INFO[e].label, sub: 'Enhancement', cls: '', detail: () => `<div class="info"><div class="variant-demo">${demoTile(`enh-${e}`)}</div><b>${ENH_INFO[e].label}</b><small class="kind">Enhancement</small><p>${ENH_INFO[e].desc}</p></div>` }
+      : { key: `enh-${e}`, icon: '?', name: '???', sub: 'Enhancement', cls: 'mystery', detail: () => mysteryDetail('Enhancement') });
+    return [...eds, ...enhs];
+  }
+  // satchels
+  return SATCHELS.map((s): BinderEntry => {
+    if (!isUnlocked(p, 'satchel', s.id)) return { key: s.id, icon: artIcon('satchel', s.id, '?'), name: '???', sub: 'Satchel', cls: 'mystery', detail: () => mysteryDetail('Satchel', `Unlock: ${unlockFor('satchel', s.id)?.cond ?? 'keep playing'}`) };
+    return { key: s.id, icon: artIcon('satchel', s.id, g(s.glyph)), name: s.name, sub: p.satchelWins[s.id] ? `Won to Debt ${p.satchelWins[s.id]}` : 'Satchel', cls: '',
+      detail: () => `<div class="info">${debtSticker(p, s.id)}<div class="info-head"><span class="info-glyph">${artIcon('satchel', s.id, g(s.glyph))}</span><div><b>${s.name}</b><small>${p.satchelWins[s.id] ? `Won up to Debt ${p.satchelWins[s.id]}` : 'Unlocked · not yet won'}</small></div></div><p>${s.desc}</p></div>` };
+  });
 }
 
 export function collectionView(): string {
@@ -219,61 +304,47 @@ export function collectionView(): string {
   const achCount = ACHIEVEMENTS.filter((a) => (p.achievements ?? []).includes(a.id)).length;
   const tabs: [CollectionTab, string][] = [['unlocks', `Unlocks ${unlockedCount}/${UNLOCKS.length}`], ['achievements', `Achievements ${achCount}/${ACHIEVEMENTS.length}`], ['spirits', `Spirit Tiles ${p.seen.spirits.length}/${SPIRITS.length}`], ['trinkets', `Trinkets ${p.seen.trinkets.length}/${TRINKETS.length}`], ['collectors', `Collectors ${p.seen.bosses.length}/${BOSSES.length}`], ['fortunes', `Fortunes & Seals ${p.seen.fortunes.filter((id) => FORTUNES.some((f) => f.id === id)).length + p.seen.seals.length}/${FORTUNES.length + SEAL_IDS.length}`], ['variants', `Editions & Enhancements ${p.seen.editions.length + p.seen.enhancements.length}/8`], ['satchels', `Satchels ${SATCHELS.filter((s) => isUnlocked(p, 'satchel', s.id)).length}/${SATCHELS.length}`]];
   let body = '';
-  if (tab === 'spirits') {
-    const lvl = S.ui.collectionLevel;
-    body = `<div class="lv-toggle">Preview level: ${[1, 2, 3].map((l) => `<button class="mini ${l === lvl ? 'on' : ''}" data-act="col-level" data-lv="${l}">Lv ${l}</button>`).join('')}</div>
-      <div class="coll-grid">${(['common', 'uncommon', 'rare', 'legendary'] as const).map((rar) =>
-        SPIRITS.filter((s) => s.rarity === rar).map((s) => !isUnlocked(p, 'spirit', s.id) ? lockedCard(unlockFor('spirit', s.id)!, p)
-          : p.seen.spirits.includes(s.id) ? `<div class="coll-card">${spiritInfoHtml(s, lvl, 'base')}</div>`
-          : mysteryCard(artIcon('spirit', s.id, '?'), `${rar[0].toUpperCase()}${rar.slice(1)} Spirit Tile`)).join('')).join('')}</div>`;
-  } else if (tab === 'trinkets') {
-    body = `<div class="coll-grid">${TRINKETS.map((t) => !isUnlocked(p, 'trinket', t.id) ? lockedCard(unlockFor('trinket', t.id)!, p)
-      : p.seen.trinkets.includes(t.id) ? `<div class="coll-card">${trinketInfoHtml({ id: t.id, edition: 'base' }, null)}</div>`
-      : mysteryCard(artIcon('trinket', t.id, '?'), 'Trinket')).join('')}</div>`;
-  } else if (tab === 'collectors') {
-    body = `<div class="coll-grid">${BOSSES.map((b) => `<div class="coll-card ${p.seen.bosses.includes(b.id) ? '' : 'unseen'}"><div class="info"><div class="info-head"><span class="info-glyph boss-g">${collectorPic(b.id, g(b.glyph), 'lg')}</span><div><b>${b.name}</b><small>${b.finale ? 'Final Collector · Night 8' : 'Collector'}</small></div></div><p>${b.desc}</p></div>${p.seen.bosses.includes(b.id) ? '' : '<span class="unseen-tag">Not yet met</span>'}</div>`).join('')}</div>`;
-  } else if (tab === 'fortunes') {
-    body = `<h3>Wax Seals <small>(one per tile, stamped by Fortunes, packs and some Spirits)</small></h3>
-      <div class="coll-grid">${SEAL_IDS.map((k) => !p.seen.seals.includes(k) ? mysteryCard('?', 'Wax Seal') : `<div class="coll-card"><div class="variant-demo"><div class="tile suit-moon"><span class="rank">5</span><span class="glyph">${suitInked('moon')}</span><span class="seal-dot seal-${k}"></span></div></div><div class="info"><b>${SEALS[k].name}</b><p>${SEALS[k].desc}</p></div></div>`).join('')}</div>
-      <h3>Fortunes <small>(one-shot consumables: hold a few, use them any time)</small></h3>
-      <div class="coll-grid">${FORTUNES.map((f) => p.seen.fortunes.includes(f.id) ? `<div class="coll-card">${fortuneInfoHtml(f)}</div>` : mysteryCard(artIcon('fortune', f.id, '?'), 'Fortune')).join('')}</div>`;
-  } else if (tab === 'variants') {
-    const sample = (cls: string, label: string, desc: string, seen = true, kind = '') => !seen ? mysteryCard('?', kind) : `<div class="coll-card"><div class="variant-demo"><div class="tile suit-moon ${cls}"><span class="rank">5</span><span class="glyph">${suitInked('moon')}</span></div></div><div class="info"><b>${label}</b><p>${desc}</p></div></div>`;
-    body = `<h3>Editions <small>(rare variants on tiles, Spirit Tiles and trinkets)</small></h3><div class="coll-grid">${(['gilt', 'lacquer', 'moonlit', 'eclipse'] as Edition[]).map((e) => sample(`ed-${e}`, EDITIONS[e].name, `On a tile: ${EDITIONS[e].tileDesc} On a trinket: ${EDITIONS[e].trinketDesc}`, p.seen.editions.includes(e), 'Edition')).join('')}</div>
-      <h3>Enhancements <small>(on plain tiles)</small></h3><div class="coll-grid">${(['gilded', 'inked', 'ember', 'glass'] as const).map((e) => sample(`enh-${e}`, ENH_INFO[e].label, ENH_INFO[e].desc, p.seen.enhancements.includes(e), 'Enhancement')).join('')}</div>`;
-  } else if (tab === 'achievements') {
-    const groups = [...new Set(ACHIEVEMENTS.map((a) => a.group))];
-    const row = (a: (typeof ACHIEVEMENTS)[number]) => {
-      const got = (p.achievements ?? []).includes(a.id);
-      const pr = !got && a.progress ? a.progress(p) : null;
-      if (a.secret && !got) {
-        return `<li class="unlock-row ach-row secret"><span class="u-glyph">?</span><div><b>???</b></div><div class="u-cond">Secret achievement. Keep playing and you may stumble on it.</div><span class="u-state"></span></li>`;
-      }
-      return `<li class="unlock-row ach-row ${got ? 'done' : ''}">
-        <span class="u-glyph">${artIcon('achievement', a.id, g(a.glyph))}</span>
-        <div><b>${a.name}</b></div>
-        <div class="u-cond">${a.desc}${pr ? `<span class="u-prog"><i style="width:${Math.round((100 * pr[0]) / pr[1])}%"></i></span><small>${pr[0]} / ${pr[1]}</small>` : ''}</div>
-        <span class="u-state">${got ? 'Earned' : ''}</span></li>`;
-    };
-    body = `<p class="sub">Achievements are milestones only: they don't unlock anything. ${achCount} of ${ACHIEVEMENTS.length} earned.</p>
-      ${groups.map((gr) => `<h3>${gr}</h3><ul class="unlock-list">${ACHIEVEMENTS.filter((a) => a.group === gr).map(row).join('')}</ul>`).join('')}`;
-  } else if (tab === 'unlocks') {
-    const done = (u: UnlockDef) => p.unlocks.includes(unlockKey(u));
-    const row = (u: UnlockDef) => `<li class="unlock-row ${done(u) ? 'done' : ''}">
+  if (tab === 'achievements' || tab === 'unlocks') {
+    // Lists: one page of rows at a time.
+    let rows: string[];
+    if (tab === 'achievements') {
+      rows = ACHIEVEMENTS.map((a) => {
+        const got = (p.achievements ?? []).includes(a.id);
+        if (a.secret && !got) return `<li class="unlock-row ach-row secret"><span class="u-glyph">?</span><div><small>${a.group}</small><b>???</b></div><div class="u-cond">Secret achievement. Keep playing and you may stumble on it.</div><span class="u-state"></span></li>`;
+        const pr = !got && a.progress ? a.progress(p) : null;
+        return `<li class="unlock-row ach-row ${got ? 'done' : ''}">
+          <span class="u-glyph">${artIcon('achievement', a.id, g(a.glyph))}</span>
+          <div><small>${a.group}</small><b>${a.name}</b></div>
+          <div class="u-cond">${a.desc}${pr ? `<span class="u-prog"><i style="width:${Math.round((100 * pr[0]) / pr[1])}%"></i></span><small>${pr[0]} / ${pr[1]}</small>` : ''}</div>
+          <span class="u-state">${got ? 'Earned' : ''}</span></li>`;
+      });
+    } else {
+      const done = (u: UnlockDef) => p.unlocks.includes(unlockKey(u));
+      rows = (['satchel', 'spirit', 'trinket'] as const).flatMap((k) => UNLOCKS.filter((u) => u.kind === k)).map((u) => `<li class="unlock-row ${done(u) ? 'done' : ''}">
         <span class="u-glyph">${done(u) ? g(unlockGlyph(u)) : '⊘'}</span>
         <div><small>${KIND_LABEL[u.kind]}</small><b>${done(u) ? unlockName(u) : '???'}</b></div>
         <div class="u-cond">${u.cond}${done(u) ? '' : progressHtml(u, p)}</div>
-        <span class="u-state">${done(u) ? 'Unlocked' : 'Locked'}</span></li>`;
-    body = `<p class="sub">Wins and milestones unlock new satchels, Spirit Tiles and trinkets for every future run. Locked items never appear in the Night Market. Each satchel you win with unlocks another.</p>
-      ${(['satchel', 'spirit', 'trinket'] as const).map((k) => `<h3>${KIND_LABEL[k]}s</h3><ul class="unlock-list">${UNLOCKS.filter((u) => u.kind === k).map(row).join('')}</ul>`).join('')}`;
+        <span class="u-state">${done(u) ? 'Unlocked' : 'Locked'}</span></li>`);
+    }
+    const per = binderPageSize(true);
+    const pages = Math.max(1, Math.ceil(rows.length / per));
+    const page = Math.min(S.ui.collectionPage, pages - 1);
+    body = `<p class="sub binder-sub">${tab === 'achievements' ? `Milestones only: they don't unlock anything. ${achCount} of ${ACHIEVEMENTS.length} earned.` : 'Wins and milestones unlock new satchels, Spirit Tiles and trinkets for every future run.'}</p>
+      <ul class="unlock-list binder-list">${rows.slice(page * per, page * per + per).join('')}</ul>${pager(page, pages)}`;
   } else {
-    body = `<div class="coll-grid">${SATCHELS.map((s) => {
-      const open = isUnlocked(p, 'satchel', s.id);
-      if (!open) return mysteryCard(artIcon('satchel', s.id, '?'), 'Satchel', `Unlock: ${unlockFor('satchel', s.id)?.cond ?? 'keep playing'}`);
-      return `<div class="coll-card ${open ? '' : 'unseen'}">${open ? debtSticker(p, s.id) : ''}<div class="info"><div class="info-head"><span class="info-glyph">${artIcon('satchel', s.id, g(s.glyph))}</span><div><b>${s.name}</b><small>${open ? (p.satchelWins[s.id] ? `Won up to Debt ${p.satchelWins[s.id]}` : 'Unlocked · not yet won') : `Unlock: ${unlockFor('satchel', s.id)?.cond}`}</small></div></div><p>${s.desc}</p></div></div>`;
-    }).join('')}</div>`;
+    const entries = collectionEntries(tab, p);
+    const per = binderPageSize(false);
+    const pages = Math.max(1, Math.ceil(entries.length / per));
+    const page = Math.min(S.ui.collectionPage, pages - 1);
+    const shown = entries.slice(page * per, page * per + per);
+    const pick = shown.find((e) => e.key === S.ui.collectionPick) ?? shown[0];
+    body = `<div class="binder">
+      <div class="binder-grid">${shown.map((e) => `<button class="binder-item ${e.cls} ${e === pick ? 'picked' : ''}" data-act="col-pick" data-id="${e.key}"><span class="bi-icon">${e.icon}</span><b>${e.name}</b><small>${e.sub}</small></button>`).join('')}</div>
+      <aside class="binder-detail">${pick ? pick.detail() : ''}</aside>
+      ${pager(page, pages)}
+    </div>`;
   }
-  return `<div class="screen menu-screen">
+  return `<div class="screen menu-screen collection-screen">
     ${backBar('Collection')}
     <nav class="tabs">${tabs.map(([id, label]) => `<button class="tab ${tab === id ? 'on' : ''}" data-act="col-tab" data-id="${id}">${label}</button>`).join('')}</nav>
     <section class="collection">${body}</section>
@@ -298,33 +369,53 @@ function dailyNote(p: Profile): string {
 
 export function recordsView(): string {
   const p = S.profile;
-  const days = Object.keys(p.daily ?? {}).sort().reverse().slice(0, 14);
-  const dailyRows = days.map((k) => { const d = p.daily[k]; return `<tr class="${d.won ? 'won' : ''}"><td>${prettyDay(k)}</td><td>${dailyReach(d)}</td><td>${fmt(d.paid)}</td><td>${fmt(d.bestTally)}</td><td>${d.attempts}</td></tr>`; }).join('');
-  const rows = p.history.map((h) => `<tr class="${h.won ? 'won' : ''}">
-    <td>${new Date(h.date).toLocaleDateString()}</td><td>${SATCHEL_BY_ID[h.satchelId]?.name ?? h.satchelId}${h.challenge ? ` <small class="muted">· ${challengeName(h.challenge)}</small>` : ''}</td><td>${h.debt}</td>
-    <td>${h.won ? (h.endless ? `Won · endless to N${h.night}` : 'Won') : `Night ${h.night} · ${HOUR_NAMES[h.hour]}`}</td><td>${fmt(h.bestTally)}</td><td><code>${h.seed}</code></td></tr>`).join('');
-  return `<div class="screen menu-screen">
-    ${backBar('Records')}
-    <section class="records">
-      <div class="stat-tiles">
+  const tab = S.ui.recordsTab;
+  const per = document.documentElement.classList.contains('stage-small') ? 9 : 12;
+  const paged = (rows: string[], head: string, empty: string) => {
+    if (!rows.length) return `<p class="muted">${empty}</p>`;
+    const pages = Math.ceil(rows.length / per);
+    const page = Math.min(S.ui.recordsPage, pages - 1);
+    return `<table class="history"><thead>${head}</thead><tbody>${rows.slice(page * per, page * per + per).join('')}</tbody></table>
+      ${pages > 1 ? `<nav class="binder-pager"><button class="btn mini-btn" data-act="rec-page" data-n="${page - 1}" ${page <= 0 ? 'disabled' : ''}>‹ Prev</button><span>Page ${page + 1} of ${pages}</span><button class="btn mini-btn" data-act="rec-page" data-n="${page + 1}" ${page >= pages - 1 ? 'disabled' : ''}>Next ›</button></nav>` : ''}`;
+  };
+  let body = '';
+  if (tab === 'leaderboard') {
+    body = hasBoard() ? boardHtml() : '<p class="muted">The shared leaderboard is only on the hosted playtest page.</p>';
+  } else if (tab === 'daily') {
+    const days = Object.keys(p.daily ?? {}).sort().reverse().slice(0, 28);
+    body = paged(days.map((k) => { const d = p.daily[k]; return `<tr class="${d.won ? 'won' : ''}"><td>${prettyDay(k)}</td><td>${dailyReach(d)}</td><td>${fmt(d.paid)}</td><td>${fmt(d.bestTally)}</td><td>${d.attempts}</td></tr>`; }),
+      '<tr><th>Day</th><th>Best result</th><th>Debt paid</th><th>Best Tally</th><th>Tries</th></tr>', 'No daily runs yet. Everyone gets the same seed each day.');
+  } else if (tab === 'runs') {
+    body = paged(p.history.map((h) => `<tr class="${h.won ? 'won' : ''}">
+      <td>${new Date(h.date).toLocaleDateString()}</td><td>${SATCHEL_BY_ID[h.satchelId]?.name ?? h.satchelId}${h.challenge ? ` <small class="muted">· ${challengeName(h.challenge)}</small>` : ''}</td><td>${h.debt}</td>
+      <td>${h.won ? (h.endless ? `Won · endless to N${h.night}` : 'Won') : `Night ${h.night} · ${HOUR_NAMES[h.hour]}`}</td><td>${fmt(h.bestTally)}</td><td><code>${h.seed}</code></td></tr>`),
+      '<tr><th>Date</th><th>Satchel</th><th>Debt</th><th>Result</th><th>Best Tally</th><th>Seed</th></tr>', 'No runs yet. The Moon is waiting.');
+  } else {
+    body = `<div class="stat-tiles">
         <div><label>Runs</label><b>${p.runs}</b></div><div><label>Wins</label><b>${p.wins}</b></div>
         <div><label>Furthest night</label><b>${p.furthestNight}</b></div><div><label>Best Tally</label><b>${fmt(p.bestTally)}</b></div>
         <div><label>Highest Debt won</label><b>${p.maxDebtWon || '—'}</b></div><div><label>Lessons</label><b>${p.lessonsDone.length}/${LESSONS.length}</b></div>
         <div><label>Achievements</label><b>${(p.achievements ?? []).length}/${ACHIEVEMENTS.length}</b></div>
       </div>
-      <h2>Daily Moon</h2>
-      ${boardHtml()}
-      ${dailyRows ? `<div class="table-scroll"><table class="history"><thead><tr><th>Day</th><th>Best result</th><th>Debt paid</th><th>Best Tally</th><th>Tries</th></tr></thead><tbody>${dailyRows}</tbody></table></div>` : '<p class="muted">No daily runs yet. Everyone gets the same seed each day.</p>'}
-      <h2>Recent runs</h2>
-      ${rows ? `<div class="table-scroll"><table class="history"><thead><tr><th>Date</th><th>Satchel</th><th>Debt</th><th>Result</th><th>Best Tally</th><th>Seed</th></tr></thead><tbody>${rows}</tbody></table></div>` : '<p class="muted">No runs yet. The Moon is waiting.</p>'}
-      ${isPlaytestOwner() ? inboxHtml() : ''}
+      ${isPlaytestOwner() ? '<p><button class="btn" data-act="inbox">Playtest inbox</button></p>' : ''}
       <div class="danger">${S.ui.confirmReset
         ? `<p>Erase all unlocks, records and lesson progress? This can't be undone.</p>
            <button class="btn danger-btn" data-act="reset-profile-yes">Yes, erase everything</button>
            <button class="btn" data-act="reset-profile-no">Cancel</button>`
-        : '<button class="btn" data-act="reset-profile">Reset all progress…</button>'}</div>
-    </section>
+        : '<button class="btn" data-act="reset-profile">Reset all progress…</button>'}</div>`;
+  }
+  const tabs: [RecordsTab, string][] = [['overview', 'Overview'], ['leaderboard', 'Daily leaderboard'], ['daily', 'Your Daily Moons'], ['runs', 'Recent runs']];
+  return `<div class="screen menu-screen records-screen">
+    ${backBar('Records')}
+    <nav class="tabs">${tabs.map(([id, label]) => `<button class="tab ${tab === id ? 'on' : ''}" data-act="rec-tab" data-id="${id}">${label}</button>`).join('')}</nav>
+    <section class="records">${body}</section>
   </div>`;
+}
+
+/** The playtest inbox (owner only), opened as a window from Records. */
+export function inboxModal(): string {
+  return `<div class="overlay" data-act="close-bg"><div class="sheet inbox-sheet">${inboxHtml()}
+    <div class="row-actions"><button class="btn primary" data-act="close">Close</button></div></div></div>`;
 }
 
 // ---------------------------------------------------------------- Daily Moon leaderboard

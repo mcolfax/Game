@@ -25,7 +25,7 @@ import { TAG_BY_ID } from '../game/tags';
 import { tileHtml, trinketInfoHtml, trinketSlotHtml, spiritInfoHtml, ENH_INFO, SUIT_NAME, tileName, g, fortuneInfoHtml } from './components';
 import { moonArt, moonPath, moonPhaseSvg, type MoonMood } from './icons';
 import { failCause, failQuip } from './moon-talk';
-import { dailyReach, prettyDay, boardHtml as dailyBoardHtml, pauseModal } from './views-menu';
+import { dailyReach, prettyDay, boardHtml as dailyBoardHtml, pauseModal, quickRefHtml, inboxModal } from './views-menu';
 import { touchUI } from './input';
 import { playtestMode } from './playtest';
 import { esc } from './components';
@@ -705,8 +705,6 @@ function unlockedNowHtml(): string {
 export function endView(r: RunState): string {
   const won = r.phase === 'victory';
   if (!won) return lostEndView(r);
-  const sat = SATCHEL_BY_ID[r.satchelId];
-  const hours = r.stats.hours ?? [];
   return `<div class="screen end ${won ? 'won' : 'lost'}">
     <div class="sheet">
       ${won ? moonArt('stunned') : moonArt('laugh', 'moon-art end-phase')}
@@ -721,9 +719,22 @@ export function endView(r: RunState): string {
         <button class="btn ${won ? '' : 'primary big'}" data-act="new-run">New Run</button>
         <button class="btn" data-act="retry">Retry Seed</button>
         <button class="btn" data-act="menu">Main Menu</button>
+        <button class="btn end-details-btn" data-act="run-details">Run details</button>
         ${playtestMode() === 'on' ? '<button class="btn" data-act="feedback">✎ How was that run?</button>' : ''}
       </div>
-      ${runChart(hours)}
+      <div class="end-details">${runDetailsHtml(r)}</div>
+    </div>
+  </div>`;
+}
+
+/**
+ * The run's chart, stats and final bag. Below the summary on a scrolling page; on the stage (where screens
+ * never scroll) it opens in its own window from the "Run details" button instead.
+ */
+export function runDetailsHtml(r: RunState): string {
+  const sat = SATCHEL_BY_ID[r.satchelId];
+  const hours = r.stats.hours ?? [];
+  return `${runChart(hours)}
       <div class="end-grid">
         ${r.stats.best ? bestTallyHtml(r.stats.best) : ''}
         <ul class="stats">
@@ -735,9 +746,7 @@ export function endView(r: RunState): string {
           <li><span>Seed</span><b>${r.seedText}</b></li>
         </ul>
       </div>
-      ${finalBagHtml(r)}
-    </div>
-  </div>`;
+      ${finalBagHtml(r)}`;
 }
 
 /** Eight small moons: the nights paid in full, the night the run fell on (red), and those never reached. */
@@ -752,7 +761,6 @@ function fallenMoons(night: number): string {
 /** The screen after a lost run: the Moon's one parting line, a stamped statement of account, and what to learn from it. */
 function lostEndView(r: RunState): string {
   const sat = SATCHEL_BY_ID[r.satchelId];
-  const hours = r.stats.hours ?? [];
   const cause = failCause(r.gameOverReason, r.hour);
   const boss = cause === 'collector' ? BOSS_BY_ID[r.bossId] : undefined;
   const tithe = r.reward?.tithe ?? 0;
@@ -799,22 +807,11 @@ function lostEndView(r: RunState): string {
         <button class="btn primary big" data-act="new-run">New Run</button>
         <button class="btn" data-act="retry">Retry Seed</button>
         <button class="btn" data-act="menu">Main Menu</button>
+        <button class="btn end-details-btn" data-act="run-details">Run details</button>
         ${playtestMode() === 'on' ? '<button class="btn" data-act="feedback">✎ How was that run?</button>' : ''}
       </div>
       ${unlockedNowHtml()}
-      ${runChart(hours)}
-      <div class="end-grid">
-        ${r.stats.best ? bestTallyHtml(r.stats.best) : ''}
-        <ul class="stats">
-          <li><span>Reached</span><b>Night ${r.night} · ${HOUR_NAMES[r.hour]}</b></li>
-          <li><span>Satchel · Debt</span><b>${sat.name} · ${r.debt}</b></li>
-          <li><span>Tallies · Fortunes used</span><b>${r.stats.tallies} · ${r.stats.fortunesUsed}</b></li>
-          <li><span>Most lines in one Tally</span><b>${r.stats.bestLines}</b></li>
-          <li><span>Gold earned</span><b>$${r.stats.goldEarned}</b></li>
-          <li><span>Seed</span><b>${r.seedText}</b></li>
-        </ul>
-      </div>
-      ${finalBagHtml(r)}
+      <div class="end-details">${runDetailsHtml(r)}</div>
     </div>
   </div>`;
 }
@@ -844,6 +841,17 @@ export function modalHtml(): string {
   const m = S.ui.modal;
   if (!m) return '';
   if (m === 'pause') return pauseModal();
+  if (m === 'inbox') return inboxModal();
+  if (m === 'quick-ref') {
+    return `<div class="overlay" data-act="close-bg"><div class="sheet quick-ref-sheet">${quickRefHtml()}
+      <div class="row-actions"><button class="btn primary" data-act="close">Close</button></div></div></div>`;
+  }
+  if (m === 'run-details' && S.run) {
+    return `<div class="overlay" data-act="close-bg"><div class="sheet run-details-sheet">
+      <h2>Run details</h2>${runDetailsHtml(S.run)}
+      <div class="row-actions"><button class="btn primary" data-act="close">Close</button></div>
+    </div></div>`;
+  }
   if (m === 'help') {
     return `<div class="overlay" data-act="close-bg"><div class="sheet help">
       <h2>How to Play</h2>${rulesHtml()}

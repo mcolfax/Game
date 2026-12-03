@@ -3,7 +3,8 @@ import { loadProfile, type Profile, type UnlockNote } from '../game/profile';
 import type { Inbox, BoardRow } from './playtest';
 
 export type Screen = 'menu' | 'setup' | 'game' | 'training' | 'collection' | 'records' | 'challenges';
-export type Modal = null | 'bag' | 'eraser' | 'help' | 'welcome' | 'abandon' | 'patterns' | 'feedback' | 'pause';
+export type Modal = null | 'bag' | 'eraser' | 'help' | 'welcome' | 'abandon' | 'patterns' | 'feedback' | 'pause' | 'run-details' | 'quick-ref' | 'inbox';
+export type RecordsTab = 'overview' | 'leaderboard' | 'daily' | 'runs';
 export type CollectionTab = 'achievements' | 'spirits' | 'trinkets' | 'collectors' | 'variants' | 'satchels' | 'unlocks' | 'fortunes';
 
 export interface TutState {
@@ -55,6 +56,12 @@ export const S = {
     setup: { satchelId: 'plain', debt: 1 },
     collectionTab: 'spirits' as CollectionTab,
     collectionLevel: 1,
+    collectionPage: 0,
+    recordsTab: 'overview' as RecordsTab,
+    recordsPage: 0,
+    /** A locked satchel the player picked out on the setup screen, to read its unlock. */
+    setupPeek: null as string | null,
+    collectionPick: null as string | null,
     /** Playtest feedback form. */
     fb: { rating: 0, text: '', state: 'idle' as 'idle' | 'sending' | 'sent' | 'error' },
     /** Owner's playtest inbox (Records screen). */

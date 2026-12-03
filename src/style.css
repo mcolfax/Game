@@ -2024,3 +2024,156 @@ html.in-app input, html.in-app textarea { -webkit-user-select: text; user-select
 .coll-card.mystery .mystery-hint { color: var(--muted); font-size: 0.85rem; margin: 6px 0 0; }
 .ach-row.secret { opacity: 0.75; }
 .ach-row.secret .u-glyph { color: var(--muted); }
+
+/* ---------- Market on the stage: everything on one screen, no scrolling (Steam Deck, laptops, phones on their side) ---------- */
+/* The stalls are always one row: with more wares each card shrinks instead of wrapping onto a second row. */
+html.staged .mkt-main > .mkt-shelf > .ware-row { flex-wrap: nowrap; justify-content: center; }
+html.staged .mkt-main > .mkt-shelf > .ware-row > .ware-slot { flex: 0 1 140px; min-width: 0; }
+html.stage-small .mkt { grid-template-columns: 172px minmax(0, 1fr); gap: 10px; }
+html.stage-small .mkt-side .btn.big { padding-top: 8px; padding-bottom: 8px; }
+html.stage-small .market { gap: 6px; }
+html.stage-small .market-head { flex-wrap: nowrap; align-items: center; }
+html.stage-small .market-head h1 { margin: 0; }
+html.stage-small .market-right { flex-wrap: nowrap; align-items: center; }
+html.stage-small .market-right .fortune-tray { flex-direction: row; align-items: center; padding: 4px 6px; min-width: 0; }
+html.stage-small .market-right .fortune-tray .ft-head { display: none; }
+html.stage-small .market-right .fortune-tray .fortune { min-height: 36px; }
+html.stage-small .purse { font-size: 1.5rem; padding: 2px 12px; }
+html.stage-small .mkt-main { gap: 8px; }
+html.stage-small .mkt-shelf { padding: 6px 10px 8px; }
+html.stage-small .mkt-shelf > h3 { margin: 0 0 2px; }
+html.stage-small .mkt-main > .mkt-shelf > .ware-row { gap: 8px; }
+html.stage-small .ware { min-height: 0; padding: 6px 4px 6px; gap: 2px; }
+html.stage-small .ware .ware-art { height: 70px; }
+html.stage-small .ware-art .tile { --ts: 52px; }
+html.stage-small .ware .ware-glyph { font-size: 2.1rem; }
+html.stage-small .ware.charter-card .ware-glyph { width: 50px; height: 50px; font-size: 1.4rem; }
+html.stage-small .pack-row .ware, html.stage-small .ware.pack-card { min-height: 0; }
+html.stage-small .mkt-lower { gap: 8px; }
+html.stage-small .mkt-lower > .spirit-shelf { padding: 6px 10px 8px; }
+html.stage-small .mkt-lower .table-top { padding: 10px 8px 12px; border-width: 6px; gap: 6px; }
+html.stage-small .mkt-lower .table-slot { width: 56px; height: 64px; }
+html.stage-small .mkt-lower .table-slot .tile { --ts: 44px; }
+
+/* ---------- Collection binder: a page of small tiles plus the picked one's details; pages instead of scrolling ---------- */
+.collection-screen { display: flex; flex-direction: column; gap: 10px; }
+.binder { display: grid; grid-template-columns: minmax(0, 1fr) minmax(260px, 320px); grid-template-rows: minmax(0, 1fr) auto; gap: 10px 14px; }
+.binder-grid { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); grid-auto-rows: minmax(0, 1fr); gap: 8px; align-content: start; }
+.binder-item { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; min-width: 0; min-height: 96px; padding: 8px 4px 6px;
+  background: var(--panel); border: 1px solid var(--line); border-radius: 12px; color: var(--ink); cursor: pointer; font: inherit; text-align: center; }
+.binder-item:hover { border-color: var(--gold2); }
+.binder-item.picked { border-color: var(--gold2); box-shadow: 0 0 0 2px var(--gold2); background: var(--panel2); }
+.binder-item .bi-icon { height: 44px; display: grid; place-items: center; font-size: 1.7rem; line-height: 1; }
+.binder-item .bi-icon .art-icon, .binder-item .bi-icon .art-img { width: 44px; height: 44px; object-fit: contain; }
+.binder-item .bi-icon .mini-tile, .binder-item .bi-icon .tile { --ts: 38px; }
+.binder-item b { font-size: 0.82rem; line-height: 1.15; max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.binder-item small { font-family: var(--mono); font-size: 0.56rem; text-transform: uppercase; letter-spacing: 0.04em; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 100%; }
+.binder-item.mystery, .binder-item.locked { background: #0b0814; border-color: color-mix(in srgb, var(--danger) 70%, transparent); }
+.binder-item.mystery .bi-icon img { filter: brightness(0) drop-shadow(0 0 1px #8a7fa8); opacity: 0.7; }
+.binder-item.mystery .bi-icon, .binder-item.locked .bi-icon { color: var(--muted); }
+.binder-item.mystery b, .binder-item.locked b { color: var(--muted); letter-spacing: 0.15em; }
+.binder-item.mystery.picked, .binder-item.locked.picked { border-color: var(--gold2); }
+.binder-detail { background: var(--panel); border: 1px solid var(--line); border-radius: 14px; padding: 14px; min-height: 0; overflow-y: auto; scrollbar-width: thin; }
+.binder-detail .coll-card { border: none; padding: 0; background: none; }
+.binder-detail .variant-demo { display: flex; justify-content: center; padding: 6px 0 10px; }
+.binder-detail .kind { display: block; font-family: var(--mono); font-size: 0.65rem; text-transform: uppercase; color: var(--muted); }
+.binder-detail .lv-toggle { margin-bottom: 10px; }
+.mystery-info .info-glyph { color: var(--muted); }
+.mystery-info b { letter-spacing: 0.2em; color: var(--muted); }
+.binder-pager { grid-column: 1 / -1; display: flex; align-items: center; justify-content: center; gap: 14px; color: var(--muted); font-family: var(--mono); font-size: 0.85rem; }
+.binder-pager .btn { padding: 6px 14px; }
+.binder-pager .btn[disabled] { opacity: 0.35; }
+.binder-sub { margin: 0 0 8px; }
+.binder-list { margin-bottom: 8px; }
+.collection > .binder-pager { margin-top: 4px; }
+
+html.staged .collection-screen { overflow: hidden; }
+html.staged .collection-screen .collection { flex: 1; min-height: 0; display: flex; flex-direction: column; }
+html.staged .collection-screen .binder { flex: 1; min-height: 0; }
+html.staged .binder-grid { grid-template-rows: repeat(4, minmax(0, 1fr)); }
+html.stage-small .binder-grid { grid-template-rows: repeat(3, minmax(0, 1fr)); }
+html.staged .binder-item { min-height: 0; }
+html.stage-small .collection-screen { gap: 6px; }
+html.stage-small .collection-screen .menu-bar h1 { font-size: 1.5rem; }
+html.stage-small .collection-screen .tabs { gap: 4px; }
+html.stage-small .collection-screen .tab { padding: 4px 10px; font-size: 0.82rem; }
+html.stage-small .binder { grid-template-columns: minmax(0, 1fr) 270px; }
+html.stage-small .binder-list .unlock-row { padding: 5px 10px; grid-template-columns: 40px 200px 1fr 80px; }
+@media (max-width: 760px) { html:not(.staged) .binder { grid-template-columns: minmax(0, 1fr); } html:not(.staged) .binder-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
+
+/* ---------- New Run on the stage: satchels as a compact two-row picker, the chosen one described below ---------- */
+.satchel-detail { display: none; }
+html.staged .setup-screen { overflow: hidden; }
+html.staged .setup .sub { display: none; }
+html.staged .setup h2 { margin: 10px 0 0; font-size: 1.15rem; }
+html.staged .satchels { grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 8px; margin-top: 8px; }
+html.staged .satchel { display: flex; flex-direction: column; align-items: center; text-align: center; padding: 8px 4px; gap: 2px; min-width: 0; }
+html.staged .satchel b { font-size: 0.8rem; line-height: 1.15; max-width: 100%; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+html.staged .satchel p, html.staged .satchel .u-prog, html.staged .satchel .u-prog + small, html.staged .satchel .debt-sticker { display: none; }
+html.staged .satchel .sat-glyph { font-size: 1.5rem; height: 38px; display: grid; place-items: center; }
+html.staged .satchel .sat-glyph .art-icon { width: 38px; height: 38px; }
+html.staged .satchel.locked { cursor: pointer; opacity: 0.55; border-color: color-mix(in srgb, var(--danger) 55%, transparent); }
+html.staged .satchel.peek { opacity: 1; border-color: var(--gold2); }
+html.staged .satchel-detail { display: flex; gap: 12px; align-items: center; margin-top: 8px; padding: 8px 14px; background: var(--panel); border: 1px solid var(--line); border-radius: 12px; min-height: 64px; }
+html.staged .satchel-detail .sat-glyph { font-size: 1.8rem; color: var(--gold2); }
+html.staged .satchel-detail .sat-glyph .art-icon { width: 46px; height: 46px; }
+html.staged .satchel-detail p { margin: 2px 0 0; color: var(--muted); font-size: 0.9rem; }
+html.staged .satchel-detail.locked .sat-glyph { color: var(--muted); }
+html.staged .debts { flex-wrap: nowrap; margin-top: 8px; }
+html.staged .debt { flex: 1; min-width: 0; padding: 6px 4px; }
+html.staged .debt-rules { margin-top: 6px; font-size: 0.82rem; }
+html.staged .setup-go { margin-top: 12px; }
+
+/* ---------- Training on the stage: lessons in two columns, all on one screen ---------- */
+html.staged .training > .sub { margin: 0 0 10px; }
+html.staged .lessons { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; margin: 0; }
+html.staged .lesson { grid-template-columns: 36px 1fr auto; gap: 10px; padding: 8px 12px; }
+html.staged .lesson .ln { width: 32px; height: 32px; }
+html.staged .lesson p { font-size: 0.82rem; }
+html.stage-small .training > .sub { font-size: 0.85rem; }
+
+/* ---------- End of a run on the stage: the summary fits one screen; chart, stats and bag open in "Run details" ---------- */
+.end-details-btn { display: none; }
+html.staged .end-details { display: none; }
+html.staged .end-details-btn { display: inline-flex; }
+html.staged .screen.end { overflow: hidden; padding: 10px 16px; }
+html.staged .screen.end .sheet { margin: 0; padding: 16px 22px; max-height: 100%; overflow: hidden; }
+html.staged .screen.end .title-actions { margin: 10px 0 0; }
+html.staged .screen.end.won .moon-art { width: 120px; height: 120px; }
+html.staged .lost-hero { grid-template-columns: 96px minmax(0, 1fr); gap: 14px; }
+html.staged .lost-hero .lost-moon { width: 96px; height: 96px; }
+html.staged .lost-bubble { height: auto; min-height: 72px; padding: 8px 16px; }
+html.staged .lost-bubble p { font-size: 1.1rem; }
+html.staged .screen.end.lost-v2 h1 { margin: 10px 0 4px; font-size: 2.2rem; }
+html.staged .lost-board { margin: 12px auto 4px; gap: 14px; }
+html.staged .stmt { padding: 12px 16px 14px; }
+html.staged .stmt .st-head { margin-bottom: 8px; }
+html.staged .st-rows { gap: 5px; }
+html.staged .st-track { margin-top: 10px; }
+html.staged .fall-moons { max-width: 300px; }
+html.staged .lost-board .teach { padding: 10px 14px; gap: 6px; }
+html.staged .lost-board .teach > img, html.staged .lost-board .teach > .collector-pic, html.staged .lost-board .teach .collector-art { width: 84px; height: 84px; }
+html.staged .lost-board .teach .teach-moon { width: 78px; height: 78px; }
+html.staged .lost-board .teach .tip { font-size: 0.86rem; padding-top: 6px; }
+html.stage-small .screen.end.lost-v2 h1 { font-size: 1.8rem; }
+html.stage-small .lost-hero .lost-moon { width: 76px; height: 76px; }
+html.stage-small .lost-hero { grid-template-columns: 76px minmax(0, 1fr); }
+html.stage-small .lost-bubble p { font-size: 1rem; }
+html.stage-small .screen.end.won .moon-art { width: 90px; height: 90px; }
+.run-details-sheet { max-width: 900px; }
+/* Training's Quick Reference: inline on a scrolling page, a window on the stage. */
+.quick-ref-btn { display: none; }
+html.staged .training .ref-inline { display: none; }
+html.staged .quick-ref-btn { display: inline-flex; margin-top: 12px; }
+html.staged .training-screen, html.staged .setup-screen { overflow: hidden; }
+.quick-ref-sheet { max-width: 900px; }
+/* Challenges on the stage: three columns, all six on one screen. */
+html.staged .challenges-screen { overflow: hidden; }
+html.staged .lessons.challenges { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; }
+html.staged .lesson.challenge { position: relative; padding: 10px 12px 50px; gap: 10px; }
+html.staged .lesson.challenge .ch-body p { font-size: 0.84rem; }
+html.staged .challenge .ch-body ul { font-size: 0.8rem; margin: 4px 0; padding-left: 16px; }
+html.staged .lesson.challenge .btn { position: absolute; right: 10px; bottom: 10px; padding: 6px 16px; }
+html.staged .lesson.challenge small { display: block; }
+html.stage-small .challenges-screen .training > .sub { display: none; }
+html.stage-small .challenge .ch-body ul li { line-height: 1.3; }
