@@ -780,7 +780,10 @@ button.brand:hover .brand-moon { text-shadow: 0 0 12px var(--gold); }
 .tile.ed-gilt::after, .trinket.ed-gilt::after, .card.ed-gilt::after,
 .tile.ed-moonlit::after, .trinket.ed-moonlit::after, .card.ed-moonlit::after {
   content: ''; position: absolute; inset: 0; border-radius: inherit; pointer-events: none; mix-blend-mode: soft-light;
-  background-size: 250% 250%; animation: sheen 3.5s linear infinite;
+  background-size: 250% 250%;
+  /* Stepped (10 updates a second, like the pixel backgrounds) rather than linear: a background-position animation repaints on
+     every frame, which cost more than all the other effects together when a few editioned tiles are on screen. */
+  animation: sheen 3.5s steps(35) infinite;
 }
 .tile.ed-gilt::after, .trinket.ed-gilt::after, .card.ed-gilt::after { background-image: linear-gradient(115deg, transparent 30%, #fff6 45%, #ffd98a99 50%, transparent 65%); }
 .tile.ed-moonlit::after, .trinket.ed-moonlit::after, .card.ed-moonlit::after {
