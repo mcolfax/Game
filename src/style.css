@@ -1432,6 +1432,7 @@ body:has(#app .overlay) #toast-root { visibility: hidden; }
 .ware-pop { position: absolute; top: calc(100% + 8px); left: 50%; transform: translateX(-50%); z-index: 30; width: 260px; display: flex; flex-direction: column; gap: 8px; background: var(--bg2); border: 1px solid var(--gold); border-radius: 12px; padding: 12px; box-shadow: 0 14px 40px #000c; text-align: left; animation: ware-pop-in 0.14s ease-out; }
 .ware-pop::before { content: ''; position: absolute; top: -7px; left: var(--ax, 50%); width: 12px; height: 12px; background: var(--bg2); border-left: 1px solid var(--gold); border-top: 1px solid var(--gold); transform: translateX(-50%) rotate(45deg); }
 .ware-pop.above::before { top: auto; bottom: -7px; transform: translateX(-50%) rotate(225deg); }
+.ware-pop .info-glyph { display: none; } /* the card above already shows the picture; the small copy rendered poorly */
 .ware-pop .info p { font-size: 0.86rem; }
 .ware-pop .btn { width: 100%; }
 @keyframes ware-pop-in { from { opacity: 0; transform: translate(-50%, -4px); } }

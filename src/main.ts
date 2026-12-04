@@ -327,6 +327,8 @@ function renderCoach() {
 // ---------------------------------------------------------------- tooltips
 
 function showTip(el: HTMLElement) {
+  // Market wares have their own details box (click one); a second hover or hold box on top of it only doubles up.
+  if (el.closest('.ware-slot') && (S.ui.ware !== null || S.ui.inspect === 'tap' || lastPointer !== 'mouse')) return hideTip();
   // A picked Spirit on the market table already shows its details card.
   if (el.closest('.table-slot.sel')) return hideTip();
   const html = tipContent(el.dataset.tip!, S.run);
@@ -422,7 +424,7 @@ document.addEventListener('pointerdown', (e) => {
   const el = (e.target as HTMLElement).closest<HTMLElement>('[data-tip]');
   held = false;
   clearTimeout(holdTimer);
-  if (!el) { hideTip(); return; }
+  if (!el || el.closest('.ware-slot')) { hideTip(); return; }
   holdAt = { x: e.clientX, y: e.clientY };
   // A deliberate hold, not a slow tap: a finger on a handheld rests on a tile for a moment before it lifts.
   holdTimer = window.setTimeout(() => { held = true; showTip(el); navigator.vibrate?.(10); }, 650);
@@ -944,7 +946,10 @@ document.addEventListener('click', (e) => {
   // Spirit (the slot lifts on hover), so the click falls through to the table. Ask what is really under the pointer.
   if (target.classList?.contains('table-top') && e.clientX) target = (document.elementFromPoint(e.clientX, e.clientY) as HTMLElement) ?? target;
   const el = target.closest<HTMLElement>('[data-act]');
-  if (!el || (el as HTMLButtonElement).disabled) return;
+  // A market ware's details box closes when you click anywhere else (clicking another ware just swaps to its own).
+  const awayFromWare = S.ui.ware !== null && !target.closest('.ware-slot, .ware-pop');
+  if (awayFromWare) S.ui.ware = null;
+  if (!el || (el as HTMLButtonElement).disabled) { if (awayFromWare) render(); return; }
   e.stopPropagation();
   act(el.dataset.act!, el, e);
 });

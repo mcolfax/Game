@@ -165,8 +165,18 @@ describe.each(VIEWPORTS)('screens fit at $name', (vp) => {
     for (let i = 0; i < wares; i++) {
       await page.locator('.screen.shop [data-act="ware"]').nth(i).click({ force: true });
       await check(`market ware ${i + 1}`);
+      // Hovering another ware while one is open must not stack a second box; exactly one details box at a time.
+      await page.locator('.screen.shop [data-act="ware"]').nth((i + 1) % wares).hover({ force: true });
+      const boxes = await page.evaluate(() => document.querySelectorAll('.ware-pop').length + document.querySelectorAll('#tip-root.show').length);
+      if (boxes !== 1) problems.push(`market ware ${i + 1}: ${boxes} details boxes open at once`);
       if (i === 0 || i === wares - 1) await snap(`market-ware-${i + 1}`);
     }
+
+    // Clicking away from an open ware closes its details.
+    await page.locator('.screen.shop [data-act="ware"]').first().click({ force: true });
+    await page.mouse.click(Math.round(vp.w / 2), 4);
+    await settle(page);
+    if (await page.$('.ware-pop')) problems.push('details box stayed open after clicking away');
 
     // Picking inside an opened booster pack must not redraw the market behind it (that showed as a flicker).
     await page.evaluate(() => {
