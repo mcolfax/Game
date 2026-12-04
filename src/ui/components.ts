@@ -57,7 +57,7 @@ export function tileHtml(t: Tile, opts: { hidden?: boolean; masked?: boolean; cl
       ${pips(t.spirit!.level)}${sealDot(t)}
     </div>`;
   }
-  const label = hidden ? 'Hidden tile' : tileName(t) + (enh !== 'none' ? `, ${ENH_INFO[enh].label}` : '');
+  const label = hidden ? `${t.rank}, suit hidden` : tileName(t) + (enh !== 'none' ? `, ${ENH_INFO[enh].label}` : '');
   return `<div role="img" aria-label="${label}" class="tile suit-${hidden ? 'hidden' : t.suit} enh-${enh} ${px} ${ed} ${opts.cls ?? ''}" ${hidden ? '' : tip} ${opts.attrs ?? ''}>${masked ? '' : sealDot(t)}</div>`;
 }
 

@@ -112,6 +112,7 @@ const ENH_FACE: Record<string, Partial<Face>> = {
   gilded: { base: '#f1cf73', hi: '#fff3c4', lo: '#d9a53a', edgeA: '#b88a2a', edgeB: '#7a5810' },
   glass: { base: '#cfe6f7', hi: '#f2faff', lo: '#9bbbd6', edgeA: '#9bbbd6', edgeB: '#5f7f9a' },
 };
+const HIDDEN_RANK = '#4a4258'; // a rank whose suit is hidden: no suit colour to give it away
 const RANK_COL: Record<string, string> = { coin: '#9a6410', moon: '#2d4c9c', knot: '#b4321f' };
 const GLYPH: Record<string, Pal> = {
   coin: { base: '#d99a1e', hi: '#f6d067', lo: '#9a6410', out: '#3a2306' },
@@ -124,7 +125,7 @@ export type Enh = 'none' | 'gilded' | 'inked' | 'ember' | 'glass';
 export interface TileSpec { suit: FaceSuit; rank: number; enh?: Enh; hidden?: boolean; spirit?: boolean }
 
 export function specKey(s: TileSpec): string {
-  return [s.suit, s.hidden ? 'h' : s.rank, s.hidden ? 'none' : s.enh ?? 'none', s.spirit ? 's' : 't'].join('-');
+  return [s.suit, s.hidden ? `h${s.rank}` : s.rank, s.hidden ? 'none' : s.enh ?? 'none', s.spirit ? 's' : 't'].join('-');
 }
 
 function body(p: Px, f: Face, hidden: boolean) {
@@ -167,13 +168,16 @@ export function buildTile(s: TileSpec): Px {
   }
   if (s.spirit) {
     // Spirit tile: the centre is left clear for the Spirit's art; rank and a mini suit sit in the corners.
+    // (A hidden suit still shows its number: the Fog hides suits, not values.)
+    if (s.hidden && !omen) glyphChar(p, String(s.rank), 3, 3, HIDDEN_RANK);
     if (!s.hidden && !omen) {
       glyphChar(p, String(s.rank), 3, 3, RANK_COL[s.suit]);
       MINI[s.suit].forEach((row, r) => [...row].forEach((c, i) => { if (c === '#') p.set(20 + i, 3 + r, RANK_COL[s.suit]); }));
     }
     return p;
   }
-  if (s.hidden) { glyphChar(p, '?', 11, 11, '#8b8299'); return p; }
+  // Suit hidden (the Fog): the number stays in its corner in a neutral ink, and a ? stands where the suit would be.
+  if (s.hidden) { glyphChar(p, '?', 11, 11, '#8b8299'); glyphChar(p, String(s.rank), 3, 3, HIDDEN_RANK); return p; }
   if (omen) { paintSuit(p, 'omen', OMEN_EYE, 7, 7); return p; }
   paintSuit(p, s.suit, GLYPH[s.suit], 8, 8);
   glyphChar(p, String(s.rank), 3, 3, enh === 'glass' ? '#33516a' : enh === 'gilded' ? '#5a4410' : RANK_COL[s.suit]);

@@ -24,9 +24,20 @@ describe('pixel tiles', () => {
       expect(p.opaque(14, 15)).toBe(true);
     }
   });
+  it('hides the suit but not the number (the Fog)', () => {
+    const same = (x: ReturnType<typeof buildTile>, y: ReturnType<typeof buildTile>) => Array.from(x.d).join() === Array.from(y.d).join();
+    // Different suits, same number: identical, so nothing gives the suit away...
+    expect(same(buildTile({ suit: 'coin', rank: 6, hidden: true }), buildTile({ suit: 'knot', rank: 6, hidden: true }))).toBe(true);
+    expect(same(buildTile({ suit: 'coin', rank: 6, hidden: true, spirit: true }), buildTile({ suit: 'moon', rank: 6, hidden: true, spirit: true }))).toBe(true);
+    // ...but a different number shows, and a hidden tile is not the plain tile.
+    expect(same(buildTile({ suit: 'coin', rank: 6, hidden: true }), buildTile({ suit: 'coin', rank: 7, hidden: true }))).toBe(false);
+    expect(same(buildTile({ suit: 'coin', rank: 6, hidden: true }), buildTile({ suit: 'coin', rank: 6 }))).toBe(false);
+  });
   it('keys the cache by what changes the picture', () => {
     expect(specKey({ suit: 'coin', rank: 5 })).toBe(specKey({ suit: 'coin', rank: 5, enh: 'none' }));
-    expect(specKey({ suit: 'coin', rank: 5, hidden: true })).toBe(specKey({ suit: 'coin', rank: 9, hidden: true }));
+    // (a hidden suit still shows its number, so the number is part of the picture)
+    expect(specKey({ suit: 'coin', rank: 5, hidden: true })).not.toBe(specKey({ suit: 'coin', rank: 9, hidden: true }));
+    expect(specKey({ suit: 'coin', rank: 5, hidden: true })).not.toBe(specKey({ suit: 'coin', rank: 5 }));
     expect(specKey({ suit: 'coin', rank: 5, enh: 'ember' })).not.toBe(specKey({ suit: 'coin', rank: 5 }));
   });
   it('ring pixels stay inside the silhouette', () => {
