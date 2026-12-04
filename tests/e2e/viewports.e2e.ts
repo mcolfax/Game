@@ -1,0 +1,146 @@
+// Every screen, on every screen size we expect players to have (Steam Deck, laptops, desktops, tablets, phones).
+// For each size it opens the title menu, each menu page, the Settings tabs, Rules, a run's Loom, the market and
+// the pause menu, and checks that nothing runs off the screen, nothing spills out of the hand bar (the Tally button
+// once touched its border on the Steam Deck), and the page throws no errors.
+import { afterAll, beforeAll, describe, expect, it } from 'vitest';
+import { build, preview, type PreviewServer } from 'vite';
+import { chromium, type Browser, type Page } from 'playwright';
+
+type VP = { name: string; w: number; h: number; touch?: boolean; phone?: boolean };
+const VIEWPORTS: VP[] = [
+  { name: 'steam-deck 1280x800', w: 1280, h: 800 },
+  { name: 'laptop 1366x768', w: 1366, h: 768 },
+  { name: 'laptop 1440x900', w: 1440, h: 900 },
+  { name: 'short window 1280x600', w: 1280, h: 600 },
+  { name: 'full-hd 1920x1080', w: 1920, h: 1080 },
+  { name: 'qhd 2560x1440', w: 2560, h: 1440 },
+  { name: 'ipad landscape 1024x768', w: 1024, h: 768, touch: true },
+  { name: 'ipad pro landscape 1366x1024', w: 1366, h: 1024, touch: true },
+  { name: 'phone landscape 844x390', w: 844, h: 390, touch: true, phone: true },
+  { name: 'small phone landscape 667x375', w: 667, h: 375, touch: true, phone: true },
+  { name: 'tablet portrait 768x1024', w: 768, h: 1024, touch: true },
+  { name: 'phone portrait 390x844', w: 390, h: 844, touch: true, phone: true },
+];
+
+let server: PreviewServer;
+let browser: Browser;
+let url = '';
+
+beforeAll(async () => {
+  await build({ logLevel: 'silent', build: { outDir: 'dist-e2e', emptyOutDir: true } });
+  server = await preview({ logLevel: 'silent', build: { outDir: 'dist-e2e' }, preview: { port: 0 } });
+  url = (server.resolvedUrls?.local[0] ?? '').replace(/\/$/, '');
+  browser = await chromium.launch();
+});
+afterAll(async () => {
+  await browser?.close();
+  await new Promise<void>((r) => (server ? server.httpServer.close(() => r()) : r()));
+});
+
+/** Problems with what is on screen right now (empty when it looks right). */
+async function audit(page: Page, vp: VP, where: string): Promise<string[]> {
+  const landscape = vp.w > vp.h && !(vp.w >= 768 && vp.h >= 1000);
+  const found = await page.evaluate((landscape) => {
+    const out: string[] = [];
+    const doc = document.documentElement;
+    if (landscape && (doc.scrollWidth > innerWidth + 1 || doc.scrollHeight > innerHeight + 1)) {
+      out.push(`page scrolls (${doc.scrollWidth}x${doc.scrollHeight} in ${innerWidth}x${innerHeight})`);
+    }
+    // Buttons must be on screen, unless they sit inside something that scrolls.
+    const scrolls = (el: Element | null): boolean => {
+      for (; el && el !== document.body; el = el.parentElement) {
+        const o = getComputedStyle(el);
+        if (/(auto|scroll)/.test(o.overflowY + o.overflowX)) return true;
+      }
+      return false;
+    };
+    for (const b of document.querySelectorAll<HTMLElement>('.btn, .tab, .seg-btn')) {
+      const r = b.getBoundingClientRect();
+      if (!r.width || !r.height || getComputedStyle(b).visibility === 'hidden' || scrolls(b)) continue;
+      if (landscape && (r.left < -1 || r.top < -1 || r.right > innerWidth + 1 || r.bottom > innerHeight + 1)) {
+        out.push(`"${b.textContent?.trim().slice(0, 20)}" is off screen`);
+      }
+    }
+    // The hand bar: Burn and Tally need breathing room inside the panel, not touching its border.
+    const hb = document.querySelector('.handbar');
+    if (hb) {
+      const h = hb.getBoundingClientRect();
+      for (const b of hb.querySelectorAll<HTMLElement>('.burn, .tally-btn')) {
+        const r = b.getBoundingClientRect();
+        const gaps = { left: r.left - h.left, right: h.right - r.right, top: r.top - h.top, bottom: h.bottom - r.bottom };
+        for (const [side, g] of Object.entries(gaps)) {
+          if (g < 6) out.push(`${b.classList.contains('burn') ? 'Burn' : 'Tally'} button is ${Math.round(g)}px from the hand bar's ${side} edge`);
+        }
+      }
+    }
+    return out;
+  }, landscape);
+  return found.map((f) => `${where}: ${f}`);
+}
+
+async function boot(page: Page): Promise<void> {
+  await page.goto(`${url}/?e2e`);
+  await page.keyboard.press('Space'); // skips the studio card
+  await page.waitForSelector('[data-act="settings"]', { timeout: 60_000 });
+  if (await page.$('[data-act="skip-welcome"]')) await page.click('[data-act="skip-welcome"]');
+}
+
+const settle = (page: Page) => page.waitForTimeout(500);
+
+describe.each(VIEWPORTS)('screens fit at $name', (vp) => {
+  it('every screen and window', async () => {
+    const ctx = await browser.newContext({
+      viewport: { width: vp.w, height: vp.h }, hasTouch: !!vp.touch, isMobile: !!vp.phone, deviceScaleFactor: 1,
+    });
+    const page = await ctx.newPage();
+    const errors: string[] = [];
+    page.on('pageerror', (e) => errors.push(e.message));
+    page.on('console', (m) => { if (m.type() === 'error' && !/Failed to load resource|favicon/.test(m.text())) errors.push(m.text()); });
+    const problems: string[] = [];
+    const check = async (where: string) => { await settle(page); problems.push(...(await audit(page, vp, where))); };
+    const shot = process.env.E2E_SHOTS;
+    const snap = async (name: string) => { if (shot) await page.screenshot({ path: `${shot}/${vp.name.split(' ')[0]}-${vp.w}x${vp.h}-${name}.png` }); };
+
+    await boot(page);
+    await check('title menu'); await snap('menu');
+
+    // Menu pages, each reached from the title and left with the Menu button.
+    for (const act of ['setup', 'challenges', 'training', 'collection', 'records']) {
+      // A fresh profile has some pages locked; those are opened directly so their layout is still checked.
+      const open = await page.$(`.screen.dawn [data-act="${act}"]:not([aria-disabled="true"])`);
+      if (open) await open.click();
+      else await page.evaluate((a) => { const d = (window as unknown as { __dttm: { S: { screen: string }; render: () => void } }).__dttm; d.S.screen = a; d.render(); }, act);
+      await check(act); await snap(act);
+      await page.click('[data-act="menu"]');
+    }
+
+    // Overlays from the title: Rules and the three Settings tabs.
+    await page.click('[data-act="help"]');
+    await check('rules'); await snap('rules');
+    await page.click('.sheet.help [data-act="close"]');
+    await page.click('[data-act="settings"]');
+    for (const tab of ['game', 'display', 'access']) {
+      await page.click(`[data-act="settings-tab"][data-id="${tab}"]`);
+      await check(`settings/${tab}`); await snap(`settings-${tab}`);
+    }
+    await page.click('.sheet.prefs [data-act="close"]');
+
+    // A run: the Loom with a full hand, the pause menu, and the market.
+    await page.click('[data-act="setup"]');
+    await page.click('[data-act="start"]');
+    await page.waitForSelector('.handbar');
+    await check('loom'); await snap('loom');
+    await page.keyboard.press('Escape');
+    if (await page.$('.sheet.pause')) { await check('pause menu'); await snap('pause'); await page.keyboard.press('Escape'); }
+    await page.evaluate(() => {
+      const d = (window as unknown as { __dttm: { S: { run: { phase: string; shop: unknown } }; render: () => void; rollShop: (r: unknown) => unknown } }).__dttm;
+      d.S.run.shop = d.rollShop(d.S.run); d.S.run.phase = 'shop'; d.render();
+    });
+    await page.waitForSelector('.screen.shop');
+    await check('market'); await snap('market');
+
+    await ctx.close();
+    expect(errors, 'console / page errors').toEqual([]);
+    expect(problems).toEqual([]);
+  });
+});

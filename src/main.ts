@@ -9,7 +9,7 @@ import {
   newRun, place, burn, applyTally, collectReward, buy, sell, reroll, leaveShop, eraseTile, moveTrinket,
   sellSpirit, upgradeSpirit, continueEndless, gridFull, activeBoss,
   useFortune, sellFortune, pickPack, closePack, buyCharter, skipRound,
-  canTally, canPlace, landingCell,
+  canTally, canPlace, landingCell, rollShop,
 } from './game/run';
 import { FORTUNE_BY_ID } from './game/fortunes';
 import { TRINKET_BY_ID } from './game/trinkets';
@@ -272,8 +272,10 @@ function render() {
   if (modalOnly && html === lastScreenHtml && app.querySelector('.overlay')) {
     // Settings clicks only change the window itself: swap just that, so the screen behind (its art, its looping
     // animations) is not torn down and rebuilt on every click, which showed as a flicker.
-    app.querySelectorAll(':scope > .overlay').forEach((el) => el.remove());
-    app.insertAdjacentHTML('beforeend', modal);
+    const old = Array.from(app.querySelectorAll('.overlay'));
+    const host = old[0].parentElement ?? app; // the title screen wraps its own overlays, so swap in place
+    old.forEach((el) => el.remove());
+    host.insertAdjacentHTML('beforeend', modal);
   } else {
     app.innerHTML = html + modal;
   }
@@ -1056,9 +1058,10 @@ initPlaytest(render);
 // First launch: offer the training grounds.
 if (!S.profile.onboarded) S.ui.modal = 'welcome';
 
-// Dev-only hook for automated play-testing from the browser console / Playwright.
-if (import.meta.env.DEV) {
-  (window as unknown as Record<string, unknown>).__dttm = { S, render, musicState };
+// Hook for automated play-testing from the browser console / Playwright: always in dev, and in any build opened
+// with ?e2e (the viewport suite in tests/e2e drives the production build this way).
+if (import.meta.env.DEV || new URLSearchParams(location.search).has('e2e')) {
+  (window as unknown as Record<string, unknown>).__dttm = { S, render, musicState, newRun, rollShop };
 }
 
 startMarketSwirl();

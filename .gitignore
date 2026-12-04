@@ -3,3 +3,4 @@ dist
 .DS_Store
 docs/balance-runs.json
 dist-single
+dist-e2e
