@@ -1,7 +1,7 @@
 // Gamepad support (standard mapping: Xbox / PlayStation / Switch Pro / Steam Deck).
 // The D-pad or left stick moves a highlight between everything clickable on screen
 // (spatial navigation), A presses it, B backs out, and the face buttons double as shortcuts:
-//   A  press the highlighted button / tile / cell     B  close a sheet (Escape)
+//   A  press the highlighted button / tile / cell     B  close a sheet, or put picked tiles back (Escape)
 //   Y  Burn the selected tiles                        X  Tally
 //   LB / RB  previous / next tile in hand             Start  pause menu
 //   Right stick scrolls a long sheet (rules, bag); so does pushing past its last button

@@ -120,3 +120,26 @@ describe('reading a special tile', () => {
     expect(problems).toEqual([]);
   });
 });
+
+describe('the B button (Escape)', () => {
+  it('puts picked tiles back', async () => {
+    const ctx = await browser.newContext({ viewport: { width: 1280, height: 800 } });
+    const page = await ctx.newPage();
+    await page.goto(`${url}/?e2e`);
+    await page.keyboard.press('Space');
+    await page.waitForSelector('[data-act="settings"]', { timeout: 60_000 });
+    if (await page.$('[data-act="skip-welcome"]')) await page.click('[data-act="skip-welcome"]');
+    await page.click('[data-act="setup"]');
+    await page.click('[data-act="start"]');
+    await page.waitForSelector('.handbar');
+    await page.waitForTimeout(1500);
+    const selected = () => page.evaluate(() => (window as unknown as { __dttm: { S: { ui: { selected: number[] } } } }).__dttm.S.ui.selected.length);
+    await page.click('.hand .tile');
+    await page.click('.hand .tile >> nth=1');
+    const before = await selected();
+    await page.keyboard.press('Escape');
+    const after = await selected();
+    await ctx.close();
+    expect([before, after]).toEqual([2, 0]);
+  });
+});

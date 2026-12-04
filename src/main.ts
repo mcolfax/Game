@@ -1076,6 +1076,13 @@ window.addEventListener('keydown', (e) => {
   // Menu sub-screens (New Run, Training, Collection, Records, Challenges): Esc / the controller's B goes back to the main menu.
   if (e.key === 'Escape' && !S.ui.modal && S.ui.ware === null && ['setup', 'training', 'collection', 'records', 'challenges'].includes(S.screen)) { act('menu', document.body, e); return; }
   if (e.key === 'Escape' && S.ui.ware !== null) { S.ui.ware = null; render(); return; }
+  // With tiles picked up in the hand, Esc (a controller's B) puts them back before it does anything else.
+  if (e.key === 'Escape' && !S.ui.modal && S.screen === 'game' && S.run?.phase === 'play' && S.ui.selected.length > 0) {
+    S.ui.selected = [];
+    sfx.select();
+    render();
+    return;
+  }
   // Desktop app: Esc with nothing open leaves fullscreen (then the window closes like any other); F11 toggles it.
   // A controller's B button sends a synthetic Escape, which must not do this.
   if (e.key === 'Escape' && e.isTrusted && inApp && S.ui.fullscreen) { void setFullscreen(false).then(syncFullscreen); return; }
