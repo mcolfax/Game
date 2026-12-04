@@ -2423,3 +2423,28 @@ html.stage-small .panel.left .fortune-tray { padding: 6px; gap: 4px; }
 html.stage-small .panel.left .fortune { min-height: 36px; }
 html.stage-small .panel.left .fortune .fn { display: none; }
 html.stage-small .panel.left .cm-total:not(.pays) .need { display: none; }
+
+/* ---- Roomy stage (layout at least 1200 x 790): wider side panels, so the bigger text still fits in the columns ---- */
+html.roomy .screen.play { grid-template-columns: minmax(270px, 316px) 1fr minmax(260px, 306px); gap: 12px; padding: 12px 16px; }
+html.roomy .panel { gap: 5px; padding: 12px; }
+html.roomy .hour-card { padding: 8px 12px; gap: 2px; }
+html.roomy .side-card, html.roomy .counters, html.roomy .fortune-tray { padding: 8px 10px; }
+html.roomy .counters.ledger-rows > div { padding: 3px 4px; }
+html.roomy .counters.ledger-rows > .money-row { padding: 4px 0 0; }
+html.roomy .cm-total { min-height: 2.2em; }
+html.roomy .panel.left .ledger-moon svg, html.roomy .panel.left .ledger-moon img { width: 64px; height: 64px; }
+html.roomy .panel.left .fortune { min-height: 40px; }
+html.roomy .panel.left .fortune .fn { display: none; }
+html.roomy .panel.left .cm-total:not(.pays) .need { display: none; }
+html.roomy .handbar .btn small { white-space: nowrap; }
+html.roomy .handbar .btn { min-width: 150px; }
+/* Main menu on a roomy stage: wider columns, taller rows and larger small text (it was set for a 1024 wide window). */
+html.roomy .screen.dawn { --row: clamp(46px, 100cqh / 15, 64px); grid-template-columns: minmax(0, 620px); }
+html.roomy .screen.dawn.has-run { grid-template-columns: minmax(0, 620px) minmax(0, 320px); }
+html.roomy .dawn-item small { font-size: .82rem; }
+html.roomy .dawn-item b { font-size: clamp(1.25rem, calc(var(--row) * .3), 1.6rem); }
+html.roomy .dawn-status dt { font-size: .76rem; }
+html.roomy .dawn-status dd { font-size: 1.05rem; }
+html.roomy .dawn-status { padding: 18px; }
+html.roomy .dawn-head .tag { font-size: 1.15rem; }
+html.roomy .dawn-foot .fine { font-size: .85rem; opacity: .85; }
