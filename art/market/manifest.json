@@ -927,6 +927,18 @@
   },
   {
    "kind": "charter",
+   "id": "spirit_shelf",
+   "name": "Spirit Shelf",
+   "subject": "a small wooden display shelf holding one glowing paper lantern"
+  },
+  {
+   "kind": "charter",
+   "id": "grand_shelf",
+   "name": "Grand Shelf",
+   "subject": "an ornate red lacquer display shelf with gold trim holding several glowing lanterns"
+  },
+  {
+   "kind": "charter",
    "id": "star_chart",
    "name": "Star Chart",
    "subject": "a gold astrolabe dial with a star needle"
