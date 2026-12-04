@@ -5,6 +5,7 @@ import { fitPopovers } from './ui/popfit';
 import { initUpdater, checkAtLaunch, applyAtLaunch, isBootUpdating } from './ui/updater';
 import { inApp, isFullscreen, setFullscreen, quitApp } from './ui/native';
 import './style.css';
+import { BOSS_BY_ID } from './game/bosses';
 import type { RunState, ScoreEvent, Tile } from './game/types';
 import {
   newRun, place, burn, applyTally, collectReward, buy, sell, reroll, leaveShop, eraseTile, moveTrinket,
@@ -1125,7 +1126,7 @@ if (!S.profile.onboarded) S.ui.modal = 'welcome';
 // Hook for automated play-testing from the browser console / Playwright: always in dev, and in any build opened
 // with ?e2e (the viewport suite in tests/e2e drives the production build this way).
 if (import.meta.env.DEV || new URLSearchParams(location.search).has('e2e')) {
-  (window as unknown as Record<string, unknown>).__dttm = { S, render, musicState, newRun, rollShop };
+  (window as unknown as Record<string, unknown>).__dttm = { S, render, musicState, newRun, rollShop, BOSS_BY_ID };
 }
 
 startMarketSwirl();

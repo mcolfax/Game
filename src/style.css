@@ -1849,7 +1849,9 @@ table.board td:first-child { font-family: var(--mono); color: var(--muted); widt
 .boss .bg:has(.collector-art) { flex: none; }
 .boss.upcoming .collector-art { opacity: 0.85; }
 .panel.left .boss .collector-art.ca-md { width: 40px; height: 40px; }
-.mkt-notes .boss-warn .bw-head { display: flex; align-items: center; gap: 8px; }
+.mkt-notes .boss-warn .bw-head { display: flex; align-items: center; gap: 4px 8px; flex-wrap: wrap; min-width: 0; }
+/* A long name (The Gatekeeper) drops under the picture rather than running out of the box. */
+.mkt-notes .boss-warn .bw-name { min-width: 0; max-width: 100%; overflow-wrap: anywhere; }
 .mkt-notes .boss-warn .collector-art.ca-md { width: 44px; height: 44px; }
 .info-glyph.boss-g:has(.collector-art) { width: 72px; height: 72px; padding: 0; background: radial-gradient(circle at 50% 45%, #3a1f2c, var(--bg2) 70%); }
 .screen.end .boss-tip { display: flex; gap: 12px; align-items: center; }
@@ -2459,3 +2461,30 @@ html.roomy .dawn-status dd { font-size: 1.05rem; }
 html.roomy .dawn-status { padding: 18px; }
 html.roomy .dawn-head .tag { font-size: 1.15rem; }
 html.roomy .dawn-foot .fine { font-size: .85rem; opacity: .85; }
+
+/* ---- Market art window: one frame for every kind of item (trinkets, Spirits, tiles, constellations, charters).
+   The picture always sits inside the window, centred and whole: it used to size itself from its own pixels, so some
+   were cut off at the bottom, some sat off to one side and none lined up with the next card. (Packs print their
+   name over a larger picture and keep their own layout.) */
+.ware:not(.pack-card) .ware-art {
+  position: relative; display: grid; place-items: center; width: 100%; height: var(--art-h, 92px); overflow: hidden;
+}
+.ware:not(.pack-card) .ware-art > .art-img {
+  position: absolute; inset: 8px; width: calc(100% - 16px); height: calc(100% - 16px); max-width: none; object-fit: contain; object-position: 50% 50%;
+}
+.ware:not(.pack-card) .ware-art > :is(.tile, .ware-glyph, .tile-wrap) { grid-area: 1 / 1; place-self: center; margin: 0; }
+html.stage-small .ware:not(.pack-card) .ware-art { --art-h: 70px; }
+html.stage-small .ware:not(.pack-card) .ware-art > .art-img { inset: 5px; width: calc(100% - 10px); height: calc(100% - 10px); }
+@media (max-width: 640px) { .ware:not(.pack-card) .ware-art { --art-h: 64px; } }
+.ware:not(.pack-card) .ware-art .tile { --ts: 72px; }
+html.stage-small .ware:not(.pack-card) .ware-art .tile { --ts: 58px; }
+@media (max-width: 640px) { .ware:not(.pack-card) .ware-art .tile { --ts: 50px; } }
+
+/* Lifting a card (hover, or selected) lifts its price tag with it. The card alone used to slide up under the tag and
+   cut the price off. */
+.ware:hover, .ware-slot.open .ware { transform: none; }
+.ware.pack-card:hover { transform: rotate(-1deg); }
+.ware-slot { transition: transform 0.12s; }
+.ware-slot:has(.ware:hover), .ware-slot.open { transform: translateY(-3px); }
+.ware-slot.sold, .ware-slot.sold:has(.ware:hover) { transform: none; }
+.price-tag { position: relative; z-index: 2; }

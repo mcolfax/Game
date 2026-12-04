@@ -67,6 +67,9 @@ async function audit(page: Page, vp: VP, where: string): Promise<string[]> {
       const r = side.getBoundingClientRect();
       if (landscape && r.bottom > innerHeight + 1) out.push(`market side column runs off the bottom (${Math.round(r.bottom)} in ${innerHeight})`);
     }
+    // Nothing inside the market's notes may be wider than the box (a long Collector name once ran out of it).
+    const notes = document.querySelector<HTMLElement>('.mkt-notes');
+    if (notes && notes.scrollWidth > notes.clientWidth + 1) out.push(`market notes are wider than their box (${notes.scrollWidth} > ${notes.clientWidth})`);
     // Drop-down detail boxes must be wholly on screen.
     for (const pop of document.querySelectorAll<HTMLElement>('.ware-pop, .fortune-panel')) {
       const r = pop.getBoundingClientRect();
@@ -160,6 +163,15 @@ describe.each(VIEWPORTS)('screens fit at $name', (vp) => {
       d.S.run.hour = 2; d.render();
     });
     await check('market with Collector'); await snap('market-collector');
+    // ...and every Collector's name and description must fit that box.
+    const bossIds = await page.evaluate(() => Object.keys((window as unknown as { __dttm: { BOSS_BY_ID: object } }).__dttm.BOSS_BY_ID));
+    for (const id of bossIds) {
+      await page.evaluate((b) => {
+        const d = (window as unknown as { __dttm: { S: { run: { bossId: string } }; render: () => void } }).__dttm;
+        d.S.run.bossId = b; d.render();
+      }, id);
+      await check(`market with Collector ${id}`);
+    }
     // Open each ware in turn: its details box must stay on screen wherever the ware sits.
     const wares = await page.$$eval('.screen.shop [data-act="ware"]', (els) => els.length);
     for (let i = 0; i < wares; i++) {

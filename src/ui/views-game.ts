@@ -635,7 +635,7 @@ export function shopView(r: RunState): string {
           </div>
           <div class="mkt-notes">
             <div><span>Tithe at dawn</span><b>$${titheFor(r, r.night)}</b></div>
-            ${boss ? `<div class="boss-warn"><span class="bw-head">${collectorPic(boss.id, g(boss.glyph))}${boss.name}</span><small>${boss.desc}</small></div>` : ''}
+            ${boss ? `<div class="boss-warn"><span class="bw-head">${collectorPic(boss.id, g(boss.glyph))}<span class="bw-name">${boss.name}</span></span><small>${boss.desc}</small></div>` : ''}
             ${r.marketTags.length ? `<div class="market-tags"><span>Tags in play</span>${tagChips(r.marketTags)}</div>` : ''}
           </div>
         </aside>
