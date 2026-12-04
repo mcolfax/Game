@@ -226,8 +226,11 @@ function poll(now: number): void {
     edge(`b${BTN.A}`, b(BTN.A), false, () => pressA(now), now);
     watchA(b(BTN.A), now);
     edge(`b${BTN.B}`, b(BTN.B), false, () => key('Escape'), now);
-    edge(`b${BTN.X}`, b(BTN.X), false, () => key(' '), now);
-    edge(`b${BTN.Y}`, b(BTN.Y), false, () => key('b'), now);
+    // A pad that isn't in the browser's "standard" layout (the Steam Deck under Linux can be one) numbers its
+    // face buttons in the raw order, which puts Y at 2 and X at 3: swap them so X still tallies and Y burns.
+    const raw = pad.mapping === ''; // the browser reports "standard" or an empty string
+    edge(`b${BTN.X}`, b(raw ? BTN.Y : BTN.X), false, () => key(' '), now);
+    edge(`b${BTN.Y}`, b(raw ? BTN.X : BTN.Y), false, () => key('b'), now);
     edge(`b${BTN.LB}`, b(BTN.LB), true, () => cycleHand(-1), now);
     edge(`b${BTN.RB}`, b(BTN.RB), true, () => cycleHand(1), now);
     edge(`b${BTN.START}`, b(BTN.START), false, pause, now);
