@@ -32,15 +32,16 @@ jobs:
         run: |
           version=$(node -p "require('./package.json').version")
           echo "version=$version" >> "$GITHUB_OUTPUT"
-          # Released means the update file lists the Mac and Windows builds; a bare or half-built release is rebuilt.
+          # Released means the update file lists the Windows and Linux builds; a bare or half-built release is rebuilt.
+          # The Mac build is not part of this: it can arrive after the release is public (see `build-mac`).
           url="https://github.com/mcolfax/debt-to-the-moon-releases/releases/download/v$version/latest.json"
-          if curl -sfL "$url" -o latest.json && node -e "const p=require('./latest.json').platforms||{}; process.exit(p['darwin-aarch64']&&p['windows-x86_64']?0:1)"; then
+          if curl -sfL "$url" -o latest.json && node -e "const p=require('./latest.json').platforms||{}; process.exit(p['linux-x86_64']&&p['windows-x86_64']?0:1)"; then
             echo "released=true" >> "$GITHUB_OUTPUT"; echo "v$version is already released, nothing to do."
           else
             echo "released=false" >> "$GITHUB_OUTPUT"; echo "Building v$version."
           fi
 
-  # Create the release once, so the three builds below only add their files to it.
+  # Create the release once, so the builds below only add their files to it.
   release:
     needs: check
     if: needs.check.outputs.released == 'false'
@@ -88,14 +89,14 @@ jobs:
           zip -j "steam-store-art-v$V.zip" art/steam/out/*.png
           gh release upload "v$V" "steam-store-art-v$V.zip" -R mcolfax/debt-to-the-moon-releases --clobber
 
+  # Windows and Linux. The Mac build is its own job below: GitHub's Mac runners queue for a long time, and a waiting
+  # Mac build must not hold back the Windows and Linux release.
   build:
     needs: [check, release]
     strategy:
       fail-fast: false
       matrix:
         include:
-          - platform: macos-latest
-            args: --target universal-apple-darwin
           - platform: windows-latest
             args: ''
           - platform: ubuntu-22.04
@@ -104,23 +105,12 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
-      # The Mac icon (src-tauri/icons/icon.icon) is compiled by actool, which needs Xcode 26. Without it macOS Tahoe
-      # shrinks the icon onto a grey tile instead of filling the whole icon.
-      - name: Select Xcode 26
-        if: matrix.platform == 'macos-latest'
-        run: |
-          x=$(ls -d /Applications/Xcode_26*.app 2>/dev/null | sort -V | tail -n1)
-          if [ -n "$x" ]; then sudo xcode-select -s "$x"; else echo "::warning::Xcode 26 not found; the Mac icon will show on a grey tile."; fi
-          xcodebuild -version
-
       - uses: actions/setup-node@v4
         with:
           node-version: 20
           cache: npm
 
       - uses: dtolnay/rust-toolchain@stable
-        with:
-          targets: ${{ matrix.platform == 'macos-latest' && 'aarch64-apple-darwin,x86_64-apple-darwin' || '' }}
 
       - uses: swatinem/rust-cache@v2
         with:
@@ -167,8 +157,108 @@ jobs:
           includeUpdaterJson: true
           args: ${{ matrix.args }}
 
-  # Make the release public only once everything is attached, so "latest" never points at a half-built one.
-  # Runs only if every build (and the art zip) succeeded; otherwise the draft stays hidden and the previous
+  # The Mac build. Not required by `publish`, so Windows and Linux go live without waiting for a Mac runner. When this
+  # finishes it adds the Mac files to the (already public) release and the Mac entries to latest.json. If it fails or
+  # is cancelled, re-run just this job from the Actions page ("Re-run job"); the release itself is not touched.
+  build-mac:
+    needs: [check, release]
+    runs-on: macos-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      # The Mac icon (src-tauri/icons/icon.icon) is compiled by actool, which needs Xcode 26. Without it macOS Tahoe
+      # shrinks the icon onto a grey tile instead of filling the whole icon.
+      - name: Select Xcode 26
+        run: |
+          x=$(ls -d /Applications/Xcode_26*.app 2>/dev/null | sort -V | tail -n1)
+          if [ -n "$x" ]; then sudo xcode-select -s "$x"; else echo "::warning::Xcode 26 not found; the Mac icon will show on a grey tile."; fi
+          xcodebuild -version
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: npm
+
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          targets: aarch64-apple-darwin,x86_64-apple-darwin
+
+      - uses: swatinem/rust-cache@v2
+        with:
+          workspaces: src-tauri -> target
+
+      - run: npm ci
+
+      # Redraw all branded art from source on every build, so the installers never ship stale images:
+      # Windows setup header/sidebar and the Mac DMG background (src-tauri/installer), plus the app icon set.
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Generate installer art and app icons
+        shell: bash
+        run: |
+          pip install pillow numpy
+          python art/steam/make_steam.py --installer
+          npm run tauri icon art/app-icon.png
+
+      - uses: tauri-apps/tauri-action@v0
+        env:
+          GITHUB_TOKEN: ${{ secrets.RELEASES_TOKEN }}
+          TAURI_SIGNING_PRIVATE_KEY: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY }}
+          TAURI_SIGNING_PRIVATE_KEY_PASSWORD: ''
+        with:
+          owner: mcolfax
+          repo: debt-to-the-moon-releases
+          tagName: v__VERSION__
+          releaseCommitish: main
+          releaseName: Debt to the Moon v__VERSION__
+          releaseBody: Download the file for your computer below. Already installed? The game updates itself on launch.
+          releaseDraft: true
+          prerelease: false
+          includeUpdaterJson: true
+          args: --target universal-apple-darwin
+
+      # Another build can overwrite the Mac entries in latest.json (they all edit it at once). Put them back from the
+      # signed Mac file attached to the release, so Macs can update.
+      - name: Make sure latest.json lists the Mac build
+        env:
+          GH_TOKEN: ${{ secrets.RELEASES_TOKEN }}
+          V: ${{ needs.check.outputs.version }}
+        run: |
+          repo=mcolfax/debt-to-the-moon-releases
+          rel=$(gh api "repos/$repo/releases?per_page=100" --jq ".[] | select(.tag_name==\"v$V\") | .id" | head -n1)
+          if [ -z "$rel" ]; then echo "::error::Release v$V not found."; exit 1; fi
+          asset=$(gh api "repos/$repo/releases/$rel/assets?per_page=100" --jq '.[] | select(.name=="latest.json") | .id')
+          if [ -z "$asset" ]; then echo "::error::latest.json is missing from v$V."; exit 1; fi
+          gh api -H "Accept: application/octet-stream" "repos/$repo/releases/assets/$asset" > latest.json
+          REPO=$repo REL=$rel node <<'JS'
+          const { execFileSync } = require('node:child_process');
+          const fs = require('node:fs');
+          const gh = (...a) => execFileSync('gh', a, { encoding: 'utf8', maxBuffer: 1 << 26 });
+          const V = process.env.V, repo = process.env.REPO, rel = process.env.REL;
+          const base = `https://github.com/${repo}/releases/download/v${V}/`;
+          const j = JSON.parse(fs.readFileSync('latest.json', 'utf8'));
+          j.platforms ||= {};
+          const assets = JSON.parse(gh('api', `repos/${repo}/releases/${rel}/assets?per_page=100`));
+          const file = 'Debt.to.the.Moon_universal.app.tar.gz';
+          const sig = assets.find((a) => a.name === `${file}.sig`);
+          if (!sig || !assets.some((a) => a.name === file)) { console.error('The Mac file or its signature is not on the release.'); process.exit(1); }
+          let changed = false;
+          for (const key of ['darwin-aarch64', 'darwin-x86_64', 'darwin-aarch64-app', 'darwin-x86_64-app']) {
+            if (j.platforms[key]) continue;
+            const signature = gh('api', '-H', 'Accept: application/octet-stream', `repos/${repo}/releases/assets/${sig.id}`).trim();
+            j.platforms[key] = { signature, url: base + file };
+            console.log(`added ${key}`);
+            changed = true;
+          }
+          if (changed) {
+            fs.writeFileSync('latest.json', JSON.stringify(j, null, 2));
+            gh('release', 'upload', `v${V}`, 'latest.json', '--repo', repo, '--clobber');
+          }
+          JS
+
+  # Make the release public only once the Windows and Linux builds are attached, so "latest" never points at a
+  # half-built one. The Mac build is not waited for (`build-mac`). Runs only if those builds (and the art zip) succeeded; otherwise the draft stays hidden and the previous
   # version remains the one installed games update from.
   publish:
     needs: [check, build, store-art]
@@ -185,7 +275,7 @@ jobs:
           asset=$(gh api "repos/$repo/releases/$rel/assets?per_page=100" --jq '.[] | select(.name=="latest.json") | .id')
           if [ -z "$asset" ]; then echo "::error::latest.json is missing from v$V."; exit 1; fi
           gh api -H "Accept: application/octet-stream" "repos/$repo/releases/assets/$asset" > latest.json
-          # The three builds each add their own platforms to latest.json at the same moment, so one can overwrite the
+          # The builds each add their own platforms to latest.json at the same moment, so one can overwrite the
           # others' (v0.9.26 shipped with only the Mac entries, and Windows / Linux installs could not update). Fill in
           # whatever is missing from the signed files that are attached to the release.
           REPO=$repo REL=$rel node <<'JS'
@@ -205,6 +295,11 @@ jobs:
             ['linux-x86_64-appimage', `Debt.to.the.Moon_${V}_amd64.AppImage`],
             ['linux-x86_64-deb', `Debt.to.the.Moon_${V}_amd64.deb`],
             ['linux-x86_64-rpm', `Debt.to.the.Moon-${V}-1.x86_64.rpm`],
+            // The Mac build may already be attached; if it is not, `build-mac` adds these when it finishes.
+            ['darwin-aarch64', 'Debt.to.the.Moon_universal.app.tar.gz'],
+            ['darwin-x86_64', 'Debt.to.the.Moon_universal.app.tar.gz'],
+            ['darwin-aarch64-app', 'Debt.to.the.Moon_universal.app.tar.gz'],
+            ['darwin-x86_64-app', 'Debt.to.the.Moon_universal.app.tar.gz'],
           ];
           let changed = false;
           for (const [key, file] of want) {
@@ -221,5 +316,5 @@ jobs:
             gh('release', 'upload', `v${V}`, 'latest.json', '--repo', repo, '--clobber');
           }
           JS
-          node -e "const p=require('./latest.json').platforms||{}; const need=['darwin-aarch64','windows-x86_64','linux-x86_64']; const miss=need.filter(k=>!p[k]); if(miss.length){console.error('latest.json lacks: '+miss.join(', ')); process.exit(1)}"
+          node -e "const p=require('./latest.json').platforms||{}; const need=['windows-x86_64','linux-x86_64']; const miss=need.filter(k=>!p[k]); if(miss.length){console.error('latest.json lacks: '+miss.join(', ')); process.exit(1)}"
           gh api -X PATCH "repos/$repo/releases/$rel" -F draft=false -f make_latest=true --jq '.html_url'
