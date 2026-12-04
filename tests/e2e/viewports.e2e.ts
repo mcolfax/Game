@@ -198,6 +198,8 @@ describe.each(VIEWPORTS)('screens fit at $name', (vp) => {
       const d = (window as unknown as { __dttm: { S: { run: { gold: number } }; render: () => void } }).__dttm;
       d.S.run.gold = 99; d.render();
     });
+    // (Holding $99 earns achievement pop-ups that cover the market; they are not what is being tested here.)
+    await page.addStyleTag({ content: '#toast-root, #coach-root { display: none !important; }' });
     const packWare = page.locator('.screen.shop .pack-card[data-act="ware"]').first();
     await packWare.scrollIntoViewIfNeeded();
     await packWare.click({ force: true });
