@@ -4,7 +4,8 @@
 //   A  press the highlighted button / tile / cell     B  close a sheet, or put picked tiles back (Escape)
 //   Y  Burn the selected tiles                        X  Tally
 //   LB / RB  previous / next tile in hand             Start  pause menu
-//   Right stick scrolls a long sheet (rules, bag); so does pushing past its last button
+//   Right stick scrolls a long sheet (rules, bag, settings); so does pushing past its last button
+//   Up / Down past the last (first) option of a menu or sheet wraps round to the first (last)
 // Works on every screen, because every interactive element carries a `data-act`.
 
 const FOCUSABLE = '[data-act]:not([disabled]):not(.overlay):not([data-act="close-bg"])';
@@ -24,7 +25,7 @@ const held = new Map<string, number>();
 /** A stable identity for an element across re-renders (the DOM is rebuilt on every change). */
 function keyOf(el: HTMLElement): string {
   const d = el.dataset;
-  return [d.act, d.i, d.id, d.uid, d.n, d.cell].join('|');
+  return [d.act, d.i, d.id, d.uid, d.n, d.cell, d.key, d.val, d.from, d.idx].join('|'); // key / val tell the settings buttons apart
 }
 
 function visible(el: HTMLElement): boolean {
@@ -74,6 +75,21 @@ function move(dir: Dir): void {
   const ax = a.left + a.width / 2, ay = a.top + a.height / 2;
   let best: HTMLElement | null = null;
   let bestScore = Infinity;
+  // In a sheet or a menu list, Up / Down walk it row by row: the nearest row first, then the closest button in that row.
+  // (Plain distance would skip a row whose buttons sit off to one side, such as a settings row under a tab.)
+  if ((dir === 'up' || dir === 'down') && (document.querySelector('#app .overlay') || from.closest('.dawn-list'))) {
+    const ahead = all.filter((el) => el !== from).map((el) => {
+      const r = el.getBoundingClientRect();
+      const dy = r.top + r.height / 2 - ay;
+      return { el, along: dir === 'down' ? dy : -dy, across: Math.abs(r.left + r.width / 2 - ax), h: r.height };
+    }).filter((c) => c.along > 4);
+    if (ahead.length) {
+      const near = Math.min(...ahead.map((c) => c.along));
+      const band = Math.max(12, a.height * 0.6);
+      const row = ahead.filter((c) => c.along < near + band).sort((x, y) => x.across - y.across);
+      focusKey = keyOf(row[0].el); paint(true); return;
+    }
+  }
   for (const el of all) {
     if (el === from) continue;
     const b = el.getBoundingClientRect();
@@ -87,16 +103,47 @@ function move(dir: Dir): void {
     if (score < bestScore) { bestScore = score; best = el; }
   }
   if (best) { focusKey = keyOf(best); paint(true); return; }
-  // Nothing further that way: scroll the open sheet instead (long rules have few buttons).
-  if (dir === 'up' || dir === 'down') scrollSheet(dir === 'up' ? -0.4 : 0.4, true);
+  if (dir !== 'up' && dir !== 'down') return;
+  // Nothing further that way: scroll the open sheet instead (long rules have few buttons)...
+  const down = dir === 'down';
+  const sc = scroller(from);
+  if (sc && (down ? sc.scrollTop + sc.clientHeight < sc.scrollHeight - 2 : sc.scrollTop > 2)) { scrollSheet(down ? 0.4 : -0.4, true, from); return; }
+  // ...and once it is at its end, wrap round: past the last option comes the first (and the other way up).
+  const pool = from.closest('.dawn-list')
+    ? [...from.closest('.dawn-list')!.querySelectorAll<HTMLElement>(FOCUSABLE)].filter(visible)
+    : document.querySelector('#app .overlay') ? all : [];
+  const target = down ? pool[0] : pool[pool.length - 1];
+  if (target && target !== from) {
+    if (sc) sc.scrollTo({ top: down ? 0 : sc.scrollHeight }); // back to the start of the sheet, so the rows are where the walk expects them
+    focusKey = keyOf(target); paint(true);
+  }
+}
+
+function scrolls(el: HTMLElement): boolean {
+  if (el.scrollHeight <= el.clientHeight + 2) return false;
+  const oy = getComputedStyle(el).overflowY;
+  return oy === 'auto' || oy === 'scroll';
+}
+
+/** What scrolls in the top sheet: the closest scrolling parent of the highlighted button, else any scrolling part of the
+ *  sheet (the settings window keeps its title and tabs fixed and scrolls only the body). */
+function scroller(from: HTMLElement | null): HTMLElement | null {
+  const sheets = document.querySelectorAll<HTMLElement>('#app .overlay .sheet');
+  const sh = sheets[sheets.length - 1];
+  if (!sh) return null;
+  for (let e: HTMLElement | null = from; e && e !== document.body; e = e.parentElement) {
+    if (sh.contains(e) && scrolls(e)) return e;
+    if (e === sh) break;
+  }
+  if (scrolls(sh)) return sh;
+  return [...sh.querySelectorAll<HTMLElement>('*')].find(scrolls) ?? null;
 }
 
 /** Scroll the top sheet by a fraction of its height. */
-function scrollSheet(frac: number, smooth = false): void {
-  const sheets = document.querySelectorAll<HTMLElement>('#app .overlay .sheet');
-  const sh = sheets[sheets.length - 1];
-  if (!sh || sh.scrollHeight <= sh.clientHeight) return;
-  sh.scrollBy({ top: sh.clientHeight * frac, behavior: smooth ? 'smooth' : 'auto' });
+function scrollSheet(frac: number, smooth = false, from: HTMLElement | null = current()): void {
+  const sc = scroller(from);
+  if (!sc) return;
+  sc.scrollBy({ top: sc.clientHeight * frac, behavior: smooth ? 'smooth' : 'auto' });
 }
 
 function press(): void {
