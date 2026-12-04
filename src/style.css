@@ -2444,6 +2444,8 @@ html.roomy .panel.left .fortune .fn { display: none; }
 html.roomy .panel.left .cm-total:not(.pays) .need { display: none; }
 html.roomy .handbar .btn small { white-space: nowrap; }
 html.roomy .handbar .btn { min-width: 150px; }
+/* The side columns must be as wide as those buttons, or Tally spills out of its column onto the panel border. */
+html.roomy .handbar { grid-template-columns: 150px 1fr 150px; }
 /* Main menu on a roomy stage: wider columns, taller rows and larger small text (it was set for a 1024 wide window). */
 html.roomy .screen.dawn { --row: clamp(46px, 100cqh / 15, 64px); grid-template-columns: minmax(0, 620px); }
 html.roomy .screen.dawn.has-run { grid-template-columns: minmax(0, 620px) minmax(0, 320px); }

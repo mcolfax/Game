@@ -233,8 +233,13 @@ function setOption(key: string, val: string): void {
   }
   saveSettings();
   applyA11y();
+  modalOnly = true;
   render();
 }
+
+/** Set by the Settings window: the next render() may leave the screen behind it untouched. */
+let modalOnly = false;
+let lastScreenHtml = '';
 
 function render() {
   if (!booted) return;
@@ -263,7 +268,17 @@ function render() {
   const sheetKey = (el: Element) => el.className;
   const openSheets = new Map<string, number>();
   app.querySelectorAll('.overlay > .sheet').forEach((el) => openSheets.set(sheetKey(el), el.scrollTop));
-  app.innerHTML = html + modalHtml();
+  const modal = modalHtml();
+  if (modalOnly && html === lastScreenHtml && app.querySelector('.overlay')) {
+    // Settings clicks only change the window itself: swap just that, so the screen behind (its art, its looping
+    // animations) is not torn down and rebuilt on every click, which showed as a flicker.
+    app.querySelectorAll(':scope > .overlay').forEach((el) => el.remove());
+    app.insertAdjacentHTML('beforeend', modal);
+  } else {
+    app.innerHTML = html + modal;
+  }
+  lastScreenHtml = html;
+  modalOnly = false;
   app.querySelectorAll('.overlay > .sheet').forEach((el) => {
     const top = openSheets.get(sheetKey(el));
     if (top === undefined) return;
@@ -872,7 +887,7 @@ function act(name: string, el: HTMLElement, e: Event) {
     case 'patterns': S.ui.modal = 'patterns'; tutEvent('patterns'); render(); break;
     case 'eraser': S.ui.modal = 'eraser'; render(); break;
     case 'erase': if (r && eraseTile(r, Number(el.dataset.id))) { sfx.burn(); S.ui.modal = null; } else sfx.error(); render(); break;
-    case 'settings-tab': { const t = el.dataset.id; if (t === 'game' || t === 'display' || t === 'access') { S.ui.settingsTab = t; render(); } break; }
+    case 'settings-tab': { const t = el.dataset.id; if (t === 'game' || t === 'display' || t === 'access') { S.ui.settingsTab = t; modalOnly = true; render(); } break; }
     case 'settings': S.ui.helpFromPause = el.dataset.from === 'pause'; S.ui.modal = 'settings'; render(); break;
     case 'set': setOption(el.dataset.key ?? '', el.dataset.val ?? ''); break;
     case 'help': S.ui.helpFromPause = el.dataset.from === 'pause'; S.ui.modal = 'help'; render(); break;
