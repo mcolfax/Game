@@ -103,9 +103,12 @@ describe('reading a special tile', () => {
 
     // In the bag.
     const bagId = await page.evaluate(() => {
-      const d = (window as unknown as { __dttm: { S: { run: { bag: { id: number; enh: string }[] } } } }).__dttm;
-      d.S.run.bag[0].enh = 'inked';
-      return d.S.run.bag[0].id;
+      const d = (window as unknown as { __dttm: { S: { run: { bag: { id: number; enh: string }[]; drawPile: { id: number }[] } } } }).__dttm;
+      // (a tile still to draw: the bag opens on "Left to draw", and bag[0] may be in the hand already)
+      const id = d.S.run.drawPile[0].id;
+      const t = d.S.run.bag.find((x) => x.id === id)!;
+      t.enh = 'inked';
+      return id;
     });
     await page.tap('[data-act="bag"]');
     await page.waitForSelector('.overlay .bag-tiles');

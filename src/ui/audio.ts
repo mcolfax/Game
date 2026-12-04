@@ -3,6 +3,7 @@ import themeUrl from '../assets/music/smoky-shuffle.mp3?url';
 
 let ac: AudioContext | null = null;
 let muted = false;
+let lastError = ''; // the last thing that went wrong, shown in Settings so a silent device can be diagnosed
 let sfxBus: GainNode | null = null;
 let musicBus: GainNode | null = null;
 let musicFilter: BiquadFilterNode | null = null;
@@ -46,7 +47,9 @@ function ctx(): AudioContext | null {
       // every sample instead of once per block, which costs a lot of audio-thread time on a handheld, and
       // the pitch input sits on the long music voice.
       lfo.start();
-    } catch {
+    } catch (e) {
+      lastError = `no audio engine: ${e instanceof Error ? e.message : String(e)}`;
+      ac = null;
       return null;
     }
   }
@@ -173,7 +176,7 @@ function loadTheme(a: AudioContext): Promise<void> {
     : fetch(themeUrl).then((r) => r.arrayBuffer()))
     .then((b) => a.decodeAudioData(b))
     .then((b) => { buffer = b; })
-    .catch(() => { loading = null; /* no music for now (the game still plays); the next input tries again, see ensureAudio */ });
+    .catch((e) => { lastError = `music did not decode: ${e instanceof Error ? e.message || e.name : String(e)}`; loading = null; /* no music for now (the game still plays); the next input tries again, see ensureAudio */ });
   return loading;
 }
 
@@ -323,6 +326,23 @@ export function duckMusic(on: boolean) {
   ducked = on;
   if (!ac || !musicBus || !musicWanted || !voices.length || mood === 'fail') return;
   musicBus.gain.setTargetAtTime(on ? DUCK_VOL : VOL, ac.currentTime, 0.25);
+}
+
+/** One line for Settings > Sound: what the audio engine is doing, so a silent device shows where it breaks. */
+export function audioDiag(): string {
+  if (muted) return 'Sound effects are off.';
+  if (!ac) return lastError || 'Audio engine not started yet (press any key).';
+  const parts = [`engine ${ac.state}`, `${ac.sampleRate} Hz`, buffer ? 'music decoded' : loading ? 'music decoding…' : 'music not decoded'];
+  if (voices.length) parts.push('music playing');
+  if (lastError) parts.push(lastError);
+  return parts.join(' · ');
+}
+
+/** Settings > Sound > Test: wake the engine, retry the music, and play a chime so the person can hear it. */
+export function soundTest(): void {
+  lastError = '';
+  ensureAudio();
+  sfx.gold();
 }
 
 /** For tests and the dev hook. */

@@ -22,7 +22,7 @@ import { dailyKey, dailySeed, dailyLocked } from './game/daily';
 import { evaluateAchievements, type AchDef } from './game/achievements';
 import { saveProfile, saveRun, loadRun, clearRun, recordRunEnd, markSeen, noteProgress, defaultProfile, checkProfileUnlocks, type UnlockNote } from './game/profile';
 import { lockedContent, isUnlocked, KIND_LABEL } from './game/unlocks';
-import { sfx, setMuted, preloadMusic, startMusic, ensureAudio, stopMusic, setMood, duckMusic, musicState } from './ui/audio';
+import { sfx, setMuted, preloadMusic, startMusic, ensureAudio, stopMusic, setMood, duckMusic, musicState, soundTest } from './ui/audio';
 import { shake, traceLine, callout, calloutBelow, coinBurst, paidStamp, hitPulse, fortuneCast, playMoonLedger, LINE_CELLS } from './ui/juice';
 import { startReveal, skipReveal, placeRevealFx } from './ui/pack-reveal';
 import { COLOR_ORDER } from './ui/colorblind';
@@ -927,6 +927,7 @@ function act(name: string, el: HTMLElement, e: Event) {
     case 'erase': if (r && eraseTile(r, Number(el.dataset.id))) { sfx.burn(); S.ui.modal = null; } else sfx.error(); render(); break;
     case 'settings-tab': { const t = el.dataset.id; if (t === 'game' || t === 'display' || t === 'access') { S.ui.settingsTab = t; render(); } break; }
     case 'settings': S.ui.helpFromPause = el.dataset.from === 'pause'; S.ui.modal = 'settings'; render(); break;
+    case 'sound-test': soundTest(); window.setTimeout(render, 600); break;
     case 'set': setOption(el.dataset.key ?? '', el.dataset.val ?? ''); break;
     case 'help': S.ui.helpFromPause = el.dataset.from === 'pause'; S.ui.modal = 'help'; render(); break;
     case 'pause': if (S.ui.modal === 'welcome') break; S.ui.helpFromPause = false; S.ui.modal = S.ui.modal === 'pause' ? null : 'pause'; render(); break;

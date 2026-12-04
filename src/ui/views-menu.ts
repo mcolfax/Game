@@ -1,4 +1,5 @@
 import { SATCHELS, SATCHEL_BY_ID, DEBTS } from '../game/satchels';
+import { audioDiag } from './audio';
 import { canFullscreen, inApp, isHandheld } from './native';
 import { isPhone } from './stage';
 import { COLOR_MODES, COLOR_ORDER } from './colorblind';
@@ -486,6 +487,7 @@ export function settingsModal(): string {
     game: `<h3>Sound</h3>
       ${setRow('Music', 'The night-market tune.', 'music', onOff, b(S.ui.music))}
       ${setRow('Sound effects', 'Plucks, chimes and coins.', 'sound', onOff, b(!S.ui.muted))}
+      <div class="set-row sound-check"><div class="set-text"><b>Sound check</b><small class="muted" data-sound-diag>${audioDiag()}</small></div><button class="btn" data-act="sound-test">Test sound</button></div>
       <h3>Play</h3>
       ${setRow('Game speed', 'How fast scoring plays out.', 'speed', [['1', 'Normal'], ['2', 'Fast'], ['4', 'Fastest']], String(S.ui.speed))}`,
     display: `${canFullscreen() && !isPhone() && !isHandheld() ? setRow('Fullscreen', 'Fill the screen.', 'fullscreen', onOff, b(S.ui.fullscreen)) : ''}
