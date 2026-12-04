@@ -224,6 +224,7 @@ function setOption(key: string, val: string): void {
     case 'portrait': S.ui.portrait = val === 'on'; break;
     case 'font': if (val === 'normal' || val === 'plain') S.ui.font = val; break;
     case 'contrast': S.ui.contrast = val === 'on'; break;
+    case 'crisp': S.ui.crisp = val === 'on'; refitStage(); break;
     case 'marks': S.ui.marks = val === 'on'; break;
     case 'inspect': if (val === 'hover' || val === 'tap') { S.ui.inspect = val; inspected = ''; hideTip(); } break;
     case 'textSize': if (val === 'auto' || val === 'large' || val === 'normal') { S.ui.textSize = val; refitStage(); } break;

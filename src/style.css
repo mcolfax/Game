@@ -508,54 +508,27 @@ html.stage-small .rw-track, html.stage-small .rw-rule { display: none; }
 .cell.lit { box-shadow: 0 0 0 3px var(--gold2), 0 0 24px var(--gold); }
 .cell.lit .tile { transform: translateY(-4px); }
 
-/* ---------- tiles ---------- */
+/* ---------- tiles ----------
+   A tile is one pixel sprite (src/ui/pixel-tiles.ts), 28 x 30 art pixels. --u is the size of one art pixel in CSS px:
+   a whole number, so edges never blur. --ts is the width a place *wants*; it is rounded to the nearest multiple of 28. */
 .tile {
   --ts: calc(var(--cs) * 0.86);
-  width: var(--ts); height: calc(var(--ts) * 1.0);
-  border-radius: 11px;
-  background: linear-gradient(170deg, #fffaf0, var(--tile) 45%, var(--tile2));
-  box-shadow: 0 4px 0 var(--tile-edge), 0 6px 0 var(--tile-deep), 0 10px 14px #0009;
-  position: relative; display: grid; place-items: center;
-  color: var(--ink);
+  --u: max(1px, round(nearest, calc(var(--ts) / 28), 1px));
+  width: calc(var(--u) * 28); height: calc(var(--u) * 30);
+  background: no-repeat 0 0 / 100% 100%; image-rendering: pixelated;
+  position: relative; display: block; flex: none;
   user-select: none; transition: transform 0.12s;
 }
-.tile.suit-coin { color: var(--coin); }
-.tile.suit-moon { color: var(--moon); }
-.tile.suit-knot { color: var(--knot); }
 .tile.suit-hidden { color: #8b8299; }
-.tile.suit-hidden .glyph b { font-size: calc(var(--ts) * 0.45); font-family: var(--display); }
-.tile.suit-omen {
-  background: radial-gradient(circle at 50% 40%, #4a3570, var(--omen-bg));
-  box-shadow: 0 4px 0 #120c20, 0 6px 0 #000, 0 10px 14px #0009, inset 0 0 0 2px var(--gold);
-  color: var(--gold2);
-}
-.tile .rank { position: absolute; top: 3px; left: 7px; font-weight: 800; font-size: calc(var(--ts) * 0.27); line-height: 1; }
-.tile .glyph { display: grid; place-items: center; }
-.tile .glyph svg { width: calc(var(--ts) * 0.56); height: calc(var(--ts) * 0.56); margin-top: calc(var(--ts) * 0.08); }
-.tile .enh-badge {
-  position: absolute; bottom: 3px; left: 50%; transform: translateX(-50%);
-  font-family: var(--mono); font-size: calc(var(--ts) * 0.11); font-weight: 700; text-transform: uppercase;
-  letter-spacing: 0.06em; padding: 0 4px; border-radius: 4px; white-space: nowrap;
-}
-.tile.enh-gilded {
-  background: linear-gradient(135deg, #fff3c4, #f1cf73 40%, #fff0b8 55%, #d9a53a);
-  box-shadow: 0 4px 0 #b88a2a, 0 6px 0 #7a5810, 0 10px 14px #0009, 0 0 16px #e8b04a88;
-}
-.tile.enh-gilded .enh-badge { background: #7a5810; color: #ffe9a8; }
-.tile.enh-inked { background: radial-gradient(circle at 85% 85%, #1d1a2d 0 18%, transparent 19%), radial-gradient(circle at 75% 92%, #1d1a2d 0 8%, transparent 9%), linear-gradient(170deg, #fffaf0, var(--tile) 45%, var(--tile2)); }
-.tile.enh-inked .enh-badge { background: #1d1a2d; color: var(--chips); }
-.tile.enh-ember { box-shadow: 0 4px 0 var(--tile-edge), 0 6px 0 var(--tile-deep), 0 10px 14px #0009, inset 0 0 18px #ff5a2a, 0 0 14px #ff5a2a66; }
-.tile.enh-ember .enh-badge { background: var(--danger); color: #fff; }
-.tile.enh-glass {
-  background: linear-gradient(160deg, #e8f6ffcc, #b8d8f0aa 50%, #d8ecffcc);
-  box-shadow: 0 4px 0 #9bbbd6, 0 6px 0 #5f7f9a, 0 10px 14px #0009, inset 0 0 0 1px #fff;
-}
-.tile.enh-glass .enh-badge { background: #5f7f9a; color: #fff; }
+/* Rarity ring of a Spirit tile: a mask of the ring pixels, coloured by --rc (so colour-blind palettes still apply). */
+.tile.spirit > .ring { position: absolute; inset: 0; background: var(--rc, var(--rar-common)); -webkit-mask: 0 0 / 100% 100% no-repeat; mask: 0 0 / 100% 100% no-repeat; image-rendering: pixelated; pointer-events: none; }
+.tile.enh-ember { filter: drop-shadow(0 0 var(--u) #ff5a2a88); }
+.tile.enh-gilded { filter: drop-shadow(0 0 var(--u) #e8b04a88); }
 
 .tile.in-hand { --ts: clamp(58px, 8.5vh, 84px); cursor: pointer; }
 .tile.in-hand.fresh { animation: deal 0.3s backwards; animation-delay: calc(var(--i) * 40ms); }
 .tile.in-hand:hover { transform: translateY(-6px); }
-.tile.in-hand.sel { transform: translateY(-16px); box-shadow: 0 4px 0 var(--tile-edge), 0 6px 0 var(--tile-deep), 0 0 0 3px var(--gold2), 0 0 22px var(--gold); }
+.tile.in-hand.sel { transform: translateY(calc(var(--u) * -6)); filter: drop-shadow(var(--u) 0 0 var(--gold2)) drop-shadow(calc(var(--u) * -1) 0 0 var(--gold2)) drop-shadow(0 var(--u) 0 var(--gold2)) drop-shadow(0 calc(var(--u) * -1) 0 var(--gold2)); }
 .tile.dragging { opacity: 0.4; }
 .tile.drop { animation: drop 0.22s; }
 .tile.ping { animation: ping 0.2s; }
@@ -632,14 +605,10 @@ html.staged .sheet.help { width: min(920px, 92%); }
 .sheet.bag { max-width: 760px; width: min(760px, 100%); height: min(680px, 90vh); }
 .bag-row h4 { margin: 10px 0 6px; color: var(--muted); font-weight: 600; }
 .bag-tiles { display: flex; flex-wrap: wrap; gap: 8px; }
-.tile.mini-tile { --ts: 44px; box-shadow: 0 3px 0 var(--tile-edge), 0 4px 0 var(--tile-deep); }
-.tile.mini-tile .enh-badge { display: none; }
-.tile.mini-tile.enh-gilded { outline: 2px solid var(--gold); }
-.tile.mini-tile.enh-inked { outline: 2px solid var(--chips); }
-.tile.mini-tile.enh-ember { outline: 2px solid var(--danger); }
+.tile.mini-tile { --ts: 56px; }
 .tile.mini-tile.drawn { opacity: 0.3; }
 .tile.erasable { cursor: pointer; }
-.tile.erasable:hover { transform: translateY(-4px); outline: 2px solid var(--danger); }
+.tile.erasable:hover { transform: translateY(-4px); filter: drop-shadow(var(--u) 0 0 var(--danger)) drop-shadow(calc(var(--u) * -1) 0 0 var(--danger)) drop-shadow(0 var(--u) 0 var(--danger)) drop-shadow(0 calc(var(--u) * -1) 0 var(--danger)); }
 .sheet.bag > .btn { margin-top: 16px; }
 
 /* ---------- market ---------- */
@@ -779,26 +748,21 @@ button.brand { background: none; border: none; cursor: pointer; padding: 0; colo
 button.brand:hover .brand-moon { text-shadow: 0 0 12px var(--gold); }
 
 /* ---------- spirit tiles ---------- */
-.tile.spirit {
-  background: radial-gradient(circle at 50% 42%, #fffaf0 0 40%, #efe3c6 75%, #dccb9f);
-  box-shadow: 0 4px 0 var(--tile-edge), 0 6px 0 var(--tile-deep), 0 10px 14px #0009, inset 0 0 0 3px var(--rc, var(--rar-common));
-}
 .tile.spirit.rar-common { --rc: var(--rar-common); }
 .tile.spirit.rar-uncommon { --rc: var(--rar-uncommon); }
 .tile.spirit.rar-rare { --rc: var(--rar-rare); }
 .tile.spirit.rar-legendary { --rc: var(--rar-legendary); }
 .tile.spirit .sg {
-  font-size: calc(var(--ts) * 0.46); line-height: 1; margin-top: calc(var(--ts) * 0.02);
-  width: calc(var(--ts) * 0.62); height: calc(var(--ts) * 0.62); display: grid; place-items: center; border-radius: 50%;
+  position: absolute; left: calc(var(--u) * 7); top: calc(var(--u) * 7); width: calc(var(--u) * 14); height: calc(var(--u) * 14);
+  display: grid; place-items: center; font-size: calc(var(--u) * 11); line-height: 1; border-radius: 0;
   background: radial-gradient(circle, color-mix(in srgb, var(--rc) 38%, transparent) 0 45%, transparent 72%);
   background-repeat: no-repeat; background-position: center; background-size: 100% 100%;
-  color: #3a2a55; text-shadow: 0 0 10px color-mix(in srgb, var(--rc) 70%, transparent);
+  color: #3a2a55;
 }
 .tile.spirit.rar-legendary .sg { color: #8a1f6e; }
-.tile.spirit .mini-suit { position: absolute; top: 4px; right: 6px; line-height: 0; }
-.tile .pips { position: absolute; bottom: 3px; left: 50%; transform: translateX(-50%); display: flex; gap: 2px; }
-.tile .pips i { width: calc(var(--ts) * 0.07); height: calc(var(--ts) * 0.07); border-radius: 50%; background: #0002; }
-.tile .pips i.on { background: var(--rc); box-shadow: 0 0 3px var(--rc); }
+.tile .pips { position: absolute; top: calc(var(--u) * 22); left: 0; right: 0; display: flex; justify-content: center; gap: var(--u); }
+.tile .pips i { width: calc(var(--u) * 2); height: calc(var(--u) * 2); background: #1a15303a; }
+.tile .pips i.on { background: var(--rc); box-shadow: 0 0 0 var(--u) #1a1530; }
 /* Spirits in hand glow from within (the halo behind the glyph breathes) instead of casting a glow onto neighbours. */
 .tile.spirit.in-hand .sg { animation: spirit-glow 2.4s ease-in-out infinite; }
 @keyframes spirit-glow { 50% { background-size: 70% 70%; background-position: center; text-shadow: 0 0 4px color-mix(in srgb, var(--rc) 40%, transparent); } }
@@ -1150,16 +1114,20 @@ body:has(#app .overlay) #toast-root { visibility: hidden; }
 /* ---------- v0.5: seals, fortunes, packs ---------- */
 :root { --seal-vermilion: #d8432f; --seal-gold: #e8b04a; --seal-jade: #3fae8c; --seal-indigo: #6a6ee0; --fortune: #c88bd8; }
 .seal-dot {
-  position: absolute; top: 4px; right: 5px; width: calc(var(--ts) * 0.17); height: calc(var(--ts) * 0.17);
-  border-radius: 50% 46% 52% 48%; background: radial-gradient(circle at 35% 30%, #fff6, transparent 45%), var(--sc);
-  box-shadow: 0 1px 0 #0006, inset 0 0 0 1.5px #0003; pointer-events: none;
+  position: absolute; top: calc(var(--u, 3px) * 3); right: calc(var(--u, 3px) * 3); width: calc(var(--u, 3px) * 5); height: calc(var(--u, 3px) * 5);
+  background: var(--sc); pointer-events: none; image-rendering: pixelated;
+  filter: drop-shadow(var(--u, 3px) 0 0 #1a1530) drop-shadow(calc(var(--u, 3px) * -1) 0 0 #1a1530) drop-shadow(0 var(--u, 3px) 0 #1a1530) drop-shadow(0 calc(var(--u, 3px) * -1) 0 #1a1530);
 }
-.seal-dot::after { content: ''; position: absolute; inset: 28%; border-radius: 50%; border: 1px solid #fff6; }
+/* One shape per seal, so they never rely on colour alone: circle, diamond, square, triangle (stair-stepped like the art). */
+.seal-vermilion { clip-path: polygon(20% 0, 80% 0, 80% 20%, 100% 20%, 100% 80%, 80% 80%, 80% 100%, 20% 100%, 20% 80%, 0 80%, 0 20%, 20% 20%); }
+.seal-gold { clip-path: polygon(40% 0, 60% 0, 60% 20%, 80% 20%, 80% 40%, 100% 40%, 100% 60%, 80% 60%, 80% 80%, 60% 80%, 60% 100%, 40% 100%, 40% 80%, 20% 80%, 20% 60%, 0 60%, 0 40%, 20% 40%, 20% 20%, 40% 20%); }
+.seal-jade { clip-path: none; }
+.seal-indigo { clip-path: polygon(40% 0, 60% 0, 60% 40%, 80% 40%, 80% 80%, 100% 80%, 100% 100%, 0 100%, 0 80%, 20% 80%, 20% 40%, 40% 40%); }
 .seal-vermilion { --sc: var(--seal-vermilion); }
 .seal-gold { --sc: var(--seal-gold); }
 .seal-jade { --sc: var(--seal-jade); }
 .seal-indigo { --sc: var(--seal-indigo); }
-.tile.spirit .seal-dot { top: auto; bottom: 4px; right: 5px; }
+.tile.spirit .seal-dot { top: auto; bottom: calc(var(--u, 3px) * 7); right: calc(var(--u, 3px) * 3); }
 .tag.seal-tag { background: var(--sc); color: #fff; border-color: transparent; }
 
 .fortune-tray { position: relative; background: var(--bg2); border: 1px solid var(--line); border-radius: 12px; padding: 8px; display: flex; flex-direction: column; gap: 6px; }
@@ -1215,7 +1183,7 @@ body:has(#app .overlay) #toast-root { visibility: hidden; }
 .pack-dealt h4 { margin: 0 0 8px; }
 .pack-dealt h4 small { color: var(--muted); font-weight: 400; }
 .pack-dealt .mini-tile { cursor: pointer; }
-.tile.mini-tile.sel { transform: translateY(-6px); outline: 3px solid var(--fortune); }
+.tile.mini-tile.sel { transform: translateY(-6px); filter: drop-shadow(var(--u) 0 0 var(--fortune)) drop-shadow(calc(var(--u) * -1) 0 0 var(--fortune)) drop-shadow(0 var(--u) 0 var(--fortune)) drop-shadow(0 calc(var(--u) * -1) 0 var(--fortune)); }
 .pack-sheet .fortune-tray { margin-bottom: 10px; }
 .pack-sheet > .row-actions { display: flex; justify-content: flex-end; }
 .seal-line { font-size: 0.85rem; }
@@ -1513,7 +1481,7 @@ body:has(#app .overlay) #toast-root { visibility: hidden; }
 .pack-actions .btn { flex: 1; }
 .pack-dealt .bag-tiles { justify-content: center; }
 .pack-dealt .mini-tile { --ts: 54px; }
-.pack-dealt .mini-tile.sel { transform: translateY(-8px); box-shadow: 0 3px 0 var(--tile-edge), 0 4px 0 var(--tile-deep), 0 0 0 3px var(--gold2), 0 0 16px var(--gold); }
+.pack-dealt .mini-tile.sel { transform: translateY(-8px); filter: drop-shadow(var(--u) 0 0 var(--gold2)) drop-shadow(calc(var(--u) * -1) 0 0 var(--gold2)) drop-shadow(0 var(--u) 0 var(--gold2)) drop-shadow(0 calc(var(--u) * -1) 0 var(--gold2)); }
 @media (max-width: 640px) {
   .pack-row { grid-template-columns: repeat(var(--n, 3), minmax(0, 1fr)); gap: 6px; }
   .pack-row .ware-slot { width: auto; }
@@ -1549,7 +1517,7 @@ body:has(#app .overlay) #toast-root { visibility: hidden; }
 .ware-slot.open .ware { border-color: var(--gold2); box-shadow: inset 0 0 0 3px #0006, inset 0 0 0 4px color-mix(in srgb, var(--kc) 40%, transparent), 0 0 0 2px var(--gold2), 0 10px 26px #0008; }
 .ware .ware-glyph { border-color: var(--kc); background: radial-gradient(circle, color-mix(in srgb, var(--kc) 30%, #0008), #000a 75%); box-shadow: 0 0 14px color-mix(in srgb, var(--kc) 35%, transparent); color: color-mix(in srgb, var(--kc) 45%, #fff); }
 .ware .ware-name { text-shadow: 0 1px 0 #000; }
-.ware-art .tile { box-shadow: 0 3px 0 var(--tile-edge), 0 5px 0 var(--tile-deep), 0 8px 14px #0009, 0 0 0 2px color-mix(in srgb, var(--kc) 70%, transparent); }
+.ware-art .tile { }
 
 /* Booster packs: a crimped foil pouch. */
 .ware-slot:has(.pack-card) { filter: drop-shadow(0 8px 12px #000a); }
@@ -1632,7 +1600,7 @@ body:has(#app .overlay) #toast-root { visibility: hidden; }
 .table-slot.rar-legendary { border-color: var(--rar-legendary); }
 .table-slot:not(.empty):hover { transform: translateY(-4px); }
 .table-slot.sel { box-shadow: 0 0 0 3px var(--gold2), 0 0 20px var(--gold); transform: translateY(-6px); }
-.table-slot .tile { --ts: 56px; box-shadow: 0 3px 0 var(--tile-edge), 0 5px 0 var(--tile-deep), 0 10px 10px #0009; }
+.table-slot .tile { --ts: 56px; }
 .slot-lv { position: absolute; bottom: -9px; left: 50%; transform: translateX(-50%); font-family: var(--mono); font-size: 0.6rem; font-weight: 700; background: #1a1206; color: var(--gold2); border: 1px solid var(--gold); border-radius: 6px; padding: 0 5px; white-space: nowrap; }
 .table-info { display: grid; margin-top: 12px; }
 .table-info > .table-detail { grid-area: 1 / 1; visibility: hidden; margin-top: 0; animation: none; }
@@ -1722,7 +1690,7 @@ body:has(#app .overlay) #toast-root { visibility: hidden; }
   box-shadow: inset 0 0 0 4px #0000, inset 0 0 0 5px #f2c97a2e, inset 0 0 14px #0007;
 }
 .table-slot:not(.empty) { background: #1c2236aa; }
-.table-slot .tile { transform: translateZ(10px); box-shadow: 0 3px 0 var(--tile-edge), 0 5px 0 var(--tile-deep), 0 14px 12px #000a; }
+.table-slot .tile { transform: translateZ(10px); }
 .table-slot:not(.empty):hover { transform: rotateZ(calc(var(--o, 0) * -1.5deg)) translateZ(10px); }
 .table-slot.sel { transform: rotateZ(calc(var(--o, 0) * -1.5deg)) translateZ(16px); }
 .slot-lv { transform: translateX(-50%) translateZ(12px); }
@@ -1974,7 +1942,7 @@ html.staged {
 html.staged .screen.title, html.staged .screen.end, html.staged .screen.menu-screen { min-height: 0; height: 100%; overflow-y: auto; }
 html.staged .screen.play, html.staged .screen.shop { min-height: 0; height: 100%; overflow: hidden; grid-template-rows: auto minmax(0, 1fr) auto; }
 html.staged .screen.shop { grid-template-rows: auto minmax(0, 1fr); }
-html.staged .tile.in-hand { --ts: clamp(58px, calc(var(--sh) * 0.085), 84px); }
+html.staged .tile.in-hand { --ts: clamp(56px, calc(var(--sh) * 0.1), 100px); }
 html.staged .hand { min-height: calc(clamp(58px, calc(var(--sh) * 0.085), 84px) + 24px); }
 html.staged .sheet { max-height: calc(var(--sh) * 0.92); }
 html.staged .sheet.bag { height: min(680px, calc(var(--sh) * 0.9)); }
@@ -2345,11 +2313,6 @@ html.stage-small .challenge .ch-body ul li { line-height: 1.3; }
 @media (prefers-reduced-motion: reduce) { .pk-envelope, .pk-fx, .pk-skipper { display: none; } .pack-sheet.revealing, .pack-sheet.revealing .pack-row .ware-slot, .pack-sheet.revealing .pack-details, .pack-sheet.revealing .pack-dealt { animation: none; } }
 
 /* ---- Colour-blind modes: seals also differ in shape, since a small dot is hard to tell apart by colour alone. */
-html[data-cb] .seal-dot::after { display: none; }
-html[data-cb] .seal-vermilion { border-radius: 50%; }
-html[data-cb] .seal-gold { border-radius: 0; clip-path: polygon(50% 0, 100% 50%, 50% 100%, 0 50%); }
-html[data-cb] .seal-jade { border-radius: 2px; }
-html[data-cb] .seal-indigo { border-radius: 0; clip-path: polygon(50% 6%, 100% 94%, 0 94%); }
 
 /* Settings window: a fixed-size sheet with three tabs, so it never needs a scrollbar on the stage (and cannot jump between tabs). */
 .sheet.prefs { max-width: 600px; width: min(600px, 100%); height: 500px; display: flex; flex-direction: column; }
@@ -2390,3 +2353,70 @@ html[data-contrast] :focus-visible { outline: 3px solid #fff; outline-offset: 2p
 .rmark.rm-rare { color: var(--rar-rare); }
 .rmark.rm-legendary { color: var(--rar-legendary); }
 .sp-chip .rmark, .info-glyph .rmark { font-size: 7px; padding: 1px 2px; right: -2px; top: -2px; }
+
+/* ======================= Chrome: Notched (see docs/design-language.md, "Chrome") =======================
+   Pixel-edged panels: flat fills, a 2px dark outline with the corner pixel cut out, a light bevel top-left and a dark one
+   bottom-right, and a hard (never blurred) drop edge. Outlines are box-shadows, so they sit outside the layout box:
+   surfaces that touch the stage edge keep 4px of padding around them. Specificity is raised with !important because the
+   stage rules (html.staged ...) are more specific than the base classes. */
+:root { --ol: #06040e; --hi: #4b4388; --lo: #130f28; --fill: #1f1a39; --fill2: #181430; --fill3: #2a2350; }
+.overlay, html.staged .overlay { backdrop-filter: none !important; background: #06040ed9 !important; }
+/* big surfaces */
+.panel, .sheet, .handbar, .mkt-shelf, .spirit-shelf, .dawn-bubble {
+  border: 0 !important; border-radius: 0 !important; background: var(--fill) !important;
+  box-shadow: 0 -2px 0 #5a50a0, 0 2px 0 #5a50a0, -2px 0 0 #5a50a0, 2px 0 0 #5a50a0,
+    0 -4px 0 var(--ol), -4px 0 0 var(--ol), 4px 0 0 var(--ol), 0 4px 0 var(--ol),
+    inset 2px 2px 0 var(--hi), inset -2px -2px 0 var(--lo), 4px 8px 0 0 #04030a !important;
+}
+/* nested surfaces: outline + bevel only */
+.hour-card, .side-card, .fortune-tray, .purse, .mkt-notes, .cm, .counters {
+  border: 0 !important; border-radius: 0 !important; background: var(--fill2) !important;
+  box-shadow: 0 -2px 0 #3d3578, 0 2px 0 #3d3578, -2px 0 0 #3d3578, 2px 0 0 #3d3578,
+    inset 2px 2px 0 #2c2656, inset -2px -2px 0 #100c22 !important;
+}
+.hour-card.is-boss { background: #2a1020 !important; box-shadow: 0 -2px 0 #3a0c14, 0 2px 0 #3a0c14, -2px 0 0 #3a0c14, 2px 0 0 #3a0c14, inset 2px 2px 0 #7a2a38, inset -2px -2px 0 #1d0a14 !important; }
+.counters { border-radius: 0 !important; }
+/* slots */
+.cell, .fortune, .trinket, .chips, .mult {
+  border: 0 !important; border-radius: 0 !important;
+  box-shadow: 0 -2px 0 var(--ol), 0 2px 0 var(--ol), -2px 0 0 var(--ol), 2px 0 0 var(--ol), inset 2px 2px 0 #120e26, inset -2px -2px 0 #3a3270 !important;
+}
+.cell:not(.filled):not(.sealed) { background: #241d45 !important; }
+.cell.lit { box-shadow: 0 -3px 0 var(--gold2), 0 3px 0 var(--gold2), -3px 0 0 var(--gold2), 3px 0 0 var(--gold2) !important; }
+.trinket.empty, .fortune.empty { background: #14102a !important; }
+/* cards in the market */
+.ware { border: 0 !important; border-radius: 0 !important; background: var(--fill2) !important;
+  box-shadow: 0 -2px 0 var(--kc, var(--ol)), 0 2px 0 var(--kc, var(--ol)), -2px 0 0 var(--kc, var(--ol)), 2px 0 0 var(--kc, var(--ol)), inset 2px 2px 0 #2c2656, inset -2px -2px 0 #100c22, 3px 5px 0 0 #04030a !important; }
+.price-tag { border-radius: 0 !important; box-shadow: 0 -2px 0 var(--ol), 0 2px 0 var(--ol), -2px 0 0 var(--ol), 2px 0 0 var(--ol) !important; border: 0 !important; }
+/* buttons */
+.btn, .icon-btn, .side-btn, .skip-btn, .mini {
+  border: 0 !important; border-radius: 0 !important; background: var(--fill3) !important; color: var(--ink);
+  box-shadow: 0 -2px 0 var(--ol), -2px 0 0 var(--ol), 2px 0 0 var(--ol), 0 2px 0 var(--ol),
+    inset 2px 2px 0 #5a5199, inset -2px -2px 0 #1a1536, 0 6px 0 0 var(--ol) !important; transform: none;
+}
+.btn.primary, .btn.primary.big, .tally-btn {
+  background: #b8341f !important;
+  box-shadow: 0 -2px 0 var(--ol), -2px 0 0 var(--ol), 2px 0 0 var(--ol), 0 2px 0 var(--ol),
+    inset 2px 2px 0 #e8704c, inset -2px -2px 0 #6e1a10, 0 6px 0 0 var(--ol) !important;
+}
+.mkt-reroll { background: #1f6b52 !important; box-shadow: 0 -2px 0 var(--ol), -2px 0 0 var(--ol), 2px 0 0 var(--ol), 0 2px 0 var(--ol), inset 2px 2px 0 #4cc7a0, inset -2px -2px 0 #0e3a2c, 0 6px 0 0 var(--ol) !important; }
+.btn:hover:not(:disabled), .icon-btn:hover, .side-btn:hover, .mini:hover { filter: brightness(1.18); transform: none !important; }
+.btn:active:not(:disabled), .icon-btn:active, .side-btn:active, .mini:active { transform: translateY(4px) !important; box-shadow: 0 -2px 0 var(--ol), -2px 0 0 var(--ol), 2px 0 0 var(--ol), 0 2px 0 var(--ol), inset 2px 2px 0 #1a1536, inset -2px -2px 0 #5a5199 !important; }
+/* tabs and segmented choices */
+.tab, .seg, .seg-btn { border-radius: 0 !important; }
+.tab { border: 0 !important; background: var(--fill3) !important; color: var(--muted); box-shadow: 0 -2px 0 var(--ol), -2px 0 0 var(--ol), 2px 0 0 var(--ol), 0 2px 0 var(--ol), inset 2px 2px 0 #5a5199, inset -2px -2px 0 #1a1536 !important; }
+.tab.on { background: var(--gold) !important; color: #1a1530 !important; box-shadow: 0 -2px 0 var(--ol), -2px 0 0 var(--ol), 2px 0 0 var(--ol), 0 2px 0 var(--ol), inset 2px 2px 0 #fff0b8, inset -2px -2px 0 #a07018 !important; }
+.seg { border: 0 !important; box-shadow: 0 -2px 0 var(--ol), -2px 0 0 var(--ol), 2px 0 0 var(--ol), 0 2px 0 var(--ol) !important; }
+.seg-btn + .seg-btn { border-left: 2px solid var(--ol) !important; }
+.menu-btn, .dawn-item { border-radius: 0 !important; }
+/* Everything else that was rounded: corners are square (the cut-corner look comes from the outlines above).
+   Exceptions are things that are round by nature: the moon, lanterns, and Spirit art. */
+*, *::before, *::after { border-radius: 0 !important; }
+.brand-moon, .brand-moon *, .lantern, .lantern *, .moon-face, .moon-face *, .rw-pic .collector-pic, .toggle-dot { border-radius: 50% !important; }
+/* Room for outlines that are drawn outside their box (the market scrolls, so it would clip them). */
+html.staged .screen.shop .market { padding: 6px 8px 10px; box-sizing: border-box; max-width: 1116px; }
+/* The notched outlines and bevels add a few pixels; the compact stage gives them back so the left column still fits. */
+html.stage-small .panel.left .fortune-tray { padding: 6px; gap: 4px; }
+html.stage-small .panel.left .fortune { min-height: 36px; }
+html.stage-small .panel.left .fortune .fn { display: none; }
+html.stage-small .panel.left .cm-total:not(.pays) .need { display: none; }

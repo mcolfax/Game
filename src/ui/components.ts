@@ -1,3 +1,4 @@
+import { tileClass } from './pixel-tiles';
 import { artImg, artIcon, collectorPic } from './art';
 import { BOSS_BY_ID } from '../game/bosses';
 import { CHALLENGE_BY_ID } from '../game/challenges';
@@ -8,7 +9,6 @@ import { SPIRIT_BY_ID, type SpiritDef } from '../game/spirits';
 import { EDITIONS } from '../game/editions';
 import { SEALS } from '../game/seals';
 import { FORTUNE_BY_ID, type FortuneDef } from '../game/fortunes';
-import { suitSvg, suitInked } from './icons';
 import { CHARTER_BY_ID, type CharterDef } from '../game/charters';
 import { TAG_BY_ID, type TagDef } from '../game/tags';
 
@@ -42,25 +42,23 @@ function pips(level: number): string {
 }
 
 export function tileHtml(t: Tile, opts: { hidden?: boolean; masked?: boolean; cls?: string; attrs?: string } = {}): string {
-  const hidden = opts.hidden && t.suit !== 'omen';
+  const hidden = !!opts.hidden && t.suit !== 'omen';
   // The Masked Guest: a Spirit in hand passes for a plain tile (no art, no tooltip) until placed.
   const masked = !!(opts.masked && t.spirit);
   const sp = t.spirit && !masked ? SPIRIT_BY_ID[t.spirit.id] : null;
   const ed = t.edition !== 'base' && !masked ? `ed-${t.edition}` : '';
   const tip = masked ? '' : `data-tip="tile:${t.id}"`;
+  const enh = masked ? 'none' : t.enh;
+  // The face itself is a pixel sprite (src/ui/pixel-tiles.ts); this markup only adds what moves or changes colour.
+  const px = tileClass({ suit: t.suit, rank: t.rank, enh, hidden, spirit: !!sp });
   if (sp) {
-    return `<div aria-label="${sp.name} (Spirit Tile)" class="tile spirit rar-${sp.rarity} suit-${hidden ? 'hidden' : t.suit} ${ed} ${opts.cls ?? ''}" ${tip} ${opts.attrs ?? ''}>
-      <span class="rank">${hidden || t.suit === 'omen' ? '' : t.rank}</span>
-      <span class="mini-suit">${hidden ? '' : suitSvg(t.suit, 14)}</span>
-      <span class="sg">${artImg('spirit', sp.id) || g(sp.glyph)}</span>
+    return `<div aria-label="${sp.name} (Spirit Tile)" class="tile spirit rar-${sp.rarity} suit-${hidden ? 'hidden' : t.suit} ${px} ${ed} ${opts.cls ?? ''}" ${tip} ${opts.attrs ?? ''}>
+      <i class="ring"></i><span class="sg">${artImg('spirit', sp.id) || g(sp.glyph)}</span>
       ${pips(t.spirit!.level)}${sealDot(t)}
     </div>`;
   }
-  return `<div class="tile suit-${hidden ? 'hidden' : t.suit} enh-${masked ? 'none' : t.enh} ${ed} ${opts.cls ?? ''}" ${hidden ? '' : tip} ${opts.attrs ?? ''}>
-    <span class="rank">${t.suit === 'omen' ? '' : t.rank}</span>
-    <span class="glyph">${hidden ? '<b>?</b>' : suitInked(t.suit)}</span>
-    ${t.enh !== 'none' && !masked ? `<span class="enh-badge">${ENH_INFO[t.enh].label}</span>` : ''}${masked ? '' : sealDot(t)}
-  </div>`;
+  const label = hidden ? 'Hidden tile' : tileName(t) + (enh !== 'none' ? `, ${ENH_INFO[enh].label}` : '');
+  return `<div role="img" aria-label="${label}" class="tile suit-${hidden ? 'hidden' : t.suit} enh-${enh} ${px} ${ed} ${opts.cls ?? ''}" ${hidden ? '' : tip} ${opts.attrs ?? ''}>${masked ? '' : sealDot(t)}</div>`;
 }
 
 function sealDot(t: Tile): string {

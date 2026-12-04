@@ -34,6 +34,8 @@ export const S = {
     fx: ((typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)').matches) ? 'off' : 'full') as FxLevel,
     /** Higher contrast: brighter secondary text and stronger borders. */
     contrast: false,
+    /** Pixel-crisp scaling: whole steps only (off = fill the window exactly). */
+    crisp: true,
     /** Body font: the game's own, or a plain, very legible one (Atkinson Hyperlegible). */
     font: 'normal' as 'normal' | 'plain',
     /** Rarity shown by pips on cards as well as by colour. */
@@ -99,6 +101,7 @@ try {
   if (s.fx === 'full' || s.fx === 'gentle' || s.fx === 'off') S.ui.fx = s.fx;
   if (s.colorMode === 'off' || s.colorMode === 'redgreen' || s.colorMode === 'blueyellow') S.ui.colorMode = s.colorMode;
   if (typeof s.contrast === 'boolean') S.ui.contrast = s.contrast;
+  if (typeof s.crisp === 'boolean') S.ui.crisp = s.crisp;
   if (s.font === 'normal' || s.font === 'plain') S.ui.font = s.font;
   if (typeof s.marks === 'boolean') S.ui.marks = s.marks;
   if (s.inspect === 'hover' || s.inspect === 'tap') S.ui.inspect = s.inspect;
@@ -106,5 +109,5 @@ try {
 } catch { /* storage unavailable */ }
 
 export function saveSettings() {
-  try { localStorage.setItem(SETTINGS_KEY, JSON.stringify({ speed: S.ui.speed, muted: S.ui.muted, music: S.ui.music, shake: S.ui.shake, fx: S.ui.fx, colorMode: S.ui.colorMode, portrait: S.ui.portrait, textSize: S.ui.textSize, contrast: S.ui.contrast, font: S.ui.font, marks: S.ui.marks, inspect: S.ui.inspect })); } catch { /* ignore */ }
+  try { localStorage.setItem(SETTINGS_KEY, JSON.stringify({ speed: S.ui.speed, muted: S.ui.muted, music: S.ui.music, shake: S.ui.shake, fx: S.ui.fx, colorMode: S.ui.colorMode, portrait: S.ui.portrait, textSize: S.ui.textSize, contrast: S.ui.contrast, crisp: S.ui.crisp, font: S.ui.font, marks: S.ui.marks, inspect: S.ui.inspect })); } catch { /* ignore */ }
 }

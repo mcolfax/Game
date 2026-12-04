@@ -24,6 +24,20 @@ function minScale(): number {
 
 let scale = 1;
 
+/**
+ * Pixel-crisp scaling. A fractional scale (say 1.25) smears every 1px and 2px line of the pixel art and the panel
+ * outlines. So the stage scale is rounded DOWN to a step of half a device pixel per art pixel (1, 1.5, 2, ...) and the
+ * layout simply gets that much more room: the layout is window / scale, so it still fills the window, with no bars.
+ * Panel outlines are 2px and bevels 4px, all even, so they stay whole at the half steps too. Below 1 the stage is
+ * shrinking a layout that is already compact, so it is left alone, as is any result that would waste over a third.
+ */
+export function snapScale(raw: number, dpr = 1, crisp = true): number {
+  if (!crisp || raw < 1) return raw;
+  const d = Math.max(1, dpr);
+  const snapped = Math.floor(raw * d * 2) / (2 * d);
+  return snapped >= 1 && snapped >= raw * 0.66 ? snapped : raw;
+}
+
 // The stylesheet's width breakpoints (phones, small windows) are written against the window's width. On the stage
 // the layout is at least 1024 wide whatever the window is, so each width-only media rule is re-pointed at the
 // stage's layout width instead (and restored when the stage is off).
@@ -85,6 +99,7 @@ export function fitStage(app: HTMLElement): void {
   scale = Math.min(iw / STAGE_W, ih / STAGE_H);
   const small = scale < minScale();
   if (small) scale = Math.min(iw / SMALL_W, ih / SMALL_H);
+  scale = snapScale(scale, window.devicePixelRatio || 1, S.ui.crisp);
   const w = iw / scale;
   const h = ih / scale;
   root.classList.add('staged');

@@ -70,3 +70,11 @@ Collection screens, tutorial tip overlapping Burn, stale art docs.
 ## 9. Settings
 One Settings window (main menu and pause menu) holds every option in three tabs: Sound & play, Display, Accessibility. Each row has a plain name, a one-line hint and a segmented control with the current choice lit. New options go there, never as loose buttons on the menus.
 The window is a fixed-size sheet (500 px, capped at 92% of the stage height) so it fits the scaled stage with no scrolling and does not jump between tabs. Keep each tab to about five rows; add a tab rather than a scrollbar. `tests`: sizes 1920×1080 down to 800×600 were checked in a browser.
+
+## Tiles and chrome (pixel pass)
+
+- **Tiles are pixel sprites** (`src/ui/pixel-tiles.ts`): 28 × 30 art pixels, 1px ink outline, three-step shading, light from the upper left. Suits are 14 × 14 and read by silhouette (coin ring, crescent, knot clover), rank is a 5 × 7 numeral in the suit colour. Enhancements are palette swaps plus a mark (gilded sparkles, glass glint, ink blot, ember rim); the Omen is a dark tile with a gold eye. Sprites are generated at runtime and cached as CSS classes.
+- **Whole-number scale only.** `--u` is one art pixel in CSS px, `round(nearest, --ts / 28, 1px)`; a place's `--ts` is the width it wants, snapped to a multiple of 28. Selection and hover rings are `drop-shadow` chains, so they follow the sprite's notched corners.
+- **Seals** keep one shape each (circle, diamond, square, triangle), so colour is never the only cue; the Spirit rarity ring is a mask coloured by `--rc`, so colour-blind palettes still apply.
+- **Chrome is Notched**: flat fills, a 2px outline with the corner pixel cut out, a light bevel top-left and a dark one bottom-right, a hard drop edge, buttons with a 4–6px lip that presses down 4px. All corners are square. Outlines are box-shadows and sit outside the layout box, so scrolling containers keep a few px of padding.
+- **Sharp pixels setting** (Display, default on): the stage scale is rounded down to half steps (`snapScale` in `src/ui/stage.ts`), and the layout gets the extra room, so lines stay crisp. Off fills the window exactly.
