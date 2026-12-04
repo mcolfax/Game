@@ -2500,3 +2500,37 @@ html.stage-small .ware:not(.pack-card) .ware-art .tile { --ts: 58px; }
 /* All Burns used: the button says so instead of inviting a pick. */
 .handbar .btn.burn.spent { opacity: 0.6; }
 .handbar .btn.burn.spent small { color: var(--danger); }
+
+/* ---- Night Market on a roomy stage (a Steam Deck at 1280x800, or any 16:10 window): the market used to stop about
+   three quarters of the way down and leave the rest of the screen empty. Cards, packs and the Spirit table are
+   larger so it fills the stage. Every rule starts with html.staged.roomy .mkt so smaller windows, phones and the
+   booster-pack window are untouched. The sizes are tuned so the page still needs no scrolling and the details box
+   that opens under a card (placed by popfit.ts) has the same room as before. */
+html.staged.roomy .screen.shop .market { max-width: 1200px; }
+html.staged.roomy .mkt { grid-template-columns: 188px minmax(0, 1fr); gap: 14px; }
+html.staged.roomy .mkt .mkt-main { gap: 14px; }
+html.staged.roomy .mkt .mkt-shelf { padding: 10px 12px 14px; }
+html.staged.roomy .mkt .mkt-shelf > h3 { margin: 0 0 6px; font-size: 0.78rem; }
+html.staged.roomy .mkt .mkt-main > .mkt-shelf > .ware-row { gap: 12px; }
+html.staged.roomy .mkt .mkt-main > .mkt-shelf > .ware-row > .ware-slot { flex: 0 1 168px; }
+html.staged.roomy .mkt .ware { padding: 8px 6px 10px; gap: 5px; }
+html.staged.roomy .mkt .ware:not(.pack-card) .ware-art { --art-h: 120px; height: 120px; } /* (the compact stage sets height directly) */
+html.staged.roomy .mkt .ware:not(.pack-card) .ware-art .tile { --ts: 80px; }
+html.staged.roomy .mkt .ware .ware-glyph { width: 80px; height: 80px; font-size: 2.6rem; }
+html.staged.roomy .mkt .ware.charter-card .ware-glyph { width: 72px; height: 72px; font-size: 1.8rem; }
+html.staged.roomy .mkt .price-tag { font-size: 1rem; padding: 3px 14px; }
+html.staged.roomy .mkt .ware-kind { font-size: 0.64rem; }
+html.staged.roomy .mkt .mkt-lower { gap: 14px; }
+html.staged.roomy .mkt .mkt-lower .ware-slot { width: 156px; }
+html.staged.roomy .mkt .ware.pack-card:has(.art-img) { height: 238px; }
+html.staged.roomy .mkt .mkt-lower .table-top { padding: 22px 12px 26px; gap: 10px; }
+html.staged.roomy .mkt .mkt-lower .table-slot { width: 68px; height: 96px; flex: 0 1 68px; }
+html.staged.roomy .mkt .mkt-lower .table-slot .tile { --ts: 56px; }
+/* A Spirit's details open over the stalls above the table; anchored a little below the shelf's top edge and capped in
+   height, so the whole box (its name line included) stays under the page header instead of running off the top. */
+html.staged.roomy .mkt .mkt-lower .table-info { bottom: calc(100% - 96px); max-height: 380px; overflow-y: auto; scrollbar-width: thin; }
+/* The same market on a bigger, non-compact stage (e.g. a 1920x1080 window): a little more again. */
+html.staged.roomy:not(.stage-small) .mkt .ware:not(.pack-card) .ware-art { --art-h: 140px; height: 140px; }
+html.staged.roomy:not(.stage-small) .mkt .ware:not(.pack-card) .ware-art .tile { --ts: 92px; }
+html.staged.roomy:not(.stage-small) .mkt .ware.pack-card:has(.art-img) { height: 270px; }
+html.staged.roomy:not(.stage-small) .mkt .mkt-lower .ware-slot { width: 164px; }
