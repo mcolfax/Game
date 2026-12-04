@@ -2534,3 +2534,8 @@ html.staged.roomy:not(.stage-small) .mkt .ware:not(.pack-card) .ware-art { --art
 html.staged.roomy:not(.stage-small) .mkt .ware:not(.pack-card) .ware-art .tile { --ts: 92px; }
 html.staged.roomy:not(.stage-small) .mkt .ware.pack-card:has(.art-img) { height: 270px; }
 html.staged.roomy:not(.stage-small) .mkt .mkt-lower .ware-slot { width: 164px; }
+
+/* Steam Deck: the "Fortunes" label is hidden, so an empty Fortune slot says what it is instead. */
+html.stage-small .market-right .fortune.empty { position: relative; display: grid; place-items: center; }
+html.stage-small .market-right .fortune.empty::before { content: '✦'; position: absolute; top: 5px; left: 50%; transform: translateX(-50%); color: var(--muted); opacity: .5; font-size: .75rem; line-height: 1; }
+html.stage-small .market-right .fortune.empty::after { content: 'Fortune'; margin-top: 12px; font-family: var(--mono); font-size: .58rem; letter-spacing: .1em; text-transform: uppercase; color: var(--muted); opacity: .75; }
