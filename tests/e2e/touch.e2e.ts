@@ -61,3 +61,62 @@ describe('touch taps on a tile in the hand', () => {
     expect(failed, 'taps that did not select the tile').toEqual([]);
   });
 });
+
+describe('reading a special tile', () => {
+  it('shows what it does when tapped in the hand, on the Loom and in the bag', async () => {
+    const ctx = await browser.newContext({ viewport: { width: 1280, height: 800 }, hasTouch: true });
+    const page = await ctx.newPage();
+    await page.goto(`${url}/?e2e`);
+    await page.keyboard.press('Space');
+    await page.waitForSelector('[data-act="settings"]', { timeout: 60_000 });
+    if (await page.$('[data-act="skip-welcome"]')) await page.tap('[data-act="skip-welcome"]');
+    await page.tap('[data-act="setup"]');
+    await page.tap('[data-act="start"]');
+    await page.waitForSelector('.handbar');
+    await page.waitForTimeout(1500);
+    // Make the first two tiles in the hand special: an Ember tile and a Gilded one.
+    const ids = await page.evaluate(() => {
+      const d = (window as unknown as { __dttm: { S: { run: { hand: { id: number; enh: string }[] } }; render: () => void } }).__dttm;
+      d.S.run.hand[0].enh = 'ember'; d.S.run.hand[1].enh = 'gilded'; d.render();
+      return d.S.run.hand.slice(0, 2).map((t) => t.id);
+    });
+    const tipText = () => page.evaluate(() => { const t = document.getElementById('tip-root'); return t?.classList.contains('show') ? t.textContent ?? '' : ''; });
+    const problems: string[] = [];
+
+    // In the hand (the tap also selects the tile, as before).
+    await page.tap(`[data-hand-tile="${ids[0]}"]`);
+    await page.waitForTimeout(300);
+    if (!/Mult/.test(await tipText())) problems.push('hand: no description after tapping an Ember tile');
+    if (!(await page.$(`[data-hand-tile="${ids[0]}"].sel`))) problems.push('hand: tapping no longer selects the tile');
+
+    // On the Loom, once played.
+    await page.tap('[data-act="cell"][data-i="0"]');
+    await page.waitForTimeout(500);
+    await page.tap(`.cell .tile[data-tip="tile:${ids[0]}"]`);
+    await page.waitForTimeout(300);
+    if (!/Mult/.test(await tipText())) problems.push('loom: no description after tapping the played tile');
+
+    // Tapping elsewhere closes it.
+    await page.tap('.handbar .hand-hint');
+    await page.waitForTimeout(300);
+    if (await tipText()) problems.push('description stayed open after tapping elsewhere');
+
+    // In the bag.
+    const bagId = await page.evaluate(() => {
+      const d = (window as unknown as { __dttm: { S: { run: { bag: { id: number; enh: string }[] } } } }).__dttm;
+      d.S.run.bag[0].enh = 'inked';
+      return d.S.run.bag[0].id;
+    });
+    await page.tap('[data-act="bag"]');
+    await page.waitForSelector('.overlay .bag-tiles');
+    const inBag = await page.$(`.overlay [data-tip="tile:${bagId}"]`);
+    if (!inBag) problems.push('bag: the special tile is not listed');
+    else {
+      await inBag.tap();
+      await page.waitForTimeout(300);
+      if (!/Chips/.test(await tipText())) problems.push('bag: no description after tapping a special tile');
+    }
+    await ctx.close();
+    expect(problems).toEqual([]);
+  });
+});

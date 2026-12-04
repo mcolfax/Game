@@ -31,7 +31,7 @@ import { S, saveSettings, type CollectionTab, type RecordsTab, type Screen } fro
 import { playView, shopView, endView, modalHtml, projectionHtml } from './ui/views-game';
 import { menuView, setupView, trainingView, collectionView, recordsView, challengesView } from './ui/views-menu';
 import { coachHtml, tutAdvance, tutEvent, tutNext, tutHighlight, startLesson } from './ui/tutorial';
-import { tipContent } from './ui/components';
+import { tipContent, findTile } from './ui/components';
 import { initInputSensing } from './ui/input';
 import { playTally } from './ui/tally';
 import { initGamepad, padAfterRender } from './ui/gamepad';
@@ -295,6 +295,7 @@ function render() {
     el.scrollTop = top;
   });
   hideTip();
+  showReadTile(); // a tile being read stays open across the redraw
   const fbText = $<HTMLTextAreaElement>('#fbText');
   if (fbText) fbText.addEventListener('input', () => {
     const was = !!S.ui.fb.text.trim();
@@ -415,6 +416,26 @@ document.addEventListener('click', (e) => {
   showTip(el);
   e.stopPropagation();
   e.preventDefault();
+}, { capture: true });
+
+// Click or tap a special tile (a Spirit, or one with an enhancement, edition or seal) anywhere it shows up (the hand, the Loom,
+// the bag) and read what it does; it stays up until the next click elsewhere. Playing a tile still works as before.
+// Plain tiles have nothing to explain, and Tap-first inspecting (above) already covers every tile in its own way.
+let readTile = '';
+function isSpecialTile(id: number): boolean {
+  const t = findTile(S.run, id);
+  return !!t && (!!t.spirit || t.enh !== 'none' || t.edition !== 'base' || !!t.seal);
+}
+function showReadTile(): void {
+  const el = readTile ? document.querySelector<HTMLElement>(`[data-tip="${readTile}"]`) : null;
+  if (el) showTip(el); else readTile = '';
+}
+document.addEventListener('click', (e) => {
+  if (S.ui.inspect === 'tap') return;
+  const el = (e.target as HTMLElement).closest<HTMLElement>('.tile[data-tip^="tile:"]');
+  const id = el ? Number(el.dataset.tip!.slice(5)) : NaN;
+  if (el && isSpecialTile(id)) { readTile = el.dataset.tip!; showTip(el); return; } // (the click carries on: it may also select the tile)
+  if (readTile) { readTile = ''; hideTip(); }
 }, { capture: true });
 
 // Touch: press and hold a tile (or anything with a tooltip) to read it. The tap that ends a hold is swallowed.
