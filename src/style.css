@@ -2488,3 +2488,7 @@ html.stage-small .ware:not(.pack-card) .ware-art .tile { --ts: 58px; }
 .ware-slot:has(.ware:hover), .ware-slot.open { transform: translateY(-3px); }
 .ware-slot.sold, .ware-slot.sold:has(.ware:hover) { transform: none; }
 .price-tag { position: relative; z-index: 2; }
+
+/* All Burns used: the button says so instead of inviting a pick. */
+.handbar .btn.burn.spent { opacity: 0.6; }
+.handbar .btn.burn.spent small { color: var(--danger); }

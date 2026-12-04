@@ -310,7 +310,7 @@ function handBar(r: RunState): string {
   const open = openCells(r).length;
   const fOpen = S.ui.fortune >= 0 ? FORTUNE_BY_ID[r.fortunes[S.ui.fortune]] : undefined;
   return `<footer class="handbar">
-    <button class="btn burn" data-act="burn" ${canBurn ? '' : 'disabled'} title="Discard selected tiles and redraw (B)">Burn<small>${S.ui.selected.length ? `${S.ui.selected.length} selected` : 'select tiles'}</small></button>
+    <button class="btn burn ${r.burnsLeft <= 0 ? 'spent' : ''}" data-act="burn" ${canBurn ? '' : 'disabled'} title="${r.burnsLeft <= 0 ? 'No Burns left this round' : 'Discard selected tiles and redraw (B)'}">${r.burnsLeft <= 0 ? 'Burn<small>none left</small>' : `Burn<small>${S.ui.selected.length ? `${S.ui.selected.length} selected` : 'select tiles'}</small>`}</button>
     <div class="hand" style="--n:${r.hand.length}">${tiles}</div>
     <button class="btn primary tally-btn" data-act="tally" ${!busy && placed ? '' : 'disabled'} title="Score the Loom now (Space)">Tally<small>${open ? `${open} open` : 'full'}</small></button>
     <div class="hand-hint">${fOpen?.target ? `${fOpen.name}: select ${fOpen.target.min === fOpen.target.max ? fOpen.target.min : `up to ${fOpen.target.max}`} tile${fOpen.target.max > 1 ? 's' : ''}, then Use` : S.ui.selected.length ? `${touchUI() ? 'Tap' : 'Click'} an empty cell to place your last-picked tile` : `Hand ${r.hand.length}/${handSize(r)} · ${touchUI() ? `drag a tile to a cell, or tap tile then cell · ${S.ui.inspect === 'tap' ? 'tap a tile once to read it' : 'hold a tile to inspect'}` : `pick a tile, then a cell · ${S.ui.inspect === 'tap' ? 'tap a tile once to read it' : 'hover or hold a tile to inspect'}`}`}</div>

@@ -143,3 +143,23 @@ describe('the B button (Escape)', () => {
     expect([before, after]).toEqual([2, 0]);
   });
 });
+
+describe('the Burn button', () => {
+  it('says so when every Burn is used', async () => {
+    const ctx = await browser.newContext({ viewport: { width: 1280, height: 800 } });
+    const page = await ctx.newPage();
+    await page.goto(`${url}/?e2e`);
+    await page.keyboard.press('Space');
+    await page.waitForSelector('[data-act="settings"]', { timeout: 60_000 });
+    if (await page.$('[data-act="skip-welcome"]')) await page.click('[data-act="skip-welcome"]');
+    await page.click('[data-act="setup"]');
+    await page.click('[data-act="start"]');
+    await page.waitForSelector('.handbar');
+    const before = await page.textContent('.handbar .burn');
+    await page.evaluate(() => { const d = (window as unknown as { __dttm: { S: { run: { burnsLeft: number } }; render: () => void } }).__dttm; d.S.run.burnsLeft = 0; d.render(); });
+    const after = await page.textContent('.handbar .burn');
+    await ctx.close();
+    expect(before).not.toMatch(/none left/);
+    expect(after).toMatch(/none left/);
+  });
+});
