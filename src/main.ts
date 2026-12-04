@@ -974,7 +974,10 @@ document.addEventListener('click', (e) => {
   // A market ware's details box closes when you click anywhere else (clicking another ware just swaps to its own).
   const awayFromWare = S.ui.ware !== null && !target.closest('.ware-slot, .ware-pop');
   if (awayFromWare) S.ui.ware = null;
-  if (!el || (el as HTMLButtonElement).disabled) { if (awayFromWare) render(); return; }
+  // Likewise a trinket on the rack: its description (and Sell / move buttons) closes when you click anywhere else.
+  const awayFromTrinket = S.ui.openTrinket >= 0 && !target.closest('.trinket');
+  if (awayFromTrinket) S.ui.openTrinket = -1;
+  if (!el || (el as HTMLButtonElement).disabled) { if (awayFromWare || awayFromTrinket) render(); return; }
   e.stopPropagation();
   act(el.dataset.act!, el, e);
 });
