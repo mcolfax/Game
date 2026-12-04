@@ -35,11 +35,11 @@ export const COLLECTOR_SCENES: Record<string, Scene> = {
   // Heavy brown dusk; dust motes drift down.
   ox: S('blobs', ['#0d0707', '#1f1210', '#33201a', '#4f3226', '#8b5543'], [{ s: 'flakes', c: '#8b5a46', n: 0.8 }], { n: 4, r: 0.2 }, 0.5),
   // A woven lattice of silk, crossing diagonals.
-  weaver: S('lattice', ['#0a0808', '#17110f', '#251a16', '#3a2a22', '#7a5c48'], [{ s: 'glints', c: '#cdbba9', n: 0.6 }], { ang: 0.785, size: 7.5, mirror: 0, wobble: 1 }, 0.8),
+  weaver: S('lattice', ['#0f0c0c', '#281e1a', '#412e27', '#664a3c', '#a57c61'], [{ s: 'glints', c: '#cdbba9', n: 0.6 }], { ang: 0.785, size: 7.5, mirror: 0, wobble: 1 }, 0.8),
   // A hungry maw: dark spiral drawing inward, embers pulled up with it.
   glutton: S('vortex', ['#150a14', '#2a1222', '#4a1f30', '#8f4145', '#e0764f'], [{ s: 'embers', c: '#fb945e', n: 0.8 }], { arms: 5, tight: 9, hole: 0.2 }, 0.8),
   // Smoke and shadow with a single pale gleam.
-  thief: S('blobs', ['#060606', '#121013', '#201b20', '#352e33', '#6a5d62'], [{ s: 'glints', c: '#a2948d', n: 0.35 }], { n: 5, r: 0.17, inv: 1 }, 0.9),
+  thief: S('blobs', ['#080808', '#1c191d', '#322a32', '#52474f', '#8f7e84'], [{ s: 'glints', c: '#a2948d', n: 0.35 }], { n: 5, r: 0.17, inv: 1 }, 0.9),
   // The mirror: the same lattice, reflected down the middle, amber on dark.
   crooked: S('lattice', ['#120c12', '#241824', '#3d2a2c', '#7a563e', '#f3b877'], [{ s: 'glints', c: '#f9ecda', n: 0.9 }], { ang: 0.52, size: 5, mirror: 1 }, 0.8),
   // Cold ash and falling flakes with a few live embers.
@@ -51,7 +51,7 @@ export const COLLECTOR_SCENES: Record<string, Scene> = {
   // A sleeping moon, warm and small, with slow drifting cloud.
   sleeper: S('moon', ['#0e0b1e', '#1f1736', '#3a2748', '#6c4458', '#f2a070'], [{ s: 'glints', c: '#f9d0b0', n: 0.5 }], { cx: 0.52, cy: -0.2, rad: 0.13, glow: 3.2 }, 0.5),
   // A web in each corner, swaying.
-  spider: S('web', ['#070607', '#14110f', '#241d1b', '#4a3d38', '#c8b6a6'], [{ s: 'glints', c: '#e1ccbb', n: 0.4 }], {}, 0.7),
+  spider: S('web', ['#0b090b', '#27211d', '#463935', '#90776d', '#d8c6b4'], [{ s: 'glints', c: '#e1ccbb', n: 0.4 }], {}, 0.7),
   // Rolling water, copper foam.
   tide: S('tide', ['#0a1018', '#121b25', '#1e2c3a', '#3a4a52', '#b78e78'], [], { amp: 1 }, 1),
   // Black water, lanterns drifting up through the dark.
@@ -83,7 +83,7 @@ export const COLLECTOR_SCENES: Record<string, Scene> = {
   // Red moon, low and enormous; embers rise.
   blood_moon: S('moon', ['#0d0309', '#27101e', '#5a1022', '#9c1228', '#f3786a'], [{ s: 'embers', c: '#f3786a', n: 0.9 }], { cx: 0.42, cy: -0.1, rad: 0.3, glow: 2.8 }, 0.5),
   // Pooling ink, almost black, with a rust gleam.
-  ink_thief: S('blobs', ['#020101', '#0c0908', '#1d1412', '#3a2520', '#97634c'], [{ s: 'glints', c: '#97634c', n: 0.3 }], { n: 6, r: 0.17, inv: 1 }, 0.7),
+  ink_thief: S('blobs', ['#040202', '#1c1513', '#442f2a', '#88574b', '#cc8667'], [{ s: 'glints', c: '#b87a62', n: 0.3 }], { n: 6, r: 0.17, inv: 1 }, 0.7),
 };
 
 export const STANDARD_SCENE: Scene = S('loom', STD_EARLY, STD_PARTS, {}, 1);
@@ -110,7 +110,13 @@ const px = ([r, g, b]: Rgb) => (255 << 24) | (b << 16) | (g << 8) | r; // little
 // ---------------------------------------------------------------------------------------------- fields
 // A field returns 0..1 for a pixel at (u, v) (u spans -1..1, v spans ±H/W), polar (r, th), at time t.
 
-type Field = (u: number, v: number, r: number, th: number, t: number, o: Record<string, number>) => number;
+type Field = (u: number, v: number, r: number, th: number, t: number, o: Record<string, number>, k: any, i: number) => number;
+
+/** Per-pixel geometry of a renderer: u, v, radius and angle for every pixel (computed once). */
+interface Geo { W: number; H: number; xs: Float32Array; ys: Float32Array; rr: Float32Array; th: Float32Array }
+/** Work that does not change between pixels. `init` runs once per renderer (static, per-pixel tables), `prep` once per frame.
+ *  Both exist only to hoist things out of the per-pixel loop; the pixels they produce are exactly the same. */
+interface Prep { init?: (o: Record<string, number>, g: Geo) => any; frame?: (t: number, o: Record<string, number>, g: Geo, st: any) => any }
 
 const FIELDS: Record<FieldKind, Field> = {
   // Horizontal silk threads that drift and shear, with a faint cross-thread shimmer. Gold only on the crests.
@@ -150,13 +156,13 @@ const FIELDS: Record<FieldKind, Field> = {
     return clamp01(haze + glow * 0.62 * (0.8 + 0.2 * Math.sin(t * 0.4)) - cloud * 0.04 * glow);
   },
   // A cobweb in the top-right and bottom-left corners; the whole thing sways.
-  web: (u, v, _r, _th, t) => {
+  web: (u, v, _r, _th, t, _o, k, i) => {
     let best = 0;
     for (let c = 0; c < 2; c++) {
-      const sgn = c ? -1 : 1;
-      const dx = (u - sgn * 0.98) * sgn, dy = (v + sgn * 0.52) * -sgn; // measured into the screen from that corner
-      const d = Math.hypot(dx, dy) + 0.012 * Math.sin(t * 0.6 + c);
-      const a = Math.atan2(dy, dx); // 0..π/2 across the quarter
+      const h = k.h[c][i];
+      if (h > 1.22) continue; // too far from this corner for any thread (they stop at d = 1.2), so nothing to draw
+      const d = h + k.sway[c];
+      const a = k.a[c][i]; // 0..π/2 across the quarter
       const spoke = Math.abs(fract((a / (Math.PI / 2)) * 6 + 0.012 * Math.sin(t * 0.5 + d * 6)) - 0.5);
       const ringV = Math.abs(fract(d * 6.5 + 0.03 * Math.sin(a * 6 + t * 0.4)) - 0.5);
       const ring = ringV < 0.045 && d < 1.15 ? 1 : 0;
@@ -166,9 +172,9 @@ const FIELDS: Record<FieldKind, Field> = {
     return clamp01(0.08 + best + 0.03 * Math.sin(u * 3 + v * 2 + t * 0.2));
   },
   // Crossing ruled lines (a ledger, a weave, a mirror).
-  lattice: (u0, v, _r, _th, t, o) => {
+  lattice: (u0, v, _r, _th, t, o, k) => {
     const u = o.mirror ? Math.abs(u0) : u0;
-    const ca = Math.cos(o.ang), sa = Math.sin(o.ang);
+    const ca = k.ca, sa = k.sa;
     const wob = (o.wobble ?? 0) * 0.04 * Math.sin(u * 5 + t * 0.4);
     const x = (u * ca - v * sa) * o.size + wob * o.size, y = (u * sa + v * ca) * o.size - t * 0.12 + wob * o.size;
     const lx = Math.abs(fract(x) - 0.5), ly = Math.abs(fract(y) - 0.5);
@@ -197,21 +203,49 @@ const FIELDS: Record<FieldKind, Field> = {
     return clamp01((s * 0.5 + 0.08) * smooth(o.hole * 0.5, o.hole * 1.6, r) + rim);
   },
   // Smoky metaballs wandering on slow Lissajous paths.
-  blobs: (u, v, _r, _th, t, o) => {
+  blobs: (u, v, _r, _th, t, o, k, idx) => {
     let f = 0;
+    const rr = o.r * o.r;
     for (let i = 0; i < o.n; i++) {
-      const bx = Math.sin(t * (0.11 + i * 0.037) + i * 2.1) * 0.85, by = Math.cos(t * (0.09 + i * 0.043) + i * 1.3) * 0.45;
-      const dx = u - bx, dy = (v - by) * 1.3;
-      f += (o.r * o.r) / (dx * dx + dy * dy + 0.004);
+      const dx = u - k.bx[i], dy = (v - k.by[i]) * 1.3;
+      f += rr / (dx * dx + dy * dy + 0.004);
     }
     if (o.inv) return clamp01(0.5 - f * 0.4 + 0.12 * Math.sin(u * 2.6 - v * 1.4 + t * 0.2)); // dark pools on a faint murk
-    return clamp01(f * 0.34 + 0.04 * Math.sin(u * 3 - t * 0.2));
+    return clamp01(f * 0.34 + k.col[idx % k.W]);
   },
   // Concentric ripples from the middle (round) or nested frames (square).
   rings: (u, v, r, _th, t, o) => {
     const d = o.square ? Math.max(Math.abs(u), Math.abs(v) * 1.6) : r;
     const w = Math.sin(d * o.k - t * 0.9) * 0.5 + 0.5;
     return clamp01(0.08 + 0.5 * w * (1 - d * 0.5) + (w > 0.93 ? 0.25 : 0));
+  },
+};
+
+const PREP: Partial<Record<FieldKind, Prep>> = {
+  web: {
+    init: (_o, g) => {
+      const n = g.W * g.H, h = [new Float64Array(n), new Float64Array(n)], a = [new Float64Array(n), new Float64Array(n)];
+      for (let i = 0; i < n; i++) for (let c = 0; c < 2; c++) {
+        const sgn = c ? -1 : 1, u = g.xs[i], v = g.ys[i];
+        const dx = (u - sgn * 0.98) * sgn, dy = (v + sgn * 0.52) * -sgn; // measured into the screen from that corner
+        h[c][i] = Math.hypot(dx, dy); a[c][i] = Math.atan2(dy, dx);
+      }
+      return { h, a };
+    },
+    frame: (t, _o, _g, st) => ({ h: st.h, a: st.a, sway: [0.012 * Math.sin(t * 0.6 + 0), 0.012 * Math.sin(t * 0.6 + 1)] }),
+  },
+  lattice: { frame: (_t, o) => ({ ca: Math.cos(o.ang), sa: Math.sin(o.ang) }) },
+  blobs: {
+    frame: (t, o, g) => {
+      const bx: number[] = [], by: number[] = [];
+      for (let i = 0; i < o.n; i++) {
+        bx.push(Math.sin(t * (0.11 + i * 0.037) + i * 2.1) * 0.85);
+        by.push(Math.cos(t * (0.09 + i * 0.043) + i * 1.3) * 0.45);
+      }
+      let col: Float64Array | null = null;
+      if (!o.inv) { col = new Float64Array(g.W); for (let x = 0; x < g.W; x++) col[x] = 0.04 * Math.sin(g.xs[x] * 3 - t * 0.2); }
+      return { bx, by, col, W: g.W };
+    },
   },
 };
 
@@ -312,6 +346,8 @@ export function makeRenderer(scene: Scene, W: number, H: number): LoomRenderer {
     const u = (x - W / 2) / (W / 2), v = (y - H / 2) / (W / 2);
     xs[i] = u; ys[i] = v; rr[i] = Math.hypot(u, v); th[i] = Math.atan2(v, u);
   }
+  const geo: Geo = { W, H, xs, ys, rr, th };
+  const prep = PREP[scene.field], stat = prep?.init?.(scene.opt ?? {}, geo);
   const palRgb = scene.pal.map(hex);
   const pal = new Uint32Array(palRgb.map(px));
   const field = FIELDS[scene.field], o = scene.opt ?? {}, speed = scene.speed ?? 1;
@@ -327,8 +363,9 @@ export function makeRenderer(scene: Scene, W: number, H: number): LoomRenderer {
   return {
     draw(buf, time) {
       const t = time * speed;
+      const k = prep?.frame?.(t, o, geo, stat);
       for (let i = 0; i < n; i++) {
-        let l = Math.floor(field(xs[i], ys[i], rr[i], th[i], t, o) * pal.length);
+        let l = Math.floor(field(xs[i], ys[i], rr[i], th[i], t, o, k, i) * pal.length);
         if (l < 0) l = 0; else if (l > last) l = last;
         if (rr[i] > 1.05 && l > 0) l--; // darker corners
         buf[i] = pal[l];
