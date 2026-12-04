@@ -513,12 +513,14 @@ html.stage-small .rw-track, html.stage-small .rw-rule { display: none; }
    a whole number, so edges never blur. --ts is the width a place *wants*; it is rounded to the nearest multiple of 28. */
 .tile {
   --ts: calc(var(--cs) * 0.86);
-  --u: max(1px, round(nearest, calc(var(--ts) / 28), 1px));
+  --u: calc(var(--ts) / 28);
   width: calc(var(--u) * 28); height: calc(var(--u) * 30);
   background: no-repeat 0 0 / 100% 100%; image-rendering: pixelated;
   position: relative; display: block; flex: none;
   user-select: none; transition: transform 0.12s;
 }
+/* Whole-number art pixels need CSS round(); webviews without it (older WebKitGTK, as on a Steam Deck) fall back to the plain ratio. */
+@supports (width: round(nearest, 10px, 1px)) { .tile { --u: max(1px, round(nearest, calc(var(--ts) / 28), 1px)); } }
 .tile.suit-hidden { color: #8b8299; }
 /* Rarity ring of a Spirit tile: a mask of the ring pixels, coloured by --rc (so colour-blind palettes still apply). */
 .tile.spirit > .ring { position: absolute; inset: 0; background: var(--rc, var(--rar-common)); -webkit-mask: 0 0 / 100% 100% no-repeat; mask: 0 0 / 100% 100% no-repeat; image-rendering: pixelated; pointer-events: none; }
