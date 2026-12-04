@@ -234,13 +234,11 @@ function setOption(key: string, val: string): void {
   }
   saveSettings();
   applyA11y();
-  modalOnly = true;
   render();
 }
 
-/** Set by the Settings window: the next render() may leave the screen behind it untouched. */
-let modalOnly = false;
-let lastScreenHtml = '';
+/** The last screen drawn, without its windows (see render()). */
+let lastBase = '';
 
 function render() {
   if (!booted) return;
@@ -270,18 +268,24 @@ function render() {
   const openSheets = new Map<string, number>();
   app.querySelectorAll('.overlay > .sheet').forEach((el) => openSheets.set(sheetKey(el), el.scrollTop));
   const modal = modalHtml();
-  if (modalOnly && html === lastScreenHtml && app.querySelector('.overlay')) {
-    // Settings clicks only change the window itself: swap just that, so the screen behind (its art, its looping
-    // animations) is not torn down and rebuilt on every click, which showed as a flicker.
-    const old = Array.from(app.querySelectorAll('.overlay'));
-    const host = old[0].parentElement ?? app; // the title screen wraps its own overlays, so swap in place
-    old.forEach((el) => el.remove());
-    host.insertAdjacentHTML('beforeend', modal);
+  // When only a window that is open before and after this render changed (a Settings choice, a tile picked inside a
+  // booster pack), swap just the window and leave the screen behind it alone: rebuilding it on every click made it
+  // flash, restarted its looping animations and re-decoded its art.
+  const next = document.createElement('template');
+  next.innerHTML = html + modal;
+  const nextOverlays = Array.from(next.content.querySelectorAll('.overlay'));
+  const base = document.createElement('div');
+  base.append(next.content.cloneNode(true));
+  base.querySelectorAll('.overlay').forEach((el) => el.remove());
+  // The Moon drawings number their clip paths afresh on every draw; that alone is not a change.
+  const baseKey = base.innerHTML.replace(/\bmp\d+c\b/g, 'mpc');
+  const oldOverlays = Array.from(app.querySelectorAll('.overlay'));
+  if (lastBase === baseKey && oldOverlays.length && oldOverlays.length === nextOverlays.length) {
+    oldOverlays.forEach((el, i) => el.replaceWith(nextOverlays[i]));
   } else {
     app.innerHTML = html + modal;
   }
-  lastScreenHtml = html;
-  modalOnly = false;
+  lastBase = baseKey;
   app.querySelectorAll('.overlay > .sheet').forEach((el) => {
     const top = openSheets.get(sheetKey(el));
     if (top === undefined) return;
@@ -891,7 +895,7 @@ function act(name: string, el: HTMLElement, e: Event) {
     case 'patterns': S.ui.modal = 'patterns'; tutEvent('patterns'); render(); break;
     case 'eraser': S.ui.modal = 'eraser'; render(); break;
     case 'erase': if (r && eraseTile(r, Number(el.dataset.id))) { sfx.burn(); S.ui.modal = null; } else sfx.error(); render(); break;
-    case 'settings-tab': { const t = el.dataset.id; if (t === 'game' || t === 'display' || t === 'access') { S.ui.settingsTab = t; modalOnly = true; render(); } break; }
+    case 'settings-tab': { const t = el.dataset.id; if (t === 'game' || t === 'display' || t === 'access') { S.ui.settingsTab = t; render(); } break; }
     case 'settings': S.ui.helpFromPause = el.dataset.from === 'pause'; S.ui.modal = 'settings'; render(); break;
     case 'set': setOption(el.dataset.key ?? '', el.dataset.val ?? ''); break;
     case 'help': S.ui.helpFromPause = el.dataset.from === 'pause'; S.ui.modal = 'help'; render(); break;

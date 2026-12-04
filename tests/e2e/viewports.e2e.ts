@@ -61,6 +61,12 @@ async function audit(page: Page, vp: VP, where: string): Promise<string[]> {
         out.push(`"${b.textContent?.trim().slice(0, 20)}" is off screen`);
       }
     }
+    // The market's side column (with the Collector's notes) must end on screen.
+    const side = document.querySelector('.mkt-side');
+    if (side) {
+      const r = side.getBoundingClientRect();
+      if (landscape && r.bottom > innerHeight + 1) out.push(`market side column runs off the bottom (${Math.round(r.bottom)} in ${innerHeight})`);
+    }
     // Drop-down detail boxes must be wholly on screen.
     for (const pop of document.querySelectorAll<HTMLElement>('.ware-pop, .fortune-panel')) {
       const r = pop.getBoundingClientRect();
@@ -148,6 +154,12 @@ describe.each(VIEWPORTS)('screens fit at $name', (vp) => {
     });
     await page.waitForSelector('.screen.shop');
     await check('market'); await snap('market');
+    // A market on a Collector night shows the Collector's notes: the tallest the side column gets.
+    await page.evaluate(() => {
+      const d = (window as unknown as { __dttm: { S: { run: { hour: number } }; render: () => void } }).__dttm;
+      d.S.run.hour = 2; d.render();
+    });
+    await check('market with Collector'); await snap('market-collector');
     // Open each ware in turn: its details box must stay on screen wherever the ware sits.
     const wares = await page.$$eval('.screen.shop [data-act="ware"]', (els) => els.length);
     for (let i = 0; i < wares; i++) {
@@ -155,6 +167,25 @@ describe.each(VIEWPORTS)('screens fit at $name', (vp) => {
       await check(`market ware ${i + 1}`);
       if (i === 0 || i === wares - 1) await snap(`market-ware-${i + 1}`);
     }
+
+    // Picking inside an opened booster pack must not redraw the market behind it (that showed as a flicker).
+    await page.evaluate(() => {
+      const d = (window as unknown as { __dttm: { S: { run: { gold: number } }; render: () => void } }).__dttm;
+      d.S.run.gold = 99; d.render();
+    });
+    await page.locator('.screen.shop .pack-card[data-act="ware"]').first().click({ force: true });
+    await page.click('.ware-pop [data-act="buy"]');
+    await page.waitForSelector('.pack-overlay');
+    if (await page.$('[data-act="pack-skip-anim"]')) await page.click('[data-act="pack-skip-anim"]');
+    await page.waitForSelector('.pack-overlay [data-act="pack-opt"], .pack-overlay [data-act="pack-tile"]');
+    await check('open pack'); await snap('pack');
+    await page.evaluate(() => { document.querySelector('.screen.shop')!.setAttribute('data-mark', 'same'); });
+    const opts = await page.$$('.pack-overlay [data-act="pack-opt"]');
+    if (opts.length > 1) await opts[1].click({ force: true });
+    else await page.click('.pack-overlay [data-act="pack-tile"]', { force: true });
+    await settle(page);
+    const kept = await page.evaluate(() => document.querySelector('.screen.shop')?.getAttribute('data-mark'));
+    if (kept !== 'same') problems.push('open pack: picking a tile redrew the market behind it');
 
     await ctx.close();
     expect(errors, 'console / page errors').toEqual([]);

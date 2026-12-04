@@ -662,7 +662,6 @@ html.staged .sheet.help { width: min(920px, 92%); }
 .screen.end .sheet { max-width: 760px; width: 100%; }
 .screen.end .boss-tip { max-width: 560px; margin: 6px auto 4px; padding: 10px 14px; border-radius: 12px; border: 1px solid #e8b04a55; background: #e8b04a12; font-size: 0.92rem; line-height: 1.45; text-align: left; }
 .screen.end .boss-tip b { color: var(--gold2); }
-.boss-tip-inline { flex-basis: 100%; color: var(--muted); font-size: 0.85rem; }
 .screen.end .cause { max-width: 560px; margin: 10px auto 4px; padding: 10px 14px; border-radius: 12px; border: 1px solid #e5533a66; background: #e5533a14; font-size: 0.95rem; line-height: 1.45; text-align: left; }
 .screen.end { grid-template-columns: minmax(0, 1fr); }
 .screen.end .sheet { max-height: none; overflow: visible; margin: 16px 0; min-width: 0; justify-self: center; }
@@ -1396,7 +1395,6 @@ body:has(#app .overlay) #toast-root { visibility: hidden; }
 .mkt-notes .boss-warn { flex-direction: column; justify-content: flex-start; gap: 3px; border-top: 1px solid var(--line); padding-top: 8px; }
 .mkt-notes .boss-warn span { color: var(--danger); font-weight: 700; }
 .mkt-notes .boss-warn small { color: var(--ink); font-size: 0.8rem; line-height: 1.35; }
-.mkt-notes .boss-warn .boss-tip-inline { color: var(--muted); }
 .mkt-notes .market-tags { align-items: center; justify-content: flex-start; flex-wrap: wrap; }
 .mkt-main { display: flex; flex-direction: column; gap: 14px; min-width: 0; }
 .mkt-shelf { background: color-mix(in srgb, var(--panel) 70%, transparent); border: 1px solid var(--line); border-radius: 16px; padding: 10px 14px 14px; }
@@ -2019,6 +2017,9 @@ html.stage-small .hour-name { font-size: 1.3rem; }
 html.stage-small .cm-total { min-height: 1.6em; }
 html.stage-small .screen.end, html.stage-small .screen.menu-screen, html.stage-small .screen.title { padding-top: 12px; padding-bottom: 12px; }
 /* The market fits by scrolling inside itself if it must; the page never scrolls. */
+/* The side column (Collector notes included) never grows past the screen: its notes scroll inside themselves. */
+html.staged .mkt-side { max-height: calc(var(--sh) - 150px); }
+html.staged .mkt-notes { min-height: 0; overflow-y: auto; scrollbar-width: thin; scrollbar-color: var(--line) transparent; }
 html.staged .screen.shop .market { min-height: 0; overflow-y: auto; scrollbar-width: thin; scrollbar-color: var(--line) transparent; }
 html.stage-small .market h1 { font-size: 1.6rem; }
 html.stage-small .market .sub { display: none; }
