@@ -81,6 +81,9 @@ async function audit(page: Page, vp: VP, where: string): Promise<string[]> {
 async function boot(page: Page): Promise<void> {
   await page.goto(`${url}/?e2e`);
   await page.keyboard.press('Space'); // skips the studio card
+  // A phone held upright is asked to turn sideways; a player can choose to play upright, so do that.
+  const turn = await page.waitForSelector('#turn-phone [data-turn="upright"]', { timeout: 3000 }).catch(() => null);
+  await turn?.click();
   await page.waitForSelector('[data-act="settings"]', { timeout: 60_000 });
   if (await page.$('[data-act="skip-welcome"]')) await page.click('[data-act="skip-welcome"]');
 }
