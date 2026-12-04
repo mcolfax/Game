@@ -3,6 +3,7 @@
 // Shown only while the market screen is on; a still frame for players who prefer reduced motion.
 
 import { reducedMotion } from './a11y';
+import { startTicker, IDLE } from './ticker';
 const PAL = [[17, 13, 40], [40, 20, 70], [66, 32, 100], [18, 70, 82], [30, 104, 108]]; // ink, plum, violet, deep teal, teal
 const W = 240;       // pixels across; height follows the window's shape
 const FPS = 12;      // choppy on purpose, like pixel art (and cheap)
@@ -49,15 +50,15 @@ export function startMarketSwirl(): void {
 
   let last = -1e9;
   const t0 = performance.now() / 1000 + Math.random() * 1000; // start somewhere different each visit
-  function tick(now: number) {
-    requestAnimationFrame(tick);
+  function tick(now: number): number {
     const on = !!document.querySelector('.screen.shop');
     cv.style.display = on ? 'block' : 'none';
-    if (!on) { last = -1e9; return; }
-    if (still.matches && last > 0) return;
-    if (now - last < 1000 / FPS) return;
+    if (!on) { last = -1e9; return IDLE; }
+    if (still.matches && last > 0) return IDLE;
+    if (now - last < 1000 / FPS) return Math.max(4, 1000 / FPS - (now - last));
     last = now;
     draw(still.matches ? 0 : now / 1000 - t0 + 2000);
+    return 1000 / FPS;
   }
-  requestAnimationFrame(tick);
+  startTicker(tick);
 }

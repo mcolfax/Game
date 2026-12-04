@@ -3,6 +3,7 @@
 // Collector's own on a Collector round. The play screen tells us which with data-scene / data-night.
 // A still frame for players who prefer reduced motion; it sleeps whenever there is no round on screen.
 import { reducedMotion } from './a11y';
+import { startTicker, IDLE } from './ticker';
 import { makeRenderer, sceneFor, type LoomRenderer } from './loom-scenes';
 
 const W = 320;   // pixels across (finer than the market swirl so particles stay small); height follows the window's shape
@@ -29,11 +30,10 @@ export function startLoomBackground(): void {
 
   let last = -1e9;
   const t0 = performance.now() / 1000 + Math.random() * 1000; // start somewhere different each visit
-  function tick(now: number) {
-    requestAnimationFrame(tick);
+  function tick(now: number): number {
     const el = document.querySelector<HTMLElement>('.screen.play');
     cv.style.display = el ? 'block' : 'none';
-    if (!el) { last = -1e9; key = ''; return; }
+    if (!el) { last = -1e9; key = ''; return IDLE; }
     const k = `${el.dataset.scene ?? ''}|${el.dataset.night ?? ''}`;
     if (k !== key || !renderer) {
       const fresh = k !== key;
@@ -46,12 +46,13 @@ export function startLoomBackground(): void {
         cv.style.transition = ''; cv.style.opacity = '';
       }
     }
-    if (still.matches && last > 0) return;
-    if (last > 0 && document.documentElement.classList.contains('tallying')) return; // hold the frame while the score plays
-    if (now - last < 1000 / FPS) return;
+    if (still.matches && last > 0) return IDLE;
+    if (last > 0 && document.documentElement.classList.contains('tallying')) return IDLE; // hold the frame while the score plays
+    if (now - last < 1000 / FPS) return Math.max(4, 1000 / FPS - (now - last));
     last = now;
     renderer.draw(buf, still.matches ? 2000 : now / 1000 - t0 + 2000);
     ctx.putImageData(img, 0, 0);
+    return 1000 / FPS;
   }
-  requestAnimationFrame(tick);
+  startTicker(tick);
 }
