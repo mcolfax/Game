@@ -1,6 +1,7 @@
 import { initMoonTalk, moveMenuFocus, resetMenuTalk } from './ui/moon-talk';
 import './fonts.css';
 import { initStage, refitStage } from './ui/stage';
+import { fitPopovers } from './ui/popfit';
 import { initUpdater, checkAtLaunch, applyAtLaunch, isBootUpdating } from './ui/updater';
 import { inApp, isFullscreen, setFullscreen, quitApp } from './ui/native';
 import './style.css';
@@ -305,6 +306,7 @@ function render() {
     if (r.phase === 'reward') playMoonLedger(`${r.seedText}|${r.night}|${r.hour}`);
   }
   padAfterRender();
+  fitPopovers();
   placeRevealFx();
   markRarity(app);
   playTally();
@@ -1098,3 +1100,5 @@ async function launch() {
 void launch().then(boot, boot);
 // Safety net: a stuck load never keeps the menu away, but a real update download is allowed to finish.
 setTimeout(function waitThenBoot() { if (isBootUpdating()) setTimeout(waitThenBoot, 1000); else boot(); }, 30000);
+
+addEventListener('resize', () => requestAnimationFrame(fitPopovers));

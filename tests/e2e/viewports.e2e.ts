@@ -61,6 +61,13 @@ async function audit(page: Page, vp: VP, where: string): Promise<string[]> {
         out.push(`"${b.textContent?.trim().slice(0, 20)}" is off screen`);
       }
     }
+    // Drop-down detail boxes must be wholly on screen.
+    for (const pop of document.querySelectorAll<HTMLElement>('.ware-pop, .fortune-panel')) {
+      const r = pop.getBoundingClientRect();
+      if (r.left < -1 || r.top < -1 || r.right > innerWidth + 1 || r.bottom > innerHeight + 1) {
+        out.push(`details box "${pop.textContent?.trim().slice(0, 16)}" runs off screen (${Math.round(r.left)},${Math.round(r.top)} to ${Math.round(r.right)},${Math.round(r.bottom)} in ${innerWidth}x${innerHeight})`);
+      }
+    }
     // The hand bar: Burn and Tally need breathing room inside the panel, not touching its border.
     const hb = document.querySelector('.handbar');
     if (hb) {
@@ -141,6 +148,13 @@ describe.each(VIEWPORTS)('screens fit at $name', (vp) => {
     });
     await page.waitForSelector('.screen.shop');
     await check('market'); await snap('market');
+    // Open each ware in turn: its details box must stay on screen wherever the ware sits.
+    const wares = await page.$$eval('.screen.shop [data-act="ware"]', (els) => els.length);
+    for (let i = 0; i < wares; i++) {
+      await page.locator('.screen.shop [data-act="ware"]').nth(i).click({ force: true });
+      await check(`market ware ${i + 1}`);
+      if (i === 0 || i === wares - 1) await snap(`market-ware-${i + 1}`);
+    }
 
     await ctx.close();
     expect(errors, 'console / page errors').toEqual([]);
