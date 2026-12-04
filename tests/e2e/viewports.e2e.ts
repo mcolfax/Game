@@ -185,8 +185,11 @@ describe.each(VIEWPORTS)('screens fit at $name', (vp) => {
     }
 
     // Clicking away from an open ware closes its details.
-    await page.locator('.screen.shop [data-act="ware"]').first().click({ force: true });
-    await page.mouse.click(Math.round(vp.w / 2), 4);
+    const firstWare = page.locator('.screen.shop [data-act="ware"]').first();
+    await firstWare.scrollIntoViewIfNeeded();
+    await firstWare.click({ force: true });
+    await page.locator('.screen.shop h1').first().scrollIntoViewIfNeeded();
+    await page.locator('.screen.shop h1').first().click({ force: true }); // a heading: nothing to press
     await settle(page);
     if (await page.$('.ware-pop')) problems.push('details box stayed open after clicking away');
 
@@ -195,7 +198,10 @@ describe.each(VIEWPORTS)('screens fit at $name', (vp) => {
       const d = (window as unknown as { __dttm: { S: { run: { gold: number } }; render: () => void } }).__dttm;
       d.S.run.gold = 99; d.render();
     });
-    await page.locator('.screen.shop .pack-card[data-act="ware"]').first().click({ force: true });
+    const packWare = page.locator('.screen.shop .pack-card[data-act="ware"]').first();
+    await packWare.scrollIntoViewIfNeeded();
+    await packWare.click({ force: true });
+    await page.waitForSelector('.ware-pop [data-act="buy"]');
     await page.click('.ware-pop [data-act="buy"]');
     await page.waitForSelector('.pack-overlay');
     if (await page.$('[data-act="pack-skip-anim"]')) await page.click('[data-act="pack-skip-anim"]');
