@@ -4,6 +4,7 @@
 //   A  press the highlighted button / tile / cell     B  close a sheet, or put picked tiles back (Escape)
 //   Y  Burn the selected tiles                        X  Tally
 //   LB / RB  previous / next tile in hand             Start  pause menu
+//   Hold A on a tile (or anything with a description) to read it; let go and it closes. A quick tap still presses it.
 //   Right stick scrolls a long sheet (rules, bag, settings); so does pushing past its last button
 //   Up / Down past the last (first) option of a menu or sheet wraps round to the first (last)
 // Works on every screen, because every interactive element carries a `data-act`.
@@ -12,6 +13,7 @@ const FOCUSABLE = '[data-act]:not([disabled]):not(.overlay):not([data-act="close
 const STICK = 0.5;
 const REPEAT_DELAY = 320;
 const REPEAT_RATE = 110;
+const HOLD_MS = 500; // how long A is held before the description shows
 
 type Dir = 'up' | 'down' | 'left' | 'right';
 
@@ -146,6 +148,26 @@ function scrollSheet(frac: number, smooth = false, from: HTMLElement | null = cu
   sc.scrollBy({ top: sc.clientHeight * frac, behavior: smooth ? 'smooth' : 'auto' });
 }
 
+/** A on something that has a description: a tap presses it (on release), a hold reads it (and releasing only closes it). */
+let aHold: { t: number; shown: boolean } | null = null;
+function pressA(now: number): void {
+  const el = current();
+  // Market wares open their own details box, and the main menu's rows act at once; the rest wait to see tap or hold.
+  if (el && el.hasAttribute('data-tip') && !el.closest('.ware-slot') && !el.closest('.dawn-list')) aHold = { t: now, shown: false };
+  else press();
+}
+function watchA(down: boolean, now: number): void {
+  if (!aHold) return;
+  if (!down) {
+    const shown = aHold.shown;
+    aHold = null;
+    if (shown) document.dispatchEvent(new CustomEvent('padholdend')); else press();
+  } else if (!aHold.shown && now - aHold.t > HOLD_MS) {
+    aHold.shown = true;
+    current()?.dispatchEvent(new CustomEvent('padhold', { bubbles: true }));
+  }
+}
+
 function press(): void {
   const el = current();
   if (el) el.click();
@@ -201,7 +223,8 @@ function poll(now: number): void {
     edge('down', b(BTN.DOWN) || ay > STICK, true, () => move('down'), now);
     edge('left', b(BTN.LEFT) || ax < -STICK, true, () => move('left'), now);
     edge('right', b(BTN.RIGHT) || ax > STICK, true, () => move('right'), now);
-    edge(`b${BTN.A}`, b(BTN.A), false, press, now);
+    edge(`b${BTN.A}`, b(BTN.A), false, () => pressA(now), now);
+    watchA(b(BTN.A), now);
     edge(`b${BTN.B}`, b(BTN.B), false, () => key('Escape'), now);
     edge(`b${BTN.X}`, b(BTN.X), false, () => key(' '), now);
     edge(`b${BTN.Y}`, b(BTN.Y), false, () => key('b'), now);
