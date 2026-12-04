@@ -214,11 +214,21 @@ function toUrl(p: Px): string {
   return c.toDataURL('image/png');
 }
 
-let sheet: HTMLStyleElement | null = null;
+// The packaged app's Content-Security-Policy (Tauri adds a nonce to style-src) blocks <style> elements created at
+// runtime, so the rules are added through the CSS object model instead, which the policy does not restrict.
+let target: CSSStyleSheet | null = null;
 const made = new Set<string>();
 function addRule(css: string) {
-  if (!sheet) { sheet = document.createElement('style'); sheet.id = 'px-tiles'; document.head.appendChild(sheet); }
-  sheet.appendChild(document.createTextNode(css));
+  if (!target) {
+    for (const sh of Array.from(document.styleSheets)) {
+      try { void sh.cssRules.length; target = sh; break; } catch { /* cross-origin sheet */ }
+    }
+    if (!target) {
+      target = new CSSStyleSheet();
+      document.adoptedStyleSheets = [...document.adoptedStyleSheets, target];
+    }
+  }
+  target.insertRule(css, target.cssRules.length);
 }
 
 /** CSS class that paints this tile's sprite. Built on first use, then cached. */
