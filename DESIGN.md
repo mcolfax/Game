@@ -149,7 +149,7 @@ so it also counts toward patterns.
 
 **Owning them**
 - **Buying:** from the market, priced $4–12 by rarity, plus the cost of any Edition.
-- **Holding:** you can keep 5 at once (the Lantern Satchel allows 6).
+- **Holding:** you can keep 5 at once (the Lantern Satchel allows 6). The Spirit Shelf and Grand Shelf Charters add one slot each, up to 7.
 - **Merging:** buy a copy of a spirit you already own and the two merge into a higher level.
 - **Upgrading:** pay to raise a spirit by one level at the shelf (cost = its price + 2 × its current level).
 - **Levels:** each spirit has 3 levels, and every level makes its numbers stronger.
@@ -281,6 +281,7 @@ Each tier-1 Charter has a tier-2 follow-up, which can only be offered after the 
 | Savings Jar: interest cap +$5 | Moneylender's Seal: +$5 more |
 | Haggler: rerolls $1 cheaper (min $1) | Silver Tongue: first reroll in every market is free |
 | Lantern Row: +1 Spirit stall | Night Bazaar: +1 trinket stall |
+| Spirit Shelf: +1 Spirit slot | Grand Shelf: +1 more Spirit slot |
 | Star Chart: +1 Constellation stall | Observatory: Constellations and Star Pack picks give 2 levels |
 | Peddler's Pass: packs $1 cheaper | Wholesaler: +1 pack stall |
 | Gilded Lens: Editions 2× as likely | Prism: 2× again |

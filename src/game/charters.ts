@@ -53,6 +53,10 @@ export const CHARTERS: CharterDef[] = [
     { id: 'night_bazaar', name: 'Night Bazaar', glyph: '⛫', desc: '+1 trinket stall in the Night Market.', apply: (m) => { m.trinketStalls++; } },
   ),
   ...pair(
+    { id: 'spirit_shelf', name: 'Spirit Shelf', glyph: '⛩', desc: '+1 Spirit Tile slot (6 total).', apply: (m) => { m.spiritSlots++; } },
+    { id: 'grand_shelf', name: 'Grand Shelf', glyph: '⛪', desc: '+1 more Spirit Tile slot (7 total).', apply: (m) => { m.spiritSlots++; } },
+  ),
+  ...pair(
     { id: 'star_chart', name: 'Star Chart', glyph: '☌', desc: '+1 Constellation stall in the Night Market.', apply: (m) => { m.starStalls++; } },
     { id: 'observatory', name: 'Observatory', glyph: '⎊', desc: 'Constellations and Star Pack picks raise a pattern 2 levels instead of 1.', apply: (m) => { m.starLevels++; } },
   ),

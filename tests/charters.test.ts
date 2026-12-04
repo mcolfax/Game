@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { CHARTERS, CHARTER_BY_ID, charterPool } from '../src/game/charters';
 import {
-  newRun, buyCharter, checkCharter, reroll, startHour, handSize, interestCap, titheFor, itemCost, buy, baseReroll, collectReward,
+  newRun, buyCharter, checkCharter, reroll, startHour, handSize, interestCap, titheFor, itemCost, buy, baseReroll, collectReward, spiritSlots,
 } from '../src/game/run';
 import type { RunState } from '../src/game/types';
 
@@ -21,7 +21,7 @@ function openMarket(run: RunState): RunState {
 
 describe('Charters', () => {
   it('come in tier-1/tier-2 pairs with unique ids and glyphs', () => {
-    expect(CHARTERS.length).toBe(22);
+    expect(CHARTERS.length).toBe(24);
     expect(new Set(CHARTERS.map((c) => c.id)).size).toBe(CHARTERS.length);
     expect(new Set(CHARTERS.map((c) => c.glyph)).size).toBe(CHARTERS.length);
     for (const c of CHARTERS.filter((c) => c.tier === 2)) expect(CHARTER_BY_ID[c.requires!].tier).toBe(1);
@@ -87,6 +87,17 @@ describe('Charters', () => {
     reroll(run);
     expect(run.gold).toBe(gold);
     expect(run.rerollCost).toBe(1);
+  });
+
+  it('Spirit Shelf and Grand Shelf each add a Spirit slot', () => {
+    const run = openMarket(market());
+    expect(spiritSlots(run)).toBe(5);
+    run.charterOffer = 'spirit_shelf';
+    buyCharter(run);
+    expect(spiritSlots(run)).toBe(6);
+    run.charterOffer = 'grand_shelf';
+    buyCharter(run);
+    expect(spiritSlots(run)).toBe(7);
   });
 
   it('extra stalls, Observatory and Peddler\'s Pass change the market', () => {
