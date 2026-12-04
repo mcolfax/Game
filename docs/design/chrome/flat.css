@@ -1,0 +1,34 @@
+/* Chrome option G: FLAT GRID. Hairline 1 px borders, square corners, no shadows or gradients at all. Each surface gets
+   small gold corner brackets (the same ones the Spirit shelf already has). The type and the art do the decorating. */
+:root { --ln: #4a4285; --fill: #15122b; --fill2: #110e24; --br: #e8b04a; }
+.overlay, html.staged .overlay { backdrop-filter: none !important; background: #06040eeb !important; }
+.panel, .sheet, .handbar, .mkt-shelf, .spirit-shelf, .dawn-bubble {
+  border: 1px solid var(--ln) !important; border-radius: 0 !important; box-shadow: none !important;
+  background:
+    linear-gradient(var(--br), var(--br)) 0 0 / 12px 2px no-repeat, linear-gradient(var(--br), var(--br)) 0 0 / 2px 12px no-repeat,
+    linear-gradient(var(--br), var(--br)) 100% 0 / 12px 2px no-repeat, linear-gradient(var(--br), var(--br)) 100% 0 / 2px 12px no-repeat,
+    linear-gradient(var(--br), var(--br)) 0 100% / 12px 2px no-repeat, linear-gradient(var(--br), var(--br)) 0 100% / 2px 12px no-repeat,
+    linear-gradient(var(--br), var(--br)) 100% 100% / 12px 2px no-repeat, linear-gradient(var(--br), var(--br)) 100% 100% / 2px 12px no-repeat,
+    var(--fill) !important;
+}
+.hour-card, .side-card, .fortune-tray, .purse, .mkt-notes, .cm { border: 1px solid var(--ln) !important; border-radius: 0 !important; box-shadow: none !important; background: var(--fill2) !important; }
+.hour-card.is-boss { border-color: var(--danger) !important; background: #25101c !important; }
+.counters { border-radius: 0 !important; }
+.cell, .fortune, .trinket, .chips, .mult { border: 1px solid var(--ln) !important; border-radius: 0 !important; box-shadow: none !important; }
+.cell:not(.filled):not(.sealed) { background: #1c1738 !important; }
+.cell.lit { border-color: var(--gold2) !important; box-shadow: inset 0 0 0 2px var(--gold2) !important; }
+.trinket.empty, .fortune.empty { background: transparent !important; border-style: dashed !important; }
+.ware { border: 1px solid var(--kc, var(--ln)) !important; border-radius: 0 !important; background: var(--fill2) !important; box-shadow: inset 0 3px 0 0 var(--kc, var(--ln)) !important; }
+.price-tag { border-radius: 0 !important; border: 1px solid var(--ln) !important; box-shadow: none !important; }
+.btn, .icon-btn, .side-btn, .skip-btn, .mini { border: 1px solid #6a62b0 !important; border-radius: 0 !important; background: transparent !important; box-shadow: none !important; color: var(--ink); transform: none; }
+.btn.primary, .btn.primary.big, .tally-btn { background: #a3301f !important; border-color: #e0603f !important; }
+.mkt-reroll { background: #1b5f48 !important; border-color: #4cc7a0 !important; }
+.btn:hover:not(:disabled), .icon-btn:hover, .side-btn:hover, .mini:hover { border-color: var(--gold2) !important; transform: none !important; background: #ffffff10 !important; }
+.btn.primary:hover:not(:disabled) { background: #b8341f !important; }
+.btn:active:not(:disabled) { transform: none !important; background: #ffffff1c !important; }
+.tab { border-radius: 0 !important; background: transparent !important; border: 0 !important; border-bottom: 2px solid transparent !important; padding-left: 8px; padding-right: 8px; }
+.tab.on { background: transparent !important; color: var(--gold2) !important; border-bottom-color: var(--gold2) !important; }
+.seg { border: 1px solid #6a62b0 !important; border-radius: 0 !important; }
+.seg-btn { background: transparent !important; }
+.seg-btn + .seg-btn { border-left: 1px solid #6a62b0 !important; }
+.seg-btn.on { background: var(--gold) !important; }

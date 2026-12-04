@@ -1,0 +1,425 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Debt to the Moon: tile and suit options</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,700&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
+<style>
+:root { --bg:#0e0c1d; --bg2:#17142c; --panel:#1f1a39; --panel2:#282247; --line:#3b3466; --ink:#efe6d2; --muted:#b4add0; --gold:#e8b04a; --gold2:#ffd98a; }
+* { box-sizing: border-box; }
+body { margin:0; background:var(--bg); color:var(--ink); font-family:'Fraunces',Georgia,serif; line-height:1.5; }
+main { max-width:1180px; margin:0 auto; padding:24px 20px 80px; }
+h1 { font-size:2rem; margin:0 0 4px; color:var(--gold2); }
+h2 { font-size:1.35rem; margin:0; color:var(--gold2); }
+h3 { font-family:'JetBrains Mono',monospace; font-size:.7rem; letter-spacing:.14em; text-transform:uppercase; color:var(--muted); margin:18px 0 8px; font-weight:700; }
+p { margin:0 0 10px; }
+.lede { color:var(--muted); max-width:780px; }
+.bar { position:sticky; top:0; z-index:10; background:#0e0c1dee; border-bottom:1px solid var(--line); margin:18px -20px 0; padding:10px 20px; display:flex; flex-wrap:wrap; gap:18px; align-items:center; }
+.grp { display:flex; align-items:center; gap:8px; }
+.grp > span { font-family:'JetBrains Mono',monospace; font-size:.68rem; letter-spacing:.12em; text-transform:uppercase; color:var(--muted); }
+.seg { display:inline-flex; border:2px solid var(--line); border-radius:4px; overflow:hidden; }
+.seg button { background:var(--panel2); color:var(--ink); border:0; padding:6px 12px; font:inherit; font-size:.85rem; cursor:pointer; min-height:36px; }
+.seg button + button { border-left:2px solid var(--line); }
+.seg button[aria-pressed="true"] { background:var(--gold); color:#1a1530; font-weight:700; }
+.seg button:focus-visible { outline:2px solid var(--gold2); outline-offset:-2px; }
+.opt { background:var(--panel); border:2px solid var(--line); border-radius:6px; padding:18px 20px 22px; margin:26px 0; }
+.opt header { display:flex; flex-wrap:wrap; gap:6px 16px; align-items:baseline; margin-bottom:6px; }
+.tag { font-family:'JetBrains Mono',monospace; font-size:.68rem; letter-spacing:.1em; text-transform:uppercase; padding:2px 8px; border:1px solid var(--gold); color:var(--gold2); border-radius:3px; }
+.cols { display:grid; grid-template-columns:1fr 1fr; gap:16px; margin:8px 0 4px; }
+.pc { background:var(--bg2); border:1px solid var(--line); border-radius:4px; padding:10px 14px; font-size:.92rem; }
+.pc b { font-family:'JetBrains Mono',monospace; font-size:.68rem; letter-spacing:.1em; text-transform:uppercase; display:block; margin-bottom:2px; }
+.pc ul { margin:0; padding-left:18px; }
+.sheet { display:flex; flex-wrap:wrap; gap:14px 22px; align-items:flex-end; background:var(--bg); border:1px solid var(--line); border-radius:4px; padding:16px; }
+.sheet figure { margin:0; text-align:center; }
+.sheet figcaption { font-family:'JetBrains Mono',monospace; font-size:.62rem; letter-spacing:.08em; text-transform:uppercase; color:var(--muted); margin-top:5px; }
+.row { display:flex; gap:8px; align-items:flex-end; flex-wrap:wrap; }
+canvas, .today img { image-rendering:pixelated; display:block; }
+.ctx { display:flex; flex-wrap:wrap; gap:26px; align-items:flex-start; background:linear-gradient(180deg,#17142c,#0e0c1d); border:1px solid var(--line); border-radius:4px; padding:16px; }
+.board { display:grid; grid-template-columns:repeat(3,auto); gap:6px; background:#17142c; border:2px solid var(--line); padding:8px; border-radius:4px; }
+.cell { background:#0e0c1d; border:1px solid #3b3466; display:grid; place-items:center; }
+.cell.hot { border-color:var(--gold); box-shadow:0 0 0 1px var(--gold), 0 0 14px #e8b04a66; }
+.hand { display:flex; gap:10px; align-items:flex-end; }
+.small { font-size:.8rem; color:var(--muted); }
+.today { margin-top:12px; }
+.today img { max-width:100%; height:auto; image-rendering:auto; background:#0e0c1d; border:1px solid var(--line); border-radius:4px; }
+.pick { border-color:var(--gold); }
+.pick::before { content:"My pick"; display:inline-block; font-family:'JetBrains Mono',monospace; font-size:.68rem; letter-spacing:.1em; text-transform:uppercase; background:var(--gold); color:#1a1530; padding:2px 8px; border-radius:3px; margin-bottom:8px; font-weight:700; }
+#stage { transition:filter .15s; }
+@media (max-width:700px) { .cols { grid-template-columns:1fr; } }
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <filter id="f-protan"><feColorMatrix type="matrix" values="0.152286 1.052583 -0.204868 0 0  0.114503 0.786281 0.099216 0 0  -0.003882 -0.048116 1.051998 0 0  0 0 0 1 0"/></filter>
+  <filter id="f-deutan"><feColorMatrix type="matrix" values="0.367322 0.860646 -0.227968 0 0  0.280085 0.672501 0.047413 0 0  -0.01182 0.04294 0.968881 0 0  0 0 0 1 0"/></filter>
+  <filter id="f-tritan"><feColorMatrix type="matrix" values="1.255528 -0.076749 -0.178779 0 0  -0.078411 0.930809 0.147602 0 0  0.004733 0.691367 0.3039 0 0  0 0 0 1 0"/></filter>
+  <filter id="f-grey"><feColorMatrix type="matrix" values="0.2126 0.7152 0.0722 0 0  0.2126 0.7152 0.0722 0 0  0.2126 0.7152 0.0722 0 0  0 0 0 1 0"/></filter>
+</svg>
+<main>
+  <h1>Tile and suit style</h1>
+  <p class="lede">The tile is the centrepiece, so this is the one to get right. Every option below is drawn on one pixel grid (the tile is 28 × 30 pixels, suits 14 × 14), so it follows the design language: 1 px dark outline, three-step shading, light from the upper left, whole-number scaling only. The first block is today's tile, captured from the game, for comparison.</p>
+  <p class="lede">Use the bar to change the size, and to see all of it through colour-blindness filters or in greyscale. A tile that still reads in greyscale does not depend on colour.</p>
+
+  <div class="bar" role="toolbar" aria-label="Preview controls">
+    <div class="grp"><span>Size</span><div class="seg" id="seg-scale"></div></div>
+    <div class="grp"><span>Vision</span><div class="seg" id="seg-vision"></div></div>
+  </div>
+
+  <div id="stage">
+    <section class="opt" id="today">
+      <header><h2>Today</h2><span class="tag">baseline</span></header>
+      <p>Soft ivory tile with a gradient, a serif rank and a smooth vector suit. Good, but the suits and the glow effects are smooth while everything else in the game is pixel art.</p>
+      <div class="today"><img src="today-tiles.png" alt="The game's current tiles: coin 1 to 9, then moon, knot, omen, and the four enhancements" width="1260"></div>
+    </section>
+    <div id="options"></div>
+  </div>
+
+  <section class="opt">
+    <h2>What I would pick</h2>
+    <p><b>A, Ivory,</b> for the base look. It keeps what players already know (an ivory tile on a dark table is the highest contrast in the game), it relies on <i>shape</i> rather than colour to tell suits apart, and it holds up in every vision filter above. Take one idea from D: the suit colour on a small band, if you want a faster colour read.</p>
+    <p>B is the boldest and reads from across a room, but under red-green filters the amber and vermilion fields merge. C is the most atmospheric but a dark tile on a dark table loses its edge. Say which you prefer and I will finish it: all four suits and 1 to 9, enhancements, seals, editions, spirit tile frames, and the in-game CSS.</p>
+  </section>
+</main>
+
+<script>
+(function () {
+  'use strict';
+  /* ------------------------------------------------------------ pixel helpers */
+  var TW = 28, TH = 30, M = 3;             // tile size and the margin used for the selection ring
+  var INK = '#1a1530';
+  function cv(w, h) { var c = document.createElement('canvas'); c.width = w; c.height = h; return c; }
+  function rect(ctx, col, x, y, w, h) { ctx.fillStyle = col; ctx.fillRect(x, y, w || 1, h || 1); }
+  function inSil(x, y) {
+    if (x < 0 || y < 0 || x >= TW || y >= TH) return false;
+    if (x + y < 2) return false;
+    if ((TW - 1 - x) + y < 2) return false;
+    if (x + (TH - 1 - y) < 2) return false;
+    if ((TW - 1 - x) + (TH - 1 - y) < 2) return false;
+    return true;
+  }
+  function onEdge(x, y) { return inSil(x, y) && !(inSil(x - 1, y) && inSil(x + 1, y) && inSil(x, y - 1) && inSil(x, y + 1)); }
+
+  /* 5 x 7 numerals */
+  var FONT = {
+    '1': ['..#..', '.##..', '..#..', '..#..', '..#..', '..#..', '.###.'],
+    '2': ['.###.', '#...#', '....#', '...#.', '..#..', '.#...', '#####'],
+    '3': ['.###.', '#...#', '....#', '..##.', '....#', '#...#', '.###.'],
+    '4': ['...#.', '..##.', '.#.#.', '#..#.', '#####', '...#.', '...#.'],
+    '5': ['#####', '#....', '####.', '....#', '....#', '#...#', '.###.'],
+    '6': ['..##.', '.#...', '#....', '####.', '#...#', '#...#', '.###.'],
+    '7': ['#####', '....#', '...#.', '..#..', '.#...', '.#...', '.#...'],
+    '8': ['.###.', '#...#', '#...#', '.###.', '#...#', '#...#', '.###.'],
+    '9': ['.###.', '#...#', '#...#', '.####', '....#', '...#.', '.##..'],
+    '?': ['.###.', '#...#', '....#', '..##.', '..#..', '.....', '..#..']
+  };
+  function glyphChar(ctx, ch, X, Y, col, shadow) {
+    var rows = FONT[ch]; if (!rows) return;
+    for (var pass = shadow ? 0 : 1; pass < 2; pass++) {
+      for (var r = 0; r < rows.length; r++) for (var c = 0; c < 5; c++) if (rows[r][c] === '#') {
+        if (pass === 0) rect(ctx, shadow, X + c + 1, Y + r + 1); else rect(ctx, col, X + c, Y + r);
+      }
+    }
+  }
+
+  /* ------------------------------------------------------------ suit shapes (14 x 14)
+     index: 0 none, 1 body, 2 iris, 3 pupil, 4 ray */
+  var N = 14;
+  function disc(x, y, cx, cy, r) { return Math.hypot(x + 0.5 - cx, y + 0.5 - cy) <= r; }
+  function shape(suit) {
+    var m = [], x, y;
+    for (y = 0; y < N; y++) { m.push([]); for (x = 0; x < N; x++) m[y].push(0); }
+    for (y = 0; y < N; y++) for (x = 0; x < N; x++) {
+      var v = 0;
+      if (suit === 'coin') {
+        v = disc(x, y, 7, 7, 6.9) && !(x >= 5 && x <= 8 && y >= 5 && y <= 8) ? 1 : 0;
+      } else if (suit === 'moon') {
+        v = disc(x, y, 7, 7, 6.9) && !disc(x, y, 10.4, 4.6, 5.7) ? 1 : 0;
+      } else if (suit === 'knot') {
+        var cs = [[3.7, 7], [10.3, 7], [7, 3.7], [7, 10.3]], inn = false;
+        cs.forEach(function (c) { if (disc(x, y, c[0], c[1], 3.6)) inn = true; });
+        v = inn && !(x >= 6 && x <= 7 && y >= 6 && y <= 7) ? 1 : 0;
+      } else if (suit === 'omen') {
+        var t = (x + 0.5 - 7) / 7, hh = 4.6 * Math.pow(Math.max(0, 1 - t * t), 0.75);
+        if (Math.abs(y + 0.5 - 7) <= hh) v = 1;
+        if (disc(x, y, 7, 7, 3.1)) v = 2;
+        if (disc(x, y, 7, 7, 1.25)) v = 3;
+      }
+      m[y][x] = v;
+    }
+    if (suit === 'omen') [[6, 0], [7, 0], [6, 1], [7, 1], [2, 1], [11, 1], [6, 12], [7, 12], [6, 13], [7, 13], [2, 12], [11, 12]].forEach(function (p) { if (!m[p[1]][p[0]]) m[p[1]][p[0]] = 4; });
+    return m;
+  }
+  var SHAPES = {}; ['coin', 'moon', 'knot', 'omen'].forEach(function (s) { SHAPES[s] = shape(s); });
+  function solid(m, x, y) { return x >= 0 && y >= 0 && x < N && y < N && m[y][x] > 0; }
+  /* paint a suit: pal = {base, hi, lo, out, iris, pupil, ray} at (X,Y) = top-left of the 14 x 14 area */
+  function paintSuit(ctx, suit, pal, X, Y) {
+    var m = SHAPES[suit], x, y;
+    if (pal.out) for (y = -1; y <= N; y++) for (x = -1; x <= N; x++) {
+      if (!solid(m, x, y) && (solid(m, x - 1, y) || solid(m, x + 1, y) || solid(m, x, y - 1) || solid(m, x, y + 1))) rect(ctx, pal.out, X + x, Y + y);
+    }
+    for (y = 0; y < N; y++) for (x = 0; x < N; x++) {
+      var v = m[y][x]; if (!v) continue;
+      var hi = !solid(m, x - 1, y) || !solid(m, x, y - 1) || !solid(m, x - 1, y - 1);
+      var lo = !solid(m, x + 1, y) || !solid(m, x, y + 1);
+      var col = pal.base;
+      if (hi && !lo) col = pal.hi; else if (lo && !hi) col = pal.lo;
+      if (v === 2) col = pal.iris || pal.lo;
+      if (v === 3) col = pal.pupil || pal.hi;
+      if (v === 4) col = pal.ray || pal.base;
+      rect(ctx, col, X + x, Y + y);
+    }
+  }
+
+  /* ------------------------------------------------------------ the four options */
+  var SUITS = ['coin', 'moon', 'knot'];
+  var OPTIONS = [
+    {
+      id: 'A', name: 'A · Ivory', tag: 'Closest to today, in pixels', pick: true,
+      pitch: 'A mahjong-style ivory tile with a dark outline and a thick ochre underside. Rank in the suit\'s colour at the corner, a bold shaded suit in the middle.',
+      pro: ['Highest contrast on the dark table', 'Suits read by silhouette first, colour second', 'Keeps the identity players already know'],
+      con: ['Least different from today', 'Four suits on one ivory colour is a calm look, not a loud one'],
+      face: function (suit) { return { base: '#f6eedc', hi: '#fffaf0', lo: '#eadfc4', edgeA: '#c9b68b', edgeB: '#87734a', out: INK, text: { coin: '#9a6410', moon: '#2d4c9c', knot: '#b4321f' }[suit] }; },
+      glyph: function (suit) { return { coin: { base: '#d99a1e', hi: '#f6d067', lo: '#9a6410', out: '#3a2306' }, moon: { base: '#3b63c4', hi: '#86a8ee', lo: '#243f86', out: '#101a46' }, knot: { base: '#d23a26', hi: '#f6806a', lo: '#8e1f12', out: '#3d0c06' } }[suit]; },
+      omen: { base: '#2c2147', hi: '#4a3570', lo: '#1f1736', edgeA: '#120c20', edgeB: '#000', out: '#e8b04a' }
+    },
+    {
+      id: 'B', name: 'B · Colour field', tag: 'Loud and instant', pick: false,
+      pitch: 'Each suit has its own tile colour (amber, indigo, vermilion) with a cream pictogram. You read the suit from across the room, then the number.',
+      pro: ['Fastest suit read, even small', 'Lines of one suit pop out of the board', 'The most distinctive silhouette of any option'],
+      con: ['Leans on colour: amber and vermilion merge in red-green vision', 'Loses the ivory tile that players know', 'Needs the colour-blind palettes to restyle the tile itself'],
+      face: function (suit) {
+        var f = { coin: { base: '#d99a1e', hi: '#f6d067', lo: '#b87a10', edgeA: '#8a5a0c', edgeB: '#4a2f08' }, moon: { base: '#3b63c4', hi: '#6f93e0', lo: '#2f4fa3', edgeA: '#223a7a', edgeB: '#121f4a' }, knot: { base: '#d23a26', hi: '#ee6a52', lo: '#b02c1b', edgeA: '#7e1e12', edgeB: '#3d0c06' } }[suit];
+        f.out = INK; f.text = '#fff4d6'; f.shadow = { coin: '#6a430a', moon: '#16265c', knot: '#5a1409' }[suit]; return f;
+      },
+      glyph: function (suit) { return { base: '#fff4d6', hi: '#ffffff', lo: '#e0cd9c', out: { coin: '#6a430a', moon: '#16265c', knot: '#5a1409' }[suit] }; },
+      omen: { base: '#1d1a2d', hi: '#2e2848', lo: '#13111f', edgeA: '#0a0812', edgeB: '#000', out: '#e8b04a' }
+    },
+    {
+      id: 'C', name: 'C · Lacquer and gold', tag: 'The night-market look', pick: false,
+      pitch: 'Dark lacquered tiles with a thin gold inlay line. The suits glow like lantern-lit gold leaf, silver and vermilion.',
+      pro: ['Most atmospheric, matches the Moon and the market', 'Rich with enhancements: gilt looks like a real upgrade', 'Strong brand image for the Steam page'],
+      con: ['A dark tile on a dark table has the weakest edge', 'Ivory placeholders for hidden tiles would look odd', 'Needs the board to lighten behind the tiles'],
+      face: function (suit) { return { base: '#2a2147', hi: '#3d3066', lo: '#1c1535', edgeA: '#100b22', edgeB: '#000', out: '#c99a2e', inlay: '#c99a2e', text: { coin: '#ffd98a', moon: '#cfe0ff', knot: '#ff9a80' }[suit], shadow: '#0c0818' }; },
+      glyph: function (suit) { return { coin: { base: '#f0c24a', hi: '#fff0b0', lo: '#b8860b' }, moon: { base: '#b9cdf5', hi: '#ffffff', lo: '#7f9fe0' }, knot: { base: '#ff6a4d', hi: '#ffb4a0', lo: '#c2331f' } }[suit]; },
+      omen: { base: '#2a2147', hi: '#3d3066', lo: '#1c1535', edgeA: '#100b22', edgeB: '#000', out: '#e8b04a', inlay: '#e8b04a' }
+    },
+    {
+      id: 'D', name: 'D · Ivory with a band', tag: 'A: plus a quick colour cue', pick: false,
+      pitch: 'The ivory tile of A, but the top strip is the suit\'s colour and carries the rank in cream. The suit below stays big and shaded.',
+      pro: ['Ivory contrast and a colour cue, together', 'The rank is easier to read (cream on colour)', 'Suit colour stays small, so it hurts colour-blind players less than B'],
+      con: ['Busier than A', 'The suit sits lower and a little smaller'],
+      band: true,
+      face: function (suit) {
+        var b = { coin: { base: '#c98a14', hi: '#e8b04a', lo: '#8a5a0c' }, moon: { base: '#3258b4', hi: '#5c82d8', lo: '#223a7a' }, knot: { base: '#c23220', hi: '#e45d46', lo: '#7e1e12' } }[suit];
+        return { base: '#f6eedc', hi: '#fffaf0', lo: '#eadfc4', edgeA: '#c9b68b', edgeB: '#87734a', out: INK, text: '#fff4d6', shadow: b.lo, band: b };
+      },
+      glyph: function (suit) { return { coin: { base: '#d99a1e', hi: '#f6d067', lo: '#9a6410', out: '#3a2306' }, moon: { base: '#3b63c4', hi: '#86a8ee', lo: '#243f86', out: '#101a46' }, knot: { base: '#d23a26', hi: '#f6806a', lo: '#8e1f12', out: '#3d0c06' } }[suit]; },
+      omen: { base: '#2c2147', hi: '#4a3570', lo: '#1f1736', edgeA: '#120c20', edgeB: '#000', out: '#e8b04a' }
+    }
+  ];
+
+  /* ------------------------------------------------------------ enhancements and seals */
+  var ENH = {
+    none: null,
+    gilded: { base: '#f1cf73', hi: '#fff3c4', lo: '#d9a53a', edgeA: '#b88a2a', edgeB: '#7a5810' },
+    glass: { base: '#cfe6f7', hi: '#f2faff', lo: '#9bbbd6', edgeA: '#9bbbd6', edgeB: '#5f7f9a' },
+    inked: null, ember: null
+  };
+  var SEALS = {
+    circle: { rows: ['.###.', '#####', '#####', '#####', '.###.'], col: '#4cc7a0' },
+    diamond: { rows: ['..#..', '.###.', '#####', '.###.', '..#..'], col: '#c98cf2' },
+    square: { rows: ['#####', '#####', '#####', '#####', '#####'], col: '#e8b04a' },
+    triangle: { rows: ['..#..', '.###.', '.###.', '#####', '#####'], col: '#e5533a' }
+  };
+  function paintSeal(ctx, kind, X, Y) {
+    var s = SEALS[kind], r, c;
+    for (r = -1; r < 6; r++) for (c = -1; c < 6; c++) {
+      var on = function (rr, cc) { return rr >= 0 && cc >= 0 && rr < 5 && cc < 5 && s.rows[rr][cc] === '#'; };
+      if (!on(r, c) && (on(r - 1, c) || on(r + 1, c) || on(r, c - 1) || on(r, c + 1))) rect(ctx, INK, X + c, Y + r);
+    }
+    for (r = 0; r < 5; r++) for (c = 0; c < 5; c++) if (s.rows[r][c] === '#') rect(ctx, s.col, X + c, Y + r);
+  }
+
+  /* ------------------------------------------------------------ draw one tile */
+  /* spec: {suit, rank, enh, seal, hidden, state:'normal'|'selected'} -> canvas (TW+2M) x (TH+2M) */
+  function drawTile(opt, spec) {
+    var c = cv(TW + 2 * M, TH + 2 * M), ctx = c.getContext('2d');
+    var sel = spec.state === 'selected';
+    var OX = M, OY = sel ? M - 2 : M;
+    var omen = spec.suit === 'omen';
+    var f = omen ? opt.omen : opt.face(spec.suit);
+    if (omen) { f = Object.assign({}, f); f.text = '#ffd98a'; f.shadow = '#000'; }
+    var enh = spec.enh && spec.enh !== 'none' ? spec.enh : null;
+    if (enh && ENH[enh] && !omen) f = Object.assign({}, f, ENH[enh], { band: f.band && ENH[enh] ? null : f.band });
+    var x, y;
+
+    if (sel) {   // glow and ring
+      for (y = -3; y < TH + 3; y++) for (x = -3; x < TW + 3; x++) {
+        if (inSil(x, y)) continue;
+        var d = 99, dx, dy;
+        for (dy = -3; dy <= 3; dy++) for (dx = -3; dx <= 3; dx++) if (inSil(x + dx, y + dy - 0)) d = Math.min(d, Math.max(Math.abs(dx), Math.abs(dy)));
+        var px = OX + x, py = OY + y; if (px < 0 || py < 0 || px >= c.width || py >= c.height) continue;
+        if (d === 1) rect(ctx, '#ffd98a', px, py); else if (d === 2 && (x + y) % 2 === 0) rect(ctx, '#e8b04a', px, py);
+      }
+    }
+    // body
+    for (y = 0; y < TH; y++) for (x = 0; x < TW; x++) {
+      if (!inSil(x, y)) continue;
+      var col;
+      if (onEdge(x, y)) col = f.out;
+      else if (y >= 26) col = y < 28 ? f.edgeA : f.edgeB;
+      else {
+        col = f.base;
+        if (y === 1 || x === 1) col = f.hi;
+        if (y === 25 || x === 26) col = f.lo;
+        if (spec.hidden && ((x + y) % 4 === 0)) col = f.lo;
+      }
+      rect(ctx, col, OX + x, OY + y);
+    }
+    // ember: a hot rim
+    if (enh === 'ember' && !omen) {
+      for (y = 1; y < 26; y++) for (x = 1; x < 27; x++) {
+        if (!inSil(x, y) || onEdge(x, y)) continue;
+        var dd = Math.min(x, 27 - x, y, 25 - y);
+        if (dd === 1) rect(ctx, '#ffb060', OX + x, OY + y); else if (dd === 2) rect(ctx, '#ff7a3a', OX + x, OY + y);
+        else if (dd === 3 && (x + y) % 2 === 0) rect(ctx, '#ffa070', OX + x, OY + y);
+      }
+      for (y = 0; y < TH; y++) for (x = 0; x < TW; x++) if (onEdge(x, y) && y < 26) rect(ctx, '#ff7a2a', OX + x, OY + y);
+    }
+    // inlay line
+    if (f.inlay) {
+      for (x = 3; x <= 24; x++) { rect(ctx, f.inlay, OX + x, OY + 3); rect(ctx, f.inlay, OX + x, OY + 24); }
+      for (y = 4; y <= 23; y++) { rect(ctx, f.inlay, OX + 3, OY + y); rect(ctx, f.inlay, OX + 24, OY + y); }
+    }
+    // band
+    if (f.band) {
+      for (y = 1; y <= 9; y++) for (x = 1; x <= 26; x++) {
+        if (!inSil(x, y) || onEdge(x, y)) continue;
+        rect(ctx, y === 1 ? f.band.hi : y === 9 ? f.band.lo : f.band.base, OX + x, OY + y);
+      }
+      for (x = 1; x <= 26; x++) rect(ctx, INK, OX + x, OY + 10);
+    }
+    var gy = f.band ? 11 : 8;
+    if (spec.hidden) {
+      glyphChar(ctx, '?', OX + 11, OY + 11, f.text || '#8b8299', f.shadow);
+    } else {
+      // suit
+      var gp = omen ? { base: '#f0c24a', hi: '#fff0b0', lo: '#b8860b', iris: '#2a2147', pupil: '#ffe9a8', ray: '#f0c24a' } : opt.glyph(spec.suit);
+      if (enh === 'glass' && !omen) gp = Object.assign({}, gp);
+      var sx = omen ? 7 : (f.band ? 7 : (f.inlay ? 9 : 8)), sy = omen ? 7 : (f.band ? 11 : (f.inlay ? 9 : 8));
+      // paint in the tile's coordinate system using a temporary canvas so the offset is exact
+      var t = cv(TW, TH), tctx = t.getContext('2d');
+      paintSuit(tctx, spec.suit, gp, sx, sy);
+      ctx.drawImage(t, OX, OY);
+      if (!omen) {
+        var tc = (f.text && typeof f.text === 'object') ? f.text[spec.suit] : f.text;
+        var rc = ENH[enh] && enh ? '#5a4410' : tc;
+        glyphChar(ctx, String(spec.rank), OX + (f.inlay ? 5 : 3), OY + (f.band ? 2 : (f.inlay ? 5 : 3)), enh === 'glass' ? '#33516a' : rc, f.band ? f.shadow : null);
+      }
+    }
+    // enhancement marks
+    if (enh === 'gilded' && !omen) {
+      [[22, 14], [21, 15], [22, 15], [23, 15], [22, 16]].forEach(function (p) { rect(ctx, '#fff', OX + p[0], OY + p[1]); });
+      [[5, 21], [4, 22], [5, 22], [6, 22], [5, 23]].forEach(function (p) { rect(ctx, '#fff3c4', OX + p[0], OY + p[1]); });
+    }
+    if (enh === 'glass' && !omen) {
+      for (var k = 0; k < 14; k++) { rect(ctx, '#ffffff', OX + 4 + k, OY + 22 - k); if (k % 3 !== 1) rect(ctx, '#e8f6ff', OX + 8 + k, OY + 22 - k); }
+    }
+    if (enh === 'inked' && !omen) {
+      var blot = ['..........###', '.........#####', '.......#######', '......########', '.....#########'];
+      var ink = '#1d1a2d';
+      for (var yy = 0; yy < blot.length; yy++) for (var xx = 0; xx < 13; xx++) if (blot[yy][xx] === '#') {
+        var bx = 14 + xx, by = 21 + yy; if (bx <= 26 && by <= 25) rect(ctx, ink, OX + bx, OY + by);
+      }
+      [[16, 20], [13, 24], [15, 25]].forEach(function (p) { rect(ctx, ink, OX + p[0], OY + p[1]); });
+    }
+    if (spec.seal) paintSeal(ctx, spec.seal, OX + 21, OY + (f.band ? 12 : 3));
+    return c;
+  }
+
+  /* ------------------------------------------------------------ page */
+  var state = { scale: 3, vision: 'none' };
+  var stage = document.getElementById('stage');
+
+  function show(canvas, scale) { canvas.style.width = canvas.width * scale + 'px'; canvas.style.height = canvas.height * scale + 'px'; return canvas; }
+  function fig(canvas, cap, scale) { var f = document.createElement('figure'); f.appendChild(show(canvas, scale || state.scale)); if (cap) { var c = document.createElement('figcaption'); c.textContent = cap; f.appendChild(c); } return f; }
+  function sheet(label) { var h = document.createElement('h3'); h.textContent = label; var s = document.createElement('div'); s.className = 'sheet'; return [h, s]; }
+
+  function render() {
+    var host = document.getElementById('options'); host.innerHTML = '';
+    OPTIONS.forEach(function (opt) {
+      var sec = document.createElement('section'); sec.className = 'opt' + (opt.pick ? ' pick' : ''); sec.id = 'opt-' + opt.id;
+      var head = document.createElement('header'); head.innerHTML = '<h2></h2><span class="tag"></span>';
+      head.querySelector('h2').textContent = opt.name; head.querySelector('.tag').textContent = opt.tag; sec.appendChild(head);
+      var p = document.createElement('p'); p.textContent = opt.pitch; sec.appendChild(p);
+      var cols = document.createElement('div'); cols.className = 'cols';
+      cols.innerHTML = '<div class="pc"><b style="color:#4cc7a0">Good</b><ul></ul></div><div class="pc"><b style="color:#e5533a">Watch out</b><ul></ul></div>';
+      var uls = cols.querySelectorAll('ul');
+      opt.pro.forEach(function (t) { var li = document.createElement('li'); li.textContent = t; uls[0].appendChild(li); });
+      opt.con.forEach(function (t) { var li = document.createElement('li'); li.textContent = t; uls[1].appendChild(li); });
+      sec.appendChild(cols);
+
+      var a = sheet('Coins 1 to 9'); sec.appendChild(a[0]); sec.appendChild(a[1]);
+      for (var r = 1; r <= 9; r++) a[1].appendChild(fig(drawTile(opt, { suit: 'coin', rank: r }), String(r)));
+
+      var b = sheet('The four suits'); sec.appendChild(b[0]); sec.appendChild(b[1]);
+      ['coin', 'moon', 'knot'].forEach(function (s) { b[1].appendChild(fig(drawTile(opt, { suit: s, rank: 7 }), s + ' 7')); });
+      b[1].appendChild(fig(drawTile(opt, { suit: 'omen', rank: 1 }), 'omen'));
+      b[1].appendChild(fig(drawTile(opt, { suit: 'coin', rank: 7, hidden: true }), 'face down'));
+      b[1].appendChild(fig(drawTile(opt, { suit: 'moon', rank: 4, state: 'selected' }), 'selected'));
+
+      var e = sheet('Enhancements and wax seals'); sec.appendChild(e[0]); sec.appendChild(e[1]);
+      [['gilded', 'coin', 5], ['inked', 'moon', 5], ['ember', 'knot', 5], ['glass', 'coin', 5]].forEach(function (x) { e[1].appendChild(fig(drawTile(opt, { suit: x[1], rank: x[2], enh: x[0] }), x[0])); });
+      [['circle', 'coin', 8], ['diamond', 'moon', 8], ['square', 'knot', 8], ['triangle', 'coin', 3]].forEach(function (x) { e[1].appendChild(fig(drawTile(opt, { suit: x[1], rank: x[2], seal: x[0] }), 'seal ' + x[0])); });
+
+      var s40 = sheet('Small size: the same tiles at 2× (about 56 px), and the whole set in one row'); sec.appendChild(s40[0]); sec.appendChild(s40[1]);
+      var row = document.createElement('div'); row.className = 'row';
+      [['coin', 2], ['coin', 6], ['moon', 3], ['moon', 9], ['knot', 4], ['knot', 8], ['omen', 1]].forEach(function (x) { row.appendChild(show(drawTile(opt, { suit: x[0], rank: x[1] }), 2)); });
+      s40[1].appendChild(row);
+
+      var ctxH = document.createElement('h3'); ctxH.textContent = 'In play: a three-in-a-row on the Loom, and a hand'; sec.appendChild(ctxH);
+      var box = document.createElement('div'); box.className = 'ctx'; sec.appendChild(box);
+      var board = document.createElement('div'); board.className = 'board'; box.appendChild(board);
+      var layout = [
+        ['coin', 3], ['coin', 4], ['coin', 5],
+        ['moon', 7, null], null, ['knot', 2],
+        null, ['coin', 9], ['moon', 1]
+      ];
+      layout.forEach(function (t, i) {
+        var cell = document.createElement('div'); cell.className = 'cell' + (i < 3 ? ' hot' : '');
+        cell.style.width = (TW + 4) * state.scale + 'px'; cell.style.height = (TH + 4) * state.scale + 'px';
+        if (t) { var tc = show(drawTile(opt, { suit: t[0], rank: t[1] }), state.scale); tc.style.marginTop = '-' + (M * state.scale) + 'px'; cell.appendChild(tc); }
+        board.appendChild(cell);
+      });
+      var right = document.createElement('div'); box.appendChild(right);
+      var note = document.createElement('p'); note.className = 'small'; note.textContent = 'Top row is the scoring line (gold). Below: your hand of five, one lifted as picked.'; right.appendChild(note);
+      var hand = document.createElement('div'); hand.className = 'hand'; right.appendChild(hand);
+      [['knot', 6], ['moon', 2], ['coin', 8, 'sel'], ['omen', 1], ['moon', 5]].forEach(function (t) {
+        hand.appendChild(show(drawTile(opt, { suit: t[0], rank: t[1], state: t[2] === 'sel' ? 'selected' : 'normal' }), state.scale));
+      });
+      host.appendChild(sec);
+    });
+  }
+
+  function seg(id, items, key) {
+    var el = document.getElementById(id); el.innerHTML = '';
+    items.forEach(function (it) {
+      var b = document.createElement('button'); b.type = 'button'; b.textContent = it[1]; b.setAttribute('aria-pressed', String(state[key] === it[0]));
+      b.addEventListener('click', function () {
+        state[key] = it[0];
+        el.querySelectorAll('button').forEach(function (x) { x.setAttribute('aria-pressed', 'false'); }); b.setAttribute('aria-pressed', 'true');
+        if (key === 'scale') render();
+        else stage.style.filter = state.vision === 'none' ? 'none' : 'url(#f-' + state.vision + ')';
+      });
+      el.appendChild(b);
+    });
+  }
+  seg('seg-scale', [[2, '2×'], [3, '3×'], [4, '4×']], 'scale');
+  seg('seg-vision', [['none', 'Normal'], ['protan', 'Protanopia'], ['deutan', 'Deuteranopia'], ['tritan', 'Tritanopia'], ['grey', 'Greyscale']], 'vision');
+  render();
+})();
+</script>
+</body>
+</html>

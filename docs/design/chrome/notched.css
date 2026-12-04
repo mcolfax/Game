@@ -1,0 +1,52 @@
+/* Chrome option N: NOTCHED. Pixel-edged panels: flat fills, a 2 px dark outline with the corner pixel cut out,
+   a light line on the top-left inside and a dark line on the bottom-right, and a hard (never blurred) drop edge. */
+:root { --ol: #06040e; --hi: #4b4388; --lo: #130f28; --fill: #1f1a39; --fill2: #181430; --fill3: #2a2350; }
+.overlay, html.staged .overlay { backdrop-filter: none !important; background: #06040ed9 !important; }
+/* big surfaces */
+.panel, .sheet, .handbar, .mkt-shelf, .spirit-shelf, .dawn-bubble {
+  border: 0 !important; border-radius: 0 !important; background: var(--fill) !important;
+  box-shadow: 0 -2px 0 #5a50a0, 0 2px 0 #5a50a0, -2px 0 0 #5a50a0, 2px 0 0 #5a50a0,
+    0 -4px 0 var(--ol), -4px 0 0 var(--ol), 4px 0 0 var(--ol), 0 4px 0 var(--ol),
+    inset 2px 2px 0 var(--hi), inset -2px -2px 0 var(--lo), 4px 8px 0 0 #04030a !important;
+}
+/* nested surfaces: outline + bevel only */
+.hour-card, .side-card, .fortune-tray, .purse, .mkt-notes, .cm, .counters {
+  border: 0 !important; border-radius: 0 !important; background: var(--fill2) !important;
+  box-shadow: 0 -2px 0 #3d3578, 0 2px 0 #3d3578, -2px 0 0 #3d3578, 2px 0 0 #3d3578,
+    inset 2px 2px 0 #2c2656, inset -2px -2px 0 #100c22 !important;
+}
+.hour-card.is-boss { background: #2a1020 !important; box-shadow: 0 -2px 0 #3a0c14, 0 2px 0 #3a0c14, -2px 0 0 #3a0c14, 2px 0 0 #3a0c14, inset 2px 2px 0 #7a2a38, inset -2px -2px 0 #1d0a14 !important; }
+.counters { border-radius: 0 !important; }
+/* slots */
+.cell, .fortune, .trinket, .chips, .mult {
+  border: 0 !important; border-radius: 0 !important;
+  box-shadow: 0 -2px 0 var(--ol), 0 2px 0 var(--ol), -2px 0 0 var(--ol), 2px 0 0 var(--ol), inset 2px 2px 0 #120e26, inset -2px -2px 0 #3a3270 !important;
+}
+.cell:not(.filled):not(.sealed) { background: #241d45 !important; }
+.cell.lit { box-shadow: 0 -3px 0 var(--gold2), 0 3px 0 var(--gold2), -3px 0 0 var(--gold2), 3px 0 0 var(--gold2) !important; }
+.trinket.empty, .fortune.empty { background: #14102a !important; }
+/* cards in the market */
+.ware { border: 0 !important; border-radius: 0 !important; background: var(--fill2) !important;
+  box-shadow: 0 -2px 0 var(--kc, var(--ol)), 0 2px 0 var(--kc, var(--ol)), -2px 0 0 var(--kc, var(--ol)), 2px 0 0 var(--kc, var(--ol)), inset 2px 2px 0 #2c2656, inset -2px -2px 0 #100c22, 3px 5px 0 0 #04030a !important; }
+.price-tag { border-radius: 0 !important; box-shadow: 0 -2px 0 var(--ol), 0 2px 0 var(--ol), -2px 0 0 var(--ol), 2px 0 0 var(--ol) !important; border: 0 !important; }
+/* buttons */
+.btn, .icon-btn, .side-btn, .skip-btn, .mini {
+  border: 0 !important; border-radius: 0 !important; background: var(--fill3) !important; color: var(--ink);
+  box-shadow: 0 -2px 0 var(--ol), -2px 0 0 var(--ol), 2px 0 0 var(--ol), 0 2px 0 var(--ol),
+    inset 2px 2px 0 #5a5199, inset -2px -2px 0 #1a1536, 0 6px 0 0 var(--ol) !important; transform: none;
+}
+.btn.primary, .btn.primary.big, .tally-btn {
+  background: #b8341f !important;
+  box-shadow: 0 -2px 0 var(--ol), -2px 0 0 var(--ol), 2px 0 0 var(--ol), 0 2px 0 var(--ol),
+    inset 2px 2px 0 #e8704c, inset -2px -2px 0 #6e1a10, 0 6px 0 0 var(--ol) !important;
+}
+.mkt-reroll { background: #1f6b52 !important; box-shadow: 0 -2px 0 var(--ol), -2px 0 0 var(--ol), 2px 0 0 var(--ol), 0 2px 0 var(--ol), inset 2px 2px 0 #4cc7a0, inset -2px -2px 0 #0e3a2c, 0 6px 0 0 var(--ol) !important; }
+.btn:hover:not(:disabled), .icon-btn:hover, .side-btn:hover, .mini:hover { filter: brightness(1.18); transform: none !important; }
+.btn:active:not(:disabled), .icon-btn:active, .side-btn:active, .mini:active { transform: translateY(4px) !important; box-shadow: 0 -2px 0 var(--ol), -2px 0 0 var(--ol), 2px 0 0 var(--ol), 0 2px 0 var(--ol), inset 2px 2px 0 #1a1536, inset -2px -2px 0 #5a5199 !important; }
+/* tabs and segmented choices */
+.tab, .seg, .seg-btn { border-radius: 0 !important; }
+.tab { border: 0 !important; background: var(--fill3) !important; color: var(--muted); box-shadow: 0 -2px 0 var(--ol), -2px 0 0 var(--ol), 2px 0 0 var(--ol), 0 2px 0 var(--ol), inset 2px 2px 0 #5a5199, inset -2px -2px 0 #1a1536 !important; }
+.tab.on { background: var(--gold) !important; color: #1a1530 !important; box-shadow: 0 -2px 0 var(--ol), -2px 0 0 var(--ol), 2px 0 0 var(--ol), 0 2px 0 var(--ol), inset 2px 2px 0 #fff0b8, inset -2px -2px 0 #a07018 !important; }
+.seg { border: 0 !important; box-shadow: 0 -2px 0 var(--ol), -2px 0 0 var(--ol), 2px 0 0 var(--ol), 0 2px 0 var(--ol) !important; }
+.seg-btn + .seg-btn { border-left: 2px solid var(--ol) !important; }
+.menu-btn, .dawn-item { border-radius: 0 !important; }
