@@ -2217,7 +2217,11 @@ html.stage-small .screen.end.won .moon-art { width: 90px; height: 90px; }
 html.staged .training .ref-inline { display: none; }
 html.staged .quick-ref-btn { display: inline-flex; margin-top: 12px; }
 html.staged .training-screen, html.staged .setup-screen { overflow: hidden; }
-.quick-ref-sheet { max-width: 900px; }
+.quick-ref-sheet { max-width: 1160px; width: min(1160px, 96%); }
+/* All four cards in one row, so the window fits a 1280x800 screen with its Close button and needs no scrolling. */
+.quick-ref-sheet .ref { margin-top: 0; }
+.quick-ref-sheet .ref-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+@media (max-width: 760px) { .quick-ref-sheet .ref-grid { grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); } }
 /* Challenges on the stage: three columns, all six on one screen. */
 html.staged .challenges-screen { overflow: hidden; }
 html.staged .lessons.challenges { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; }
