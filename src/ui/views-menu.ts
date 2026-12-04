@@ -21,7 +21,7 @@ import { S, type CollectionTab, type RecordsTab } from './store';
 import { g, spiritInfoHtml, trinketInfoHtml, fortuneInfoHtml, ENH_INFO, esc as escHtml } from './components';
 import { moonArt, moonPath, suitInked } from './icons';
 import { talk as talkState, talkBubbleHtml, type TalkKey } from './moon-talk';
-import { artIcon, collectorPic } from './art';
+import { artIcon, artUrl, collectorPic } from './art';
 import { LESSONS } from './tutorial';
 import { CHALLENGES, CHALLENGE_UNLOCK_NIGHT, CHALLENGE_BY_ID } from '../game/challenges';
 
@@ -90,7 +90,7 @@ export function menuView(): string {
   return `<div class="dawn-wrap"><div class="screen title dawn${saved ? ' has-run' : ''}">
     <div class="dawn-main">
       <header class="dawn-head">
-        <h1>Debt to the <span>Moon</span></h1>
+        <h1>${artUrl('logo', 'title') ? `<img class="title-logo" src="${artUrl('logo', 'title')}" alt="Debt to the Moon" draggable="false">` : 'Debt to the <span>Moon</span>'}</h1>
         <p class="tag">A night-market roguelike of tiles, lines and lunar debt.</p>
       </header>
       <div class="dawn-talk">
