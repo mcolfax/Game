@@ -173,7 +173,7 @@ function loadTheme(a: AudioContext): Promise<void> {
     : fetch(themeUrl).then((r) => r.arrayBuffer()))
     .then((b) => a.decodeAudioData(b))
     .then((b) => { buffer = b; })
-    .catch(() => { /* no music, the game still plays */ });
+    .catch(() => { loading = null; /* no music for now (the game still plays); the next input tries again, see ensureAudio */ });
   return loading;
 }
 
@@ -283,6 +283,17 @@ export function startMusic() {
     applyMood(a, 0.05);
     loopTimer ??= window.setInterval(tickLoop, 250);
   });
+}
+
+/**
+ * Called on every press, tap and key. The audio device can be late or get taken away (a handheld waking up, the
+ * output switching, a decode that failed once), leaving a suspended context or silent music for good; this puts it back.
+ */
+export function ensureAudio(): void {
+  if (muted) return;
+  const a = ctx(); // creates it if needed, and resumes it if suspended
+  if (!a || !musicWanted) return;
+  if (!buffer || !voices.length) startMusic();
 }
 
 export function stopMusic(keepWanted = false) {

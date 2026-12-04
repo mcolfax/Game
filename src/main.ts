@@ -21,7 +21,7 @@ import { dailyKey, dailySeed, dailyLocked } from './game/daily';
 import { evaluateAchievements, type AchDef } from './game/achievements';
 import { saveProfile, saveRun, loadRun, clearRun, recordRunEnd, markSeen, noteProgress, defaultProfile, checkProfileUnlocks, type UnlockNote } from './game/profile';
 import { lockedContent, isUnlocked, KIND_LABEL } from './game/unlocks';
-import { sfx, setMuted, preloadMusic, startMusic, stopMusic, setMood, duckMusic, musicState } from './ui/audio';
+import { sfx, setMuted, preloadMusic, startMusic, ensureAudio, stopMusic, setMood, duckMusic, musicState } from './ui/audio';
 import { shake, traceLine, callout, calloutBelow, coinBurst, paidStamp, hitPulse, fortuneCast, playMoonLedger, LINE_CELLS } from './ui/juice';
 import { startReveal, skipReveal, placeRevealFx } from './ui/pack-reveal';
 import { COLOR_ORDER } from './ui/colorblind';
@@ -205,13 +205,15 @@ function syncMood() {
 // Browsers only allow audio after a user gesture.
 let musicStarted = false;
 const kickMusic = () => {
-  if (musicStarted || !S.ui.music) return;
+  if (musicStarted) { ensureAudio(); return; } // later presses: wake the audio up again if it went quiet
+  if (!S.ui.music) return;
   musicStarted = true;
   syncMood();
   startMusic();
 };
 document.addEventListener('pointerdown', kickMusic, { capture: true });
 document.addEventListener('keydown', kickMusic, { capture: true });
+document.addEventListener('visibilitychange', () => { if (!document.hidden) ensureAudio(); });
 
 /** One choice in the Settings window: apply it (with whatever side effect it needs), save, redraw. */
 function setOption(key: string, val: string): void {
