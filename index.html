@@ -25,10 +25,12 @@
       @keyframes studioIn { from { opacity: 0; transform: scale(0.98); } to { opacity: 1; transform: none; } }
       /* Desktop app: stay on the plain background until the quick update check has run (src/main.ts), so an update never shows the studio card twice. */
       html.pre #studio, html.pre #boot { display: none; }
+      /* Dark from the first paint (no white flash), but see-through on the play and market screens so the live canvases behind them show. */
+      html body:not(:has(.screen.play, .screen.shop)) { background: #0e0c1d; }
     </style>
     <script>if ('__TAURI_INTERNALS__' in window) document.documentElement.classList.add('pre');</script>
   </head>
-  <body style="background:#0e0c1d">
+  <body>
     <div id="studio"><img src="/src/assets/mad-colfax.webp" alt="A Mad Colfax production" draggable="false" /></div>
     <div id="boot"><img src="/src/assets/splash-logo.png" alt="Debt to the Moon" draggable="false" /><div class="bar"><i id="bootBar"></i></div><small>Opening the market…</small></div>
     <div id="app"></div>

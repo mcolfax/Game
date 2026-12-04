@@ -1801,6 +1801,9 @@ body:has(#app .overlay) #toast-root { visibility: hidden; }
    (the single-file build also sets a background on html, which changes the paint order). */
 html:has(.screen.shop) { background: #0c0920; }
 body:has(.screen.shop) { background: transparent; }
+/* Same for the play screen, or the body's background paints over the loom canvas (loom-bg.ts) and the scene never shows. */
+html:has(.screen.play) { background: #0c0920; }
+body:has(.screen.play) { background: transparent; }
 
 .ware.trinket-card:is(.rarity-common, .rarity-uncommon) .ware-art,
 .ware.spirit-card:is(.rar-common, .rar-uncommon) .ware-art {
