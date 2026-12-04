@@ -416,17 +416,21 @@ document.addEventListener('click', (e) => {
 // Touch: press and hold a tile (or anything with a tooltip) to read it. The tap that ends a hold is swallowed.
 let holdTimer = 0;
 let held = false;
+let holdAt = { x: 0, y: 0 };
 document.addEventListener('pointerdown', (e) => {
   if (e.pointerType === 'mouse' || S.ui.inspect === 'tap') return;
   const el = (e.target as HTMLElement).closest<HTMLElement>('[data-tip]');
   held = false;
   clearTimeout(holdTimer);
   if (!el) { hideTip(); return; }
-  holdTimer = window.setTimeout(() => { held = true; showTip(el); navigator.vibrate?.(10); }, 420);
+  holdAt = { x: e.clientX, y: e.clientY };
+  // A deliberate hold, not a slow tap: a finger on a handheld rests on a tile for a moment before it lifts.
+  holdTimer = window.setTimeout(() => { held = true; showTip(el); navigator.vibrate?.(10); }, 650);
 });
 for (const ev of ['pointerup', 'pointercancel', 'pointermove'] as const) {
   document.addEventListener(ev, (e) => {
-    if (ev === 'pointermove' && Math.hypot((e as PointerEvent).movementX, (e as PointerEvent).movementY) < 4) return;
+    // (touch pointermoves report no movementX/Y, so measure from where the finger went down; a resting finger jitters)
+    if (ev === 'pointermove' && Math.hypot((e as PointerEvent).clientX - holdAt.x, (e as PointerEvent).clientY - holdAt.y) < 14) return;
     clearTimeout(holdTimer);
   });
 }
@@ -951,6 +955,8 @@ document.addEventListener('click', (e) => {
 // preview, and letting go places the tile. A short tap or click still selects.
 let touchDrag: { id: number; src: HTMLElement; x0: number; y0: number; ghost: HTMLElement | null; cell: number; finger: boolean } | null = null;
 let swallowClick = false;
+/** How far a finger must travel before it is dragging a tile; less is a tap that wobbled. */
+const DRAG_FINGER_PX = 18;
 app.addEventListener('pointerdown', (e) => {
   if ((e.pointerType === 'mouse' && e.button !== 0) || S.ui.animating || S.run?.phase !== 'play') return;
   const src = (e.target as HTMLElement).closest<HTMLElement>('[data-act="hand"]');
@@ -961,7 +967,7 @@ document.addEventListener('pointermove', (e) => {
   const d = touchDrag;
   if (!d) return;
   if (!d.ghost) {
-    if (Math.hypot(e.clientX - d.x0, e.clientY - d.y0) < 10) return;
+    if (Math.hypot(e.clientX - d.x0, e.clientY - d.y0) < (d.finger ? DRAG_FINGER_PX : 10)) return;
     clearTimeout(holdTimer);
     hideTip();
     const rect = d.src.getBoundingClientRect();
@@ -991,19 +997,36 @@ document.addEventListener('pointermove', (e) => {
     setProjection(cell, d.id);
   }
 }, { passive: true });
-function endTouchDrag(drop: boolean) {
+function endTouchDrag(drop: boolean, e?: PointerEvent) {
   const d = touchDrag;
   touchDrag = null;
   if (!d?.ghost) return;
   d.ghost.remove();
   d.src.classList.remove('dragging');
   document.querySelectorAll('.cell.drag-over').forEach((c) => c.classList.remove('drag-over'));
+  // Let go on the tile it started on, hardly moved: that was a tap, not a drag. Let the click through to select it.
+  if (e && d.cell < 0 && Math.hypot(e.clientX - d.x0, e.clientY - d.y0) < 40 && d.src.contains(document.elementFromPoint(e.clientX, e.clientY))) { setProjection(-1); return; }
   swallowClick = true;
   setTimeout(() => { swallowClick = false; }, 50);
   if (drop && d.cell >= 0) placeAt(d.cell, d.id);
   else setProjection(-1);
 }
-document.addEventListener('pointerup', () => endTouchDrag(true));
+document.addEventListener('pointerup', (e) => {
+  const d = touchDrag;
+  // A finger that wobbled past the browser's own tap allowance (about 15px) gets no click at all, so the tap would be lost.
+  // Treat it as the tap it was: pick the tile now, and swallow a click if one does turn up.
+  if (d && !d.ghost && d.finger && !held && S.ui.inspect !== 'tap' && S.run?.phase === 'play' && d.src.isConnected) {
+    const dist = Math.hypot(e.clientX - d.x0, e.clientY - d.y0);
+    if (dist >= 8 && dist < DRAG_FINGER_PX) {
+      touchDrag = null;
+      swallowClick = true;
+      setTimeout(() => { swallowClick = false; }, 350);
+      act('hand', d.src, e);
+      return;
+    }
+  }
+  endTouchDrag(true, e);
+});
 document.addEventListener('pointercancel', () => endTouchDrag(false));
 document.addEventListener('click', (e) => { if (swallowClick) { swallowClick = false; e.stopPropagation(); e.preventDefault(); } }, { capture: true });
 // The browser's own drag (images, text) would fight the pointer drag above.

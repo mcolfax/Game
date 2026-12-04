@@ -4,3 +4,4 @@ dist
 docs/balance-runs.json
 dist-single
 dist-e2e
+dist-e2e-touch

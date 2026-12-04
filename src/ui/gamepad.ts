@@ -2,7 +2,7 @@
 // The D-pad or left stick moves a highlight between everything clickable on screen
 // (spatial navigation), A presses it, B backs out, and the face buttons double as shortcuts:
 //   A  press the highlighted button / tile / cell     B  close a sheet (Escape)
-//   X  Burn the selected tiles                        Y  Tally
+//   Y  Burn the selected tiles                        X  Tally
 //   LB / RB  previous / next tile in hand             Start  pause menu
 //   Right stick scrolls a long sheet (rules, bag); so does pushing past its last button
 // Works on every screen, because every interactive element carries a `data-act`.
@@ -156,8 +156,8 @@ function poll(now: number): void {
     edge('right', b(BTN.RIGHT) || ax > STICK, true, () => move('right'), now);
     edge(`b${BTN.A}`, b(BTN.A), false, press, now);
     edge(`b${BTN.B}`, b(BTN.B), false, () => key('Escape'), now);
-    edge(`b${BTN.X}`, b(BTN.X), false, () => key('b'), now);
-    edge(`b${BTN.Y}`, b(BTN.Y), false, () => key(' '), now);
+    edge(`b${BTN.X}`, b(BTN.X), false, () => key(' '), now);
+    edge(`b${BTN.Y}`, b(BTN.Y), false, () => key('b'), now);
     edge(`b${BTN.LB}`, b(BTN.LB), true, () => cycleHand(-1), now);
     edge(`b${BTN.RB}`, b(BTN.RB), true, () => cycleHand(1), now);
     edge(`b${BTN.START}`, b(BTN.START), false, pause, now);
