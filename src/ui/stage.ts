@@ -90,7 +90,8 @@ export function fitStage(app: HTMLElement): void {
   const staged = iw >= ih * 0.95 && !(phone && upright);
   if (!staged) {
     scale = 1;
-    root.classList.remove('staged', 'stage-small');
+    root.classList.remove('staged', 'stage-small', 'roomy');
+    root.style.removeProperty('font-size');
     app.style.cssText = '';
     root.style.removeProperty('--sh');
     pointWidthRules(null);
@@ -99,11 +100,18 @@ export function fitStage(app: HTMLElement): void {
   scale = Math.min(iw / STAGE_W, ih / STAGE_H);
   const small = scale < minScale();
   if (small) scale = Math.min(iw / SMALL_W, ih / SMALL_H);
+  const raw = scale;
   scale = snapScale(scale, window.devicePixelRatio || 1, S.ui.crisp);
   const w = iw / scale;
   const h = ih / scale;
   root.classList.add('staged');
   root.classList.toggle('stage-small', small);
+  // Snapping down makes everything a little smaller than the window could show, so text takes that back
+  // (up to a quarter), plus a touch extra: the stage's text was reported as small on a handheld.
+  const zoom = Math.min(1.25, Math.max(1, raw / scale)) * 1.06;
+  root.style.fontSize = `${(16 * zoom).toFixed(2)}px`;
+  // Windows with room to spare in both directions (a Steam Deck at 1280x800, any desktop window) get roomier panels.
+  root.classList.toggle('roomy', w >= 1200 && h >= 790);
   root.style.setProperty('--sh', `${h}px`);
   pointWidthRules(w);
   app.style.cssText = `width:${w}px;height:${h}px;transform:scale(${scale});`;

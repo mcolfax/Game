@@ -220,7 +220,7 @@ let target: CSSStyleSheet | null = null;
 const made = new Set<string>();
 function addRule(css: string) {
   if (!target) {
-    for (const sh of Array.from(document.styleSheets)) {
+    for (const sh of Array.from(document.styleSheets).reverse()) {
       try { void sh.cssRules.length; target = sh; break; } catch { /* cross-origin sheet */ }
     }
     if (!target) {
@@ -236,7 +236,7 @@ export function tileClass(s: TileSpec): string {
   const key = specKey(s), cls = `px-${key}`;
   if (typeof document === 'undefined' || made.has(cls)) return cls;
   made.add(cls);
-  addRule(`.${cls}{background-image:url(${toUrl(buildTile(s))})}`);
-  if (!made.has('ring')) { made.add('ring'); addRule(`.tile.spirit>.ring{-webkit-mask-image:url(${toUrl(buildRing())});mask-image:url(${toUrl(buildRing())})}`); }
+  addRule(`.tile.${cls}{background-image:url(${toUrl(buildTile(s))})}`);
+  if (!made.has('ring')) { made.add('ring'); addRule(`html .tile.spirit>.ring{-webkit-mask-image:url(${toUrl(buildRing())});mask-image:url(${toUrl(buildRing())})}`); }
   return cls;
 }
