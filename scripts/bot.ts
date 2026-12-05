@@ -3,7 +3,7 @@
 import {
   newRun, place, landingCell, activeBoss, burn, applyTally, collectReward, buy, checkBuy, leaveShop, openCells, reroll, buyCharter, charterCost,
   upgradeSpirit, spirits, titheFor, spiritUpgradeCost, MAX_SPIRIT_LEVEL, trinketSlots,
-  useFortune, pickPack, checkPick, closePack, fortuneSlots, spiritSlots, fortuneTargets,
+  makeSpiritTile, useFortune, pickPack, checkPick, closePack, fortuneSlots, spiritSlots, fortuneTargets,
 } from '../src/game/run';
 import { FORTUNE_BY_ID } from '../src/game/fortunes';
 import { scoreTally, projectTally } from '../src/game/scoring';
@@ -286,6 +286,12 @@ function shop(run: RunState, r: Rng, favPatterns: PatternId[], rec: RunRecord) {
 export function playRun(seed: string, satchelId: string, debt: number, botSeed = 1, challenge?: string, forceBoss?: string, style: BotProfile = 'standard'): RunRecord {
   profile = style;
   const run = newRun({ seedText: seed, satchelId, debt, challenge });
+  // BOT_GIVE=<spirit id>: the run starts owning that Spirit (in the bag and the draw pile), for fixed-sample item probes.
+  if (process.env.BOT_GIVE) {
+    const t = makeSpiritTile(run, process.env.BOT_GIVE);
+    run.bag.push(t);
+    run.drawPile.push(t);
+  }
   const r = makeRng(botSeed);
   const patternCount: Partial<Record<PatternId, number>> = {};
   const rec: RunRecord = {
