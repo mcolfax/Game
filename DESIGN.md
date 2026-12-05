@@ -339,8 +339,8 @@ The run's 24 rounds are the debt owed to the Moon. On each reward screen a waxin
 - **Satchels** are starting bags. Most are earned through the permanent unlocks below.
 - **Debts** are difficulty levels. Each one includes the rules of every level below it.
   - Debt 1: every debt 10% lighter, and Collector rounds 20% lighter again (v0.9: most Debt 1 runs ended on a late Collector).
-  - Debt 2: debts back to full, and Collector rounds need 15% more.
-  - Debt 3: one fewer Burn.
+  - Debt 2: debts back to full, with no more Collector easing (bot: 5% to 8% wins, 15.3 to 16.7 rounds; the extra 15% on Collector rounds used to land here, a 1.6x jump from Debt 1).
+  - Debt 3: one fewer Burn, and Collector rounds need 15% more.
   - Debt 4: the tithe is ×1.5.
   - Debt 5: interest is capped at $3.
   - Debt 6: all debts (score targets) ×1.2.
@@ -495,7 +495,7 @@ Balance is tested with a bot that plays complete runs: `npm run balance`, about 
 **Known limits**
 - The standard bot always saves for the tithe, so it almost never dies to it (1 of 432 runs). The `reckless` profile (`npm run balance -- --profile reckless`) shows the other side: ignoring the tithe ends 332 of 350 Debt 1 runs on an unpaid tithe, around Night 4 (11.4 rounds cleared). Real players fall between the two.
 - The bot now plays blind in The Fog and The Eclipse (it judges a plain tile by its average over the three suits). On a forced-Fog probe (150 runs) it loses 7.0% of Fog rounds, up from 4.0% when it could see suits.
-- Legendary Spirits: the `legend` profile (`--profile legend`) buys them eagerly, but samples are still thin (8 to 18 purchases per legendary in 556 runs). The Old Moon (0% win rate in 9 runs) and Lady of Lanterns (8% in 12) are worth a bigger run before any conclusion.
+- Legendary Spirits, fixed-sample probe (`scripts/legend-probe.ts`, each run starts owning the spirit, 150 runs, plain, Debt 1; control 15% wins, 18.9 rounds): Lady of the Moon 46% / 22.0 is the outlier (+0.25 Mult per Night cleared, unconditional); Sleeping Dragon 34%, Lady of Lanterns 32%, Celestial Weaver 29%, Old Moon 25%, Debt Collector 24%; Nine-Tailed Fox 21%, Thunder Kirin 19%, Golden Toad 19% and Jade Emperor 10% sit at or below control, but they need a build the bot does not make (seals, held gold, Triads and Echoes), so that is not a reason to buff them yet. The shop-hunting `legend` profile (`--profile legend`) buys them eagerly, but samples are still thin (8 to 18 purchases per legendary in 556 runs). The Old Moon (0% win rate in 9 runs) and Lady of Lanterns (8% in 12) are worth a bigger run before any conclusion.
 - Profile runs write `docs/balance-report-<profile>.md`; the standard report stays `docs/balance-report.md`.
 
 ## Roadmap to Steam
