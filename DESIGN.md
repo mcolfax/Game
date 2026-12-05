@@ -80,7 +80,7 @@ Between rounds you visit the Night Market. It has eight stalls:
 - 1 **Constellation**, which levels up a pattern.
 - 2 **Booster packs** (see *Fortunes, packs and seals*). They stay put when you reroll.
 - You can also **Reroll** ($2, +$1 each time) or **Erase** a plain tile from your bag ($3, once per visit).
-- The **Spirit shelf** lists every spirit you own, with buttons to Upgrade or Sell each one.
+- Your Spirit Tiles sit in the **top bar** beside the Trinket rack, on every screen. Only unlocked slots are drawn. In the market, tap one to Upgrade or Sell it.
 
 ### Collectors (bosses)
 The Tax Man (center sealed), The Fog (hand suits hidden), The Ox (−1 Tally), The Weaver (no diagonals),

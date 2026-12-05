@@ -58,6 +58,8 @@ export const S = {
     /** A challenge waiting for the player to abandon their saved run. */
     pendingChallenge: null as string | null,
     openTrinket: -1,
+    /** Spirit (tile id) whose upgrade / sell box is open in the top bar (-1 for none). */
+    openSpirit: -1,
     /** Market item whose details are open ('0'..'n' for stalls, 'charter'). */
     ware: null as string | null,
     /** Pack option whose details are showing (-1: the first one on offer). */

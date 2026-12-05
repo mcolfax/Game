@@ -74,6 +74,7 @@ export function topbar(r: RunState | null, inShop: boolean): string {
   return `<header class="topbar">
     <button class="brand" data-act="menu" title="${mp ? `Main menu · Debt to the Moon: ${mp.paid} of ${mp.total} rounds repaid` : 'Main menu'}">${mp ? `<span class="brand-phase">${moonPhaseSvg(mp.paid / mp.total, { mood: moonMood(r) })}</span>` : '<span class="brand-moon">☾</span>'} Debt to the Moon</button>
     ${r ? rackHtml(r, inShop) : ''}
+    ${r ? spiritRackHtml(r, inShop) : ''}
     <div class="settings">
       <button class="icon-btn" data-act="speed" title="Scoring speed">${S.ui.speed}×</button>
       <button class="icon-btn" data-act="mute" title="Sound effects">${S.ui.muted ? '✕' : '♪'}</button>
@@ -573,39 +574,28 @@ function packOverlay(r: RunState): string {
   </div></div>`;
 }
 
-/** Your Spirit Tiles laid out on a felt table, one slot each; tap one to upgrade or sell it. */
-function spiritShelf(r: RunState): string {
+/** Your Spirit Tiles, in the top bar beside the Trinket rack so they show on every screen. Only the slots you
+ *  have unlocked are drawn (5, plus one per Shelf Charter). Hover for details; in the market, tap to upgrade or sell. */
+function spiritRackHtml(r: RunState, inShop: boolean): string {
   const sp = spirits(r);
-  const slots = Math.max(spiritSlots(r), sp.length);
-  const selId = S.ui.ware?.startsWith('sp:') ? Number(S.ui.ware.slice(3)) : -1;
-  const cells = Array.from({ length: slots }, (_, i) => {
+  const n = Math.max(spiritSlots(r), sp.length);
+  const slots: string[] = [];
+  for (let i = 0; i < n; i++) {
     const t = sp[i];
-    const lean = '';
-    if (!t) return `<div class="table-slot empty" ${lean}></div>`;
+    if (!t) { slots.push(`<div class="sp-slot empty"></div>`); continue; }
     const d = SPIRIT_BY_ID[t.spirit!.id];
-    return `<div class="table-slot rar-${d.rarity} ${t.id === selId ? 'sel' : ''}" ${lean} role="button" tabindex="0" data-act="ware" data-i="sp:${t.id}" title="${esc2(d.name)}">
-      ${tileHtml(t, { cls: 'table-tile' })}<span class="slot-lv">Lv ${t.spirit!.level}</span></div>`;
-  }).join('');
-  // Every Spirit's details share one spot (plus the hint), so the box keeps one size whatever is picked.
-  const sel = sp.find((t) => t.id === selId);
-  const hint = `<p class="table-detail table-hint ${sel ? '' : 'on'}">${sp.length ? 'Tap a Spirit Tile to upgrade or sell it.' : 'No Spirit Tiles yet. Buy one from a stall: buying a copy of one you own merges it to the next level.'}</p>`;
-  const cards = sp.map((t) => {
-    const on = t === sel;
     const lvl = t.spirit!.level;
+    const open = inShop && S.ui.openSpirit === t.id;
     const upCost = spiritUpgradeCost(t, r.mods.priceAdd);
-    const act = (a: string) => (on ? `data-act="${a}" data-id="${t.id}"` : 'tabindex="-1"');
-    return `<div class="table-detail ${on ? 'on' : ''}" ${on ? '' : 'aria-hidden="true"'}>${spiritTileInfo(t)}
-      <div class="pack-actions">
-        ${lvl < MAX_SPIRIT_LEVEL ? `<button class="btn ${r.gold >= upCost ? 'primary' : ''}" ${act('upgrade')} ${r.gold >= upCost ? '' : 'disabled'}>Upgrade to Lv ${lvl + 1} · $${upCost}</button>` : '<button class="btn" disabled>Max level</button>'}
-        <button class="btn" ${act('sell-spirit')}>Sell $${spiritSellPrice(t)}</button>
-      </div></div>`;
-  }).join('');
-  const detail = `<div class="table-info">${hint}${cards}</div>`;
-  return `<section class="spirit-shelf">
-    <div class="shelf-head"><h3>Your Spirit Tiles</h3><span>${sp.length}/${spiritSlots(r)} slots</span></div>
-    <div class="spirit-table"><div class="table-top">${cells}</div></div>
-    ${detail}
-  </section>`;
+    const pop = open ? `<div class="sp-pop">${spiritTileInfo(t)}
+      <div class="tip-actions">
+        ${lvl < MAX_SPIRIT_LEVEL ? `<button class="btn ${r.gold >= upCost ? 'primary' : ''}" data-act="upgrade" data-id="${t.id}" ${r.gold >= upCost ? '' : 'disabled'}>Upgrade to Lv ${lvl + 1} · $${upCost}</button>` : '<button class="btn" disabled>Max level</button>'}
+        <button class="btn" data-act="sell-spirit" data-id="${t.id}">Sell $${spiritSellPrice(t)}</button>
+      </div></div>` : '';
+    slots.push(`<div class="sp-slot rar-${d.rarity} ${open ? 'open' : ''}" ${inShop ? `data-act="spirit-slot" role="button" tabindex="0"` : ''} data-id="${t.id}" title="${esc2(d.name)}">
+      ${tileHtml(t, { cls: 'sp-tile' })}<span class="slot-lv">Lv ${lvl}</span>${pop}</div>`);
+  }
+  return `<div class="sp-rack" aria-label="Spirit Tiles">${slots.join('')}<div class="rack-count">${sp.length}/${spiritSlots(r)}</div></div>`;
 }
 
 export function shopView(r: RunState): string {
@@ -644,7 +634,6 @@ export function shopView(r: RunState): string {
           <div class="mkt-lower">
             <section class="mkt-shelf charter-shelf"><h3>Charter <small>lasts all run</small>${r.charters.length ? `<span class="charter-owned">${charterChips(r.charters)}</span>` : ''}</h3><div class="ware-row">${charterStall(r)}</div></section>
             ${packs ? `<section class="mkt-shelf"><h3>Booster packs</h3><div class="ware-row">${packs}</div></section>` : ''}
-            ${spiritShelf(r)}
           </div>
         </div>
       </div>

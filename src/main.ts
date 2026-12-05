@@ -334,7 +334,7 @@ function showTip(el: HTMLElement) {
   // Market wares have their own details box (click one); a second hover or hold box on top of it only doubles up.
   if (el.closest('.ware-slot') && (S.ui.ware !== null || S.ui.inspect === 'tap' || lastPointer !== 'mouse')) return hideTip();
   // A picked Spirit on the market table already shows its details card.
-  if (el.closest('.table-slot.sel')) return hideTip();
+  if (el.closest('.sp-slot.open')) return hideTip();
   const html = tipContent(el.dataset.tip!, S.run);
   if (!html) return;
   tipRoot.innerHTML = html;
@@ -886,6 +886,7 @@ function act(name: string, el: HTMLElement, e: Event) {
     case 'move':
       if (r && !S.ui.animating) { moveTrinket(r, Number(el.dataset.uid), Number(el.dataset.dir) as -1 | 1); tutEvent('move'); sfx.select(); render(); }
       break;
+    case 'spirit-slot': S.ui.openSpirit = S.ui.openSpirit === Number(el.dataset.id) ? -1 : Number(el.dataset.id); sfx.select(); render(); break;
     case 'trinket': S.ui.openTrinket = S.ui.openTrinket === Number(el.dataset.uid) ? -1 : Number(el.dataset.uid); render(); break;
     case 'reroll': S.ui.ware = null; if (r && reroll(r)) sfx.buy(); else sfx.error(); render(); break;
     case 'skip-round': {
@@ -973,7 +974,6 @@ document.addEventListener('click', (e) => {
   let target = e.target as HTMLElement;
   // The market's tilted (3D) Spirit table: a press can register on the table itself while the pointer is on a
   // Spirit (the slot lifts on hover), so the click falls through to the table. Ask what is really under the pointer.
-  if (target.classList?.contains('table-top') && e.clientX) target = (document.elementFromPoint(e.clientX, e.clientY) as HTMLElement) ?? target;
   const el = target.closest<HTMLElement>('[data-act]');
   // A market ware's details box closes when you click anywhere else (clicking another ware just swaps to its own).
   const awayFromWare = S.ui.ware !== null && !target.closest('.ware-slot, .ware-pop');
@@ -981,7 +981,9 @@ document.addEventListener('click', (e) => {
   // Likewise a trinket on the rack: its description (and Sell / move buttons) closes when you click anywhere else.
   const awayFromTrinket = S.ui.openTrinket >= 0 && !target.closest('.trinket');
   if (awayFromTrinket) S.ui.openTrinket = -1;
-  if (!el || (el as HTMLButtonElement).disabled) { if (awayFromWare || awayFromTrinket) render(); return; }
+  const awayFromSpirit = S.ui.openSpirit >= 0 && !target.closest('.sp-slot');
+  if (awayFromSpirit) S.ui.openSpirit = -1;
+  if (!el || (el as HTMLButtonElement).disabled) { if (awayFromWare || awayFromTrinket || awayFromSpirit) render(); return; }
   e.stopPropagation();
   act(el.dataset.act!, el, e);
 });

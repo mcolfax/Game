@@ -586,8 +586,8 @@ html.stage-small .rw-track, html.stage-small .rw-rule { display: none; }
 }
 @keyframes sheet-in { from { opacity: 0; transform: scale(0.97); } }
 /* An overlay that was already open before this render stays put: no entrance animation again. */
-.overlay.steady, .overlay.steady .sheet, .overlay.steady .pack-detail, .overlay.steady .table-detail { animation: none; }
-@media (prefers-reduced-motion: reduce) { .overlay, .sheet, .pack-detail, .table-detail, .ware-pop { animation: none; } }
+.overlay.steady, .overlay.steady .sheet, .overlay.steady .pack-detail { animation: none; }
+@media (prefers-reduced-motion: reduce) { .overlay, .sheet, .pack-detail, .ware-pop { animation: none; } }
 .sheet h2 { margin: 0 0 4px; color: var(--gold2); }
 .earnings { list-style: none; padding: 0; margin: 0 0 10px; }
 .earnings li, .earn-total, .tithe-pay, .stats li { display: flex; justify-content: space-between; padding: 6px 0; border-bottom: 1px dashed var(--line); }
@@ -902,16 +902,6 @@ button.brand:hover .brand-moon { text-shadow: 0 0 12px var(--gold); }
 .sp-chip.rar-uncommon { border-color: var(--rar-uncommon); }
 .sp-chip.rar-rare { border-color: var(--rar-rare); }
 .sp-chip.rar-legendary { border-color: var(--rar-legendary); }
-.spirit-shelf { background: var(--panel); border: 1px solid var(--line); border-radius: 16px; padding: 12px 14px; }
-.shelf-head { display: flex; justify-content: space-between; align-items: baseline; }
-.shelf-head h3 { margin: 0 0 8px; color: var(--gold2); font-size: 1rem; }
-.shelf-head span { font-family: var(--mono); color: var(--muted); font-size: 0.8rem; }
-.spirit-shelf { display: block; }
-.spirit-shelf > .shelf-item { display: inline-flex; vertical-align: top; width: calc(50% - 8px); margin: 4px; }
-.shelf-item { gap: 10px; align-items: flex-start; background: var(--bg2); border-radius: 12px; padding: 8px; border-left: 3px solid var(--rar-common); }
-.shelf-item.rar-uncommon { border-left-color: var(--rar-uncommon); }
-.shelf-item.rar-rare { border-left-color: var(--rar-rare); }
-.shelf-item.rar-legendary { border-left-color: var(--rar-legendary); }
 .tile.shelf-tile { --ts: 56px; flex-shrink: 0; }
 .shelf-body { font-size: 0.85rem; }
 .shelf-body p { margin: 2px 0 6px; color: var(--muted); line-height: 1.35; }
@@ -1035,7 +1025,6 @@ body:has(#app .overlay) #toast-root { visibility: hidden; }
 
 @media (max-width: 1000px) {
   .coach { left: 12px; right: 12px; top: auto; bottom: 12px; width: auto; }
-  .spirit-shelf > .shelf-item { width: 100%; }
 }
 
 /* ---------------------------------------------------------------- v0.3 unlocks */
@@ -1403,7 +1392,6 @@ body:has(#app .overlay) #toast-root { visibility: hidden; }
 .mkt-shelf h3 small { text-transform: none; letter-spacing: 0; font-size: 0.72rem; opacity: 0.8; }
 .mkt-shelf .charter-owned { margin: 0 0 0 auto; }
 .mkt-lower { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 14px; align-items: start; }
-.mkt-lower > .spirit-shelf { grid-column: 1 / -1; }
 .ware-row { display: flex; flex-wrap: wrap; gap: 12px; align-items: stretch; }
 .ware-slot > .ware { flex: 1; }
 .ware-slot { position: relative; width: 122px; display: flex; flex-direction: column; align-items: center; }
@@ -1569,58 +1557,7 @@ body:has(#app .overlay) #toast-root { visibility: hidden; }
   mask: radial-gradient(circle, #0000 calc(50% - 4px), #000 calc(50% - 3px));
 }
 .ware.charter-card .ware-kind { color: var(--gold); }
-
-/* Spirit Tiles on a felt table. */
-.spirit-shelf {
-  position: relative; padding: 14px 18px 16px; border: 1px solid #e8b04a55;
-  background:
-    linear-gradient(var(--gold), var(--gold)) top 6px left 6px / 18px 2px no-repeat,
-    linear-gradient(var(--gold), var(--gold)) top 6px left 6px / 2px 18px no-repeat,
-    linear-gradient(var(--gold), var(--gold)) top 6px right 6px / 18px 2px no-repeat,
-    linear-gradient(var(--gold), var(--gold)) top 6px right 6px / 2px 18px no-repeat,
-    linear-gradient(var(--gold), var(--gold)) bottom 6px left 6px / 18px 2px no-repeat,
-    linear-gradient(var(--gold), var(--gold)) bottom 6px left 6px / 2px 18px no-repeat,
-    linear-gradient(var(--gold), var(--gold)) bottom 6px right 6px / 18px 2px no-repeat,
-    linear-gradient(var(--gold), var(--gold)) bottom 6px right 6px / 2px 18px no-repeat,
-    linear-gradient(180deg, var(--panel), var(--bg2));
-}
-.spirit-shelf .shelf-head { padding: 0 14px; }
-.spirit-shelf .shelf-head h3 { margin-bottom: 4px; }
-.spirit-table { perspective: 900px; padding: 4px 0 2px; }
-.table-top {
-  display: flex; justify-content: center; gap: 14px; flex-wrap: wrap; padding: 22px 18px 26px;
-  transform: rotateX(24deg); transform-origin: 50% 100%;
-  border-radius: 18px; border: 10px solid #2b1d14;
-  background:
-    radial-gradient(ellipse at 50% 30%, #2f4a3e, #18291f 75%),
-    repeating-linear-gradient(45deg, #ffffff05 0 2px, #0000 2px 5px);
-  box-shadow: inset 0 0 0 1px #e8b04a44, inset 0 10px 30px #0009, 0 1px 0 #4a3424, 0 14px 0 -4px #140c07, 0 22px 30px #000a;
-}
-.table-slot {
-  position: relative; width: 74px; height: 82px; border-radius: 10px; display: grid; place-items: center;
-  border: 2px dashed #e8b04a55; background: #0002; --ts: 58px;
-}
-.table-slot.empty { box-shadow: inset 0 0 12px #0006; }
-.table-slot:not(.empty) { border-style: solid; border-color: var(--rar-common); background: #0003; cursor: pointer; transition: transform 0.12s; }
-.table-slot.rar-uncommon { border-color: var(--rar-uncommon); }
-.table-slot.rar-rare { border-color: var(--rar-rare); }
-.table-slot.rar-legendary { border-color: var(--rar-legendary); }
-.table-slot:not(.empty):hover { transform: translateY(-4px); }
-.table-slot.sel { box-shadow: 0 0 0 3px var(--gold2), 0 0 20px var(--gold); transform: translateY(-6px); }
-.table-slot .tile { --ts: 56px; }
-.slot-lv { position: absolute; bottom: -9px; left: 50%; transform: translateX(-50%); font-family: var(--mono); font-size: 0.6rem; font-weight: 700; background: #1a1206; color: var(--gold2); border: 1px solid var(--gold); border-radius: 6px; padding: 0 5px; white-space: nowrap; }
-.table-info { display: grid; margin-top: 12px; }
-.table-info > .table-detail { grid-area: 1 / 1; visibility: hidden; margin-top: 0; animation: none; }
-.table-info > .table-detail.on { visibility: visible; }
-.table-detail .pack-actions { margin-top: auto; }
-.table-hint { text-align: center; color: var(--muted); font-size: 0.88rem; margin: 0; justify-content: center; border-color: var(--line); background: transparent; }
-.table-detail { margin-top: 12px; background: var(--bg2); border: 1px solid var(--gold); border-radius: 14px; padding: 12px 14px; display: flex; flex-direction: column; gap: 10px; animation: fade 0.15s; }
 @media (max-width: 640px) {
-  .spirit-shelf { padding: 12px 10px 14px; }
-  .table-top { gap: 6px; padding: 14px 8px 18px; border-width: 6px; transform: rotateX(18deg); }
-  .table-slot { width: 48px; height: 56px; }
-  .table-slot .tile { --ts: 38px; }
-  .spirit-shelf .shelf-head { padding: 0 12px; }
   .ware { min-height: 150px; }
   .ware.pack-card { min-height: 150px; }
   .pack-glyph { font-size: 2rem; }
@@ -1657,112 +1594,10 @@ body:has(#app .overlay) #toast-root { visibility: hidden; }
   .ware-art .tile { --ts: 52px; }
 }
 
-/* ---- The Spirit table, night-market style: a slate tray with a steel rim and card-shaped slots. */
-.table-top {
-  border: 6px solid #2e3552; border-radius: 16px;
-  background:
-    linear-gradient(180deg, #ffffff0a, #0000 40%),
-    radial-gradient(ellipse at 50% 20%, #202842, #111528 80%);
-  box-shadow:
-    0 0 0 1px #8c98c055, inset 0 0 0 1px #ffffff10, inset 0 12px 30px #000a,
-    0 14px 0 -5px #0b0d1a, 0 15px 0 -4px #59648a55, 0 26px 32px #000b;
-}
-.table-slot { width: 70px; height: 92px; border-radius: 9px; border: 1.5px solid #e8b04a66; background: #0a0d1c88; box-shadow: inset 0 0 0 4px #0000, inset 0 0 0 5px #e8b04a1f, inset 0 0 14px #000a; }
-.table-slot.empty { border-style: solid; }
-.table-slot:not(.empty) { background: radial-gradient(circle at 50% 45%, color-mix(in srgb, var(--rar-common) 30%, #0000), #0a0d1c 75%); }
-.table-slot.rar-uncommon:not(.empty) { background: radial-gradient(circle at 50% 45%, color-mix(in srgb, var(--uncommon) 25%, transparent), #0a0d1c 75%); }
-.table-slot.rar-rare:not(.empty) { background: radial-gradient(circle at 50% 45%, #e8b04a40, #0a0d1c 75%); }
-.table-slot.rar-legendary:not(.empty) { background: radial-gradient(circle at 50% 45%, color-mix(in srgb, var(--legendary) 25%, transparent), #0a0d1c 75%); }
-@media (max-width: 640px) {
-  .table-slot { width: 50px; height: 66px; }
-}
-
-/* ---- Spirit table v3: a lighter slate top seen at a low angle; slots and tiles lie on it and
-   lean toward the middle, so the row reads as laid on the table. */
-.spirit-table { perspective: 520px; perspective-origin: 50% 0%; padding: 0 0 4px; }
-.table-top {
-  transform: rotateX(38deg); transform-origin: 50% 100%; transform-style: preserve-3d;
-  padding: 26px 24px 30px; gap: 16px; border-radius: 18px; border: 7px solid #59647f;
-  background:
-    linear-gradient(180deg, #ffffff1a, #0000 35%),
-    radial-gradient(ellipse at 50% 35%, #56607c, #3a425a 55%, #2b3146 100%);
-  box-shadow:
-    0 0 0 1px #9aa6c8, inset 0 0 0 1px #ffffff26, inset 0 10px 24px #0006,
-    0 16px 0 -5px #1b1f30, 0 17px 0 -4px #7c87a866, 0 30px 34px #000c;
-}
-.table-slot {
-  transform-style: preserve-3d;
-  transform: rotateZ(calc(var(--o, 0) * -1.5deg));
-  border: 1.5px solid #f2c97a99; background: #20263a88;
-  box-shadow: inset 0 0 0 4px #0000, inset 0 0 0 5px #f2c97a2e, inset 0 0 14px #0007;
-}
-.table-slot:not(.empty) { background: #1c2236aa; }
-.table-slot .tile { transform: translateZ(10px); }
-.table-slot:not(.empty):hover { transform: rotateZ(calc(var(--o, 0) * -1.5deg)) translateZ(10px); }
-.table-slot.sel { transform: rotateZ(calc(var(--o, 0) * -1.5deg)) translateZ(16px); }
-.slot-lv { transform: translateX(-50%) translateZ(12px); }
-@media (max-width: 640px) {
-  .spirit-table { perspective: 380px; }
-  .table-top { transform: rotateX(32deg); padding: 18px 10px 22px; gap: 7px; border-width: 5px; }
-}
-
-/* ---- Spirit table v4 (closer to the inspiration): a wide, flat slate tray seen at a gentle
-   angle, with a thick front lip, and large card-shaped slots with chamfered gold outlines spread
-   evenly across it. */
-.spirit-table { perspective: 1100px; perspective-origin: 50% 0%; padding: 6px 0 18px; }
-.table-top {
-  transform: rotateX(16deg); justify-content: space-evenly; flex-wrap: nowrap;
-  padding: 26px 4% 30px; gap: 12px; border-radius: 20px; border: 5px solid #4b5571;
-  background:
-    linear-gradient(180deg, #ffffff0d, #0000 30%),
-    linear-gradient(180deg, #2c3346, #232a3b);
-  box-shadow:
-    0 0 0 1px #8d98b8, inset 0 0 0 1px #ffffff1f, inset 0 0 0 9px #0000, inset 0 0 0 10px #ffffff0c, inset 0 14px 26px #0007,
-    0 10px 0 -1px #2a3043, 0 11px 0 -1px #6b769677, 0 18px 0 -2px #171b28, 0 34px 34px #000c;
-}
-.table-slot, .table-slot:not(.empty), .table-slot.rar-uncommon:not(.empty), .table-slot.rar-rare:not(.empty), .table-slot.rar-legendary:not(.empty) {
-  --cut: 12px;
-  width: 96px; height: 126px; flex: 0 1 96px; border: none; border-radius: 0; box-shadow: none;
-  background: var(--line);
-  clip-path: polygon(var(--cut) 0, calc(100% - var(--cut)) 0, 100% var(--cut), 100% calc(100% - var(--cut)), calc(100% - var(--cut)) 100%, var(--cut) 100%, 0 calc(100% - var(--cut)), 0 var(--cut));
-  transform: none;
-}
-.table-slot::before {
-  content: ''; position: absolute; inset: 1.5px; z-index: 0;
-  background: radial-gradient(circle at 50% 45%, #2f374c, #1f2534 80%);
-  clip-path: polygon(var(--cut) 0, calc(100% - var(--cut)) 0, 100% var(--cut), 100% calc(100% - var(--cut)), calc(100% - var(--cut)) 100%, var(--cut) 100%, 0 calc(100% - var(--cut)), 0 var(--cut));
-}
-.table-slot::after {
-  content: ''; position: absolute; inset: 7px; z-index: 0; border: 1px solid #ffffff0f;
-  clip-path: polygon(8px 0, calc(100% - 8px) 0, 100% 8px, 100% calc(100% - 8px), calc(100% - 8px) 100%, 8px 100%, 0 calc(100% - 8px), 0 8px);
-}
-.table-slot { transform-style: flat; }
-.table-slot > * { position: relative; z-index: 1; }
-.table-slot { --line: #7f8aa94d; }
-.table-slot:not(.empty) { --line: #9aa6c46e; }
-.table-slot.rar-uncommon:not(.empty) { --line: color-mix(in srgb, var(--rar-uncommon) 45%, #0000); }
-.table-slot.rar-rare:not(.empty) { --line: color-mix(in srgb, var(--rar-rare) 45%, #0000); }
-.table-slot.rar-legendary:not(.empty) { --line: color-mix(in srgb, var(--rar-legendary) 45%, #0000); }
-.table-slot:not(.empty)::before { inset: 2px; }
-.table-slot:not(.empty):hover { transform: translateY(-4px); }
-.table-slot.sel:not(.empty) { --line: #e8c27acc; transform: translateY(-6px); filter: drop-shadow(0 0 6px #e8b04a66); }
-.table-slot .tile { --ts: 70px; transform: none; }
-.slot-lv { position: absolute; bottom: 9px; left: 50%; transform: translateX(-50%); }
-@media (max-width: 640px) {
-  .spirit-table { perspective: 700px; }
-  .table-top { transform: rotateX(14deg); padding: 16px 8px 20px; gap: 6px; border-width: 4px; }
-  .table-slot, .table-slot:not(.empty), .table-slot.rar-uncommon:not(.empty), .table-slot.rar-rare:not(.empty), .table-slot.rar-legendary:not(.empty) { --cut: 8px; width: 54px; height: 72px; flex-basis: 54px; }
-  .table-slot::after { inset: 5px; }
-  .table-slot .tile { --ts: 40px; }
-  .slot-lv { bottom: 4px; font-size: 0.5rem; }
-}
-
 /* ---- Center every market shelf's contents (no dead space to the right). */
 .mkt-shelf .ware-row { justify-content: center; }
 .mkt-shelf h3 { justify-content: flex-start; }
 .mkt-lower > .mkt-shelf { height: 100%; box-sizing: border-box; }
-/* Empty table slots: drop the old cream border so only the soft outline shows. */
-.table-slot.empty { border: none; box-shadow: none; }
 
 /* Reroll: a centered green button in the same family as "Into …", with the price as a small chip. */
 .mkt-reroll {
@@ -1776,7 +1611,7 @@ body:has(#app .overlay) #toast-root { visibility: hidden; }
 .mkt-reroll:disabled { background: var(--panel); border-color: var(--line); color: var(--muted); box-shadow: none; }
 .mkt-reroll:disabled b { background: #0003; color: var(--muted); }
 /* An open ware's details pop over everything below it (the spirit table creates its own 3D layer). */
-.mkt-shelf, .mkt-lower, .spirit-shelf { position: relative; }
+.mkt-shelf, .mkt-lower { position: relative; }
 .mkt-shelf:has(.ware-pop), .mkt-lower:has(.ware-pop), .mkt-main > :has(.ware-pop) { z-index: 40; }
 
 /* ---- Challenges screen */
@@ -1976,13 +1811,7 @@ html.staged .panel.left .fortune { min-height: 48px; }
 
 /* Market on the stage: the Spirit table joins the Charter and packs row, and a Spirit's details open above it. */
 html.staged .market { max-width: 1320px; gap: 10px; }
-html.staged .mkt-lower { grid-template-columns: auto auto minmax(0, 1fr); align-items: stretch; }
-html.staged .mkt-lower > .spirit-shelf { grid-column: 3; position: relative; padding: 10px 12px 14px; display: flex; flex-direction: column; justify-content: center; }
-html.staged .mkt-lower .spirit-shelf .shelf-head { padding: 0 4px; }
-html.staged .mkt-lower .table-top { gap: 10px; padding: 16px 12px 20px; border-width: 8px; }
-html.staged .mkt-lower .table-info { position: absolute; left: 0; right: 0; bottom: calc(100% + 8px); margin: 0; z-index: 30; filter: drop-shadow(0 12px 24px #000c); }
-html.staged .mkt-lower .table-info > .table-hint { display: none; }
-html.staged .mkt-lower .table-info:not(:has(.table-detail.on:not(.table-hint))) { display: none; }
+html.staged .mkt-lower { grid-template-columns: auto minmax(0, 1fr); align-items: stretch; }
 /* A backdrop blur inside the scaled stage smears mirrored copies of the panels at the edges, so the stage dims instead. */
 html.staged .overlay { backdrop-filter: none; background: #070510c4; }
 
@@ -2101,10 +1930,6 @@ html.stage-small .ware .ware-glyph { font-size: 2.1rem; }
 html.stage-small .ware.charter-card .ware-glyph { width: 50px; height: 50px; font-size: 1.4rem; }
 html.stage-small .pack-row .ware, html.stage-small .ware.pack-card { min-height: 0; }
 html.stage-small .mkt-lower { gap: 8px; }
-html.stage-small .mkt-lower > .spirit-shelf { padding: 6px 10px 8px; }
-html.stage-small .mkt-lower .table-top { padding: 10px 8px 12px; border-width: 6px; gap: 6px; }
-html.stage-small .mkt-lower .table-slot { width: 56px; height: 64px; }
-html.stage-small .mkt-lower .table-slot .tile { --ts: 44px; }
 
 /* ---------- Collection binder: a page of small tiles plus the picked one's details; pages instead of scrolling ---------- */
 .collection-screen { display: flex; flex-direction: column; gap: 10px; }
@@ -2384,7 +2209,7 @@ html[data-contrast] :focus-visible { outline: 3px solid #fff; outline-offset: 2p
 :root { --ol: #06040e; --hi: #4b4388; --lo: #130f28; --fill: #1f1a39; --fill2: #181430; --fill3: #2a2350; }
 .overlay, html.staged .overlay { backdrop-filter: none !important; background: #06040ed9 !important; }
 /* big surfaces */
-.panel, .sheet, .handbar, .mkt-shelf, .spirit-shelf, .dawn-bubble {
+.panel, .sheet, .handbar, .mkt-shelf, .dawn-bubble {
   border: 0 !important; border-radius: 0 !important; background: var(--fill) !important;
   box-shadow: 0 -2px 0 #5a50a0, 0 2px 0 #5a50a0, -2px 0 0 #5a50a0, 2px 0 0 #5a50a0,
     0 -4px 0 var(--ol), -4px 0 0 var(--ol), 4px 0 0 var(--ol), 0 4px 0 var(--ol),
@@ -2523,12 +2348,6 @@ html.staged.roomy .mkt .ware-kind { font-size: 0.64rem; }
 html.staged.roomy .mkt .mkt-lower { gap: 14px; }
 html.staged.roomy .mkt .mkt-lower .ware-slot { width: 156px; }
 html.staged.roomy .mkt .ware.pack-card:has(.art-img) { height: 238px; }
-html.staged.roomy .mkt .mkt-lower .table-top { padding: 22px 12px 26px; gap: 10px; }
-html.staged.roomy .mkt .mkt-lower .table-slot { width: 68px; height: 96px; flex: 0 1 68px; }
-html.staged.roomy .mkt .mkt-lower .table-slot .tile { --ts: 56px; }
-/* A Spirit's details open over the stalls above the table; anchored a little below the shelf's top edge and capped in
-   height, so the whole box (its name line included) stays under the page header instead of running off the top. */
-html.staged.roomy .mkt .mkt-lower .table-info { bottom: calc(100% - 96px); max-height: 380px; overflow-y: auto; scrollbar-width: thin; }
 /* The same market on a bigger, non-compact stage (e.g. a 1920x1080 window): a little more again. */
 html.staged.roomy:not(.stage-small) .mkt .ware:not(.pack-card) .ware-art { --art-h: 140px; height: 140px; }
 html.staged.roomy:not(.stage-small) .mkt .ware:not(.pack-card) .ware-art .tile { --ts: 92px; }
@@ -2539,3 +2358,39 @@ html.staged.roomy:not(.stage-small) .mkt .mkt-lower .ware-slot { width: 164px; }
 html.stage-small .market-right .fortune.empty { position: relative; display: grid; place-items: center; }
 html.stage-small .market-right .fortune.empty::before { content: '✦'; position: absolute; top: 5px; left: 50%; transform: translateX(-50%); color: var(--muted); opacity: .5; font-size: .75rem; line-height: 1; }
 html.stage-small .market-right .fortune.empty::after { content: 'Fortune'; margin-top: 12px; font-family: var(--mono); font-size: .58rem; letter-spacing: .1em; text-transform: uppercase; color: var(--muted); opacity: .75; }
+
+/* ---- Spirit rack: your Spirit Tiles in the top bar beside the Trinket rack. Only unlocked slots are drawn,
+   so the row grows by one with each Spirit Shelf Charter. */
+.sp-rack { display: flex; gap: 6px; align-items: center; padding-left: 14px; border-left: 2px solid var(--line); }
+.sp-slot {
+  position: relative; width: 48px; height: 58px; flex: none; display: grid; place-items: center; border-radius: 8px;
+  background: radial-gradient(circle at 50% 45%, #2f374c, #1f2534 80%); border: 1.5px solid #9aa6c46e;
+  box-shadow: 0 3px 0 #0008; cursor: default;
+}
+.sp-slot[data-act] { cursor: pointer; }
+.sp-slot.empty { border-style: dashed; border-color: #7f8aa94d; background: transparent; box-shadow: none; }
+.sp-slot.rar-uncommon { border-color: color-mix(in srgb, var(--rar-uncommon) 70%, #0000); }
+.sp-slot.rar-rare { border-color: color-mix(in srgb, var(--rar-rare) 70%, #0000); }
+.sp-slot.rar-legendary { border-color: color-mix(in srgb, var(--rar-legendary) 70%, #0000); }
+.sp-slot .tile { --ts: 38px; }
+.sp-slot .slot-lv { position: absolute; bottom: 2px; left: 50%; transform: translateX(-50%); font: 700 0.5rem/1 var(--mono); color: var(--gold2); background: #1b1630; padding: 1px 4px; border-radius: 3px; pointer-events: none; }
+.sp-slot.open { border-color: var(--gold); transform: translateY(-2px); filter: drop-shadow(0 0 6px #e8b04a66); }
+.sp-pop {
+  position: absolute; top: calc(100% + 10px); left: 50%; transform: translateX(-50%); width: 250px; z-index: 50; text-align: left;
+  background: #120f24; border: 1px solid var(--gold); border-radius: 12px; padding: 10px 12px; box-shadow: 0 12px 30px #000a; cursor: default;
+}
+.sp-pop .tip-actions { margin-top: 8px; flex-wrap: wrap; }
+@media (max-width: 640px) {
+  .topbar:has(.sp-rack) { flex-wrap: wrap; }
+  .sp-rack { order: 4; flex-basis: 100%; justify-content: center; border-left: none; padding-left: 0; gap: 4px; }
+  .sp-slot { width: 36px; height: 48px; }
+  .sp-slot .tile { --ts: 28px; }
+  .sp-rack .rack-count { display: none; }
+  .sp-pop { position: fixed; top: 130px; left: 50%; width: min(250px, 90vw); }
+}
+/* The top bar sits above the market so a Spirit's (or Trinket's) details box is never hidden behind it. */
+.topbar { position: relative; z-index: 60; }
+@media (max-width: 1100px) {
+  .topbar:has(.sp-rack) .brand { font-size: 0; }
+  .topbar:has(.sp-rack) .brand .brand-moon { font-size: 1.5rem; }
+}
