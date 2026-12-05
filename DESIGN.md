@@ -492,6 +492,12 @@ Balance is tested with a bot that plays complete runs: `npm run balance`, about 
 - Most Debt 1 runs ended on a Collector round on Nights 5–8, so Debt 1 now makes Collector rounds 20% lighter on top of its 10% easing. The bot's win rate went from 10–12% to 20%, and rounds cleared from 17.5 to 19.5 of 24. Debt 2 and up are unchanged.
 - Challenges at the same Debt: Spirits Only 18%, Penny Pincher 18%, Paper Moon 20%, Glass Loom 12% (very sensitive to the shatter rate: 6% at 1 in 4 and 74% at 1 in 8, so it uses 1 in 5 with heavier debts), Fortune's Fool 14%.
 
+**Collector pass (v0.9.30, `scripts/collector-probe.ts`, each Collector forced every night, 100 runs, share of its own rounds lost; median ~4.9%)**
+- Collectors are picked uniformly, so the spread in the report's death counts was lethality, not frequency. A higher `TARGET_MULT` means a *bigger* target (harder).
+- Too deadly: Spider 12.8% (0.55 to 0.4: 6.6%), Parrot 12.4% (0.6 to 0.42: 6.3%), Ox 9.3% (0.85 to 0.75: 6.4%), Hollow Monk 7.6% (none to 0.9: 5.5%).
+- Too soft: Hawker 0.8% (none to 1.3: 5.0%) and Tide 1.3% (none to 1.25: 4.7%); their descriptions now say "Asks for N% more".
+- The bot still ignores the Fog's hidden suits only partly (it plays blind but averages), and people can avoid Parrot repeats, so treat Parrot and Fog as slightly easier for humans than shown.
+
 **Known limits**
 - The standard bot always saves for the tithe, so it almost never dies to it (1 of 432 runs). The `reckless` profile (`npm run balance -- --profile reckless`) shows the other side: ignoring the tithe ends 332 of 350 Debt 1 runs on an unpaid tithe, around Night 4 (11.4 rounds cleared). Real players fall between the two.
 - The bot now plays blind in The Fog and The Eclipse (it judges a plain tile by its average over the three suits). On a forced-Fog probe (150 runs) it loses 7.0% of Fog rounds, up from 4.0% when it could see suits.

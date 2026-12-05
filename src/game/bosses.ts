@@ -44,13 +44,16 @@ const RAW: BossDef[] = [
 const TARGET_MULT: Record<string, number> = {
   tax_man: 0.32, // probe: 0.26× score; still the deadliest at 0.35
   crooked: 0.5, // 0.38×
-  spider: 0.55,
+  spider: 0.4, // collector-probe (rounds lost): 12.8% at 0.55, 15.6% at 0.62, 7.0% at 0.45; a LOWER multiplier is easier
   corners: 0.45, // 0.38×
   weaver: 0.7, // 0.63×
-  ox: 0.85, // 0.70×
+  ox: 0.75, // 0.70×; collector-probe: 9.3% lost at 0.85, 10.3% at 0.92
   glutton: 0.85, // 0.74×
   gate: 0.5, // same shape as the Crooked Mirror
-  parrot: 0.6, // probe: 0.47× (the bot never avoids repeats; people can)
+  parrot: 0.42, // probe: 0.47× (the bot never avoids repeats; people can); collector-probe: 12.4% lost at 0.6, 15.9% at 0.7, 8.7% at 0.5
+  hollow_monk: 0.9, // collector-probe: 7.6% lost at 1.0
+  tide: 1.25, // collector-probe: 1.3% lost at 1.0, 2.6% at 1.1
+  hawker: 1.3, // collector-probe: 0.8% lost at 1.0, 2.7% at 1.15
   juggler: 0.9, // probe: 0.86×
   star_eater: 0.85, // build counter: the probe's fresh runs have no levels to eat (1.00×)
   funhouse: 0.95, // collector-probe: 1.8% of its rounds lost at 0.85 (easiest); the bot never misreads the mirror, people will
@@ -67,7 +70,8 @@ const TARGET_MULT: Record<string, number> = {
 export const BOSSES: BossDef[] = RAW.map((b) => {
   const m = TARGET_MULT[b.id];
   if (!m || m === 1) return b;
-  return { ...b, targetMult: m, desc: `${b.desc} Asks for ${Math.round((1 - m) * 100)}% less.` };
+  const pct = Math.round(Math.abs(1 - m) * 100);
+  return { ...b, targetMult: m, desc: `${b.desc} Asks for ${pct}% ${m < 1 ? 'less' : 'more'}.` };
 });
 
 export const BOSS_BY_ID: Record<string, BossDef> = Object.fromEntries(BOSSES.map((b) => [b.id, b]));
