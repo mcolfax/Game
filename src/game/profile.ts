@@ -5,6 +5,7 @@ import { BOSS_BY_ID } from './bosses';
 import { betterDaily, dailyResult, type DailyResult } from './daily';
 import { RUN_VERSION } from './run';
 import { DEBTS, baseMods } from './satchels';
+import { accrueInterest, migrateLedger } from './ledger';
 import { evaluateUnlocks, unlockGlyph, unlockName, type UnlockDef, type UnlockKind } from './unlocks';
 
 /** Something just earned, ready to display. */
@@ -63,6 +64,10 @@ export interface Profile {
   daily: Record<string, DailyResult>;
   /** Challenge runs won (ids). */
   challengesWon: string[];
+  /** The Moon's ledger (see ledger.ts): interest accrued by wins, Satchels that have won, and whether the Moon has been beaten. */
+  interest: number;
+  stamps: string[];
+  reckoningWon: boolean;
 }
 
 const PROFILE_KEY = 'dttm.profile';
@@ -71,7 +76,7 @@ const RUN_KEY = 'dttm.run';
 export function defaultProfile(): Profile {
   return {
     version: 1, runs: 0, wins: 0, bestTally: 0, furthestNight: 0, maxDebtWon: 0, maxDebt: 1, satchelWins: {}, spiritsBought: 0, fortunesUsed: 0, unlocks: [],
-    onboarded: false, lessonsDone: [], hintsSeen: [], seen: { spirits: [], trinkets: [], bosses: [], fortunes: [], seals: [], editions: [], enhancements: [] }, history: [], daily: {}, achievements: [], finalesBeaten: [], challengesWon: [],
+    onboarded: false, lessonsDone: [], hintsSeen: [], seen: { spirits: [], trinkets: [], bosses: [], fortunes: [], seals: [], editions: [], enhancements: [] }, history: [], daily: {}, achievements: [], finalesBeaten: [], challengesWon: [], interest: 0, stamps: [], reckoningWon: false,
   };
 }
 
@@ -87,6 +92,7 @@ export function loadProfile(): Profile {
     p.achievements ??= [];
     p.finalesBeaten ??= [];
     p.challengesWon ??= [];
+    migrateLedger(p);
     // Older profiles: grant anything their stats already earned.
     if (evaluateUnlocks({ p }).length) saveProfile(p);
     return p;
@@ -143,6 +149,7 @@ export function recordRunEnd(p: Profile, run: RunState): UnlockNote[] {
   if (won) {
     p.wins++;
     if (BOSS_BY_ID[run.bossId]?.finale && !p.finalesBeaten.includes(run.bossId)) p.finalesBeaten.push(run.bossId);
+    accrueInterest(p, run);
     if (run.challenge) {
       if (!p.challengesWon.includes(run.challenge)) p.challengesWon.push(run.challenge);
     } else {
