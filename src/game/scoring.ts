@@ -160,6 +160,7 @@ export function scoreTally(run: RunState): ScoreResult {
       for (let k = 0; k < times; k++) {
         const n0 = events.length;
         scoreTile(tile, face, cell, res);
+        if (k === 0 && tile.spirit && n0 < events.length && tileFaces(tile).length > 1) events[n0].wildAs = face.suit;
         if (k > 0) {
           for (let j = n0; j < events.length; j++) events[j].again = true;
           // The first repeat gets its own signature: the Eclipse moon, or the Vermilion stamp.

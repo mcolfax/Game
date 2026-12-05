@@ -71,6 +71,8 @@ export interface Src {
 export interface ScoreEvent extends Src {
   /** This beat is a repeat of the same tile scoring again (Eclipse, Vermilion seal, retrigger effects). */
   again?: boolean;
+  /** A Wild Spirit Tile that counted as this suit on this line. */
+  wildAs?: RealSuit;
   text: string;
   tone: Tone;
   chips: number;
