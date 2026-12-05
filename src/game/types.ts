@@ -277,6 +277,9 @@ export interface RunState {
   target: number;
   talliesLeft: number;
   burnsLeft: number;
+  /** What the round started with, plus anything gained mid-round: lets the panel show spent Tallies and Burns. Older saves lack them. */
+  talliesMax?: number;
+  burnsMax?: number;
   bonusHand: number; // temporary extra hand size until the next Tally
   gold: number;
   trinkets: TrinketInst[];

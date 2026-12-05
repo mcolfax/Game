@@ -562,6 +562,7 @@ function doBurn() {
   S.ui.selected = [];
   tutEvent('burn');
   sfx.burn();
+  S.ui.justSpent = 'b';
   render();
 }
 
@@ -739,6 +740,7 @@ async function doTally() {
   applyTally(r, res);
   tutEvent('tally');
   S.ui.lastTotal = res.total;
+  S.ui.justSpent = 't';
   S.ui.animating = false;
   render();
   const phase = r.phase as RunState['phase'];

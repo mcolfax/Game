@@ -73,6 +73,8 @@ export const S = {
     /** Reset-progress asks again in place (no browser confirm dialog, which embeds can block). */
     confirmReset: false,
     lastTotal: null as number | null,
+    /** Which counter was just spent ('t' Tally, 'b' Burn): its sprite hops once on the next draw. */
+    justSpent: '' as '' | 't' | 'b',
     setup: { satchelId: 'plain', debt: 1 },
     collectionTab: 'spirits' as CollectionTab,
     collectionLevel: 1,

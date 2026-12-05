@@ -429,10 +429,6 @@ html.stage-small .rw-track, html.stage-small .rw-rule { display: none; }
 .counters div + div { border-left: 1px dashed var(--line); }
 .counters label { display: block; font-size: 0.7rem; }
 .counters b { font-family: var(--mono); font-size: 1.2rem; line-height: 1.1; }
-.ci { width: 16px; height: 16px; display: block; background: currentColor; }
-.ci-tally { color: var(--chips); clip-path: polygon(35% 0, 65% 0, 65% 12%, 85% 22%, 85% 82%, 65% 92%, 65% 100%, 35% 100%, 35% 92%, 15% 82%, 15% 22%, 35% 12%); }
-.ci-burn { color: var(--danger); clip-path: polygon(50% 0, 70% 30%, 85% 22%, 92% 60%, 75% 92%, 50% 100%, 25% 92%, 8% 60%, 20% 35%, 35% 45%); }
-.ci-purse { color: var(--gold2); clip-path: polygon(30% 0, 70% 0, 60% 18%, 88% 40%, 95% 80%, 75% 100%, 25% 100%, 5% 80%, 12% 40%, 40% 18%); }
 .c-tally { color: var(--chips); }
 .c-burn { color: var(--danger); }
 .c-gold { color: var(--gold2); }
@@ -1727,10 +1723,21 @@ img.moon-img { object-fit: contain; display: block; margin-left: auto; margin-ri
 .counters.ledger-rows .money-row b { justify-self: auto; font-size: 1.25rem; }
 .money-row .tithe-cell b { color: var(--ink); }
 .money-row .tithe-cell.short b { color: var(--danger); }
-.pips { display: flex; gap: 5px; align-items: center; flex-wrap: wrap; min-height: 16px; }
+.pips { display: flex; gap: 5px; align-items: center; flex-wrap: wrap; min-height: 27px; }
+html.stage-small .pip { --pu: 2px; }
+html.stage-small .pips { min-height: 18px; }
 .pips em { font-style: normal; font-family: var(--mono); font-size: 0.72rem; color: var(--muted); }
-.pip-tally { width: 4px; height: 16px; border-radius: 1px; background: var(--chips); }
-.pip-burn { width: 11px; height: 15px; background: var(--danger); clip-path: polygon(50% 0, 70% 30%, 85% 22%, 92% 60%, 75% 92%, 50% 100%, 25% 92%, 8% 60%, 20% 35%, 35% 45%); }
+/* Tally sticks and flames: pixel sprites, one art pixel = --pu (a whole number of CSS px). Spent ones stay as hollow sockets / ash. */
+.pip-row { display: flex; gap: 5px; align-items: center; flex-wrap: wrap; }
+.pip { --pu: 3px; display: block; flex: none; width: calc(var(--pu) * 5); height: calc(var(--pu) * 9); outline: 2px solid transparent; outline-offset: 1px; }
+.pip-burn { width: calc(var(--pu) * 7); }
+.pip .o { fill: #06040e; }
+.pip-tally .a { fill: var(--chips); } .pip-tally .h { fill: color-mix(in srgb, var(--chips) 55%, #fff); } .pip-tally .d { fill: color-mix(in srgb, var(--chips) 65%, #000); }
+.pip-burn .a { fill: var(--danger); } .pip-burn .h { fill: var(--gold2); }
+.pip-tally.off .o { fill: #3d3578; } .pip-tally.off .a, .pip-tally.off .h, .pip-tally.off .d { fill: #1a1536; }
+.pip-burn.off .a { fill: #2a2350; } .pip-burn.off .h { fill: #3d3578; }
+.pip.just { animation: pip-hop .6s steps(3) 1; }
+@keyframes pip-hop { 0% { outline-color: var(--gold2); transform: none; } 34% { transform: translateY(-3px); } 67% { outline-color: var(--gold2); transform: none; } 100% { outline-color: transparent; } }
 
 /* Fortunes: equal tiles on a grid, glyph and name centred; extra slots wrap into tidy rows. */
 .panel.left .ft-slots { display: grid; grid-template-columns: repeat(auto-fit, minmax(68px, 1fr)); gap: 6px; }
@@ -1743,8 +1750,8 @@ img.moon-img { object-fit: contain; display: block; margin-left: auto; margin-ri
   .panel.left .counters.ledger-rows > div { display: flex; align-items: center; gap: 5px; padding: 2px 7px; border: 1px solid var(--line); border-radius: 9px; background: var(--bg2); }
   .panel.left .counters.ledger-rows label, .pips em, .counters.ledger-rows .row-tithe { display: none; }
   .pips { gap: 2px; min-height: 0; flex-wrap: nowrap; }
-  .pip-tally { width: 3px; height: 12px; }
-  .pip-burn { width: 8px; height: 11px; }
+  .pip { --pu: 2px; }
+  .pip-row { gap: 3px; flex-wrap: nowrap; }
   .panel.left .ft-slots { display: flex; }
   .panel.left .counters.ledger-rows > .money-row { display: flex; margin: 0; padding: 2px 7px; }
   .panel.left .money-row .tithe-cell { display: none; }
