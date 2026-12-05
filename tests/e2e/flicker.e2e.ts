@@ -5,52 +5,13 @@
 //   - clicking inside a pack window the first time after its opening reveal ends must do the same;
 //   - opening or closing a Fortune in the market must not rebuild the stalls (same DOM nodes before and after).
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
-import { build, preview, type PreviewServer } from 'vite';
-import { chromium, type Browser, type Page } from 'playwright';
+import type { Page } from 'playwright';
+import { marketPage as openMarket, serve, type Dttm, type Served } from './helpers';
 
-let server: PreviewServer;
-let browser: Browser;
-let url = '';
-
-beforeAll(async () => {
-  await build({ logLevel: 'silent', build: { outDir: 'dist-e2e-flicker', emptyOutDir: true } });
-  server = await preview({ logLevel: 'silent', build: { outDir: 'dist-e2e-flicker' }, preview: { port: 0 } });
-  url = (server.resolvedUrls?.local[0] ?? '').replace(/\/$/, '');
-  browser = await chromium.launch();
-});
-afterAll(async () => {
-  await browser?.close();
-  await new Promise<void>((r) => (server ? server.httpServer.close(() => r()) : r()));
-});
-
-type Dttm = {
-  S: { run: { phase: string; shop: Record<string, unknown>[]; gold: number; fortunes: string[]; pack: unknown }; ui: Record<string, unknown> };
-  render: () => void; rollShop: (r: unknown) => Record<string, unknown>[]; FORTUNES: { id: string }[];
-};
-
-async function marketPage(): Promise<Page> {
-  const ctx = await browser.newContext({ viewport: { width: 1280, height: 800 }, deviceScaleFactor: 1 });
-  const page = await ctx.newPage();
-  await page.goto(`${url}/?e2e`);
-  await page.keyboard.press('Space');
-  await page.waitForSelector('[data-act="settings"]', { timeout: 60_000 });
-  if (await page.$('[data-act="skip-welcome"]')) await page.click('[data-act="skip-welcome"]');
-  await page.click('[data-act="setup"]');
-  await page.click('[data-act="start"]');
-  await page.waitForSelector('.handbar');
-  await page.addStyleTag({ content: '#toast-root, #coach-root { display: none !important; }' });
-  await page.evaluate(() => {
-    const d = (window as unknown as { __dttm: Dttm }).__dttm;
-    const r = d.S.run;
-    r.gold = 99;
-    r.fortunes = [d.FORTUNES[0].id, d.FORTUNES[1].id];
-    r.shop = [...d.rollShop(r), { kind: 'pack', packKind: 'fortune', big: false, cost: 4, sold: false }, { kind: 'pack', packKind: 'tile', big: false, cost: 4, sold: false }];
-    r.phase = 'shop';
-    d.render();
-  });
-  await page.waitForSelector('.screen.shop');
-  return page;
-}
+let srv: Served;
+beforeAll(async () => { srv = await serve('dist-e2e-flicker'); });
+afterAll(async () => { await srv?.close(); });
+const marketPage = (): Promise<Page> => openMarket(srv);
 
 /** Animations running right now that are a window or box appearing (not looping decoration). */
 const entrances = (page: Page) => page.evaluate(() => document.getAnimations()

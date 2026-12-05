@@ -2393,11 +2393,11 @@ html.stage-small .market-right .fortune.empty::after { content: 'Fortune'; margi
 
 /* ---------- Market item types: a coloured ribbon on every card, and stalls grouped on labelled shelves ---------- */
 .t-trinket { --tc: #e8b04a; }
-.t-spirit { --tc: #b79cff; }
+.t-spirit { --tc: #9f94fc; }
 .t-tile { --tc: #f0e6cc; }
-.t-star { --tc: #6fb7ff; }
-.t-pack { --tc: #ff8a4c; }
-.t-charter { --tc: #ff6f8e; }
+.t-star { --tc: #3eeaed; }
+.t-pack { --tc: #e7478e; }
+.t-charter { --tc: #848b43; }
 .ware.t-trinket, .ware.t-spirit, .ware.t-tile, .ware.t-star, .ware.t-pack, .ware.t-charter { border-color: color-mix(in srgb, var(--tc) 80%, #000); }
 .ware-slot.open .ware { border-color: var(--gold2); }
 .ware-rib { align-self: stretch; margin: -10px -6px 2px; padding: 3px 4px; border-radius: 10px 10px 0 0; background: var(--tc); color: #14102a; font-family: var(--mono); font-size: 0.6rem; font-weight: 700; letter-spacing: 0.12em; text-transform: uppercase; }
