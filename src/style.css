@@ -2394,3 +2394,16 @@ html.stage-small .market-right .fortune.empty::after { content: 'Fortune'; margi
   .topbar:has(.sp-rack) .brand { font-size: 0; }
   .topbar:has(.sp-rack) .brand .brand-moon { font-size: 1.5rem; }
 }
+
+/* ---------- the Reckoning: the Moon's duel ---------- */
+.reck-bubble { position: relative; background: var(--panel); border: 1px solid var(--gold); border-radius: 12px; padding: 8px 12px; margin: 8px 0; text-align: left; }
+.reck-bubble .who { font-family: var(--mono); font-size: .6rem; letter-spacing: .12em; text-transform: uppercase; color: var(--gold); }
+.reck-bubble p { margin: 2px 0 0; font-family: var(--display); font-style: italic; font-size: .85rem; line-height: 1.28; }
+.market-head .reck-bubble { max-width: 640px; margin: 6px 0 0; }
+.ledger { display: grid; gap: 8px; max-width: 420px; margin: 14px auto 4px; text-align: left; }
+.ledger .lg-row { display: grid; grid-template-columns: 8.5rem 1fr 3.6rem; align-items: center; gap: 10px; font-family: var(--mono); font-size: .72rem; color: var(--muted); }
+.ledger .lg-row i { display: block; height: 8px; border-radius: 4px; background: var(--panel2); overflow: hidden; }
+.ledger .lg-row i b { display: block; height: 100%; background: linear-gradient(90deg, var(--gold), var(--gold2)); }
+.ledger .lg-row em { font-style: normal; text-align: right; color: var(--gold2); }
+.reck-btn { box-shadow: 0 0 22px #e8b04a66; }
+.screen.play > .reck-bubble { position: absolute; top: 72px; left: 50%; transform: translateX(-50%); width: min(500px, 38vw); margin: 0; z-index: 3; pointer-events: none; }

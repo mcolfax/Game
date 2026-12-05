@@ -30,6 +30,8 @@ export interface RunSummary {
   bestTally: number;
   endless: boolean;
   challenge?: string;
+  /** How the Moon's Reckoning went, when this win led to it. */
+  reckoning?: 'won' | 'lost';
 }
 
 export interface Profile {
@@ -140,6 +142,16 @@ export function recordRunEnd(p: Profile, run: RunState): UnlockNote[] {
     return fresh;
   }
   const won = run.phase === 'victory';
+  if (run.reckoning) {
+    // The Night 8 win was recorded already; the Reckoning only closes the ledger (or leaves it open).
+    if (won) p.reckoningWon = true;
+    const h = p.history[0];
+    if (h && h.seed === run.seedText) h.reckoning = won ? 'won' : 'lost';
+    p.bestTally = Math.max(p.bestTally, run.stats.bestTally);
+    const fresh = evaluateUnlocks({ p, run }).map(toNote);
+    saveProfile(p);
+    return fresh;
+  }
   if (run.daily) run.dailyNewBest = recordDaily(p, run);
   p.runs++;
   p.furthestNight = Math.max(p.furthestNight, run.night);

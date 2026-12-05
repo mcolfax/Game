@@ -34,6 +34,14 @@ const RAW: BossDef[] = [
   },
   { id: 'eclipse', name: 'The Eclipse', glyph: '●', finale: true, desc: 'The center cell is sealed and the suits in your hand are hidden.', sealedCells: [4], hideSuits: true },
   { id: 'blood_moon', name: 'The Blood Moon', glyph: '◉', finale: true, desc: 'Every pattern scores at level 1 and your leftmost trinket does nothing.', flatLevels: true, disableFirstTrinket: true },
+  // The Moon's own three rounds (the Reckoning). Never drawn as a normal Collector.
+  { id: 'reck_principal', name: 'The Principal', glyph: '◍', reckoning: true, desc: 'Pay in full: you can only Tally a full Loom. Hand size +1.', fullLoom: true, handSizeMod: 1 },
+  { id: 'reck_interest', name: 'The Interest', glyph: '◔', reckoning: true, desc: 'Every Tally that leaves you short raises the debt by 12%.', compound: 0.12 },
+  {
+    id: 'reck_penalty', name: 'The Penalty', glyph: '◕', reckoning: true, restLines: true, burnsMod: -1,
+    desc: 'Lines that scored in your last Tally rest for the next one. One fewer Burn.',
+    lineDisabled: (l, run) => !!run.restLines?.includes(l.id),
+  },
   { id: 'corners', name: 'The Warden', glyph: '⊞', desc: 'One corner is sealed (a different one each Night).', sealedFor: (run) => [[0, 2, 8, 6][run.night % 4]] },
 ];
 
@@ -63,6 +71,9 @@ const TARGET_MULT: Record<string, number> = {
   eclipse: 0.33,
   blood_moon: 0.55,
 };
+
+/** The Moon's three Reckoning rounds, in order. */
+export const RECKONING_IDS = ['reck_principal', 'reck_interest', 'reck_penalty'] as const;
 
 export const BOSSES: BossDef[] = RAW.map((b) => {
   const m = TARGET_MULT[b.id];
@@ -101,5 +112,8 @@ export const BOSS_TIPS: Record<string, string> = {
   star_eater: 'Your best-levelled pattern drops to level 1. Keep a second pattern levelled as a backup, or lean on flat Chips and ×Mult this round.',
   funhouse: 'Every tile lands in the cell opposite the one you pick, and the center stays put. Aim at the mirror image of where you want it: the highlight shows where it will land.',
   masked_guest: 'Your Spirits hide among plain tiles in hand. Count them before the round (the right panel lists them), and play tiles whose number and suit you need, since each one still shows those.',
+  reck_principal: 'Only a full Loom can Tally, but your hand is a tile bigger. Plan the whole grid, then fill it: partial Tallies are not allowed.',
+  reck_interest: 'Each Tally that leaves you short makes the debt bigger, so waiting costs you. Save your biggest ×Mult for a Tally that can finish the round, and do not spend early Tallies on small scores.',
+  reck_penalty: 'Lines that scored rest for the next Tally. Alternate two sets of lines, and keep your biggest scorers for a fresh Tally.',
   corners: 'One corner is sealed. Corners sit on three lines each, so do not hinge the round on corner-only effects; the edges and center still connect.',
 };

@@ -11,7 +11,7 @@ import { BOSSES, BOSS_TIPS } from '../game/bosses';
 import { FORTUNES } from '../game/fortunes';
 import { SEALS, SEAL_IDS } from '../game/seals';
 import { EDITIONS } from '../game/editions';
-import { HOUR_NAMES, NIGHTS } from '../game/run';
+import { HOUR_NAMES, RECKONING_NAMES, NIGHTS } from '../game/run';
 import { dailyKey, type DailyResult } from '../game/daily';
 import { ACHIEVEMENTS } from '../game/achievements';
 import { fmt } from '../game/scoring';
@@ -70,7 +70,7 @@ export function menuView(): string {
   const chOpen = p.furthestNight >= CHALLENGE_UNLOCK_NIGHT;
   let i = 0;
   const items = [
-    saved ? dawnItem(i++, 'continue', 'continue', 'Continue', `Night ${saved.night} · ${HOUR_NAMES[saved.hour]}`, { primary: true }) : '',
+    saved ? dawnItem(i++, 'continue', 'continue', 'Continue', saved.reckoning ? `The Reckoning · ${RECKONING_NAMES[saved.hour]}` : `Night ${saved.night} · ${HOUR_NAMES[saved.hour]}`, { primary: true }) : '',
     dawnItem(i++, 'setup', 'new', 'New Run', 'satchel & Debt', { primary: !saved }),
     dawnItem(i++, 'daily', 'daily', 'Daily Moon', dailyNote(p)),
     dawnItem(i++, 'challenges', chOpen ? 'challengesOpen' : 'challengesLocked', 'Challenges', chOpen ? `${p.challengesWon.length}/${CHALLENGES.length} won` : `reach Night ${CHALLENGE_UNLOCK_NIGHT} to unlock`, { disabled: !chOpen }),

@@ -3,7 +3,7 @@ import type { ScoreResult } from './scoring';
 import { makeRng, seedFromString, shuffle, pick, int, chance, weighted } from './rng';
 import { PATTERNS, PATTERN_ORDER, REAL_SUITS } from './patterns';
 import { TRINKETS, TRINKET_BY_ID } from './trinkets';
-import { BOSSES, BOSS_BY_ID } from './bosses';
+import { BOSSES, BOSS_BY_ID, RECKONING_IDS } from './bosses';
 import { SPIRITS, SPIRIT_BY_ID, spiritSellPrice, spiritUpgradeCost } from './spirits';
 import { EDITIONS, rollEdition } from './editions';
 import { DEBTS, SATCHEL_BY_ID, baseMods } from './satchels';
@@ -16,6 +16,12 @@ import { CHALLENGE_BY_ID, challengeOf } from './challenges';
 export const RUN_VERSION = 3;
 export const NIGHTS = 8;
 export const HOUR_NAMES = ['Dusk', 'Midnight', 'The Collector'];
+/** The three rounds of the Reckoning. */
+export const RECKONING_NAMES = ['The Principal', 'The Interest', 'The Penalty'];
+/** Each Reckoning round's debt, as a multiple of Night 8's Collector base. */
+export const RECKONING_MULT = [1.4, 2, 2.8];
+/** The name of the round being played: a Reckoning round, or Dusk, Midnight or The Collector. */
+export const hourName = (run: Pick<RunState, 'reckoning' | 'hour'>, hour = run.hour): string => (run.reckoning ? RECKONING_NAMES[hour] : HOUR_NAMES[hour]);
 // Tuned with `npm run balance` (see docs/balance-report.md).
 export const TARGET_BASE = [2000, 5000, 10000, 16000, 26000, 42000, 66000, 110000];
 export const HOUR_MULT = [1, 1.4, 2];
@@ -130,6 +136,7 @@ export function makeTrinket(run: RunState, id: string, edition: Edition = 'base'
 }
 
 export function activeBoss(run: RunState): BossDef | null {
+  if (run.reckoning) return BOSS_BY_ID[RECKONING_IDS[run.hour]];
   return run.hour === 2 ? BOSS_BY_ID[run.bossId] : null;
 }
 
@@ -174,6 +181,10 @@ function targetBase(night: number): number {
 }
 
 export function targetFor(run: RunState, night: number, hour: number): number {
+  if (run.reckoning) {
+    const raw = TARGET_BASE[NIGHTS - 1] * RECKONING_MULT[hour] * run.mods.targetMult;
+    return Math.round(raw / 1000) * 1000;
+  }
   const boss = hour === 2 && night === run.night ? BOSS_BY_ID[run.bossId] : undefined;
   const m = run.mods.targetMult * (hour === 2 ? run.mods.bossTargetMult * (boss?.targetMult ?? 1) : 1);
   const raw = targetBase(night) * HOUR_MULT[hour] * m;
@@ -198,7 +209,7 @@ export function isSealed(run: RunState, cell: number): boolean {
 /** Tonight's Collector: a final Collector on the last Night, otherwise any regular one. */
 export function pickBoss(run: RunState): string {
   const finale = run.night === NIGHTS && !run.endless;
-  return pick(run.rng, BOSSES.filter((b) => !!b.finale === finale)).id;
+  return pick(run.rng, BOSSES.filter((b) => !b.reckoning && !!b.finale === finale)).id;
 }
 
 export function startHour(run: RunState): void {
@@ -218,7 +229,8 @@ export function startHour(run: RunState): void {
   run.roundFresh = true;
   // Derived from the seed (not the run's RNG) so Tags never change what gets drawn.
   const tags = TAGS.filter((t) => !challengeOf(run)?.noTags?.includes(t.id));
-  run.skipTag = run.hour < 2 ? tags[seedFromString(`${run.seedText}|tag|${run.night}|${run.hour}`) % tags.length].id : null;
+  if (run.reckoning) run.bossId = RECKONING_IDS[run.hour];
+  run.skipTag = run.hour < 2 && !run.reckoning ? tags[seedFromString(`${run.seedText}|tag|${run.night}|${run.hour}`) % tags.length].id : null;
   drawUp(run);
 }
 
@@ -367,13 +379,18 @@ export function applyTally(run: RunState, res: ScoreResult): void {
   }
   drawUp(run);
 
+  const compound = activeBoss(run)?.compound;
+  if (compound && run.score < run.target) {
+    run.target = Math.round((run.target * (1 + compound)) / 1000) * 1000;
+    run.log.push(`The Interest compounds: the debt is now ${run.target}`);
+  }
   if (run.score >= run.target) {
     run.reward = computeReward(run);
     run.phase = 'reward';
   } else if (run.talliesLeft <= 0 || run.hand.length === 0) {
     // Out of Tallies, or out of tiles (a bag shattered down to nothing): the round is lost.
     run.phase = 'gameover';
-    run.gameOverReason = run.hour === 2 ? 'The Collector left unpaid. The Moon remembers.' : `${HOUR_NAMES[run.hour]} passed and your ledger came up short.`;
+    run.gameOverReason = run.reckoning ? 'The Moon collected in person.' : run.hour === 2 ? 'The Collector left unpaid. The Moon remembers.' : `${HOUR_NAMES[run.hour]} passed and your ledger came up short.`;
     run.stats.death = deathCause(run);
     if (run.talliesLeft > 0) {
       run.gameOverReason = 'Your bag ran out of tiles.';
@@ -417,7 +434,7 @@ function logTally(run: RunState, res: ScoreResult): void {
 }
 
 export function computeReward(run: RunState): Reward {
-  const lines = [{ label: `${HOUR_NAMES[run.hour]} cleared`, amount: HOUR_PAY[run.hour] + run.mods.payAdd }];
+  const lines = [{ label: `${hourName(run)} ${run.reckoning ? 'settled' : 'cleared'}`, amount: HOUR_PAY[run.hour] + run.mods.payAdd }];
   if (run.talliesLeft > 0) lines.push({ label: `Unused Tallies ×${run.talliesLeft}`, amount: run.talliesLeft });
   const cap = interestCap(run);
   const interest = activeBoss(run)?.miser ? 0 : Math.min(cap, Math.floor(run.gold / 5));
@@ -434,7 +451,7 @@ export function computeReward(run: RunState): Reward {
     if (g) lines.push({ label: def.name, amount: g });
   }
   const total = lines.reduce((a, l) => a + l.amount, 0);
-  return { lines, total, tithe: run.hour === 2 ? titheFor(run, run.night) : 0 };
+  return { lines, total, tithe: run.hour === 2 && !run.reckoning ? titheFor(run, run.night) : 0 };
 }
 
 /** Collect the reward, pay any tithe, and move to the market (or end the run). */
@@ -457,10 +474,32 @@ export function collectReward(run: RunState): void {
       return;
     }
     nextNight(run);
+  } else if (run.reckoning && run.hour === 2) {
+    // The Moon's last round is paid.
+    run.reward = null;
+    run.phase = 'victory';
+    return;
   } else {
     run.hour++;
   }
   openShop(run);
+}
+
+/** Win the final Collector's night, then take the Moon's offer: three more rounds against the Moon herself. */
+export function canReckon(run: RunState): boolean {
+  return run.phase === 'victory' && !run.endless && !run.reckoning && !run.daily && !run.challenge && !run.tutorial;
+}
+
+export function beginReckoning(run: RunState): boolean {
+  if (!canReckon(run)) return false;
+  run.reckoning = true;
+  run.night = NIGHTS + 1;
+  run.hour = 0;
+  run.bossId = RECKONING_IDS[0];
+  run.restLines = [];
+  run.moonSays = undefined;
+  openShop(run);
+  return true;
 }
 
 function nextNight(run: RunState) {
@@ -482,6 +521,7 @@ export function baseReroll(run: RunState): number {
 
 function openShop(run: RunState) {
   run.reward = null;
+  if (run.reckoning) run.bossId = RECKONING_IDS[run.hour];
   run.freeRerolls = run.mods.freeRerolls;
   // Market Tags earned by skipping take effect now.
   run.marketTags = run.tags.filter((t) => TAG_BY_ID[t]?.market);

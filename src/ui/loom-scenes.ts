@@ -77,6 +77,10 @@ export const COLLECTOR_SCENES: Record<string, Scene> = {
   // Square frames closing in on the loom.
   corners: S('rings', ['#0a0709', '#190f13', '#2c1b1d', '#4c2e29', '#b37d67'], [{ s: 'glints', c: '#c89580', n: 0.4 }], { square: 1, k: 11 }, 0.5),
   // The Moon herself: big, pale, lit.
+  // The Reckoning: the Moon's own rounds, a bigger and brighter moon each time.
+  reck_principal: S('moon', ['#07070f', '#12111e', '#1f1e38', '#44406a', '#f1dccb'], [{ s: 'glints', c: '#e8ecff', n: 1 }], { cx: 0.5, cy: -0.1, rad: 0.3, glow: 2.6 }, 0.5),
+  reck_interest: S('moon', ['#0a0710', '#1a1020', '#331a38', '#6a3a58', '#f4d6c0'], [{ s: 'embers', c: '#ffd98a', n: 0.7 }], { cx: 0.5, cy: -0.06, rad: 0.36, glow: 3.2 }, 0.5),
+  reck_penalty: S('moon', ['#0d0405', '#1f0a0c', '#42141a', '#8a2a2a', '#ffd0b0'], [{ s: 'embers', c: '#ff8a5e', n: 0.9 }], { cx: 0.5, cy: 0.0, rad: 0.44, glow: 4.2 }, 0.6),
   moon_herself: S('moon', ['#07070f', '#12111e', '#1f1e38', '#44406a', '#f1dccb'], [{ s: 'glints', c: '#e8ecff', n: 1 }], { cx: 0.5, cy: -0.14, rad: 0.27, glow: 2.4 }, 0.5),
   // A black disc, orange corona.
   eclipse: S('moon', ['#030303', '#0d0a0a', '#251612', '#6a3c20', '#e49a58'], [{ s: 'embers', c: '#e49a58', n: 0.4 }], { cx: 0.46, cy: -0.14, rad: 0.24, glow: 4.5, dark: 1 }, 0.6),
