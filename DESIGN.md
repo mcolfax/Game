@@ -493,9 +493,10 @@ Balance is tested with a bot that plays complete runs: `npm run balance`, about 
 - Challenges at the same Debt: Spirits Only 18%, Penny Pincher 18%, Paper Moon 20%, Glass Loom 12% (very sensitive to the shatter rate: 6% at 1 in 4 and 74% at 1 in 8, so it uses 1 in 5 with heavier debts), Fortune's Fool 14%.
 
 **Known limits**
-- The tithe almost never ends a bot run, because the bot always saves for it. Human players who overspend will feel it more.
-- The bot ignores The Fog (it can see hidden suits), so that Collector is harder for humans than the report shows.
-- Legendary spirits appear rarely and cost more than the bot keeps on hand, so there is little data on them yet.
+- The standard bot always saves for the tithe, so it almost never dies to it (1 of 432 runs). The `reckless` profile (`npm run balance -- --profile reckless`) shows the other side: ignoring the tithe ends 332 of 350 Debt 1 runs on an unpaid tithe, around Night 4 (11.4 rounds cleared). Real players fall between the two.
+- The bot now plays blind in The Fog and The Eclipse (it judges a plain tile by its average over the three suits). On a forced-Fog probe (150 runs) it loses 7.0% of Fog rounds, up from 4.0% when it could see suits.
+- Legendary Spirits: the `legend` profile (`--profile legend`) buys them eagerly, but samples are still thin (8 to 18 purchases per legendary in 556 runs). The Old Moon (0% win rate in 9 runs) and Lady of Lanterns (8% in 12) are worth a bigger run before any conclusion.
+- Profile runs write `docs/balance-report-<profile>.md`; the standard report stays `docs/balance-report.md`.
 
 ## Roadmap to Steam
 1. **Feel pass** (first version done in v0.4):
