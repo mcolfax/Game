@@ -64,9 +64,13 @@ export interface Src {
   lineId?: string;
   trinketUid?: number;
   handTileId?: number;
+  /** Which signature animation to play for this event (edition, seal, glass); see specialFx in main.ts. */
+  fx?: string;
 }
 
 export interface ScoreEvent extends Src {
+  /** This beat is a repeat of the same tile scoring again (Eclipse, Vermilion seal, retrigger effects). */
+  again?: boolean;
   text: string;
   tone: Tone;
   chips: number;

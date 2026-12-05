@@ -23,7 +23,7 @@ import { evaluateAchievements, type AchDef } from './game/achievements';
 import { saveProfile, saveRun, loadRun, clearRun, recordRunEnd, markSeen, noteProgress, defaultProfile, checkProfileUnlocks, type UnlockNote } from './game/profile';
 import { lockedContent, isUnlocked, KIND_LABEL } from './game/unlocks';
 import { sfx, setMuted, preloadMusic, startMusic, ensureAudio, stopMusic, setMood, duckMusic, musicState, soundTest } from './ui/audio';
-import { shake, traceLine, callout, calloutBelow, coinBurst, paidStamp, hitPulse, fortuneCast, playMoonLedger, LINE_CELLS } from './ui/juice';
+import { shake, traceLine, callout, calloutBelow, coinBurst, paidStamp, hitPulse, spiritFx, trinketFx, editionFx, sealFx, ghostFx, glassFx, flamesFx, fortuneCast, playMoonLedger, LINE_CELLS } from './ui/juice';
 import { startReveal, skipReveal, placeRevealFx } from './ui/pack-reveal';
 import { COLOR_ORDER } from './ui/colorblind';
 import { applyA11y, markRarity } from './ui/a11y';
@@ -589,12 +589,34 @@ function bump(el: Element | null, cls = 'bump') {
 }
 
 /** Per-Tally animation state: which spirits have announced themselves, and whether we are ablaze. */
-const tallyFx = { called: new Set<number>(), trinkets: new Set<number>(), ablaze: false, need: 0 };
+const tallyFx = { called: new Set<number>(), trinkets: new Set<number>(), ablaze: false, need: 0, specials: 0 };
 
 function spiritAt(ev: ScoreEvent) {
   const r = S.run!;
   const t = ev.cell !== undefined ? r.grid[ev.cell] : ev.handTileId !== undefined ? r.hand.find((h) => h.id === ev.handTileId) : null;
   return t?.spirit ? t : null;
+}
+
+/**
+ * Signature animations for the things that are not a plain tile scoring: Spirit Tiles, Trinkets, editions,
+ * seals, repeats and ×Mult. The first two special beats of a Tally play in full, then they compress, and a
+ * very long Tally falls back to the plain pop so it never drags (q below).
+ */
+function specialFx(ev: ScoreEvent, target: Element | null, chipsEl: Element | null, multEl: Element | null, sp: ReturnType<typeof spiritAt>) {
+  const spiritBeat = !!sp && ev.tone !== 'info';
+  const trinketBeat = ev.trinketUid !== undefined && ev.tone !== 'info';
+  const edition = ev.fx?.startsWith('ed-') ? ev.fx.slice(3) : '';
+  const special = spiritBeat || trinketBeat || !!edition || ev.fx === 'seal-gold' || !!ev.again || ev.tone === 'xmult';
+  if (!special) return;
+  const n = tallyFx.specials++;
+  const q = n < 2 ? 1 : n < 12 ? 0.6 : 0;
+  if (q <= 0) return;
+  if (spiritBeat) spiritFx(target, SPIRIT_BY_ID[sp!.spirit!.id].rarity, q);
+  if (trinketBeat) trinketFx(target, ev.tone === 'chips' ? chipsEl : ev.tone === 'gold' ? $('#gold') : multEl, q);
+  if (edition) editionFx(target, edition, q, multEl);
+  if (ev.fx === 'seal-gold') sealFx(target, 'gold', q);
+  if (ev.again) ghostFx(target?.querySelector('.tile') ?? target);
+  if (ev.tone === 'xmult') flamesFx(multEl);
 }
 
 function playEvent(ev: ScoreEvent, i: number) {
@@ -625,7 +647,8 @@ function playEvent(ev: ScoreEvent, i: number) {
       callout(target, SPIRIT_BY_ID[sp.spirit!.id].name, `rar-${SPIRIT_BY_ID[sp.spirit!.id].rarity}`);
       sfx.spirit();
     }
-    if (ev.text === 'Shattered!') { sfx.shatter(); shake(5); }
+    if (ev.text === 'Shattered!') { sfx.shatter(); shake(5); glassFx(target); }
+    specialFx(ev, target, chipsEl, multEl, sp);
     if (ev.tone === 'xmult') {
       const x = Number(/×([\d.]+)/.exec(ev.text)?.[1] ?? 1.5);
       shake(3 + x * 2);
@@ -688,6 +711,7 @@ async function doTally() {
   tallyFx.called.clear();
   tallyFx.trinkets.clear();
   tallyFx.ablaze = false;
+  tallyFx.specials = 0;
   tallyFx.need = Math.max(1, r.target - r.score);
   duckMusic(true);
   if (!res.events.length) {
