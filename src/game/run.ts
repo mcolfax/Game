@@ -19,7 +19,7 @@ export const HOUR_NAMES = ['Dusk', 'Midnight', 'The Collector'];
 /** The three rounds of the Reckoning. */
 export const RECKONING_NAMES = ['The Principal', 'The Interest', 'The Penalty'];
 /** Each Reckoning round's debt, as a multiple of Night 8's Collector base. */
-export const RECKONING_MULT = [1.4, 2, 2.8];
+export const RECKONING_MULT = [1.7, 2, 2.6];
 /** The name of the round being played: a Reckoning round, or Dusk, Midnight or The Collector. */
 export const hourName = (run: Pick<RunState, 'reckoning' | 'hour'>, hour = run.hour): string => (run.reckoning ? RECKONING_NAMES[hour] : HOUR_NAMES[hour]);
 // Tuned with `npm run balance` (see docs/balance-report.md).
