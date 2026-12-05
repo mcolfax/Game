@@ -64,8 +64,9 @@ export function moonProgress(r: RunState): { paid: number; total: number } {
  *  is stunned when you win and laughs when you lose. */
 export function moonMood(r: RunState | null): MoonMood {
   if (!r || r.tutorial) return 'smug';
-  if (r.phase === 'victory') return 'stunned';
+  if (r.phase === 'victory') return r.reckoning ? 'paid' : 'stunned';
   if (r.phase === 'gameover') return 'laugh';
+  if (r.reckoning) return 'reckoning';
   if (r.phase === 'play' && activeBoss(r)) return 'grin';
   return r.night <= 2 ? 'smug' : r.night <= 4 ? 'greedy' : r.night <= 6 ? 'impatient' : 'furious';
 }
@@ -88,7 +89,7 @@ export function topbar(r: RunState | null, inShop: boolean): string {
 
 /** What the Moon is saying in the Reckoning (kept on the run so rebuilding the screen never changes it). */
 export function moonBubble(r: RunState): string {
-  return r.reckoning && r.moonSays ? `<div class="reck-bubble" role="status"><div class="who">The Moon</div><p>${esc(r.moonSays)}</p></div>` : '';
+  return r.reckoning && r.moonSays ? `<div class="reck-bubble" role="status">${moonArt(r.phase === 'victory' ? 'paid' : 'reckoning', 'moon-art reck-face')}<div><div class="who">The Moon</div><p>${esc(r.moonSays)}</p></div></div>` : '';
 }
 
 function hourCard(r: RunState): string {
@@ -766,7 +767,7 @@ function reckEndView(r: RunState): string {
   return `<div class="screen end ${won ? 'won won-v2' : 'lost lost-v2'}">
     <div class="sheet">
       <div class="lost-hero">
-        ${moonArt(won ? 'stunned' : 'laugh', 'moon-art lost-moon')}
+        ${moonArt(won ? 'paid' : 'laugh', 'moon-art lost-moon')}
         <div class="lost-bubble" role="status"><div class="who">The Moon</div><p>${esc(r.moonSays ?? '')}</p></div>
       </div>
       <h1>${won ? 'Nothing Left Owed' : 'The Moon Collects'}</h1>
@@ -777,7 +778,7 @@ function reckEndView(r: RunState): string {
           <dl class="st-rows">${rows}</dl>
         </section>
         <aside class="teach moonish">
-          ${moonArt(won ? 'stunned' : 'grin', 'moon-art teach-moon')}
+          ${moonArt(won ? 'paid' : 'reckoning', 'moon-art teach-moon')}
           <h3>${won ? 'The ledger is closed' : 'The ledger stays open'}</h3>
           <div class="sub">The Moon, in person</div>
           <p class="tip">${won

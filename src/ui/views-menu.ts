@@ -124,7 +124,7 @@ export function menuView(): string {
         <p class="tag">A night-market roguelike of tiles, lines and lunar debt.</p>
       </header>
       <div class="dawn-talk">
-        ${moonArt()}
+        ${moonArt(p.reckoningWon ? 'paid' : 'smug')}
         ${talkBubbleHtml(saved?.night ?? 1)}
       </div>
       <nav class="dawn-nav" aria-label="Main menu">
