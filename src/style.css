@@ -2374,19 +2374,15 @@ html.stage-small .market-right .fortune.empty::after { content: 'Fortune'; margi
 .sp-slot.rar-legendary { border-color: color-mix(in srgb, var(--rar-legendary) 70%, #0000); }
 .sp-slot .tile { --ts: 38px; }
 .sp-slot .slot-lv { position: absolute; bottom: 2px; left: 50%; transform: translateX(-50%); font: 700 0.5rem/1 var(--mono); color: var(--gold2); background: #1b1630; padding: 1px 4px; border-radius: 3px; pointer-events: none; }
-.sp-slot.open { border-color: var(--gold); transform: translateY(-2px); filter: drop-shadow(0 0 6px #e8b04a66); }
-.sp-pop {
-  position: absolute; top: calc(100% + 10px); left: 50%; transform: translateX(-50%); width: 250px; z-index: 50; text-align: left;
-  background: #120f24; border: 1px solid var(--gold); border-radius: 12px; padding: 10px 12px; box-shadow: 0 12px 30px #000a; cursor: default;
-}
-.sp-pop .tip-actions { margin-top: 8px; flex-wrap: wrap; }
+.sp-slot.open { border-color: var(--gold); box-shadow: 0 3px 0 #0008, 0 0 10px #e8b04a88; } /* no transform or filter here: they would make this slot the containing block of its fixed phone sheet */
+/* (the box is a .ware-pop: popfit.ts lifts it out and keeps it on screen) */
+.sp-pop .tip-actions { flex-direction: column; }
 @media (max-width: 640px) {
   .topbar:has(.sp-rack) { flex-wrap: wrap; }
   .sp-rack { order: 4; flex-basis: 100%; justify-content: center; border-left: none; padding-left: 0; gap: 4px; }
   .sp-slot { width: 36px; height: 48px; }
   .sp-slot .tile { --ts: 28px; }
   .sp-rack .rack-count { display: none; }
-  .sp-pop { position: fixed; top: 130px; left: 50%; width: min(250px, 90vw); }
 }
 /* The top bar sits above the market so a Spirit's (or Trinket's) details box is never hidden behind it. */
 .topbar { position: relative; z-index: 60; }

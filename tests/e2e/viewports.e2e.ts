@@ -71,7 +71,7 @@ async function audit(page: Page, vp: VP, where: string): Promise<string[]> {
     const notes = document.querySelector<HTMLElement>('.mkt-notes');
     if (notes && notes.scrollWidth > notes.clientWidth + 1) out.push(`market notes are wider than their box (${notes.scrollWidth} > ${notes.clientWidth})`);
     // Drop-down detail boxes must be wholly on screen.
-    for (const pop of document.querySelectorAll<HTMLElement>('.ware-pop, .fortune-panel')) {
+    for (const pop of document.querySelectorAll<HTMLElement>('.ware-pop, .fortune-panel, #tip-root.show')) {
       const r = pop.getBoundingClientRect();
       if (r.left < -1 || r.top < -1 || r.right > innerWidth + 1 || r.bottom > innerHeight + 1) {
         out.push(`details box "${pop.textContent?.trim().slice(0, 16)}" runs off screen (${Math.round(r.left)},${Math.round(r.top)} to ${Math.round(r.right)},${Math.round(r.bottom)} in ${innerWidth}x${innerHeight})`);
@@ -149,6 +149,27 @@ describe.each(VIEWPORTS)('screens fit at $name', (vp) => {
     await page.click('[data-act="start"]');
     await page.waitForSelector('.handbar');
     await check('loom'); await snap('loom');
+    // (Holding Spirits earns achievement pop-ups that cover the top bar on a phone; they are not what is tested here.)
+    await page.addStyleTag({ content: '#toast-root, #coach-root { display: none !important; }' });
+    // Fill every Spirit slot (the most a run can reach: 5 + both Shelf Charters). Their details must stay on screen,
+    // both as the hover box on the Loom and as the upgrade / sell box in the market.
+    await page.evaluate(() => {
+      const d = (window as unknown as { __dttm: { S: { run: { bag: unknown[]; mods: { spiritSlots: number } } }; render: () => void; makeSpiritTile: (r: unknown, id: string) => unknown; SPIRIT_BY_ID: Record<string, { rarity: string }> } }).__dttm;
+      const r = d.S.run;
+      r.mods.spiritSlots = 2;
+      const ids = Object.keys(d.SPIRIT_BY_ID).filter((i) => d.SPIRIT_BY_ID[i].rarity !== 'legendary').slice(0, 7);
+      for (const id of ids) r.bag.push(d.makeSpiritTile(r, id));
+      d.render();
+    });
+    const nSpirits = await page.$$eval('.sp-slot:not(.empty)', (els) => els.length);
+    if (nSpirits !== 7) problems.push(`loom: ${nSpirits} Spirit slots drawn instead of 7`);
+    for (let i = 0; i < nSpirits; i++) {
+      await page.locator('.sp-slot:not(.empty) .tile').nth(i).hover({ force: true });
+      await settle(page);
+      if (!(await page.$('#tip-root.show'))) problems.push(`loom Spirit ${i + 1}: no details box on hover`);
+      await check(`loom Spirit ${i + 1} details`);
+    }
+    await page.mouse.move(2, 2);
     await page.keyboard.press('Escape');
     if (await page.$('.sheet.pause')) { await check('pause menu'); await snap('pause'); await page.keyboard.press('Escape'); }
     await page.evaluate(() => {
@@ -157,6 +178,19 @@ describe.each(VIEWPORTS)('screens fit at $name', (vp) => {
     });
     await page.waitForSelector('.screen.shop');
     await check('market'); await snap('market');
+    // Open each Spirit in the top bar in turn: one details box at a time, wholly on screen, with Upgrade and Sell.
+    for (let i = 0; i < nSpirits; i++) {
+      await page.locator('.sp-slot[data-act="spirit-slot"]').nth(i).click({ force: true });
+      await settle(page);
+      await check(`market Spirit ${i + 1}`);
+      const boxes = await page.evaluate(() => document.querySelectorAll('.sp-pop').length);
+      if (boxes !== 1) problems.push(`market Spirit ${i + 1}: ${boxes} details boxes open at once`);
+      if (!(await page.$('.sp-pop [data-act="sell-spirit"]'))) problems.push(`market Spirit ${i + 1}: no Sell button`);
+      if (i === 0 || i === nSpirits - 1) await snap(`market-spirit-${i + 1}`);
+    }
+    await page.locator('.screen.shop h1').first().click({ force: true });
+    await settle(page);
+    if (await page.$('.sp-pop')) problems.push('Spirit details box stayed open after clicking away');
     // A market on a Collector night shows the Collector's notes: the tallest the side column gets.
     await page.evaluate(() => {
       const d = (window as unknown as { __dttm: { S: { run: { hour: number } }; render: () => void } }).__dttm;

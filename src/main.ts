@@ -11,7 +11,7 @@ import {
   newRun, place, burn, applyTally, collectReward, buy, sell, reroll, leaveShop, eraseTile, moveTrinket,
   sellSpirit, upgradeSpirit, continueEndless, gridFull, activeBoss,
   useFortune, sellFortune, pickPack, closePack, buyCharter, skipRound,
-  canTally, canPlace, landingCell, rollShop,
+  canTally, canPlace, landingCell, rollShop, makeSpiritTile,
 } from './game/run';
 import { FORTUNE_BY_ID } from './game/fortunes';
 import { TRINKET_BY_ID } from './game/trinkets';
@@ -982,7 +982,7 @@ document.addEventListener('click', (e) => {
   // Likewise a trinket on the rack: its description (and Sell / move buttons) closes when you click anywhere else.
   const awayFromTrinket = S.ui.openTrinket >= 0 && !target.closest('.trinket');
   if (awayFromTrinket) S.ui.openTrinket = -1;
-  const awayFromSpirit = S.ui.openSpirit >= 0 && !target.closest('.sp-slot');
+  const awayFromSpirit = S.ui.openSpirit >= 0 && !target.closest('.sp-slot, .sp-pop');
   if (awayFromSpirit) S.ui.openSpirit = -1;
   if (!el || (el as HTMLButtonElement).disabled) { if (awayFromWare || awayFromTrinket || awayFromSpirit) render(); return; }
   e.stopPropagation();
@@ -1137,7 +1137,7 @@ if (!S.profile.onboarded) S.ui.modal = 'welcome';
 // Hook for automated play-testing from the browser console / Playwright: always in dev, and in any build opened
 // with ?e2e (the viewport suite in tests/e2e drives the production build this way).
 if (import.meta.env.DEV || new URLSearchParams(location.search).has('e2e')) {
-  (window as unknown as Record<string, unknown>).__dttm = { S, render, musicState, newRun, rollShop, BOSS_BY_ID };
+  (window as unknown as Record<string, unknown>).__dttm = { S, render, musicState, newRun, rollShop, BOSS_BY_ID, makeSpiritTile, SPIRIT_BY_ID };
 }
 
 startMarketSwirl();

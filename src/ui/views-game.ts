@@ -587,7 +587,7 @@ function spiritRackHtml(r: RunState, inShop: boolean): string {
     const lvl = t.spirit!.level;
     const open = inShop && S.ui.openSpirit === t.id;
     const upCost = spiritUpgradeCost(t, r.mods.priceAdd);
-    const pop = open ? `<div class="sp-pop">${spiritTileInfo(t)}
+    const pop = open ? `<div class="ware-pop sp-pop">${spiritTileInfo(t)}
       <div class="tip-actions">
         ${lvl < MAX_SPIRIT_LEVEL ? `<button class="btn ${r.gold >= upCost ? 'primary' : ''}" data-act="upgrade" data-id="${t.id}" ${r.gold >= upCost ? '' : 'disabled'}>Upgrade to Lv ${lvl + 1} · $${upCost}</button>` : '<button class="btn" disabled>Max level</button>'}
         <button class="btn" data-act="sell-spirit" data-id="${t.id}">Sell $${spiritSellPrice(t)}</button>
