@@ -66,7 +66,7 @@ async function main() {
   const recs = parts.flat();
   const md = report(recs, runs, (Date.now() - t0) / 1000);
   // Filtered runs are quick experiments: print only, do not overwrite the full report.
-  if (!only && !process.argv.includes('--debts')) {
+  if (profileArg !== 'standard' || (!only && !process.argv.includes('--debts'))) {
     mkdirSync('docs', { recursive: true });
     writeFileSync(profileArg === 'standard' ? 'docs/balance-report.md' : `docs/balance-report-${profileArg}.md`, md);
   }
