@@ -355,6 +355,9 @@ Debts scale with the run's Debt level and Satchel like any other round. These th
 
 Balance (bot-played, Debt 1, ~150 to 300 runs per satchel): the Moon is beaten in about 19 to 36% of the bot's winning runs (Lantern 19, Plain 26, Gambler 31, Ascetic 36). The bot is weaker than a typical player. Higher Debts could not be measured because the bot almost never wins there. Re-run with `npx tsx scripts/reckoning-probe.ts <runs> <debt> <satchel>`.
 
+### Look
+Each round has its own animated Loom background (`reckon` field in `src/ui/loom-scenes.ts`), the only scenes that are a whole landscape: a vast moon over the night market's rooftops, with light rays turning behind it and a few windows lit. The Principal has coins in steady orbit. The Interest sends ripples of debt spreading outward in a spiral, with ledger pages in the wind. The Penalty is a crimson moon, cracked, with its orbits broken and embers rising. The moon grows each round. Nothing flashes. The Moon also wears two new faces: a cold one in the duel and a grudging one once she is paid.
+
 ### Rewards
 - **The Usurer** (legendary Spirit Tile): on the Loom at Tally, ×Mult of 1 + 0.5 / 0.75 / 1 for each Tally already made this round. Unlocked by beating the Moon.
 - Achievements (all secret): **Nothing Left Owed** (beat the Moon), **Interest-Free** (pay The Interest round in one Tally), **Square Account** (beat her on Debt 4 or higher), **Persistent Debtor** (beat her after she has collected 3 times).

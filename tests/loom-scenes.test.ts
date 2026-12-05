@@ -27,4 +27,16 @@ describe('loom background scenes', () => {
       }
     }
   });
+
+  it('animates the Reckoning scenes, each differently', () => {
+    const frames = ['reck_principal', 'reck_interest', 'reck_penalty'].map((id) => {
+      const r = makeRenderer(COLLECTOR_SCENES[id], 96, 54), a = new Uint32Array(96 * 54), b = new Uint32Array(96 * 54);
+      r.draw(a, 3); r.draw(b, 40);
+      let moved = 0;
+      for (let i = 0; i < a.length; i++) if (a[i] !== b[i]) moved++;
+      expect(moved, id).toBeGreaterThan(100);
+      return a.join(',');
+    });
+    expect(new Set(frames).size).toBe(3);
+  });
 });
