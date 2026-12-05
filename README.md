@@ -47,7 +47,7 @@ tile placement where one tile can count toward up to four scoring lines at once.
 - **Quieter toasts:** a burst of unlocks and achievements now queues (at most 3 at once, or 1 on a phone, shown at the top).
 
 **v0.8 adds:**
-- **Charters:** one-time upgrades that last the whole run, like Balatro's vouchers. The Night Market's Charter Office offers one Charter each Night, and it stays through rerolls. There are 11 pairs (22 Charters): hand size, Burns, Tallies, interest, cheaper or free rerolls, extra stalls, double Constellations, cheaper packs, Editions, Fortunes and a lower tithe. A tier-2 Charter appears only after you own its tier-1.
+- **Charters:** one-time upgrades that last the whole run, like Balatro's vouchers. The Night Market's Charter Office offers one Charter each Night, and it stays through rerolls. There are 12 pairs (24 Charters): hand size, Burns, Tallies, interest, cheaper or free rerolls, extra stalls, Spirit slots, double Constellations, cheaper packs, Editions, Fortunes and a lower tithe. A tier-2 Charter appears only after you own its tier-1.
 - **A new achievement,** By Royal Charter (33 in total).
 - **Fix:** the Night Market no longer runs off the side of phone screens.
 
@@ -65,6 +65,17 @@ tile placement where one tile can count toward up to four scoring lines at once.
 - **Version label** on the title screen (also attached to playtest feedback), e.g. `v0.9.0 · 2026-12-02 · abc1234`.
 - **Desktop and controller groundwork:** a Tauri wrapper (`npm run desktop`), bundled fonts, and full gamepad support.
 
+**v0.9.x: the live release is v0.9.29 (2026-12-05).** Since v0.9.0 the game has been shipping as a desktop app and has had a full look pass:
+- **Pixel look:** tiles are pixel sprites with pixel suits, the UI chrome is "Notched" (flat fills, a 2 px outline with cut corners, hard drop edges, buttons with a lip that presses down), item art is pixel art, and the stage scales in whole steps (the **Sharp pixels** setting, on by default). The pixel one-line logo heads the title screen. See [docs/design-language.md](docs/design-language.md).
+- **Settings window:** one sheet with three tabs (Sound & play, Display, Accessibility), reachable from the main menu and the pause menu.
+- **Accessibility:** Motion (Full / Reduced / Off), colour-vision modes (red–green, blue–yellow), High contrast, a Plain font (Atkinson Hyperlegible), rarity marks on every rarity-coloured card, and "Tap first" inspecting.
+- **Booster packs** are lucky-bag packets with a shake-and-flash opening whose strength scales with the best rarity inside.
+- **Spirit Shelf and Grand Shelf Charters** (+1 Spirit slot each; 24 Charters in all). Spirit Tiles now sit in the **top bar** beside the Trinket rack on every screen.
+- **Two more Collectors:** the Funhouse (the Loom is mirrored) and the Masked Guest (Spirit Tiles look plain in hand until placed): 25 regular Collectors and 3 finales, 28 in all.
+- **Steam Deck and controller:** X and Y swap on controllers with a non-standard layout, the D-pad walks settings rows, the Night Market uses the extra room on a 1280×800 screen, and item descriptions show only while an item is held (touch) or selected with A.
+- **Touch and phones:** forgiving taps on tiles, tap or click a special tile to read it (it stays open until you click elsewhere), and a viewport test suite (`npm run test:e2e`) that drives the game at phone, tablet, desktop and Steam Deck sizes.
+- **Desktop app:** installers for Mac, Windows and Linux on the releases page; installed copies check for an update on launch and show download progress. See [docs/desktop.md](docs/desktop.md).
+
 The full design doc is in **[DESIGN.md](DESIGN.md)**.
 
 ## Run it
@@ -78,7 +89,8 @@ npm run dev        # http://localhost:5173
 |---|---|
 | `npm run dev` | Dev server with hot reload |
 | `npm run build` | Type-check and build static files to `dist/` |
-| `npm test` | Unit tests for patterns, scoring, unlocks, Fortunes, packs and seals |
+| `npm test` | Unit tests for patterns, scoring, unlocks, Fortunes, packs, seals, accessibility and colour-blind palettes |
+| `npm run test:e2e` | Viewport suite: drives the built game at phone, tablet, desktop and Steam Deck sizes |
 | `npm run sim` | Quick placement-only simulator (greedy bot vs. target curve) |
 | `npx tsx scripts/challenge-probe.ts` | Bot win rate for each challenge against a plain Debt 1 run |
 | `npx tsx scripts/boss-probe.ts [ids]` | How much each Collector's rule cuts a typical round's score |
@@ -88,7 +100,7 @@ npm run dev        # http://localhost:5173
 
 ## Controls
 - **Mouse:** click a hand tile, then an empty cell (or drag it there). Select several tiles and press **Burn** to redraw.
-- **Keyboard:** `1`–`9` select a hand tile · `Q W E / A S D / Z X C` place it on the grid · `B` burn · `Space` tally · `P` patterns · `V` bag (tiles left to draw).
+- **Keyboard:** `1`–`9` select a hand tile · `Q W E / A S D / Z X C` place it on the grid · `B` burn (or deselect picked tiles) · `Space` tally · `P` patterns · `V` bag (tiles left to draw).
 - **Gamepad** (Xbox, PlayStation, Switch Pro, Steam Deck): D-pad or left stick moves a highlight between everything on screen, `A` presses (hold it on a tile to read what it does), `B` backs out, `Y` Burns, `X` Tallies, `LB`/`RB` step through your hand, `Start` opens the rules.
 
 ## Project layout

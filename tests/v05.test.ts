@@ -276,3 +276,18 @@ describe('new spirits', () => {
     expect(o.spirit!.n).toBe(2);
   });
 });
+
+describe('Tally and Burn maximums (for the spent sticks and flames)', () => {
+  it('start each round at what you have, and grow when a Fortune adds one mid-round', () => {
+    const run = playRun();
+    expect(run.talliesMax).toBe(run.talliesLeft);
+    expect(run.burnsMax).toBe(run.burnsLeft);
+    const t = run.talliesMax!, b = run.burnsMax!;
+    run.fortunes = ['sand_glass', 'kindling'];
+    expect(useFortune(run, 0)).toBeTruthy();
+    expect(useFortune(run, 0)).toBeTruthy();
+    expect(run.talliesMax).toBe(t + 1);
+    expect(run.burnsMax).toBe(b + 2);
+    expect(run.talliesLeft).toBe(run.talliesMax);
+  });
+});

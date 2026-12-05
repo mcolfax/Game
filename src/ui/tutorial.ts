@@ -69,6 +69,8 @@ function lessonRun(id: string, s: Setup): RunState {
   run.score = 0;
   run.talliesLeft = s.tallies ?? 2;
   run.burnsLeft = s.burns ?? 0;
+  run.talliesMax = run.talliesLeft;
+  run.burnsMax = run.burnsLeft;
   run.gold = s.gold ?? 4;
   run.trinkets = (s.trinkets ?? []).map((id) => makeTrinket(run, id));
   run.fortunes = [...(s.fortunes ?? [])];
