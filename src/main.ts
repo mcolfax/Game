@@ -282,11 +282,16 @@ function render() {
   const base = document.createElement('div');
   base.append(next.content.cloneNode(true));
   base.querySelectorAll('.overlay').forEach((el) => el.remove());
+  // The Fortune tray changes on every open/close of a Fortune; it is swapped on its own so the screen around it does not redraw.
+  base.querySelectorAll('.fortune-tray').forEach((el) => el.remove());
   // The Moon drawings number their clip paths afresh on every draw; that alone is not a change.
   const baseKey = base.innerHTML.replace(/\bmp\d+c\b/g, 'mpc');
   const oldOverlays = Array.from(app.querySelectorAll('.overlay'));
-  if (lastBase === baseKey && oldOverlays.length && oldOverlays.length === nextOverlays.length) {
+  const oldTrays = Array.from(app.querySelectorAll('.fortune-tray')).filter((el) => !el.closest('.overlay'));
+  const nextTrays = Array.from(next.content.querySelectorAll('.fortune-tray')).filter((el) => !el.closest('.overlay'));
+  if (lastBase === baseKey && oldTrays.length === nextTrays.length && oldOverlays.length === nextOverlays.length && (oldOverlays.length || oldTrays.length)) {
     oldOverlays.forEach((el, i) => el.replaceWith(nextOverlays[i]));
+    oldTrays.forEach((el, i) => el.replaceWith(nextTrays[i]));
   } else {
     app.innerHTML = html + modal;
   }
@@ -337,6 +342,8 @@ function showTip(el: HTMLElement) {
   if (el.closest('.ware-slot') && (S.ui.ware !== null || S.ui.inspect === 'tap' || lastPointer !== 'mouse')) return hideTip();
   // A picked Spirit on the market table already shows its details card.
   if (el.closest('.sp-slot.open')) return hideTip();
+  // An opened Fortune shows its details in the panel under the tray; no second description on top of it.
+  if (el.closest('.fortune.open')) return hideTip();
   const html = tipContent(el.dataset.tip!, S.run);
   if (!html) return;
   tipRoot.innerHTML = html;

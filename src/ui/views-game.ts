@@ -171,7 +171,7 @@ export function fortuneTray(r: RunState): string {
     const id = r.fortunes[i];
     if (!id) { slots.push('<div class="fortune empty" title="Empty Fortune slot"></div>'); continue; }
     const f = FORTUNE_BY_ID[id];
-    slots.push(`<button class="fortune grp-${f.group.toLowerCase()} ${S.ui.fortune === i ? 'open' : ''}" data-act="fortune" data-i="${i}" data-tip="fortune:${id}"><span class="fg ${artImg('fortune', id) ? 'fg-art' : ''}">${artImg('fortune', id) || g(f.glyph)}</span><span class="fn">${f.name}</span></button>`);
+    slots.push(`<button class="fortune grp-${f.group.toLowerCase()} ${S.ui.fortune === i ? 'open' : ''}" data-act="fortune" data-i="${i}" ${S.ui.fortune === i ? '' : `data-tip="fortune:${id}"`}><span class="fg ${artImg('fortune', id) ? 'fg-art' : ''}">${artImg('fortune', id) || g(f.glyph)}</span><span class="fn">${f.name}</span></button>`);
   }
   const open = S.ui.fortune >= 0 && r.fortunes[S.ui.fortune] ? S.ui.fortune : -1;
   let panel = '';
