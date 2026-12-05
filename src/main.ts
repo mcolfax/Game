@@ -268,7 +268,8 @@ function render() {
       break;
   }
   // Overlays that are open before and after this render keep their place: no replayed entrance, same scroll.
-  const sheetKey = (el: Element) => el.className;
+  // The pack reveal's classes come and go as it plays; the window is still the same one.
+  const sheetKey = (el: Element) => el.className.replace(/\b(revealing|jolt|fx-\w+)\b/g, '').replace(/\s+/g, ' ').trim();
   const openSheets = new Map<string, number>();
   app.querySelectorAll('.overlay > .sheet').forEach((el) => openSheets.set(sheetKey(el), el.scrollTop));
   const modal = modalHtml();
