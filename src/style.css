@@ -2374,7 +2374,7 @@ html.stage-small .market-right .fortune.empty::after { content: 'Fortune'; margi
 .sp-slot.rar-legendary { border-color: color-mix(in srgb, var(--rar-legendary) 70%, #0000); }
 .sp-slot .tile { --ts: 38px; }
 .sp-slot .slot-lv { position: absolute; bottom: 2px; left: 50%; transform: translateX(-50%); font: 700 0.5rem/1 var(--mono); color: var(--gold2); background: #1b1630; padding: 1px 4px; border-radius: 3px; pointer-events: none; }
-.sp-slot.open { border-color: var(--gold); transform: translateY(-2px); filter: drop-shadow(0 0 6px #e8b04a66); }
+.sp-slot.open { border-color: var(--gold); box-shadow: 0 3px 0 #0008, 0 0 10px #e8b04a88; } /* no transform or filter here: they would make this slot the containing block of its fixed phone sheet */
 /* (the box is a .ware-pop: popfit.ts lifts it out and keeps it on screen) */
 .sp-pop .tip-actions { flex-direction: column; }
 @media (max-width: 640px) {

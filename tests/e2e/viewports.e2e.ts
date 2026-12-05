@@ -149,6 +149,8 @@ describe.each(VIEWPORTS)('screens fit at $name', (vp) => {
     await page.click('[data-act="start"]');
     await page.waitForSelector('.handbar');
     await check('loom'); await snap('loom');
+    // (Holding Spirits earns achievement pop-ups that cover the top bar on a phone; they are not what is tested here.)
+    await page.addStyleTag({ content: '#toast-root, #coach-root { display: none !important; }' });
     // Fill every Spirit slot (the most a run can reach: 5 + both Shelf Charters). Their details must stay on screen,
     // both as the hover box on the Loom and as the upgrade / sell box in the market.
     await page.evaluate(() => {
