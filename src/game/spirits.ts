@@ -187,7 +187,7 @@ export const SPIRITS: SpiritDef[] = [
     id: 'ox_driver', name: 'Ox-Cart Driver', glyph: '⚒', rarity: 'uncommon', cost: 6, suit: 'knot', rank: 1,
     impact: 'Scaling', trigger: 'When scored', flavor: 'Slow start. Never stops.',
     desc: (l, n) => `Each time it scores, gains +${lv(l, [1, 2, 3])} Mult, then gives its Mult. (Now +${n})`,
-    onScored: (c, s, cell) => { s.spirit!.n += L(s, [1, 2, 3]); c.addMult(s.spirit!.n, { cell }); },
+    onScored: (c, s, cell) => { const g = L(s, [1, 2, 3]); s.spirit!.n += g; c.addMult(s.spirit!.n, { cell, fx: 'grow', gain: g }); },
   },
   {
     id: 'ferryman', name: 'Ferryman', glyph: '⌓', rarity: 'uncommon', cost: 6, suit: 'moon', rank: 9,
@@ -265,7 +265,7 @@ export const SPIRITS: SpiritDef[] = [
     impact: 'Scaling', trigger: 'When scored', flavor: 'Every pattern was once a constellation.',
     desc: (l) => `Each time it scores: 1 in ${lv(l, [5, 4, 3])} chance to level up that line's pattern permanently.`,
     onScored: (c, s, cell, line) => {
-      if (int(c.run.rng, L(s, [5, 4, 3])) === 0) { c.run.levels[line.pattern]++; c.note(`${line.pattern} level up!`, { cell }); }
+      if (int(c.run.rng, L(s, [5, 4, 3])) === 0) { c.run.levels[line.pattern]++; c.note(`${line.pattern} level up!`, { cell, fx: 'grow', gain: 1 }); }
     },
   },
   {

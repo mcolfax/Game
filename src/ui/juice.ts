@@ -253,6 +253,7 @@ const SHAPES: Record<string, string> = {
   shard: 'M0 6l3-6l1 3l3 1z',
   ember: 'M3 0h1v2h1v1h1v2h-1v1h-3v-1h-1v-2h1v-1h1z',
   cross: 'M3 0h1v3h3v1h-3v3h-1v-3h-3v-1h3z',
+  arrow: 'M3 0h1v1h1v1h1v1h-2v3h-1v-3h-2v-1h1v-1h1z',
 };
 const EASE = 'cubic-bezier(.22,.8,.25,1)';
 /** Effects are drawn for a ~44px tile; scale distances up for the bigger tiles the game draws. */
@@ -619,4 +620,41 @@ export function transformFx(spiritEl: Element | null, targetEl: Element | null, 
   glowAt(to.x, to.y, 110 * sc, col, 0.9, arrive + 200, 560);
   ringAt(to.x, to.y, 40 * sc, col, arrive + 220, 3, 560);
   burst(to.x, to.y, 8, 30 * sc, ['star', 'dia', 'mote'], ['#fff6d0', col], arrive + 220, 8 * Math.round(sc), 'fly', 700);
+}
+
+// ---------------------------------------------------------------- Scaling and Collector tolls
+
+function floatText(x: number, y: number, text: string, color: string, delay: number, rise = 36) {
+  const d = box(`left:${x}px;top:${y}px;transform:translate(-50%,-50%);font:700 20px/1 var(--mono, monospace);color:${color};text-shadow:0 2px 0 #06040e,0 0 10px ${color}99;white-space:nowrap`, 84);
+  d.textContent = text;
+  put(d, [{ opacity: 0, transform: 'translate(-50%,-30%) scale(.6)' }, { opacity: 1, transform: 'translate(-50%,-70%) scale(1.15)', offset: 0.2 }, { opacity: 1, transform: `translate(-50%,-${70 + rise * 0.6}%) scale(1)`, offset: 0.7 }, { opacity: 0, transform: `translate(-50%,-${70 + rise}%) scale(1)` }], 1000, delay, 'ease-out');
+}
+
+/** A scaling Spirit Tile just got stronger: it stretches taller, its pips light up in turn and gold arrows climb off it. */
+export function growFx(el: Element | null, gain: number, q: number) {
+  if (!el || q <= 0) return;
+  if (reducedMotion()) { fxBlink(el); return; }
+  const { x, y, w, h } = geo(el), sc = scaleFor(w), col = '#7dffb0';
+  tileOf(el)?.animate([{ transform: 'scale(1,1)', transformOrigin: '50% 100%' }, { transform: 'scale(.9,1.22)', transformOrigin: '50% 100%', offset: 0.3 }, { transform: 'scale(1.06,.94)', transformOrigin: '50% 100%', offset: 0.55 }, { transform: 'scale(1,1)', transformOrigin: '50% 100%' }], { duration: 640, delay: 60, easing: EASE });
+  el.querySelectorAll('.pips i').forEach((p, i) => (p as HTMLElement).animate([{ transform: 'scale(1)', filter: 'brightness(1)' }, { transform: 'scale(1.9)', filter: 'brightness(2.2)', offset: 0.4 }, { transform: 'scale(1)', filter: 'brightness(1)' }], { duration: 420, delay: 140 + i * 110, easing: 'ease-out' }));
+  glowAt(x, y, 110 * sc, col, 0.6, 80, 640);
+  for (let i = 0; i < 3; i++) sprite('arrow', x + (i - 1) * 18 * sc, y + h * 0.25, 16 * Math.round(sc), i === 1 ? '#fff6d0' : col, 0, -Math.round((46 + i * 12) * sc), 0, 100 + i * 120, 760, 'rise');
+  ringAt(x, y + h * 0.3, 34 * sc, col, 140, 2, 560);
+  if (gain) floatText(x, y - h * 0.55, `+${gain}`, '#fff6d0', 260);
+}
+
+/** A Collector takes gold: coins stream from the purse to the Collector, the purse flinches and the cost floats away red. */
+export function tollFx(purse: Element | null, collector: Element | null, amount: number) {
+  if (!purse || amount <= 0) return;
+  if (reducedMotion()) { fxBlink(purse); return; }
+  const a = geo(purse), b = collector ? geo(collector) : { x: a.x - 120, y: a.y - 80, w: 40, h: 40, l: 0, t: 0 };
+  const n = Math.max(3, Math.min(8, amount * 2));
+  for (let i = 0; i < n; i++) arcSprite('coin', a.x, a.y, 20, '#ffc24a', b.x - a.x, b.y - a.y, -50 - (i % 3) * 14, 200 + i * 40, i * 70, 620);
+  (purse as HTMLElement).animate([{ transform: 'translateX(0)', color: '#ff6a5a' }, { transform: 'translateX(-5px)', offset: 0.1 }, { transform: 'translateX(5px)', offset: 0.22 }, { transform: 'translateX(-3px)', offset: 0.34 }, { transform: 'translateX(0)', color: 'inherit' }], { duration: 520, easing: 'ease-out' });
+  floatText(a.x, a.y - 14, `-$${amount}`, '#ff6a5a', 0, 40);
+  const landed = 70 * (n - 1) + 620;
+  const bt = collector as HTMLElement | null;
+  bt?.animate([{ transform: 'scale(1)', filter: 'brightness(1)' }, { transform: 'scale(1.22) rotate(-4deg)', filter: 'brightness(1.9) drop-shadow(0 0 8px #ffc24a)', offset: 0.25 }, { transform: 'scale(.96) rotate(2deg)', offset: 0.55 }, { transform: 'scale(1)', filter: 'brightness(1)' }], { duration: 640, delay: landed - 200, easing: EASE });
+  ringAt(b.x, b.y, 34, '#ffc24a', landed - 180, 3, 560);
+  burst(b.x, b.y, 6, 26, ['coin', 'mote'], ['#ffc24a', '#fff6d0'], landed - 180, 7, 'fly', 600);
 }

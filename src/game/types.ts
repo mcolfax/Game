@@ -66,6 +66,8 @@ export interface Src {
   handTileId?: number;
   /** Which signature animation to play for this event (edition, seal, glass); see specialFx in main.ts. */
   fx?: string;
+  /** How much a scaling Spirit Tile just grew by (shown by the growth effect). */
+  gain?: number;
 }
 
 export interface ScoreEvent extends Src {

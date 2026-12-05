@@ -23,7 +23,7 @@ import { evaluateAchievements, type AchDef } from './game/achievements';
 import { saveProfile, saveRun, loadRun, clearRun, recordRunEnd, markSeen, noteProgress, defaultProfile, checkProfileUnlocks, type UnlockNote } from './game/profile';
 import { lockedContent, isUnlocked, KIND_LABEL } from './game/unlocks';
 import { sfx, setMuted, preloadMusic, startMusic, ensureAudio, stopMusic, setMood, duckMusic, musicState, soundTest } from './ui/audio';
-import { shake, traceLine, callout, calloutBelow, coinBurst, paidStamp, hitPulse, spiritFx, trinketFx, editionFx, sealFx, wildFx, transformFx, goldSwipeFx, ghostFx, glassFx, xmultFx, fortuneCast, playMoonLedger, LINE_CELLS } from './ui/juice';
+import { shake, traceLine, callout, calloutBelow, coinBurst, paidStamp, hitPulse, spiritFx, trinketFx, editionFx, sealFx, wildFx, transformFx, growFx, tollFx, goldSwipeFx, ghostFx, glassFx, xmultFx, fortuneCast, playMoonLedger, LINE_CELLS } from './ui/juice';
 import { startReveal, skipReveal, placeRevealFx } from './ui/pack-reveal';
 import { COLOR_ORDER } from './ui/colorblind';
 import { applyA11y, markRarity } from './ui/a11y';
@@ -567,12 +567,16 @@ function doBurn() {
   const r = S.run;
   if (!r || S.ui.animating) return;
   const idxs = S.ui.selected.map((id) => r.hand.findIndex((t) => t.id === id)).filter((i) => i >= 0);
+  const sweepers = r.grid.map((t) => (t?.spirit ? t.spirit.n : -1));
+  const goldBefore = r.gold;
   if (!burn(r, idxs)) { sfx.error(); return; }
   S.ui.selected = [];
   tutEvent('burn');
   sfx.burn();
   S.ui.justSpent = 'b';
   render();
+  r.grid.forEach((t, i) => { if (t?.spirit && sweepers[i] >= 0 && t.spirit.n > sweepers[i]) growFx($(`[data-cell="${i}"]`), t.spirit.n - sweepers[i], 1); });
+  if (goldBefore > r.gold) tollFx($('#gold'), $('.boss .bg') ?? $('.hour-card'), goldBefore - r.gold);
 }
 
 // ---------------------------------------------------------------- scoring animation
@@ -618,13 +622,15 @@ function specialFx(ev: ScoreEvent, target: Element | null, chipsEl: Element | nu
   const seal = ev.fx?.startsWith('seal-') ? ev.fx.slice(5) : '';
   const money = ev.tone === 'gold' && ev.cell !== undefined && !seal && !spiritBeat;
   const wild = !!ev.wildAs && spiritBeat;
-  const special = spiritBeat || wild || trinketBeat || !!edition || !!seal || money || !!ev.again || ev.tone === 'xmult';
+  const grow = ev.fx === 'grow';
+  const special = spiritBeat || wild || grow || trinketBeat || !!edition || !!seal || money || !!ev.again || ev.tone === 'xmult';
   if (!special) return;
   const n = tallyFx.specials++;
   const q = n < 2 ? 1 : n < 12 ? 0.6 : 0;
   if (q <= 0) return;
   if (spiritBeat) spiritFx(target, SPIRIT_BY_ID[sp!.spirit!.id].rarity, q, chipsEl);
   if (wild) wildFx(target, ev.wildAs!, q);
+  if (grow) growFx(target, ev.gain ?? 0, q);
   if (trinketBeat) trinketFx(target, ev.tone === 'chips' ? chipsEl : ev.tone === 'gold' ? $('#gold') : multEl, q);
   if (edition) editionFx(target, edition, q, multEl, chipsEl);
   if (seal) sealFx(target, seal, q);
@@ -775,12 +781,15 @@ async function doTally() {
   await sleep((paid ? 900 : 450) / sp);
   duckMusic(false);
   document.documentElement.classList.remove('tallying');
+  const goldBefore = r.gold;
   applyTally(r, res);
+  const tollPaid = goldBefore + res.gold - r.gold;
   tutEvent('tally');
   S.ui.lastTotal = res.total;
   S.ui.justSpent = 't';
   S.ui.animating = false;
   render();
+  if (tollPaid > 0) tollFx($('#gold'), $('.boss .bg') ?? $('.hour-card'), tollPaid);
   const phase = r.phase as RunState['phase'];
   if (phase === 'reward') sfx.win();
   else if (phase === 'gameover') sfx.lose();
