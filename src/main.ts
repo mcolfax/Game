@@ -230,6 +230,7 @@ function setOption(key: string, val: string): void {
     case 'contrast': S.ui.contrast = val === 'on'; break;
     case 'crisp': S.ui.crisp = val === 'on'; refitStage(); break;
     case 'marks': S.ui.marks = val === 'on'; break;
+    case 'swapXY': S.ui.swapXY = val === 'on'; break;
     case 'inspect': if (val === 'hover' || val === 'tap') { S.ui.inspect = val; inspected = ''; hideTip(); } break;
     case 'textSize': if (val === 'auto' || val === 'large' || val === 'normal') { S.ui.textSize = val; refitStage(); } break;
     case 'fullscreen': void setFullscreen(val === 'on').then(syncFullscreen); return;

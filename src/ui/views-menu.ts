@@ -489,7 +489,8 @@ export function settingsModal(): string {
       ${setRow('Sound effects', 'Plucks, chimes and coins.', 'sound', onOff, b(!S.ui.muted))}
       <div class="set-row sound-check"><div class="set-text"><b>Sound check</b><small class="muted" data-sound-diag>${audioDiag()}</small></div><button class="btn" data-act="sound-test">Test sound</button></div>
       <h3>Play</h3>
-      ${setRow('Game speed', 'How fast scoring plays out.', 'speed', [['1', 'Normal'], ['2', 'Fast'], ['4', 'Fastest']], String(S.ui.speed))}`,
+      ${setRow('Game speed', 'How fast scoring plays out.', 'speed', [['1', 'Normal'], ['2', 'Fast'], ['4', 'Fastest']], String(S.ui.speed))}
+      ${setRow('Swap X / Y buttons', 'Controller: Y should Burn and X should Tally. Turn this on if yours are the other way round.', 'swapXY', onOff, b(S.ui.swapXY))}`,
     display: `${canFullscreen() && !isPhone() && !isHandheld() ? setRow('Fullscreen', 'Fill the screen.', 'fullscreen', onOff, b(S.ui.fullscreen)) : ''}
       ${!isPhone() ? setRow('Text size', 'Automatic grows text on big screens.', 'textSize', [['auto', 'Automatic'], ['normal', 'Standard'], ['large', 'Large']], S.ui.textSize) : ''}
       ${setRow('Font', 'Plain is a very legible typeface for all text.', 'font', [['normal', 'Game'], ['plain', 'Plain']], S.ui.font)}

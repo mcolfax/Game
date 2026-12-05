@@ -9,6 +9,8 @@
 //   Up / Down past the last (first) option of a menu or sheet wraps round to the first (last)
 // Works on every screen, because every interactive element carries a `data-act`.
 
+import { S } from './store';
+
 const FOCUSABLE = '[data-act]:not([disabled]):not(.overlay):not([data-act="close-bg"])';
 const STICK = 0.5;
 const REPEAT_DELAY = 320;
@@ -226,11 +228,10 @@ function poll(now: number): void {
     edge(`b${BTN.A}`, b(BTN.A), false, () => pressA(now), now);
     watchA(b(BTN.A), now);
     edge(`b${BTN.B}`, b(BTN.B), false, () => key('Escape'), now);
-    // A pad that isn't in the browser's "standard" layout (the Steam Deck under Linux can be one) numbers its
-    // face buttons in the raw order, which puts Y at 2 and X at 3: swap them so X still tallies and Y burns.
-    const raw = pad.mapping === ''; // the browser reports "standard" or an empty string
-    edge(`b${BTN.X}`, b(raw ? BTN.Y : BTN.X), false, () => key(' '), now);
-    edge(`b${BTN.Y}`, b(raw ? BTN.X : BTN.Y), false, () => key('b'), now);
+    // Settings > Swap X / Y, for a Deck whose layer above the browser has the two the wrong way round.
+    const sw = S.ui.swapXY;
+    edge(`b${BTN.X}`, b(sw ? BTN.Y : BTN.X), false, () => key(' '), now);
+    edge(`b${BTN.Y}`, b(sw ? BTN.X : BTN.Y), false, () => key('b'), now);
     edge(`b${BTN.LB}`, b(BTN.LB), true, () => cycleHand(-1), now);
     edge(`b${BTN.RB}`, b(BTN.RB), true, () => cycleHand(1), now);
     edge(`b${BTN.START}`, b(BTN.START), false, pause, now);
