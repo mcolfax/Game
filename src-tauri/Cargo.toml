@@ -10,6 +10,11 @@ rust-version = "1.92"
 
 # See more keys and their definitions at https://doc.rust-lang.org/cargo/reference/manifest.html
 
+[features]
+# The Steam build (docs/steam.md): achievements and Steam Cloud through the Steamworks SDK. Off for every other build,
+# which then needs no Steam files.
+steam = ["dep:steamworks"]
+
 [lib]
 name = "app_lib"
 crate-type = ["staticlib", "cdylib", "rlib"]
@@ -26,3 +31,5 @@ tauri-plugin-log = "2"
 tauri-plugin-updater = "2"
 tauri-plugin-process = "2"
 tauri-plugin-dialog = "2"
+# Dynamically loads the Steam client library, which the Steam build ships next to the game (scripts/steam-stage.mjs).
+steamworks = { version = "0.13", optional = true }

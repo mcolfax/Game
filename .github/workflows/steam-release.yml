@@ -1,0 +1,275 @@
+# Builds the Steam version of the game (Windows, Mac, Linux) and uploads it to Steam with SteamPipe.
+#
+# Run it by hand: Actions → "Steam release" → Run workflow. Nothing happens on a push.
+# It builds the version in package.json (bump it first with `npm run release -- 0.9.30`, as for a normal release).
+#
+# The upload goes to a Steam branch that is set live right away (default: "beta"). Steam never lets a script set
+# the "default" branch live: when the beta looks right, press "Set build live on branch: default" on the Steamworks
+# site (Your app → SteamPipe → Builds). Leave the branch empty to upload without setting anything live.
+#
+# One-time setup (Settings → Secrets and variables → Actions), see docs/steam.md:
+#   Variables: STEAM_APP_ID, STEAM_DEPOT_WINDOWS, STEAM_DEPOT_MACOS, STEAM_DEPOT_LINUX
+#   Secrets:   STEAM_USERNAME, STEAM_PASSWORD, STEAM_SHARED_SECRET   (a dedicated build account, see docs/steam.md)
+name: Steam release
+
+on:
+  workflow_dispatch:
+    inputs:
+      branch:
+        description: 'Steam branch to set live after uploading (never "default"). Empty: upload only.'
+        default: beta
+        type: string
+      description:
+        description: Build description shown in Steamworks (the version is added for you)
+        default: ''
+        type: string
+
+permissions:
+  contents: read
+
+concurrency:
+  group: steam-release
+  cancel-in-progress: false
+
+env:
+  # The Steam build: the page talks to Steam (achievements, cloud saves) and never updates itself.
+  VITE_STEAM: '1'
+  # Compiled into the game, so a copy started outside Steam relaunches through Steam.
+  STEAM_APP_ID: ${{ vars.STEAM_APP_ID }}
+
+jobs:
+  # Fail in a second, not after twenty minutes of building, when something is not set up yet.
+  check:
+    runs-on: ubuntu-latest
+    outputs:
+      version: ${{ steps.v.outputs.version }}
+    steps:
+      - uses: actions/checkout@v4
+      - id: v
+        env:
+          BRANCH: ${{ inputs.branch }}
+          HAVE_USERNAME: ${{ secrets.STEAM_USERNAME != '' }}
+          HAVE_PASSWORD: ${{ secrets.STEAM_PASSWORD != '' }}
+          HAVE_SECRET: ${{ secrets.STEAM_SHARED_SECRET != '' }}
+          APP: ${{ vars.STEAM_APP_ID }}
+          D_WIN: ${{ vars.STEAM_DEPOT_WINDOWS }}
+          D_MAC: ${{ vars.STEAM_DEPOT_MACOS }}
+          D_LIN: ${{ vars.STEAM_DEPOT_LINUX }}
+        run: |
+          missing=""
+          for pair in "STEAM_APP_ID:$APP" "STEAM_DEPOT_WINDOWS:$D_WIN" "STEAM_DEPOT_MACOS:$D_MAC" "STEAM_DEPOT_LINUX:$D_LIN"; do
+            [ -n "${pair#*:}" ] || missing="$missing variable ${pair%%:*};"
+          done
+          [ "$HAVE_USERNAME" = true ] || missing="$missing secret STEAM_USERNAME;"
+          [ "$HAVE_PASSWORD" = true ] || missing="$missing secret STEAM_PASSWORD;"
+          [ "$HAVE_SECRET" = true ] || missing="$missing secret STEAM_SHARED_SECRET;"
+          if [ -n "$missing" ]; then echo "::error::Steam is not set up yet, missing:$missing See docs/steam.md."; exit 1; fi
+          if [ "$BRANCH" = default ]; then echo "::error::Steam does not let a script set the default branch live. Use a beta branch, then promote it on the Steamworks site."; exit 1; fi
+          echo "version=$(node -p "require('./package.json').version")" >> "$GITHUB_OUTPUT"
+
+  build-windows:
+    needs: check
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: npm
+      - uses: dtolnay/rust-toolchain@stable
+      - uses: swatinem/rust-cache@v2
+        with:
+          workspaces: src-tauri -> target
+      - run: npm ci
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Generate app icons
+        shell: bash
+        run: |
+          pip install pillow numpy
+          npm run tauri icon art/app-icon.png
+      # --no-bundle: Steam wants the plain game folder, not an installer.
+      - name: Build
+        run: npx tauri build --features steam --no-bundle --config src-tauri/tauri.steam.conf.json
+      - name: Stage the depot
+        shell: bash
+        run: |
+          node scripts/steam-stage.mjs windows depot
+          test -f depot/steam_api64.dll && test -f depot/debt-to-the-moon.exe
+          tar -czf depot-windows.tar.gz -C depot .
+      - uses: actions/upload-artifact@v4
+        with:
+          name: steam-depot-windows
+          path: depot-windows.tar.gz
+          retention-days: 7
+
+  build-linux:
+    needs: check
+    runs-on: ubuntu-22.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: npm
+      - uses: dtolnay/rust-toolchain@stable
+      - uses: swatinem/rust-cache@v2
+        with:
+          workspaces: src-tauri -> target
+      - name: Linux build libraries
+        run: |
+          sudo apt-get update
+          # Same as the normal release: the AppImage bundles GStreamer so the Steam Deck can play the music.
+          sudo apt-get install -y libwebkit2gtk-4.1-dev libappindicator3-dev librsvg2-dev patchelf \
+            gstreamer1.0-plugins-base gstreamer1.0-plugins-good
+      - run: npm ci
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Generate app icons
+        run: |
+          pip install pillow numpy
+          npm run tauri icon art/app-icon.png
+      # The game loads Steam's library at run time. The AppImage bundler copies in every library it finds the game
+      # needing, so point it at Steam's copy (the one inside the steamworks crate) and it bundles that too.
+      - name: Build
+        run: |
+          steam_lib="$(node scripts/steam-stage.mjs redist linux)"
+          export LD_LIBRARY_PATH="$steam_lib${LD_LIBRARY_PATH:+:$LD_LIBRARY_PATH}"
+          npx tauri build --features steam --bundles appimage --config src-tauri/tauri.steam.conf.json
+      - name: Stage the depot
+        run: |
+          node scripts/steam-stage.mjs linux depot
+          # The whole point of the Steam build: Steam's library must be inside the AppImage, or the game starts
+          # without Steam (no achievements, no cloud saves) and fails to launch at all if the loader cannot find it.
+          (cd "$RUNNER_TEMP" && "$GITHUB_WORKSPACE/depot/DebtToTheMoon.AppImage" --appimage-extract > /dev/null)
+          find "$RUNNER_TEMP/squashfs-root" -name 'libsteam_api.so' | tee found.txt
+          test -s found.txt || { echo "::error::libsteam_api.so is not inside the AppImage."; exit 1; }
+          tar -czf depot-linux.tar.gz -C depot .
+      - uses: actions/upload-artifact@v4
+        with:
+          name: steam-depot-linux
+          path: depot-linux.tar.gz
+          retention-days: 7
+
+  build-macos:
+    needs: check
+    runs-on: macos-latest
+    steps:
+      - uses: actions/checkout@v4
+      # The Mac icon (src-tauri/icons/icon.icon) is compiled by actool, which needs Xcode 26 (as in the normal release).
+      - name: Select Xcode 26
+        run: |
+          x=$(ls -d /Applications/Xcode_26*.app 2>/dev/null | sort -V | tail -n1)
+          if [ -n "$x" ]; then sudo xcode-select -s "$x"; else echo "::warning::Xcode 26 not found; the Mac icon will show on a grey tile."; fi
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: npm
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          targets: aarch64-apple-darwin,x86_64-apple-darwin
+      - uses: swatinem/rust-cache@v2
+        with:
+          workspaces: src-tauri -> target
+      - run: npm ci
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Generate app icons
+        run: |
+          pip install pillow numpy
+          npm run tauri icon art/app-icon.png
+      - name: Build
+        run: npx tauri build --features steam --target universal-apple-darwin --bundles app --config src-tauri/tauri.steam.conf.json
+      - name: Stage the depot
+        run: |
+          node scripts/steam-stage.mjs macos depot
+          app="depot/Debt to the Moon.app"
+          test -f "$app/Contents/MacOS/libsteam_api.dylib"
+          exe="$app/Contents/MacOS/$(/usr/libexec/PlistBuddy -c 'Print :CFBundleExecutable' "$app/Contents/Info.plist")"
+          # The game must look for Steam's library beside itself, which is where it was just put.
+          otool -L "$exe" | tee deps.txt
+          grep -q '@loader_path/libsteam_api.dylib' deps.txt
+          # Adding a file broke the app's signature. Steam installs are not quarantined, so the ad-hoc signature the
+          # build uses is enough; it only has to be valid.
+          codesign --force --deep --sign - "$app"
+          codesign --verify --deep --strict "$app"
+          lipo -info "$exe"
+          tar -czf depot-macos.tar.gz -C depot .
+      - uses: actions/upload-artifact@v4
+        with:
+          name: steam-depot-macos
+          path: depot-macos.tar.gz
+          retention-days: 7
+
+  upload:
+    needs: [check, build-windows, build-linux, build-macos]
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: steam-depot-*
+          path: artifacts
+      # tar keeps the executable bits (the AppImage, the Mac app) that Steam needs on Linux and Mac.
+      - name: Unpack the depots
+        run: |
+          for p in windows macos linux; do
+            mkdir -p "content/$p"
+            tar -xzf "artifacts/steam-depot-$p/depot-$p.tar.gz" -C "content/$p"
+          done
+          find content -maxdepth 2 | sort
+      - name: Write the SteamPipe scripts
+        env:
+          STEAM_DEPOT_WINDOWS: ${{ vars.STEAM_DEPOT_WINDOWS }}
+          STEAM_DEPOT_MACOS: ${{ vars.STEAM_DEPOT_MACOS }}
+          STEAM_DEPOT_LINUX: ${{ vars.STEAM_DEPOT_LINUX }}
+          STEAM_BRANCH: ${{ inputs.branch }}
+          STEAM_DESC: v${{ needs.check.outputs.version }} ${{ inputs.description }} (${{ github.sha }})
+        run: |
+          node scripts/steam-vdf.mjs content steam-work
+          cat steam-work/app_build.vdf
+      - name: Install steamcmd
+        run: |
+          # steamcmd is a 32-bit program.
+          sudo dpkg --add-architecture i386
+          sudo apt-get update
+          sudo apt-get install -y lib32gcc-s1
+          mkdir -p steamcmd
+          curl -fsSL https://steamcdn-a.akamaihd.net/client/installer/steamcmd_linux.tar.gz | tar -xz -C steamcmd
+          steamcmd/steamcmd.sh +quit
+      - name: Upload to Steam
+        env:
+          STEAM_USERNAME: ${{ secrets.STEAM_USERNAME }}
+          STEAM_PASSWORD: ${{ secrets.STEAM_PASSWORD }}
+          STEAM_SHARED_SECRET: ${{ secrets.STEAM_SHARED_SECRET }}
+        run: |
+          echo "::add-mask::$STEAM_PASSWORD"
+          code=$(node scripts/steam-totp.mjs)
+          echo "::add-mask::$code"
+          set +e
+          steamcmd/steamcmd.sh +login "$STEAM_USERNAME" "$STEAM_PASSWORD" "$code" \
+            +run_app_build "$PWD/steam-work/app_build.vdf" +quit 2>&1 | tee steam.log
+          status=${PIPESTATUS[0]}
+          set -e
+          # steamcmd can exit 0 after a failed upload, so read its words as well as its exit code.
+          # (Not just "Failed": steamcmd prints harmless lines such as "Failed to init SDL priority manager".)
+          if [ "$status" -ne 0 ] || grep -qE 'ERROR!|Login Failure|FAILED login' steam.log; then
+            echo "::error::The Steam upload failed (steamcmd exit code $status). See the log above."
+            exit 1
+          fi
+          grep -E 'Successfully finished AppID' steam.log || echo "::warning::steamcmd did not report a finished build. Check the Builds page on Steamworks."
+      - name: What now
+        env:
+          branch: ${{ inputs.branch }}
+        run: |
+          if [ -n "$branch" ]; then
+            echo "Uploaded and set live on the '$branch' branch. To release it to everyone, set the build live on 'default' on the Steamworks site (Your app → SteamPipe → Builds)."
+          else
+            echo "Uploaded, not set live. Choose a branch for it on the Steamworks site (Your app → SteamPipe → Builds)."
+          fi

@@ -129,8 +129,7 @@ public release, and Steam installs don't show these warnings.
   other; F11 or the main menu's Fullscreen toggle switches it back. The main menu also has Quit.
 - Any window size or shape fits without scrolling (the game is scaled to fit; see `src/ui/stage.ts`).
 
-## Later, for Steam
+## Steam
 
-- A Steamworks binding (for example the `steamworks` Rust crate) for achievements, cloud saves and
-  leaderboards. Achievement ids already use Steam's `ACH_` style.
-- Upload the build from step 3 with SteamPipe once there is a Steam app id.
+The Steam build (achievements, Steam Cloud, no self-update) and its upload workflow are described in
+[steam.md](steam.md). Leaderboards are not done yet.

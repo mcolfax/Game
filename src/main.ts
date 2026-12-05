@@ -3,6 +3,7 @@ import './fonts.css';
 import { initStage, refitStage } from './ui/stage';
 import { fitPopovers } from './ui/popfit';
 import { initUpdater, checkAtLaunch, applyAtLaunch, isBootUpdating } from './ui/updater';
+import { initSteam, steamUnlock, flushSteam } from './ui/steam';
 import { inApp, isFullscreen, setFullscreen, quitApp } from './ui/native';
 import './style.css';
 import { BOSS_BY_ID } from './game/bosses';
@@ -143,6 +144,7 @@ function announceUnlocks(list: UnlockNote[]) {
 }
 
 function announceAchievements(list: AchDef[]) {
+  void steamUnlock(list.map((a) => a.id)); // the Steam build also shows it in Steam (no-op elsewhere)
   for (const a of list) {
     sfx.unlock();
     toast(`<span class="ach-glyph">${a.glyph}\uFE0E</span><b>Achievement: ${a.name}</b><br><small>${a.desc}</small>`, 'achievement', 6000);
@@ -1159,6 +1161,9 @@ function boot() {
 // screen and the app relaunches (so the studio card is never seen twice); (2) otherwise the studio card, (3) the loading
 // screen (at least 4s, until fonts, art and music are loaded), (4) the menu.
 async function launch() {
+  // The Steam build: connect to Steam and merge the Steam Cloud save in before the menu is drawn. Never holds the
+  // game up for long, and does nothing in any other build.
+  await Promise.race([initSteam(S.profile), new Promise((r) => setTimeout(r, 3000))]);
   const update = await checkAtLaunch();
   if (update) {
     document.getElementById('studio')?.remove();
@@ -1175,3 +1180,4 @@ void launch().then(boot, boot);
 setTimeout(function waitThenBoot() { if (isBootUpdating()) setTimeout(waitThenBoot, 1000); else boot(); }, 30000);
 
 addEventListener('resize', () => requestAnimationFrame(fitPopovers));
+addEventListener('pagehide', flushSteam);

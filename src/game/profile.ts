@@ -95,8 +95,13 @@ export function loadProfile(): Profile {
   }
 }
 
+let saveHook: ((p: Profile) => void) | null = null;
+/** Run something after every profile save (the Steam build mirrors it to Steam Cloud). */
+export function setProfileSaveHook(fn: ((p: Profile) => void) | null): void { saveHook = fn; }
+
 export function saveProfile(p: Profile): void {
   try { localStorage.setItem(PROFILE_KEY, JSON.stringify(p)); } catch { /* ignore */ }
+  try { saveHook?.(p); } catch { /* never let a mirror break a save */ }
 }
 
 export function markSeen(p: Profile, kind: keyof Profile['seen'], id: string): boolean {

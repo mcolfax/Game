@@ -23,7 +23,8 @@ let banner: HTMLElement | null = null;
 let lastCheck = 0;
 let bootUpdating = false;
 
-const enabled = inApp && !import.meta.env.DEV;
+// The Steam build is updated by Steam, never by the game itself.
+const enabled = inApp && !import.meta.env.DEV && import.meta.env.VITE_STEAM !== '1';
 const esc = (s: string) => s.replace(/[&<>"']/g, (c) => `&#${c.charCodeAt(0)};`);
 
 /** True while the launch check or download is running (the loading screen must not give up on it). */
