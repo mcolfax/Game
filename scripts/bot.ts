@@ -9,6 +9,7 @@ import { FORTUNE_BY_ID } from '../src/game/fortunes';
 import { scoreTally, projectTally } from '../src/game/scoring';
 import { SPIRIT_BY_ID } from '../src/game/spirits';
 import { TRINKET_BY_ID } from '../src/game/trinkets';
+import { BOSS_BY_ID } from '../src/game/bosses';
 import { makeRng, next, type Rng } from '../src/game/rng';
 import type { PatternId, RunState, Tile } from '../src/game/types';
 
@@ -300,7 +301,8 @@ export function playRun(seed: string, satchelId: string, debt: number, botSeed =
   };
   let guard = 0;
   while (guard++ < 2000) {
-    if (forceBoss && run.hour < 2 && run.night < 8) run.bossId = forceBoss;
+    // Finale Collectors only come on Night 8, so forcing one leaves the earlier nights alone.
+    if (forceBoss && run.hour < 2 && (BOSS_BY_ID[forceBoss]?.finale ? run.night === 8 : run.night < 8)) run.bossId = forceBoss;
     if (run.phase === 'play') {
       const res = playTally(run);
       for (const l of res.lines) patternCount[l.pattern] = (patternCount[l.pattern] ?? 0) + 1;

@@ -496,6 +496,7 @@ Balance is tested with a bot that plays complete runs: `npm run balance`, about 
 - Collectors are picked uniformly, so the spread in the report's death counts was lethality, not frequency. A higher `TARGET_MULT` means a *bigger* target (harder).
 - Too deadly: Spider 12.8% (0.55 to 0.4: 6.6%), Parrot 12.4% (0.6 to 0.42: 6.3%), Ox 9.3% (0.85 to 0.75: 6.4%), Hollow Monk 7.6% (none to 0.9: 5.5%).
 - Too soft: Hawker 0.8% (none to 1.3: 5.0%) and Tide 1.3% (none to 1.25: 4.7%); their descriptions now say "Asks for N% more".
+- Finales (`scripts/finale-probe.ts`, 300 runs, 88 reached Night 8): with the blind bot the Eclipse beat 51% of the runs that reached it, against 28% for the Moon Herself and the Blood Moon. Its multiplier went from 0.33 to 0.24, now 28% (0.27 gave 38%, 0.22 gave 23%).
 - The bot still ignores the Fog's hidden suits only partly (it plays blind but averages), and people can avoid Parrot repeats, so treat Parrot and Fog as slightly easier for humans than shown.
 
 **Known limits**
