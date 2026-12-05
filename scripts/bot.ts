@@ -38,6 +38,11 @@ function evalGrid(run: RunState): number {
   return projectTally(run).total;
 }
 
+/** Bot play styles. `reckless` overspends (tests the tithe); `legend` hunts Legendary Spirits (tests those). */
+export type BotProfile = 'standard' | 'reckless' | 'legend';
+
+const SUITS = ['moon', 'coin', 'knot'] as const;
+
 let ghostId = -1;
 const ghost = (): Tile => ({ id: ghostId--, suit: 'omen', rank: 0, enh: 'none', edition: 'base' });
 
@@ -60,6 +65,8 @@ function bestMove(run: RunState): [number, number] | null {
   // Keep "while held" spirits in hand unless they are all we have.
   // The Masked Guest: Spirits in hand look plain, so a fair bot judges them as plain tiles.
   const masked = !!activeBoss(run)?.maskSpirits;
+  // The Fog / Eclipse: suits in hand are hidden, so a fair bot judges a plain tile by the average over its possible suits.
+  const fogged = !!activeBoss(run)?.hideSuits;
   const seen = (t: Tile): Tile => (masked && t.spirit ? { ...t, spirit: undefined, enh: 'none', edition: 'base', seal: undefined } : t);
   const playable = run.hand.map((t, i) => i).filter((i) => masked || !isHeldSpirit(run.hand[i]));
   const choices = playable.length ? playable : run.hand.map((_, i) => i);
@@ -71,9 +78,16 @@ function bestMove(run: RunState): [number, number] | null {
     const key = t.spirit ? `s${t.id}` : `${t.suit}${t.rank}${t.enh}${t.edition}`;
     if (tried.has(key)) continue;
     tried.add(key);
+    const blind = fogged && !t.spirit && t.suit !== 'omen';
     for (const c of open) {
-      run.grid[c] = t;
-      const v = valueOf(run);
+      let v: number;
+      if (blind) {
+        v = 0;
+        for (const suit of SUITS) { run.grid[c] = { ...t, suit }; v += valueOf(run) / SUITS.length; }
+      } else {
+        run.grid[c] = t;
+        v = valueOf(run);
+      }
       run.grid[c] = null;
       if (v > bestV) { bestV = v; best = [h, c]; }
     }
@@ -163,8 +177,11 @@ export function playTally(run: RunState) {
 const SPIRIT_TIER = { common: 3, uncommon: 4, rare: 5.5, legendary: 7.5 } as const;
 const TRINKET_TIER = { common: 3, uncommon: 4, rare: 5.5 } as const;
 
+let profile: BotProfile = 'standard';
+
 function reserve(run: RunState): number {
   // Next shop is before run.hour; the tithe falls due after hour 2 of this night.
+  if (profile === 'reckless') return 0;
   const tithe = titheFor(run, run.night);
   return run.hour === 2 ? tithe : run.hour === 1 ? Math.ceil(tithe * 0.6) : Math.ceil(tithe * 0.3);
 }
@@ -219,6 +236,7 @@ function shop(run: RunState, r: Rng, favPatterns: PatternId[], rec: RunRecord) {
       if (it.kind === 'spirit') {
         const d = SPIRIT_BY_ID[it.tile!.spirit!.id];
         v = SPIRIT_TIER[d.rarity] + (run.bag.some((t) => t.spirit?.id === d.id) ? 2 : 0);
+        if (profile === 'legend' && d.rarity === 'legendary') v += 10;
       } else if (it.kind === 'trinket') {
         v = TRINKET_TIER[TRINKET_BY_ID[it.trinketId!].rarity];
       } else if (it.kind === 'star') {
@@ -235,9 +253,10 @@ function shop(run: RunState, r: Rng, favPatterns: PatternId[], rec: RunRecord) {
       return { i, v: v * noise() };
     }).sort((a, b) => b.v - a.v);
     for (const { i, v } of scored) {
-      if (v < 2) continue;
+      if (v < (profile === 'reckless' ? 1 : 2)) continue;
       const it = run.shop[i];
-      if (run.gold - it.cost < reserve(run)) continue;
+      const hunted = profile === 'legend' && it.kind === 'spirit' && SPIRIT_BY_ID[it.tile!.spirit!.id].rarity === 'legendary';
+      if (run.gold - it.cost < (hunted ? 0 : reserve(run))) continue;
       if (!checkBuy(run, i).ok) continue;
       if (buy(run, i)) {
         if (it.kind === 'spirit') rec.bought.push('s:' + it.tile!.spirit!.id);
@@ -252,7 +271,9 @@ function shop(run: RunState, r: Rng, favPatterns: PatternId[], rec: RunRecord) {
     }
     // One reroll when rich and there is room.
     const room = run.trinkets.length < trinketSlots(run) || spirits(run).length < 5;
-    if (round === 0 && room && run.gold - run.rerollCost >= reserve(run) + 10) reroll(run);
+    if (profile === 'legend' && run.night >= 3 && run.gold - run.rerollCost >= reserve(run) + 4 && round < 1) reroll(run);
+    else if (profile === 'reckless' && run.gold >= run.rerollCost && round < 1) reroll(run);
+    else if (round === 0 && room && run.gold - run.rerollCost >= reserve(run) + 10) reroll(run);
     else break;
   }
 }
@@ -260,7 +281,8 @@ function shop(run: RunState, r: Rng, favPatterns: PatternId[], rec: RunRecord) {
 // ---------------------------------------------------------------- full run
 
 /** `forceBoss`: every night before the last brings this Collector (scripts/collector-probe.ts). */
-export function playRun(seed: string, satchelId: string, debt: number, botSeed = 1, challenge?: string, forceBoss?: string): RunRecord {
+export function playRun(seed: string, satchelId: string, debt: number, botSeed = 1, challenge?: string, forceBoss?: string, style: BotProfile = 'standard'): RunRecord {
+  profile = style;
   const run = newRun({ seedText: seed, satchelId, debt, challenge });
   const r = makeRng(botSeed);
   const patternCount: Partial<Record<PatternId, number>> = {};
