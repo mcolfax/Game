@@ -68,7 +68,8 @@ export function traceLine(lineId: string, ms: number) {
   if (still) {
     for (const el of [bar, ...knots.map((n) => n.kn)]) el.animate([{ opacity: 1 }, { opacity: 0 }], fade);
   } else {
-    bar.animate([{ transform: 'scaleX(0)' }, { transform: 'scaleX(1)' }], { duration: dur, easing: 'steps(6)', fill: 'both' });
+    // Reveal with a clip, not a scale, so the dashes keep their size while the thread draws on.
+    bar.animate([{ clipPath: 'inset(0 100% 0 0)' }, { clipPath: 'inset(0 0 0 0)' }], { duration: dur, easing: 'steps(6)', fill: 'both' });
     bar.animate([{ backgroundPosition: '0 0' }, { backgroundPosition: '16px 0' }], { duration: 480, easing: 'steps(4)', iterations: Math.ceil((dur + 1000) / 480) });
     bar.animate([{ opacity: 1 }, { opacity: 0 }], fade);
     for (const { kn, at } of knots) {
