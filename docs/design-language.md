@@ -1,7 +1,7 @@
 # Debt to the Moon: Design Language (one page)
 
-Status: draft v1.
-This page supersedes the art sections of DESIGN.md and `art/market-style.md` (both describe looks that did not ship).
+Status: v2, brought in line with the live release **v0.9.29** (2026-12-05).
+The art section of DESIGN.md summarises this page, and `art/market-style.md` now points here (its old glossy-painted pilot did not ship).
 
 ## 1. Principle
 **A pixel-art night market, lit by lanterns, told as a wry folk tale.** Everything the player looks at is
@@ -9,12 +9,12 @@ hand-made-feeling and slightly worn: pixel art, hard edges, warm light on deep i
 neon, CRT or photoreal. When two choices conflict, the one closer to the Moon mascot wins.
 
 ## 2. Pixel grid and rendering
-- **One grid.** Item art is authored at 64×64 (sources 256×256 webp); the Moon at its own grid. Scale only by
+- **One grid.** Item art is generated as pixel art on roughly a 64-pixel grid and delivered as 256×256 webp (so one art pixel is about 4 px); the Moon has its own finer grid. Scale only by
   whole numbers and render with `image-rendering: pixelated`. Never smooth-scale pixel art.
 - **Outline:** 1 pixel, dark indigo-black (not pure black), on every sprite. Interior shading in 3 to 4 steps.
 - **Light:** warm from upper left, so highlights are cream or gold and shadows are indigo or plum.
 - **Silhouette first:** each item must read at 40 px. One focal object, centred, about 80% of the frame.
-- **Sets must match.** Packs (currently smoother and larger-pixel) need redrawing to this spec.
+- **Sets must match.** Trinkets, spirits, Collectors, charters, Fortunes, Stars, Tags and achievements match. The booster packs (252×276, about 6 px per art pixel) are still chunkier and need redrawing to this spec.
 
 ## 3. Type system (DECIDED: keep current fonts for now)
 Fraunces (display, prose) and JetBrains Mono (numerals, labels) stay. Two rounds of mocks are in `docs/design/type-options*.html` if this is revisited.
@@ -63,9 +63,13 @@ concrete nouns, one joke per line at most. Rules text is plain and exact: it nev
 5. Text passes the 15 px floor at the default size and at "Text size: large".
 6. Reads on a 1280×800 Steam Deck screen and with the controller.
 
-## 8. Known gaps this spec is meant to close
-Pack art, tile suits, soft-UI panels, type mix (serif vs pixel logo), Rules text wall, empty Records and
-Collection screens, tutorial tip overlapping Burn, stale art docs.
+## 8. Known gaps
+**Closed since v1:** tile and suit art (pixel tiles), soft-UI panels (Notched chrome, all corners square), the serif-vs-pixel logo mismatch (the pixel one-line logo), the settings sprawl (one Settings window), stale art docs.
+**Open (as of v0.9.29):**
+- **Tally payout sheet** (`.sheet.reward`, `.tally`, `.rw-*`): the panel is Notched but its contents are not. It still has dotted leaders, 1 px hairlines, a bouncy stamp, a faded Collector picture with a thin tinted border, and vector SVG moons.
+- **Mid-round scoring on the Loom page** (`src/ui/juice.ts`, `playEvent` in `src/main.ts`): the line trace is a glowing stroke, popups are rounded coloured pills with eased rise, the "on fire" state is a blurred flame gradient, the total uses text-shadow glows, and the score plates keep a blurred inner shadow. None of these follow section 5 yet.
+- **Booster pack art** is chunkier than the rest of the item art.
+- **Rules text wall and empty Records / Collection states** were listed in v1 and have not been re-audited.
 
 ## 9. Settings
 One Settings window (main menu and pause menu) holds every option in three tabs: Sound & play, Display, Accessibility. Each row has a plain name, a one-line hint and a segmented control with the current choice lit. New options go there, never as loose buttons on the menus.

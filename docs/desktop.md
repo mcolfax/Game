@@ -33,6 +33,8 @@ is already released is skipped. Pushing a tag such as `v0.9.1` works too. In abo
 Windows and Linux builds are on the releases page, and installed games pick them up on their next launch.
 The version number must go up each time, or installed copies won't see the release as newer.
 
+The workflow publishes Windows and Linux without waiting for the Mac build, and fills any missing platform entries into `latest.json` before publishing, so the update list always names all three. The live release is **v0.9.29** (2026-12-05), with 16 files; a release counts as live only when it is published, not a draft.
+
 ## One-time setup for releases
 
 1. **Create the downloads repo.** On GitHub, create a new **public** repository named
@@ -121,7 +123,7 @@ public release, and Steam installs don't show these warnings.
 
 ### 5. What to check
 
-- The title screen shows the version label (for example `v0.9.0 · 2026-12-02 · abc1234`).
+- The title screen shows the version label (for example `v0.9.29 · 2026-12-05 · abc1234`).
 - Music plays after your first click, and the market art and swirl show.
 - Progress is saved between launches (it lives in the app's own storage, separate from the browser).
 - A controller works: plug it in, press any button, and the highlight appears.
