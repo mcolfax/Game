@@ -29,10 +29,10 @@ export const RECK_LINES: Record<ReckKey, string[]> = {
     'The Principal: everything you borrowed, all at once. No partial payments.',
   ],
   interest: [
-    'Now the interest. Notice how it grows every time you fall short? That is not cruelty, that is arithmetic.',
+    'Now the vig. Notice how it grows every time you fall short? That is not cruelty, that is arithmetic.',
     'Every Tally you miss makes the debt bigger. I did try to warn you about waiting.',
-    'Compound interest: the only thing in this world I trust more than myself.',
-    'Interest never sleeps, and neither do I. Pay it fast, or pay it twice.',
+    'The vig: the only thing in this world I trust more than myself.',
+    'The vig never sleeps, and neither do I. Pay it fast, or pay it twice.',
   ],
   penalty: [
     'And last, the penalty. For lateness, for sulking, for eight nights of making me wait. Lines that pay once will rest. I insist.',
@@ -47,10 +47,10 @@ export const RECK_LINES: Record<ReckKey, string[]> = {
     'One round down. I will have the ledger updated by the time you reach the Market.',
   ],
   paid2: [
-    'The interest, paid. You must have been saving. How rude.',
+    'The vig, paid. You must have been saving. How rude.',
     'You paid the compound. I confess I did not think you had it in you.',
     'Hm. That was supposed to be the hard part. Never mind. There is the penalty yet.',
-    'Interest settled. Only the penalty remains, and I have saved the best for last.',
+    'Vig settled. Only the penalty remains, and I have saved the best for last.',
   ],
   big: [
     'Oh, that is a lot. That is a great deal of thread. Hm.',
@@ -84,7 +84,7 @@ export const RECK_LINES: Record<ReckKey, string[]> = {
   ],
   compound: [
     'You missed, so I added. The debt is now {short} away. Funny how that works.',
-    'Short again, and the interest rolls on. {short} to go.',
+    'Short again, and the vig rolls on. {short} to go.',
     'Every miss costs more than the last. {short} still owed, and rising.',
     'Mathematics is not mean. It simply does not care. {short} remaining.',
   ],
@@ -95,9 +95,9 @@ export const RECK_LINES: Record<ReckKey, string[]> = {
     'The very last thread. How dramatic. Pull it, then.',
   ],
   lose: [
-    'And the interest comes due. You were so close to square, and yet. I will keep your win on the books. Come back when the tab swells again.',
+    'And the vig comes due. You were so close to square, and yet. I will keep your win on the books. Come back when the tab swells again.',
     'Not tonight, little debtor. The ledger stays open. I will be waiting. I always am.',
-    'The Moon collects. The Moon always collects. Return, and try the interest again.',
+    'The Moon collects. The Moon always collects. Return, and try the vig again.',
     'You wove well, but not well enough. The debt remains. Next win, I will be here.',
   ],
   win: [

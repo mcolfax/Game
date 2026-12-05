@@ -771,7 +771,7 @@ function reckEndView(r: RunState): string {
         <div class="lost-bubble" role="status"><div class="who">The Moon</div><p>${esc(r.moonSays ?? '')}</p></div>
       </div>
       <h1>${won ? 'Nothing Left Owed' : 'The Moon Collects'}</h1>
-      <p class="lost-reach">${won ? 'Principal, interest and penalty, paid' : `Fell in <b>${RECKONING_NAMES[r.hour]}</b>`} · ${sat.name}, Debt ${r.debt}</p>
+      <p class="lost-reach">${won ? 'Principal, vig and penalty, paid' : `Fell in <b>${RECKONING_NAMES[r.hour]}</b>`} · ${sat.name}, Debt ${r.debt}</p>
       <div class="lost-board">
         <section class="stmt ${won ? 'paid-stmt' : ''}" aria-label="Statement of account">
           <div class="st-head"><h2>The Reckoning<br>${won ? 'Closed' : 'Left open'}</h2><div class="stamp">${won ? 'PAID IN FULL' : 'UNPAID'}</div></div>
@@ -782,7 +782,7 @@ function reckEndView(r: RunState): string {
           <h3>${won ? 'The ledger is closed' : 'The ledger stays open'}</h3>
           <div class="sub">The Moon, in person</div>
           <p class="tip">${won
-            ? 'You paid the principal, then the interest, then the penalty. Your Night 8 win stays on the books, and the Moon has nothing left to collect.'
+            ? 'You paid the principal, then the vig, then the penalty. Your Night 8 win stays on the books, and the Moon has nothing left to collect.'
             : `${BOSS_TIPS[RECKONING_IDS[r.hour]] ?? r.stats.death} Your Night 8 win still counts, and the Moon will come again with your next win.`}</p>
         </aside>
       </div>

@@ -18,6 +18,6 @@ for (let i = 0; i < N; i++) {
 const pct = (n: number, d: number) => `${(100 * n / Math.max(1, d)).toFixed(0)}%`;
 const med = (a: number[]) => (a.length ? a.slice().sort((x, y) => x - y)[Math.floor(a.length / 2)].toFixed(2) : '-');
 console.log(`${satchel} Debt ${debt}: ${wins} of ${N} runs won the eight nights`);
-const names = ['The Principal', 'The Interest', 'The Penalty'];
+const names = ['The Principal', 'The Vig', 'The Penalty'];
 for (let h = 0; h < 3; h++) console.log(`${names[h].padEnd(14)} reached ${String(reached[h]).padStart(3)}  paid ${pct(reached[h + 1], reached[h]).padStart(4)} of those   median score/debt ${med(ratios[h])}`);
 console.log(`Moon beaten: ${pct(reached[3], wins)} of winning runs`);

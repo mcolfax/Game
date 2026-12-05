@@ -182,7 +182,7 @@ describe('what beating the Moon earns', () => {
     expect(ach('ACH_RECK_DEBT4').check({ p, run: Object.assign(win, { debt: 3 }) })).toBe(false);
   });
 
-  it('awards Interest-Free for paying The Interest in one Tally', () => {
+  it('awards Vig-Free for paying The Vig in one Tally', () => {
     const run = reckRun();
     run.hour = 1;
     startHour(run);

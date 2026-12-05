@@ -17,7 +17,7 @@ export const RUN_VERSION = 3;
 export const NIGHTS = 8;
 export const HOUR_NAMES = ['Dusk', 'Midnight', 'The Collector'];
 /** The three rounds of the Reckoning. */
-export const RECKONING_NAMES = ['The Principal', 'The Interest', 'The Penalty'];
+export const RECKONING_NAMES = ['The Principal', 'The Vig', 'The Penalty'];
 /** Each Reckoning round's debt, as a multiple of Night 8's Collector base. */
 export const RECKONING_MULT = [1.7, 2, 2.6];
 /** The name of the round being played: a Reckoning round, or Dusk, Midnight or The Collector. */
@@ -382,7 +382,7 @@ export function applyTally(run: RunState, res: ScoreResult): void {
   const compound = activeBoss(run)?.compound;
   if (compound && run.score < run.target) {
     run.target = Math.round((run.target * (1 + compound)) / 1000) * 1000;
-    run.log.push(`The Interest compounds: the debt is now ${run.target}`);
+    run.log.push(`The Vig compounds: the debt is now ${run.target}`);
   }
   if (run.score >= run.target) {
     run.reward = computeReward(run);

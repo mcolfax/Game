@@ -36,7 +36,7 @@ const RAW: BossDef[] = [
   { id: 'blood_moon', name: 'The Blood Moon', glyph: '◉', finale: true, desc: 'Every pattern scores at level 1 and your leftmost trinket does nothing.', flatLevels: true, disableFirstTrinket: true },
   // The Moon's own three rounds (the Reckoning). Never drawn as a normal Collector.
   { id: 'reck_principal', name: 'The Principal', glyph: '◍', reckoning: true, desc: 'Pay in full: you can only Tally a full Loom. Hand size +1.', fullLoom: true, handSizeMod: 1 },
-  { id: 'reck_interest', name: 'The Interest', glyph: '◔', reckoning: true, desc: 'Every Tally that leaves you short raises the debt by 12%.', compound: 0.12 },
+  { id: 'reck_interest', name: 'The Vig', glyph: '◔', reckoning: true, desc: 'Every Tally that leaves you short raises the debt by 12%.', compound: 0.12 },
   {
     id: 'reck_penalty', name: 'The Penalty', glyph: '◕', reckoning: true, restLines: true, burnsMod: -1,
     desc: 'Lines that scored in your last Tally rest for the next one. One fewer Burn.',

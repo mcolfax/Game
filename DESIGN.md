@@ -348,7 +348,7 @@ After a Night 8 win with both bars full, the victory screen offers **"The Moon w
 | Round | Rule | Debt (× Night 8 Collector base) |
 |---|---|---|
 | The Principal | Only a full Loom can Tally. Hand size +1. | 1.7× |
-| The Interest | Every Tally that leaves the round unpaid raises its debt by 12%. | 2.0× |
+| The Vig | Every Tally that leaves the round unpaid raises its debt by 12%. | 2.0× |
 | The Penalty | Lines that scored last Tally rest for the next. One fewer Burn. | 2.6× |
 
 Debts scale with the run's Debt level and Satchel like any other round. These three rounds are Collector definitions flagged `reckoning` and never drawn as an ordinary Collector. The Moon speaks in a bubble on the Loom, in the market and on the end screens (`src/ui/reckoning-talk.ts`): an opening, a line for each round, reactions to each Tally by how much of the debt it covered, and a closing line.
@@ -356,11 +356,11 @@ Debts scale with the run's Debt level and Satchel like any other round. These th
 Balance (bot-played, Debt 1, ~150 to 300 runs per satchel): the Moon is beaten in about 19 to 36% of the bot's winning runs (Lantern 19, Plain 26, Gambler 31, Ascetic 36). The bot is weaker than a typical player. Higher Debts could not be measured because the bot almost never wins there. Re-run with `npx tsx scripts/reckoning-probe.ts <runs> <debt> <satchel>`.
 
 ### Look
-Each round has its own animated Loom background (`reckon` field in `src/ui/loom-scenes.ts`), the only scenes that are a whole landscape: a vast moon over the night market's rooftops, with light rays turning behind it and a few windows lit. The Principal has coins in steady orbit. The Interest sends ripples of debt spreading outward in a spiral, with ledger pages in the wind. The Penalty is a crimson moon, cracked, with its orbits broken and embers rising. The moon grows each round. Nothing flashes. The Moon also wears two new faces: a cold one in the duel and a grudging one once she is paid.
+Each round has its own animated Loom background (`reckon` field in `src/ui/loom-scenes.ts`), the only scenes that are a whole landscape: a vast moon over the night market's rooftops, with light rays turning behind it and a few windows lit. The Principal has coins in steady orbit. The Vig sends ripples of debt spreading outward in a spiral, with ledger pages in the wind. The Penalty is a crimson moon, cracked, with its orbits broken and embers rising. The moon grows each round. Nothing flashes. The Moon also wears two new faces: a cold one in the duel and a grudging one once she is paid.
 
 ### Rewards
 - **The Usurer** (legendary Spirit Tile): on the Loom at Tally, ×Mult of 1 + 0.5 / 0.75 / 1 for each Tally already made this round. Unlocked by beating the Moon.
-- Achievements (all secret): **Nothing Left Owed** (beat the Moon), **Interest-Free** (pay The Interest round in one Tally), **Square Account** (beat her on Debt 4 or higher), **Persistent Debtor** (beat her after she has collected 3 times).
+- Achievements (all secret): **Nothing Left Owed** (beat the Moon), **Vig-Free** (pay The Vig round in one Tally), **Square Account** (beat her on Debt 4 or higher), **Persistent Debtor** (beat her after she has collected 3 times).
 - Once the Moon is paid, the ledger closes (a "PAID IN FULL" stamp on Records) and her title-screen chatter sometimes turns grudging.
 
 ## Run structure and meta-progression
