@@ -437,13 +437,24 @@ function wareFace(item: ShopItem, r: RunState): { art: string; name: string; kin
   };
 }
 
+/** The type shown on each market card's ribbon (colour per type is in style.css). */
+const WARE_TYPE: Record<string, string> = { trinket: 'Trinket', spirit: 'Spirit', tile: 'Tile', star: 'Constellation', pack: 'Pack', charter: 'Charter' };
+/** Stalls are grouped on labelled shelves, one per kind of item. */
+const STALL_GROUPS: { kind: ShopItem['kind']; ty: string; title: string; note: string }[] = [
+  { kind: 'trinket', ty: 'trinket', title: 'Trinkets', note: 'Held effects' },
+  { kind: 'spirit', ty: 'spirit', title: 'Spirit Tiles', note: 'Join your bag' },
+  { kind: 'tile', ty: 'tile', title: 'Tiles', note: 'Join your bag' },
+  { kind: 'star', ty: 'star', title: 'Constellations', note: 'Level a pattern' },
+];
+
 /** One market slot: price tag, card, and (when selected) its details with the Buy button. */
 function wareSlot(key: string, face: { art: string; name: string; kind: string; cls: string; tip: string; detail: string }, cost: number, sold: boolean, buy: string, r: RunState): string {
   const open = S.ui.ware === key && !sold;
+  const ty = /\b(trinket|spirit|tile|star|pack|charter)-card\b/.exec(face.cls)?.[1] ?? '';
   return `<div class="ware-slot ${open ? 'open' : ''} ${sold ? 'sold' : ''}">
     <div class="price-tag ${sold ? '' : r.gold >= cost ? '' : 'short'}">${sold ? 'Sold' : cost === 0 ? 'Free' : `$${cost}`}</div>
-    <div class="ware ${face.cls}" role="button" tabindex="0" ${sold ? '' : `data-act="ware" data-i="${key}"`} ${face.tip && !open && !touchUI() ? `data-tip="${face.tip}"` : ''}>
-      <div class="ware-art">${face.art}</div>
+    <div class="ware ${face.cls} ${ty ? `t-${ty}` : ''}" role="button" tabindex="0" ${sold ? '' : `data-act="ware" data-i="${key}"`} ${face.tip && !open && !touchUI() ? `data-tip="${face.tip}"` : ''}>
+      ${ty ? `<div class="ware-rib">${WARE_TYPE[ty]}</div>` : ''}<div class="ware-art">${face.art}</div>
       <div class="ware-name">${face.name}</div>
       <div class="ware-kind">${face.kind}</div>
     </div>
@@ -602,7 +613,10 @@ export function shopView(r: RunState): string {
   const boss = r.hour === 2 ? BOSS_BY_ID[r.bossId] : null;
   const eraseCost = price(r, ERASER_COST);
   const goods = r.shop.map((it, i) => [it, i] as const);
-  const wares = goods.filter(([it]) => it.kind !== 'pack').map(([it, i]) => shopCard(it, i, r)).join('');
+  const wares = STALL_GROUPS.map((gr) => {
+    const cards = goods.filter(([it]) => it.kind === gr.kind).map(([it, i]) => shopCard(it, i, r)).join('');
+    return cards ? `<div class="stall-group t-${gr.ty}"><h3><span class="chip">${gr.title}</span><small>${gr.note}</small></h3><div class="ware-row">${cards}</div></div>` : '';
+  }).join('');
   const packs = goods.filter(([it]) => it.kind === 'pack').map(([it, i]) => shopCard(it, i, r)).join('');
   const nextLabel = r.hour === 2 ? 'Face the Collector' : r.hour === 0 ? `Begin Night ${r.night}` : `Into ${HOUR_NAMES[r.hour]}`;
   return `<div class="screen shop">
@@ -630,7 +644,7 @@ export function shopView(r: RunState): string {
           </div>
         </aside>
         <div class="mkt-main">
-          <section class="mkt-shelf"><h3>Stalls</h3><div class="ware-row">${wares}</div></section>
+          <section class="mkt-shelf"><div class="stall-groups">${wares}</div></section>
           <div class="mkt-lower">
             <section class="mkt-shelf charter-shelf"><h3>Charter <small>lasts all run</small>${r.charters.length ? `<span class="charter-owned">${charterChips(r.charters)}</span>` : ''}</h3><div class="ware-row">${charterStall(r)}</div></section>
             ${packs ? `<section class="mkt-shelf"><h3>Booster packs</h3><div class="ware-row">${packs}</div></section>` : ''}

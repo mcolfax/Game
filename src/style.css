@@ -2390,3 +2390,28 @@ html.stage-small .market-right .fortune.empty::after { content: 'Fortune'; margi
   .topbar:has(.sp-rack) .brand { font-size: 0; }
   .topbar:has(.sp-rack) .brand .brand-moon { font-size: 1.5rem; }
 }
+
+/* ---------- Market item types: a coloured ribbon on every card, and stalls grouped on labelled shelves ---------- */
+.t-trinket { --tc: #e8b04a; }
+.t-spirit { --tc: #b79cff; }
+.t-tile { --tc: #f0e6cc; }
+.t-star { --tc: #6fb7ff; }
+.t-pack { --tc: #ff8a4c; }
+.t-charter { --tc: #ff6f8e; }
+.ware.t-trinket, .ware.t-spirit, .ware.t-tile, .ware.t-star, .ware.t-pack, .ware.t-charter { border-color: color-mix(in srgb, var(--tc) 80%, #000); }
+.ware-slot.open .ware { border-color: var(--gold2); }
+.ware-rib { align-self: stretch; margin: -10px -6px 2px; padding: 3px 4px; border-radius: 10px 10px 0 0; background: var(--tc); color: #14102a; font-family: var(--mono); font-size: 0.6rem; font-weight: 700; letter-spacing: 0.12em; text-transform: uppercase; }
+@media (max-width: 640px) { .ware-rib { margin: -8px -4px 2px; } }
+html.stage-small .ware-rib { margin: -6px -4px 1px; padding: 2px 4px; font-size: 0.55rem; }
+.stall-groups { display: flex; flex-wrap: wrap; justify-content: center; gap: 12px; }
+.stall-group { display: flex; flex-direction: column; gap: 6px; min-width: 0; border-left: 4px solid var(--tc); padding-left: 10px; }
+.stall-group h3 { margin: 0; display: flex; align-items: baseline; gap: 6px; flex-wrap: wrap; font-family: var(--mono); font-size: 0.66rem; letter-spacing: 0.1em; text-transform: uppercase; color: var(--muted); }
+.stall-group h3 .chip { background: var(--tc); color: #14102a; font-weight: 700; padding: 1px 7px; border-radius: 3px; }
+.stall-group h3 small { text-transform: none; letter-spacing: 0; font-size: 0.7rem; }
+html.staged .stall-groups { flex-wrap: nowrap; }
+html.staged .stall-group { flex: 0 1 auto; }
+html.staged .stall-group > .ware-row { flex-wrap: nowrap; justify-content: flex-start; }
+html.staged .stall-group .ware-slot { flex: 0 1 140px; min-width: 0; }
+html.stage-small .stall-groups { gap: 8px; }
+html.stage-small .stall-group { padding-left: 6px; gap: 3px; }
+html.stage-small .stall-group > .ware-row { gap: 8px; }
