@@ -2408,7 +2408,6 @@ html.stage-small .market-right .fortune.empty::after { content: 'Fortune'; margi
 .reck-btn { box-shadow: 0 0 22px #e8b04a66; }
 .screen.play > .reck-bubble { position: absolute; top: 72px; left: 50%; transform: translateX(-50%); width: min(500px, 38vw); margin: 0; z-index: 3; pointer-events: none; }
 
-.dawn-ledger { margin: 10px 0 0; font-family: var(--mono); font-size: .68rem; letter-spacing: .06em; color: var(--muted); }
 .rec-ledger h3 { margin: 0 0 6px; font-family: var(--mono); font-size: .62rem; letter-spacing: .14em; text-transform: uppercase; color: var(--gold); font-weight: 600; }
 .rec-ledger { margin: 18px 0; text-align: left; }
 .rec-ledger .ledger { margin: 0 0 6px; }

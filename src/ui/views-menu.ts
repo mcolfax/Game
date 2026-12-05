@@ -78,11 +78,10 @@ function ledgerNote(): string {
     : 'Every win adds interest, and the first win with each Satchel adds more.';
 }
 
-/** The ledger in one quiet line for the title screen. */
-function ledgerLine(): string {
+/** The ledger in a few words, for the Records item on the title screen. */
+function ledgerWords(): string {
   const l = ledgerStatus(S.profile);
-  const txt = l.paid ? 'paid in full' : l.due ? 'the Moon is waiting' : `interest ${Math.min(l.interest, l.interestNeeded)}/${l.interestNeeded} · satchels ${Math.min(l.stamps, l.stampsNeeded)}/${l.stampsNeeded}`;
-  return `<p class="dawn-ledger" title="Every win adds interest. When the bars are full, your next win ends with a visit from the Moon.">The Moon's ledger · ${txt}</p>`;
+  return l.paid ? 'Moon paid' : l.due ? 'the Moon waits' : `ledger ${Math.min(l.interest, l.interestNeeded)}/${l.interestNeeded}`;
 }
 
 export function menuView(): string {
@@ -99,7 +98,7 @@ export function menuView(): string {
     dawnItem(i++, 'challenges', chOpen ? 'challengesOpen' : 'challengesLocked', 'Challenges', chOpen ? `${p.challengesWon.length}/${CHALLENGES.length} won` : `reach Night ${CHALLENGE_UNLOCK_NIGHT} to unlock`, { disabled: !chOpen }),
     dawnItem(i++, 'training', 'training', 'Training', lessonsLeft > 0 ? `${lessonsLeft} lesson${lessonsLeft > 1 ? 's' : ''} to go` : 'all lessons complete ✓'),
     dawnItem(i++, 'collection', 'collection', 'Collection', `${unlocked}/${UNLOCKS.length} unlocked`),
-    dawnItem(i++, 'records', 'records', 'Records', `${p.runs} runs · ${p.wins} wins`),
+    dawnItem(i++, 'records', 'records', 'Records', `${p.runs} runs · ${p.wins} wins${p.wins > 0 ? ` · ${ledgerWords()}` : ''}`),
     dawnItem(i++, 'help', 'rules', 'Rules', 'how a night is played'),
   ].join('');
   const boss = saved ? BOSSES_BY_ID[saved.bossId] : undefined;
@@ -125,7 +124,6 @@ export function menuView(): string {
         <ul class="dawn-list" style="--i:${talkState.idx}">${items}</ul>
         ${playtestMode() === 'on' ? '<button class="btn fb-menu" data-act="feedback">✎ Send feedback</button>' : ''}
       </nav>
-      ${p.wins > 0 ? ledgerLine() : ''}
     </div>
     ${status}
     <div class="dawn-foot">
