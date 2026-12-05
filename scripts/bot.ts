@@ -178,6 +178,8 @@ const SPIRIT_TIER = { common: 3, uncommon: 4, rare: 5.5, legendary: 7.5 } as con
 const TRINKET_TIER = { common: 3, uncommon: 4, rare: 5.5 } as const;
 
 let profile: BotProfile = 'standard';
+/** `legend` profile: with BOT_HUNT=<spirit id> only that Legendary is hunted; otherwise every Legendary is. */
+const isHunted = (d: { id: string; rarity: string }) => (process.env.BOT_HUNT ? d.id === process.env.BOT_HUNT : d.rarity === 'legendary');
 
 function reserve(run: RunState): number {
   // Next shop is before run.hour; the tithe falls due after hour 2 of this night.
@@ -236,7 +238,7 @@ function shop(run: RunState, r: Rng, favPatterns: PatternId[], rec: RunRecord) {
       if (it.kind === 'spirit') {
         const d = SPIRIT_BY_ID[it.tile!.spirit!.id];
         v = SPIRIT_TIER[d.rarity] + (run.bag.some((t) => t.spirit?.id === d.id) ? 2 : 0);
-        if (profile === 'legend' && d.rarity === 'legendary') v += 10;
+        if (profile === 'legend' && isHunted(d)) v += 10;
       } else if (it.kind === 'trinket') {
         v = TRINKET_TIER[TRINKET_BY_ID[it.trinketId!].rarity];
       } else if (it.kind === 'star') {
@@ -255,7 +257,7 @@ function shop(run: RunState, r: Rng, favPatterns: PatternId[], rec: RunRecord) {
     for (const { i, v } of scored) {
       if (v < (profile === 'reckless' ? 1 : 2)) continue;
       const it = run.shop[i];
-      const hunted = profile === 'legend' && it.kind === 'spirit' && SPIRIT_BY_ID[it.tile!.spirit!.id].rarity === 'legendary';
+      const hunted = profile === 'legend' && it.kind === 'spirit' && isHunted(SPIRIT_BY_ID[it.tile!.spirit!.id]);
       if (run.gold - it.cost < (hunted ? 0 : reserve(run))) continue;
       if (!checkBuy(run, i).ok) continue;
       if (buy(run, i)) {
