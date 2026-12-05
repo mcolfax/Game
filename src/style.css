@@ -789,6 +789,46 @@ button.brand:hover .brand-moon { text-shadow: 0 0 12px var(--gold); }
 .tile.ed-eclipse, .trinket.ed-eclipse { filter: invert(0.88) hue-rotate(180deg); box-shadow: 0 0 0 2px #b38cff, 0 0 18px #8a5cff; }
 .tile.ed-eclipse .sg, .tile.ed-eclipse .glyph { filter: none; }
 @keyframes sheen { from { background-position: 200% 0; } to { background-position: -100% 0; } }
+/* Editions and Glass as living shaders on the tile (design: "Tally effects, round 3"). They sit in ::after (editions) and ::before
+   (Glass) so they never fight the Tally effects in juice.ts, and every loop is stepped for the same reason as the sheen above. */
+.tile.ed-gilt::after {
+  mix-blend-mode: normal; opacity: 0.7; background-size: 260% 260%, 100% 100%;
+  animation: sheen-gilt 3.5s steps(35) infinite;
+  background-image: linear-gradient(115deg, transparent 18%, rgba(255, 236, 150, 0.85) 32%, transparent 46%, rgba(255, 196, 60, 0.6) 60%, transparent 74%),
+    radial-gradient(circle at 24% 22%, #fff 0 1.5px, transparent 2.5px), radial-gradient(circle at 76% 64%, #fff6d0 0 1.5px, transparent 2.5px), radial-gradient(circle at 58% 16%, #ffd24a 0 1.5px, transparent 2.5px);
+}
+.tile.ed-lacquer::after {
+  content: ''; position: absolute; inset: 0; pointer-events: none; background-size: 260% 260%, 100% 100%;
+  background-image: linear-gradient(120deg, transparent 30%, rgba(255, 255, 255, 0.5) 42%, transparent 54%), linear-gradient(160deg, rgba(210, 40, 24, 0.38), rgba(120, 12, 10, 0.5));
+  animation: lacquer-gloss 4.2s steps(42) infinite alternate;
+}
+@keyframes sheen-gilt { from { background-position: 200% 0, 0 0, 0 0, 0 0; } to { background-position: -100% 0, 0 0, 0 0, 0 0; } }
+@keyframes sheen-moon { from { background-position: 200% 0, 0 0, 0 0; } to { background-position: -100% 0, 0 0, 0 0; } }
+@keyframes lacquer-gloss { from { background-position: 0% 0, 0 0; } to { background-position: 100% 100%, 0 0; } }
+.tile.ed-moonlit::after {
+  mix-blend-mode: normal; opacity: 0.6; background-size: 300% 300%, 100% 100%; animation: sheen-moon 3.5s steps(35) infinite;
+  background-image: linear-gradient(125deg, rgba(120, 180, 255, 0.5), rgba(190, 140, 255, 0.45), rgba(120, 240, 230, 0.4), rgba(120, 180, 255, 0.5)),
+    radial-gradient(circle at 24% 20%, #fff 0 1.5px, transparent 2.5px), radial-gradient(circle at 72% 70%, #cfe3ff 0 1.5px, transparent 2.5px);
+}
+/* Eclipse: a dark moon with a glowing rim hangs half over the tile (the Tally effect carries it all the way across). */
+.tile.ed-eclipse { filter: none; box-shadow: 0 0 0 2px #b38cff, 0 0 14px #8a5cff99; }
+.tile.ed-eclipse::after {
+  content: ''; position: absolute; inset: 0; pointer-events: none;
+  background: radial-gradient(circle at 4% 50%, #05020c 0 40%, rgba(255, 226, 150, 0.95) 44%, rgba(190, 140, 255, 0.5) 54%, transparent 64%);
+}
+/* Glass: a frosted, see-through icy pane with the face still readable, two specular streaks and a slow shimmer. */
+.tile.enh-glass { opacity: 0.88; filter: drop-shadow(0 0 var(--u) #9fdcff99); }
+.tile.enh-glass::before {
+  content: ''; position: absolute; inset: 0; pointer-events: none; background-size: 300% 300%, 100% 100%, 100% 100%;
+  background-image: linear-gradient(115deg, transparent 38%, rgba(255, 255, 255, 0.9) 48%, transparent 58%),
+    linear-gradient(115deg, transparent 20%, rgba(255, 255, 255, 0.55) 27%, rgba(255, 255, 255, 0.1) 34%, transparent 38%, transparent 50%, rgba(255, 255, 255, 0.4) 55%, transparent 61%),
+    linear-gradient(135deg, rgba(130, 215, 255, 0.22), rgba(255, 255, 255, 0) 50%, rgba(130, 215, 255, 0.18));
+  animation: glass-shimmer 5s steps(50) infinite alternate;
+}
+@keyframes glass-shimmer { from { background-position: 0% 0, 0 0, 0 0; } to { background-position: 100% 100%, 0 0, 0 0; } }
+/* Motion setting below Full: the shaders hold still. */
+html:not([data-motion="full"]) .tile.ed-gilt::after, html:not([data-motion="full"]) .tile.ed-moonlit::after,
+html:not([data-motion="full"]) .tile.ed-lacquer::after, html:not([data-motion="full"]) .tile.enh-glass::before { animation: none; }
 .ed-tag { font-family: var(--mono); font-size: 0.62rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.08em; padding: 1px 6px; border-radius: 5px; white-space: nowrap; }
 .ed-tag.ed-gilt { background: #7a5810; color: #ffe9a8; }
 .ed-tag.ed-lacquer { background: #8c2a1b; color: #ffd6cc; }
