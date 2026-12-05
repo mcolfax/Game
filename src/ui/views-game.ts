@@ -28,7 +28,7 @@ import { moonArt, moonPath, moonPhaseSvg, type MoonMood } from './icons';
 import { failCause, failQuip, winQuip } from './moon-talk';
 import { ledgerStatus } from '../game/ledger';
 import { collectorExit } from './collector-lines';
-import { dailyReach, prettyDay, boardHtml as dailyBoardHtml, pauseModal, settingsModal, quickRefHtml, inboxModal } from './views-menu';
+import { ledgerHtml, dailyReach, prettyDay, boardHtml as dailyBoardHtml, pauseModal, settingsModal, quickRefHtml, inboxModal } from './views-menu';
 import { touchUI } from './input';
 import { playtestMode } from './playtest';
 import { esc } from './components';
@@ -751,13 +751,6 @@ export function endView(r: RunState): string {
   if (r.reckoning) return reckEndView(r);
   if (r.phase !== 'victory') return lostEndView(r);
   return winEndView(r);
-}
-
-/** The Moon's ledger as two bars: interest accrued, and Satchels that have won. */
-export function ledgerHtml(): string {
-  const l = ledgerStatus(S.profile);
-  const bar = (label: string, n: number, of: number) => `<div class="lg-row"><span>${label}</span><i><b style="width:${Math.min(100, Math.round((n / of) * 100))}%"></b></i><em>${Math.min(n, of)} / ${of}</em></div>`;
-  return `<div class="ledger" aria-label="The Moon's ledger">${bar('Interest owed', l.interest, l.interestNeeded)}${bar('Satchels stamped', l.stamps, l.stampsNeeded)}</div>`;
 }
 
 /** The end of the Reckoning: the Moon beaten, or the Moon collecting. */

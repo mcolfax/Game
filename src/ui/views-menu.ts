@@ -12,6 +12,7 @@ import { FORTUNES } from '../game/fortunes';
 import { SEALS, SEAL_IDS } from '../game/seals';
 import { EDITIONS } from '../game/editions';
 import { HOUR_NAMES, RECKONING_NAMES, NIGHTS } from '../game/run';
+import { ledgerStatus } from '../game/ledger';
 import { dailyKey, type DailyResult } from '../game/daily';
 import { ACHIEVEMENTS } from '../game/achievements';
 import { fmt } from '../game/scoring';
@@ -62,6 +63,28 @@ function nightMoons(night: number): string {
   }).join('')}</ol>`;
 }
 
+/** The Moon's ledger as two bars: interest accrued, and Satchels that have won. */
+export function ledgerHtml(): string {
+  const l = ledgerStatus(S.profile);
+  const bar = (label: string, n: number, of: number) => `<div class="lg-row"><span>${label}</span><i><b style="width:${Math.min(100, Math.round((n / of) * 100))}%"></b></i><em>${Math.min(n, of)} / ${of}</em></div>`;
+  return `<div class="ledger" aria-label="The Moon's ledger">${bar('Interest owed', l.interest, l.interestNeeded)}${bar('Satchels stamped', l.stamps, l.stampsNeeded)}</div>`;
+}
+
+/** A line under the ledger bars: what the Moon is waiting for. */
+function ledgerNote(): string {
+  const l = ledgerStatus(S.profile);
+  return l.paid ? 'The ledger is closed. The Moon is paid in full.'
+    : l.due ? 'The bars are full. Win a run and the Moon comes to collect.'
+    : 'Every win adds interest, and the first win with each Satchel adds more.';
+}
+
+/** The ledger in one quiet line for the title screen. */
+function ledgerLine(): string {
+  const l = ledgerStatus(S.profile);
+  const txt = l.paid ? 'paid in full' : l.due ? 'the Moon is waiting' : `interest ${Math.min(l.interest, l.interestNeeded)}/${l.interestNeeded} · satchels ${Math.min(l.stamps, l.stampsNeeded)}/${l.stampsNeeded}`;
+  return `<p class="dawn-ledger" title="Every win adds interest. When the bars are full, your next win ends with a visit from the Moon.">The Moon's ledger · ${txt}</p>`;
+}
+
 export function menuView(): string {
   const saved = loadRun();
   const p = S.profile;
@@ -102,6 +125,7 @@ export function menuView(): string {
         <ul class="dawn-list" style="--i:${talkState.idx}">${items}</ul>
         ${playtestMode() === 'on' ? '<button class="btn fb-menu" data-act="feedback">✎ Send feedback</button>' : ''}
       </nav>
+      ${p.wins > 0 ? ledgerLine() : ''}
     </div>
     ${status}
     <div class="dawn-foot">
@@ -390,7 +414,7 @@ export function recordsView(): string {
   } else if (tab === 'runs') {
     body = paged(p.history.map((h) => `<tr class="${h.won ? 'won' : ''}">
       <td>${new Date(h.date).toLocaleDateString()}</td><td>${SATCHEL_BY_ID[h.satchelId]?.name ?? h.satchelId}${h.challenge ? ` <small class="muted">· ${challengeName(h.challenge)}</small>` : ''}</td><td>${h.debt}</td>
-      <td>${h.won ? (h.endless ? `Won · endless to N${h.night}` : 'Won') : `Night ${h.night} · ${HOUR_NAMES[h.hour]}`}</td><td>${fmt(h.bestTally)}</td><td><code>${h.seed}</code></td></tr>`),
+      <td>${h.won ? (h.endless ? `Won · endless to N${h.night}` : h.reckoning === 'won' ? 'Won · Moon beaten' : h.reckoning === 'lost' ? 'Won · fell to the Moon' : 'Won') : `Night ${h.night} · ${HOUR_NAMES[h.hour]}`}</td><td>${fmt(h.bestTally)}</td><td><code>${h.seed}</code></td></tr>`),
       '<tr><th>Date</th><th>Satchel</th><th>Debt</th><th>Result</th><th>Best Tally</th><th>Seed</th></tr>', 'No runs yet. The Moon is waiting.');
   } else {
     body = `<div class="stat-tiles">
@@ -399,6 +423,7 @@ export function recordsView(): string {
         <div><label>Highest Debt won</label><b>${p.maxDebtWon || '—'}</b></div><div><label>Lessons</label><b>${p.lessonsDone.length}/${LESSONS.length}</b></div>
         <div><label>Achievements</label><b>${(p.achievements ?? []).length}/${ACHIEVEMENTS.length}</b></div>
       </div>
+      <section class="rec-ledger"><h3>The Moon's ledger</h3>${ledgerHtml()}<p class="muted">${ledgerNote()}</p></section>
       ${isPlaytestOwner() ? '<p><button class="btn" data-act="inbox">Playtest inbox</button></p>' : ''}
       <div class="danger">${S.ui.confirmReset
         ? `<p>Erase all unlocks, records and lesson progress? This can't be undone.</p>

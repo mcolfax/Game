@@ -3,7 +3,7 @@
 import {
   newRun, place, landingCell, activeBoss, burn, applyTally, collectReward, buy, checkBuy, leaveShop, openCells, reroll, buyCharter, charterCost,
   upgradeSpirit, spirits, titheFor, spiritUpgradeCost, MAX_SPIRIT_LEVEL, trinketSlots,
-  useFortune, pickPack, checkPick, closePack, fortuneSlots, spiritSlots, fortuneTargets,
+  beginReckoning, useFortune, pickPack, checkPick, closePack, fortuneSlots, spiritSlots, fortuneTargets,
 } from '../src/game/run';
 import { FORTUNE_BY_ID } from '../src/game/fortunes';
 import { scoreTally, projectTally } from '../src/game/scoring';
@@ -31,6 +31,8 @@ export interface RunRecord {
   bought: string[];
   offered: string[];
   gold: number[];
+  /** Set when the run went on into the Reckoning: rounds paid (0-3) and the ratio reached in the last one. */
+  reck?: { paid: number; won: boolean; ratio: number[] };
 }
 
 /** Score the grid without leaving side effects on the run. */
@@ -260,7 +262,7 @@ function shop(run: RunState, r: Rng, favPatterns: PatternId[], rec: RunRecord) {
 // ---------------------------------------------------------------- full run
 
 /** `forceBoss`: every night before the last brings this Collector (scripts/collector-probe.ts). */
-export function playRun(seed: string, satchelId: string, debt: number, botSeed = 1, challenge?: string, forceBoss?: string): RunRecord {
+export function playRun(seed: string, satchelId: string, debt: number, botSeed = 1, challenge?: string, forceBoss?: string, reckon = false): RunRecord {
   const run = newRun({ seedText: seed, satchelId, debt, challenge });
   const r = makeRng(botSeed);
   const patternCount: Partial<Record<PatternId, number>> = {};
@@ -276,13 +278,19 @@ export function playRun(seed: string, satchelId: string, debt: number, botSeed =
       for (const l of res.lines) patternCount[l.pattern] = (patternCount[l.pattern] ?? 0) + 1;
       rec.bestByNight[run.night - 1] = Math.max(rec.bestByNight[run.night - 1] ?? 0, res.total);
       if (run.phase !== 'play') rec.ratioByHour.push({ night: run.night, hour: run.hour, ratio: run.score / run.target });
+      if (rec.reck && run.phase !== 'play') rec.reck.ratio[run.hour] = run.score / run.target;
     } else if (run.phase === 'reward') {
-      rec.hoursCleared++;
+      if (rec.reck) rec.reck.paid++; else rec.hoursCleared++;
       const tithe = run.reward!.tithe;
       collectReward(run);
       const after = run.phase as RunState['phase'];
       if (after === 'gameover') { rec.cause = 'tithe'; break; }
-      if (after === 'victory') { rec.won = true; rec.cause = 'won'; break; }
+      if (after === 'victory') {
+        if (rec.reck) { rec.reck.won = true; break; }
+        rec.won = true; rec.cause = 'won';
+        if (reckon && beginReckoning(run)) { rec.reck = { paid: 0, won: false, ratio: [] }; continue; }
+        break;
+      }
       void tithe;
     } else if (run.phase === 'shop') {
       rec.gold.push(run.gold);
