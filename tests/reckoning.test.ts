@@ -130,3 +130,65 @@ describe('the Reckoning', () => {
     expect(tallyKey({ ratio: 0.1, hour: 0, talliesLeft: 1 })).toBe('last');
   });
 });
+
+import { ACHIEVEMENTS } from '../src/game/achievements';
+import { SPIRIT_BY_ID } from '../src/game/spirits';
+import { isUnlocked } from '../src/game/unlocks';
+import { ledgerStatus } from '../src/game/ledger';
+
+describe('what beating the Moon earns', () => {
+  const ach = (id: string) => ACHIEVEMENTS.find((a) => a.id === id)!;
+  const reckRun = (over: Record<string, unknown> = {}) => Object.assign(wonRun(), { reckoning: true }, over);
+
+  it('unlocks The Usurer for the Reckoning win only', () => {
+    const p = defaultProfile();
+    expect(isUnlocked(p, 'spirit', 'usurer')).toBe(false);
+    const run = reckRun();
+    run.phase = 'gameover';
+    recordRunEnd(p, run);
+    expect(p.reckoningLosses).toBe(1);
+    expect(isUnlocked(p, 'spirit', 'usurer')).toBe(false);
+    run.phase = 'victory';
+    const notes = recordRunEnd(p, run);
+    expect(notes.some((n) => n.id === 'usurer')).toBe(true);
+    expect(isUnlocked(p, 'spirit', 'usurer')).toBe(true);
+    expect(ledgerStatus(p).paid).toBe(true);
+  });
+
+  it('The Usurer grows with each Tally already made this round', () => {
+    const d = SPIRIT_BY_ID.usurer;
+    const calls: number[] = [];
+    const run = newRun('U');
+    run.stats.hours.push({ night: run.night, hour: run.hour, target: 1, score: 0, tallies: [5, 5], paid: false });
+    const c = { run, xMult: (n: number) => calls.push(n) } as never;
+    d.onEnd!(c, { id: 1, spirit: { id: 'usurer', level: 1 } } as never, 4);
+    expect(calls).toEqual([2]);
+    run.stats.hours[0].tallies = [];
+    d.onEnd!(c, { id: 1, spirit: { id: 'usurer', level: 1 } } as never, 4);
+    expect(calls).toEqual([2]); // no Tallies yet: no bonus
+  });
+
+  it('has the Reckoning achievements', () => {
+    const p = defaultProfile();
+    expect(ach('ACH_RECKONING').check({ p })).toBe(false);
+    p.reckoningWon = true;
+    expect(ach('ACH_RECKONING').check({ p })).toBe(true);
+    expect(ach('ACH_RECK_PERSIST').check({ p })).toBe(false);
+    p.reckoningLosses = 3;
+    expect(ach('ACH_RECK_PERSIST').check({ p })).toBe(true);
+    const win = reckRun({ debt: 4 });
+    win.phase = 'victory';
+    expect(ach('ACH_RECK_DEBT4').check({ p, run: win })).toBe(true);
+    expect(ach('ACH_RECK_DEBT4').check({ p, run: Object.assign(win, { debt: 3 }) })).toBe(false);
+  });
+
+  it('awards Interest-Free for paying The Interest in one Tally', () => {
+    const run = reckRun();
+    run.hour = 1;
+    startHour(run);
+    applyTally(run, fakeTally(run.target));
+    expect(run.stats.feats).toContain('interestFree');
+    const p = defaultProfile();
+    expect(ach('ACH_RECK_INTEREST').check({ p, run })).toBe(true);
+  });
+});

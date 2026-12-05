@@ -52,4 +52,5 @@ export function migrateLedger(p: Profile): void {
   }
   p.stamps ??= [];
   p.reckoningWon ??= false;
+  p.reckoningLosses ??= 0;
 }

@@ -78,6 +78,7 @@ export const UNLOCKS: UnlockDef[] = [
     check: (c) => runStat(c, (r) => r.gold >= 40),
   },
   { kind: 'spirit', id: 'hollow_mask', cond: 'Reach Night 6', check: ({ p }) => p.furthestNight >= 6, progress: (p) => [Math.min(6, p.furthestNight), 6] },
+  { kind: 'spirit', id: 'usurer', cond: 'Beat the Moon in the Reckoning', check: ({ p }) => !!p.reckoningWon },
   { kind: 'spirit', id: 'kirin', cond: 'Win a run', check: ({ p }) => p.wins >= 1, progress: (p) => [Math.min(1, p.wins), 1] },
   { kind: 'spirit', id: 'old_moon', cond: 'Win on Debt 3 or higher', check: ({ p }) => p.maxDebtWon >= 3, progress: (p) => [Math.min(3, p.maxDebtWon), 3] },
   {

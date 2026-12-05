@@ -70,6 +70,8 @@ export interface Profile {
   interest: number;
   stamps: string[];
   reckoningWon: boolean;
+  /** Times the Moon has collected in the Reckoning. */
+  reckoningLosses: number;
 }
 
 const PROFILE_KEY = 'dttm.profile';
@@ -78,7 +80,7 @@ const RUN_KEY = 'dttm.run';
 export function defaultProfile(): Profile {
   return {
     version: 1, runs: 0, wins: 0, bestTally: 0, furthestNight: 0, maxDebtWon: 0, maxDebt: 1, satchelWins: {}, spiritsBought: 0, fortunesUsed: 0, unlocks: [],
-    onboarded: false, lessonsDone: [], hintsSeen: [], seen: { spirits: [], trinkets: [], bosses: [], fortunes: [], seals: [], editions: [], enhancements: [] }, history: [], daily: {}, achievements: [], finalesBeaten: [], challengesWon: [], interest: 0, stamps: [], reckoningWon: false,
+    onboarded: false, lessonsDone: [], hintsSeen: [], seen: { spirits: [], trinkets: [], bosses: [], fortunes: [], seals: [], editions: [], enhancements: [] }, history: [], daily: {}, achievements: [], finalesBeaten: [], challengesWon: [], interest: 0, stamps: [], reckoningWon: false, reckoningLosses: 0,
   };
 }
 
@@ -144,7 +146,7 @@ export function recordRunEnd(p: Profile, run: RunState): UnlockNote[] {
   const won = run.phase === 'victory';
   if (run.reckoning) {
     // The Night 8 win was recorded already; the Reckoning only closes the ledger (or leaves it open).
-    if (won) p.reckoningWon = true;
+    if (won) p.reckoningWon = true; else p.reckoningLosses = (p.reckoningLosses ?? 0) + 1;
     const h = p.history[0];
     if (h && h.seed === run.seedText) h.reckoning = won ? 'won' : 'lost';
     p.bestTally = Math.max(p.bestTally, run.stats.bestTally);

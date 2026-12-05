@@ -22,7 +22,7 @@ import type { Edition } from '../game/types';
 import { S, type CollectionTab, type RecordsTab } from './store';
 import { g, spiritInfoHtml, trinketInfoHtml, fortuneInfoHtml, ENH_INFO, esc as escHtml } from './components';
 import { moonArt, moonPath, suitInked } from './icons';
-import { talk as talkState, talkBubbleHtml, type TalkKey } from './moon-talk';
+import { talk as talkState, talkBubbleHtml, setReckoningPaid, type TalkKey } from './moon-talk';
 import { artIcon, artUrl, collectorPic } from './art';
 import { LESSONS } from './tutorial';
 import { CHALLENGES, CHALLENGE_UNLOCK_NIGHT, CHALLENGE_BY_ID } from '../game/challenges';
@@ -87,6 +87,7 @@ function ledgerWords(): string {
 export function menuView(): string {
   const saved = loadRun();
   const p = S.profile;
+  setReckoningPaid(!!p.reckoningWon);
   const lessonsLeft = LESSONS.length - p.lessonsDone.length;
   const unlocked = UNLOCKS.filter((u) => p.unlocks.includes(unlockKey(u))).length;
   const chOpen = p.furthestNight >= CHALLENGE_UNLOCK_NIGHT;
@@ -421,7 +422,7 @@ export function recordsView(): string {
         <div><label>Highest Debt won</label><b>${p.maxDebtWon || '—'}</b></div><div><label>Lessons</label><b>${p.lessonsDone.length}/${LESSONS.length}</b></div>
         <div><label>Achievements</label><b>${(p.achievements ?? []).length}/${ACHIEVEMENTS.length}</b></div>
       </div>
-      <section class="rec-ledger"><h3>The Moon's ledger</h3>${ledgerHtml()}<p class="muted">${ledgerNote()}</p></section>
+      <section class="rec-ledger"><h3>The Moon's ledger</h3>${S.profile.reckoningWon ? '<div class="stamp-paid">PAID IN FULL</div>' : ''}${ledgerHtml()}<p class="muted">${ledgerNote()}</p></section>
       ${isPlaytestOwner() ? '<p><button class="btn" data-act="inbox">Playtest inbox</button></p>' : ''}
       <div class="danger">${S.ui.confirmReset
         ? `<p>Erase all unlocks, records and lesson progress? This can't be undone.</p>

@@ -661,6 +661,17 @@ export const SPIRITS: SpiritDef[] = [
     onEnd: (c, s, sc) => { const x = Math.round((1 + Math.floor(c.run.gold / 5) * L(s, [0.1, 0.15, 0.2])) * 100) / 100; if (x > 1) c.xMult(x, { cell: sc }); },
   },
   {
+    id: 'usurer', name: 'The Usurer', glyph: '❂', rarity: 'legendary', cost: 10, suit: 'coin', rank: 5,
+    impact: '×Mult', trigger: 'On the Loom', flavor: 'Patience pays. It only ever asks for a little more.',
+    desc: (l) => `On the Loom at Tally: ×Mult of 1 + ${lv(l, [0.5, 0.75, 1])} for each Tally you have already made this round.`,
+    onEnd: (c, s, sc) => {
+      const h = c.run.stats.hours[c.run.stats.hours.length - 1];
+      const made = h && h.night === c.run.night && h.hour === c.run.hour ? h.tallies.length : 0;
+      const x = Math.round((1 + made * L(s, [0.5, 0.75, 1])) * 100) / 100;
+      if (x > 1) c.xMult(x, { cell: sc });
+    },
+  },
+  {
     id: 'sleeping_dragon', name: 'The Sleeping Dragon', glyph: '∿', rarity: 'legendary', cost: 10, suit: 'knot', rank: 9,
     impact: '×Mult', trigger: 'While held', flavor: 'Let it sleep. It dreams in your favour.',
     desc: (l) => `If it is still in your hand when you Tally: ×${lv(l, [2, 2.5, 3])} Mult.`,

@@ -410,7 +410,8 @@ function noteFeats(run: RunState, res: ScoreResult): void {
   if (echoes >= 3) add('echo3');
   if (res.total >= 10 * run.target) add('overkill');
   const pays = run.score < run.target && run.score + res.total >= run.target;
-  if (pays && run.hour === 2 && run.score === 0) add('oneTallyBoss');
+  if (pays && run.hour === 2 && run.score === 0 && !run.reckoning) add('oneTallyBoss');
+  if (pays && run.reckoning && run.hour === 1 && run.score === 0) add('interestFree');
   if (pays && run.hour === 2 && run.talliesLeft === 1) add('clutch');
 }
 
