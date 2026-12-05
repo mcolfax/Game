@@ -18,7 +18,7 @@ are the questions only people can answer. Each one lists what the bot saw, so yo
 6. **Lady of the Moon and Merchant's Purse.** Does either feel like an auto-pick or a trap?
 
 ## Reporting
-Use the in-game feedback box: it attaches the version label (`v0.9.x · date · hash`) and the seed. For a Daily Moon, the date is enough.
+Use the in-game feedback box: it attaches the version label (`v0.9.x · date · hash`). Add the Night, the Collector and the satchel and Debt yourself; for a Daily Moon, the date is enough.
 
 ## Reproducing numbers
 ```bash
