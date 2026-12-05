@@ -565,7 +565,7 @@ dependencies = [
 
 [[package]]
 name = "debt-to-the-moon"
-version = "0.9.30"
+version = "0.9.31"
 dependencies = [
  "log",
  "serde",
