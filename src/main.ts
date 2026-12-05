@@ -13,7 +13,7 @@ import {
   useFortune, sellFortune, pickPack, closePack, buyCharter, skipRound,
   canTally, canPlace, landingCell, rollShop, makeSpiritTile,
 } from './game/run';
-import { FORTUNE_BY_ID } from './game/fortunes';
+import { FORTUNE_BY_ID, FORTUNES } from './game/fortunes';
 import { TRINKET_BY_ID } from './game/trinkets';
 import { scoreTally, projectTally, fmt, type ScoreResult } from './game/scoring';
 import { PATTERNS, patternValue } from './game/patterns';
@@ -1145,7 +1145,7 @@ if (!S.profile.onboarded) S.ui.modal = 'welcome';
 // Hook for automated play-testing from the browser console / Playwright: always in dev, and in any build opened
 // with ?e2e (the viewport suite in tests/e2e drives the production build this way).
 if (import.meta.env.DEV || new URLSearchParams(location.search).has('e2e')) {
-  (window as unknown as Record<string, unknown>).__dttm = { S, render, musicState, newRun, rollShop, BOSS_BY_ID, makeSpiritTile, SPIRIT_BY_ID };
+  (window as unknown as Record<string, unknown>).__dttm = { S, render, musicState, newRun, rollShop, BOSS_BY_ID, makeSpiritTile, SPIRIT_BY_ID, FORTUNES };
 }
 
 startMarketSwirl();
