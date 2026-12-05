@@ -15,9 +15,11 @@ const marketPage = (): Promise<Page> => openMarket(srv);
 
 /** Animations running right now that are a window or box appearing (not looping decoration). */
 const entrances = (page: Page) => page.evaluate(() => document.getAnimations()
-  .filter((a) => a instanceof CSSAnimation && ['fade', 'sheet-in', 'ware-pop-in', 'pop-in'].includes(a.animationName) && (a.effect?.target as HTMLElement | null)?.isConnected && (a.effect?.target as HTMLElement).id !== 'tip-root')
-  .filter((a) => (a.currentTime as number) < 150)
-  .map((a) => `${a.animationName} on ${(a.effect!.target as HTMLElement).className}`));
+  .filter((a): a is CSSAnimation => a instanceof CSSAnimation)
+  .map((a) => ({ a, el: (a.effect as KeyframeEffect | null)?.target as HTMLElement | null }))
+  .filter(({ a, el }) => ['fade', 'sheet-in', 'ware-pop-in', 'pop-in'].includes(a.animationName) && !!el?.isConnected && el.id !== 'tip-root')
+  .filter(({ a }) => (a.currentTime as number) < 150)
+  .map(({ a, el }) => `${a.animationName} on ${el!.className}`));
 
 describe('no flicker', () => {
   it('clicking inside an open pack window does not replay its entrance, even the first click after the reveal', async () => {
