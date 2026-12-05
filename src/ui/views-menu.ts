@@ -70,8 +70,14 @@ export function ledgerHtml(): string {
   return `<div class="ledger" aria-label="The Moon's ledger">${bar('Interest owed', l.interest, l.interestNeeded)}${bar('Satchels stamped', l.stamps, l.stampsNeeded)}</div>`;
 }
 
+/** The ledger as one short line (the victory screen has little spare room). */
+export function ledgerSummary(): string {
+  const l = ledgerStatus(S.profile);
+  return l.due ? "The Moon's ledger is full." : `The Moon's ledger: interest ${Math.min(l.interest, l.interestNeeded)}/${l.interestNeeded} · Satchels ${Math.min(l.stamps, l.stampsNeeded)}/${l.stampsNeeded}`;
+}
+
 /** A line under the ledger bars: what the Moon is waiting for. */
-function ledgerNote(): string {
+export function ledgerNote(): string {
   const l = ledgerStatus(S.profile);
   return l.paid ? 'The ledger is closed. The Moon is paid in full.'
     : l.due ? 'The bars are full. Win a run and the Moon comes to collect.'

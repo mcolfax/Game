@@ -2413,3 +2413,4 @@ html.stage-small .market-right .fortune.empty::after { content: 'Fortune'; margi
 .rec-ledger .ledger { margin: 0 0 6px; }
 .rec-ledger { position: relative; }
 .stamp-paid { position: absolute; right: 0; top: 14px; transform: rotate(-6deg); border: 3px solid var(--chips); color: var(--chips); border-radius: 8px; padding: 1px 12px; font: 800 1.1rem var(--display); letter-spacing: .14em; background: #4cc7a012; }
+.ledger-note { margin: 4px 0 10px; text-align: center; }

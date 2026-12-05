@@ -332,10 +332,38 @@ Challenges are fixed-rule runs, like Balatro's challenge decks. Each one bends o
 
 The run's 24 rounds are the debt owed to the Moon. On each reward screen a waxing Moon and a 24-dot track show how much has been repaid: coins fly from the round's score into the Moon, its lit phase grows, and the new dot pops. The Moon is full only after the last Collector. The title mark in the top bar always shows the current phase, and a lost run shows how far the Moon got.
 
+## The Reckoning (v0.10)
+
+Every win pays the **principal**; it also quietly accrues **interest**. When enough has piled up, the Moon comes to collect it herself: a final duel that follows a Night 8 win.
+
+### The ledger
+- Each counted win adds **1 interest**, plus **1 more the first time that Satchel has won** (its "stamp").
+- The Moon comes when **interest reaches 12 and at least 3 Satchels are stamped**. The fastest route is 9 wins (3 Satchels at +2 each, then 6 wins at +1).
+- Daily Moons, Challenges, Endless and lost runs never add interest. Older profiles start with one interest per win plus one per Satchel already won with.
+- The bars show in Records, a one-line summary shows on the victory screen, and the Records item on the title screen shows the interest. Interest is a placeholder name for the meter: Debt 2 is already called "Interest".
+
+### The duel
+After a Night 8 win with both bars full, the victory screen offers **"The Moon wants her interest"** (Endless is still available, and the Moon asks again after the next win). Taking it starts a **night 9 of three rounds**, with a Night Market before each. There is no tithe. The player's Night 8 win is recorded first, so losing costs nothing and the ledger stays full.
+
+| Round | Rule | Debt (× Night 8 Collector base) |
+|---|---|---|
+| The Principal | Only a full Loom can Tally. Hand size +1. | 1.7× |
+| The Interest | Every Tally that leaves the round unpaid raises its debt by 12%. | 2.0× |
+| The Penalty | Lines that scored last Tally rest for the next. One fewer Burn. | 2.6× |
+
+Debts scale with the run's Debt level and Satchel like any other round. These three rounds are Collector definitions flagged `reckoning` and never drawn as an ordinary Collector. The Moon speaks in a bubble on the Loom, in the market and on the end screens (`src/ui/reckoning-talk.ts`): an opening, a line for each round, reactions to each Tally by how much of the debt it covered, and a closing line.
+
+Balance (bot-played, Debt 1, ~150 to 300 runs per satchel): the Moon is beaten in about 19 to 36% of the bot's winning runs (Lantern 19, Plain 26, Gambler 31, Ascetic 36). The bot is weaker than a typical player. Higher Debts could not be measured because the bot almost never wins there. Re-run with `npx tsx scripts/reckoning-probe.ts <runs> <debt> <satchel>`.
+
+### Rewards
+- **The Usurer** (legendary Spirit Tile): on the Loom at Tally, ×Mult of 1 + 0.5 / 0.75 / 1 for each Tally already made this round. Unlocked by beating the Moon.
+- Achievements (all secret): **Nothing Left Owed** (beat the Moon), **Interest-Free** (pay The Interest round in one Tally), **Square Account** (beat her on Debt 4 or higher), **Persistent Debtor** (beat her after she has collected 3 times).
+- Once the Moon is paid, the ledger closes (a "PAID IN FULL" stamp on Records) and her title-screen chatter sometimes turns grudging.
+
 ## Run structure and meta-progression
 - **A run** lasts 8 Nights, and each Night has 3 rounds: Dusk, Midnight, and a Collector boss.
   - The Moon's Tithe is due after each Collector.
-  - Beating Night 8 wins the run. You can then keep going into **Endless** mode, where targets keep scaling.
+  - Beating Night 8 wins the run. You can then keep going into **Endless** mode, where targets keep scaling, or, once the Moon's ledger is full, face her in **the Reckoning** (see above).
 - **Satchels** are starting bags. Most are earned through the permanent unlocks below.
 - **Debts** are difficulty levels. Each one includes the rules of every level below it.
   - Debt 1: every debt 10% lighter, and Collector rounds 20% lighter again (v0.9: most Debt 1 runs ended on a late Collector).
@@ -401,6 +429,7 @@ Balatro's stake stickers. The sticker changes colour as the Debt rises.
 | The Debt Collector | hold $40 at once |
 | Hollow Mask | reach Night 6 |
 | Thunder Kirin | win a run |
+| The Usurer | beat the Moon in the Reckoning |
 | The Old Moon | win on Debt 3+ |
 | Lady of Lanterns | win with 3 different satchels |
 | Fox of Many Tails | hold 4 Fortunes at once |

@@ -28,7 +28,7 @@ import { moonArt, moonPath, moonPhaseSvg, type MoonMood } from './icons';
 import { failCause, failQuip, winQuip } from './moon-talk';
 import { ledgerStatus } from '../game/ledger';
 import { collectorExit } from './collector-lines';
-import { ledgerHtml, dailyReach, prettyDay, boardHtml as dailyBoardHtml, pauseModal, settingsModal, quickRefHtml, inboxModal } from './views-menu';
+import { ledgerSummary, dailyReach, prettyDay, boardHtml as dailyBoardHtml, pauseModal, settingsModal, quickRefHtml, inboxModal } from './views-menu';
 import { touchUI } from './input';
 import { playtestMode } from './playtest';
 import { esc } from './components';
@@ -837,7 +837,7 @@ function winEndView(r: RunState): string {
       </div>
       ${r.daily ? dailyEndHtml(r) : ''}
       ${unlockedNowHtml()}
-      ${canReckon(r) ? ledgerHtml() : ''}
+      ${canReckon(r) && !S.profile.reckoningWon ? `<p class="muted ledger-note">${ledgerSummary()}</p>` : ''}
       <div class="title-actions">
         ${canReckon(r) && ledgerStatus(S.profile).due ? '<button class="btn primary big reck-btn" data-act="reckoning">The Moon wants her interest →</button>' : ''}
         <button class="btn ${canReckon(r) && ledgerStatus(S.profile).due ? '' : 'primary big'}" data-act="endless">Keep Weaving (Endless) →</button>
@@ -955,6 +955,7 @@ export function rulesHtml(): string {
     <li><b>Booster packs</b> in the Night Market let you choose one item (two from a Big pack): Fortunes, tiles, pattern levels or a Spirit Tile.</li>
     <li><b>Wax Seals</b> sit on a tile: ${SEAL_IDS.map((k) => `<b>${SEALS[k].name.split(' ')[0]}</b> (${SEALS[k].desc.replace(/\.$/, '')})`).join(', ')}.</li>
     <li><b>Editions</b> are rare variants of tiles and trinkets: Gilt (+40 Chips), Lacquered (+8 Mult), Moonlit (×1.5 Mult), Eclipse (scores again / +1 trinket slot).</li>
+    ${S.profile.wins > 0 ? `<li><b>The Moon's ledger</b>: every win adds interest, and the first win with each Satchel adds more. When the interest and Satchel bars are full (see Records), your next win ends with <b>the Reckoning</b>: three more rounds against the Moon herself, with a market between each. Losing costs you nothing, since the win is already on the books, and she returns with your next win.</li>` : ''}
   </ol>
   <h3>Patterns</h3>
   <ul class="help-patterns">${PATTERN_ORDER.map((id) => `<li><b>${PATTERNS[id].name}</b> — ${PATTERNS[id].rule}</li>`).join('')}</ul>`;
