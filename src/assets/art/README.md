@@ -8,6 +8,14 @@ Images here replace an item's symbol in the game. One file per item, named by it
     art/pack/<pack kind>.webp         fortune, tile, star, spirit
     art/fortune/<fortune id>.webp
     art/collector/<boss id>.webp
+    art/star/<pattern id>.webp        pattern level-up art
+    art/tag/<tag id>.webp             Skip Tags and a few market tags
+    art/achievement/<ACH_ID>.webp
+    art/challenge/<challenge id>.webp
+    art/satchel/, art/moon/, art/logo/
+
+Style (v0.9.29): pixel art, dark pixel outline, soft cel shading, warm limited palette. The generator prompt is the
+`style` field in `art/market/manifest.json`. Booster packs are the one set that is still chunkier than the rest.
 
 webp, png or jpg. Square, with the subject centred on a transparent or dark background,
 about 256×256. Items without a file keep their symbol, so art can arrive a few at a time.

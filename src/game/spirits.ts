@@ -452,6 +452,7 @@ export const SPIRITS: SpiritDef[] = [
     desc: (l) => `When placed: +${lv(l, [1, 1, 2])} Burn this round${l >= 2 ? ' and +1 hand size until the next Tally' : ''}.`,
     onPlace: (run, s) => {
       const b = L(s, [1, 1, 2]);
+      run.burnsMax = (run.burnsMax ?? run.burnsLeft) + b;
       run.burnsLeft += b;
       if ((s.spirit?.level ?? 1) >= 2) run.bonusHand += 1;
       return `Rickshaw Runner: +${b} Burn`;

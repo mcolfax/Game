@@ -130,13 +130,25 @@ export function projectionHtml(r: RunState, res?: { chips: number; mult: number;
     </div>${total}</div>`;
 }
 
-/** A row of small drawn marks (tally sticks, flames): what is left, at a glance. */
-function pips(n: number, cls: string, max = 8): string {
-  if (n <= 0) return '<em class="pip-none">none left</em>';
-  return n <= max ? `<i class="${cls}"></i>`.repeat(n) : `<i class="${cls}"></i><em>×${n}</em>`;
+/** Pixel sprites for what a round gives you: a tally stick per Tally, a flame per Burn. Spent ones stay as hollow sockets / ash. */
+const STICK = '<path class="o" d="M1 0h3v1h1v7h-1v1h-3v-1h-1v-7h1z"/><rect class="a" x="1" y="1" width="3" height="7"/><rect class="h" x="1" y="1" width="1" height="7"/><rect class="d" x="3" y="1" width="1" height="7"/>';
+const FLAME = '<path class="a" d="M3 0h1v2h1v2h1v3h-1v1h-3v-1h-1v-3h1v-2h1z"/><path class="h" d="M3 3h1v1h1v2h-1v1h-1v-1h-1v-2h1z"/>';
+function pip(kind: 'tally' | 'burn', on: boolean, just: boolean): string {
+  const vb = kind === 'tally' ? '0 0 5 9' : '0 0 7 9';
+  return `<svg class="pip pip-${kind} ${on ? 'on' : 'off'}${just ? ' just' : ''}" viewBox="${vb}" shape-rendering="crispEdges" aria-hidden="true">${kind === 'tally' ? STICK : FLAME}</svg>`;
+}
+/** A row of marks: left of max, drawn at a glance. Past 8 it shows one mark and ×n. `just` hops the sprite that was spent a moment ago. */
+function pips(left: number, max: number, kind: 'tally' | 'burn', just: boolean, cap = 8): string {
+  const m = Math.max(max, left);
+  const label = `${left} of ${m}`;
+  if (m > cap) return `<span class="pip-row" role="img" aria-label="${label}">${pip(kind, left > 0, false)}<em>×${left}</em></span>`;
+  const marks = Array.from({ length: m }, (_, i) => pip(kind, i < left, just && i === left)).join('');
+  return `<span class="pip-row" role="img" aria-label="${label}">${marks}${left <= 0 ? '<em class="pip-none">none left</em>' : ''}</span>`;
 }
 
 function leftPanel(r: RunState): string {
+  const spent = S.ui.justSpent;
+  S.ui.justSpent = ''; // the hop plays once, on the first draw after the spend
   const f = Math.min(1, r.score / Math.max(1, r.target));
   return `<aside class="panel left ${r.hour === 2 ? 'boss-hour' : ''}">
     ${hourCard(r)}
@@ -147,8 +159,8 @@ function leftPanel(r: RunState): string {
     </div>
     ${projectionHtml(r)}
     <div class="counters ledger-rows">
-      <div title="Tallies left: each one scores the Loom"><label>Tallies</label><span class="pips">${pips(r.talliesLeft, 'pip-tally')}</span><b class="c-tally">${r.talliesLeft}</b></div>
-      <div title="Burns left: swap out tiles from your hand"><label>Burns</label><span class="pips">${pips(r.burnsLeft, 'pip-burn')}</span><b class="c-burn">${r.burnsLeft}</b></div>
+      <div title="Tallies left: each one scores the Loom"><label>Tallies</label><span class="pips">${pips(r.talliesLeft, r.talliesMax ?? r.talliesLeft, 'tally', spent === 't')}</span><b class="c-tally">${r.talliesLeft}</b></div>
+      <div title="Burns left: swap out tiles from your hand"><label>Burns</label><span class="pips">${pips(r.burnsLeft, r.burnsMax ?? r.burnsLeft, 'burn', spent === 'b')}</span><b class="c-burn">${r.burnsLeft}</b></div>
       <div class="money-row">
         <div title="Your gold"><label>Purse</label><b class="c-gold" id="gold">$${r.gold}</b></div>
         <div class="tithe-cell ${r.gold < titheFor(r, r.night) ? 'short' : ''}" title="Paid to the Moon at dawn, after the Collector's round${r.gold < titheFor(r, r.night) ? '. Your purse cannot cover it yet.' : ''}"><label>Tithe</label><b>$${titheFor(r, r.night)}</b></div>

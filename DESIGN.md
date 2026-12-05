@@ -2,6 +2,8 @@
 
 > *A night-market roguelike of tiles, lines and lunar debt.*
 
+**Status:** this document describes the live release, **v0.9.29** (2026-12-05). Counts below are checked against the code: 62 trinkets, 80 Spirit Tiles, 21 Fortunes, 24 Charters, 10 Skip Tags, 6 Challenges, 28 Collectors (25 regular and 3 finales), 37 achievements. For how the game *looks*, see [docs/design-language.md](docs/design-language.md).
+
 ## Pitch
 
 You owe the Moon. Every night you sit at the **Loom**, a 3×3 grid, and weave tiles drawn from your bag.
@@ -91,6 +93,8 @@ abilities do nothing), The Ink Thief (enhancements, Editions and Seals do nothin
 The Sleeper (every pattern scores at level 1) and The Toll Keeper (pay $2 each Tally). Tonight's Collector is shown from Dusk on, so you can plan for it.
 Later versions add The Spider (only lines through the center), The Tide (hand washed after each Tally), The Ferryman ($2 per Burn) and The Wanderer (−1 hand, −1 Burn).
 
+**v0.9.x Collectors:** **The Funhouse** mirrors the Loom (each tile lands in the opposite cell, top to bottom and left to right; the highlight shows where it will land; debt ×0.95) and **The Masked Guest** makes Spirit Tiles look like plain tiles in your hand until you place them (debt ×0.95). That makes 25 regular Collectors and 3 finales.
+
 **v0.9 Collectors** each bend a different habit:
 - **The Parrot:** each pattern scores only once per Tally; repeated patterns score nothing (the Loom shows them as dead lines). Punishes a Loom of three Pairs. Debt ×0.6.
 - **The Miser:** no interest after this round and nothing pays gold while scoring. An economy squeeze right before the tithe.
@@ -170,7 +174,7 @@ so it also counts toward patterns.
 **Impact types:** these say *what* an ability does. The types are Chips, Mult, ×Mult, Retrigger,
 Economy, Transform, Wild, Scaling and Hand.
 
-**Roster:** 32 spirits in four rarities (10 common, 12 uncommon, 6 rare, 4 legendary).
+**Roster (the original 32; the game now has 80, see below):** 32 spirits in four rarities (10 common, 12 uncommon, 6 rare, 4 legendary).
 - **Common:** simple flat bonuses, plus a first taste of each trigger. Includes Lantern Boy, Tea Auntie, Paper Crane (held) and Night Porter (on place).
 - **Uncommon:** position play and bag-shaping.
   - Position play: Bell Ringer (its row scores again), Acrobat (center ×1.5), Gatekeeper (corners), Fortune Teller (diagonals).
@@ -444,17 +448,20 @@ stats already earned the first time they load.
   - They show one at a time and fade on their own.
 - **Tooltips:** hovering any tile, spirit or trinket shows its full ability, its next level, and its Edition.
 
-## Art direction: "Ink & Gold Night Market"
-- Deep indigo night sky with a warm moon glow and sparse stars. Not neon, not CRT.
-- Tiles are carved bone/ivory with thick bottoms like mahjong tiles. Suits are drawn as simple ink glyphs:
-  a square-holed **coin** (ochre), a **crescent moon** (indigo), a looping **knot** (vermilion).
-- Red-lacquer frame around the Loom with gold-leaf trim. Gold is used for money and important highlights.
-- Fonts: Fraunces (display serif, a storybook feel) and JetBrains Mono (numbers).
-- Audio: soft pentatonic plucks that climb in pitch as a Tally chains. The goal is a wind-chime feel, not a casino jingle.
-- Music (v0.9): one recorded theme, "Smoky Shuffle", looped with a crossfade. When a run is lost it goes through a low-pass filter with a slow wobble and slows slightly, so it sounds underwater, and recovers when you leave the end screen.
-- Market (v0.9): framed cards with an illustration window, foil booster packs, a gilded Charter, and a slate table for Spirit Tiles. Item art drops into `src/assets/art/<kind>/<id>.webp` and replaces the glyph automatically (see `src/assets/art/README.md`).
-- Booster packs (v0.9.19): lucky-bag packets, paper pouches tied with cord and a wax seal, each pack kind with its own shape and colour (art/proposed-packs/C_*). Opening one plays a short shake-and-flash (about 1 s): three shakes, a flash, then the choices pop in. Click skips it; reduced motion and resuming a saved run skip it. Logic and timings: `src/ui/pack-reveal.ts`.
-- Tone: wry folk tale. The Moon is a sleepy creditor, and the Collectors are odd night-market characters.
+## Art direction: a pixel-art night market
+The full spec is **[docs/design-language.md](docs/design-language.md)**; this is the summary of what shipped by v0.9.29.
+- **Look:** pixel art lit by lanterns, hard edges, warm light on deep indigo. Not neon, not CRT, not glossy, not photoreal.
+  (The earlier "ink & gold" painted look, the glossy painted item pilot in `art/market-style.md`, and the soft rounded UI were all replaced.)
+- **Tiles:** ivory pixel sprites (28 × 30 art pixels, thick bottom edge). Suits are drawn on the same grid and read by silhouette: a **coin** ring, a **crescent moon** and a **knot** clover. Rank is a 5 × 7 numeral in the suit colour. Code: `src/ui/pixel-tiles.ts`.
+- **Chrome ("Notched"):** flat fills, a 2 px outline with the corner pixel cut out, a light bevel top-left and dark bevel bottom-right, hard drop edges and square corners everywhere. Buttons have a lip that presses down 4 px. The Loom keeps its red lacquer frame and gold is for money and the one thing that matters on a screen.
+- **Item art:** one 256 × 256 webp per trinket, spirit, charter, Collector, Fortune, Star, Tag, pack, achievement and challenge, in a pixel style with a dark outline and soft cel shading (the prompt is the `style` field in `art/market/manifest.json`, model Recraft V4). Drop-in rule: `src/assets/art/<kind>/<id>.webp` replaces a glyph automatically (see `src/assets/art/README.md`).
+- **Market:** framed cards with a centred art window, a rarity frame, a gilded Charter and a slate table for Spirit Tiles. Spirit Tiles also sit in the top bar beside the Trinket rack on every screen.
+- **Booster packs:** lucky-bag packets (paper pouches tied with cord and a wax seal), each kind with its own shape and colour (`art/proposed-packs/C_*`). Opening one plays a shake-and-flash whose strength scales with the best rarity in the pack; click skips it, and reduced motion and resuming a saved run skip it. Logic and timings: `src/ui/pack-reveal.ts`, `src/ui/pack-fx.ts`.
+- **Type:** Fraunces (display and prose) and JetBrains Mono (numerals and labels), both bundled; a pixel one-line logo on the title screen.
+- **Accessibility:** Motion levels, colour-vision palettes, High contrast, a Plain font, rarity marks and Tap-first inspecting (details in the design language page).
+- **Audio:** soft pentatonic plucks that climb in pitch as a Tally chains, a wind-chime feel and not a casino jingle. Music (v0.9): one recorded theme, "Smoky Shuffle", looped with a crossfade. When a run is lost it goes through a low-pass filter with a slow wobble and slows slightly, so it sounds underwater, and recovers when you leave the end screen.
+- **Tone:** wry folk tale. The Moon is a sleepy creditor, and the Collectors are odd night-market characters.
+- **Known art gaps:** the booster packs are chunkier than the other item art; the Tally payout sheet and the mid-round scoring effects (line traces, popups, banner, the "on fire" glow, the PAID stamp) still use soft glows and eased motion.
 
 ## Balance notes
 Balance is tested with a bot that plays complete runs: `npm run balance`, about 1,000 runs in roughly 4 minutes on
@@ -502,9 +509,9 @@ Balance is tested with a bot that plays complete runs: `npm run balance`, about 
    - **Done:** glowing line traces, spirit name callouts with a bell, screen shake and a short pause on big ×Mult hits, an "on fire" glow once a Tally covers the rest of the round, a PAID stamp with a coin burst, a count-up that runs longer for bigger Tallies, and generated music with different moods for the menu, the round and the market. Music, sound and screen shake can each be turned off, and screen shake also respects the system's reduced-motion setting.
    - **Done in v0.7:** touch drag-and-drop with a ghost tile and live preview, a Fortune cast animation, the Moon ledger, queued toasts.
    - **Next:** recorded music.
-2. **Content:** ~~seals, Fortunes, booster packs~~ (done in v0.5, along with 16 spirits, 5 Collectors and 6 trinkets). ~~About 60 trinkets, a final Collector~~ (done in v0.6: 62 trinkets, 3 final Collectors). ~~More spirits~~ (done in v0.7: 80). ~~Charters~~ (done in v0.8: 22).
+2. **Content:** ~~seals, Fortunes, booster packs~~ (done in v0.5, along with 16 spirits, 5 Collectors and 6 trinkets). ~~About 60 trinkets, a final Collector~~ (done in v0.6: 62 trinkets, 3 final Collectors). ~~More spirits~~ (done in v0.7: 80). ~~Charters~~ (done in v0.8: 22; 24 since v0.9.28 added the Spirit Shelf and Grand Shelf).
 3. **Meta:** ~~run save/resume, unlockable satchels, Debts, run history~~ (done in v0.2). ~~Daily seeded run~~ (done in v0.6). ~~Achievements~~ (done in v0.7, 37 as of v0.9). ~~Shared daily leaderboard~~ (done in v0.9 on the hosted playtest page; a Steam build would use Steam leaderboards).
-4. **Art:** commission or paint final tile and trinket art, Collector portraits, final art for the Moon ledger.
+4. **Art:** ~~tile, trinket, spirit, Collector and pack art~~ (done in the v0.9.x pixel pass, generated with Recraft and hand-checked). **Open:** redraw the booster packs to the same pixel size as the other item art, a pixel pass on the Tally payout sheet and the mid-round scoring effects, final art for the Moon ledger, and a commissioned art pass before a Steam launch.
 5. **Ship:** wrap the web build with **Tauri** (small binaries) or **Electron + steamworks.js** (simplest
    Steam API path for achievements and cloud saves). The Vite build uses relative paths for this reason.
    ~~Bundle fonts locally~~ (done: Fraunces and JetBrains Mono, OFL). A Tauri wrapper lives in `src-tauri/` and builds on Linux; it still needs testing on Windows and macOS, a Steamworks binding (achievement ids already use Steam's `ACH_` style) and cloud saves.
