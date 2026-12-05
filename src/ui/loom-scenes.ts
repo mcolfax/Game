@@ -80,9 +80,9 @@ export const COLLECTOR_SCENES: Record<string, Scene> = {
   // The Reckoning: the Moon's own three rounds, and the only scenes that are a whole landscape. A vast moon rises over
   // the night market's rooftops with rays turning behind it. Principal: coins in steady orbit. Interest: ripples of debt
   // spreading outward in a spiral, with ledger pages in the wind. Penalty: a crimson moon, cracked, its orbits broken.
-  reck_principal: S('reckon', ['#07070f', '#13122a', '#262456', '#6a5f9a', '#f4e2c4'], [{ s: 'glints', c: '#e8ecff', n: 1 }, { s: 'coins', c: ['#f6c65a', '#ffe9a8'], n: 0.5 }], { cx: 0.04, cy: -0.2, rad: 0.38, glow: 2.4, stage: 0, rays: 9 }, 0.55),
-  reck_interest: S('reckon', ['#0b0612', '#1c1030', '#3c1c52', '#9c5a7a', '#ffdcb0'], [{ s: 'glints', c: '#ffe6c8', n: 0.8 }, { s: 'pages', c: ['#f3e6c8', '#ffd98a'], n: 1 }, { s: 'coins', c: '#ffd98a', n: 0.4 }], { cx: 0.0, cy: -0.18, rad: 0.44, glow: 2.8, stage: 1, rays: 7 }, 0.6),
-  reck_penalty: S('reckon', ['#0e0305', '#250a0e', '#541318', '#b02a2a', '#ffc79a'], [{ s: 'embers', c: ['#ff8a5e', '#ffd0a0'], n: 1 }, { s: 'glints', c: '#ffb090', n: 0.6 }], { cx: -0.03, cy: -0.14, rad: 0.54, glow: 3.6, stage: 2, rays: 11 }, 0.65),
+  reck_principal: S('reckon', ['#07070f', '#13122a', '#262456', '#6a5f9a', '#f4e2c4'], [{ s: 'glints', c: '#e8ecff', n: 1 }, { s: 'coins', c: ['#f6c65a', '#ffe9a8'], n: 0.5 }], { cx: 0.04, cy: -0.2, rad: 0.38, glow: 2.4, stage: 0, rays: 9 }, 0.5),
+  reck_interest: S('reckon', ['#0b0612', '#1c1030', '#3c1c52', '#9c5a7a', '#ffdcb0'], [{ s: 'glints', c: '#ffe6c8', n: 0.8 }, { s: 'pages', c: ['#f3e6c8', '#ffd98a'], n: 1 }, { s: 'coins', c: '#ffd98a', n: 0.7 }], { cx: 0.0, cy: -0.18, rad: 0.44, glow: 2.8, stage: 1, rays: 7, err: 0.6 }, 1.0),
+  reck_penalty: S('reckon', ['#0e0305', '#250a0e', '#541318', '#b02a2a', '#ffc79a'], [{ s: 'embers', c: ['#ff8a5e', '#ffd0a0'], n: 1.8 }, { s: 'glints', c: '#ffb090', n: 1.2 }], { cx: -0.03, cy: -0.14, rad: 0.54, glow: 3.6, stage: 2, rays: 11, err: 1.2 }, 1.8),
   moon_herself: S('moon', ['#07070f', '#12111e', '#1f1e38', '#44406a', '#f1dccb'], [{ s: 'glints', c: '#e8ecff', n: 1 }], { cx: 0.5, cy: -0.14, rad: 0.27, glow: 2.4 }, 0.5),
   // A black disc, orange corona.
   eclipse: S('moon', ['#030303', '#0d0a0a', '#251612', '#6a3c20', '#e49a58'], [{ s: 'embers', c: '#e49a58', n: 0.4 }], { cx: 0.46, cy: -0.14, rad: 0.24, glow: 4.5, dark: 1 }, 0.6),
@@ -165,12 +165,16 @@ const FIELDS: Record<FieldKind, Field> = {
     return clamp01(haze + glow * 0.62 * (0.8 + 0.2 * Math.sin(t * 0.4)) - cloud * 0.04 * glow);
   },
   // The Reckoning: a landscape. Moon, turning rays, orbits (steady, spreading, or broken), cracks, and a market skyline.
-  reckon: (u, v, _r, _th, t, o, k, idx) => {
+  reckon: (u, v, _r, _th, t0, o0, k, idx) => {
+    // erratic: later rounds stutter (time lurches), the moon pulses, everything turns faster
+    const err = o0.err ?? 0;
+    const t = t0 + err * (0.6 * Math.sin(t0 * 2.3) + 0.4 * Math.sin(t0 * 5.1 + 1));
+    const o = err ? { ...o0, rad: o0.rad * (1 + 0.02 * err * Math.sin(t0 * 3.1)) } : o0;
     const d = k.D[idx], a = k.A[idx], dx = u - o.cx, dy = v - o.cy;
     const sky = k.S[idx]; // -1 for sky; otherwise the market skyline (0 = dark roof or wall, 10+ = a lit window)
     if (sky >= 0) return sky >= 10 ? 0.84 + 0.1 * Math.sin(t * 2 + sky) : 0.0;
     const haze = 0.08 + 0.07 * (0.5 + 0.5 * Math.sin(u * 2.4 + t * 0.12 + 1.6 * Math.sin(v * 3 - t * 0.09)));
-    const rs = 0.5 + 0.5 * Math.sin(a * o.rays + t * 0.16 + 2 * Math.sin(d * 3 - t * 0.2));
+    const rs = 0.5 + 0.5 * Math.sin(a * o.rays + t * (0.16 + 0.1 * err) + 2 * Math.sin(d * 3 - t * 0.2));
     const rays = rs * rs * rs * k.E[idx] * 0.3;
     const spiral = o.stage === 1 ? (0.5 + 0.5 * Math.sin(2 * a - 4.5 * k.L[idx] + t * 0.5)) * 0.2 * k.X[idx] : 0;
     // cracks (the Penalty): glowing fissures running out from the moon, wandering as they go
@@ -179,7 +183,7 @@ const FIELDS: Record<FieldKind, Field> = {
       for (let j = 0; j < 6; j++) {
         let da = a - k.wd[j * 200 + Math.min(199, (d * 128) | 0)];
         da -= Math.round(da / 6.2832) * 6.2832;
-        if (Math.abs(da) * d < 0.007) crack = Math.max(crack, 0.95 * Math.exp(-Math.max(0, d - o.rad * 0.6) * 1.1) * (0.75 + 0.25 * Math.sin(t * 1.3 + j)));
+        if (Math.abs(da) * d < 0.007) crack = Math.max(crack, 0.95 * Math.exp(-Math.max(0, d - o.rad * 0.6) * 1.1) * (0.75 + 0.25 * Math.sin(t * (1.3 + 3 * err) + j)));
       }
     }
     if (d < o.rad) {
@@ -194,13 +198,13 @@ const FIELDS: Record<FieldKind, Field> = {
     const rings = o.stage === 1 ? 4 : 3;
     for (let k = 0; k < rings; k++) {
       let rk: number, fade = 1;
-      if (o.stage === 1) { const f = fract(t * 0.06 + k / rings); rk = o.rad * (1.15 + f * 1.7); fade = Math.sin(f * Math.PI); }
-      else if (o.stage === 2) { const f = fract(-t * 0.04 + k / rings); rk = o.rad * (1.2 + f * 1.2); fade = 0.6 + 0.4 * Math.sin(f * Math.PI); }
+      if (o.stage === 1) { const f = fract(t * (0.06 + 0.05 * err) + k / rings); rk = o.rad * (1.15 + f * 1.7); fade = Math.sin(f * Math.PI); }
+      else if (o.stage === 2) { const f = fract(-t * (0.04 + 0.06 * err) + k / rings); rk = o.rad * (1.2 + f * 1.2); fade = 0.6 + 0.4 * Math.sin(f * Math.PI); }
       else rk = o.rad * (1.26 + 0.3 * k);
       const dist = Math.abs(d - rk);
       if (dist > 0.012) continue;
       const nodes = 6 + 3 * k, turn = (k % 2 ? -1 : 1) * (0.05 + 0.02 * k);
-      const ph = fract(a / 6.2832 * nodes + t * turn * nodes * 0.3);
+      const ph = fract(a / 6.2832 * nodes + t * turn * nodes * 0.3 * (1 + err));
       const node = ph < 0.14 ? 1 : 0;
       const gap = o.stage === 2 && hash(Math.floor(a / 6.2832 * 18), k + 3) > 0.55 ? 0 : 1; // the Penalty's rings are broken
       const line = dist < 0.0065 ? 1 : 0;
@@ -300,7 +304,7 @@ const PREP: Partial<Record<FieldKind, Prep>> = {
     frame: (t, o, _g, st) => {
       if (o.stage !== 2) return st;
       const wd = new Float32Array(6 * 200);
-      for (let j = 0; j < 6; j++) for (let b = 0; b < 200; b++) wd[j * 200 + b] = j * 1.0472 + 0.4 * Math.sin((b / 128) * 9 + j * 1.7 + t * 0.25);
+      for (let j = 0; j < 6; j++) for (let b = 0; b < 200; b++) wd[j * 200 + b] = j * 1.0472 + (0.4 + 0.25 * (o.err ?? 0)) * Math.sin((b / 128) * 9 + j * 1.7 + t * (0.25 + 0.5 * (o.err ?? 0)));
       return { ...st, wd };
     },
   },
