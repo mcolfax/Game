@@ -2415,3 +2415,7 @@ html.staged .stall-group .ware-slot { flex: 0 1 140px; min-width: 0; }
 html.stage-small .stall-groups { gap: 8px; }
 html.stage-small .stall-group { padding-left: 6px; gap: 3px; }
 html.stage-small .stall-group > .ware-row { gap: 8px; }
+/* Packs are a picture with the name printed over it, and sit on their own "Booster packs" shelf: no ribbon. */
+.ware.pack-card .ware-rib { display: none; }
+/* Headings take two lines in every group, so the cards below them line up whether or not the note wraps. */
+.stall-group h3 { min-height: 2.6em; align-content: flex-start; }
