@@ -13,7 +13,7 @@ import {
   useFortune, sellFortune, pickPack, closePack, buyCharter, skipRound,
   canTally, canPlace, landingCell, rollShop, makeSpiritTile,
 } from './game/run';
-import { FORTUNE_BY_ID } from './game/fortunes';
+import { FORTUNE_BY_ID, FORTUNES } from './game/fortunes';
 import { TRINKET_BY_ID } from './game/trinkets';
 import { scoreTally, projectTally, fmt, type ScoreResult } from './game/scoring';
 import { PATTERNS, patternValue } from './game/patterns';
@@ -268,7 +268,8 @@ function render() {
       break;
   }
   // Overlays that are open before and after this render keep their place: no replayed entrance, same scroll.
-  const sheetKey = (el: Element) => el.className;
+  // The pack reveal's classes come and go as it plays; the window is still the same one.
+  const sheetKey = (el: Element) => el.className.replace(/\b(revealing|jolt|fx-\w+)\b/g, '').replace(/\s+/g, ' ').trim();
   const openSheets = new Map<string, number>();
   app.querySelectorAll('.overlay > .sheet').forEach((el) => openSheets.set(sheetKey(el), el.scrollTop));
   const modal = modalHtml();
@@ -281,11 +282,16 @@ function render() {
   const base = document.createElement('div');
   base.append(next.content.cloneNode(true));
   base.querySelectorAll('.overlay').forEach((el) => el.remove());
+  // The Fortune tray changes on every open/close of a Fortune; it is swapped on its own so the screen around it does not redraw.
+  base.querySelectorAll('.fortune-tray').forEach((el) => el.remove());
   // The Moon drawings number their clip paths afresh on every draw; that alone is not a change.
   const baseKey = base.innerHTML.replace(/\bmp\d+c\b/g, 'mpc');
   const oldOverlays = Array.from(app.querySelectorAll('.overlay'));
-  if (lastBase === baseKey && oldOverlays.length && oldOverlays.length === nextOverlays.length) {
+  const oldTrays = Array.from(app.querySelectorAll('.fortune-tray')).filter((el) => !el.closest('.overlay'));
+  const nextTrays = Array.from(next.content.querySelectorAll('.fortune-tray')).filter((el) => !el.closest('.overlay'));
+  if (lastBase === baseKey && oldTrays.length === nextTrays.length && oldOverlays.length === nextOverlays.length && (oldOverlays.length || oldTrays.length)) {
     oldOverlays.forEach((el, i) => el.replaceWith(nextOverlays[i]));
+    oldTrays.forEach((el, i) => el.replaceWith(nextTrays[i]));
   } else {
     app.innerHTML = html + modal;
   }
@@ -336,6 +342,8 @@ function showTip(el: HTMLElement) {
   if (el.closest('.ware-slot') && (S.ui.ware !== null || S.ui.inspect === 'tap' || lastPointer !== 'mouse')) return hideTip();
   // A picked Spirit on the market table already shows its details card.
   if (el.closest('.sp-slot.open')) return hideTip();
+  // An opened Fortune shows its details in the panel under the tray; no second description on top of it.
+  if (el.closest('.fortune.open')) return hideTip();
   const html = tipContent(el.dataset.tip!, S.run);
   if (!html) return;
   tipRoot.innerHTML = html;
@@ -1166,7 +1174,7 @@ if (!S.profile.onboarded) S.ui.modal = 'welcome';
 // Hook for automated play-testing from the browser console / Playwright: always in dev, and in any build opened
 // with ?e2e (the viewport suite in tests/e2e drives the production build this way).
 if (import.meta.env.DEV || new URLSearchParams(location.search).has('e2e')) {
-  (window as unknown as Record<string, unknown>).__dttm = { S, render, musicState, newRun, rollShop, BOSS_BY_ID, makeSpiritTile, SPIRIT_BY_ID };
+  (window as unknown as Record<string, unknown>).__dttm = { S, render, musicState, newRun, rollShop, BOSS_BY_ID, makeSpiritTile, SPIRIT_BY_ID, FORTUNES };
 }
 
 startMarketSwirl();

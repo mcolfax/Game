@@ -173,6 +173,12 @@ function watchA(down: boolean, now: number): void {
 
 function press(): void {
   const el = current();
+  // A market card that is already picked: A again goes straight to its Buy / Open button instead of closing the details.
+  if (el?.classList.contains('ware') && el.closest('.ware-slot.open')) {
+    // (The details box is lifted out of its slot to the top of the app so it can sit on screen, so look for it there.)
+    const go = document.querySelector<HTMLButtonElement>('.ware-pop button[data-act^="buy"]');
+    if (go) { if (!go.disabled) go.click(); return; }
+  }
   if (el) el.click();
   else paint();
 }

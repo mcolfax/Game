@@ -1,0 +1,60 @@
+// A controller (Steam Deck) in the Night Market, driven through a stand-in gamepad that the test presses buttons on.
+//   - A on a card picks it (details open); A again presses its Open / Buy button.
+import { afterAll, beforeAll, describe, expect, it } from 'vitest';
+import type { Page } from 'playwright';
+import { marketPage, serve, type Served } from './helpers';
+
+let srv: Served;
+beforeAll(async () => { srv = await serve('dist-e2e-pad'); });
+afterAll(async () => { await srv?.close(); });
+
+const FAKE_PAD = `
+  window.__padDown = {};
+  navigator.getGamepads = () => [{ connected: true, id: 'test pad', index: 0, mapping: 'standard',
+    buttons: Array.from({ length: 17 }, (_, i) => ({ pressed: !!window.__padDown[i], value: window.__padDown[i] ? 1 : 0 })), axes: [0, 0, 0, 0] }];
+`;
+const BTN = { A: 0, B: 1, UP: 12, DOWN: 13, LEFT: 14, RIGHT: 15 };
+
+async function tap(page: Page, b: number): Promise<void> {
+  await page.evaluate((i) => { (window as unknown as { __padDown: Record<number, boolean> }).__padDown[i] = true; }, b);
+  await page.waitForTimeout(90);
+  await page.evaluate((i) => { (window as unknown as { __padDown: Record<number, boolean> }).__padDown[i] = false; }, b);
+  await page.waitForTimeout(90);
+}
+
+/** Walk the highlight as a player would (out of the side column, onto the first stall, then down) until it sits on `sel`. */
+async function walkTo(page: Page, sel: string): Promise<boolean> {
+  for (const b of [BTN.DOWN, BTN.DOWN, BTN.RIGHT]) await tap(page, b);
+  for (let n = 0; n < 12; n++) {
+    if (await page.$(`${sel}.pad-focus`)) return true;
+    await tap(page, BTN.DOWN);
+  }
+  return !!(await page.$(`${sel}.pad-focus`));
+}
+
+describe('controller in the market', () => {
+  it('A picks a pack, and a quick second A opens it', async () => {
+    const page = await marketPage(srv, { init: FAKE_PAD });
+    await tap(page, BTN.A); // the first press only wakes the highlight
+    const target = '.screen.shop .pack-card[data-act="ware"]';
+    expect(await walkTo(page, target), 'could not move the highlight onto a pack with the D-pad').toBe(true);
+    await tap(page, BTN.A);
+    expect(await page.$('.ware-pop [data-act="buy"]'), 'first A should open the details with an Open button').not.toBeNull();
+    await tap(page, BTN.A);
+    await page.waitForSelector('.pack-sheet', { timeout: 3000 });
+    await page.context().close();
+  });
+
+  it('A on a card whose Buy button is disabled does not close it or buy it', async () => {
+    const page = await marketPage(srv, { init: FAKE_PAD });
+    await page.evaluate(() => { (window as unknown as { __dttm: { S: { run: { gold: number } }; render: () => void } }).__dttm.S.run.gold = 0; (window as unknown as { __dttm: { render: () => void } }).__dttm.render(); });
+    await tap(page, BTN.A);
+    const target = '.screen.shop .pack-card[data-act="ware"]';
+    expect(await walkTo(page, target)).toBe(true);
+    await tap(page, BTN.A);
+    await tap(page, BTN.A);
+    expect(await page.$('.pack-sheet')).toBeNull();
+    expect(await page.$('.ware-pop')).not.toBeNull();
+    await page.context().close();
+  });
+});
