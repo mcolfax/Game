@@ -39,8 +39,8 @@ export const SATCHELS: SatchelDef[] = [
   },
   {
     id: 'merchant', name: "Merchant's Purse", glyph: '¤',
-    desc: 'Start with $14, but every tithe is $3 higher.',
-    tiles: STANDARD, gold: 14, mods: { titheAdd: 3 },
+    desc: 'Start with $14, but every tithe is $2 higher.',
+    tiles: STANDARD, gold: 14, mods: { titheAdd: 2 },
   },
   {
     id: 'gambler', name: "Gambler's Pouch", glyph: '⚄',

@@ -644,8 +644,8 @@ export const SPIRITS: SpiritDef[] = [
   {
     id: 'lady_moon', name: 'Lady of the Moon', glyph: '◑', rarity: 'legendary', cost: 10, suit: 'moon', rank: 8,
     impact: '×Mult', trigger: 'On the Loom', flavor: 'She drank the elixir, and now she lends the light.',
-    desc: (l) => `On the Loom at Tally: ×Mult of 1 + ${lv(l, [0.25, 0.35, 0.5])} for each Night you have cleared.`,
-    onEnd: (c, s, sc) => { const x = Math.round((1 + (c.run.night - 1) * L(s, [0.25, 0.35, 0.5])) * 100) / 100; if (x > 1) c.xMult(x, { cell: sc }); },
+    desc: (l) => `On the Loom at Tally: ×Mult of 1 + ${lv(l, [0.15, 0.25, 0.4])} for each Night you have cleared.`,
+    onEnd: (c, s, sc) => { const x = Math.round((1 + (c.run.night - 1) * L(s, [0.15, 0.25, 0.4])) * 100) / 100; if (x > 1) c.xMult(x, { cell: sc }); },
   },
   {
     id: 'celestial_weaver', name: 'The Celestial Weaver', glyph: '⟐', rarity: 'legendary', cost: 10, suit: 'knot', rank: 7,
