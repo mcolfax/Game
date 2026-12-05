@@ -13,7 +13,9 @@ function textWidth(el: HTMLElement): number {
 }
 
 function fit(): void {
-  for (const el of document.querySelectorAll<HTMLElement>(SEL)) {
+  const els = document.querySelectorAll<HTMLElement>(SEL);
+  if (!els.length) return;
+  for (const el of els) {
     el.style.fontSize = '';
     const w = el.getBoundingClientRect().width - 1; // a pixel of slack so the ellipsis never shows
     if (w <= 0 || textWidth(el) <= w) continue;
@@ -31,7 +33,10 @@ function fit(): void {
 export function startMarketTextFit(): void {
   let queued = false;
   const later = () => { if (!queued) { queued = true; requestAnimationFrame(() => { queued = false; fit(); }); } };
-  new MutationObserver(later).observe(document.body, { childList: true, subtree: true });
+  // A redraw replaces the cards, so their text starts unfitted. Fit in the observer itself (a microtask, which runs
+  // before the browser paints) rather than a frame later, or the unfitted, ellipsized names flash for a frame or two.
+  // fit() only changes style attributes, which this observer does not watch, so it cannot trigger itself.
+  new MutationObserver(fit).observe(document.body, { childList: true, subtree: true });
   addEventListener('resize', later);
   document.fonts?.ready.then(later); // web fonts change text widths once they load
   later();
