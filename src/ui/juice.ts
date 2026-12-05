@@ -31,7 +31,7 @@ export function traceLine(lineId: string, ms: number) {
   const cells = LINE_CELLS[lineId];
   if (!loom || !cells) return;
   const box = loom.getBoundingClientRect();
-  // The SVG lives inside the Loom, in layout px; the window may show the game scaled (see stage.ts).
+  // The thread lives inside the Loom, in layout px; the window may show the game scaled (see stage.ts).
   const k = loom.offsetWidth ? box.width / loom.offsetWidth : 1;
   const pts = cells.map((c) => {
     const r = document.querySelector(`[data-cell="${c}"]`)?.getBoundingClientRect();
@@ -39,32 +39,44 @@ export function traceLine(lineId: string, ms: number) {
   });
   if (pts.some((p) => !p)) return;
   const [a, , c] = pts as number[][];
-  // Extend the stroke a little beyond the outer cells.
-  const dx = (c[0] - a[0]) * 0.18, dy = (c[1] - a[1]) * 0.18;
-  const ns = 'http://www.w3.org/2000/svg';
-  const svg = document.createElementNS(ns, 'svg');
-  svg.setAttribute('class', 'trace');
-  svg.setAttribute('width', String(box.width / k));
-  svg.setAttribute('height', String(box.height / k));
-  const len = Math.hypot(c[0] - a[0] + 2 * dx, c[1] - a[1] + 2 * dy);
-  // The glow is two wider, fainter strokes under the bright one: an SVG blur filter would be redrawn on every
-  // frame of the trace, which is what made scoring stutter on the Steam Deck.
-  const lines = ['glow2', 'glow', ''].map((cls) => {
-    const line = document.createElementNS(ns, 'line');
-    if (cls) line.setAttribute('class', cls);
-    line.setAttribute('x1', String(a[0] - dx));
-    line.setAttribute('y1', String(a[1] - dy));
-    line.setAttribute('x2', String(c[0] + dx));
-    line.setAttribute('y2', String(c[1] + dy));
-    line.style.strokeDasharray = `${len}`;
-    line.style.strokeDashoffset = `${len}`;
-    svg.appendChild(line);
-    return line;
+  const dx = c[0] - a[0], dy = c[1] - a[1], span = Math.hypot(dx, dy), ext = 22;
+  const ux = dx / span, uy = dy / span, len = span + ext * 2;
+  const still = reducedMotion();
+  const dur = Math.max(240, Math.min(700, ms * 1.8));
+  const root = document.createElement('div');
+  root.className = 'thread';
+  // The thread is a dashed bar rotated onto the line. The wrapper carries the rotation, so the bar's own
+  // transform is free for the stepped draw-on.
+  const wrap = document.createElement('div');
+  wrap.className = 'thread-wrap';
+  wrap.style.cssText = `left:${a[0] - ux * ext}px;top:${a[1] - uy * ext}px;transform:rotate(${Math.atan2(dy, dx)}rad)`;
+  const bar = document.createElement('div');
+  bar.className = 'thread-bar';
+  bar.style.width = `${len}px`;
+  wrap.appendChild(bar);
+  root.appendChild(wrap);
+  const knots = pts.map((p, j) => {
+    const kn = document.createElement('i');
+    kn.className = 'thread-knot';
+    kn.style.left = `${(p as number[])[0]}px`;
+    kn.style.top = `${(p as number[])[1]}px`;
+    root.appendChild(kn);
+    return { kn, at: (ext + (j * span) / 2) / len };
   });
-  loom.appendChild(svg);
-  const dur = Math.max(160, Math.min(420, ms));
-  for (const line of lines) line.animate([{ strokeDashoffset: len }, { strokeDashoffset: 0 }], { duration: dur, easing: 'cubic-bezier(.3,.8,.3,1)', fill: 'forwards' });
-  svg.animate([{ opacity: 1 }, { opacity: 1, offset: 0.7 }, { opacity: 0 }], { duration: dur + 600, fill: 'forwards' }).onfinish = () => svg.remove();
+  loom.appendChild(root);
+  const fade = { duration: 500, delay: dur + 500, fill: 'both' as const, easing: 'steps(4)' };
+  if (still) {
+    for (const el of [bar, ...knots.map((n) => n.kn)]) el.animate([{ opacity: 1 }, { opacity: 0 }], fade);
+  } else {
+    bar.animate([{ transform: 'scaleX(0)' }, { transform: 'scaleX(1)' }], { duration: dur, easing: 'steps(6)', fill: 'both' });
+    bar.animate([{ backgroundPosition: '0 0' }, { backgroundPosition: '16px 0' }], { duration: 480, easing: 'steps(4)', iterations: Math.ceil((dur + 1000) / 480) });
+    bar.animate([{ opacity: 1 }, { opacity: 0 }], fade);
+    for (const { kn, at } of knots) {
+      kn.animate([{ transform: 'translate(-50%,-50%) rotate(45deg) scale(0)' }, { transform: 'translate(-50%,-50%) rotate(45deg) scale(1.5)', offset: 0.3 }, { transform: 'translate(-50%,-50%) rotate(45deg) scale(1)' }], { duration: 360, delay: at * dur, easing: 'steps(3)', fill: 'both' });
+      kn.animate([{ opacity: 1 }, { opacity: 0 }], fade);
+    }
+  }
+  root.animate([{ opacity: 1 }, { opacity: 1 }], { duration: dur + 1000 }).onfinish = () => root.remove();
 }
 
 /** A name tag that pops above a Spirit Tile the first time it acts in a Tally. */
