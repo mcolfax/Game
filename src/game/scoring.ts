@@ -160,7 +160,11 @@ export function scoreTally(run: RunState): ScoreResult {
       for (let k = 0; k < times; k++) {
         const n0 = events.length;
         scoreTile(tile, face, cell, res);
-        if (k > 0) for (let j = n0; j < events.length; j++) events[j].again = true;
+        if (k > 0) {
+          for (let j = n0; j < events.length; j++) events[j].again = true;
+          // The first repeat gets its own signature: the Eclipse moon, or the Vermilion stamp.
+          if (k === 1 && n0 < events.length && !events[n0].fx && !plain) events[n0].fx = tile.edition === 'eclipse' ? 'ed-eclipse' : tile.seal === 'vermilion' ? 'seal-vermilion' : undefined;
+        }
       }
     });
 

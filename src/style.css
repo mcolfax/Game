@@ -2403,9 +2403,4 @@ html.stage-small .market-right .fortune.empty::after { content: 'Fortune'; margi
   .topbar:has(.sp-rack) .brand .brand-moon { font-size: 1.5rem; }
 }
 
-/* Signature Tally effects (juice.ts): whole-pixel squares, rings, and a clip for sheens. */
-.fxp { position: fixed; z-index: 80; pointer-events: none; box-shadow: 0 0 0 2px #06040e; }
-.fxring { position: fixed; z-index: 79; pointer-events: none; box-sizing: border-box; border: 3px solid; }
-.fxclip { position: fixed; z-index: 78; pointer-events: none; overflow: hidden; }
-.fxcoin { position: fixed; z-index: 80; width: 10px; height: 10px; pointer-events: none; background: #e8b04a; box-shadow: 0 0 0 2px #06040e, inset -3px -3px 0 #a07018, inset 2px 2px 0 #ffe9a8; }
-.fxghost { position: fixed; z-index: 77; pointer-events: none; background: #f6eedc; opacity: 0; }
+/* Signature Tally effects are built in juice.ts as short-lived fixed elements; nothing to style here. */

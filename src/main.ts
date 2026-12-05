@@ -23,7 +23,7 @@ import { evaluateAchievements, type AchDef } from './game/achievements';
 import { saveProfile, saveRun, loadRun, clearRun, recordRunEnd, markSeen, noteProgress, defaultProfile, checkProfileUnlocks, type UnlockNote } from './game/profile';
 import { lockedContent, isUnlocked, KIND_LABEL } from './game/unlocks';
 import { sfx, setMuted, preloadMusic, startMusic, ensureAudio, stopMusic, setMood, duckMusic, musicState, soundTest } from './ui/audio';
-import { shake, traceLine, callout, calloutBelow, coinBurst, paidStamp, hitPulse, spiritFx, trinketFx, editionFx, sealFx, ghostFx, glassFx, flamesFx, fortuneCast, playMoonLedger, LINE_CELLS } from './ui/juice';
+import { shake, traceLine, callout, calloutBelow, coinBurst, paidStamp, hitPulse, spiritFx, trinketFx, editionFx, sealFx, goldSwipeFx, ghostFx, glassFx, xmultFx, fortuneCast, playMoonLedger, LINE_CELLS } from './ui/juice';
 import { startReveal, skipReveal, placeRevealFx } from './ui/pack-reveal';
 import { COLOR_ORDER } from './ui/colorblind';
 import { applyA11y, markRarity } from './ui/a11y';
@@ -606,17 +606,20 @@ function specialFx(ev: ScoreEvent, target: Element | null, chipsEl: Element | nu
   const spiritBeat = !!sp && ev.tone !== 'info';
   const trinketBeat = ev.trinketUid !== undefined && ev.tone !== 'info';
   const edition = ev.fx?.startsWith('ed-') ? ev.fx.slice(3) : '';
-  const special = spiritBeat || trinketBeat || !!edition || ev.fx === 'seal-gold' || !!ev.again || ev.tone === 'xmult';
+  const seal = ev.fx?.startsWith('seal-') ? ev.fx.slice(5) : '';
+  const money = ev.tone === 'gold' && ev.cell !== undefined && !seal && !spiritBeat;
+  const special = spiritBeat || trinketBeat || !!edition || !!seal || money || !!ev.again || ev.tone === 'xmult';
   if (!special) return;
   const n = tallyFx.specials++;
   const q = n < 2 ? 1 : n < 12 ? 0.6 : 0;
   if (q <= 0) return;
-  if (spiritBeat) spiritFx(target, SPIRIT_BY_ID[sp!.spirit!.id].rarity, q);
+  if (spiritBeat) spiritFx(target, SPIRIT_BY_ID[sp!.spirit!.id].rarity, q, chipsEl);
   if (trinketBeat) trinketFx(target, ev.tone === 'chips' ? chipsEl : ev.tone === 'gold' ? $('#gold') : multEl, q);
-  if (edition) editionFx(target, edition, q, multEl);
-  if (ev.fx === 'seal-gold') sealFx(target, 'gold', q);
+  if (edition) editionFx(target, edition, q, multEl, chipsEl);
+  if (seal) sealFx(target, seal, q);
+  if (money) goldSwipeFx(target, q);
   if (ev.again) ghostFx(target?.querySelector('.tile') ?? target);
-  if (ev.tone === 'xmult') flamesFx(multEl);
+  if (ev.tone === 'xmult') xmultFx(multEl);
 }
 
 function playEvent(ev: ScoreEvent, i: number) {
