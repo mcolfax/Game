@@ -2511,7 +2511,7 @@ html.staged .stall-group .ware-slot { flex: 0 1 150px; }
 
 /* The debt scale (pixel art, src/assets/art/scale): the beam levels as the round is repaid and swings past level when it is paid.
    One pixel of the sprites is --u screen pixels; the pans hang from the beam ends and stay level by turning against it. */
-.ledger-scale { flex: none; display: grid; justify-items: center; }
+.ledger-scale { flex: none; display: grid; justify-items: center; overflow: clip; overflow-clip-margin: 6px; }
 .pscale { --u: 2px; position: relative; display: block; width: calc(56 * var(--u)); height: calc(34 * var(--u)); filter: drop-shadow(0 0 8px #e8b04a22); transition: filter 0.5s; }
 .pscale img { position: absolute; display: block; image-rendering: pixelated; pointer-events: none; user-select: none; }
 .pscale .ps-post { left: 0; top: 0; width: calc(56 * var(--u)); }
@@ -2540,7 +2540,7 @@ html.staged .stall-group .ware-slot { flex: 0 1 150px; }
 html:not([data-motion="full"]) .pscale, html:not([data-motion="full"]) .pscale * , html:not([data-motion="full"]) .pscale::after { animation: none !important; }
 html.stage-small .pscale { --u: 1px; }
 html.stage-small .panel.left .ledger .ledger-nums { flex: 1; }
-html.stage-small .panel.left .ledger { display: flex; flex-direction: row; justify-content: center; align-items: center; gap: 8px; margin: 2px auto 0; max-width: none; text-align: center; }
+html.stage-small .panel.left .ledger { display: flex; flex-direction: row; justify-content: flex-start; align-items: center; gap: 8px; margin: 2px auto 0; max-width: none; text-align: center; }
 
 /* Loose gold piling up in the debt scale's left pan, and the scale breaking under a huge overpayment. */
 .pscale .ps-pile { position: absolute; left: 0; top: 0; width: 0; height: 0; }
