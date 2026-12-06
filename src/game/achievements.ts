@@ -39,6 +39,10 @@ export const ACHIEVEMENTS: AchDef[] = [
   { id: 'ACH_DEBT_3', name: 'Deep in Debt', desc: 'Win on Debt 3 or higher.', glyph: '⚖', group: 'Progress', check: (c) => c.p.maxDebtWon >= 3, progress: (p) => [Math.min(3, p.maxDebtWon), 3] },
   { id: 'ACH_DEBT_8', name: 'Paid in Full', desc: 'Win on Debt 8.', glyph: '♚', group: 'Progress', check: (c) => c.p.maxDebtWon >= 8, progress: (p) => [Math.min(8, p.maxDebtWon), 8] },
   { id: 'ACH_DEBT_6', name: "The Moon's Equal", desc: 'Win on Debt 6.', glyph: '♛', group: 'Progress', check: (c) => c.p.maxDebtWon >= 6, progress: (p) => [Math.min(6, p.maxDebtWon), 6] },
+  { id: 'ACH_RECKONING', secret: true, name: 'Nothing Left Owed', desc: 'Beat the Moon in the Reckoning.', glyph: '◍', group: 'Progress', check: (c) => !!c.p.reckoningWon },
+  { id: 'ACH_RECK_INTEREST', secret: true, name: 'Vig-Free', desc: "Pay the Moon's Vig round in a single Tally.", glyph: '◔', group: 'Scoring', check: (c) => feat(c, 'interestFree') },
+  { id: 'ACH_RECK_DEBT4', secret: true, name: 'Square Account', desc: 'Beat the Moon on Debt 4 or higher.', glyph: '◕', group: 'Progress', check: (c) => R(c, (r) => !!r.reckoning && r.phase === 'victory' && r.debt >= 4) },
+  { id: 'ACH_RECK_PERSIST', secret: true, name: 'Persistent Debtor', desc: 'Beat the Moon after she has collected from you 3 times.', glyph: '♺', group: 'Progress', check: (c) => !!c.p.reckoningWon && (c.p.reckoningLosses ?? 0) >= 3 },
   { id: 'ACH_ENDLESS_12', secret: true, name: 'Endless Night', desc: 'Reach Night 12 in Endless mode.', glyph: '∞', group: 'Progress', check: (c) => R(c, (r) => r.endless && r.night >= 12) },
   {
     id: 'ACH_SATCHELS_5', name: 'Well Travelled', desc: 'Win with 5 different satchels.', glyph: '⚘', group: 'Progress',

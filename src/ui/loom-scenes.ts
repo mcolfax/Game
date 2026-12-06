@@ -7,8 +7,8 @@
 // sways, the Juggler's balls arc). The DOM side lives in loom-bg.ts.
 
 type Rgb = [number, number, number];
-export type FieldKind = 'loom' | 'fog' | 'tide' | 'moon' | 'web' | 'lattice' | 'bars' | 'vortex' | 'blobs' | 'rings';
-export type PartStyle = 'embers' | 'flakes' | 'glints' | 'lanterns' | 'confetti' | 'juggle' | 'coins' | 'wind';
+export type FieldKind = 'loom' | 'fog' | 'tide' | 'moon' | 'web' | 'lattice' | 'bars' | 'vortex' | 'blobs' | 'rings' | 'reckon';
+export type PartStyle = 'embers' | 'flakes' | 'glints' | 'lanterns' | 'confetti' | 'juggle' | 'coins' | 'wind' | 'pages';
 
 export interface Part { s: PartStyle; c: string | string[]; n?: number }
 export interface Scene {
@@ -77,6 +77,12 @@ export const COLLECTOR_SCENES: Record<string, Scene> = {
   // Square frames closing in on the loom.
   corners: S('rings', ['#0a0709', '#190f13', '#2c1b1d', '#4c2e29', '#b37d67'], [{ s: 'glints', c: '#c89580', n: 0.4 }], { square: 1, k: 11 }, 0.5),
   // The Moon herself: big, pale, lit.
+  // The Reckoning: the Moon's own three rounds, and the only scenes that are a whole landscape. A vast moon rises over
+  // the night market's rooftops with rays turning behind it. Principal: coins in steady orbit. Interest: ripples of debt
+  // spreading outward in a spiral, with ledger pages in the wind. Penalty: a crimson moon, cracked, its orbits broken.
+  reck_principal: S('reckon', ['#07070f', '#13122a', '#262456', '#6a5f9a', '#f4e2c4'], [{ s: 'glints', c: '#e8ecff', n: 1 }, { s: 'coins', c: ['#f6c65a', '#ffe9a8'], n: 0.5 }], { cx: 0.04, cy: -0.2, rad: 0.38, glow: 2.4, stage: 0, rays: 9 }, 0.5),
+  reck_interest: S('reckon', ['#0b0612', '#1c1030', '#3c1c52', '#9c5a7a', '#ffdcb0'], [{ s: 'glints', c: '#ffe6c8', n: 0.8 }, { s: 'pages', c: ['#f3e6c8', '#ffd98a'], n: 1 }, { s: 'coins', c: '#ffd98a', n: 0.7 }], { cx: 0.0, cy: -0.18, rad: 0.44, glow: 2.8, stage: 1, rays: 7, err: 0.6 }, 1.0),
+  reck_penalty: S('reckon', ['#0e0305', '#250a0e', '#541318', '#b02a2a', '#ffc79a'], [{ s: 'embers', c: ['#ff8a5e', '#ffd0a0'], n: 1.8 }, { s: 'glints', c: '#ffb090', n: 1.2 }], { cx: -0.03, cy: -0.14, rad: 0.54, glow: 3.6, stage: 2, rays: 11, err: 1.2 }, 1.8),
   moon_herself: S('moon', ['#07070f', '#12111e', '#1f1e38', '#44406a', '#f1dccb'], [{ s: 'glints', c: '#e8ecff', n: 1 }], { cx: 0.5, cy: -0.14, rad: 0.27, glow: 2.4 }, 0.5),
   // A black disc, orange corona.
   eclipse: S('moon', ['#030303', '#0d0a0a', '#251612', '#6a3c20', '#e49a58'], [{ s: 'embers', c: '#e49a58', n: 0.4 }], { cx: 0.46, cy: -0.14, rad: 0.24, glow: 4.5, dark: 1 }, 0.6),
@@ -118,6 +124,9 @@ interface Geo { W: number; H: number; xs: Float32Array; ys: Float32Array; rr: Fl
  *  Both exist only to hoist things out of the per-pixel loop; the pixels they produce are exactly the same. */
 interface Prep { init?: (o: Record<string, number>, g: Geo) => any; frame?: (t: number, o: Record<string, number>, g: Geo, st: any) => any }
 
+/** The Reckoning moon's craters: x, y (in moon radii from its middle) and radius. Uneven on purpose. */
+const CRATERS: Array<[number, number, number]> = [[-0.38, -0.42, 0.17], [0.27, -0.2, 0.1], [0.5, 0.3, 0.2], [-0.2, 0.28, 0.08], [-0.55, 0.12, 0.06], [0.05, 0.6, 0.12]];
+
 const FIELDS: Record<FieldKind, Field> = {
   // Horizontal silk threads that drift and shear, with a faint cross-thread shimmer. Gold only on the crests.
   loom: (u, v, _r, _th, t) => {
@@ -154,6 +163,55 @@ const FIELDS: Record<FieldKind, Field> = {
     if (d < o.rad) return 0.9 + 0.1 * Math.sin(dx * 26 + dy * 19 + 3 * Math.sin(dy * 40)); // faint maria
     const glow = Math.exp(-(d - o.rad) * o.glow);
     return clamp01(haze + glow * 0.62 * (0.8 + 0.2 * Math.sin(t * 0.4)) - cloud * 0.04 * glow);
+  },
+  // The Reckoning: a landscape. Moon, turning rays, orbits (steady, spreading, or broken), cracks, and a market skyline.
+  reckon: (u, v, _r, _th, t0, o0, k, idx) => {
+    // erratic: later rounds stutter (time lurches), the moon pulses, everything turns faster
+    const err = o0.err ?? 0;
+    const t = t0 + err * (0.6 * Math.sin(t0 * 2.3) + 0.4 * Math.sin(t0 * 5.1 + 1));
+    const o = err ? { ...o0, rad: o0.rad * (1 + 0.02 * err * Math.sin(t0 * 3.1)) } : o0;
+    const d = k.D[idx], a = k.A[idx], dx = u - o.cx, dy = v - o.cy;
+    const sky = k.S[idx]; // -1 for sky; otherwise the market skyline (0 = dark roof or wall, 10+ = a lit window)
+    if (sky >= 0) return sky >= 10 ? 0.84 + 0.1 * Math.sin(t * 2 + sky) : 0.0;
+    const haze = 0.08 + 0.07 * (0.5 + 0.5 * Math.sin(u * 2.4 + t * 0.12 + 1.6 * Math.sin(v * 3 - t * 0.09)));
+    const rs = 0.5 + 0.5 * Math.sin(a * o.rays + t * (0.16 + 0.1 * err) + 2 * Math.sin(d * 3 - t * 0.2));
+    const rays = rs * rs * rs * k.E[idx] * 0.3;
+    const spiral = o.stage === 1 ? (0.5 + 0.5 * Math.sin(2 * a - 4.5 * k.L[idx] + t * 0.5)) * 0.2 * k.X[idx] : 0;
+    // cracks (the Penalty): glowing fissures running out from the moon, wandering as they go
+    let crack = 0;
+    if (o.stage === 2) {
+      for (let j = 0; j < 6; j++) {
+        let da = a - k.wd[j * 200 + Math.min(199, (d * 128) | 0)];
+        da -= Math.round(da / 6.2832) * 6.2832;
+        if (Math.abs(da) * d < 0.007) crack = Math.max(crack, 0.95 * Math.exp(-Math.max(0, d - o.rad * 0.6) * 1.1) * (0.75 + 0.25 * Math.sin(t * (1.3 + 3 * err) + j)));
+      }
+    }
+    if (d < o.rad) {
+      // a pale disc: a few soft craters, and a darker limb
+      let crater = 0;
+      for (const [cx, cy, cr] of CRATERS) if (Math.hypot(dx / o.rad - cx, dy / o.rad - cy) < cr) crater = 0.14;
+      const disc = 0.95 - 0.16 * (d / o.rad) ** 4 - crater;
+      return crack > 0 ? Math.min(disc, 0.5) : clamp01(disc);
+    }
+    // orbits: coins on three steady rings, ripples spreading outward, or broken rings drifting in
+    let ring = 0;
+    const rings = o.stage === 1 ? 4 : 3;
+    for (let k = 0; k < rings; k++) {
+      let rk: number, fade = 1;
+      if (o.stage === 1) { const f = fract(t * (0.06 + 0.05 * err) + k / rings); rk = o.rad * (1.15 + f * 1.7); fade = Math.sin(f * Math.PI); }
+      else if (o.stage === 2) { const f = fract(-t * (0.04 + 0.06 * err) + k / rings); rk = o.rad * (1.2 + f * 1.2); fade = 0.6 + 0.4 * Math.sin(f * Math.PI); }
+      else rk = o.rad * (1.26 + 0.3 * k);
+      const dist = Math.abs(d - rk);
+      if (dist > 0.012) continue;
+      const nodes = 6 + 3 * k, turn = (k % 2 ? -1 : 1) * (0.05 + 0.02 * k);
+      const ph = fract(a / 6.2832 * nodes + t * turn * nodes * 0.3 * (1 + err));
+      const node = ph < 0.14 ? 1 : 0;
+      const gap = o.stage === 2 && hash(Math.floor(a / 6.2832 * 18), k + 3) > 0.55 ? 0 : 1; // the Penalty's rings are broken
+      const line = dist < 0.0065 ? 1 : 0;
+      ring = Math.max(ring, gap * fade * (node ? 0.95 : line ? 0.5 : 0.25 * (dist < 0.011 ? 1 : 0)));
+    }
+    const glow = k.G[idx] * 0.55 * (0.85 + 0.15 * Math.sin(t * 0.5));
+    return clamp01(haze + rays + spiral + glow + ring + crack);
   },
   // A cobweb in the top-right and bottom-left corners; the whole thing sways.
   web: (u, v, _r, _th, t, _o, k, i) => {
@@ -222,6 +280,34 @@ const FIELDS: Record<FieldKind, Field> = {
 };
 
 const PREP: Partial<Record<FieldKind, Prep>> = {
+  // Everything about the Reckoning's picture that never moves: distance and angle from the moon, and the skyline.
+  reckon: {
+    init: (o, g) => {
+      const n = g.W * g.H, D = new Float32Array(n), A = new Float32Array(n), S = new Float32Array(n).fill(-1);
+      const E = new Float32Array(n), G = new Float32Array(n), X = new Float32Array(n), L = new Float32Array(n);
+      for (let i = 0; i < n; i++) {
+        const u = g.xs[i], v = g.ys[i], dx = u - o.cx, dy = v - o.cy;
+        const d = Math.hypot(dx, dy);
+        D[i] = d; A[i] = Math.atan2(dy, dx);
+        E[i] = Math.exp(-d * 1.7); G[i] = Math.exp(-Math.max(0, d - o.rad) * o.glow); X[i] = Math.exp(-d * 1.2); L[i] = Math.log(d + 0.12);
+        const cell = Math.floor((u + 1) * 7), cu = (u + 1) * 7 - cell;
+        const base = 0.42 - (0.1 * hash(cell, 1) + 0.07 * hash(cell, 2) * (1 - Math.abs(cu - 0.5) * 2));
+        if (v > base) {
+          const gx = (u + 1) * 30, gy = (v - base) * 30;
+          const lit = fract(gx) < 0.5 && fract(gy) < 0.5 && gy > 0.6 && hash(Math.floor(gx) + 91 * Math.floor(gy), 5) > 0.9;
+          S[i] = lit ? 10 + gx : 0;
+        }
+      }
+      return { D, A, S, E, G, X, L };
+    },
+    // The Penalty's cracks wander with distance; one small table per frame replaces six sines per pixel.
+    frame: (t, o, _g, st) => {
+      if (o.stage !== 2) return st;
+      const wd = new Float32Array(6 * 200);
+      for (let j = 0; j < 6; j++) for (let b = 0; b < 200; b++) wd[j * 200 + b] = j * 1.0472 + (0.4 + 0.25 * (o.err ?? 0)) * Math.sin((b / 128) * 9 + j * 1.7 + t * (0.25 + 0.5 * (o.err ?? 0)));
+      return { ...st, wd };
+    },
+  },
   web: {
     init: (_o, g) => {
       const n = g.W * g.H, h = [new Float64Array(n), new Float64Array(n)], a = [new Float64Array(n), new Float64Array(n)];
@@ -322,6 +408,16 @@ const PARTS: Record<PartStyle, { n: number; draw: (p: Part, plot: Plot, W: numbe
       plot(x, y, c, 0.9); plot(x, y + 1, c, 0.9);
       if (wdt > 0.35) { plot(x + 1, y, c, 0.8); plot(x + 1, y + 1, c, 0.8); }
       if (wdt > 0.75) { plot(x - 1, y, c, 0.7); plot(x - 1, y + 1, c, 0.7); }
+    }
+  } },
+  // Ledger pages: pale rectangles tumbling up and across the sky, flipping edge-on as they go.
+  pages: { n: 12, draw: (p, plot, W, H, t) => {
+    const cs = cols(p.c);
+    for (let i = 0; i < countOf(p, 12); i++) {
+      const sp = 0.03 + hash(i, 3) * 0.04, f = fract(hash(i, 2) - t * sp);
+      const x = (fract(hash(i, 1) + f * 0.35) + 0.03 * Math.sin(t * 0.8 + i)) * W, y = f * H * 0.9;
+      const c = cs[i % cs.length], wide = Math.abs(Math.sin(t * 1.6 + i * 2.3)) > 0.4, a = 0.85 * Math.sin(f * Math.PI);
+      for (let dy = 0; dy < 3; dy++) for (let dx = 0; dx < (wide ? 3 : 1); dx++) plot(x + dx, y + dy, c, a * (dy === 1 && wide ? 0.55 : 1));
     }
   } },
   wind: { n: 16, draw: (p, plot, W, H, t) => {
