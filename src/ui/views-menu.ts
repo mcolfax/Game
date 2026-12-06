@@ -488,7 +488,13 @@ function inboxHtml(): string {
   const notes = box.notes.slice(0, 40).map((n) => `<li class="fb-note">
       <div class="fb-meta"><b>${escHtml(n.name)}</b> · ${new Date(n.at).toLocaleString()}${n.rating ? ` · ${'★'.repeat(n.rating)}` : ''}${n.run ? ` · Night ${Number(n.run.night) || '?'} · <code>${escHtml(String(n.run.seed ?? ''))}</code>` : ''}</div>
       ${n.text ? `<p>${escHtml(n.text)}</p>` : ''}</li>`).join('');
+  const dg = S.ui.diag;
+  const diagLine = dg
+    ? `<p class="muted"><b>Diagnostics:</b> ${dg.total ? Object.entries(dg.byKind).map(([k, n]) => `${escHtml(k)} ${n}`).join(' · ') + '. Ask Claude Code to read <code>playtest/*/diag</code>.' : 'nothing reported, all quiet.'}</p>
+      ${dg.latest.slice(0, 5).map((d) => `<p class="fb-meta">${new Date(d.at).toLocaleString()} · <b>${escHtml(d.kind)}</b> · ${escHtml(d.msg)}</p>`).join('')}`
+    : '';
   return `${head}
+    ${diagLine}
     <div class="stat-tiles">
       <div><label>Players</label><b>${box.players}</b></div><div><label>Runs</label><b>${runs.length}</b></div>
       <div><label>Win rate</label><b>${runs.length ? Math.round((100 * wins) / runs.length) + '%' : '—'}</b></div>
