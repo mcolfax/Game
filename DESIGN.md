@@ -77,6 +77,8 @@ The starting bag has 27 tiles: Coins, Moons and Knots numbered 1–9. Echo needs
 ### Night Market (shop)
 Wilbur Fizzlebottom keeps the stall: a pompous, impeccably dressed gentleman inventor whose every invention has failed, the grandest being a homemade rocket that reached the Moon and crashed. The Moon keeps the wreck as collateral and he sells it off as "ancient trinkets". He greets you on arrival, reacts to what you buy, sell, erase and reroll, grumbles when you cannot pay, and chats if you poke his portrait (lines in `src/ui/merchant-talk.ts`, art in `src/assets/art/merchant/`). He goes quiet in the Reckoning, where the Moon speaks instead.
 
+His story unfolds across runs (thirteen beats in `src/ui/merchant-story.ts`, progress in `profile.wilbur`): the stall, the crash and the Moon's lease, his failed inventions, the cat Admiral Biscuit and his sister Philippa, the Mark Five he is secretly building, the Moon's offer, and, once the Reckoning is won, his decision to stay. Beats are paced by markets visited, gold spent at his stall and wins. The first line of a beat shows on arrival and poking his portrait brings the rest (an arrow on the bubble says there is more). What he has told unlocks deeper chat, and his greetings warm from stranger to regular to friend. He also has a line for each Collector and Satchel, and reacts to a lost or won last run, the Daily Moon, rare wares, Charters, pack picks and shopping sprees.
+
 Between rounds you visit the Night Market. It has eight stalls:
 - 2 **Trinkets**, which are passive powers on your rack. You get 5 slots, order matters, and you can sell them for half. They can come with an Edition.
 - 2 **Spirit Tiles** (see below). Legendary spirits only appear from Night 3.

@@ -67,7 +67,7 @@ export const S = {
     /** Market item whose details are open ('0'..'n' for stalls, 'charter'). */
     ware: null as string | null,
     /** What Wilbur is saying in the Night Market right now (null until he greets you). */
-    merchant: null as { say: string; mood: 'open' | 'glad' | 'wry' | 'sour'; bought: number } | null,
+    merchant: null as { say: string; mood: 'open' | 'glad' | 'wry' | 'sour'; bought: number; /** The rest of the story beat he is telling; poking his portrait brings the next line. */ queue: { mood: 'open' | 'glad' | 'wry' | 'sour'; say: string }[] } | null,
     /** Pack option whose details are showing (-1: the first one on offer). */
     packOpt: -1,
     /** Held Fortune whose card is open (-1 for none). */

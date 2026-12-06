@@ -103,7 +103,8 @@ function merchantBubble(): string {
   if (!m) return '';
   const url = artUrl('merchant', m.mood);
   const face = url ? `<img class="art-img merchant-face" src="${url}" alt="" draggable="false">` : '<span class="merchant-face fallback" aria-hidden="true">☉</span>';
-  return `<div class="merchant-bubble mood-${m.mood}"><button class="merchant-pic" data-act="merchant" aria-label="Chat with Wilbur" title="Poke Wilbur">${face}</button><div class="say" role="status"><div class="who">Wilbur Fizzlebottom</div><p>${esc(m.say)}</p></div></div>`;
+  const more = m.queue.length > 0;
+  return `<div class="merchant-bubble mood-${m.mood}${more ? ' more' : ''}"><button class="merchant-pic" data-act="merchant" aria-label="${more ? 'Hear more from Wilbur' : 'Chat with Wilbur'}" title="${more ? 'He has more to say' : 'Poke Wilbur'}">${face}</button><div class="say" role="status"><div class="who">Wilbur Fizzlebottom</div><p>${esc(m.say)}${more ? ' <span class="more-cue" aria-hidden="true">▸</span>' : ''}</p></div></div>`;
 }
 
 function hourCard(r: RunState): string {

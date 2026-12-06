@@ -11,21 +11,33 @@
 // S.ui.merchant, so the market can be rebuilt without him changing his mind. During the Reckoning the Moon holds the stage
 // and Wilbur stays quiet.
 
-export type MerchantMood = 'open' | 'glad' | 'wry' | 'sour';
+import {
+  BUY_CHARTER, BUY_RARE, BUY_STREAK, CHAT_TIERS, COLLECTOR_LINES, GREET_AFTER_LOSS, GREET_AFTER_WIN, GREET_DAILY, GREET_FIRST,
+  GREET_FRIEND, GREET_REGULAR, PACK_PICK, PACK_SKIP, SATCHEL_LINES,
+} from './merchant-lines';
+import { relationship, type Mood } from './merchant-story';
 
+export type MerchantMood = Mood;
+
+/** The situations with a pool of their own. A Collector's or Satchel's pool is named `boss:<id>` / `sat:<id>`. */
 export type MerchantKey =
-  | 'greet' | 'greetBoss' | 'greetRich' | 'greetBroke' | 'greetLate'
-  | 'buyTrinket' | 'buyTile' | 'buySpirit' | 'buyStar' | 'buyPack' | 'buyDear'
-  | 'reroll' | 'rerollDear' | 'broke' | 'full'
-  | 'sell' | 'erase' | 'browse' | 'chat';
+  | 'greet' | 'greetRegular' | 'greetFriend' | 'greetFirst' | 'greetAfterLoss' | 'greetAfterWin' | 'greetDaily'
+  | 'greetBoss' | 'greetRich' | 'greetBroke' | 'greetLate'
+  | 'buyTrinket' | 'buyTile' | 'buySpirit' | 'buyStar' | 'buyPack' | 'buyDear' | 'buyRare' | 'buyCharter' | 'buyStreak'
+  | 'reroll' | 'rerollDear' | 'broke' | 'full' | 'packPick' | 'packSkip'
+  | 'sell' | 'erase' | 'browse'
+  | 'chat0' | 'chat1' | 'chat2' | 'chat3' | 'chat4';
+export type PoolId = MerchantKey | `boss:${string}` | `sat:${string}`;
 
 export interface MerchantSay { say: string; mood: MerchantMood }
 
 const MOOD: Record<MerchantKey, MerchantMood> = {
-  greet: 'open', greetBoss: 'wry', greetRich: 'wry', greetBroke: 'open', greetLate: 'open',
-  buyTrinket: 'glad', buyTile: 'glad', buySpirit: 'glad', buyStar: 'glad', buyPack: 'glad', buyDear: 'glad',
-  reroll: 'wry', rerollDear: 'sour', broke: 'sour', full: 'wry',
-  sell: 'wry', erase: 'wry', browse: 'open', chat: 'wry',
+  greet: 'open', greetRegular: 'open', greetFriend: 'glad', greetFirst: 'open', greetAfterLoss: 'wry', greetAfterWin: 'glad', greetDaily: 'wry',
+  greetBoss: 'wry', greetRich: 'wry', greetBroke: 'open', greetLate: 'open',
+  buyTrinket: 'glad', buyTile: 'glad', buySpirit: 'glad', buyStar: 'glad', buyPack: 'glad', buyDear: 'glad', buyRare: 'glad', buyCharter: 'glad', buyStreak: 'glad',
+  reroll: 'wry', rerollDear: 'sour', broke: 'sour', full: 'wry', packPick: 'glad', packSkip: 'wry',
+  sell: 'wry', erase: 'wry', browse: 'open',
+  chat0: 'wry', chat1: 'wry', chat2: 'wry', chat3: 'wry', chat4: 'glad',
 };
 
 /** {n} is the night, {gold} the purse, {cost} what the thing costs. */
@@ -191,27 +203,9 @@ export const MERCHANT_LINES: Record<MerchantKey, string[]> = {
     'Squeeze it, shake it, hold it to the light. All free. Buying is the paid part.',
     'It is cheaper than a Collector\'s mood. Not much cheaper.',
   ],
-  chat: [
-    'I built a rocket, you know. In my study. Out of a water heater, a drawing room chair, and unshakeable optimism.',
-    'It worked! The launch, I mean. It was the landing that went wrong. The whole landing.',
-    'The Moon is my landlord. She keeps the wreck as collateral. I sell the pieces. Do not tell her.',
-    'My rocket was the Fizzlebottom Mark Four. There was no Mark One to Three. I thought it sounded distinguished.',
-    'The neighbors laughed at me. Where are they now? Down there. Where I am not. Win.',
-    'Everyone said a gentleman should not go to the Moon in a drawing room chair. Well. Look who is on the Moon. In a chair.',
-    'I wire home every night. Nobody answers. I suspect the antenna. It is a fork. A good fork, but a fork.',
-    'This lantern was a gift. From the Moon. She said it was for the rent. I do not think it was a gift.',
-    'The air up here is very thin. I have survived on mostly pride and a leaky tank.',
-    'I was going to name a crater after myself. Turns out you need a permit. And a ship.',
-    'Do not poke the stallkeeper. It is rude. Do it again, I like the company.',
-    'Between us, the tithe is a bit steep. I pay in rocket parts.',
-    'People ask if I regret it. Of course not. I regret the landing. The rest was excellent.',
-    'I have eaten nothing but dumplings and my pride for three hundred nights. Only one of those is filling.',
-    'If you see a rabbit in a vest, do not buy anything from him. He is my competition. He is better at this than I am.',
-    'I have invented eleven things. A self-stirring teapot, a hat that hums, a rocket. Each one failed in an instructive way.',
-    'The Royal Society rejected my application eleven times. I wrote back to ask if they were sure. They were.',
-    'People call me a failed inventor. I prefer "an inventor of unusually dramatic outcomes".',
-    'I found out about the Collectors on my first night. They found out about me on my second. Neither went well.',
-  ],
+  greetRegular: GREET_REGULAR, greetFriend: GREET_FRIEND, greetFirst: GREET_FIRST, greetAfterLoss: GREET_AFTER_LOSS, greetAfterWin: GREET_AFTER_WIN,
+  greetDaily: GREET_DAILY, buyRare: BUY_RARE, buyCharter: BUY_CHARTER, buyStreak: BUY_STREAK, packPick: PACK_PICK, packSkip: PACK_SKIP,
+  chat0: CHAT_TIERS[0], chat1: CHAT_TIERS[1], chat2: CHAT_TIERS[2], chat3: CHAT_TIERS[3], chat4: CHAT_TIERS[4],
 };
 
 // ---------- the shuffle bag ----------
@@ -220,13 +214,22 @@ type Bag = { rest: number[]; last: number };
 const BAGS_KEY = 'dttm.merchanttalk';
 let bags: Record<string, Bag> | null = null;
 
+/** The lines of a pool, and the mood they are said in. */
+function poolOf(id: string): { lines: string[]; mood: MerchantMood } | null {
+  if (id.startsWith('boss:')) { const l = COLLECTOR_LINES[id.slice(5)]; return l ? { lines: l, mood: 'wry' } : null; }
+  if (id.startsWith('sat:')) { const l = SATCHEL_LINES[id.slice(4)]; return l ? { lines: l, mood: 'open' } : null; }
+  const l = MERCHANT_LINES[id as MerchantKey];
+  return l ? { lines: l, mood: MOOD[id as MerchantKey] } : null;
+}
+export const hasPool = (id: string): boolean => poolOf(id) !== null;
+
 function loadBags(): Record<string, Bag> {
   if (bags) return bags;
   bags = {};
   try {
     const raw = JSON.parse(localStorage.getItem(BAGS_KEY) ?? '{}') as Record<string, Bag>;
     for (const [key, b] of Object.entries(raw)) {
-      const size = MERCHANT_LINES[key as MerchantKey]?.length;
+      const size = poolOf(key)?.lines.length;
       // Ignore a saved bag that no longer matches the pool (lines were added or removed).
       if (size && Array.isArray(b?.rest) && b.rest.every((i) => Number.isInteger(i) && i >= 0 && i < size)
         && Number.isInteger(b.last) && b.last < size) bags[key] = { rest: [...b.rest], last: b.last };
@@ -244,12 +247,13 @@ export function _forgetMerchantBags(): void { bags = null; }
 export interface MerchantCtx { night?: number; gold?: number; cost?: number }
 
 /** The next line for a situation. Every line plays once before any repeats; a new bag never opens on the last line played. */
-export function pickMerchantLine(key: MerchantKey, ctx: MerchantCtx = {}, rnd: () => number = Math.random): MerchantSay {
-  const pool = MERCHANT_LINES[key];
+export function pickMerchantLine(id: PoolId, ctx: MerchantCtx = {}, rnd: () => number = Math.random): MerchantSay {
+  const pool = poolOf(id);
+  if (!pool) throw new Error(`No merchant lines for ${id}`);
   const all = loadBags();
-  const bag = all[key] ?? (all[key] = { rest: [], last: -1 });
+  const bag = all[id] ?? (all[id] = { rest: [], last: -1 });
   if (!bag.rest.length) {
-    const order = pool.map((_, i) => i);
+    const order = pool.lines.map((_, i) => i);
     for (let i = order.length - 1; i > 0; i--) { const j = Math.floor(rnd() * (i + 1)); [order[i], order[j]] = [order[j], order[i]]; }
     const n = order.length;
     if (n > 1 && order[n - 1] === bag.last) [order[n - 1], order[0]] = [order[0], order[n - 1]]; // pop() takes from the end
@@ -257,24 +261,58 @@ export function pickMerchantLine(key: MerchantKey, ctx: MerchantCtx = {}, rnd: (
   }
   bag.last = bag.rest.pop()!;
   saveBags();
-  const say = pool[bag.last]
+  const say = pool.lines[bag.last]
     .replaceAll('{n}', String(ctx.night ?? 1))
     .replaceAll('{gold}', String(ctx.gold ?? 0))
     .replaceAll('{cost}', String(ctx.cost ?? 0));
-  return { say, mood: MOOD[key] };
+  return { say, mood: pool.mood };
 }
 
-/** Which greeting fits the market the run has just walked into. */
-export function greetKey(s: { night: number; hour: number; gold: number; reckoning?: boolean }): MerchantKey {
-  if (s.hour === 2) return 'greetBoss';
-  if (s.gold >= 25) return 'greetRich';
-  if (s.gold <= 2) return 'greetBroke';
-  if (s.night >= 6) return 'greetLate';
-  return 'greet';
+/** The chat tiers open to him now: the first is always, the rest as the story moves past the beats that earn them. */
+const CHAT_UNLOCK = [0, 3, 6, 9, 11];
+export function chatTiers(beatsTold: number): number[] {
+  return CHAT_UNLOCK.map((need, i) => (beatsTold >= need ? i : -1)).filter((i) => i >= 0);
 }
 
-/** What buying a kind of ware makes him say; expensive things get their own pool. */
-export function buyKey(kind: 'trinket' | 'tile' | 'spirit' | 'star' | 'pack', cost: number): MerchantKey {
+/** Which tier of chat a poke draws from: half the time the newest open tier, otherwise any open one. */
+export function chatKey(beatsTold: number, rnd: () => number = Math.random): MerchantKey {
+  const open = chatTiers(beatsTold);
+  const tier = open.length > 1 && rnd() < 0.5 ? open[open.length - 1] : open[Math.floor(rnd() * open.length)];
+  return `chat${tier}` as MerchantKey;
+}
+
+export interface GreetCtx {
+  night: number; hour: number; gold: number;
+  /** Markets visited across every run (decides stranger, regular or friend). */
+  visits: number;
+  /** The Collector waiting at the end of this Night, and the Satchel in play. */
+  bossId?: string; satchelId?: string;
+  daily?: boolean;
+  /** How the run before this one ended, when there was one. */
+  lastRun?: 'won' | 'lost';
+}
+
+/** Which pool a plain greeting comes from. Special occasions (a new run, a Collector next, a fat or empty purse) often win; otherwise how well he knows you. */
+export function greetKey(c: GreetCtx, rnd: () => number = Math.random): PoolId {
+  const roll = rnd();
+  if (c.night === 1 && c.hour === 0) {
+    if (c.daily && roll < 0.25) return 'greetDaily';
+    if (c.lastRun && roll < 0.55) return c.lastRun === 'won' ? 'greetAfterWin' : 'greetAfterLoss';
+    if (c.satchelId && hasPool(`sat:${c.satchelId}`) && roll < 0.8) return `sat:${c.satchelId}`;
+    return 'greetFirst';
+  }
+  if (c.hour === 2) return c.bossId && hasPool(`boss:${c.bossId}`) && roll < 0.75 ? `boss:${c.bossId}` : 'greetBoss';
+  if (c.gold >= 25 && roll < 0.6) return 'greetRich';
+  if (c.gold <= 2 && roll < 0.6) return 'greetBroke';
+  if (c.night >= 6 && roll < 0.35) return 'greetLate';
+  const rel = relationship(c.visits);
+  return rel === 'stranger' ? 'greet' : rel === 'regular' ? 'greetRegular' : 'greetFriend';
+}
+
+/** What buying a ware makes him say: dear things first, then rare ones, then a spree, then the kind of ware. */
+export function buyKey(kind: 'trinket' | 'tile' | 'spirit' | 'star' | 'pack', cost: number, o: { rare?: boolean; bought?: number } = {}): MerchantKey {
   if (cost >= 10) return 'buyDear';
+  if (o.rare) return 'buyRare';
+  if ((o.bought ?? 0) >= 2) return 'buyStreak';
   return kind === 'trinket' ? 'buyTrinket' : kind === 'tile' ? 'buyTile' : kind === 'spirit' ? 'buySpirit' : kind === 'star' ? 'buyStar' : 'buyPack';
 }

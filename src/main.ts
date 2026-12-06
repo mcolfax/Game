@@ -1,5 +1,6 @@
 import { initMoonTalk, moveMenuFocus, resetMenuTalk } from './ui/moon-talk';
-import { pickMerchantLine, greetKey, buyKey, type MerchantKey } from './ui/merchant-talk';
+import { pickMerchantLine, greetKey, buyKey, chatKey, type PoolId } from './ui/merchant-talk';
+import { dueBeat } from './ui/merchant-story';
 import './fonts.css';
 import { initStage, refitStage } from './ui/stage';
 import { fitPopovers } from './ui/popfit';
@@ -278,7 +279,7 @@ function render() {
   }
   // Wilbur greets you once per market visit, and goes quiet in the Reckoning (the Moon holds the stage there).
   if (S.screen === 'game' && r && r.phase === 'shop' && !r.reckoning && !r.tutorial) {
-    if (!S.ui.merchant) merchantSay(greetKey({ night: r.night, hour: r.hour, gold: r.gold }), { bought: 0 });
+    if (!S.ui.merchant) wilburArrives(r);
   } else S.ui.merchant = null;
   let html = '';
   switch (S.screen) {
@@ -778,11 +779,42 @@ function moonSay(r: RunState, key: ReckKey): void {
 }
 
 /** Wilbur speaks in the Night Market. The line is kept in S.ui so the market can be rebuilt without it changing. */
-function merchantSay(key: MerchantKey, keep: { bought?: number } = {}): void {
+function merchantSay(key: PoolId, keep: { bought?: number } = {}): void {
   const r = S.run;
   if (!r || r.reckoning) return;
   const { say, mood } = pickMerchantLine(key, { night: r.night, gold: r.gold });
-  S.ui.merchant = { say, mood, bought: keep.bought ?? S.ui.merchant?.bought ?? 0 };
+  S.ui.merchant = { say, mood, bought: keep.bought ?? S.ui.merchant?.bought ?? 0, queue: [] };
+}
+
+/** He walks into view: the next beat of his story if one is due (the rest of it comes as the portrait is poked), otherwise a greeting. */
+function wilburArrives(r: RunState): void {
+  const w = S.profile.wilbur;
+  w.visits++;
+  const beat = dueBeat({ visits: w.visits, spent: w.spent, wins: S.profile.wins, reckoningWon: S.profile.reckoningWon, told: w.told, since: w.visits - w.lastBeat });
+  if (beat) {
+    w.told++; w.lastBeat = w.visits;
+    const [first, ...rest] = beat.lines;
+    S.ui.merchant = { say: first.say, mood: first.mood, bought: 0, queue: rest };
+  } else {
+    const last = S.profile.history[0];
+    merchantSay(greetKey({ night: r.night, hour: r.hour, gold: r.gold, visits: w.visits, bossId: r.bossId, satchelId: r.satchelId, daily: !!r.daily, lastRun: last ? (last.won ? 'won' : 'lost') : undefined }), { bought: 0 });
+  }
+  saveProfile(S.profile);
+}
+
+/** Poking his portrait: the next line of the story he is in the middle of, or else something off the cuff. */
+function wilburChats(): void {
+  const m = S.ui.merchant;
+  const next = m?.queue.shift();
+  if (m && next) { m.say = next.say; m.mood = next.mood; return; }
+  merchantSay(chatKey(S.profile.wilbur.told));
+}
+
+/** Gold he has taken from you this market counts toward his story. */
+function wilburPaid(gold: number): void {
+  if (gold <= 0) return;
+  S.profile.wilbur.spent += gold;
+  saveProfile(S.profile);
 }
 
 async function doTally() {
@@ -1008,14 +1040,17 @@ function act(name: string, el: HTMLElement, e: Event) {
     }
     // ---- market
     case 'ware': { const k = el.dataset.i ?? null; S.ui.ware = S.ui.ware === k ? null : k; if (S.ui.ware !== null && Math.random() < 0.5) merchantSay('browse'); sfx.select(); render(); break; }
-    case 'merchant': merchantSay('chat'); sfx.select(); render(); break;
+    case 'merchant': wilburChats(); sfx.select(); render(); break;
     case 'buy': {
       S.ui.ware = null; S.ui.packOpt = -1;
       const i = Number(el.dataset.i), item = r?.shop[i];
       const cost = r && item ? itemCost(r, item) : 0, poor = !!r && !!item && !item.sold && r.gold < cost;
       if (r && item && buy(r, i)) {
         tutEvent('buy'); sfx.buy(); resetFortuneUi(); startReveal(r.pack);
-        merchantSay(buyKey(item.kind, cost), { bought: (S.ui.merchant?.bought ?? 0) + 1 });
+        const rarity = item.kind === 'trinket' ? TRINKET_BY_ID[item.trinketId!]?.rarity : item.kind === 'spirit' ? SPIRIT_BY_ID[item.tile!.spirit!.id]?.rarity : undefined;
+        const bought = S.ui.merchant?.bought ?? 0;
+        wilburPaid(cost);
+        merchantSay(buyKey(item.kind, cost, { rare: rarity === 'rare' || rarity === 'legendary', bought }), { bought: bought + 1 });
       } else { sfx.error(); if (poor) merchantSay('broke'); else if (item && !item.sold) merchantSay('full'); }
       render(); break;
     }
@@ -1034,7 +1069,7 @@ function act(name: string, el: HTMLElement, e: Event) {
       render();
       break;
     }
-    case 'buy-charter': S.ui.ware = null; if (r && buyCharter(r)) { sfx.xmult(); toast(`<b>Charter signed</b> it lasts for the rest of the run.`, 'ability', 2500); } else sfx.error(); render(); break;
+    case 'buy-charter': S.ui.ware = null; if (r && (() => { const g0 = r.gold, ok = buyCharter(r); if (ok) { wilburPaid(g0 - r.gold); merchantSay('buyCharter', { bought: (S.ui.merchant?.bought ?? 0) + 1 }); } return ok; })()) { sfx.xmult(); toast(`<b>Charter signed</b> it lasts for the rest of the run.`, 'ability', 2500); } else sfx.error(); render(); break;
     // ---- fortunes & packs
     case 'fortune': S.ui.fortune = S.ui.fortune === Number(el.dataset.i) ? -1 : Number(el.dataset.i); sfx.select(); render(); break;
     case 'use-fortune': doUseFortune(Number(el.dataset.i)); break;
@@ -1054,6 +1089,7 @@ function act(name: string, el: HTMLElement, e: Event) {
       if (msg === false) { sfx.error(); render(); break; }
       sfx.buy();
       toast(msg, 'ability', 2500);
+      merchantSay('packPick');
       S.ui.packSel = [];
       S.ui.packOpt = -1;
       tutEvent('pack');
@@ -1061,7 +1097,7 @@ function act(name: string, el: HTMLElement, e: Event) {
       break;
     }
     case 'pack-skip-anim': skipReveal(); render(); break;
-    case 'pack-skip': if (r) { S.ui.packOpt = -1; closePack(r); resetFortuneUi(); tutEvent('pack'); render(); } break;
+    case 'pack-skip': if (r) { S.ui.packOpt = -1; closePack(r); merchantSay('packSkip'); resetFortuneUi(); tutEvent('pack'); render(); } break;
     case 'leave': if (r) { S.ui.ware = null; resetFortuneUi(); leaveShop(r); if (r.reckoning) moonSay(r, roundOpenKey(r.hour)); tutEvent('leave'); S.ui.selected = []; S.ui.lastTotal = null; sfx.place(); render(); } break;
     // ---- modals & settings
     case 'bag': S.ui.modal = 'bag'; render(); break;
