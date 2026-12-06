@@ -602,6 +602,9 @@ html.staged .sheet.help { width: min(920px, 92%); }
 .tile.erasable { cursor: pointer; }
 .tile.erasable:hover { transform: translateY(-4px); filter: drop-shadow(var(--u) 0 0 var(--danger)) drop-shadow(calc(var(--u) * -1) 0 0 var(--danger)) drop-shadow(0 var(--u) 0 var(--danger)) drop-shadow(0 calc(var(--u) * -1) 0 var(--danger)); }
 .sheet.bag > .btn { margin-top: 16px; }
+/* The tile list scrolls; keep Close pinned to the bottom edge so it never needs a scroll to reach. */
+.sheet.bag > .btn:last-child { position: sticky; bottom: -22px; margin-bottom: -22px; padding-bottom: 12px; box-shadow: 0 -14px 12px -4px #15122a; z-index: 2; }
+@media (max-width: 600px) { .sheet.bag > .btn:last-child { bottom: -16px; margin-bottom: -16px; } }
 
 /* ---------- market ---------- */
 .market { grid-area: market; max-width: 1100px; width: 100%; margin: 0 auto; display: flex; flex-direction: column; gap: 14px; }
