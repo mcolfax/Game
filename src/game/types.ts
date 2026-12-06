@@ -270,6 +270,8 @@ export interface RunMods {
 export interface RunState {
   version: number;
   seedText: string;
+  /** Wilbur's running gags: the Night each last spoke this run (see ui/merchant-gags.ts). Absent on older saves. */
+  wilburGags?: Record<string, number>;
   rng: Rng;
   satchelId: string;
   debt: number;

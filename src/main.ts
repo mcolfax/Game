@@ -1,6 +1,7 @@
 import { initMoonTalk, moveMenuFocus, resetMenuTalk } from './ui/moon-talk';
 import { pickMerchantLine, greetKey, buyKey, chatKey, type PoolId } from './ui/merchant-talk';
 import { dueBeat } from './ui/merchant-story';
+import { pickGag } from './ui/merchant-gags';
 import './fonts.css';
 import { initStage, refitStage } from './ui/stage';
 import { fitPopovers } from './ui/popfit';
@@ -789,12 +790,17 @@ function merchantSay(key: PoolId, keep: { bought?: number } = {}): void {
 /** He walks into view: the next beat of his story if one is due (the rest of it comes as the portrait is poked), otherwise a greeting. */
 function wilburArrives(r: RunState): void {
   const w = S.profile.wilbur;
+  let gag: ReturnType<typeof pickGag> = null;
   w.visits++;
   const beat = dueBeat({ visits: w.visits, spent: w.spent, wins: S.profile.wins, reckoningWon: S.profile.reckoningWon, told: w.told, since: w.visits - w.lastBeat });
   if (beat) {
     w.told++; w.lastBeat = w.visits;
     const [first, ...rest] = beat.lines;
     S.ui.merchant = { say: first.say, mood: first.mood, bought: 0, queue: rest };
+  } else if (r.hour !== 2 && (gag = pickGag({ seed: r.seedText, night: r.night, told: r.wilburGags ??= {} }))) {
+    // A running gag for this run, a stage further on than the last time he told it.
+    (r.wilburGags ??= {})[gag.id] = r.night;
+    S.ui.merchant = { say: gag.stage.say, mood: gag.stage.mood, bought: 0, queue: gag.stage.then ? [gag.stage.then] : [] };
   } else {
     const last = S.profile.history[0];
     merchantSay(greetKey({ night: r.night, hour: r.hour, gold: r.gold, visits: w.visits, bossId: r.bossId, satchelId: r.satchelId, daily: !!r.daily, lastRun: last ? (last.won ? 'won' : 'lost') : undefined }), { bought: 0 });

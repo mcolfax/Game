@@ -4,6 +4,7 @@ import {
 } from '../src/ui/merchant-talk';
 import { BEATS, BEAT_GAP, dueBeat, relationship, type StoryCtx } from '../src/ui/merchant-story';
 import { COLLECTOR_LINES, SATCHEL_LINES } from '../src/ui/merchant-lines';
+import { GAGS, GAG_NIGHTS, GAGS_PER_RUN, activeGags, pickGag } from '../src/ui/merchant-gags';
 import { BOSSES } from '../src/game/bosses';
 import { SATCHELS } from '../src/game/satchels';
 
@@ -137,3 +138,51 @@ describe('Wilbur Fizzlebottom: story', () => {
 function pickPoolSize(id: PoolId): number {
   return id.startsWith('boss:') ? COLLECTOR_LINES[id.slice(5)].length : id.startsWith('sat:') ? SATCHEL_LINES[id.slice(4)].length : MERCHANT_LINES[id as MerchantKey].length;
 }
+
+describe('Wilbur Fizzlebottom: running gags', () => {
+  const MAXL = 200;
+  it('has six gags of eight stages, each fitting the bubble, none repeated', () => {
+    expect(GAGS).toHaveLength(6);
+    const seen = new Set<string>();
+    for (const g of GAGS) {
+      expect(g.stages, g.id).toHaveLength(GAG_NIGHTS);
+      for (const s of g.stages) for (const t of [s.say, s.then?.say].filter(Boolean) as string[]) {
+        expect(t.length, t).toBeLessThanOrEqual(MAXL);
+        expect(seen.has(t), t).toBe(false);
+        seen.add(t);
+      }
+      expect(g.stages[GAG_NIGHTS - 1].mood, `${g.id} pays off happily`).toBe('glad');
+      expect(g.stages[GAG_NIGHTS - 1].then, `${g.id} has a tag line`).toBeTruthy();
+    }
+  });
+
+  it('picks three gags for a run from its seed, the same three every time', () => {
+    const a = activeGags('SEED-1');
+    expect(a).toHaveLength(GAGS_PER_RUN);
+    expect(new Set(a).size).toBe(GAGS_PER_RUN);
+    expect(activeGags('SEED-1')).toEqual(a);
+    expect(new Set(['A', 'B', 'C', 'D', 'E', 'F', 'G', 'H'].map((s) => activeGags(s).join())).size).toBeGreaterThan(1);
+  });
+
+  it('speaks each gag at most once a Night, at the stage for the Night', () => {
+    const told: Record<string, number> = {};
+    const always = () => 0;
+    const seed = 'SEED-2';
+    const spoken: string[] = [];
+    for (let i = 0; i < GAGS_PER_RUN + 2; i++) {
+      const g = pickGag({ seed, night: 3, told }, always);
+      if (!g) break;
+      told[g.id] = 3;
+      spoken.push(g.id);
+      expect(g.stage).toBe(GAGS.find((x) => x.id === g.id)!.stages[2]);
+    }
+    expect(spoken.sort()).toEqual([...activeGags(seed)].sort()); // each once, then none left
+    expect(pickGag({ seed, night: 4, told }, always)).not.toBeNull(); // a new Night, so they have more to say
+  });
+
+  it('stays quiet past Night 8, and sometimes by chance', () => {
+    expect(pickGag({ seed: 'S', night: 9, told: {} }, () => 0)).toBeNull();
+    expect(pickGag({ seed: 'S', night: 0, told: {} }, () => 0)).toBeNull();
+    expect(pickGag({ seed: 'S', night: 2, told: {} }, () => 0.99)).toBeNull();
+  });
+});
