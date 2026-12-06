@@ -361,16 +361,8 @@ html.stage-small .rw-track, html.stage-small .rw-rule { display: none; }
 .trinket.rarity-rare { border-color: var(--rare); box-shadow: 0 4px 0 #0008, 0 0 14px #e8b04a55; }
 .trinket.disabled { filter: grayscale(1) brightness(0.6); }
 .trinket .tg { font-size: 28px; line-height: 1; color: var(--gold2); }
-.trinket .tip {
-  display: none; position: absolute; top: calc(100% + 10px); left: 50%; transform: translateX(-50%);
-  width: 230px; background: #120f24; border: 1px solid var(--gold); border-radius: 12px; padding: 10px 12px;
-  z-index: 50; text-align: left; box-shadow: 0 12px 30px #000a; cursor: default;
-}
-.trinket:hover .tip, .trinket.open .tip { display: block; }
-.trinket .tip b { display: block; color: var(--gold2); }
-.trinket .tip em { font-size: 0.7rem; color: var(--muted); text-transform: uppercase; letter-spacing: 0.1em; font-family: var(--mono); font-style: normal; }
-.trinket .tip p { margin: 6px 0; font-size: 0.88rem; line-height: 1.35; }
-.trinket .tip .warn { color: var(--danger); }
+.tr-pop .warn { color: var(--danger); }
+.tr-pop .tip-actions { margin-top: 2px; }
 .tip-actions { display: flex; gap: 6px; }
 .trinket.jiggle { animation: jiggle 0.35s; }
 @keyframes jiggle { 25% { transform: rotate(-10deg) scale(1.12); } 60% { transform: rotate(8deg) scale(1.08); } }
@@ -1293,7 +1285,6 @@ body:has(#app .overlay) #toast-root { visibility: hidden; }
   .rack .rack-count { display: none; }
   .trinket { width: 34px; height: 34px; border-radius: 9px; }
   .trinket .tg { font-size: 17px; }
-  .trinket .tip { position: fixed; top: 96px; left: 50%; }
 
   /* Status strip */
   .panel.left {
@@ -2490,3 +2481,13 @@ html.stage-small .stall-group > .ware-row { gap: 8px; }
 .stall-group h3 { min-height: 2.6em; align-content: flex-start; }
 
 /* Signature Tally effects are built in juice.ts as short-lived fixed elements; nothing to style here. */
+
+/* Shelves share the row in proportion to how many items they hold, and everything on them is centred
+   (heading, notes and cards), so a shelf with one item looks deliberate rather than half empty. */
+.stall-groups { align-items: stretch; }
+.stall-group, html.staged .stall-group { flex: var(--n, 1) 1 calc(var(--n, 1) * 110px); min-width: 138px; }
+.stall-group { align-items: center; padding-right: 8px; }
+.stall-group h3 small { white-space: nowrap; }
+.stall-group h3, html.stage-small .stall-group h3 { flex-direction: column; align-items: center; gap: 2px; text-align: center; }
+.stall-group > .ware-row, html.staged .stall-group > .ware-row { justify-content: center; }
+html.staged .stall-group .ware-slot { flex: 0 1 150px; }

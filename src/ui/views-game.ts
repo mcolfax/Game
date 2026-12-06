@@ -643,8 +643,10 @@ export function shopView(r: RunState): string {
   const eraseCost = price(r, ERASER_COST);
   const goods = r.shop.map((it, i) => [it, i] as const);
   const wares = STALL_GROUPS.map((gr) => {
-    const cards = goods.filter(([it]) => it.kind === gr.kind).map(([it, i]) => shopCard(it, i, r)).join('');
-    return cards ? `<div class="stall-group t-${gr.ty}"><h3><span class="chip">${gr.title}</span><small>${gr.note}</small></h3><div class="ware-row">${cards}</div></div>` : '';
+    const mine = goods.filter(([it]) => it.kind === gr.kind);
+    const cards = mine.map(([it, i]) => shopCard(it, i, r)).join('');
+    // --n: a shelf's share of the row grows with its items, so a lone card isn't left in a wide empty box.
+    return cards ? `<div class="stall-group t-${gr.ty}" style="--n:${mine.length}"><h3><span class="chip">${gr.title}</span><small>${gr.note}</small></h3><div class="ware-row">${cards}</div></div>` : '';
   }).join('');
   const packs = goods.filter(([it]) => it.kind === 'pack').map(([it, i]) => shopCard(it, i, r)).join('');
   const nextLabel = r.reckoning ? (r.hour === 0 ? 'Face the Moon' : `Into ${hourName(r)}`) : r.hour === 2 ? 'Face the Collector' : r.hour === 0 ? `Begin Night ${r.night}` : `Into ${HOUR_NAMES[r.hour]}`;
