@@ -211,7 +211,7 @@ export function setupView(): string {
       <div class="debts">${debts}</div>
       <div class="debt-rules">${chosenDebts.length ? chosenDebts.map((d) => `<span>• ${d.desc}</span>`).join('') : '<span>No extra rules.</span>'}</div>
       <div class="setup-go">
-        <input id="seedInput" placeholder="Seed (optional)" maxlength="16" value="${S.ui.seedInput}" />
+        <input id="seedInput" placeholder="Seed, or @MOON to practice" maxlength="16" value="${S.ui.seedInput}" />
         <button class="btn primary big" data-act="start">Begin the Night →</button>
       </div>
     </section>

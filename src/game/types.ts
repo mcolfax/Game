@@ -304,6 +304,8 @@ export interface RunState {
   log: string[];
   tutorial?: string;
   stats: RunStats;
+  /** A practice run (seed "@FOG" etc.): jumped to one fight, and nothing is recorded. */
+  practice?: boolean;
   /** The Daily Moon's date (YYYY-MM-DD), when this is a daily run. */
   daily?: string;
   /** Set when a finished daily run beat the player's best for that day. */

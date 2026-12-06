@@ -22,6 +22,7 @@ import { PATTERNS, patternValue } from './game/patterns';
 import { randomSeedText } from './game/rng';
 import { dailyKey, dailySeed, dailyLocked } from './game/daily';
 import { evaluateAchievements, type AchDef } from './game/achievements';
+import { practiceTarget, beginPractice } from './game/practice';
 import { saveProfile, saveRun, loadRun, clearRun, recordRunEnd, markSeen, noteProgress, defaultProfile, checkProfileUnlocks, type UnlockNote } from './game/profile';
 import { lockedContent, isUnlocked, KIND_LABEL } from './game/unlocks';
 import { sfx, setMuted, preloadMusic, startMusic, ensureAudio, stopMusic, setMood, duckMusic, musicState, soundTest } from './ui/audio';
@@ -153,7 +154,7 @@ function announceAchievements(list: AchDef[]) {
 
 /** Bookkeeping that must happen before drawing: run end, saves, collection discovery. */
 function syncRun(r: RunState) {
-  if (r.tutorial) return;
+  if (r.tutorial || r.practice) return;
   let changed = markSeen(S.profile, 'bosses', r.bossId);
   const see = (kind: Parameters<typeof markSeen>[1], id: string | undefined) => { if (id) changed = markSeen(S.profile, kind, id) || changed; };
   // A tile shows its Spirit, Seal, Edition and Enhancement: seeing the tile counts as seeing each of them.
@@ -512,6 +513,8 @@ function startRun(seed?: string, daily?: string, challenge?: string) {
   S.run = daily
     ? newRun({ seedText: dailySeed(daily), satchelId: 'plain', debt: 1, locked: dailyLocked(), daily })
     : newRun({ seedText: text, satchelId: S.ui.setup.satchelId, debt: S.ui.setup.debt, locked: lockedContent(S.profile), challenge });
+  const target = !daily && !challenge ? practiceTarget(text) : null;
+  if (target) { beginPractice(S.run, target); toast(`<b>Practice</b> ${BOSS_BY_ID[target].name}. Nothing from this run is recorded.`, 'hint', 6000); }
   S.tut = null;
   S.unlockedNow = [];
   S.ui.selected = [];

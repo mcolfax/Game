@@ -556,3 +556,6 @@ Rule: the bubble must never resize or move anything. It is a fixed-size box rese
 
 - **Collector cleared (nights 1–7)**: no Moon. The Collector's stamped SENT HOME portrait, a fixed parting line and the rule lifted (`collector-lines.ts`), the eight-night track, then the payout lines tally one after another (`tally.ts`, CSS delays) and reveal the purse and what is left after the tithe. Finished or reduced-motion sheets show final figures instantly.
 - **Dawn, Debt-Free (final win)**: the Moon with one fixed quip (`winQuip`, stored in `stats.quip`; pools for base, hard debts, Daily, and each finale Collector), a jade PAID IN FULL statement, and a SENT HOME panel for the finale Collector.
+
+### Practice seeds
+Typing `@NAME` as the seed (setup screen) jumps straight to one fight: any Collector by id (`@FOG`, `@TAX_MAN`, `@HOLLOW_MONK`…), the finale (`@MOON`, `@ECLIPSE`, `@BLOOD`) or a Reckoning round (`@RECKONING`, `@VIG`, `@PENALTY`). It works with any Satchel and Debt. A practice run records nothing (no wins, ledger, unlocks or achievements), and Retry replays the same fight. Plain seeds such as `tc7` (The Tax Man) still just fix the Night 1 Collector in a normal run.
