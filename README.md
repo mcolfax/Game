@@ -123,3 +123,7 @@ The build is a static web app with relative asset paths and bundled fonts, so it
 wraps it as a desktop app (`npm run desktop`, `npm run desktop:build`). Steam achievements and cloud saves
 still need a Steamworks binding. See the roadmap in DESIGN.md, and [docs/desktop.md](docs/desktop.md) for
 step-by-step setup on Windows, macOS and Linux.
+
+## Licence
+
+All rights reserved. The code is visible to read, but not licensed for reuse; see [LICENSE](LICENSE).
