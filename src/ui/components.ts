@@ -37,8 +37,14 @@ export function faceLabel(t: Tile): string {
   return t.suit === 'omen' ? 'Wild' : `${t.rank} of ${SUIT_NAME[t.suit]}s`;
 }
 
-function pips(level: number): string {
-  return `<span class="pips">${[1, 2, 3].map((i) => `<i class="${i <= level ? 'on' : ''}"></i>`).join('')}</span>`;
+/** A Spirit's level as a small dark plate with I, II or III in bronze, silver or gold. The level is the number of numerals as well as the
+ *  colour, so it reads without colour. Drawn in whole art pixels: each numeral is a 3 x 3 serifed I, one pixel apart, on a plate 5 tall
+ *  that grows with the level (7, 11, 15 wide) and sits centred under the glyph. */
+function levelPlate(level: number): string {
+  const lv = Math.max(1, Math.min(3, level));
+  const w = 4 * lv + 3, left = 14 - (w - 1) / 2;
+  const marks = Array.from({ length: lv }, (_, i) => { const x = 2 + i * 4; return `<g class="bar"><rect x="${x}" y="1" width="3" height="1"/><rect x="${x + 1}" y="2" width="1" height="1"/><rect x="${x}" y="3" width="3" height="1"/></g>`; }).join('');
+  return `<svg class="lvl lv${lv}" style="left:calc(var(--u) * ${left});width:calc(var(--u) * ${w})" viewBox="0 0 ${w} 5" shape-rendering="crispEdges" aria-hidden="true"><rect class="pl" width="${w}" height="5"/>${marks}</svg>`;
 }
 
 export function tileHtml(t: Tile, opts: { hidden?: boolean; masked?: boolean; cls?: string; attrs?: string } = {}): string {
@@ -52,9 +58,9 @@ export function tileHtml(t: Tile, opts: { hidden?: boolean; masked?: boolean; cl
   // The face itself is a pixel sprite (src/ui/pixel-tiles.ts); this markup only adds what moves or changes colour.
   const px = tileClass({ suit: t.suit, rank: t.rank, enh, hidden, spirit: !!sp });
   if (sp) {
-    return `<div aria-label="${sp.name} (Spirit Tile)" class="tile spirit rar-${sp.rarity} suit-${hidden ? 'hidden' : t.suit} ${px} ${ed} ${opts.cls ?? ''}" ${tip} ${opts.attrs ?? ''}>
+    return `<div aria-label="${sp.name} (Spirit Tile, level ${t.spirit!.level})" class="tile spirit rar-${sp.rarity} suit-${hidden ? 'hidden' : t.suit} ${px} ${ed} ${opts.cls ?? ''}" ${tip} ${opts.attrs ?? ''}>
       <i class="ring"></i><span class="sg">${artImg('spirit', sp.id) || g(sp.glyph)}</span>
-      ${pips(t.spirit!.level)}${sealDot(t)}
+      ${levelPlate(t.spirit!.level)}${sealDot(t)}
     </div>`;
   }
   const label = hidden ? `${t.rank}, suit hidden` : tileName(t) + (enh !== 'none' ? `, ${ENH_INFO[enh].label}` : '');

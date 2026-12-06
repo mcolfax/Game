@@ -754,9 +754,13 @@ button.brand:hover .brand-moon { text-shadow: 0 0 12px var(--gold); }
   color: #3a2a55;
 }
 .tile.spirit.rar-legendary .sg { color: #8a1f6e; }
-.tile .pips { position: absolute; top: calc(var(--u) * 22); left: 0; right: 0; display: flex; justify-content: center; gap: var(--u); }
-.tile .pips i { width: calc(var(--u) * 2); height: calc(var(--u) * 2); background: #1a15303a; }
-.tile .pips i.on { background: var(--rc); box-shadow: 0 0 0 var(--u) #1a1530; }
+/* Spirit level: a dark plate under the glyph with I, II or III in bronze, silver or gold (the count of bars says it without the colour). */
+.tile .lvl { position: absolute; top: calc(var(--u) * 19); height: calc(var(--u) * 5); display: block; image-rendering: pixelated; overflow: visible; }
+.tile .lvl .pl { fill: #1a1530; }
+.tile .lvl .bar { fill: var(--lvc); transform-box: fill-box; transform-origin: center; }
+.tile .lvl.lv1 { --lvc: #d49a5a; }
+.tile .lvl.lv2 { --lvc: #d9e0f0; }
+.tile .lvl.lv3 { --lvc: #ffd24a; }
 /* Spirits in hand glow from within (the halo behind the glyph breathes) instead of casting a glow onto neighbours. */
 .tile.spirit.in-hand .sg { animation: spirit-glow 2.4s ease-in-out infinite; }
 @keyframes spirit-glow { 50% { background-size: 70% 70%; background-position: center; text-shadow: 0 0 4px color-mix(in srgb, var(--rc) 40%, transparent); } }
