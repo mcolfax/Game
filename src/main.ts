@@ -26,7 +26,7 @@ import { practiceTarget, beginPractice } from './game/practice';
 import { saveProfile, saveRun, loadRun, clearRun, recordRunEnd, markSeen, noteProgress, defaultProfile, checkProfileUnlocks, type UnlockNote } from './game/profile';
 import { lockedContent, isUnlocked, KIND_LABEL } from './game/unlocks';
 import { sfx, setMuted, preloadMusic, startMusic, ensureAudio, stopMusic, setMood, duckMusic, musicState, soundTest } from './ui/audio';
-import { shake, traceLine, callout, calloutBelow, coinBurst, paidStamp, hitPulse, spiritFx, trinketFx, editionFx, sealFx, goldSwipeFx, ghostFx, glassFx, xmultFx, fortuneCast, playMoonLedger, LINE_CELLS } from './ui/juice';
+import { shake, traceLine, callout, calloutBelow, coinBurst, paidStamp, hitPulse, spiritFx, trinketFx, editionFx, sealFx, wildFx, transformFx, growFx, tollFx, goldSwipeFx, ghostFx, glassFx, xmultFx, fortuneCast, playMoonLedger, LINE_CELLS } from './ui/juice';
 import { startReveal, skipReveal, placeRevealFx } from './ui/pack-reveal';
 import { COLOR_ORDER } from './ui/colorblind';
 import { applyA11y, markRarity } from './ui/a11y';
@@ -43,8 +43,19 @@ import { startMarketSwirl } from './ui/swirl';
 import { runBoot, hideBoot, runStudio } from './ui/boot';
 import { startLoomBackground } from './ui/loom-bg';
 import { startMarketTextFit } from './ui/fit';
-import { initPlaytest, isPlaytestOwner, loadInbox, noteRunStart, sendFeedback, sendRunSummary, submitDaily, loadDailyBoard, hasBoard } from './ui/playtest';
+import { initDiag, crumb, noteRender, diagReport } from './ui/diag';
+import { initPlaytest, sendDiag, loadDiagSummary, runContext, GAME_VERSION, isPlaytestOwner, loadInbox, noteRunStart, sendFeedback, sendRunSummary, submitDaily, loadDailyBoard, hasBoard } from './ui/playtest';
 
+// Automatic diagnostics (errors, stutters, flickers, crashes): started first so that nothing below goes unseen.
+initDiag({
+  version: GAME_VERSION,
+  send: sendDiag,
+  context: () => ({
+    screen: S.screen, modal: S.ui.modal, fx: S.ui.fx, music: S.ui.music, muted: S.ui.muted, animating: S.ui.animating,
+    ...(S.run && !S.run.tutorial ? { run: runContext(S.run), hand: S.run.hand.length, bag: S.run.bag.length } : {}),
+    ...(S.run?.tutorial ? { tutorial: S.tut?.lessonId } : {}),
+  }),
+});
 setMuted(S.ui.muted);
 // Nothing is drawn until boot() at the bottom (the page's own splash shows until then).
 let booted = false;
@@ -233,6 +244,7 @@ function setOption(key: string, val: string): void {
     case 'contrast': S.ui.contrast = val === 'on'; break;
     case 'crisp': S.ui.crisp = val === 'on'; refitStage(); break;
     case 'marks': S.ui.marks = val === 'on'; break;
+    case 'kbdHints': S.ui.kbdHints = val === 'on'; break;
     case 'swapXY': S.ui.swapXY = val === 'on'; break;
     case 'inspect': if (val === 'hover' || val === 'tap') { S.ui.inspect = val; inspected = ''; hideTip(); } break;
     case 'textSize': if (val === 'auto' || val === 'large' || val === 'normal') { S.ui.textSize = val; refitStage(); } break;
@@ -249,6 +261,7 @@ let lastBase = '';
 
 function render() {
   if (!booted) return;
+  noteRender();
   syncMood();
   const r = S.run;
   if (S.screen === 'game' && r) {
@@ -568,6 +581,7 @@ function placeAt(cell: number, tileId?: number) {
   const id = tileId ?? S.ui.selected[S.ui.selected.length - 1];
   if (id === undefined) { flashHint(); return; }
   const handIdx = r.hand.findIndex((t) => t.id === id);
+  const before = r.grid.map((t) => (t ? { id: t.id, suit: t.suit, enh: t.enh, seal: t.seal } : null));
   if (!place(r, handIdx, cell)) { sfx.error(); return; }
   cell = landingCell(r, cell);
   S.ui.selected = S.ui.selected.filter((s) => s !== id && r.hand.some((t) => t.id === s));
@@ -575,6 +589,13 @@ function placeAt(cell: number, tileId?: number) {
   if (r.grid[cell]?.spirit) sfx.gold(); else sfx.place();
   render();
   $(`[data-cell="${cell}"] .tile`)?.classList.add('drop');
+  let k = 0;
+  r.grid.forEach((t, i) => {
+    const b = before[i];
+    if (!t || !b || b.id !== t.id || i === cell) return;
+    const kind = t.suit !== b.suit ? t.suit : t.enh !== b.enh ? t.enh : t.seal !== b.seal ? (t.seal as string) : '';
+    if (kind) transformFx($(`[data-cell="${cell}"]`), $(`[data-cell="${i}"]`), kind, 220 + k++ * 220);
+  });
   if (gridFull(r)) setTimeout(() => void doTally(), 260);
 }
 
@@ -589,12 +610,16 @@ function doBurn() {
   const r = S.run;
   if (!r || S.ui.animating) return;
   const idxs = S.ui.selected.map((id) => r.hand.findIndex((t) => t.id === id)).filter((i) => i >= 0);
+  const sweepers = r.grid.map((t) => (t?.spirit ? t.spirit.n : -1));
+  const goldBefore = r.gold;
   if (!burn(r, idxs)) { sfx.error(); return; }
   S.ui.selected = [];
   tutEvent('burn');
   sfx.burn();
   S.ui.justSpent = 'b';
   render();
+  r.grid.forEach((t, i) => { if (t?.spirit && sweepers[i] >= 0 && t.spirit.n > sweepers[i]) growFx($(`[data-cell="${i}"]`), t.spirit.n - sweepers[i], 1); });
+  if (goldBefore > r.gold) tollFx($('#gold'), $('.boss .bg') ?? $('.hour-card'), goldBefore - r.gold);
 }
 
 // ---------------------------------------------------------------- scoring animation
@@ -639,12 +664,16 @@ function specialFx(ev: ScoreEvent, target: Element | null, chipsEl: Element | nu
   const edition = ev.fx?.startsWith('ed-') ? ev.fx.slice(3) : '';
   const seal = ev.fx?.startsWith('seal-') ? ev.fx.slice(5) : '';
   const money = ev.tone === 'gold' && ev.cell !== undefined && !seal && !spiritBeat;
-  const special = spiritBeat || trinketBeat || !!edition || !!seal || money || !!ev.again || ev.tone === 'xmult';
+  const wild = !!ev.wildAs && spiritBeat;
+  const grow = ev.fx === 'grow';
+  const special = spiritBeat || wild || grow || trinketBeat || !!edition || !!seal || money || !!ev.again || ev.tone === 'xmult';
   if (!special) return;
   const n = tallyFx.specials++;
   const q = n < 2 ? 1 : n < 12 ? 0.6 : 0;
   if (q <= 0) return;
   if (spiritBeat) spiritFx(target, SPIRIT_BY_ID[sp!.spirit!.id].rarity, q, chipsEl);
+  if (wild) wildFx(target, ev.wildAs!, q);
+  if (grow) growFx(target, ev.gain ?? 0, q);
   if (trinketBeat) trinketFx(target, ev.tone === 'chips' ? chipsEl : ev.tone === 'gold' ? $('#gold') : multEl, q);
   if (edition) editionFx(target, edition, q, multEl, chipsEl);
   if (seal) sealFx(target, seal, q);
@@ -802,7 +831,9 @@ async function doTally() {
   duckMusic(false);
   document.documentElement.classList.remove('tallying');
   const owed = Math.max(1, r.target - r.score);
+  const goldBefore = r.gold;
   applyTally(r, res);
+  const tollPaid = goldBefore + res.gold - r.gold;
   const after = r as RunState;
   if (after.reckoning) {
     if (after.phase === 'reward') moonSay(r, r.hour === 0 ? 'paid1' : r.hour === 1 ? 'paid2' : 'win');
@@ -814,6 +845,7 @@ async function doTally() {
   S.ui.justSpent = 't';
   S.ui.animating = false;
   render();
+  if (tollPaid > 0) tollFx($('#gold'), $('.boss .bg') ?? $('.hour-card'), tollPaid);
   const phase = r.phase as RunState['phase'];
   if (phase === 'reward') sfx.win();
   else if (phase === 'gameover') sfx.lose();
@@ -825,6 +857,7 @@ function refreshInbox() {
   if (!isPlaytestOwner()) return;
   S.ui.inbox = 'loading';
   render();
+  loadDiagSummary().then((d) => { S.ui.diag = d; }, () => { S.ui.diag = null; });
   loadInbox().then((box) => { S.ui.inbox = box ?? 'error'; }, () => { S.ui.inbox = 'error'; }).finally(() => { if (S.screen === 'records') render(); });
 }
 
@@ -838,6 +871,7 @@ function refreshBoard(day = dailyKey()) {
 }
 
 function go(screen: Screen) {
+  crumb(`go ${screen}`);
   resetMenuTalk(); // the Moon starts quiet each time the menu opens
   if (screen === 'records' && S.screen !== 'records') queueMicrotask(() => { refreshInbox(); refreshBoard(); });
   S.screen = screen;
@@ -853,6 +887,7 @@ function leaveLesson() {
 
 function act(name: string, el: HTMLElement, e: Event) {
   const r = S.run;
+  crumb(`${name}${el.dataset.id ? ':' + el.dataset.id : ''} [${S.screen}${S.ui.modal ? '/' + S.ui.modal : ''}${r ? '/' + r.phase : ''}]`);
   switch (name) {
     // ---- menus
     case 'menu': S.ui.modal = null; leaveLesson(); go('menu'); break;
@@ -1210,7 +1245,7 @@ if (!S.profile.onboarded) S.ui.modal = 'welcome';
 // Hook for automated play-testing from the browser console / Playwright: always in dev, and in any build opened
 // with ?e2e (the viewport suite in tests/e2e drives the production build this way).
 if (import.meta.env.DEV || new URLSearchParams(location.search).has('e2e')) {
-  (window as unknown as Record<string, unknown>).__dttm = { S, render, musicState, newRun, rollShop, BOSS_BY_ID, makeSpiritTile, SPIRIT_BY_ID, FORTUNES };
+  (window as unknown as Record<string, unknown>).__dttm = { S, render, diagReport, musicState, newRun, rollShop, BOSS_BY_ID, makeSpiritTile, SPIRIT_BY_ID, FORTUNES };
 }
 
 startMarketSwirl();

@@ -62,6 +62,7 @@ tile placement where one tile can count toward up to four scoring lines at once.
 - **Music:** a recorded theme, "Smoky Shuffle", on a seamless loop. It goes muffled and woozy when a run is lost.
 - **Daily Moon leaderboard** on the shared playtest page, on Records and on a Daily Moon's end screen.
 - **3 new achievements** (37 in total): win a Challenge, win all six, skip 3 rounds in one run.
+- **Automatic diagnostics:** errors, stutters, flickers and crashes are logged with context and sent to the developer's private playtest store (see `docs/diagnostics.md`).
 - **Version label** on the title screen (also attached to playtest feedback), e.g. `v0.9.0 · 2026-12-02 · abc1234`.
 - **Desktop and controller groundwork:** a Tauri wrapper (`npm run desktop`), bundled fonts, and full gamepad support.
 

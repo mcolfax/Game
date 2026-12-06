@@ -2,6 +2,7 @@ import { SATCHELS, SATCHEL_BY_ID, DEBTS } from '../game/satchels';
 import { audioDiag } from './audio';
 import { canFullscreen, inApp, isHandheld } from './native';
 import { isPhone } from './stage';
+import { touchUI } from './input';
 import { COLOR_MODES, COLOR_ORDER } from './colorblind';
 import { playtestMode, isPlaytestOwner, GAME_VERSION, hasBoard } from './playtest';
 import { BOSS_BY_ID as BOSSES_BY_ID } from '../game/bosses';
@@ -488,7 +489,13 @@ function inboxHtml(): string {
   const notes = box.notes.slice(0, 40).map((n) => `<li class="fb-note">
       <div class="fb-meta"><b>${escHtml(n.name)}</b> · ${new Date(n.at).toLocaleString()}${n.rating ? ` · ${'★'.repeat(n.rating)}` : ''}${n.run ? ` · Night ${Number(n.run.night) || '?'} · <code>${escHtml(String(n.run.seed ?? ''))}</code>` : ''}</div>
       ${n.text ? `<p>${escHtml(n.text)}</p>` : ''}</li>`).join('');
+  const dg = S.ui.diag;
+  const diagLine = dg
+    ? `<p class="muted"><b>Diagnostics:</b> ${dg.total ? Object.entries(dg.byKind).map(([k, n]) => `${escHtml(k)} ${n}`).join(' · ') + '. Ask Claude Code to read <code>playtest/*/diag</code>.' : 'nothing reported, all quiet.'}</p>
+      ${dg.latest.slice(0, 5).map((d) => `<p class="fb-meta">${new Date(d.at).toLocaleString()} · <b>${escHtml(d.kind)}</b> · ${escHtml(d.msg)}</p>`).join('')}`
+    : '';
   return `${head}
+    ${diagLine}
     <div class="stat-tiles">
       <div><label>Players</label><b>${box.players}</b></div><div><label>Runs</label><b>${runs.length}</b></div>
       <div><label>Win rate</label><b>${runs.length ? Math.round((100 * wins) / runs.length) + '%' : '—'}</b></div>
@@ -525,6 +532,7 @@ export function settingsModal(): string {
       ${!isPhone() ? setRow('Text size', 'Automatic grows text on big screens.', 'textSize', [['auto', 'Automatic'], ['normal', 'Standard'], ['large', 'Large']], S.ui.textSize) : ''}
       ${setRow('Font', 'Plain is a very legible typeface for all text.', 'font', [['normal', 'Game'], ['plain', 'Plain']], S.ui.font)}
       ${!isPhone() ? setRow('Sharp pixels', 'On: the game scales in whole steps so pixel art stays crisp. Off: fills the window exactly.', 'crisp', onOff, b(S.ui.crisp)) : ''}
+      ${!touchUI() ? setRow('Keyboard hints', 'Shows key badges and shortcut lines. Only offered when a keyboard is in use.', 'kbdHints', onOff, b(S.ui.kbdHints)) : ''}
       ${setRow('High contrast', 'Brighter text and stronger borders.', 'contrast', onOff, b(S.ui.contrast))}
       ${isPhone() ? setRow('Upright play', 'Hold the phone upright.', 'portrait', onOff, b(S.ui.portrait)) : ''}`,
     access: `${setRow('Motion', 'Full: shake, flash and sparks. Reduced: soft fades only. Off: nothing moves.', 'fx', [['full', 'Full'], ['gentle', 'Reduced'], ['off', 'Off']], S.ui.fx)}
