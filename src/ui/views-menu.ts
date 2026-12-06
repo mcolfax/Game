@@ -2,6 +2,7 @@ import { SATCHELS, SATCHEL_BY_ID, DEBTS } from '../game/satchels';
 import { audioDiag } from './audio';
 import { canFullscreen, inApp, isHandheld } from './native';
 import { isPhone } from './stage';
+import { touchUI } from './input';
 import { COLOR_MODES, COLOR_ORDER } from './colorblind';
 import { playtestMode, isPlaytestOwner, GAME_VERSION, hasBoard } from './playtest';
 import { BOSS_BY_ID as BOSSES_BY_ID } from '../game/bosses';
@@ -525,6 +526,7 @@ export function settingsModal(): string {
       ${!isPhone() ? setRow('Text size', 'Automatic grows text on big screens.', 'textSize', [['auto', 'Automatic'], ['normal', 'Standard'], ['large', 'Large']], S.ui.textSize) : ''}
       ${setRow('Font', 'Plain is a very legible typeface for all text.', 'font', [['normal', 'Game'], ['plain', 'Plain']], S.ui.font)}
       ${!isPhone() ? setRow('Sharp pixels', 'On: the game scales in whole steps so pixel art stays crisp. Off: fills the window exactly.', 'crisp', onOff, b(S.ui.crisp)) : ''}
+      ${!touchUI() ? setRow('Keyboard hints', 'Shows key badges and shortcut lines. Only offered when a keyboard is in use.', 'kbdHints', onOff, b(S.ui.kbdHints)) : ''}
       ${setRow('High contrast', 'Brighter text and stronger borders.', 'contrast', onOff, b(S.ui.contrast))}
       ${isPhone() ? setRow('Upright play', 'Hold the phone upright.', 'portrait', onOff, b(S.ui.portrait)) : ''}`,
     access: `${setRow('Motion', 'Full: shake, flash and sparks. Reduced: soft fades only. Off: nothing moves.', 'fx', [['full', 'Full'], ['gentle', 'Reduced'], ['off', 'Off']], S.ui.fx)}

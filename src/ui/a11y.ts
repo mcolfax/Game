@@ -27,6 +27,7 @@ export const MARKABLE = '.tile.spirit, .ware, .spirit-card, .trinket, .trinket-c
 export function applyA11y(root: HTMLElement = document.documentElement): void {
   root.dataset.motion = S.ui.fx;
   root.dataset.font = S.ui.font;
+  if (S.ui.kbdHints) delete root.dataset.nokbd; else root.dataset.nokbd = '';
   if (S.ui.marks) root.dataset.marks = ''; else delete root.dataset.marks;
   for (const k of Object.keys(HIGH_CONTRAST_VARS)) {
     if (S.ui.contrast) root.style.setProperty(k, HIGH_CONTRAST_VARS[k]); else root.style.removeProperty(k);
