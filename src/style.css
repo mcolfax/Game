@@ -1883,8 +1883,17 @@ html.stage-small .trinket { width: 46px; height: 46px; border-radius: 10px; }
 html.stage-small .trinket .tg { font-size: 22px; }
 html.stage-small .panel { padding: 10px; gap: 6px; border-radius: 14px; }
 html.stage-small .panel.left .ledger-moon { display: none; }
-html.stage-small .panel.left .ledger .score { font-size: 1.9rem; }
-html.stage-small .hour-name { font-size: 1.3rem; }
+html.stage-small .panel.left .ledger .score { font-size: 1.6rem; }
+html.stage-small .hour-name { font-size: 1.15rem; line-height: 1.05; }
+html.stage-small .panel.left .fortune-tray { padding: 4px; gap: 3px; }
+html.stage-small .panel.left .fortune { min-height: 30px; }
+html.stage-small .hour-card { padding: 6px 10px; gap: 1px; }
+html.stage-small .panel.left .skip-btn { margin-top: 0; padding: 3px 6px; }
+/* The idle "complete a line" hint is the first thing to go when the compact stage is short on height. */
+html.stage-small .cm-total .cm-hint { display: none; }
+html.stage-small .counters.ledger-rows > div { padding-top: 1px; padding-bottom: 1px; }
+/* The Reckoning's round rule is already written out in the right-hand panel, so the stage's left panel skips the copy (it would make the panel scroll). */
+html.staged .hour-card.is-reck .boss p { display: none; }
 html.stage-small .cm-total { min-height: 1.6em; }
 html.stage-small .screen.end, html.stage-small .screen.menu-screen, html.stage-small .screen.title { padding-top: 12px; padding-bottom: 12px; }
 /* The market fits by scrolling inside itself if it must; the page never scrolls. */
