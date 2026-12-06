@@ -66,11 +66,15 @@ export interface Src {
   handTileId?: number;
   /** Which signature animation to play for this event (edition, seal, glass); see specialFx in main.ts. */
   fx?: string;
+  /** How much a scaling Spirit Tile just grew by (shown by the growth effect). */
+  gain?: number;
 }
 
 export interface ScoreEvent extends Src {
   /** This beat is a repeat of the same tile scoring again (Eclipse, Vermilion seal, retrigger effects). */
   again?: boolean;
+  /** A Wild Spirit Tile that counted as this suit on this line. */
+  wildAs?: RealSuit;
   text: string;
   tone: Tone;
   chips: number;
