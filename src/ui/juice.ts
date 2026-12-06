@@ -45,37 +45,29 @@ export function traceLine(lineId: string, ms: number) {
   const dur = Math.max(240, Math.min(700, ms * 1.8));
   const root = document.createElement('div');
   root.className = 'thread';
-  // The thread is a dashed bar rotated onto the line. The wrapper carries the rotation, so the bar's own
-  // transform is free for the stepped draw-on.
+  // The beam lives in a wrapper rotated onto the line: x runs along it, y across it.
   const wrap = document.createElement('div');
   wrap.className = 'thread-wrap';
   wrap.style.cssText = `left:${a[0] - ux * ext}px;top:${a[1] - uy * ext}px;transform:rotate(${Math.atan2(dy, dx)}rad)`;
-  const bar = document.createElement('div');
-  bar.className = 'thread-bar';
-  bar.style.width = `${len}px`;
-  wrap.appendChild(bar);
+  const part = (css: string) => { const d = document.createElement('i'); d.className = 'thread-part'; d.style.cssText = css; wrap.appendChild(d); return d; };
+  const glow = part(`left:0;top:-7px;width:${len}px;height:14px;background:linear-gradient(90deg,transparent,rgba(255,217,138,.67) 55%,rgba(255,255,255,.93));filter:blur(5px)`);
+  const core = part(`left:0;top:-1.5px;width:${len}px;height:3px;background:linear-gradient(90deg,transparent,#ffd98a 40%,#fff)`);
+  const head = part(`left:-12px;top:-12px;width:24px;height:24px;border-radius:50% !important;background:radial-gradient(circle,#fff 0 22%,#ffd98a 38%,rgba(255,217,138,0) 72%);opacity:0`);
   root.appendChild(wrap);
-  const knots = pts.map((p, j) => {
-    const kn = document.createElement('i');
-    kn.className = 'thread-knot';
-    kn.style.left = `${(p as number[])[0]}px`;
-    kn.style.top = `${(p as number[])[1]}px`;
-    root.appendChild(kn);
-    return { kn, at: (ext + (j * span) / 2) / len };
-  });
   loom.appendChild(root);
-  const fade = { duration: 500, delay: dur + 500, fill: 'both' as const, easing: 'steps(4)' };
+  const hold = dur + 700;
+  const fade = { duration: 600, delay: hold - 600, fill: 'both' as const, easing: 'ease-in' };
+  // The tiles it passes brighten for a moment (a soft glow, nothing placed on them).
+  const lit = cells.map((c, j) => ({ el: document.querySelector(`[data-cell="${c}"] .tile`) as HTMLElement | null, at: (ext + (j * span) / 2) / len }));
   if (still) {
-    for (const el of [bar, ...knots.map((n) => n.kn)]) el.animate([{ opacity: 1 }, { opacity: 0 }], fade);
+    for (const el of [glow, core]) el.animate([{ opacity: 1 }, { opacity: 0 }], fade);
   } else {
-    // Reveal with a clip, not a scale, so the dashes keep their size while the thread draws on.
-    bar.animate([{ clipPath: 'inset(0 100% 0 0)' }, { clipPath: 'inset(0 0 0 0)' }], { duration: dur, easing: 'steps(6)', fill: 'both' });
-    bar.animate([{ backgroundPosition: '0 0' }, { backgroundPosition: '16px 0' }], { duration: 480, easing: 'steps(4)', iterations: Math.ceil((dur + 1000) / 480) });
-    bar.animate([{ opacity: 1 }, { opacity: 0 }], fade);
-    for (const { kn, at } of knots) {
-      kn.animate([{ transform: 'translate(-50%,-50%) rotate(45deg) scale(0)' }, { transform: 'translate(-50%,-50%) rotate(45deg) scale(1.5)', offset: 0.3 }, { transform: 'translate(-50%,-50%) rotate(45deg) scale(1)' }], { duration: 360, delay: at * dur, easing: 'steps(3)', fill: 'both' });
-      kn.animate([{ opacity: 1 }, { opacity: 0 }], fade);
+    for (const el of [glow, core]) {
+      el.animate([{ clipPath: 'inset(-60px 100% -60px 0)' }, { clipPath: 'inset(-60px 0 -60px 0)' }], { duration: dur, easing: 'linear', fill: 'both' });
+      el.animate([{ opacity: 1 }, { opacity: 0 }], fade);
     }
+    head.animate([{ transform: 'translateX(0)', opacity: 0 }, { opacity: 1, offset: 0.08 }, { opacity: 1, offset: 0.92 }, { transform: `translateX(${len}px)`, opacity: 0 }], { duration: dur, easing: 'linear', fill: 'both' });
+    for (const { el, at } of lit) el?.animate([{ filter: 'brightness(1)', boxShadow: '0 0 0 rgba(255,217,138,0)' }, { filter: 'brightness(1.22)', boxShadow: '0 0 18px rgba(255,217,138,.75)', offset: 0.25 }, { filter: 'brightness(1)', boxShadow: '0 0 0 rgba(255,217,138,0)' }], { duration: 700, delay: at * dur, easing: 'ease-out' });
   }
   root.animate([{ opacity: 1 }, { opacity: 1 }], { duration: dur + 1000 }).onfinish = () => root.remove();
 }
