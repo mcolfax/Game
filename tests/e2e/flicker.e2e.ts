@@ -105,14 +105,16 @@ describe('no flicker', () => {
       const w = window as unknown as { __lines: number; __rebuilds: string[] };
       w.__lines = 0; w.__rebuilds = [];
       new MutationObserver((ms) => ms.forEach((m) => { if (m.type === 'attributes' && (m.target as HTMLElement).dataset.line && (m.target as HTMLElement).classList.contains('lit')) w.__lines++; })).observe(document.body, { subtree: true, attributes: true, attributeFilter: ['class'] });
-      new MutationObserver((ms) => ms.forEach((m) => { if (m.type === 'childList' && (m.target as HTMLElement).id === 'app') w.__rebuilds.push(`${Math.round(performance.now())}ms, lines lit so far: ${w.__lines}`); })).observe(document.getElementById('app')!, { childList: true });
+      new MutationObserver((ms) => ms.forEach((m) => { if (m.type === 'childList' && (m.target as HTMLElement).id === 'app') w.__rebuilds.push(`${Math.round(performance.now())}ms, lines lit so far: ${w.__lines}, playing: ${document.documentElement.classList.contains('tallying')}`); })).observe(document.getElementById('app')!, { childList: true });
     });
     await page.keyboard.press('Space'); // Tally
-    await page.waitForSelector('.cm-total.show, .reward, [data-act="collect"]', { timeout: 40_000 }).catch(() => null);
-    await page.waitForTimeout(1500);
+    await page.waitForFunction(() => (window as unknown as { __lines: number }).__lines > 0);
+    await page.waitForFunction(() => !document.documentElement.classList.contains('tallying'), undefined, { timeout: 40_000 });
+    await page.waitForTimeout(500);
     const { lines, rebuilds } = await page.evaluate(() => { const w = window as unknown as { __lines: number; __rebuilds: string[] }; return { lines: w.__lines, rebuilds: w.__rebuilds }; });
     expect(lines, 'the Tally should have lit at least one line').toBeGreaterThan(0);
-    const mid = rebuilds.filter((r) => { const n = Number(/lines lit so far: (\d+)/.exec(r)?.[1]); return n > 1; });
+    // (The screen is redrawn once as the Tally starts and once when it is over, after the playing flag is cleared.)
+    const mid = rebuilds.filter((r) => Number(/lines lit so far: (\d+)/.exec(r)?.[1]) > 1 && r.endsWith('playing: true'));
     expect(mid, `the screen was rebuilt part-way through the Tally: ${rebuilds.join(' | ')}`).toEqual([]);
     await ctx.close();
   });
