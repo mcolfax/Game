@@ -1091,11 +1091,10 @@ body:has(#app .overlay) #toast-root { visibility: hidden; }
 
 /* ---------------------------------------------------------------- v0.4 game feel */
 .loom { position: relative; }
-/* Line trace: a dashed gold thread with diamond knots on each cell (art pixels: 6px bar, 8/6 dashes). */
+/* Line trace: a soft glowing beam with a bright comet head (smooth, no pixel art). */
 .thread { position: absolute; inset: 0; pointer-events: none; z-index: 3; }
 .thread-wrap { position: absolute; width: 0; height: 0; transform-origin: 0 0; }
-.thread-bar { position: absolute; left: 0; top: -3px; height: 6px; transform-origin: 0 50%; background: repeating-linear-gradient(90deg, var(--gold2) 0 8px, transparent 8px 14px); }
-.thread-knot { position: absolute; width: 14px; height: 14px; background: var(--gold2); box-shadow: 0 0 0 2px #06040e; transform: translate(-50%, -50%) rotate(45deg); }
+.thread-part { position: absolute; display: block; }
 .callout {
   position: fixed; z-index: 60; transform: translate(-50%, -100%); pointer-events: none; white-space: nowrap;
   font-family: 'Fraunces', serif; font-weight: 700; font-size: 0.85rem; padding: 3px 10px; border-radius: 999px;
