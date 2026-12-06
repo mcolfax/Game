@@ -32,10 +32,17 @@ describe('no flicker', () => {
     // Let the whole reveal play out. Nothing redraws the window when it ends, so it still carries the reveal's classes:
     // the first click after that is the one that used to make the window flash.
     await page.waitForTimeout(7000);
+    // The window's dimmed backdrop and sheet must stay the very same elements (re-creating a blurred backdrop flashes on
+    // some GPUs even when nothing changed), and the market behind it must not be touched.
+    await page.evaluate(() => {
+      document.querySelectorAll('.pack-overlay, .pack-sheet, .screen.shop .mkt-main, .screen.shop .mkt-side').forEach((e) => ((e as unknown as { __kept: boolean }).__kept = true));
+    });
     for (const i of [0, 1, 0]) {
       await page.locator('.pack-overlay [data-act="pack-opt"]').nth(i).click({ force: true });
       await page.waitForTimeout(40);
       expect(await entrances(page), `after clicking pack option ${i + 1}`).toEqual([]);
+      const same = await page.evaluate(() => ['.pack-overlay', '.pack-sheet', '.screen.shop .mkt-main', '.screen.shop .mkt-side'].filter((q) => !(document.querySelector(q) as unknown as { __kept?: boolean } | null)?.__kept));
+      expect(same, `after clicking pack option ${i + 1}: rebuilt instead of updated in place`).toEqual([]);
     }
     await page.context().close();
   });

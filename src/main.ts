@@ -290,7 +290,7 @@ function render() {
   const oldTrays = Array.from(app.querySelectorAll('.fortune-tray')).filter((el) => !el.closest('.overlay'));
   const nextTrays = Array.from(next.content.querySelectorAll('.fortune-tray')).filter((el) => !el.closest('.overlay'));
   if (lastBase === baseKey && oldTrays.length === nextTrays.length && oldOverlays.length === nextOverlays.length && (oldOverlays.length || oldTrays.length)) {
-    oldOverlays.forEach((el, i) => el.replaceWith(nextOverlays[i]));
+    oldOverlays.forEach((el, i) => { if (!morphOverlay(el as HTMLElement, nextOverlays[i] as HTMLElement)) el.replaceWith(nextOverlays[i]); });
     oldTrays.forEach((el, i) => el.replaceWith(nextTrays[i]));
   } else {
     app.innerHTML = html + modal;
@@ -326,6 +326,23 @@ function render() {
   markRarity(app);
   playTally();
   renderCoach();
+}
+
+/** Update an open window in place: the dimmed, blurred backdrop and the sheet stay the same elements, and only what is
+ *  inside the sheet is swapped. Replacing the whole window re-creates its backdrop blur, which flashes on some GPUs
+ *  (the Steam Deck) even when nothing about it changed. False when the two are not the same kind of window. */
+function morphOverlay(oldEl: HTMLElement, nextEl: HTMLElement): boolean {
+  const base = (e: Element) => e.className.replace(/\bsteady\b/g, '').replace(/\s+/g, ' ').trim();
+  if (base(oldEl) !== base(nextEl) || oldEl.children.length !== nextEl.children.length) return false;
+  const kids = Array.from(oldEl.children), fresh = Array.from(nextEl.children);
+  if (!kids.every((k, i) => k.tagName === fresh[i].tagName && k.classList.contains('sheet') && fresh[i].classList.contains('sheet'))) return false;
+  kids.forEach((k, i) => {
+    const f = fresh[i];
+    for (const a of Array.from(k.attributes)) if (!f.hasAttribute(a.name)) k.removeAttribute(a.name);
+    for (const a of Array.from(f.attributes)) if (k.getAttribute(a.name) !== a.value) k.setAttribute(a.name, a.value);
+    k.replaceChildren(...Array.from(f.childNodes));
+  });
+  return true;
 }
 
 function renderCoach() {

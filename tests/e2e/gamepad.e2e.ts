@@ -33,6 +33,37 @@ async function walkTo(page: Page, sel: string): Promise<boolean> {
 }
 
 describe('controller in the market', () => {
+  it('while a pack opens, the highlight is never on the skip layer (a thin gold bar), and A skips the show', async () => {
+    const page = await marketPage(srv, { init: FAKE_PAD });
+    await tap(page, BTN.A);
+    expect(await walkTo(page, '.screen.shop .pack-card[data-act="ware"]')).toBe(true);
+    await tap(page, BTN.A);
+    await tap(page, BTN.A);
+    await page.waitForSelector('.pack-sheet.revealing');
+    // Walk the highlight around inside the window; at no point may it be on something wide and thin.
+    for (const b of [BTN.RIGHT, BTN.DOWN, BTN.LEFT, BTN.UP, BTN.DOWN]) {
+      const f = await page.evaluate(() => { const e = document.querySelector('.pad-focus') as HTMLElement | null; const r = e?.getBoundingClientRect(); return { cls: e?.className ?? '', h: r?.height ?? 0 }; });
+      expect(f.cls, 'highlight on the reveal skip layer').not.toContain('pk-skipper');
+      expect(f.h, `highlight is ${f.h}px tall: ${f.cls}`).toBeGreaterThan(20);
+      await tap(page, b);
+      if (!(await page.$('.pack-sheet.revealing'))) break;
+    }
+    await page.context().close();
+  });
+
+  it('A skips the pack opening show while it plays', async () => {
+    const page = await marketPage(srv, { init: FAKE_PAD });
+    await page.evaluate(() => { (window as unknown as { __dttm: { S: { ui: Record<string, unknown> } } }).__dttm.S.ui.fx = 'full'; });
+    await tap(page, BTN.A);
+    expect(await walkTo(page, '.screen.shop .pack-card[data-act="ware"]')).toBe(true);
+    await tap(page, BTN.A);
+    await tap(page, BTN.A);
+    await page.waitForSelector('.pack-sheet.revealing');
+    await tap(page, BTN.A);
+    await page.waitForSelector('.pack-sheet:not(.revealing)', { timeout: 2000 });
+    await page.context().close();
+  });
+
   it('A picks a pack, and a quick second A opens it', async () => {
     const page = await marketPage(srv, { init: FAKE_PAD });
     await tap(page, BTN.A); // the first press only wakes the highlight
