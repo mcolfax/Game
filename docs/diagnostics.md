@@ -53,3 +53,9 @@ pure helpers (`FrameWatch`, `RateWatch`, `Limiter`) so `tests/diag.test.ts` can 
 
 - Native (Rust) panics and a crashed webview that never relaunches the page: only the next launch's `unclean-exit` shows them.
 - A page that is republished only reaches playtesters after they reload; old versions send nothing.
+
+## Daily triage
+
+A scheduled Claude Code task reads the diagnostics once a day and keeps `docs/diagnostics-ledger.json` up to date:
+new fingerprints are investigated and fixed, repeats of known ones are counted, and a `fixed` issue that shows up again on a
+newer build is reopened as a regression. Fixes land on a branch (never merged or published automatically).
