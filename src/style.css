@@ -2568,3 +2568,14 @@ html.stage-small .panel.left .ledger { display: flex; flex-direction: row; justi
 }
 html:not([data-motion="full"]) .pscale.broke .ps-arm { display: none; }
 html:not([data-motion="full"]) .pscale.strain { animation: none; }
+
+/* A big Tally total must not push the left panel into scrolling: its pop-in scales past the panel edge, and in the compact stage
+   the bigger type was taller than the row that holds it. */
+.panel.left { overflow-x: clip; }
+html.stage-small .cm-total.big, html.stage-small .cm-total.huge { font-size: 1.25rem; line-height: 1.15; }
+/* Compact stage: shave the left panel so a full Loom's score preview (label, number, verdict) never makes it scroll. */
+html.stage-small .panel.left .fortune { min-height: 30px; }
+html.stage-small .panel.left .cm-wrap { gap: 2px; }
+html.stage-small .panel.left .cm-total.proj { line-height: 1.05; }
+html.stage-small .panel.left .cm-total.proj small { line-height: 1.1; }
+html.stage-small .panel.left .hour-card { padding-top: 6px; padding-bottom: 6px; }
