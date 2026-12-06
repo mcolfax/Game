@@ -75,6 +75,8 @@ The starting bag has 27 tiles: Coins, Moons and Knots numbered 1–9. Echo needs
   tempts you to spend.
 
 ### Night Market (shop)
+Auntie Lantern keeps the stall. She greets you on arrival, reacts to what you buy, sell, erase and reroll, grumbles when you cannot pay, and chats if you poke her portrait (lines in `src/ui/merchant-talk.ts`, art in `src/assets/art/merchant/`). She goes quiet in the Reckoning, where the Moon speaks instead.
+
 Between rounds you visit the Night Market. It has eight stalls:
 - 2 **Trinkets**, which are passive powers on your rack. You get 5 slots, order matters, and you can sell them for half. They can come with an Edition.
 - 2 **Spirit Tiles** (see below). Legendary spirits only appear from Night 3.

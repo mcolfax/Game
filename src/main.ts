@@ -1,4 +1,5 @@
 import { initMoonTalk, moveMenuFocus, resetMenuTalk } from './ui/moon-talk';
+import { pickMerchantLine, greetKey, buyKey, type MerchantKey } from './ui/merchant-talk';
 import './fonts.css';
 import { initStage, refitStage } from './ui/stage';
 import { fitPopovers } from './ui/popfit';
@@ -10,7 +11,7 @@ import { SATCHEL_BY_ID } from './game/satchels';
 import type { RunState, ScoreEvent, Tile } from './game/types';
 import {
   newRun, place, burn, applyTally, collectReward, buy, sell, reroll, leaveShop, eraseTile, moveTrinket,
-  sellSpirit, upgradeSpirit, continueEndless, beginReckoning, gridFull, activeBoss,
+  sellSpirit, upgradeSpirit, itemCost, continueEndless, beginReckoning, gridFull, activeBoss,
   useFortune, sellFortune, pickPack, closePack, buyCharter, skipRound,
   canTally, canPlace, landingCell, rollShop, makeSpiritTile,
 } from './game/run';
@@ -275,6 +276,10 @@ function render() {
     syncRun(r);
     if (S.tut && r.tutorial && tutAdvance()) { announceUnlocks(checkProfileUnlocks(S.profile)); announceAchievements(evaluateAchievements({ p: S.profile })); saveProfile(S.profile); sfx.win(); }
   }
+  // Auntie Lantern greets you once per market visit, and goes quiet in the Reckoning (the Moon holds the stage there).
+  if (S.screen === 'game' && r && r.phase === 'shop' && !r.reckoning && !r.tutorial) {
+    if (!S.ui.merchant) merchantSay(greetKey({ night: r.night, hour: r.hour, gold: r.gold }), { bought: 0 });
+  } else S.ui.merchant = null;
   let html = '';
   switch (S.screen) {
     case 'menu': html = menuView(); break;
@@ -772,6 +777,14 @@ function moonSay(r: RunState, key: ReckKey): void {
   r.moonSays = reckLine(key, { sat: SATCHEL_BY_ID[r.satchelId]?.name, n: S.profile.wins, short: fmt(Math.max(0, r.target - r.score)) });
 }
 
+/** Auntie Lantern speaks in the Night Market. The line is kept in S.ui so the market can be rebuilt without it changing. */
+function merchantSay(key: MerchantKey, keep: { bought?: number } = {}): void {
+  const r = S.run;
+  if (!r || r.reckoning) return;
+  const { say, mood } = pickMerchantLine(key, { night: r.night, gold: r.gold });
+  S.ui.merchant = { say, mood, bought: keep.bought ?? S.ui.merchant?.bought ?? 0 };
+}
+
 async function doTally() {
   const r = S.run;
   if (!r || S.ui.animating || r.phase !== 'play') return;
@@ -994,17 +1007,27 @@ function act(name: string, el: HTMLElement, e: Event) {
       break;
     }
     // ---- market
-    case 'ware': { const k = el.dataset.i ?? null; S.ui.ware = S.ui.ware === k ? null : k; sfx.select(); render(); break; }
-    case 'buy': S.ui.ware = null; S.ui.packOpt = -1; if (r && buy(r, Number(el.dataset.i))) { tutEvent('buy'); sfx.buy(); resetFortuneUi(); startReveal(r.pack); } else sfx.error(); render(); break;
-    case 'sell': if (r && sell(r, Number(el.dataset.uid))) { tutEvent('sell'); sfx.gold(); } S.ui.openTrinket = -1; render(); break;
-    case 'sell-spirit': if (r && sellSpirit(r, Number(el.dataset.id))) { tutEvent('sell'); sfx.gold(); } render(); break;
+    case 'ware': { const k = el.dataset.i ?? null; S.ui.ware = S.ui.ware === k ? null : k; if (S.ui.ware !== null && Math.random() < 0.5) merchantSay('browse'); sfx.select(); render(); break; }
+    case 'merchant': merchantSay('chat'); sfx.select(); render(); break;
+    case 'buy': {
+      S.ui.ware = null; S.ui.packOpt = -1;
+      const i = Number(el.dataset.i), item = r?.shop[i];
+      const cost = r && item ? itemCost(r, item) : 0, poor = !!r && !!item && !item.sold && r.gold < cost;
+      if (r && item && buy(r, i)) {
+        tutEvent('buy'); sfx.buy(); resetFortuneUi(); startReveal(r.pack);
+        merchantSay(buyKey(item.kind, cost), { bought: (S.ui.merchant?.bought ?? 0) + 1 });
+      } else { sfx.error(); if (poor) merchantSay('broke'); else if (item && !item.sold) merchantSay('full'); }
+      render(); break;
+    }
+    case 'sell': if (r && sell(r, Number(el.dataset.uid))) { tutEvent('sell'); sfx.gold(); merchantSay('sell'); } S.ui.openTrinket = -1; render(); break;
+    case 'sell-spirit': if (r && sellSpirit(r, Number(el.dataset.id))) { tutEvent('sell'); sfx.gold(); merchantSay('sell'); } render(); break;
     case 'upgrade': if (r && upgradeSpirit(r, Number(el.dataset.id))) { tutEvent('upgrade'); sfx.xmult(); } else sfx.error(); render(); break;
     case 'move':
       if (r && !S.ui.animating) { moveTrinket(r, Number(el.dataset.uid), Number(el.dataset.dir) as -1 | 1); tutEvent('move'); sfx.select(); render(); }
       break;
     case 'spirit-slot': S.ui.openSpirit = S.ui.openSpirit === Number(el.dataset.id) ? -1 : Number(el.dataset.id); sfx.select(); render(); break;
     case 'trinket': S.ui.openTrinket = S.ui.openTrinket === Number(el.dataset.uid) ? -1 : Number(el.dataset.uid); render(); break;
-    case 'reroll': S.ui.ware = null; if (r && reroll(r)) sfx.buy(); else sfx.error(); render(); break;
+    case 'reroll': S.ui.ware = null; if (r && reroll(r)) { sfx.buy(); merchantSay(r.rerollCost >= 4 ? 'rerollDear' : 'reroll'); } else sfx.error(); render(); break;
     case 'skip-round': {
       const msg = r && !S.ui.animating ? skipRound(r) : false;
       if (msg) { sfx.unlock(); toast(`<b>Round skipped</b> ${msg}`, 'ability', 2600); S.ui.selected = []; } else sfx.error();
@@ -1045,7 +1068,7 @@ function act(name: string, el: HTMLElement, e: Event) {
     case 'bag-view': S.ui.bagView = el.dataset.id as 'remaining' | 'all'; render(); break;
     case 'patterns': S.ui.modal = 'patterns'; tutEvent('patterns'); render(); break;
     case 'eraser': S.ui.modal = 'eraser'; render(); break;
-    case 'erase': if (r && eraseTile(r, Number(el.dataset.id))) { sfx.burn(); S.ui.modal = null; } else sfx.error(); render(); break;
+    case 'erase': if (r && eraseTile(r, Number(el.dataset.id))) { sfx.burn(); S.ui.modal = null; merchantSay('erase'); } else sfx.error(); render(); break;
     case 'settings-tab': { const t = el.dataset.id; if (t === 'game' || t === 'display' || t === 'access') { S.ui.settingsTab = t; render(); } break; }
     case 'settings': S.ui.helpFromPause = el.dataset.from === 'pause'; S.ui.modal = 'settings'; render(); break;
     case 'sound-test': soundTest(); window.setTimeout(render, 600); break;

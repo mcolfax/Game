@@ -2506,3 +2506,18 @@ html.stage-small .stall-group > .ware-row { gap: 8px; }
 .stall-group h3, html.stage-small .stall-group h3 { flex-direction: column; align-items: center; gap: 2px; text-align: center; }
 .stall-group > .ware-row, html.staged .stall-group > .ware-row { justify-content: center; }
 html.staged .stall-group .ware-slot { flex: 0 1 150px; }
+
+/* ---------- Auntie Lantern, the Night Market's stallkeeper ---------- */
+.merchant-bubble { display: flex; align-items: center; gap: 10px; max-width: 580px; min-height: 76px; box-sizing: border-box; margin: 6px 0 4px; padding: 6px 14px 6px 8px; text-align: left;
+  background: var(--panel); border: 1px solid var(--gold); border-radius: 12px; }
+.merchant-bubble .merchant-pic { flex: none; width: 64px; height: 64px; padding: 0; border: 0; border-radius: 10px; background: #1a1230; cursor: pointer; overflow: hidden; }
+.merchant-bubble .merchant-pic:hover { box-shadow: 0 0 0 2px var(--gold2); }
+.merchant-bubble .merchant-pic:active { transform: translateY(1px); }
+.merchant-bubble .merchant-face { display: block; width: 100%; height: 100%; object-fit: contain; image-rendering: pixelated; }
+.merchant-bubble .merchant-face.fallback { display: grid; place-items: center; font-size: 1.6rem; color: var(--gold); }
+.merchant-bubble .who { font-family: var(--mono); font-size: .6rem; letter-spacing: .12em; text-transform: uppercase; color: var(--gold); }
+.merchant-bubble p { margin: 2px 0 0; font-family: var(--display); font-style: italic; font-size: .85rem; line-height: 1.28; }
+html.stage-small .merchant-bubble { max-width: 420px; min-height: 0; padding: 4px 10px 4px 6px; margin: 2px 0 0; }
+html.stage-small .merchant-bubble .merchant-pic { width: 40px; height: 40px; }
+html.stage-small .merchant-bubble p { font-size: .78rem; line-height: 1.2; }
+@media (max-width: 700px) { .merchant-bubble { max-width: none; min-height: 0; } }
