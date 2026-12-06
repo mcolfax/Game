@@ -97,13 +97,13 @@ export function moonBubble(r: RunState): string {
   return r.reckoning && r.moonSays ? `<div class="reck-bubble" role="status">${moonArt(r.phase === 'victory' ? 'paid' : reckFace(r.hour), 'moon-art reck-face')}<div><div class="who">The Moon</div><p>${esc(r.moonSays)}</p></div></div>` : '';
 }
 
-/** Fenwick's speech bubble in the Night Market; his portrait is a button (poke him for a quip). */
+/** Wilbur's speech bubble in the Night Market; his portrait is a button (poke him for a quip). */
 function merchantBubble(): string {
   const m = S.ui.merchant;
   if (!m) return '';
   const url = artUrl('merchant', m.mood);
   const face = url ? `<img class="art-img merchant-face" src="${url}" alt="" draggable="false">` : '<span class="merchant-face fallback" aria-hidden="true">☉</span>';
-  return `<div class="merchant-bubble mood-${m.mood}"><button class="merchant-pic" data-act="merchant" aria-label="Chat with Fenwick" title="Poke Fenwick">${face}</button><div class="say" role="status"><div class="who">Fenwick</div><p>${esc(m.say)}</p></div></div>`;
+  return `<div class="merchant-bubble mood-${m.mood}"><button class="merchant-pic" data-act="merchant" aria-label="Chat with Wilbur" title="Poke Wilbur">${face}</button><div class="say" role="status"><div class="who">Wilbur Fizzlebottom</div><p>${esc(m.say)}</p></div></div>`;
 }
 
 function hourCard(r: RunState): string {

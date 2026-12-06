@@ -276,7 +276,7 @@ function render() {
     syncRun(r);
     if (S.tut && r.tutorial && tutAdvance()) { announceUnlocks(checkProfileUnlocks(S.profile)); announceAchievements(evaluateAchievements({ p: S.profile })); saveProfile(S.profile); sfx.win(); }
   }
-  // Fenwick greets you once per market visit, and goes quiet in the Reckoning (the Moon holds the stage there).
+  // Wilbur greets you once per market visit, and goes quiet in the Reckoning (the Moon holds the stage there).
   if (S.screen === 'game' && r && r.phase === 'shop' && !r.reckoning && !r.tutorial) {
     if (!S.ui.merchant) merchantSay(greetKey({ night: r.night, hour: r.hour, gold: r.gold }), { bought: 0 });
   } else S.ui.merchant = null;
@@ -777,7 +777,7 @@ function moonSay(r: RunState, key: ReckKey): void {
   r.moonSays = reckLine(key, { sat: SATCHEL_BY_ID[r.satchelId]?.name, n: S.profile.wins, short: fmt(Math.max(0, r.target - r.score)) });
 }
 
-/** Fenwick speaks in the Night Market. The line is kept in S.ui so the market can be rebuilt without it changing. */
+/** Wilbur speaks in the Night Market. The line is kept in S.ui so the market can be rebuilt without it changing. */
 function merchantSay(key: MerchantKey, keep: { bought?: number } = {}): void {
   const r = S.run;
   if (!r || r.reckoning) return;

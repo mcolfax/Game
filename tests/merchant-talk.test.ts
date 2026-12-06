@@ -3,7 +3,7 @@ import { MERCHANT_LINES, pickMerchantLine, greetKey, buyKey, _forgetMerchantBags
 
 const keys = Object.keys(MERCHANT_LINES) as MerchantKey[];
 
-describe('Fenwick', () => {
+describe('Wilbur Fizzlebottom', () => {
   beforeEach(() => _forgetMerchantBags());
 
   it('has plenty of lines per situation and none duplicated', () => {

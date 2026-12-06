@@ -2507,7 +2507,7 @@ html.stage-small .stall-group > .ware-row { gap: 8px; }
 .stall-group > .ware-row, html.staged .stall-group > .ware-row { justify-content: center; }
 html.staged .stall-group .ware-slot { flex: 0 1 150px; }
 
-/* ---------- Fenwick, the Night Market's stranded inventor ---------- */
+/* ---------- Wilbur Fizzlebottom, the Night Market's failed inventor ---------- */
 .merchant-bubble { display: flex; align-items: center; gap: 10px; max-width: 580px; min-height: 76px; box-sizing: border-box; margin: 6px 0 4px; padding: 6px 14px 6px 8px; text-align: left;
   background: var(--panel); border: 1px solid var(--gold); border-radius: 12px; }
 .merchant-bubble .merchant-pic { flex: none; width: 64px; height: 64px; padding: 0; border: 0; border-radius: 10px; background: #1a1230; cursor: pointer; overflow: hidden; }

@@ -1,14 +1,15 @@
-// Fenwick: the Night Market's stallkeeper.
+// Wilbur Fizzlebottom: the Night Market's stallkeeper.
 //
-// A crackpot garage inventor who built a rocket out of a water heater, a lawn chair and optimism, and aimed it at the Moon.
-// The launch worked. The landing did not. The Moon, who owns everything up here, keeps the wreck as collateral, so he sells it
-// off in pieces as "ancient trinkets" and owes her rent like everyone else. He is not an astronaut and never claims to be.
+// A pompous, impeccably dressed gentleman inventor whose every invention has failed, the grandest of them a homemade rocket
+// he aimed at the Moon. The launch worked. The landing did not. The Moon, who owns everything up here, keeps the wreck as
+// collateral, so he sells it off in pieces as "ancient trinkets" and owes her rent like everyone else. He is not an astronaut
+// and never claims to be: he is a Gentleman Inventor, and will tell you so.
 //
 // He greets you when you walk in, reacts to what you buy, sell, erase and reroll, grumbles when you cannot pay, and chats if
 // you poke his portrait. Lines come from shuffled bags (every line once before any repeat, and a new bag never opens on the
 // last line played), saved so relaunching the game does not bring the same lines back. The line on screen lives in
 // S.ui.merchant, so the market can be rebuilt without him changing his mind. During the Reckoning the Moon holds the stage
-// and Fenwick stays quiet.
+// and Wilbur stays quiet.
 
 export type MerchantMood = 'open' | 'glad' | 'wry' | 'sour';
 
@@ -30,7 +31,7 @@ const MOOD: Record<MerchantKey, MerchantMood> = {
 /** {n} is the night, {gold} the purse, {cost} what the thing costs. */
 export const MERCHANT_LINES: Record<MerchantKey, string[]> = {
   greet: [
-    'Welcome, welcome! Mind the nose cone, it is also the counter.',
+    'Welcome, welcome! Mind the nose cone, it is also the counter. Wilbur Fizzlebottom, Gentleman Inventor, at your service.',
     'A customer! Do you know how long it has been? Eleven minutes. It felt longer.',
     'Everything is genuine, ancient, and definitely not from my rocket.',
     'Night {n}! The Moon says I owe her rent. I say I am a cultural attraction.',
@@ -38,7 +39,7 @@ export const MERCHANT_LINES: Record<MerchantKey, string[]> = {
     'Fresh stock! Fresh meaning I found it in the crater this morning.',
     'You look like a person with a plan. I had a plan once. It had a launch pad. It had... most of a launch pad.',
     'Hello, friend! Hold this. No, hold it properly. It is mostly stable.',
-    'Prices are fair. Fair by the standards of a man who lives in a lawn chair.',
+    'Prices are fair. Fair by the standards of a gentleman who lives in a crater.',
     'Careful of the sparks. They are decorative. Mostly.',
     'Step right up! I accept gold, tiles, and anything that floats.',
     'Do not mention the landing. I have been told I get quiet when it comes up.',
@@ -54,10 +55,10 @@ export const MERCHANT_LINES: Record<MerchantKey, string[]> = {
     'You are about to face a Collector. I once faced a garden hose. You are braver than I am.',
   ],
   greetRich: [
-    'Is that a full purse? Sit, sit, take the lawn chair. I will make tea. In a thing that was a thruster.',
+    'Is that a full purse? Sit, sit, take the good chair. I will make tea. In what was once a thruster.',
     '{gold} gold! I have not seen that much since the launch fund. I mean that. It was gone by Tuesday.',
     'With that kind of money, I could finally afford a real rocket. Ha! I would not. I might. Buy something.',
-    'Oh, a spender! My heart. Do not drop it. It is a loan from a toaster.',
+    'Oh, a spender! My heart. Do not drop it. It is a loan from a very persuasive toaster.',
     'You are rich, aren\'t you. The Moon will notice. Please spend it before she does.',
     'Interest is lovely, friend, but have you considered spending it on me?',
   ],
@@ -82,7 +83,7 @@ export const MERCHANT_LINES: Record<MerchantKey, string[]> = {
     'Sold! No refunds, only a polite wave.',
     'You have an eye. A lot of people just see a dented funnel. You see a funnel with a past.',
     'Treat it kindly. I took it from the wreck of my very first dream.',
-    'I would shake your hand but I am holding it together with tape.',
+    'I would shake your hand, but I am held together by string and good breeding.',
     'That one hums at night. I have decided it is friendly. Do not test that.',
     'It is yours! The last owner is also me. Do not tell the Moon about the resale.',
   ],
@@ -122,14 +123,14 @@ export const MERCHANT_LINES: Record<MerchantKey, string[]> = {
     'Oh, that is the good stuff! Pricey, yes. It took me weeks to find. And a day to lift.',
     'A big spender! I shall name a crater after you. A small one.',
     'You just bought my rent. Thank you, friend. The Moon thanks you. She is nicer to me today.',
-    'Magnificent! I would shake your hand, but... the tape. You understand.',
+    'Magnificent! I would shake your hand, but... the string. You understand.',
     'That is the best thing I own. I am going to miss it. I will think about it. Briefly.',
     'A purchase worth bragging about. I will do the bragging. For you.',
   ],
   reroll: [
-    'You do not like my stock? New stock, then! I have a shed full.',
+    'You do not like my stock? New stock, then! I have a crater full.',
     'The shelves, they shuffle. I did not rig this. I rigged something. Not this.',
-    'Fresh stock! Same Fenwick. Same duct tape.',
+    'Fresh stock! Same Wilbur. Same waistcoat.',
     'Rrrrip! There. Is that better? Is it? Tell me it is.',
     'Not what you wanted? I never get what I want either. Look at me. Look where I live.',
     'Let me see what the night washed in. Ah. This. Probably fine.',
@@ -151,11 +152,11 @@ export const MERCHANT_LINES: Record<MerchantKey, string[]> = {
     'Short, friend. Sell something, save up, or wait for a better crash.',
     'I would give it to you free, but I have rent. She counts every coin.',
     'A little more gold and it is yours. A little less hope and we would both be happier.',
-    'Pockets: empty. Enthusiasm: full. Stall: closed to that combination.',
+    'Pockets: empty. Optimism: full. Stall: closed to that combination.',
     'Haggling is a sport, but you need to bring something to the field. Gold counts.',
   ],
   full: [
-    'Your shelves are full, friend. Sell something or build a bigger shed.',
+    'Your shelves are full, friend. Sell something or build a grander shelf.',
     'No room! Where will I put it? In your hair? Make some space first.',
     'You cannot carry any more of that. I tried to carry too much once. It ended in a crater.',
     'Full rack, full of regret. Sell one first. I will take it gladly.',
@@ -191,21 +192,24 @@ export const MERCHANT_LINES: Record<MerchantKey, string[]> = {
     'It is cheaper than a Collector\'s mood. Not much cheaper.',
   ],
   chat: [
-    'I built a rocket in my garage. Out of a water heater. And a lawn chair. And optimism. Mostly optimism.',
+    'I built a rocket, you know. In my study. Out of a water heater, a drawing room chair, and unshakeable optimism.',
     'It worked! The launch, I mean. It was the landing that went wrong. The whole landing.',
     'The Moon is my landlord. She keeps the wreck as collateral. I sell the pieces. Do not tell her.',
-    'My rocket is called the Fenwick Mark Four. There was no Mark One to Three. I just thought it sounded impressive.',
+    'My rocket was the Fizzlebottom Mark Four. There was no Mark One to Three. I thought it sounded distinguished.',
     'The neighbors laughed at me. Where are they now? Down there. Where I am not. Win.',
-    'Everyone said I should not go to the Moon in a lawn chair. Well. Look who is on the Moon. In a lawn chair.',
-    'I radio home every night. Nobody answers. I am pretty sure it is the antenna. It is a fork.',
+    'Everyone said a gentleman should not go to the Moon in a drawing room chair. Well. Look who is on the Moon. In a chair.',
+    'I wire home every night. Nobody answers. I suspect the antenna. It is a fork. A good fork, but a fork.',
     'This lantern was a gift. From the Moon. She said it was for the rent. I do not think it was a gift.',
-    'The air up here is very thin. I have survived on mostly enthusiasm and a leaky tank.',
+    'The air up here is very thin. I have survived on mostly pride and a leaky tank.',
     'I was going to name a crater after myself. Turns out you need a permit. And a ship.',
     'Do not poke the stallkeeper. It is rude. Do it again, I like the company.',
     'Between us, the tithe is a bit steep. I pay in rocket parts.',
     'People ask if I regret it. Of course not. I regret the landing. The rest was excellent.',
-    'I have eaten nothing but dumplings and duct tape for three hundred nights. One of those is a joke.',
+    'I have eaten nothing but dumplings and my pride for three hundred nights. Only one of those is filling.',
     'If you see a rabbit in a vest, do not buy anything from him. He is my competition. He is better at this than I am.',
+    'I have invented eleven things. A self-stirring teapot, a hat that hums, a rocket. Each one failed in an instructive way.',
+    'The Royal Society rejected my application eleven times. I wrote back to ask if they were sure. They were.',
+    'People call me a failed inventor. I prefer "an inventor of unusually dramatic outcomes".',
     'I found out about the Collectors on my first night. They found out about me on my second. Neither went well.',
   ],
 };

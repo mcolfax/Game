@@ -1,4 +1,4 @@
-"""Draw Fenwick, the Night Market's stranded inventor, and install her portraits in src/assets/art/merchant/<mood>.webp.
+"""Draw Wilbur Fizzlebottom, the Night Market's failed inventor, and install her portraits in src/assets/art/merchant/<mood>.webp.
 
   python3 art/tools/merchant_art.py             # every mood
   python3 art/tools/merchant_art.py --only wry  # some moods
@@ -12,15 +12,15 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import market_art as M
 from PIL import Image
 
-WHO = ("a wild-haired eccentric amateur inventor in his fifties, warm tan skin, messy dark brown hair, big bushy brown mustache, "
-       "round brass welding goggles pushed up on his forehead, a bright orange jumpsuit with mismatched colourful patches, "
-       "a dented copper cooking pot worn as a helmet, a lit red paper lantern hanging from a pole beside him, "
+WHO = ("a dapper, eccentric Victorian-style gentleman inventor in his fifties, warm tan skin, wild swept-back brown hair with a streak of grey, "
+       "a magnificent waxed handlebar mustache, a brass monocle, a battered tall top hat with a crooked pair of brass goggles on it, "
+       "a plum velvet waistcoat with gold buttons, a loosely knotted cravat, a scorched, sooty coat, a lit red paper lantern hanging from a pole beside him, "
        "bust portrait, head and shoulders, facing the viewer")
 MOODS = {
-    "open":  "cheerful lopsided grin, one hand raised in greeting, holding a brass wrench",
-    "glad":  "ecstatic wide-eyed grin, hair standing on end, holding up a gold coin",
-    "wry":   "scheming sideways grin, one eyebrow raised, tapping a finger against his temple",
-    "sour":  "grumpy scowl, arms crossed, a little puff of smoke rising from the pot",
+    "open":  "grand theatrical smile, one hand raised in a flourish, a little soot on his cheek",
+    "glad":  "delighted wide-eyed grin, monocle popping out, holding up a gold coin",
+    "wry":   "scheming sideways smirk, one eyebrow raised, twirling the end of his mustache",
+    "sour":  "affronted scowl, nose in the air, arms crossed, a puff of smoke rising from his top hat",
 }
 
 # Portraits need more detail than item icons: a 96px grid with 64 colours keeps faces readable.
