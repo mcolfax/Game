@@ -2,7 +2,7 @@ import type { Suit } from '../game/types';
 import { artUrl } from './art';
 
 /** The Moon's moods (src/assets/art/moon/<mood>.webp); views pick one with moonMood(). */
-export type MoonMood = 'smug' | 'greedy' | 'impatient' | 'furious' | 'grin' | 'stunned' | 'laugh' | 'reckoning' | 'paid';
+export type MoonMood = 'smug' | 'greedy' | 'impatient' | 'furious' | 'grin' | 'stunned' | 'laugh' | 'reckoning' | 'reckoning1' | 'reckoning2' | 'paid';
 
 // Hand-drawn-feeling suit glyphs as inline SVG (no image assets needed).
 export function suitSvg(suit: Suit, size = 40): string {
