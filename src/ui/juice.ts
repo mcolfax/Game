@@ -118,6 +118,28 @@ export function coinBurst(el: Element | null, count = 14) {
   }
 }
 
+/** Gold flying from a scoring beat into the left pan of the debt scale: n small coins that arc over and drop in as the heap grows. */
+export function scaleFeed(from: Element | null, n = 1) {
+  const pan = document.querySelector('.pscale .ps-pan.l img');
+  if (!from || !pan || reducedMotion()) return;
+  const a = from.getBoundingClientRect(), b = pan.getBoundingClientRect();
+  const x0 = a.left + a.width / 2, y0 = a.top + a.height / 2, x1 = b.left + b.width / 2, y1 = b.top + b.height * 0.45;
+  for (let i = 0; i < Math.min(3, n); i++) {
+    const c = document.createElement('div');
+    c.className = 'coin-p';
+    c.style.width = c.style.height = '8px';
+    c.style.left = `${x0}px`;
+    c.style.top = `${y0}px`;
+    document.body.appendChild(c);
+    const dx = x1 - x0 + (Math.random() - 0.5) * 12, dy = y1 - y0;
+    const up = -(24 + Math.random() * 22);
+    c.animate(
+      [{ transform: 'translate(-50%,-50%) scale(.6)', opacity: 0 }, { transform: `translate(calc(-50% + ${dx * 0.5}px), calc(-50% + ${up}px)) scale(1)`, opacity: 1, offset: 0.4 }, { transform: `translate(calc(-50% + ${dx}px), calc(-50% + ${dy}px)) scale(.8)`, opacity: 1, offset: 0.92 }, { transform: `translate(calc(-50% + ${dx}px), calc(-50% + ${dy}px)) scale(.3)`, opacity: 0 }],
+      { duration: (520 + Math.random() * 160) / (S.ui.speed || 1), delay: i * 70, easing: 'cubic-bezier(.3,.6,.5,1)', fill: 'backwards' },
+    ).onfinish = () => c.remove();
+  }
+}
+
 /** Stamp "PAID" over the ledger. */
 export function paidStamp() {
   const ledger = document.querySelector('.ledger');
@@ -622,13 +644,13 @@ function floatText(x: number, y: number, text: string, color: string, delay: num
   put(d, [{ opacity: 0, transform: 'translate(-50%,-30%) scale(.6)' }, { opacity: 1, transform: 'translate(-50%,-70%) scale(1.15)', offset: 0.2 }, { opacity: 1, transform: `translate(-50%,-${70 + rise * 0.6}%) scale(1)`, offset: 0.7 }, { opacity: 0, transform: `translate(-50%,-${70 + rise}%) scale(1)` }], 1000, delay, 'ease-out');
 }
 
-/** A scaling Spirit Tile just got stronger: it stretches taller, its pips light up in turn and gold arrows climb off it. */
+/** A scaling Spirit Tile just got stronger: it stretches taller, its level bars light up in turn and gold arrows climb off it. */
 export function growFx(el: Element | null, gain: number, q: number) {
   if (!el || q <= 0) return;
   if (reducedMotion()) { fxBlink(el); return; }
   const { x, y, w, h } = geo(el), sc = scaleFor(w), col = '#7dffb0';
   tileOf(el)?.animate([{ transform: 'scale(1,1)', transformOrigin: '50% 100%' }, { transform: 'scale(.9,1.22)', transformOrigin: '50% 100%', offset: 0.3 }, { transform: 'scale(1.06,.94)', transformOrigin: '50% 100%', offset: 0.55 }, { transform: 'scale(1,1)', transformOrigin: '50% 100%' }], { duration: 640, delay: 60, easing: EASE });
-  el.querySelectorAll('.pips i').forEach((p, i) => (p as HTMLElement).animate([{ transform: 'scale(1)', filter: 'brightness(1)' }, { transform: 'scale(1.9)', filter: 'brightness(2.2)', offset: 0.4 }, { transform: 'scale(1)', filter: 'brightness(1)' }], { duration: 420, delay: 140 + i * 110, easing: 'ease-out' }));
+  el.querySelectorAll('.lvl .bar').forEach((p, i) => (p as HTMLElement).animate([{ transform: 'scale(1)', filter: 'brightness(1)' }, { transform: 'scale(1.9)', filter: 'brightness(2.2)', offset: 0.4 }, { transform: 'scale(1)', filter: 'brightness(1)' }], { duration: 420, delay: 140 + i * 110, easing: 'ease-out' }));
   glowAt(x, y, 110 * sc, col, 0.6, 80, 640);
   for (let i = 0; i < 3; i++) sprite('arrow', x + (i - 1) * 18 * sc, y + h * 0.25, 16 * Math.round(sc), i === 1 ? '#fff6d0' : col, 0, -Math.round((46 + i * 12) * sc), 0, 100 + i * 120, 760, 'rise');
   ringAt(x, y + h * 0.3, 34 * sc, col, 140, 2, 560);
