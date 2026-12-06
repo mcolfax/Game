@@ -83,8 +83,7 @@ export function editionTag(e: Edition): string {
 
 export function spiritInfoHtml(d: SpiritDef, level: number, edition: Edition, n = 0): string {
   return `<div class="info spirit-info">
-    <div class="info-head"><span class="info-glyph rar-${d.rarity}">${artIcon('trinket', d.id, g(d.glyph))}</span>
-      <div><b>${d.name}</b><small>${d.rarity} spirit · Lv ${level}</small></div></div>
+    <div class="info-head"><div><b>${d.name}</b><small>${d.rarity} spirit · Lv ${level}</small></div></div>
     <div class="tags"><span class="tag">${d.trigger}</span><span class="tag imp">${d.impact}</span>${editionTag(edition)}</div>
     <p>${d.desc(level, n)}</p>
     ${edition !== 'base' ? `<p class="ed-line">${EDITIONS[edition].name}: ${EDITIONS[edition].tileDesc}</p>` : ''}
@@ -104,7 +103,7 @@ export function trinketInfoHtml(t: { id: string; edition: Edition; n?: number },
   const d = TRINKET_BY_ID[t.id];
   const desc = d.liveDesc && run ? d.liveDesc({ uid: 0, id: t.id, n: t.n ?? 0, edition: t.edition }, run) : d.desc;
   return `<div class="info">
-    <div class="info-head"><span class="info-glyph rar-${d.rarity}">${artIcon('trinket', d.id, g(d.glyph))}</span><div><b>${d.name}</b><small>${d.rarity} trinket</small></div></div>
+    <div class="info-head"><div><b>${d.name}</b><small>${d.rarity} trinket</small></div></div>
     ${t.edition !== 'base' ? `<div class="tags">${editionTag(t.edition)}</div>` : ''}
     <p>${desc}</p>
     ${t.edition !== 'base' ? `<p class="ed-line">${EDITIONS[t.edition].name}: ${EDITIONS[t.edition].trinketDesc}</p>` : ''}
@@ -159,9 +158,11 @@ export function tipContent(key: string, run: RunState | null): string | null {
 
 export function trinketSlotHtml(t: TrinketInst, opts: { disabled?: boolean; open?: boolean; body: string }): string {
   const d = TRINKET_BY_ID[t.id];
-  return `<div class="trinket rarity-${d.rarity} ed-${t.edition} ${opts.disabled ? 'disabled' : ''} ${opts.open ? 'open' : ''}" data-trinket="${t.uid}" data-act="trinket" data-uid="${t.uid}">
+  // Same details box as a Spirit's or a market ware's (.ware-pop: arrow notch, kept on screen by popfit.ts).
+  // Closed, hovering shows the plain tooltip instead.
+  return `<div class="trinket rarity-${d.rarity} ed-${t.edition} ${opts.disabled ? 'disabled' : ''} ${opts.open ? 'open' : ''}" data-trinket="${t.uid}" data-act="trinket" data-uid="${t.uid}" ${opts.open ? '' : `data-tip="trinket:${t.uid}"`}>
     <span class="tg">${artIcon('trinket', d.id, g(d.glyph))}</span>
-    <div class="tip">${opts.body}</div>
+    ${opts.open ? `<div class="ware-pop tr-pop">${opts.body}</div>` : ''}
   </div>`;
 }
 

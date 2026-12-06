@@ -374,7 +374,7 @@ function showTip(el: HTMLElement) {
   // Market wares have their own details box (click one); a second hover or hold box on top of it only doubles up.
   if (el.closest('.ware-slot') && (S.ui.ware !== null || S.ui.inspect === 'tap' || lastPointer !== 'mouse')) return hideTip();
   // A picked Spirit on the market table already shows its details card.
-  if (el.closest('.sp-slot.open')) return hideTip();
+  if (el.closest('.sp-slot.open, .trinket.open')) return hideTip();
   // An opened Fortune shows its details in the panel under the tray; no second description on top of it.
   if (el.closest('.fortune.open')) return hideTip();
   const html = tipContent(el.dataset.tip!, S.run);
@@ -1088,7 +1088,7 @@ document.addEventListener('click', (e) => {
   const awayFromWare = S.ui.ware !== null && !target.closest('.ware-slot, .ware-pop');
   if (awayFromWare) S.ui.ware = null;
   // Likewise a trinket on the rack: its description (and Sell / move buttons) closes when you click anywhere else.
-  const awayFromTrinket = S.ui.openTrinket >= 0 && !target.closest('.trinket');
+  const awayFromTrinket = S.ui.openTrinket >= 0 && !target.closest('.trinket, .tr-pop');
   if (awayFromTrinket) S.ui.openTrinket = -1;
   const awayFromSpirit = S.ui.openSpirit >= 0 && !target.closest('.sp-slot, .sp-pop');
   if (awayFromSpirit) S.ui.openSpirit = -1;
