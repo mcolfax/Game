@@ -66,7 +66,7 @@ export const S = {
     openSpirit: -1,
     /** Market item whose details are open ('0'..'n' for stalls, 'charter'). */
     ware: null as string | null,
-    /** What Auntie Lantern is saying in the Night Market right now (null until she greets you). */
+    /** What Fenwick is saying in the Night Market right now (null until he greets you). */
     merchant: null as { say: string; mood: 'open' | 'glad' | 'wry' | 'sour'; bought: number } | null,
     /** Pack option whose details are showing (-1: the first one on offer). */
     packOpt: -1,
