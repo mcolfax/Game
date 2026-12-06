@@ -11,7 +11,8 @@
 
 import { S } from './store';
 
-const FOCUSABLE = '[data-act]:not([disabled]):not(.overlay):not([data-act="close-bg"])';
+// (The pack reveal's skip layer covers the whole window while it plays; it is not a button to land the highlight on.)
+const FOCUSABLE = '[data-act]:not([disabled]):not(.overlay):not([data-act="close-bg"]):not(.pk-skipper)';
 const STICK = 0.5;
 const REPEAT_DELAY = 320;
 const REPEAT_RATE = 110;
@@ -173,6 +174,9 @@ function watchA(down: boolean, now: number): void {
 
 function press(): void {
   const el = current();
+  // While a booster pack is opening, A skips the show (a click anywhere does, for the mouse).
+  const skip = document.querySelector<HTMLElement>('.pk-skipper');
+  if (skip && visible(skip)) { skip.click(); return; }
   // A market card that is already picked: A again goes straight to its Buy / Open button instead of closing the details.
   if (el?.classList.contains('ware') && el.closest('.ware-slot.open')) {
     // (The details box is lifted out of its slot to the top of the app so it can sit on screen, so look for it there.)

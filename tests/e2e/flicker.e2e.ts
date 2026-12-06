@@ -32,10 +32,17 @@ describe('no flicker', () => {
     // Let the whole reveal play out. Nothing redraws the window when it ends, so it still carries the reveal's classes:
     // the first click after that is the one that used to make the window flash.
     await page.waitForTimeout(7000);
+    // The window's dimmed backdrop and sheet must stay the very same elements (re-creating a blurred backdrop flashes on
+    // some GPUs even when nothing changed), and the market behind it must not be touched.
+    await page.evaluate(() => {
+      document.querySelectorAll('.pack-overlay, .pack-sheet, .screen.shop .mkt-main, .screen.shop .mkt-side').forEach((e) => ((e as unknown as { __kept: boolean }).__kept = true));
+    });
     for (const i of [0, 1, 0]) {
       await page.locator('.pack-overlay [data-act="pack-opt"]').nth(i).click({ force: true });
       await page.waitForTimeout(40);
       expect(await entrances(page), `after clicking pack option ${i + 1}`).toEqual([]);
+      const same = await page.evaluate(() => ['.pack-overlay', '.pack-sheet', '.screen.shop .mkt-main', '.screen.shop .mkt-side'].filter((q) => !(document.querySelector(q) as unknown as { __kept?: boolean } | null)?.__kept));
+      expect(same, `after clicking pack option ${i + 1}: rebuilt instead of updated in place`).toEqual([]);
     }
     await page.context().close();
   });
@@ -75,5 +82,40 @@ describe('no flicker', () => {
     expect(await entrances(page)).toEqual([]);
     expect(kept === total || kept === 0).toBe(true);
     await page.context().close();
+  });
+
+  it('a Tally plays without the screen being rebuilt between lines (only at its start and its end)', async () => {
+    const ctx = await srv.browser.newContext({ viewport: { width: 1280, height: 800 }, deviceScaleFactor: 1 });
+    const page = await ctx.newPage();
+    await page.goto(`${srv.url}/?e2e`);
+    await page.keyboard.press('Space');
+    await page.waitForSelector('[data-act="settings"]', { timeout: 60_000 });
+    if (await page.$('[data-act="skip-welcome"]')) await page.click('[data-act="skip-welcome"]');
+    await page.click('[data-act="setup"]');
+    await page.click('[data-act="start"]');
+    await page.waitForSelector('.handbar');
+    await page.addStyleTag({ content: '#toast-root, #coach-root { display: none !important; }' });
+    for (let i = 0; i < 9; i++) {
+      await page.locator('[data-act="hand"]').first().click({ force: true });
+      await page.locator(`[data-act="cell"][data-i="${i}"]`).click({ force: true });
+      await page.waitForTimeout(120);
+    }
+    await page.mouse.move(2, 2);
+    await page.evaluate(() => {
+      const w = window as unknown as { __lines: number; __rebuilds: string[] };
+      w.__lines = 0; w.__rebuilds = [];
+      new MutationObserver((ms) => ms.forEach((m) => { if (m.type === 'attributes' && (m.target as HTMLElement).dataset.line && (m.target as HTMLElement).classList.contains('lit')) w.__lines++; })).observe(document.body, { subtree: true, attributes: true, attributeFilter: ['class'] });
+      new MutationObserver((ms) => ms.forEach((m) => { if (m.type === 'childList' && (m.target as HTMLElement).id === 'app') w.__rebuilds.push(`${Math.round(performance.now())}ms, lines lit so far: ${w.__lines}, playing: ${document.documentElement.classList.contains('tallying')}`); })).observe(document.getElementById('app')!, { childList: true });
+    });
+    await page.keyboard.press('Space'); // Tally
+    await page.waitForFunction(() => (window as unknown as { __lines: number }).__lines > 0);
+    await page.waitForFunction(() => !document.documentElement.classList.contains('tallying'), undefined, { timeout: 40_000 });
+    await page.waitForTimeout(500);
+    const { lines, rebuilds } = await page.evaluate(() => { const w = window as unknown as { __lines: number; __rebuilds: string[] }; return { lines: w.__lines, rebuilds: w.__rebuilds }; });
+    expect(lines, 'the Tally should have lit at least one line').toBeGreaterThan(0);
+    // (The screen is redrawn once as the Tally starts and once when it is over, after the playing flag is cleared.)
+    const mid = rebuilds.filter((r) => Number(/lines lit so far: (\d+)/.exec(r)?.[1]) > 1 && r.endsWith('playing: true'));
+    expect(mid, `the screen was rebuilt part-way through the Tally: ${rebuilds.join(' | ')}`).toEqual([]);
+    await ctx.close();
   });
 });
