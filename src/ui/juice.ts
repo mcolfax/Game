@@ -253,6 +253,7 @@ const SHAPES: Record<string, string> = {
   shard: 'M0 6l3-6l1 3l3 1z',
   ember: 'M3 0h1v2h1v1h1v2h-1v1h-3v-1h-1v-2h1v-1h1z',
   cross: 'M3 0h1v3h3v1h-3v3h-1v-3h-3v-1h3z',
+  arrow: 'M3 0h1v1h1v1h1v1h-2v3h-1v-3h-2v-1h1v-1h1z',
 };
 const EASE = 'cubic-bezier(.22,.8,.25,1)';
 /** Effects are drawn for a ~44px tile; scale distances up for the bigger tiles the game draws. */
@@ -558,4 +559,102 @@ export function xmultFx(multEl: Element | null) {
     svg.animate([{ opacity: 0, transform: 'scaleY(.4)' }, { opacity: 1, transform: 'scaleY(1.1)', offset: 0.12 }, { transform: 'scaleY(.9)', offset: 0.3 }, { transform: 'scaleY(1.15)', offset: 0.5 }, { transform: 'scaleY(.95)', offset: 0.7 }, { opacity: 0, transform: 'scaleY(.6)' }], { duration: 1000, delay: 40 + i * 40, easing: 'ease-in-out', fill: 'both' }).onfinish = () => svg.remove();
   }
   plateJuice(multEl, '#ff4a32', 0);
+}
+
+// ---------------------------------------------------------------- Transform and Wild
+
+const SUIT_COL: Record<string, string> = { coin: '#e0a838', moon: '#8fb0ff', knot: '#ff7a63' };
+const SUIT_PATH: Record<string, string> = {
+  coin: 'M2 0h3v1h1v1h1v3h-1v1h-1v1h-3v-1h-1v-1h-1v-3h1v-1h1zM3 3h1v1h-1z',
+  moon: 'M3 0h2v1h-1v1h-1v3h1v1h1v1h-2v-1h-1v-1h-1v-3h1v-1h1z',
+  knot: 'M1 0h2v1h1v1h1v-1h1v2h-1v1h1v2h-2v-1h-1v-1h-1v1h-1v1h-1v-2h1v-1h-1v-2h1z',
+};
+const TRANSFORM_COL: Record<string, string> = { moon: '#8fb0ff', coin: '#e0a838', knot: '#ff7a63', inked: '#8a7cff', ember: '#ff7a3c', gilded: '#ffc24a', glass: '#9fdcff', vermilion: '#ff5a3c', gold: '#ffc24a', jade: '#3fe0a8', indigo: '#7a80ff' };
+
+function suitSvg(suit: string, size: number) {
+  const svg = document.createElementNS(NS, 'svg');
+  svg.setAttribute('viewBox', '0 0 7 7');
+  svg.setAttribute('shape-rendering', 'crispEdges');
+  svg.style.cssText = `display:block;width:${size}px;height:${size}px;flex:none`;
+  const p = document.createElementNS(NS, 'path');
+  p.setAttribute('fill-rule', 'evenodd'); p.setAttribute('d', SUIT_PATH[suit]); p.setAttribute('fill', SUIT_COL[suit]); p.setAttribute('stroke', '#06040e'); p.setAttribute('stroke-width', '.35'); p.setAttribute('paint-order', 'stroke');
+  svg.appendChild(p);
+  return svg;
+}
+
+/** A Wild tile counting as a suit: a little slot reel above it spins through the suits and locks on the one it became. */
+export function wildFx(el: Element | null, suit: string, q: number) {
+  if (!el || q <= 0 || !SUIT_PATH[suit]) return;
+  if (reducedMotion()) { fxBlink(el); return; }
+  const { x, t, w } = geo(el), sc = scaleFor(w);
+  const size = Math.round(30 * sc), n = 11, order = ['coin', 'moon', 'knot'];
+  const startAt = (order.indexOf(suit) + 3 - ((n - 1) % 3)) % 3;
+  const win = box(`left:${x - size / 2 - 5}px;top:${t - size - 12 * sc}px;width:${size + 10}px;height:${size + 10}px;box-sizing:border-box;padding:5px;overflow:hidden;background:#120d24;border:3px solid #ffd98a;box-shadow:0 0 14px #ffd98a99, 0 3px 0 #06040e`, 83);
+  const strip = document.createElement('div');
+  strip.style.cssText = 'display:flex;flex-direction:column';
+  for (let i = 0; i < n; i++) strip.appendChild(suitSvg(order[(startAt + i) % 3], size));
+  const clip = document.createElement('div');
+  clip.style.cssText = `width:${size}px;height:${size}px;overflow:hidden`;
+  clip.appendChild(strip);
+  win.appendChild(clip);
+  put(win, [{ transform: 'translateY(8px) scale(.6)', opacity: 0 }, { transform: 'translateY(0) scale(1)', opacity: 1, offset: 0.12 }, { transform: 'translateY(0) scale(1)', opacity: 1, offset: 0.8 }, { transform: 'translateY(0) scale(1.18)', opacity: 1, offset: 0.86 }, { transform: 'translateY(-4px) scale(1)', opacity: 1, offset: 0.92 }, { transform: 'translateY(-6px) scale(1)', opacity: 0 }], 1100, 0, 'linear');
+  strip.animate([{ transform: 'translateY(0)' }, { transform: `translateY(-${(n - 1) * size}px)` }], { duration: 760, delay: 80, easing: 'cubic-bezier(.2,.7,.3,1)', fill: 'forwards' });
+  const col = SUIT_COL[suit], lockX = x, lockY = t - size / 2 - 12 * sc;
+  glowAt(x, t + geo(el).h / 2, 100 * sc, col, 0.8, 840, 520);
+  ringAt(lockX, lockY, 34 * sc, col, 850, 3, 560);
+  burst(lockX, lockY, 8, 26 * sc, ['mote', 'dia'], ['#fff6d0', col], 850, 7 * Math.round(sc), 'fly', 620);
+  tileOf(el)?.animate([{ transform: 'rotateY(0)' }, { transform: 'rotateY(90deg)', offset: 0.3 }, { transform: 'rotateY(0)', offset: 0.6 }, { transform: 'rotateY(0)' }], { duration: 760, delay: 80, easing: 'ease-in-out' });
+}
+
+/** A Spirit Tile changed a neighbour: a stream of motes carries the change across, then the neighbour turns over in the new colour. */
+export function transformFx(spiritEl: Element | null, targetEl: Element | null, kind: string, delay: number) {
+  if (!targetEl) return;
+  if (reducedMotion()) { fxBlink(targetEl); return; }
+  const to = geo(targetEl), sc = scaleFor(to.w), col = TRANSFORM_COL[kind] ?? '#ffd98a';
+  const arrive = spiritEl ? 380 + delay : delay;
+  if (spiritEl) { const from = geo(spiritEl); comet('dia', from.x, from.y, to.x, to.y, col, -26 * sc, delay, 5, 11 * Math.round(sc), 420); }
+  const tile = tileOf(targetEl);
+  const wash = box(`left:${to.l}px;top:${to.t}px;width:${to.w}px;height:${to.h}px;background:linear-gradient(115deg,${col}00 20%,${col}cc 45%,#fff8 50%,${col}cc 55%,${col}00 80%);background-size:300% 100%`, 80);
+  put(wash, [{ opacity: 0, backgroundPosition: '100% 0' }, { opacity: 1, offset: 0.15 }, { opacity: 1, backgroundPosition: '0% 0', offset: 0.7 }, { opacity: 0, backgroundPosition: '0% 0' }], 700, arrive, 'ease-in-out');
+  tile?.animate([{ transform: 'rotateY(0) scale(1)', filter: 'brightness(1)' }, { transform: 'rotateY(90deg) scale(1.08)', filter: 'brightness(1.8)', offset: 0.35 }, { transform: 'rotateY(0) scale(1.1)', filter: 'brightness(1.5)', offset: 0.65 }, { transform: 'rotateY(0) scale(1)', filter: 'brightness(1)' }], { duration: 620, delay: arrive + 60, easing: 'ease-in-out' });
+  glowAt(to.x, to.y, 110 * sc, col, 0.9, arrive + 200, 560);
+  ringAt(to.x, to.y, 40 * sc, col, arrive + 220, 3, 560);
+  burst(to.x, to.y, 8, 30 * sc, ['star', 'dia', 'mote'], ['#fff6d0', col], arrive + 220, 8 * Math.round(sc), 'fly', 700);
+}
+
+// ---------------------------------------------------------------- Scaling and Collector tolls
+
+function floatText(x: number, y: number, text: string, color: string, delay: number, rise = 36) {
+  const d = box(`left:${x}px;top:${y}px;transform:translate(-50%,-50%);font:700 20px/1 var(--mono, monospace);color:${color};text-shadow:0 2px 0 #06040e,0 0 10px ${color}99;white-space:nowrap`, 84);
+  d.textContent = text;
+  put(d, [{ opacity: 0, transform: 'translate(-50%,-30%) scale(.6)' }, { opacity: 1, transform: 'translate(-50%,-70%) scale(1.15)', offset: 0.2 }, { opacity: 1, transform: `translate(-50%,-${70 + rise * 0.6}%) scale(1)`, offset: 0.7 }, { opacity: 0, transform: `translate(-50%,-${70 + rise}%) scale(1)` }], 1000, delay, 'ease-out');
+}
+
+/** A scaling Spirit Tile just got stronger: it stretches taller, its pips light up in turn and gold arrows climb off it. */
+export function growFx(el: Element | null, gain: number, q: number) {
+  if (!el || q <= 0) return;
+  if (reducedMotion()) { fxBlink(el); return; }
+  const { x, y, w, h } = geo(el), sc = scaleFor(w), col = '#7dffb0';
+  tileOf(el)?.animate([{ transform: 'scale(1,1)', transformOrigin: '50% 100%' }, { transform: 'scale(.9,1.22)', transformOrigin: '50% 100%', offset: 0.3 }, { transform: 'scale(1.06,.94)', transformOrigin: '50% 100%', offset: 0.55 }, { transform: 'scale(1,1)', transformOrigin: '50% 100%' }], { duration: 640, delay: 60, easing: EASE });
+  el.querySelectorAll('.pips i').forEach((p, i) => (p as HTMLElement).animate([{ transform: 'scale(1)', filter: 'brightness(1)' }, { transform: 'scale(1.9)', filter: 'brightness(2.2)', offset: 0.4 }, { transform: 'scale(1)', filter: 'brightness(1)' }], { duration: 420, delay: 140 + i * 110, easing: 'ease-out' }));
+  glowAt(x, y, 110 * sc, col, 0.6, 80, 640);
+  for (let i = 0; i < 3; i++) sprite('arrow', x + (i - 1) * 18 * sc, y + h * 0.25, 16 * Math.round(sc), i === 1 ? '#fff6d0' : col, 0, -Math.round((46 + i * 12) * sc), 0, 100 + i * 120, 760, 'rise');
+  ringAt(x, y + h * 0.3, 34 * sc, col, 140, 2, 560);
+  if (gain) floatText(x, y - h * 0.55, `+${gain}`, '#fff6d0', 260);
+}
+
+/** A Collector takes gold: coins stream from the purse to the Collector, the purse flinches and the cost floats away red. */
+export function tollFx(purse: Element | null, collector: Element | null, amount: number) {
+  if (!purse || amount <= 0) return;
+  if (reducedMotion()) { fxBlink(purse); return; }
+  const a = geo(purse), b = collector ? geo(collector) : { x: a.x - 120, y: a.y - 80, w: 40, h: 40, l: 0, t: 0 };
+  const n = Math.max(3, Math.min(8, amount * 2));
+  for (let i = 0; i < n; i++) arcSprite('coin', a.x, a.y, 20, '#ffc24a', b.x - a.x, b.y - a.y, -50 - (i % 3) * 14, 200 + i * 40, i * 70, 620);
+  (purse as HTMLElement).animate([{ transform: 'translateX(0)', color: '#ff6a5a' }, { transform: 'translateX(-5px)', offset: 0.1 }, { transform: 'translateX(5px)', offset: 0.22 }, { transform: 'translateX(-3px)', offset: 0.34 }, { transform: 'translateX(0)', color: 'inherit' }], { duration: 520, easing: 'ease-out' });
+  floatText(a.x, a.y - 14, `-$${amount}`, '#ff6a5a', 0, 40);
+  const landed = 70 * (n - 1) + 620;
+  const bt = collector as HTMLElement | null;
+  bt?.animate([{ transform: 'scale(1)', filter: 'brightness(1)' }, { transform: 'scale(1.22) rotate(-4deg)', filter: 'brightness(1.9) drop-shadow(0 0 8px #ffc24a)', offset: 0.25 }, { transform: 'scale(.96) rotate(2deg)', offset: 0.55 }, { transform: 'scale(1)', filter: 'brightness(1)' }], { duration: 640, delay: landed - 200, easing: EASE });
+  ringAt(b.x, b.y, 34, '#ffc24a', landed - 180, 3, 560);
+  burst(b.x, b.y, 6, 26, ['coin', 'mote'], ['#ffc24a', '#fff6d0'], landed - 180, 7, 'fly', 600);
 }

@@ -26,7 +26,7 @@ import { practiceTarget, beginPractice } from './game/practice';
 import { saveProfile, saveRun, loadRun, clearRun, recordRunEnd, markSeen, noteProgress, defaultProfile, checkProfileUnlocks, type UnlockNote } from './game/profile';
 import { lockedContent, isUnlocked, KIND_LABEL } from './game/unlocks';
 import { sfx, setMuted, preloadMusic, startMusic, ensureAudio, stopMusic, setMood, duckMusic, musicState, soundTest } from './ui/audio';
-import { shake, traceLine, callout, calloutBelow, coinBurst, paidStamp, hitPulse, spiritFx, trinketFx, editionFx, sealFx, goldSwipeFx, ghostFx, glassFx, xmultFx, fortuneCast, playMoonLedger, LINE_CELLS } from './ui/juice';
+import { shake, traceLine, callout, calloutBelow, coinBurst, paidStamp, hitPulse, spiritFx, trinketFx, editionFx, sealFx, wildFx, transformFx, growFx, tollFx, goldSwipeFx, ghostFx, glassFx, xmultFx, fortuneCast, playMoonLedger, LINE_CELLS } from './ui/juice';
 import { startReveal, skipReveal, placeRevealFx } from './ui/pack-reveal';
 import { COLOR_ORDER } from './ui/colorblind';
 import { applyA11y, markRarity } from './ui/a11y';
@@ -563,6 +563,7 @@ function placeAt(cell: number, tileId?: number) {
   const id = tileId ?? S.ui.selected[S.ui.selected.length - 1];
   if (id === undefined) { flashHint(); return; }
   const handIdx = r.hand.findIndex((t) => t.id === id);
+  const before = r.grid.map((t) => (t ? { id: t.id, suit: t.suit, enh: t.enh, seal: t.seal } : null));
   if (!place(r, handIdx, cell)) { sfx.error(); return; }
   cell = landingCell(r, cell);
   S.ui.selected = S.ui.selected.filter((s) => s !== id && r.hand.some((t) => t.id === s));
@@ -570,6 +571,13 @@ function placeAt(cell: number, tileId?: number) {
   if (r.grid[cell]?.spirit) sfx.gold(); else sfx.place();
   render();
   $(`[data-cell="${cell}"] .tile`)?.classList.add('drop');
+  let k = 0;
+  r.grid.forEach((t, i) => {
+    const b = before[i];
+    if (!t || !b || b.id !== t.id || i === cell) return;
+    const kind = t.suit !== b.suit ? t.suit : t.enh !== b.enh ? t.enh : t.seal !== b.seal ? (t.seal as string) : '';
+    if (kind) transformFx($(`[data-cell="${cell}"]`), $(`[data-cell="${i}"]`), kind, 220 + k++ * 220);
+  });
   if (gridFull(r)) setTimeout(() => void doTally(), 260);
 }
 
@@ -584,12 +592,16 @@ function doBurn() {
   const r = S.run;
   if (!r || S.ui.animating) return;
   const idxs = S.ui.selected.map((id) => r.hand.findIndex((t) => t.id === id)).filter((i) => i >= 0);
+  const sweepers = r.grid.map((t) => (t?.spirit ? t.spirit.n : -1));
+  const goldBefore = r.gold;
   if (!burn(r, idxs)) { sfx.error(); return; }
   S.ui.selected = [];
   tutEvent('burn');
   sfx.burn();
   S.ui.justSpent = 'b';
   render();
+  r.grid.forEach((t, i) => { if (t?.spirit && sweepers[i] >= 0 && t.spirit.n > sweepers[i]) growFx($(`[data-cell="${i}"]`), t.spirit.n - sweepers[i], 1); });
+  if (goldBefore > r.gold) tollFx($('#gold'), $('.boss .bg') ?? $('.hour-card'), goldBefore - r.gold);
 }
 
 // ---------------------------------------------------------------- scoring animation
@@ -634,12 +646,16 @@ function specialFx(ev: ScoreEvent, target: Element | null, chipsEl: Element | nu
   const edition = ev.fx?.startsWith('ed-') ? ev.fx.slice(3) : '';
   const seal = ev.fx?.startsWith('seal-') ? ev.fx.slice(5) : '';
   const money = ev.tone === 'gold' && ev.cell !== undefined && !seal && !spiritBeat;
-  const special = spiritBeat || trinketBeat || !!edition || !!seal || money || !!ev.again || ev.tone === 'xmult';
+  const wild = !!ev.wildAs && spiritBeat;
+  const grow = ev.fx === 'grow';
+  const special = spiritBeat || wild || grow || trinketBeat || !!edition || !!seal || money || !!ev.again || ev.tone === 'xmult';
   if (!special) return;
   const n = tallyFx.specials++;
   const q = n < 2 ? 1 : n < 12 ? 0.6 : 0;
   if (q <= 0) return;
   if (spiritBeat) spiritFx(target, SPIRIT_BY_ID[sp!.spirit!.id].rarity, q, chipsEl);
+  if (wild) wildFx(target, ev.wildAs!, q);
+  if (grow) growFx(target, ev.gain ?? 0, q);
   if (trinketBeat) trinketFx(target, ev.tone === 'chips' ? chipsEl : ev.tone === 'gold' ? $('#gold') : multEl, q);
   if (edition) editionFx(target, edition, q, multEl, chipsEl);
   if (seal) sealFx(target, seal, q);
@@ -797,7 +813,9 @@ async function doTally() {
   duckMusic(false);
   document.documentElement.classList.remove('tallying');
   const owed = Math.max(1, r.target - r.score);
+  const goldBefore = r.gold;
   applyTally(r, res);
+  const tollPaid = goldBefore + res.gold - r.gold;
   const after = r as RunState;
   if (after.reckoning) {
     if (after.phase === 'reward') moonSay(r, r.hour === 0 ? 'paid1' : r.hour === 1 ? 'paid2' : 'win');
@@ -809,6 +827,7 @@ async function doTally() {
   S.ui.justSpent = 't';
   S.ui.animating = false;
   render();
+  if (tollPaid > 0) tollFx($('#gold'), $('.boss .bg') ?? $('.hour-card'), tollPaid);
   const phase = r.phase as RunState['phase'];
   if (phase === 'reward') sfx.win();
   else if (phase === 'gameover') sfx.lose();
