@@ -1740,9 +1740,11 @@ img.moon-img { object-fit: contain; display: block; margin-left: auto; margin-ri
 .hour-card .hour-dots i.done { background: repeating-linear-gradient(180deg, #b0662a 0 3px, #9a5522 3px 4px); box-shadow: none; }
 .hour-card .hour-dots i.now { background: repeating-linear-gradient(180deg, #ffd27a 0 3px, #f2a845 3px 4px); box-shadow: 0 0 10px #ffb84a, 0 0 22px #ff9a3a88; }
 
-.panel.left .cm { gap: 10px; }
-.panel.left .cm .chips { color: #5fd3a2; background: #111a1d; border: 1px solid #2f8a6799; border-radius: 8px; box-shadow: inset 0 -3px 0 #2f8a6766; }
-.panel.left .cm .mult { color: #ff8a6e; background: #1c1216; border: 1px solid #b9402b; border-radius: 3px; box-shadow: inset 0 0 0 3px #1c1216, inset 0 0 0 4px #b9402b88; }
+/* Chips x Mult: two tinted plates with a bare operator between them. The row itself has no frame, so the × cannot read as a button. */
+.panel.left .cm { gap: 5px; background: none !important; box-shadow: none !important; }
+.panel.left .cm .chips { color: #5fd3a2; background: #12211f !important; box-shadow: 0 0 0 2px #06040e, inset 0 -3px 0 #5fd3a255 !important; }
+.panel.left .cm .mult { color: #ff8a6e; background: #241518 !important; box-shadow: 0 0 0 2px #06040e, inset 0 -3px 0 #ff8a6e55 !important; }
+.panel.left .cm .x { width: 12px; text-align: center; font-size: 1rem; line-height: 1; color: #9b94b9; }
 
 .counters.ledger-rows { display: flex; flex-direction: column; gap: 0; border: none; padding: 0; text-align: left; }
 .counters.ledger-rows > div { display: grid; grid-template-columns: 58px 1fr auto; align-items: center; justify-items: start; gap: 8px; padding: 6px 4px; border: none; border-bottom: 1px dashed var(--line); }
