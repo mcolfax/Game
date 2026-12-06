@@ -144,6 +144,7 @@ S = {
  "celestial_weaver": "a silver loom shuttle trailing starry thread",
  "golden_toad": "a three-legged golden toad sitting on coins",
  "sleeping_dragon": "a small coiled green dragon asleep",
+ "usurer": "a tall teetering stack of gold coins, each coin a little wider than the one beneath it, with a thin cream ledger-paper ribbon coiled around the stack and a tiny quill on top",
 }
 C = {
  "deep_pocket": "a plump red velvet coin purse with a gold clasp, gold coins peeking out",

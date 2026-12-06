@@ -15,10 +15,24 @@ export type TalkKey =
   // The Moon's parting words when a run is lost (see failQuip): by how it ended, plus early and late falls.
   | 'failCollector' | 'failHour' | 'failTithe' | 'failBag' | 'failEarly' | 'failLate'
   // The Moon's words when the debt is paid in full (see winQuip).
-  | 'winBase' | 'winHard' | 'winDaily' | 'winHerself' | 'winEclipse' | 'winBlood';
+  | 'winBase' | 'winHard' | 'winDaily' | 'winHerself' | 'winEclipse' | 'winBlood'
+  // Menu chatter once the Reckoning has been won and the ledger closed.
+  | 'paid';
 
 /** {n} is the night; on the fail screen {boss} is the Collector's name and {short} how far short the run fell. */
 export const MOON_LINES: Record<TalkKey, string[]> = {
+  paid: [
+    'Your ledger is closed. I keep looking for something to add to it.',
+    'Nothing owed. It is the strangest thing. I do not know where to put my hands.',
+    'You are the only debtor I cannot send a letter to. I am sulking.',
+    'Paid in full. I have framed the receipt. Do not tell anyone.',
+    'Come to play, then, not to pay. I am not sure I know the difference.',
+    'The Reckoning is behind us. I will be charming. I will not enjoy it.',
+    'You beat me at my own arithmetic. Sit. Have a tile.',
+    'I used to count the days until you came back. Now I just count.',
+    'Interest-free. I had to look the word up. I did not like what it said.',
+    'Debtor, customer, friend. I have not decided. The ledger is blank.',
+  ],
   continue: [
     'Night {n} already? I remember every coin you still owe.',
     'Welcome back. I kept your seat warm and your balance warmer.',
@@ -360,6 +374,11 @@ function saveBags(): void {
 export function _forgetBagCache(): void { bags = null; }
 
 /** The next line for an item. Every line plays once before any repeats; a new bag never opens on the last line played. */
+/** Set by the menu: the Moon has been paid, so her chatter sometimes turns grudging. */
+let reckoningPaid = false;
+export const setReckoningPaid = (v: boolean): void => { reckoningPaid = v; };
+const PAID_KEYS = new Set<TalkKey>(['continue', 'new', 'daily', 'records', 'collection', 'rules']);
+
 export function pickLine(key: TalkKey, ctx: { night?: number; boss?: string; short?: string; debt?: number } = {}, rnd: () => number = Math.random): string {
   const pool = MOON_LINES[key];
   const all = loadBags();
@@ -436,7 +455,8 @@ function say(key: TalkKey): void {
   const b = liveBubble();
   if (!b) return;
   talk.key = key;
-  talk.text = pickLine(key, { night: Number(b.box.dataset.night) || 1 });
+  const spoken: TalkKey = reckoningPaid && PAID_KEYS.has(key) && Math.random() < 0.4 ? 'paid' : key;
+  talk.text = pickLine(spoken, { night: Number(b.box.dataset.night) || 1 });
   b.p.textContent = talk.text;
   talk.fs = fitText(b.p);
   talk.visible = true;

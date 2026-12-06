@@ -6,13 +6,15 @@ import { initUpdater, checkAtLaunch, applyAtLaunch, isBootUpdating } from './ui/
 import { inApp, isFullscreen, setFullscreen, quitApp } from './ui/native';
 import './style.css';
 import { BOSS_BY_ID } from './game/bosses';
+import { SATCHEL_BY_ID } from './game/satchels';
 import type { RunState, ScoreEvent, Tile } from './game/types';
 import {
   newRun, place, burn, applyTally, collectReward, buy, sell, reroll, leaveShop, eraseTile, moveTrinket,
-  sellSpirit, upgradeSpirit, continueEndless, gridFull, activeBoss,
+  sellSpirit, upgradeSpirit, continueEndless, beginReckoning, gridFull, activeBoss,
   useFortune, sellFortune, pickPack, closePack, buyCharter, skipRound,
   canTally, canPlace, landingCell, rollShop, makeSpiritTile,
 } from './game/run';
+import { reckLine, roundOpenKey, tallyKey, type ReckKey } from './ui/reckoning-talk';
 import { FORTUNE_BY_ID, FORTUNES } from './game/fortunes';
 import { TRINKET_BY_ID } from './game/trinkets';
 import { scoreTally, projectTally, fmt, type ScoreResult } from './game/scoring';
@@ -20,6 +22,7 @@ import { PATTERNS, patternValue } from './game/patterns';
 import { randomSeedText } from './game/rng';
 import { dailyKey, dailySeed, dailyLocked } from './game/daily';
 import { evaluateAchievements, type AchDef } from './game/achievements';
+import { practiceTarget, beginPractice } from './game/practice';
 import { saveProfile, saveRun, loadRun, clearRun, recordRunEnd, markSeen, noteProgress, defaultProfile, checkProfileUnlocks, type UnlockNote } from './game/profile';
 import { lockedContent, isUnlocked, KIND_LABEL } from './game/unlocks';
 import { sfx, setMuted, preloadMusic, startMusic, ensureAudio, stopMusic, setMood, duckMusic, musicState, soundTest } from './ui/audio';
@@ -123,7 +126,7 @@ function runHints(r: RunState) {
   if (r.phase === 'play') {
     if (S.profile.lessonsDone.length === 0) hint('first-run', 'Pick a tile, then a cell. Fill the Loom to score all 8 lines at once. Training lessons are in the main menu.');
     if (r.hand.some((t) => t.spirit)) hint('spirit-in-hand', 'A Spirit Tile! Hover it to read its ability. Some only work while kept in your hand.');
-    if (activeBoss(r)) hint('first-boss', "A Collector round: one rule is bent. After this round you must pay the Moon's tithe.");
+    if (activeBoss(r) && !r.reckoning) hint('first-boss', "A Collector round: one rule is bent. After this round you must pay the Moon's tithe.");
     if (r.fortunes.length) hint('first-fortune', 'You hold a Fortune. Click it (left panel), select tiles in your hand if it needs them, then press Use.');
   }
   if (r.pack) hint('first-pack', 'A booster pack! Pick what you want. Fortunes can be used right away on the tiles dealt from your bag, or kept.');
@@ -151,7 +154,7 @@ function announceAchievements(list: AchDef[]) {
 
 /** Bookkeeping that must happen before drawing: run end, saves, collection discovery. */
 function syncRun(r: RunState) {
-  if (r.tutorial) return;
+  if (r.tutorial || r.practice) return;
   let changed = markSeen(S.profile, 'bosses', r.bossId);
   const see = (kind: Parameters<typeof markSeen>[1], id: string | undefined) => { if (id) changed = markSeen(S.profile, kind, id) || changed; };
   // A tile shows its Spirit, Seal, Edition and Enhancement: seeing the tile counts as seeing each of them.
@@ -173,7 +176,7 @@ function syncRun(r: RunState) {
   for (const f of r.fortunes) see('fortunes', f);
 
   if (r.phase === 'gameover' || r.phase === 'victory') {
-    const key = `${r.seedText}|${r.phase}|${r.endless}|${r.night}`;
+    const key = `${r.seedText}|${r.phase}|${r.endless}|${r.night}|${!!r.reckoning}`;
     if (recordedKey !== key) {
       recordedKey = key;
       S.unlockedNow = recordRunEnd(S.profile, r);
@@ -518,6 +521,8 @@ function startRun(seed?: string, daily?: string, challenge?: string) {
   S.run = daily
     ? newRun({ seedText: dailySeed(daily), satchelId: 'plain', debt: 1, locked: dailyLocked(), daily })
     : newRun({ seedText: text, satchelId: S.ui.setup.satchelId, debt: S.ui.setup.debt, locked: lockedContent(S.profile), challenge });
+  const target = !daily && !challenge ? practiceTarget(text) : null;
+  if (target) { beginPractice(S.run, target); toast(`<b>Practice</b> ${BOSS_BY_ID[target].name}. Nothing from this run is recorded.`, 'hint', 6000); }
   S.tut = null;
   S.unlockedNow = [];
   S.ui.selected = [];
@@ -708,6 +713,12 @@ async function countUp(el: HTMLElement | null, from: number, to: number, ms: num
   });
 }
 
+/** The Moon speaks in the Reckoning: the line is kept on the run so the screen can be rebuilt without it changing. */
+function moonSay(r: RunState, key: ReckKey): void {
+  if (!r.reckoning) return;
+  r.moonSays = reckLine(key, { sat: SATCHEL_BY_ID[r.satchelId]?.name, n: S.profile.wins, short: fmt(Math.max(0, r.target - r.score)) });
+}
+
 async function doTally() {
   const r = S.run;
   if (!r || S.ui.animating || r.phase !== 'play') return;
@@ -773,7 +784,14 @@ async function doTally() {
   await sleep((paid ? 900 : 450) / sp);
   duckMusic(false);
   document.documentElement.classList.remove('tallying');
+  const owed = Math.max(1, r.target - r.score);
   applyTally(r, res);
+  const after = r as RunState;
+  if (after.reckoning) {
+    if (after.phase === 'reward') moonSay(r, r.hour === 0 ? 'paid1' : r.hour === 1 ? 'paid2' : 'win');
+    else if (after.phase === 'gameover') moonSay(r, 'lose');
+    else moonSay(r, tallyKey({ ratio: res.total / owed, hour: r.hour, talliesLeft: r.talliesLeft }));
+  }
   tutEvent('tally');
   S.ui.lastTotal = res.total;
   S.ui.justSpent = 't';
@@ -877,6 +895,7 @@ function act(name: string, el: HTMLElement, e: Event) {
       break;
     case 'daily': startRun(undefined, dailyKey()); break;
     case 'endless': if (r) { continueEndless(r); sfx.buy(); render(); } break;
+    case 'reckoning': if (r && beginReckoning(r)) { moonSay(r, 'open'); sfx.buy(); render(); } break;
     case 'reset-profile': S.ui.confirmReset = true; render(); break;
     case 'reset-profile-no': S.ui.confirmReset = false; render(); break;
     case 'reset-profile-yes':
@@ -961,7 +980,7 @@ function act(name: string, el: HTMLElement, e: Event) {
     }
     case 'pack-skip-anim': skipReveal(); render(); break;
     case 'pack-skip': if (r) { S.ui.packOpt = -1; closePack(r); resetFortuneUi(); tutEvent('pack'); render(); } break;
-    case 'leave': if (r) { S.ui.ware = null; resetFortuneUi(); leaveShop(r); tutEvent('leave'); S.ui.selected = []; S.ui.lastTotal = null; sfx.place(); render(); } break;
+    case 'leave': if (r) { S.ui.ware = null; resetFortuneUi(); leaveShop(r); if (r.reckoning) moonSay(r, roundOpenKey(r.hour)); tutEvent('leave'); S.ui.selected = []; S.ui.lastTotal = null; sfx.place(); render(); } break;
     // ---- modals & settings
     case 'bag': S.ui.modal = 'bag'; render(); break;
     case 'bag-view': S.ui.bagView = el.dataset.id as 'remaining' | 'all'; render(); break;

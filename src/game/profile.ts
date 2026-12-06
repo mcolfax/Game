@@ -5,6 +5,7 @@ import { BOSS_BY_ID } from './bosses';
 import { betterDaily, dailyResult, type DailyResult } from './daily';
 import { RUN_VERSION } from './run';
 import { DEBTS, baseMods } from './satchels';
+import { accrueInterest, migrateLedger } from './ledger';
 import { evaluateUnlocks, unlockGlyph, unlockName, type UnlockDef, type UnlockKind } from './unlocks';
 
 /** Something just earned, ready to display. */
@@ -29,6 +30,8 @@ export interface RunSummary {
   bestTally: number;
   endless: boolean;
   challenge?: string;
+  /** How the Moon's Reckoning went, when this win led to it. */
+  reckoning?: 'won' | 'lost';
 }
 
 export interface Profile {
@@ -63,6 +66,12 @@ export interface Profile {
   daily: Record<string, DailyResult>;
   /** Challenge runs won (ids). */
   challengesWon: string[];
+  /** The Moon's ledger (see ledger.ts): interest accrued by wins, Satchels that have won, and whether the Moon has been beaten. */
+  interest: number;
+  stamps: string[];
+  reckoningWon: boolean;
+  /** Times the Moon has collected in the Reckoning. */
+  reckoningLosses: number;
 }
 
 const PROFILE_KEY = 'dttm.profile';
@@ -71,7 +80,7 @@ const RUN_KEY = 'dttm.run';
 export function defaultProfile(): Profile {
   return {
     version: 1, runs: 0, wins: 0, bestTally: 0, furthestNight: 0, maxDebtWon: 0, maxDebt: 1, satchelWins: {}, spiritsBought: 0, fortunesUsed: 0, unlocks: [],
-    onboarded: false, lessonsDone: [], hintsSeen: [], seen: { spirits: [], trinkets: [], bosses: [], fortunes: [], seals: [], editions: [], enhancements: [] }, history: [], daily: {}, achievements: [], finalesBeaten: [], challengesWon: [],
+    onboarded: false, lessonsDone: [], hintsSeen: [], seen: { spirits: [], trinkets: [], bosses: [], fortunes: [], seals: [], editions: [], enhancements: [] }, history: [], daily: {}, achievements: [], finalesBeaten: [], challengesWon: [], interest: 0, stamps: [], reckoningWon: false, reckoningLosses: 0,
   };
 }
 
@@ -87,6 +96,7 @@ export function loadProfile(): Profile {
     p.achievements ??= [];
     p.finalesBeaten ??= [];
     p.challengesWon ??= [];
+    migrateLedger(p);
     // Older profiles: grant anything their stats already earned.
     if (evaluateUnlocks({ p }).length) saveProfile(p);
     return p;
@@ -134,6 +144,16 @@ export function recordRunEnd(p: Profile, run: RunState): UnlockNote[] {
     return fresh;
   }
   const won = run.phase === 'victory';
+  if (run.reckoning) {
+    // The Night 8 win was recorded already; the Reckoning only closes the ledger (or leaves it open).
+    if (won) p.reckoningWon = true; else p.reckoningLosses = (p.reckoningLosses ?? 0) + 1;
+    const h = p.history[0];
+    if (h && h.seed === run.seedText) h.reckoning = won ? 'won' : 'lost';
+    p.bestTally = Math.max(p.bestTally, run.stats.bestTally);
+    const fresh = evaluateUnlocks({ p, run }).map(toNote);
+    saveProfile(p);
+    return fresh;
+  }
   if (run.daily) run.dailyNewBest = recordDaily(p, run);
   p.runs++;
   p.furthestNight = Math.max(p.furthestNight, run.night);
@@ -143,6 +163,7 @@ export function recordRunEnd(p: Profile, run: RunState): UnlockNote[] {
   if (won) {
     p.wins++;
     if (BOSS_BY_ID[run.bossId]?.finale && !p.finalesBeaten.includes(run.bossId)) p.finalesBeaten.push(run.bossId);
+    accrueInterest(p, run);
     if (run.challenge) {
       if (!p.challengesWon.includes(run.challenge)) p.challengesWon.push(run.challenge);
     } else {
