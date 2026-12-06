@@ -2015,6 +2015,10 @@ html.stage-small .collection-screen { gap: 6px; }
 html.stage-small .collection-screen .menu-bar h1 { font-size: 1.5rem; }
 html.stage-small .collection-screen .tabs { gap: 4px; }
 html.stage-small .collection-screen .tab { padding: 4px 10px; font-size: 0.82rem; }
+/* Collection categories always stay on one row; shrink to fit rather than wrap. */
+.collection-screen .tabs { flex-wrap: nowrap; }
+.collection-screen .tab { flex: 0 1 auto; min-width: 0; white-space: nowrap; padding-left: 8px; padding-right: 8px; font-size: 0.8rem; }
+html.stage-small .collection-screen .tab { padding-left: 6px; padding-right: 6px; font-size: 0.74rem; }
 html.stage-small .binder { grid-template-columns: minmax(0, 1fr) 270px; }
 html.stage-small .binder-list .unlock-row { padding: 5px 10px; grid-template-columns: 40px 200px 1fr 80px; }
 @media (max-width: 760px) { html:not(.staged) .binder { grid-template-columns: minmax(0, 1fr); } html:not(.staged) .binder-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); } }

@@ -928,7 +928,7 @@ function act(name: string, el: HTMLElement, e: Event) {
       break;
     }
     case 'training': leaveLesson(); go('training'); break;
-    case 'collection': go('collection'); break;
+    case 'collection': S.ui.collectionTab = 'unlocks'; S.ui.collectionPage = 0; S.ui.collectionPick = null; go('collection'); break;
     case 'records': go('records'); break;
     case 'challenges': leaveLesson(); go('challenges'); break;
     case 'start-challenge': {

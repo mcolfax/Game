@@ -80,7 +80,7 @@ export const S = {
     /** Which counter was just spent ('t' Tally, 'b' Burn): its sprite hops once on the next draw. */
     justSpent: '' as '' | 't' | 'b',
     setup: { satchelId: 'plain', debt: 1 },
-    collectionTab: 'spirits' as CollectionTab,
+    collectionTab: 'unlocks' as CollectionTab,
     collectionLevel: 1,
     collectionPage: 0,
     recordsTab: 'overview' as RecordsTab,
