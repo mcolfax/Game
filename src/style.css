@@ -2508,3 +2508,30 @@ html.stage-small .stall-group > .ware-row { gap: 8px; }
 .stall-group h3, html.stage-small .stall-group h3 { flex-direction: column; align-items: center; gap: 2px; text-align: center; }
 .stall-group > .ware-row, html.staged .stall-group > .ware-row { justify-content: center; }
 html.staged .stall-group .ware-slot { flex: 0 1 150px; }
+
+/* The debt scale (pixel art, src/assets/art/scale): the beam levels as the round is repaid and swings past level when it is paid.
+   One pixel of the sprites is --u screen pixels; the pans hang from the beam ends and stay level by turning against it. */
+.ledger-scale { flex: none; display: grid; justify-items: center; }
+.pscale { --u: 2px; position: relative; display: block; width: calc(56 * var(--u)); height: calc(34 * var(--u)); filter: drop-shadow(0 0 8px #e8b04a22); transition: filter 0.5s; }
+.pscale img { position: absolute; display: block; image-rendering: pixelated; pointer-events: none; user-select: none; }
+.pscale .ps-post { left: 0; top: 0; width: calc(56 * var(--u)); }
+.pscale .ps-arm { position: absolute; left: calc(28 * var(--u)); top: calc(7 * var(--u)); width: 0; height: 0; rotate: var(--a1); }
+.pscale .ps-beam { left: calc(-20 * var(--u)); top: calc(-4.5 * var(--u)); width: calc(40 * var(--u)); }
+.pscale .ps-pan { position: absolute; top: 0; width: 0; height: 0; rotate: calc(var(--a1) * -1); }
+.pscale .ps-pan.l { left: calc(-18 * var(--u)); }
+.pscale .ps-pan.r { left: calc(18 * var(--u)); }
+.pscale .ps-pan img { left: calc(-10 * var(--u)); top: calc(-1 * var(--u)); width: calc(20 * var(--u)); }
+.pscale.moving .ps-arm { animation: ps-arm 0.8s cubic-bezier(.3, .9, .3, 1) both; }
+.pscale.moving .ps-pan { animation: ps-pan 0.8s cubic-bezier(.3, .9, .3, 1) both; }
+.pscale.is-paid { filter: drop-shadow(0 0 7px #ffd98acc) brightness(1.1); }
+.pscale.is-paid .ps-arm { animation: ps-arm-paid 1.2s ease-out both; }
+.pscale.is-paid .ps-pan { animation: ps-pan-paid 1.2s ease-out both; }
+.pscale.is-paid::after { content: ''; position: absolute; inset: -8px; background: radial-gradient(circle, #ffe9a866, transparent 65%); animation: ps-flash 1.1s ease-out both; pointer-events: none; }
+@keyframes ps-arm { from { rotate: var(--a0); } to { rotate: var(--a1); } }
+@keyframes ps-pan { from { rotate: calc(var(--a0) * -1); } to { rotate: calc(var(--a1) * -1); } }
+@keyframes ps-arm-paid { 0% { rotate: var(--a0); } 30% { rotate: -9deg; } 55% { rotate: -2deg; } 75% { rotate: -6.5deg; } 100% { rotate: -5deg; } }
+@keyframes ps-pan-paid { 0% { rotate: calc(var(--a0) * -1); } 30% { rotate: 9deg; } 55% { rotate: 2deg; } 75% { rotate: 6.5deg; } 100% { rotate: 5deg; } }
+@keyframes ps-flash { 0% { opacity: 0; } 15% { opacity: 1; } 100% { opacity: 0; } }
+html:not([data-motion="full"]) .pscale, html:not([data-motion="full"]) .pscale * , html:not([data-motion="full"]) .pscale::after { animation: none !important; }
+html.stage-small .pscale { --u: 1px; }
+html.stage-small .panel.left .ledger { display: flex; flex-direction: row; justify-content: center; align-items: center; gap: 8px; margin: 2px auto 0; max-width: none; text-align: center; }

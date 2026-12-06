@@ -71,6 +71,28 @@ export function moonPath(f: number, cx = 50, cy = 50, r = 40): string {
   return `M${cx} ${cy - r}A${r} ${r} 0 0 1 ${cx} ${cy + r}A${rx.toFixed(2)} ${r} 0 0 ${t < 0.5 ? 0 : 1} ${cx} ${cy - r}Z`;
 }
 
+/** The balance scale that shows how much of the round's debt is repaid: coins in one pan, the debt's iron weight in the other,
+ *  the beam levelling as you pay. When the round is paid it swings past level and settles with the coin side heavier. Returns ''
+ *  when the sprites are missing (the caller falls back to the Moon). Pixel art lives in src/assets/art/scale/. */
+let scaleAngle = 13;
+export function scaleHtml(f: number, paid: boolean): string {
+  const u = (k: string) => artUrl('scale', k);
+  if (!u('post') || !u('beam') || !u('pan') || !u('weight')) return '';
+  const t = Math.max(0, Math.min(1, f));
+  const a1 = paid ? -5 : Math.round((1 - t) * 130) / 10;
+  const a0 = scaleAngle;
+  scaleAngle = a1;
+  const stage = paid ? 5 : t <= 0.004 ? 0 : Math.max(1, Math.min(5, Math.ceil(t * 5 - 0.001)));
+  const coins = stage > 0 ? `<img src="${u('coins-' + stage) ?? ''}" alt="" draggable="false">` : '';
+  const moving = Math.abs(a0 - a1) > 0.05 || paid;
+  return `<span class="pscale ${paid ? 'is-paid' : ''} ${moving ? 'moving' : ''}" style="--a0:${a0}deg;--a1:${a1}deg" role="img" aria-label="${Math.round(t * 100)}% of the debt repaid">
+    <img class="ps-post" src="${u('post')}" alt="" draggable="false">
+    <span class="ps-arm"><img class="ps-beam" src="${u('beam')}" alt="" draggable="false">
+      <span class="ps-pan l"><img src="${u('pan')}" alt="" draggable="false">${coins}</span>
+      <span class="ps-pan r"><img src="${u('pan')}" alt="" draggable="false"><img src="${u('weight')}" alt="" draggable="false"></span>
+    </span></span>`;
+}
+
 let moonUid = 0;
 /** The Moon as a debt meter: dark where still owed, lit where repaid. */
 export function moonPhaseSvg(f: number, opts: { cls?: string; size?: number; face?: boolean; mood?: MoonMood } = {}): string {
