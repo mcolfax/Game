@@ -29,14 +29,23 @@ No names, no typed text: only ids, screens and timings.
 - **Hosted playtest page:** records go to the page's private database at `playtest/<uid>/diag/<session>-<fp>-<n>`.
   Players can write only their own `playtest/<uid>` subtree; only the owner and editors can read (rules already on the page,
   nothing to redeclare). The owner also sees a one-line summary in **Records → Playtest inbox**.
+- **Desktop app (Mac, Windows, Steam Deck):** records go to the developer's Supabase project `debt-to-the-moon`
+  (ref `nkcsamdyftkpkyatovbr`), table `public.diagnostics` (`kind, fp, version, app, session, n, at_ms, rec jsonb, received_at`).
+  The shipped publishable key can only INSERT (row-level security, no read, no update); only the developer's login reads.
+  Players can turn it off in Settings → Sound & play → *Send crash reports* (on by default). Code: `src/ui/diag-remote.ts`;
+  the app's CSP allows only that host (`src-tauri/tauri.conf.json`). Needs a new desktop release to take effect.
 - **Everywhere:** the last 100 records are kept on the device (`localStorage` key `dttm_diag_v1`). In dev, or any build opened
-  with `?e2e`, `__dttm.diagReport()` returns them as JSON. The desktop app has no private store yet, so a desktop player's
-  records stay on their machine.
+  with `?e2e`, `__dttm.diagReport()` returns them as JSON. Without the setting on, or offline, desktop records stay on the machine (offline ones are retried).
 
 ## Reading it with Claude Code
 
 The artifact slug is `3d7d61b2-a9db-4855-8a89-f58ee9d4d2ed` (the hosted "Debt to the Moon" page).
 
+**Desktop (Supabase):** `execute_sql` on project `nkcsamdyftkpkyatovbr`, e.g.
+`select fp, kind, count(*), max(received_at), max(version) from diagnostics group by fp, kind order by max(received_at) desc;`
+then `select rec from diagnostics where fp = '…' order by received_at desc limit 5;` for the full record.
+
+**Hosted page:**
 1. `db_list` collection `playtest` → each document id is a player uid.
 2. `db_list` (or `db_query` with `orderBy: "-at"`, `where: {kind: "error"}`) collection `playtest/<uid>/diag`.
 3. Group by `fp`, sort by `n` and recency, then reproduce from `ctx.run.seed` + `crumbs`, and fix. Search the code with the

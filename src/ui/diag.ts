@@ -394,7 +394,8 @@ function writeMark(clean: boolean): void {
 }
 
 function watchLifecycle(): void {
-  setInterval(() => { if (Date.now() - lastHeartbeat >= 4500) writeMark(false); }, 5000);
+  setInterval(() => { if (Date.now() - lastHeartbeat >= 4500) writeMark(false); if (pending.length) flushDiag(); }, 5000);
+  window.addEventListener('online', flushDiag);
   // Leaving on purpose (closing the window, navigating away) is a clean exit. A page that goes to the background
   // is not: on a phone it may never come back, so only `pagehide` after a real unload counts.
   window.addEventListener('pagehide', (e) => { if (!(e as PageTransitionEvent).persisted) writeMark(true); });

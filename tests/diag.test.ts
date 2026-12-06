@@ -60,3 +60,11 @@ describe('diagnostics helpers', () => {
     expect(describeEl(null)).toBe('?');
   });
 });
+
+import { toRow } from '../src/ui/diag-remote';
+describe('desktop sender', () => {
+  it('maps a record onto the diagnostics table columns', () => {
+    const rec = { kind: 'error', fp: 'error-abc', version: 'v1', session: 's1', n: 2, at: 123, env: { app: 'desktop' }, msg: 'm', t: 1, ctx: {}, crumbs: [] } as never;
+    expect(toRow(rec)).toMatchObject({ kind: 'error', fp: 'error-abc', version: 'v1', app: 'desktop', session: 's1', n: 2, at_ms: 123 });
+  });
+});

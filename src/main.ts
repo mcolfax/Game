@@ -43,13 +43,19 @@ import { startMarketSwirl } from './ui/swirl';
 import { runBoot, hideBoot, runStudio } from './ui/boot';
 import { startLoomBackground } from './ui/loom-bg';
 import { startMarketTextFit } from './ui/fit';
+import { sendRemote } from './ui/diag-remote';
 import { initDiag, crumb, noteRender, diagReport } from './ui/diag';
 import { initPlaytest, sendDiag, loadDiagSummary, runContext, GAME_VERSION, isPlaytestOwner, loadInbox, noteRunStart, sendFeedback, sendRunSummary, submitDaily, loadDailyBoard, hasBoard } from './ui/playtest';
 
 // Automatic diagnostics (errors, stutters, flickers, crashes): started first so that nothing below goes unseen.
 initDiag({
   version: GAME_VERSION,
-  send: sendDiag,
+  send: async (rec) => {
+    const r = await sendDiag(rec);
+    if (r !== null) return r;
+    // No playtest store: the desktop app (Mac, Windows, Steam Deck) reports to the developer's own database unless the player opted out.
+    return inApp && S.ui.reports ? sendRemote(rec) : true;
+  },
   context: () => ({
     screen: S.screen, modal: S.ui.modal, fx: S.ui.fx, music: S.ui.music, muted: S.ui.muted, animating: S.ui.animating,
     ...(S.run && !S.run.tutorial ? { run: runContext(S.run), hand: S.run.hand.length, bag: S.run.bag.length } : {}),
@@ -245,6 +251,7 @@ function setOption(key: string, val: string): void {
     case 'crisp': S.ui.crisp = val === 'on'; refitStage(); break;
     case 'marks': S.ui.marks = val === 'on'; break;
     case 'kbdHints': S.ui.kbdHints = val === 'on'; break;
+    case 'reports': S.ui.reports = val === 'on'; break;
     case 'swapXY': S.ui.swapXY = val === 'on'; break;
     case 'inspect': if (val === 'hover' || val === 'tap') { S.ui.inspect = val; inspected = ''; hideTip(); } break;
     case 'textSize': if (val === 'auto' || val === 'large' || val === 'normal') { S.ui.textSize = val; refitStage(); } break;

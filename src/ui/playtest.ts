@@ -82,11 +82,12 @@ let touched = false;
  * Diagnostics (errors, stutters, flickers, crashes; see diag.ts) go to playtest/<uid>/diag/<id>. The same rules as
  * notes apply: the player can write their own, only the owner and editors can read. Unlike run summaries, the owner's
  * own sessions are included: the developer's bugs are the ones to fix first.
- * Returns false when there is no store (yet), so the collector keeps the record and retries.
+ * Returns false when the store isn't ready (the collector keeps the record and retries), and null when this page has no
+ * store at all.
  */
-export async function sendDiag(rec: DiagRecord): Promise<boolean> {
+export async function sendDiag(rec: DiagRecord): Promise<boolean | null> {
   if (mode === 'loading') return false;
-  if (!ctx || mode !== 'on') return true; // no store on this page (local dev, desktop): the record stays on the device only
+  if (!ctx || mode !== 'on') return null; // no playtest store on this page (local dev, desktop app): the caller decides
   try {
     if (!touched) { await touchPlayer(ctx); touched = true; }
     await ctx.db.doc(`playtest/${ctx.uid}/diag/${rec.session}-${rec.fp}-${rec.n}`).set(rec);

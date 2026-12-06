@@ -90,6 +90,8 @@ export const S = {
     collectionPick: null as string | null,
     /** Playtest feedback form. */
     fb: { rating: 0, text: '', state: 'idle' as 'idle' | 'sending' | 'sent' | 'error' },
+    /** Send anonymous crash and performance reports to the developer (desktop app). */
+    reports: true,
     /** Owner's diagnostics summary (errors, stutters, flickers players hit). */
     diag: null as null | { total: number; byKind: Record<string, number>; latest: import('./diag').DiagRecord[] },
     /** Owner's playtest inbox (Records screen). */
@@ -116,10 +118,11 @@ try {
   if (typeof s.marks === 'boolean') S.ui.marks = s.marks;
   if (typeof s.kbdHints === 'boolean') S.ui.kbdHints = s.kbdHints;
   if (typeof s.swapXY === 'boolean') S.ui.swapXY = s.swapXY;
+  if (typeof s.reports === 'boolean') S.ui.reports = s.reports;
   if (s.inspect === 'hover' || s.inspect === 'tap') S.ui.inspect = s.inspect;
   if (s.textSize === 'auto' || s.textSize === 'large' || s.textSize === 'normal') S.ui.textSize = s.textSize;
 } catch { /* storage unavailable */ }
 
 export function saveSettings() {
-  try { localStorage.setItem(SETTINGS_KEY, JSON.stringify({ speed: S.ui.speed, muted: S.ui.muted, music: S.ui.music, shake: S.ui.shake, fx: S.ui.fx, colorMode: S.ui.colorMode, portrait: S.ui.portrait, textSize: S.ui.textSize, contrast: S.ui.contrast, crisp: S.ui.crisp, font: S.ui.font, marks: S.ui.marks, kbdHints: S.ui.kbdHints, swapXY: S.ui.swapXY, inspect: S.ui.inspect })); } catch { /* ignore */ }
+  try { localStorage.setItem(SETTINGS_KEY, JSON.stringify({ speed: S.ui.speed, muted: S.ui.muted, music: S.ui.music, shake: S.ui.shake, fx: S.ui.fx, colorMode: S.ui.colorMode, portrait: S.ui.portrait, textSize: S.ui.textSize, contrast: S.ui.contrast, crisp: S.ui.crisp, font: S.ui.font, marks: S.ui.marks, kbdHints: S.ui.kbdHints, swapXY: S.ui.swapXY, inspect: S.ui.inspect, reports: S.ui.reports })); } catch { /* ignore */ }
 }
