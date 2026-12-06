@@ -206,6 +206,11 @@ describe.each(VIEWPORTS)('screens fit at $name', (vp) => {
       }, id);
       await check(`market with Collector ${id}`);
     }
+    // (No gold: the forced clicks below can land on an open box's Buy button, and a purchase would change the market under the test.)
+    await page.evaluate(() => {
+      const d = (window as unknown as { __dttm: { S: { run: { gold: number } }; render: () => void } }).__dttm;
+      d.S.run.gold = 0; d.render();
+    });
     // Open each ware in turn: its details box must stay on screen wherever the ware sits.
     const wares = await page.$$eval('.screen.shop [data-act="ware"]', (els) => els.length);
     for (let i = 0; i < wares; i++) {
