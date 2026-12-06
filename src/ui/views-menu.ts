@@ -11,7 +11,8 @@ import { BOSSES, BOSS_TIPS } from '../game/bosses';
 import { FORTUNES } from '../game/fortunes';
 import { SEALS, SEAL_IDS } from '../game/seals';
 import { EDITIONS } from '../game/editions';
-import { HOUR_NAMES, NIGHTS } from '../game/run';
+import { HOUR_NAMES, RECKONING_NAMES, NIGHTS } from '../game/run';
+import { ledgerStatus } from '../game/ledger';
 import { dailyKey, type DailyResult } from '../game/daily';
 import { ACHIEVEMENTS } from '../game/achievements';
 import { fmt } from '../game/scoring';
@@ -21,7 +22,7 @@ import type { Edition } from '../game/types';
 import { S, type CollectionTab, type RecordsTab } from './store';
 import { g, spiritInfoHtml, trinketInfoHtml, fortuneInfoHtml, ENH_INFO, esc as escHtml } from './components';
 import { moonArt, moonPath, suitInked } from './icons';
-import { talk as talkState, talkBubbleHtml, type TalkKey } from './moon-talk';
+import { talk as talkState, talkBubbleHtml, setReckoningPaid, type TalkKey } from './moon-talk';
 import { artIcon, artUrl, collectorPic } from './art';
 import { LESSONS } from './tutorial';
 import { CHALLENGES, CHALLENGE_UNLOCK_NIGHT, CHALLENGE_BY_ID } from '../game/challenges';
@@ -62,21 +63,49 @@ function nightMoons(night: number): string {
   }).join('')}</ol>`;
 }
 
+/** The Moon's ledger as two bars: interest accrued, and Satchels that have won. */
+export function ledgerHtml(): string {
+  const l = ledgerStatus(S.profile);
+  const bar = (label: string, n: number, of: number) => `<div class="lg-row"><span>${label}</span><i><b style="width:${Math.min(100, Math.round((n / of) * 100))}%"></b></i><em>${Math.min(n, of)} / ${of}</em></div>`;
+  return `<div class="ledger" aria-label="The Moon's ledger">${bar('Interest owed', l.interest, l.interestNeeded)}${bar('Satchels stamped', l.stamps, l.stampsNeeded)}</div>`;
+}
+
+/** The ledger as one short line (the victory screen has little spare room). */
+export function ledgerSummary(): string {
+  const l = ledgerStatus(S.profile);
+  return l.due ? "The Moon's ledger is full." : `The Moon's ledger: interest ${Math.min(l.interest, l.interestNeeded)}/${l.interestNeeded} · Satchels ${Math.min(l.stamps, l.stampsNeeded)}/${l.stampsNeeded}`;
+}
+
+/** A line under the ledger bars: what the Moon is waiting for. */
+export function ledgerNote(): string {
+  const l = ledgerStatus(S.profile);
+  return l.paid ? 'The ledger is closed. The Moon is paid in full.'
+    : l.due ? 'The bars are full. Win a run and the Moon comes to collect.'
+    : 'Every win adds interest, and the first win with each Satchel adds more.';
+}
+
+/** The ledger in a few words, for the Records item on the title screen. */
+function ledgerWords(): string {
+  const l = ledgerStatus(S.profile);
+  return l.paid ? 'Moon paid' : l.due ? 'the Moon waits' : `ledger ${Math.min(l.interest, l.interestNeeded)}/${l.interestNeeded}`;
+}
+
 export function menuView(): string {
   const saved = loadRun();
   const p = S.profile;
+  setReckoningPaid(!!p.reckoningWon);
   const lessonsLeft = LESSONS.length - p.lessonsDone.length;
   const unlocked = UNLOCKS.filter((u) => p.unlocks.includes(unlockKey(u))).length;
   const chOpen = p.furthestNight >= CHALLENGE_UNLOCK_NIGHT;
   let i = 0;
   const items = [
-    saved ? dawnItem(i++, 'continue', 'continue', 'Continue', `Night ${saved.night} · ${HOUR_NAMES[saved.hour]}`, { primary: true }) : '',
+    saved ? dawnItem(i++, 'continue', 'continue', 'Continue', saved.reckoning ? `The Reckoning · ${RECKONING_NAMES[saved.hour]}` : `Night ${saved.night} · ${HOUR_NAMES[saved.hour]}`, { primary: true }) : '',
     dawnItem(i++, 'setup', 'new', 'New Run', 'satchel & Debt', { primary: !saved }),
     dawnItem(i++, 'daily', 'daily', 'Daily Moon', dailyNote(p)),
     dawnItem(i++, 'challenges', chOpen ? 'challengesOpen' : 'challengesLocked', 'Challenges', chOpen ? `${p.challengesWon.length}/${CHALLENGES.length} won` : `reach Night ${CHALLENGE_UNLOCK_NIGHT} to unlock`, { disabled: !chOpen }),
     dawnItem(i++, 'training', 'training', 'Training', lessonsLeft > 0 ? `${lessonsLeft} lesson${lessonsLeft > 1 ? 's' : ''} to go` : 'all lessons complete ✓'),
     dawnItem(i++, 'collection', 'collection', 'Collection', `${unlocked}/${UNLOCKS.length} unlocked`),
-    dawnItem(i++, 'records', 'records', 'Records', `${p.runs} runs · ${p.wins} wins`),
+    dawnItem(i++, 'records', 'records', 'Records', `${p.runs} runs · ${p.wins} wins${p.wins > 0 ? ` · ${ledgerWords()}` : ''}`),
     dawnItem(i++, 'help', 'rules', 'Rules', 'how a night is played'),
   ].join('');
   const boss = saved ? BOSSES_BY_ID[saved.bossId] : undefined;
@@ -95,7 +124,7 @@ export function menuView(): string {
         <p class="tag">A night-market roguelike of tiles, lines and lunar debt.</p>
       </header>
       <div class="dawn-talk">
-        ${moonArt()}
+        ${moonArt(p.reckoningWon ? 'paid' : 'smug')}
         ${talkBubbleHtml(saved?.night ?? 1)}
       </div>
       <nav class="dawn-nav" aria-label="Main menu">
@@ -182,7 +211,7 @@ export function setupView(): string {
       <div class="debts">${debts}</div>
       <div class="debt-rules">${chosenDebts.length ? chosenDebts.map((d) => `<span>• ${d.desc}</span>`).join('') : '<span>No extra rules.</span>'}</div>
       <div class="setup-go">
-        <input id="seedInput" placeholder="Seed (optional)" maxlength="16" value="${S.ui.seedInput}" />
+        <input id="seedInput" placeholder="Seed, or @MOON to practice" maxlength="16" value="${S.ui.seedInput}" />
         <button class="btn primary big" data-act="start">Begin the Night →</button>
       </div>
     </section>
@@ -390,7 +419,7 @@ export function recordsView(): string {
   } else if (tab === 'runs') {
     body = paged(p.history.map((h) => `<tr class="${h.won ? 'won' : ''}">
       <td>${new Date(h.date).toLocaleDateString()}</td><td>${SATCHEL_BY_ID[h.satchelId]?.name ?? h.satchelId}${h.challenge ? ` <small class="muted">· ${challengeName(h.challenge)}</small>` : ''}</td><td>${h.debt}</td>
-      <td>${h.won ? (h.endless ? `Won · endless to N${h.night}` : 'Won') : `Night ${h.night} · ${HOUR_NAMES[h.hour]}`}</td><td>${fmt(h.bestTally)}</td><td><code>${h.seed}</code></td></tr>`),
+      <td>${h.won ? (h.endless ? `Won · endless to N${h.night}` : h.reckoning === 'won' ? 'Won · Moon beaten' : h.reckoning === 'lost' ? 'Won · fell to the Moon' : 'Won') : `Night ${h.night} · ${HOUR_NAMES[h.hour]}`}</td><td>${fmt(h.bestTally)}</td><td><code>${h.seed}</code></td></tr>`),
       '<tr><th>Date</th><th>Satchel</th><th>Debt</th><th>Result</th><th>Best Tally</th><th>Seed</th></tr>', 'No runs yet. The Moon is waiting.');
   } else {
     body = `<div class="stat-tiles">
@@ -399,6 +428,7 @@ export function recordsView(): string {
         <div><label>Highest Debt won</label><b>${p.maxDebtWon || '—'}</b></div><div><label>Lessons</label><b>${p.lessonsDone.length}/${LESSONS.length}</b></div>
         <div><label>Achievements</label><b>${(p.achievements ?? []).length}/${ACHIEVEMENTS.length}</b></div>
       </div>
+      <section class="rec-ledger"><h3>The Moon's ledger</h3>${S.profile.reckoningWon ? '<div class="stamp-paid">PAID IN FULL</div>' : ''}${ledgerHtml()}<p class="muted">${ledgerNote()}</p></section>
       ${isPlaytestOwner() ? '<p><button class="btn" data-act="inbox">Playtest inbox</button></p>' : ''}
       <div class="danger">${S.ui.confirmReset
         ? `<p>Erase all unlocks, records and lesson progress? This can't be undone.</p>

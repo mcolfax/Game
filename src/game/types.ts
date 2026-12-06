@@ -177,6 +177,10 @@ export interface BossDef {
   fullLoom?: boolean;
   /** Your highest-level pattern scores at level 1. */
   eatsTopPattern?: boolean;
+  /** One of the Moon's own three rounds in the Reckoning (never drawn as a normal Collector). */
+  reckoning?: boolean;
+  /** Each Tally that leaves the round unpaid raises its debt by this fraction. */
+  compound?: number;
 }
 
 export type Phase = 'play' | 'reward' | 'shop' | 'gameover' | 'victory';
@@ -270,6 +274,10 @@ export interface RunState {
   satchelId: string;
   debt: number;
   endless: boolean;
+  /** True during the Reckoning, the Moon's three-round duel after a won run (see ledger.ts). */
+  reckoning?: boolean;
+  /** What the Moon last said during the Reckoning, kept so the screen can show it. */
+  moonSays?: string;
   mods: RunMods;
   /** Spirit and trinket ids not yet unlocked on this profile; they never appear in this run. */
   locked: string[];
@@ -307,6 +315,8 @@ export interface RunState {
   log: string[];
   tutorial?: string;
   stats: RunStats;
+  /** A practice run (seed "@FOG" etc.): jumped to one fight, and nothing is recorded. */
+  practice?: boolean;
   /** The Daily Moon's date (YYYY-MM-DD), when this is a daily run. */
   daily?: string;
   /** Set when a finished daily run beat the player's best for that day. */

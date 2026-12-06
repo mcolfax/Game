@@ -1754,6 +1754,12 @@
    "name": "The Masked Guest",
    "subject": "a sinister masked figure in a crooked top hat holding up a cracked mirror in front of its face, the mirror reflecting a twisted grin, purple and black",
    "proposed": true
+  },
+  {
+   "kind": "spirit",
+   "id": "usurer",
+   "name": "The Usurer",
+   "subject": "one large shiny gold coin with a square hole standing upright on its edge, leaning on a short stack of three smaller gold coins, a small cream ledger tag tied to the coin with red string"
   }
  ],
  "model": "recraftv4",

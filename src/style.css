@@ -92,7 +92,7 @@ b { font-weight: 700; }
 /* ---------- title ---------- */
 .screen.title { min-height: 100vh; display: grid; place-items: center; padding: 24px 16px; text-align: center; }
 .title-inner { max-width: 620px; }
-.moon-art { width: 150px; height: 150px; filter: drop-shadow(0 0 40px rgba(255, 217, 138, 0.45)); animation: float 6s ease-in-out infinite; }
+.moon-art { image-rendering: pixelated; width: 150px; height: 150px; filter: drop-shadow(0 0 40px rgba(255, 217, 138, 0.45)); animation: float 6s ease-in-out infinite; }
 .title h1 { font-size: clamp(2.4rem, 7vw, 4.2rem); margin: 8px 0 4px; font-weight: 800; letter-spacing: -0.02em; line-height: 1; }
 .title h1 span { color: var(--gold); font-style: italic; }
 .tag { color: var(--gold2); font-style: italic; margin: 8px 0 14px; }
@@ -732,7 +732,7 @@ html.staged .sheet.help { width: min(920px, 92%); }
   .hand { gap: 6px; flex-wrap: nowrap; }
 }
 
-/* =====================================================================
+/* ==============================================================
    v0.2 — spirits, editions, menus, training
    ===================================================================== */
 :root {
@@ -2249,7 +2249,7 @@ html[data-contrast] :focus-visible { outline: 3px solid #fff; outline-offset: 2p
 .rmark.rm-legendary { color: var(--rar-legendary); }
 .sp-chip .rmark, .info-glyph .rmark { font-size: 7px; padding: 1px 2px; right: -2px; top: -2px; }
 
-/* ======================= Chrome: Notched (see docs/design-language.md, "Chrome") =======================
+/* ======================= Chrome: Notched (see docs/design-language.md, "Chrome") ================
    Pixel-edged panels: flat fills, a 2px dark outline with the corner pixel cut out, a light bevel top-left and a dark one
    bottom-right, and a hard (never blurred) drop edge. Outlines are box-shadows, so they sit outside the layout box:
    surfaces that touch the stage edge keep 4px of padding around them. Specificity is raised with !important because the
@@ -2438,5 +2438,55 @@ html.stage-small .market-right .fortune.empty::after { content: 'Fortune'; margi
   .topbar:has(.sp-rack) .brand { font-size: 0; }
   .topbar:has(.sp-rack) .brand .brand-moon { font-size: 1.5rem; }
 }
+
+/* ---------- the Reckoning: the Moon's duel ---------- */
+.reck-bubble { position: relative; display: flex; align-items: center; gap: 10px; background: var(--panel); border: 1px solid var(--gold); border-radius: 12px; padding: 8px 12px; margin: 8px 0; text-align: left; }
+.reck-bubble .reck-face { flex: none; width: 45px; height: 45px; image-rendering: pixelated; }
+.reck-bubble .who { font-family: var(--mono); font-size: .6rem; letter-spacing: .12em; text-transform: uppercase; color: var(--gold); }
+.reck-bubble p { margin: 2px 0 0; font-family: var(--display); font-style: italic; font-size: .85rem; line-height: 1.28; }
+.market-head .reck-bubble { max-width: 640px; margin: 6px 0 0; }
+.ledger { display: grid; gap: 8px; max-width: 420px; margin: 14px auto 4px; text-align: left; }
+.ledger .lg-row { display: grid; grid-template-columns: 8.5rem 1fr 3.6rem; align-items: center; gap: 10px; font-family: var(--mono); font-size: .72rem; color: var(--muted); }
+.ledger .lg-row i { display: block; height: 8px; border-radius: 4px; background: var(--panel2); overflow: hidden; }
+.ledger .lg-row i b { display: block; height: 100%; background: linear-gradient(90deg, var(--gold), var(--gold2)); }
+.ledger .lg-row em { font-style: normal; text-align: right; color: var(--gold2); }
+.reck-btn { box-shadow: 0 0 22px #e8b04a66; }
+.screen.play > .reck-bubble { position: absolute; top: 72px; left: 50%; transform: translateX(-50%); width: min(560px, 42vw); margin: 0; z-index: 3; pointer-events: none; }
+
+.rec-ledger h3 { margin: 0 0 6px; font-family: var(--mono); font-size: .62rem; letter-spacing: .14em; text-transform: uppercase; color: var(--gold); font-weight: 600; }
+.rec-ledger { margin: 18px 0; text-align: left; }
+.rec-ledger .ledger { margin: 0 0 6px; }
+.rec-ledger { position: relative; }
+.stamp-paid { position: absolute; right: 0; top: 14px; transform: rotate(-6deg); border: 3px solid var(--chips); color: var(--chips); border-radius: 8px; padding: 1px 12px; font: 800 1.1rem var(--display); letter-spacing: .14em; background: #4cc7a012; }
+.ledger-note { margin: 4px 0 10px; text-align: center; }
+
+/* ---------- Market item types: a coloured ribbon on every card, and stalls grouped on labelled shelves ---------- */
+.t-trinket { --tc: #e8b04a; }
+.t-spirit { --tc: #9f94fc; }
+.t-tile { --tc: #f0e6cc; }
+.t-star { --tc: #3eeaed; }
+.t-pack { --tc: #e7478e; }
+.t-charter { --tc: #848b43; }
+.ware.t-trinket, .ware.t-spirit, .ware.t-tile, .ware.t-star, .ware.t-pack, .ware.t-charter { border-color: color-mix(in srgb, var(--tc) 80%, #000); }
+.ware-slot.open .ware { border-color: var(--gold2); }
+.ware-rib { align-self: stretch; margin: -10px -6px 2px; padding: 3px 4px; border-radius: 10px 10px 0 0; background: var(--tc); color: #14102a; font-family: var(--mono); font-size: 0.6rem; font-weight: 700; letter-spacing: 0.12em; text-transform: uppercase; }
+@media (max-width: 640px) { .ware-rib { margin: -8px -4px 2px; } }
+html.stage-small .ware-rib { margin: -6px -4px 1px; padding: 2px 4px; font-size: 0.55rem; }
+.stall-groups { display: flex; flex-wrap: wrap; justify-content: center; gap: 12px; }
+.stall-group { display: flex; flex-direction: column; gap: 6px; min-width: 0; border-left: 4px solid var(--tc); padding-left: 10px; }
+.stall-group h3 { margin: 0; display: flex; align-items: baseline; gap: 6px; flex-wrap: wrap; font-family: var(--mono); font-size: 0.66rem; letter-spacing: 0.1em; text-transform: uppercase; color: var(--muted); }
+.stall-group h3 .chip { background: var(--tc); color: #14102a; font-weight: 700; padding: 1px 7px; border-radius: 3px; }
+.stall-group h3 small { text-transform: none; letter-spacing: 0; font-size: 0.7rem; }
+html.staged .stall-groups { flex-wrap: nowrap; }
+html.staged .stall-group { flex: 0 1 auto; }
+html.staged .stall-group > .ware-row { flex-wrap: nowrap; justify-content: flex-start; }
+html.staged .stall-group .ware-slot { flex: 0 1 140px; min-width: 0; }
+html.stage-small .stall-groups { gap: 8px; }
+html.stage-small .stall-group { padding-left: 6px; gap: 3px; }
+html.stage-small .stall-group > .ware-row { gap: 8px; }
+/* Packs are a picture with the name printed over it, and sit on their own "Booster packs" shelf: no ribbon. */
+.ware.pack-card .ware-rib { display: none; }
+/* Headings take two lines in every group, so the cards below them line up whether or not the note wraps. */
+.stall-group h3 { min-height: 2.6em; align-content: flex-start; }
 
 /* Signature Tally effects are built in juice.ts as short-lived fixed elements; nothing to style here. */

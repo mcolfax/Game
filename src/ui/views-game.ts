@@ -3,7 +3,7 @@ import { CHALLENGE_BY_ID } from '../game/challenges';
 import type { BestTally, HourLog, PackOption, RunState, ShopItem, Tile } from '../game/types';
 import {
   activeBoss, isSealed, openCells, handSize, titheFor, targetFor, sellPrice, canSell, trinketSlots, spirits, spiritSlots,
-  checkBuy, price, spiritSellPrice, spiritUpgradeCost, MAX_SPIRIT_LEVEL, HOUR_NAMES, NIGHTS, ERASER_COST,
+  checkBuy, price, spiritSellPrice, spiritUpgradeCost, MAX_SPIRIT_LEVEL, HOUR_NAMES, RECKONING_NAMES, hourName, canReckon, NIGHTS, ERASER_COST,
   checkFortune, checkPick, fortuneSlots, itemCost, interestCap, PACKS, FORTUNE_SELL, checkCharter, canSkip, charterCost,
   canTally,
 } from '../game/run';
@@ -13,7 +13,7 @@ import { previewLines, fmt, projectTally } from '../game/scoring';
 import { PATTERNS, PATTERN_ORDER, patternValue } from '../game/patterns';
 import { TRINKET_BY_ID } from '../game/trinkets';
 import { SPIRIT_BY_ID } from '../game/spirits';
-import { BOSS_BY_ID, BOSS_TIPS } from '../game/bosses';
+import { BOSS_BY_ID, BOSS_TIPS, RECKONING_IDS } from '../game/bosses';
 import { SATCHEL_BY_ID, DEBTS } from '../game/satchels';
 import { EDITIONS } from '../game/editions';
 import { S } from './store';
@@ -26,8 +26,9 @@ import { TAG_BY_ID } from '../game/tags';
 import { tileHtml, trinketInfoHtml, trinketSlotHtml, spiritInfoHtml, ENH_INFO, SUIT_NAME, tileName, g, fortuneInfoHtml } from './components';
 import { moonArt, moonPath, moonPhaseSvg, type MoonMood } from './icons';
 import { failCause, failQuip, winQuip } from './moon-talk';
+import { ledgerStatus } from '../game/ledger';
 import { collectorExit } from './collector-lines';
-import { dailyReach, prettyDay, boardHtml as dailyBoardHtml, pauseModal, settingsModal, quickRefHtml, inboxModal } from './views-menu';
+import { ledgerSummary, dailyReach, prettyDay, boardHtml as dailyBoardHtml, pauseModal, settingsModal, quickRefHtml, inboxModal } from './views-menu';
 import { touchUI } from './input';
 import { playtestMode } from './playtest';
 import { esc } from './components';
@@ -63,8 +64,9 @@ export function moonProgress(r: RunState): { paid: number; total: number } {
  *  is stunned when you win and laughs when you lose. */
 export function moonMood(r: RunState | null): MoonMood {
   if (!r || r.tutorial) return 'smug';
-  if (r.phase === 'victory') return 'stunned';
+  if (r.phase === 'victory') return r.reckoning ? 'paid' : 'stunned';
   if (r.phase === 'gameover') return 'laugh';
+  if (r.reckoning) return 'reckoning';
   if (r.phase === 'play' && activeBoss(r)) return 'grin';
   return r.night <= 2 ? 'smug' : r.night <= 4 ? 'greedy' : r.night <= 6 ? 'impatient' : 'furious';
 }
@@ -85,6 +87,11 @@ export function topbar(r: RunState | null, inShop: boolean): string {
   </header>`;
 }
 
+/** What the Moon is saying in the Reckoning (kept on the run so rebuilding the screen never changes it). */
+export function moonBubble(r: RunState): string {
+  return r.reckoning && r.moonSays ? `<div class="reck-bubble" role="status">${moonArt(r.phase === 'victory' ? 'paid' : 'reckoning', 'moon-art reck-face')}<div><div class="who">The Moon</div><p>${esc(r.moonSays)}</p></div></div>` : '';
+}
+
 function hourCard(r: RunState): string {
   const boss = activeBoss(r);
   const tonight = BOSS_BY_ID[r.bossId];
@@ -93,9 +100,9 @@ function hourCard(r: RunState): string {
     ? `<div class="boss"><span class="bg">${collectorPic(boss.id, g(boss.glyph))}</span><div>${boss.finale ? '<small>The final Collector</small>' : ''}<b>${boss.name}</b><p>${boss.desc}</p></div></div>`
     : `<div class="boss-next" data-tip="collector:${tonight.id}">${collectorPic(tonight.id, g(tonight.glyph), 'sm')}<span>${tonight.finale ? 'Final Collector' : 'Collector'}: <b>${tonight.name}</b></span></div>`;
   return `<div class="hour-card ${boss ? 'is-boss' : ''} ${tonight?.finale ? 'is-finale' : ''}">
-    <div class="hc-top"><span class="night">Night ${r.night}<span>/${r.endless ? '∞' : NIGHTS}</span></span>
+    <div class="hc-top"><span class="night">${r.reckoning ? 'The Reckoning' : `Night ${r.night}<span>/${r.endless ? '∞' : NIGHTS}</span>`}</span>
       <span class="hour-dots" title="Round ${r.hour + 1} of 3">${[0, 1, 2].map((h) => `<i class="${h < r.hour ? 'done' : h === r.hour ? 'now' : ''}"></i>`).join('')}</span></div>
-    <div class="hour-name">${boss ? 'The Collector' : HOUR_NAMES[r.hour]}</div>
+    <div class="hour-name">${r.reckoning ? `Round ${r.hour + 1} of 3` : boss ? 'The Collector' : HOUR_NAMES[r.hour]}</div>
     ${collector}
   </div>
   ${skipButton(r)}`;
@@ -183,7 +190,7 @@ export function fortuneTray(r: RunState): string {
     const id = r.fortunes[i];
     if (!id) { slots.push('<div class="fortune empty" title="Empty Fortune slot"></div>'); continue; }
     const f = FORTUNE_BY_ID[id];
-    slots.push(`<button class="fortune grp-${f.group.toLowerCase()} ${S.ui.fortune === i ? 'open' : ''}" data-act="fortune" data-i="${i}" data-tip="fortune:${id}"><span class="fg ${artImg('fortune', id) ? 'fg-art' : ''}">${artImg('fortune', id) || g(f.glyph)}</span><span class="fn">${f.name}</span></button>`);
+    slots.push(`<button class="fortune grp-${f.group.toLowerCase()} ${S.ui.fortune === i ? 'open' : ''}" data-act="fortune" data-i="${i}" ${S.ui.fortune === i ? '' : `data-tip="fortune:${id}"`}><span class="fg ${artImg('fortune', id) ? 'fg-art' : ''}">${artImg('fortune', id) || g(f.glyph)}</span><span class="fn">${f.name}</span></button>`);
   }
   const open = S.ui.fortune >= 0 && r.fortunes[S.ui.fortune] ? S.ui.fortune : -1;
   let panel = '';
@@ -220,6 +227,13 @@ function rightPanel(r: RunState): string {
 /** Tonight's three rounds at a glance: what each one asks, and what the dawn tithe costs. */
 function tonightCard(r: RunState): string {
   const boss = BOSS_BY_ID[r.bossId];
+  if (r.reckoning) {
+    const rows = [0, 1, 2].map((h) => {
+      const state = h < r.hour ? 'done' : h === r.hour ? 'now' : '';
+      return `<li class="${state}"><span class="tn-mark">${state === 'done' ? '✓' : state === 'now' ? '▸' : ''}</span><span class="tn-name">${RECKONING_NAMES[h]}</span><b>${fmt(h === r.hour ? r.target : targetFor(r, r.night, h))}</b></li>`;
+    }).join('');
+    return `<section class="side-card tonight"><h4>The Reckoning <small>the Moon, in person</small></h4><ol class="tn-rounds">${rows}</ol><p class="tn-boss-desc">${boss.desc}</p></section>`;
+  }
   const rows = [0, 1, 2].map((h) => {
     const state = h < r.hour ? 'done' : h === r.hour ? 'now' : '';
     const label = h === 2 ? `<span class="tn-boss">${collectorPic(boss.id, g(boss.glyph), 'sm')} ${boss.name}</span>` : HOUR_NAMES[h];
@@ -356,8 +370,9 @@ function tallyRow(cls: string, label: string, value: number, pre: string, at: nu
 
 function rewardOverlay(r: RunState): string {
   const rw = r.reward!;
+  const reck = !!r.reckoning;
   const after = r.gold + rw.total;
-  const boss = r.hour === 2 ? BOSS_BY_ID[r.bossId] : undefined;
+  const boss = r.hour === 2 && !reck ? BOSS_BY_ID[r.bossId] : undefined;
   const key = `${r.seedText}.${r.night}.${r.hour}.${r.stats.tallies}`;
   if (tallyClock.key !== key) tallyClock = { key, t0: performance.now() };
   const elapsed = performance.now() - tallyClock.t0;
@@ -384,9 +399,10 @@ function rewardOverlay(r: RunState): string {
       <p class="rw-lift"><b>Their rule, lifted:</b> ${exit!.lifted}</p>
       <div class="rw-track"><div class="cap"><span>The eight nights</span><span>${r.night} paid</span></div>${moons}</div>
       <hr class="rw-rule">`
+      : reck ? `${moonBubble(r)}<h2>${RECKONING_NAMES[r.hour]} Settled</h2>`
       : `${r.tutorial ? '' : moonLedger(r)}<h2>${HOUR_NAMES[r.hour]} Settled</h2>`}
     <ul class="tally">${rows.join('')}</ul>
-    <button class="btn primary big" data-act="collect">${rw.tithe ? (after < rw.tithe ? 'Face the Moon' : 'Pay the Tithe') : 'To the Night Market'}</button>
+    <button class="btn primary big" data-act="collect">${reck && r.hour === 2 ? 'Collect Your Dawn' : rw.tithe ? (after < rw.tithe ? 'Face the Moon' : 'Pay the Tithe') : 'To the Night Market'}</button>
   </div></div>`;
 }
 
@@ -397,6 +413,7 @@ export function playView(r: RunState): string {
     ${topbar(r, false)}
     ${leftPanel(r)}
     ${boardHtml(r)}
+    ${r.phase === 'play' ? moonBubble(r) : ''}
     ${rightPanel(r)}
     ${handBar(r)}
     ${r.phase === 'reward' ? rewardOverlay(r) : ''}
@@ -449,13 +466,24 @@ function wareFace(item: ShopItem, r: RunState): { art: string; name: string; kin
   };
 }
 
+/** The type shown on each market card's ribbon (colour per type is in style.css). */
+const WARE_TYPE: Record<string, string> = { trinket: 'Trinket', spirit: 'Spirit', tile: 'Tile', star: 'Constellation', pack: 'Pack', charter: 'Charter' };
+/** Stalls are grouped on labelled shelves, one per kind of item. */
+const STALL_GROUPS: { kind: ShopItem['kind']; ty: string; title: string; note: string }[] = [
+  { kind: 'trinket', ty: 'trinket', title: 'Trinkets', note: 'Held effects' },
+  { kind: 'spirit', ty: 'spirit', title: 'Spirit Tiles', note: 'Join your bag' },
+  { kind: 'tile', ty: 'tile', title: 'Tiles', note: 'Join your bag' },
+  { kind: 'star', ty: 'star', title: 'Constellations', note: 'Level a pattern' },
+];
+
 /** One market slot: price tag, card, and (when selected) its details with the Buy button. */
 function wareSlot(key: string, face: { art: string; name: string; kind: string; cls: string; tip: string; detail: string }, cost: number, sold: boolean, buy: string, r: RunState): string {
   const open = S.ui.ware === key && !sold;
+  const ty = /\b(trinket|spirit|tile|star|pack|charter)-card\b/.exec(face.cls)?.[1] ?? '';
   return `<div class="ware-slot ${open ? 'open' : ''} ${sold ? 'sold' : ''}">
     <div class="price-tag ${sold ? '' : r.gold >= cost ? '' : 'short'}">${sold ? 'Sold' : cost === 0 ? 'Free' : `$${cost}`}</div>
-    <div class="ware ${face.cls}" role="button" tabindex="0" ${sold ? '' : `data-act="ware" data-i="${key}"`} ${face.tip && !open && !touchUI() ? `data-tip="${face.tip}"` : ''}>
-      <div class="ware-art">${face.art}</div>
+    <div class="ware ${face.cls} ${ty ? `t-${ty}` : ''}" role="button" tabindex="0" ${sold ? '' : `data-act="ware" data-i="${key}"`} ${face.tip && !open && !touchUI() ? `data-tip="${face.tip}"` : ''}>
+      ${ty ? `<div class="ware-rib">${WARE_TYPE[ty]}</div>` : ''}<div class="ware-art">${face.art}</div>
       <div class="ware-name">${face.name}</div>
       <div class="ware-kind">${face.kind}</div>
     </div>
@@ -611,19 +639,22 @@ function spiritRackHtml(r: RunState, inShop: boolean): string {
 }
 
 export function shopView(r: RunState): string {
-  const boss = r.hour === 2 ? BOSS_BY_ID[r.bossId] : null;
+  const boss = r.hour === 2 || r.reckoning ? BOSS_BY_ID[r.bossId] : null;
   const eraseCost = price(r, ERASER_COST);
   const goods = r.shop.map((it, i) => [it, i] as const);
-  const wares = goods.filter(([it]) => it.kind !== 'pack').map(([it, i]) => shopCard(it, i, r)).join('');
+  const wares = STALL_GROUPS.map((gr) => {
+    const cards = goods.filter(([it]) => it.kind === gr.kind).map(([it, i]) => shopCard(it, i, r)).join('');
+    return cards ? `<div class="stall-group t-${gr.ty}"><h3><span class="chip">${gr.title}</span><small>${gr.note}</small></h3><div class="ware-row">${cards}</div></div>` : '';
+  }).join('');
   const packs = goods.filter(([it]) => it.kind === 'pack').map(([it, i]) => shopCard(it, i, r)).join('');
-  const nextLabel = r.hour === 2 ? 'Face the Collector' : r.hour === 0 ? `Begin Night ${r.night}` : `Into ${HOUR_NAMES[r.hour]}`;
+  const nextLabel = r.reckoning ? (r.hour === 0 ? 'Face the Moon' : `Into ${hourName(r)}`) : r.hour === 2 ? 'Face the Collector' : r.hour === 0 ? `Begin Night ${r.night}` : `Into ${HOUR_NAMES[r.hour]}`;
   return `<div class="screen shop">
     ${topbar(r, true)}
     <div class="market">
       <div class="market-head">
         <div>
           <h1>The Night Market</h1>
-          <p class="sub">${touchUI() ? 'Tap' : 'Click'} anything for details. Everything has a price.</p>
+          ${r.reckoning && r.moonSays ? moonBubble(r) : `<p class="sub">${touchUI() ? 'Tap' : 'Click'} anything for details. Everything has a price.</p>`}
         </div>
         <div class="market-right">${fortuneTray(r)}<div class="purse" title="Interest: $1 per $5 held, up to $${interestCap(r)}">$${r.gold}</div></div>
       </div>
@@ -636,13 +667,13 @@ export function shopView(r: RunState): string {
             <button class="btn" data-act="bag">Bag (${r.bag.length})</button>
           </div>
           <div class="mkt-notes">
-            <div><span>Tithe at dawn</span><b>$${titheFor(r, r.night)}</b></div>
+            ${r.reckoning ? '' : `<div><span>Tithe at dawn</span><b>$${titheFor(r, r.night)}</b></div>`}
             ${boss ? `<div class="boss-warn"><span class="bw-head">${collectorPic(boss.id, g(boss.glyph))}<span class="bw-name">${boss.name}</span></span><small>${boss.desc}</small></div>` : ''}
             ${r.marketTags.length ? `<div class="market-tags"><span>Tags in play</span>${tagChips(r.marketTags)}</div>` : ''}
           </div>
         </aside>
         <div class="mkt-main">
-          <section class="mkt-shelf"><h3>Stalls</h3><div class="ware-row">${wares}</div></section>
+          <section class="mkt-shelf"><div class="stall-groups">${wares}</div></section>
           <div class="mkt-lower">
             <section class="mkt-shelf charter-shelf"><h3>Charter <small>lasts all run</small>${r.charters.length ? `<span class="charter-owned">${charterChips(r.charters)}</span>` : ''}</h3><div class="ware-row">${charterStall(r)}</div></section>
             ${packs ? `<section class="mkt-shelf"><h3>Booster packs</h3><div class="ware-row">${packs}</div></section>` : ''}
@@ -744,8 +775,52 @@ function paidMoons(): string {
 }
 
 export function endView(r: RunState): string {
+  if (r.reckoning) return reckEndView(r);
   if (r.phase !== 'victory') return lostEndView(r);
   return winEndView(r);
+}
+
+/** The end of the Reckoning: the Moon beaten, or the Moon collecting. */
+function reckEndView(r: RunState): string {
+  const won = r.phase === 'victory';
+  const sat = SATCHEL_BY_ID[r.satchelId];
+  const hours = (r.stats.hours ?? []).filter((h) => h.night === NIGHTS + 1);
+  const rows = [0, 1, 2].map((h) => {
+    const log = hours.find((x) => x.hour === h);
+    const paid = log?.paid ?? false;
+    return `<div class="${paid ? 'paid' : h === r.hour && !won ? 'short' : ''}"><dt>${RECKONING_NAMES[h]}</dt><span class="lead"></span><dd>${log ? `${fmt(log.score)} of ${fmt(log.target)}` : 'Not reached'}</dd></div>`;
+  }).join('');
+  return `<div class="screen end ${won ? 'won won-v2' : 'lost lost-v2'}">
+    <div class="sheet">
+      <div class="lost-hero">
+        ${moonArt(won ? 'paid' : 'laugh', 'moon-art lost-moon')}
+        <div class="lost-bubble" role="status"><div class="who">The Moon</div><p>${esc(r.moonSays ?? '')}</p></div>
+      </div>
+      <h1>${won ? 'Nothing Left Owed' : 'The Moon Collects'}</h1>
+      <p class="lost-reach">${won ? 'Principal, vig and penalty, paid' : `Fell in <b>${RECKONING_NAMES[r.hour]}</b>`} · ${sat.name}, Debt ${r.debt}</p>
+      <div class="lost-board">
+        <section class="stmt ${won ? 'paid-stmt' : ''}" aria-label="Statement of account">
+          <div class="st-head"><h2>The Reckoning<br>${won ? 'Closed' : 'Left open'}</h2><div class="stamp">${won ? 'PAID IN FULL' : 'UNPAID'}</div></div>
+          <dl class="st-rows">${rows}</dl>
+        </section>
+        <aside class="teach moonish">
+          ${moonArt(won ? 'paid' : 'reckoning', 'moon-art teach-moon')}
+          <h3>${won ? 'The ledger is closed' : 'The ledger stays open'}</h3>
+          <div class="sub">The Moon, in person</div>
+          <p class="tip">${won
+            ? 'You paid the principal, then the vig, then the penalty. Your Night 8 win stays on the books, and the Moon has nothing left to collect.'
+            : `${BOSS_TIPS[RECKONING_IDS[r.hour]] ?? r.stats.death} Your Night 8 win still counts, and the Moon will come again with your next win.`}</p>
+        </aside>
+      </div>
+      ${unlockedNowHtml()}
+      <div class="title-actions">
+        <button class="btn primary big" data-act="new-run">New Run</button>
+        <button class="btn" data-act="menu">Main Menu</button>
+        <button class="btn end-details-btn" data-act="run-details">Run details</button>
+      </div>
+      <div class="end-details">${runDetailsHtml(r)}</div>
+    </div>
+  </div>`;
 }
 
 /** The screen after the eight nights are paid: the Moon's one parting line, a stamped statement, and the finale Collector sent home. */
@@ -789,8 +864,10 @@ function winEndView(r: RunState): string {
       </div>
       ${r.daily ? dailyEndHtml(r) : ''}
       ${unlockedNowHtml()}
+      ${canReckon(r) && !S.profile.reckoningWon ? `<p class="muted ledger-note">${ledgerSummary()}</p>` : ''}
       <div class="title-actions">
-        <button class="btn primary big" data-act="endless">Keep Weaving (Endless) →</button>
+        ${canReckon(r) && ledgerStatus(S.profile).due ? '<button class="btn primary big reck-btn" data-act="reckoning">The Moon wants her interest →</button>' : ''}
+        <button class="btn ${canReckon(r) && ledgerStatus(S.profile).due ? '' : 'primary big'}" data-act="endless">Keep Weaving (Endless) →</button>
         <button class="btn" data-act="new-run">New Run</button>
         <button class="btn" data-act="retry">Retry Seed</button>
         <button class="btn" data-act="menu">Main Menu</button>
@@ -905,6 +982,7 @@ export function rulesHtml(): string {
     <li><b>Booster packs</b> in the Night Market let you choose one item (two from a Big pack): Fortunes, tiles, pattern levels or a Spirit Tile.</li>
     <li><b>Wax Seals</b> sit on a tile: ${SEAL_IDS.map((k) => `<b>${SEALS[k].name.split(' ')[0]}</b> (${SEALS[k].desc.replace(/\.$/, '')})`).join(', ')}.</li>
     <li><b>Editions</b> are rare variants of tiles and trinkets: Gilt (+40 Chips), Lacquered (+8 Mult), Moonlit (×1.5 Mult), Eclipse (scores again / +1 trinket slot).</li>
+    ${S.profile.wins > 0 ? `<li><b>The Moon's ledger</b>: every win adds interest, and the first win with each Satchel adds more. When the interest and Satchel bars are full (see Records), your next win ends with <b>the Reckoning</b>: three more rounds against the Moon herself, with a market between each. Losing costs you nothing, since the win is already on the books, and she returns with your next win.</li>` : ''}
   </ol>
   <h3>Patterns</h3>
   <ul class="help-patterns">${PATTERN_ORDER.map((id) => `<li><b>${PATTERNS[id].name}</b> — ${PATTERNS[id].rule}</li>`).join('')}</ul>`;
