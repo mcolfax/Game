@@ -11,6 +11,7 @@
 import type { RunState } from '../game/types';
 import { HOUR_NAMES } from '../game/run';
 import { betterDaily, type DailyResult } from '../game/daily';
+import { flushDiag, type DiagRecord } from './diag';
 
 /** Version label from package.json plus build date and commit (see vite.config.ts). */
 export const GAME_VERSION = typeof __APP_VERSION__ === 'string' ? `v${__APP_VERSION__} · ${__BUILD__}` : 'dev';
@@ -53,6 +54,7 @@ export function initPlaytest(changed: () => void): void {
       mode = 'off';
     } finally {
       onChange();
+      flushDiag(); // anything recorded while the store was still connecting
     }
   })();
 }
@@ -73,6 +75,41 @@ async function write(kind: 'runs' | 'notes', body: Record<string, unknown>): Pro
     if (e?.code === 'invalid_argument' || e?.code === 'not_granted' || e?.code === 'revoked') { mode = 'readonly'; onChange(); }
     return false;
   }
+}
+
+let touched = false;
+/**
+ * Diagnostics (errors, stutters, flickers, crashes; see diag.ts) go to playtest/<uid>/diag/<id>. The same rules as
+ * notes apply: the player can write their own, only the owner and editors can read. Unlike run summaries, the owner's
+ * own sessions are included: the developer's bugs are the ones to fix first.
+ * Returns false when there is no store (yet), so the collector keeps the record and retries.
+ */
+export async function sendDiag(rec: DiagRecord): Promise<boolean> {
+  if (mode === 'loading') return false;
+  if (!ctx || mode !== 'on') return true; // no store on this page (local dev, desktop): the record stays on the device only
+  try {
+    if (!touched) { await touchPlayer(ctx); touched = true; }
+    await ctx.db.doc(`playtest/${ctx.uid}/diag/${rec.session}-${rec.fp}-${rec.n}`).set(rec);
+    return true;
+  } catch (e: any) {
+    if (e?.code === 'invalid_argument' || e?.code === 'not_granted' || e?.code === 'revoked') { mode = 'readonly'; onChange(); return true; }
+    return false;
+  }
+}
+
+/** Owner only: how many diagnostics players have sent, newest first (for the inbox header). */
+export async function loadDiagSummary(): Promise<{ total: number; byKind: Record<string, number>; latest: DiagRecord[] } | null> {
+  if (!ctx?.owner) return null;
+  const players = await ctx.db.collection('playtest').get();
+  const all: DiagRecord[] = [];
+  await Promise.all(players.docs.map(async (p: any) => {
+    const snap = await ctx!.db.collection(`playtest/${p.id}/diag`).get();
+    for (const d of snap.docs) all.push(d.data() as DiagRecord);
+  }));
+  all.sort((a, b) => b.at - a.at);
+  const byKind: Record<string, number> = {};
+  for (const r of all) byKind[r.kind] = (byKind[r.kind] ?? 0) + 1;
+  return { total: all.length, byKind, latest: all.slice(0, 8) };
 }
 
 /** What the run looked like, in plain data (no names or personal details). */

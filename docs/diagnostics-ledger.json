@@ -1,0 +1,5 @@
+{
+  "_readme": "Triage ledger kept by the daily diagnostics task (see docs/diagnostics.md). One entry per fingerprint (`fp`). status: new | investigating | fixed | wontfix | cannot-repro. A `fixed` entry that is seen again with a newer version than fixedIn is a regression: reopen it.",
+  "lastCheckedAt": null,
+  "issues": {}
+}

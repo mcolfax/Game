@@ -43,8 +43,19 @@ import { startMarketSwirl } from './ui/swirl';
 import { runBoot, hideBoot, runStudio } from './ui/boot';
 import { startLoomBackground } from './ui/loom-bg';
 import { startMarketTextFit } from './ui/fit';
-import { initPlaytest, isPlaytestOwner, loadInbox, noteRunStart, sendFeedback, sendRunSummary, submitDaily, loadDailyBoard, hasBoard } from './ui/playtest';
+import { initDiag, crumb, noteRender, diagReport } from './ui/diag';
+import { initPlaytest, sendDiag, loadDiagSummary, runContext, GAME_VERSION, isPlaytestOwner, loadInbox, noteRunStart, sendFeedback, sendRunSummary, submitDaily, loadDailyBoard, hasBoard } from './ui/playtest';
 
+// Automatic diagnostics (errors, stutters, flickers, crashes): started first so that nothing below goes unseen.
+initDiag({
+  version: GAME_VERSION,
+  send: sendDiag,
+  context: () => ({
+    screen: S.screen, modal: S.ui.modal, fx: S.ui.fx, music: S.ui.music, muted: S.ui.muted, animating: S.ui.animating,
+    ...(S.run && !S.run.tutorial ? { run: runContext(S.run), hand: S.run.hand.length, bag: S.run.bag.length } : {}),
+    ...(S.run?.tutorial ? { tutorial: S.tut?.lessonId } : {}),
+  }),
+});
 setMuted(S.ui.muted);
 // Nothing is drawn until boot() at the bottom (the page's own splash shows until then).
 let booted = false;
@@ -250,6 +261,7 @@ let lastBase = '';
 
 function render() {
   if (!booted) return;
+  noteRender();
   syncMood();
   const r = S.run;
   if (S.screen === 'game' && r) {
@@ -828,6 +840,7 @@ function refreshInbox() {
   if (!isPlaytestOwner()) return;
   S.ui.inbox = 'loading';
   render();
+  loadDiagSummary().then((d) => { S.ui.diag = d; }, () => { S.ui.diag = null; });
   loadInbox().then((box) => { S.ui.inbox = box ?? 'error'; }, () => { S.ui.inbox = 'error'; }).finally(() => { if (S.screen === 'records') render(); });
 }
 
@@ -841,6 +854,7 @@ function refreshBoard(day = dailyKey()) {
 }
 
 function go(screen: Screen) {
+  crumb(`go ${screen}`);
   resetMenuTalk(); // the Moon starts quiet each time the menu opens
   if (screen === 'records' && S.screen !== 'records') queueMicrotask(() => { refreshInbox(); refreshBoard(); });
   S.screen = screen;
@@ -856,6 +870,7 @@ function leaveLesson() {
 
 function act(name: string, el: HTMLElement, e: Event) {
   const r = S.run;
+  crumb(`${name}${el.dataset.id ? ':' + el.dataset.id : ''} [${S.screen}${S.ui.modal ? '/' + S.ui.modal : ''}${r ? '/' + r.phase : ''}]`);
   switch (name) {
     // ---- menus
     case 'menu': S.ui.modal = null; leaveLesson(); go('menu'); break;
@@ -1213,7 +1228,7 @@ if (!S.profile.onboarded) S.ui.modal = 'welcome';
 // Hook for automated play-testing from the browser console / Playwright: always in dev, and in any build opened
 // with ?e2e (the viewport suite in tests/e2e drives the production build this way).
 if (import.meta.env.DEV || new URLSearchParams(location.search).has('e2e')) {
-  (window as unknown as Record<string, unknown>).__dttm = { S, render, musicState, newRun, rollShop, BOSS_BY_ID, makeSpiritTile, SPIRIT_BY_ID, FORTUNES };
+  (window as unknown as Record<string, unknown>).__dttm = { S, render, diagReport, musicState, newRun, rollShop, BOSS_BY_ID, makeSpiritTile, SPIRIT_BY_ID, FORTUNES };
 }
 
 startMarketSwirl();

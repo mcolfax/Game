@@ -90,6 +90,8 @@ export const S = {
     collectionPick: null as string | null,
     /** Playtest feedback form. */
     fb: { rating: 0, text: '', state: 'idle' as 'idle' | 'sending' | 'sent' | 'error' },
+    /** Owner's diagnostics summary (errors, stutters, flickers players hit). */
+    diag: null as null | { total: number; byKind: Record<string, number>; latest: import('./diag').DiagRecord[] },
     /** Owner's playtest inbox (Records screen). */
     inbox: null as null | 'loading' | 'error' | Inbox,
     /** The shared Daily Moon board for `boardDay`, when the page has one. */
