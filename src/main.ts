@@ -12,10 +12,10 @@ import {
   newRun, place, burn, applyTally, collectReward, buy, sell, reroll, leaveShop, eraseTile, moveTrinket,
   sellSpirit, upgradeSpirit, continueEndless, beginReckoning, gridFull, activeBoss,
   useFortune, sellFortune, pickPack, closePack, buyCharter, skipRound,
-  canTally, canPlace, landingCell, rollShop,
+  canTally, canPlace, landingCell, rollShop, makeSpiritTile,
 } from './game/run';
 import { reckLine, roundOpenKey, tallyKey, type ReckKey } from './ui/reckoning-talk';
-import { FORTUNE_BY_ID } from './game/fortunes';
+import { FORTUNE_BY_ID, FORTUNES } from './game/fortunes';
 import { TRINKET_BY_ID } from './game/trinkets';
 import { scoreTally, projectTally, fmt, type ScoreResult } from './game/scoring';
 import { PATTERNS, patternValue } from './game/patterns';
@@ -26,7 +26,7 @@ import { practiceTarget, beginPractice } from './game/practice';
 import { saveProfile, saveRun, loadRun, clearRun, recordRunEnd, markSeen, noteProgress, defaultProfile, checkProfileUnlocks, type UnlockNote } from './game/profile';
 import { lockedContent, isUnlocked, KIND_LABEL } from './game/unlocks';
 import { sfx, setMuted, preloadMusic, startMusic, ensureAudio, stopMusic, setMood, duckMusic, musicState, soundTest } from './ui/audio';
-import { shake, traceLine, callout, calloutBelow, coinBurst, paidStamp, hitPulse, fortuneCast, playMoonLedger, LINE_CELLS } from './ui/juice';
+import { shake, traceLine, callout, calloutBelow, coinBurst, paidStamp, hitPulse, spiritFx, trinketFx, editionFx, sealFx, goldSwipeFx, ghostFx, glassFx, xmultFx, fortuneCast, playMoonLedger, LINE_CELLS } from './ui/juice';
 import { startReveal, skipReveal, placeRevealFx } from './ui/pack-reveal';
 import { COLOR_ORDER } from './ui/colorblind';
 import { applyA11y, markRarity } from './ui/a11y';
@@ -271,7 +271,8 @@ function render() {
       break;
   }
   // Overlays that are open before and after this render keep their place: no replayed entrance, same scroll.
-  const sheetKey = (el: Element) => el.className;
+  // The pack reveal's classes come and go as it plays; the window is still the same one.
+  const sheetKey = (el: Element) => el.className.replace(/\b(revealing|jolt|fx-\w+)\b/g, '').replace(/\s+/g, ' ').trim();
   const openSheets = new Map<string, number>();
   app.querySelectorAll('.overlay > .sheet').forEach((el) => openSheets.set(sheetKey(el), el.scrollTop));
   const modal = modalHtml();
@@ -284,11 +285,16 @@ function render() {
   const base = document.createElement('div');
   base.append(next.content.cloneNode(true));
   base.querySelectorAll('.overlay').forEach((el) => el.remove());
+  // The Fortune tray changes on every open/close of a Fortune; it is swapped on its own so the screen around it does not redraw.
+  base.querySelectorAll('.fortune-tray').forEach((el) => el.remove());
   // The Moon drawings number their clip paths afresh on every draw; that alone is not a change.
   const baseKey = base.innerHTML.replace(/\bmp\d+c\b/g, 'mpc');
   const oldOverlays = Array.from(app.querySelectorAll('.overlay'));
-  if (lastBase === baseKey && oldOverlays.length && oldOverlays.length === nextOverlays.length) {
+  const oldTrays = Array.from(app.querySelectorAll('.fortune-tray')).filter((el) => !el.closest('.overlay'));
+  const nextTrays = Array.from(next.content.querySelectorAll('.fortune-tray')).filter((el) => !el.closest('.overlay'));
+  if (lastBase === baseKey && oldTrays.length === nextTrays.length && oldOverlays.length === nextOverlays.length && (oldOverlays.length || oldTrays.length)) {
     oldOverlays.forEach((el, i) => el.replaceWith(nextOverlays[i]));
+    oldTrays.forEach((el, i) => el.replaceWith(nextTrays[i]));
   } else {
     app.innerHTML = html + modal;
   }
@@ -339,6 +345,8 @@ function showTip(el: HTMLElement) {
   if (el.closest('.ware-slot') && (S.ui.ware !== null || S.ui.inspect === 'tap' || lastPointer !== 'mouse')) return hideTip();
   // A picked Spirit on the market table already shows its details card.
   if (el.closest('.sp-slot.open')) return hideTip();
+  // An opened Fortune shows its details in the panel under the tray; no second description on top of it.
+  if (el.closest('.fortune.open')) return hideTip();
   const html = tipContent(el.dataset.tip!, S.run);
   if (!html) return;
   tipRoot.innerHTML = html;
@@ -568,6 +576,7 @@ function doBurn() {
   S.ui.selected = [];
   tutEvent('burn');
   sfx.burn();
+  S.ui.justSpent = 'b';
   render();
 }
 
@@ -594,12 +603,37 @@ function bump(el: Element | null, cls = 'bump') {
 }
 
 /** Per-Tally animation state: which spirits have announced themselves, and whether we are ablaze. */
-const tallyFx = { called: new Set<number>(), trinkets: new Set<number>(), ablaze: false, need: 0 };
+const tallyFx = { called: new Set<number>(), trinkets: new Set<number>(), ablaze: false, need: 0, specials: 0 };
 
 function spiritAt(ev: ScoreEvent) {
   const r = S.run!;
   const t = ev.cell !== undefined ? r.grid[ev.cell] : ev.handTileId !== undefined ? r.hand.find((h) => h.id === ev.handTileId) : null;
   return t?.spirit ? t : null;
+}
+
+/**
+ * Signature animations for the things that are not a plain tile scoring: Spirit Tiles, Trinkets, editions,
+ * seals, repeats and ×Mult. The first two special beats of a Tally play in full, then they compress, and a
+ * very long Tally falls back to the plain pop so it never drags (q below).
+ */
+function specialFx(ev: ScoreEvent, target: Element | null, chipsEl: Element | null, multEl: Element | null, sp: ReturnType<typeof spiritAt>) {
+  const spiritBeat = !!sp && ev.tone !== 'info';
+  const trinketBeat = ev.trinketUid !== undefined && ev.tone !== 'info';
+  const edition = ev.fx?.startsWith('ed-') ? ev.fx.slice(3) : '';
+  const seal = ev.fx?.startsWith('seal-') ? ev.fx.slice(5) : '';
+  const money = ev.tone === 'gold' && ev.cell !== undefined && !seal && !spiritBeat;
+  const special = spiritBeat || trinketBeat || !!edition || !!seal || money || !!ev.again || ev.tone === 'xmult';
+  if (!special) return;
+  const n = tallyFx.specials++;
+  const q = n < 2 ? 1 : n < 12 ? 0.6 : 0;
+  if (q <= 0) return;
+  if (spiritBeat) spiritFx(target, SPIRIT_BY_ID[sp!.spirit!.id].rarity, q, chipsEl);
+  if (trinketBeat) trinketFx(target, ev.tone === 'chips' ? chipsEl : ev.tone === 'gold' ? $('#gold') : multEl, q);
+  if (edition) editionFx(target, edition, q, multEl, chipsEl);
+  if (seal) sealFx(target, seal, q);
+  if (money) goldSwipeFx(target, q);
+  if (ev.again) ghostFx(target?.querySelector('.tile') ?? target);
+  if (ev.tone === 'xmult') xmultFx(multEl);
 }
 
 function playEvent(ev: ScoreEvent, i: number) {
@@ -630,7 +664,8 @@ function playEvent(ev: ScoreEvent, i: number) {
       callout(target, SPIRIT_BY_ID[sp.spirit!.id].name, `rar-${SPIRIT_BY_ID[sp.spirit!.id].rarity}`);
       sfx.spirit();
     }
-    if (ev.text === 'Shattered!') { sfx.shatter(); shake(5); }
+    if (ev.text === 'Shattered!') { sfx.shatter(); shake(5); glassFx(target); }
+    specialFx(ev, target, chipsEl, multEl, sp);
     if (ev.tone === 'xmult') {
       const x = Number(/×([\d.]+)/.exec(ev.text)?.[1] ?? 1.5);
       shake(3 + x * 2);
@@ -699,6 +734,7 @@ async function doTally() {
   tallyFx.called.clear();
   tallyFx.trinkets.clear();
   tallyFx.ablaze = false;
+  tallyFx.specials = 0;
   tallyFx.need = Math.max(1, r.target - r.score);
   duckMusic(true);
   if (!res.events.length) {
@@ -758,6 +794,7 @@ async function doTally() {
   }
   tutEvent('tally');
   S.ui.lastTotal = res.total;
+  S.ui.justSpent = 't';
   S.ui.animating = false;
   render();
   const phase = r.phase as RunState['phase'];
@@ -1001,7 +1038,7 @@ document.addEventListener('click', (e) => {
   // Likewise a trinket on the rack: its description (and Sell / move buttons) closes when you click anywhere else.
   const awayFromTrinket = S.ui.openTrinket >= 0 && !target.closest('.trinket');
   if (awayFromTrinket) S.ui.openTrinket = -1;
-  const awayFromSpirit = S.ui.openSpirit >= 0 && !target.closest('.sp-slot');
+  const awayFromSpirit = S.ui.openSpirit >= 0 && !target.closest('.sp-slot, .sp-pop');
   if (awayFromSpirit) S.ui.openSpirit = -1;
   if (!el || (el as HTMLButtonElement).disabled) { if (awayFromWare || awayFromTrinket || awayFromSpirit) render(); return; }
   e.stopPropagation();
@@ -1156,7 +1193,7 @@ if (!S.profile.onboarded) S.ui.modal = 'welcome';
 // Hook for automated play-testing from the browser console / Playwright: always in dev, and in any build opened
 // with ?e2e (the viewport suite in tests/e2e drives the production build this way).
 if (import.meta.env.DEV || new URLSearchParams(location.search).has('e2e')) {
-  (window as unknown as Record<string, unknown>).__dttm = { S, render, musicState, newRun, rollShop, BOSS_BY_ID };
+  (window as unknown as Record<string, unknown>).__dttm = { S, render, musicState, newRun, rollShop, BOSS_BY_ID, makeSpiritTile, SPIRIT_BY_ID, FORTUNES };
 }
 
 startMarketSwirl();

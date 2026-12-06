@@ -221,6 +221,8 @@ export function startHour(run: RunState): void {
   run.target = targetFor(run, run.night, run.hour);
   run.talliesLeft = Math.max(1, BASE_TALLIES + run.mods.tallies + modSum(run, 'tallies') + (boss?.talliesMod ?? 0));
   run.burnsLeft = Math.max(0, BASE_BURNS + run.mods.burns + modSum(run, 'burns') + (boss?.burnsMod ?? 0));
+  run.talliesMax = run.talliesLeft;
+  run.burnsMax = run.burnsLeft;
   run.grid = Array(9).fill(null);
   run.hand = [];
   run.discard = [];

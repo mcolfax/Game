@@ -5,3 +5,5 @@ docs/balance-runs.json
 dist-single
 dist-e2e
 dist-e2e-touch
+dist-e2e-flicker
+dist-e2e-pad

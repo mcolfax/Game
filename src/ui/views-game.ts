@@ -137,13 +137,25 @@ export function projectionHtml(r: RunState, res?: { chips: number; mult: number;
     </div>${total}</div>`;
 }
 
-/** A row of small drawn marks (tally sticks, flames): what is left, at a glance. */
-function pips(n: number, cls: string, max = 8): string {
-  if (n <= 0) return '<em class="pip-none">none left</em>';
-  return n <= max ? `<i class="${cls}"></i>`.repeat(n) : `<i class="${cls}"></i><em>×${n}</em>`;
+/** Pixel sprites for what a round gives you: a tally stick per Tally, a flame per Burn. Spent ones stay as hollow sockets / ash. */
+const STICK = '<path class="o" d="M1 0h3v1h1v7h-1v1h-3v-1h-1v-7h1z"/><rect class="a" x="1" y="1" width="3" height="7"/><rect class="h" x="1" y="1" width="1" height="7"/><rect class="d" x="3" y="1" width="1" height="7"/>';
+const FLAME = '<path class="a" d="M3 0h1v2h1v2h1v3h-1v1h-3v-1h-1v-3h1v-2h1z"/><path class="h" d="M3 3h1v1h1v2h-1v1h-1v-1h-1v-2h1z"/>';
+function pip(kind: 'tally' | 'burn', on: boolean, just: boolean): string {
+  const vb = kind === 'tally' ? '0 0 5 9' : '0 0 7 9';
+  return `<svg class="pip pip-${kind} ${on ? 'on' : 'off'}${just ? ' just' : ''}" viewBox="${vb}" shape-rendering="crispEdges" aria-hidden="true">${kind === 'tally' ? STICK : FLAME}</svg>`;
+}
+/** A row of marks: left of max, drawn at a glance. Past 8 it shows one mark and ×n. `just` hops the sprite that was spent a moment ago. */
+function pips(left: number, max: number, kind: 'tally' | 'burn', just: boolean, cap = 8): string {
+  const m = Math.max(max, left);
+  const label = `${left} of ${m}`;
+  if (m > cap) return `<span class="pip-row" role="img" aria-label="${label}">${pip(kind, left > 0, false)}<em>×${left}</em></span>`;
+  const marks = Array.from({ length: m }, (_, i) => pip(kind, i < left, just && i === left)).join('');
+  return `<span class="pip-row" role="img" aria-label="${label}">${marks}${left <= 0 ? '<em class="pip-none">none left</em>' : ''}</span>`;
 }
 
 function leftPanel(r: RunState): string {
+  const spent = S.ui.justSpent;
+  S.ui.justSpent = ''; // the hop plays once, on the first draw after the spend
   const f = Math.min(1, r.score / Math.max(1, r.target));
   return `<aside class="panel left ${r.hour === 2 ? 'boss-hour' : ''}">
     ${hourCard(r)}
@@ -154,8 +166,8 @@ function leftPanel(r: RunState): string {
     </div>
     ${projectionHtml(r)}
     <div class="counters ledger-rows">
-      <div title="Tallies left: each one scores the Loom"><label>Tallies</label><span class="pips">${pips(r.talliesLeft, 'pip-tally')}</span><b class="c-tally">${r.talliesLeft}</b></div>
-      <div title="Burns left: swap out tiles from your hand"><label>Burns</label><span class="pips">${pips(r.burnsLeft, 'pip-burn')}</span><b class="c-burn">${r.burnsLeft}</b></div>
+      <div title="Tallies left: each one scores the Loom"><label>Tallies</label><span class="pips">${pips(r.talliesLeft, r.talliesMax ?? r.talliesLeft, 'tally', spent === 't')}</span><b class="c-tally">${r.talliesLeft}</b></div>
+      <div title="Burns left: swap out tiles from your hand"><label>Burns</label><span class="pips">${pips(r.burnsLeft, r.burnsMax ?? r.burnsLeft, 'burn', spent === 'b')}</span><b class="c-burn">${r.burnsLeft}</b></div>
       <div class="money-row">
         <div title="Your gold"><label>Purse</label><b class="c-gold" id="gold">$${r.gold}</b></div>
         <div class="tithe-cell ${r.gold < titheFor(r, r.night) ? 'short' : ''}" title="Paid to the Moon at dawn, after the Collector's round${r.gold < titheFor(r, r.night) ? '. Your purse cannot cover it yet.' : ''}"><label>Tithe</label><b>$${titheFor(r, r.night)}</b></div>
@@ -178,7 +190,7 @@ export function fortuneTray(r: RunState): string {
     const id = r.fortunes[i];
     if (!id) { slots.push('<div class="fortune empty" title="Empty Fortune slot"></div>'); continue; }
     const f = FORTUNE_BY_ID[id];
-    slots.push(`<button class="fortune grp-${f.group.toLowerCase()} ${S.ui.fortune === i ? 'open' : ''}" data-act="fortune" data-i="${i}" data-tip="fortune:${id}"><span class="fg ${artImg('fortune', id) ? 'fg-art' : ''}">${artImg('fortune', id) || g(f.glyph)}</span><span class="fn">${f.name}</span></button>`);
+    slots.push(`<button class="fortune grp-${f.group.toLowerCase()} ${S.ui.fortune === i ? 'open' : ''}" data-act="fortune" data-i="${i}" ${S.ui.fortune === i ? '' : `data-tip="fortune:${id}"`}><span class="fg ${artImg('fortune', id) ? 'fg-art' : ''}">${artImg('fortune', id) || g(f.glyph)}</span><span class="fn">${f.name}</span></button>`);
   }
   const open = S.ui.fortune >= 0 && r.fortunes[S.ui.fortune] ? S.ui.fortune : -1;
   let panel = '';
@@ -454,13 +466,24 @@ function wareFace(item: ShopItem, r: RunState): { art: string; name: string; kin
   };
 }
 
+/** The type shown on each market card's ribbon (colour per type is in style.css). */
+const WARE_TYPE: Record<string, string> = { trinket: 'Trinket', spirit: 'Spirit', tile: 'Tile', star: 'Constellation', pack: 'Pack', charter: 'Charter' };
+/** Stalls are grouped on labelled shelves, one per kind of item. */
+const STALL_GROUPS: { kind: ShopItem['kind']; ty: string; title: string; note: string }[] = [
+  { kind: 'trinket', ty: 'trinket', title: 'Trinkets', note: 'Held effects' },
+  { kind: 'spirit', ty: 'spirit', title: 'Spirit Tiles', note: 'Join your bag' },
+  { kind: 'tile', ty: 'tile', title: 'Tiles', note: 'Join your bag' },
+  { kind: 'star', ty: 'star', title: 'Constellations', note: 'Level a pattern' },
+];
+
 /** One market slot: price tag, card, and (when selected) its details with the Buy button. */
 function wareSlot(key: string, face: { art: string; name: string; kind: string; cls: string; tip: string; detail: string }, cost: number, sold: boolean, buy: string, r: RunState): string {
   const open = S.ui.ware === key && !sold;
+  const ty = /\b(trinket|spirit|tile|star|pack|charter)-card\b/.exec(face.cls)?.[1] ?? '';
   return `<div class="ware-slot ${open ? 'open' : ''} ${sold ? 'sold' : ''}">
     <div class="price-tag ${sold ? '' : r.gold >= cost ? '' : 'short'}">${sold ? 'Sold' : cost === 0 ? 'Free' : `$${cost}`}</div>
-    <div class="ware ${face.cls}" role="button" tabindex="0" ${sold ? '' : `data-act="ware" data-i="${key}"`} ${face.tip && !open && !touchUI() ? `data-tip="${face.tip}"` : ''}>
-      <div class="ware-art">${face.art}</div>
+    <div class="ware ${face.cls} ${ty ? `t-${ty}` : ''}" role="button" tabindex="0" ${sold ? '' : `data-act="ware" data-i="${key}"`} ${face.tip && !open && !touchUI() ? `data-tip="${face.tip}"` : ''}>
+      ${ty ? `<div class="ware-rib">${WARE_TYPE[ty]}</div>` : ''}<div class="ware-art">${face.art}</div>
       <div class="ware-name">${face.name}</div>
       <div class="ware-kind">${face.kind}</div>
     </div>
@@ -604,7 +627,7 @@ function spiritRackHtml(r: RunState, inShop: boolean): string {
     const lvl = t.spirit!.level;
     const open = inShop && S.ui.openSpirit === t.id;
     const upCost = spiritUpgradeCost(t, r.mods.priceAdd);
-    const pop = open ? `<div class="sp-pop">${spiritTileInfo(t)}
+    const pop = open ? `<div class="ware-pop sp-pop">${spiritTileInfo(t)}
       <div class="tip-actions">
         ${lvl < MAX_SPIRIT_LEVEL ? `<button class="btn ${r.gold >= upCost ? 'primary' : ''}" data-act="upgrade" data-id="${t.id}" ${r.gold >= upCost ? '' : 'disabled'}>Upgrade to Lv ${lvl + 1} · $${upCost}</button>` : '<button class="btn" disabled>Max level</button>'}
         <button class="btn" data-act="sell-spirit" data-id="${t.id}">Sell $${spiritSellPrice(t)}</button>
@@ -619,7 +642,10 @@ export function shopView(r: RunState): string {
   const boss = r.hour === 2 || r.reckoning ? BOSS_BY_ID[r.bossId] : null;
   const eraseCost = price(r, ERASER_COST);
   const goods = r.shop.map((it, i) => [it, i] as const);
-  const wares = goods.filter(([it]) => it.kind !== 'pack').map(([it, i]) => shopCard(it, i, r)).join('');
+  const wares = STALL_GROUPS.map((gr) => {
+    const cards = goods.filter(([it]) => it.kind === gr.kind).map(([it, i]) => shopCard(it, i, r)).join('');
+    return cards ? `<div class="stall-group t-${gr.ty}"><h3><span class="chip">${gr.title}</span><small>${gr.note}</small></h3><div class="ware-row">${cards}</div></div>` : '';
+  }).join('');
   const packs = goods.filter(([it]) => it.kind === 'pack').map(([it, i]) => shopCard(it, i, r)).join('');
   const nextLabel = r.reckoning ? (r.hour === 0 ? 'Face the Moon' : `Into ${hourName(r)}`) : r.hour === 2 ? 'Face the Collector' : r.hour === 0 ? `Begin Night ${r.night}` : `Into ${HOUR_NAMES[r.hour]}`;
   return `<div class="screen shop">
@@ -647,7 +673,7 @@ export function shopView(r: RunState): string {
           </div>
         </aside>
         <div class="mkt-main">
-          <section class="mkt-shelf"><h3>Stalls</h3><div class="ware-row">${wares}</div></section>
+          <section class="mkt-shelf"><div class="stall-groups">${wares}</div></section>
           <div class="mkt-lower">
             <section class="mkt-shelf charter-shelf"><h3>Charter <small>lasts all run</small>${r.charters.length ? `<span class="charter-owned">${charterChips(r.charters)}</span>` : ''}</h3><div class="ware-row">${charterStall(r)}</div></section>
             ${packs ? `<section class="mkt-shelf"><h3>Booster packs</h3><div class="ware-row">${packs}</div></section>` : ''}

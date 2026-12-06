@@ -103,19 +103,19 @@ export function scoreTally(run: RunState): ScoreResult {
 
   const scoreTile = (tile: Tile, face: Face, cell: number, line: LineResult) => {
     ctx.addChips(tileChips(tile), { cell });
-    if (tile.seal === 'gold' && !plain && !ctx.paidOnce.has(`s${tile.id}`)) { ctx.paidOnce.add(`s${tile.id}`); ctx.addGold(2, { cell }); }
+    if (tile.seal === 'gold' && !plain && !ctx.paidOnce.has(`s${tile.id}`)) { ctx.paidOnce.add(`s${tile.id}`); ctx.addGold(2, { cell, fx: 'seal-gold' }); }
     if (!plain) switch (tile.enh) {
       case 'inked': ctx.addChips(20, { cell }); break;
       case 'ember': ctx.addMult(4, { cell }); break;
-      case 'glass': ctx.xMult(1.5, { cell }); glassScored.add(tile.id); break;
+      case 'glass': ctx.xMult(1.5, { cell, fx: 'glass' }); glassScored.add(tile.id); break;
       case 'gilded':
         if (!ctx.paidOnce.has(`g${tile.id}`)) { ctx.paidOnce.add(`g${tile.id}`); ctx.addGold(1, { cell }); }
         break;
     }
     if (!plain) switch (tile.edition) {
-      case 'gilt': ctx.addChips(40, { cell }); break;
-      case 'lacquer': ctx.addMult(8, { cell }); break;
-      case 'moonlit': ctx.xMult(1.5, { cell }); break;
+      case 'gilt': ctx.addChips(40, { cell, fx: 'ed-gilt' }); break;
+      case 'lacquer': ctx.addMult(8, { cell, fx: 'ed-lacquer' }); break;
+      case 'moonlit': ctx.xMult(1.5, { cell, fx: 'ed-moonlit' }); break;
     }
     if (tile.spirit && !boss?.noSpirits) SPIRIT_BY_ID[tile.spirit.id].onScored?.(ctx, tile, cell, line);
     for (const s of spirits) s.def.aura?.(ctx, s.tile, s.cell, tile, cell);
@@ -157,7 +157,15 @@ export function scoreTally(run: RunState): ScoreResult {
         + (!plain && tile.seal === 'vermilion' ? 1 : 0)
         + trinkets.reduce((a, { def }) => a + (def.retriggerTile?.(tile, face, cell) ?? 0), 0)
         + spirits.reduce((a, s) => a + (s.def.retrigger?.(s.tile, s.cell, tile, cell) ?? 0), 0);
-      for (let k = 0; k < times; k++) scoreTile(tile, face, cell, res);
+      for (let k = 0; k < times; k++) {
+        const n0 = events.length;
+        scoreTile(tile, face, cell, res);
+        if (k > 0) {
+          for (let j = n0; j < events.length; j++) events[j].again = true;
+          // The first repeat gets its own signature: the Eclipse moon, or the Vermilion stamp.
+          if (k === 1 && n0 < events.length && !events[n0].fx && !plain) events[n0].fx = tile.edition === 'eclipse' ? 'ed-eclipse' : tile.seal === 'vermilion' ? 'seal-vermilion' : undefined;
+        }
+      }
     });
 
     for (const s of spirits) s.def.onLine?.(ctx, s.tile, s.cell, res);

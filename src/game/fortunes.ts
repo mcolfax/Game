@@ -129,11 +129,11 @@ export const FORTUNES: FortuneDef[] = [
   },
   {
     id: 'sand_glass', name: 'Sand Glass', glyph: '⌛', group: 'Omen', desc: '+1 Tally this round.', playOnly: true,
-    use: (run) => { run.talliesLeft++; return '+1 Tally'; },
+    use: (run) => { run.talliesMax = (run.talliesMax ?? run.talliesLeft) + 1; run.talliesLeft++; return '+1 Tally'; },
   },
   {
     id: 'kindling', name: 'Kindling', glyph: '⸙', group: 'Omen', desc: '+2 Burns this round.', playOnly: true,
-    use: (run) => { run.burnsLeft += 2; return '+2 Burns'; },
+    use: (run) => { run.burnsMax = (run.burnsMax ?? run.burnsLeft) + 2; run.burnsLeft += 2; return '+2 Burns'; },
   },
   {
     id: 'lantern_call', name: 'Lantern Call', glyph: '✺', group: 'Omen', desc: 'A random common Spirit Tile joins your bag (needs a free Spirit slot).',
