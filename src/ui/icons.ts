@@ -126,6 +126,7 @@ export function scaleSet(f: number, paid = false, land = false): void {
     el.classList.add('is-paid');
   }
   el.style.setProperty('--a1', `${a1}deg`);
+  el.setAttribute('aria-label', `${Math.round(t * 100)}% of the debt repaid`);
   const pan = el.querySelector<HTMLElement>('.ps-pan.l');
   const pile = pan?.querySelector<HTMLElement>('.ps-pile');
   if (!pan || !pile) return;
@@ -154,6 +155,7 @@ export function scaleBreak(): void {
   el.classList.remove('strain', 'is-paid', 'moving');
   void el.offsetWidth;
   el.classList.add('broke');
+  el.setAttribute('aria-label', 'The debt scale broke: the round is overpaid');
 }
 
 let moonUid = 0;
