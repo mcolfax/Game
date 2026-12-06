@@ -23,6 +23,7 @@ import { randomSeedText } from './game/rng';
 import { dailyKey, dailySeed, dailyLocked } from './game/daily';
 import { evaluateAchievements, type AchDef } from './game/achievements';
 import { practiceTarget, beginPractice } from './game/practice';
+import { announce, enhanceDialogs, markFocus, restoreFocus, trapTab } from './ui/dialogs';
 import { saveProfile, saveRun, loadRun, clearRun, recordRunEnd, markSeen, noteProgress, defaultProfile, checkProfileUnlocks, type UnlockNote } from './game/profile';
 import { lockedContent, isUnlocked, KIND_LABEL } from './game/unlocks';
 import { sfx, setMuted, preloadMusic, startMusic, ensureAudio, stopMusic, setMood, duckMusic, musicState, soundTest } from './ui/audio';
@@ -100,6 +101,7 @@ function toast(html: string, kind: 'info' | 'hint' | 'ability' | 'unlock' | 'ach
   toastQueue.push(() => {
     const el = document.createElement('div');
     el.className = `toast t-${kind}`;
+    if (kind !== 'hint') announce(html);
     el.innerHTML = `<div>${html}</div><button class="x" aria-label="Dismiss">✕</button>`;
     let gone = false;
     const remove = () => {
@@ -268,6 +270,7 @@ let lastBase = '';
 
 function render() {
   if (!booted) return;
+  const focusMark = markFocus(app);
   noteRender();
   syncMood();
   const r = S.run;
@@ -325,6 +328,8 @@ function render() {
     el.parentElement!.classList.add('steady');
     el.scrollTop = top;
   });
+  enhanceDialogs(app);
+  restoreFocus(app, focusMark);
   hideTip();
   showHeld(); // a description being held stays up across the redraw
   const fbText = $<HTMLTextAreaElement>('#fbText');
@@ -700,6 +705,7 @@ function playEvent(ev: ScoreEvent, i: number) {
     if (banner && ev.pattern) {
       const v = patternValue(ev.pattern, S.run!.levels[ev.pattern]);
       banner.innerHTML = `<b>${PATTERNS[ev.pattern].name}</b> <span class="c">+${v.chips}</span> <span class="m">+${v.mult}</span>`;
+      announce(`${PATTERNS[ev.pattern].name}, plus ${v.chips} chips, plus ${v.mult} mult`);
       bump(banner, 'show');
     }
     bump($('[data-act="patterns"]'), 'flash');
@@ -793,6 +799,7 @@ async function doTally() {
   if (!res.events.length) {
     const banner = $('#banner');
     if (banner) { banner.innerHTML = '<b>Nothing woven…</b>'; bump(banner, 'show'); }
+    announce('Nothing woven');
     sfx.error();
     await sleep(700 / sp);
   }
@@ -816,12 +823,14 @@ async function doTally() {
   document.querySelectorAll('.lit').forEach((e) => e.classList.remove('lit'));
   const totalEl = $('#cmTotal');
   const ratio = res.total / Math.max(1, r.target - r.score);
+  const paid0 = r.score + res.total >= r.target;
   if (totalEl) {
     totalEl.textContent = `= ${fmt(res.total)}`;
     totalEl.classList.toggle('big', ratio >= 1);
     totalEl.classList.toggle('huge', ratio >= 3);
     bump(totalEl, 'show');
   }
+  announce(`Tally ${fmt(res.total)}. Score ${fmt(r.score + res.total)} of ${fmt(r.target)}${paid0 ? '. Debt paid' : ''}`);
   sfx.total();
   if (ratio >= 1) shake(ratio >= 3 ? 9 : 5);
   await sleep(350 / sp);
@@ -1187,6 +1196,7 @@ document.addEventListener('click', (e) => { if (swallowClick) { swallowClick = f
 // The browser's own drag (images, text) would fight the pointer drag above.
 app.addEventListener('dragstart', (e) => e.preventDefault());
 window.addEventListener('keydown', (e) => {
+  if (trapTab(e, app)) return;
   if ((e.target as HTMLElement).tagName === 'TEXTAREA' && e.key !== 'Escape') return;
   if ((e.target as HTMLElement).tagName === 'INPUT') {
     if (e.key === 'Enter') startRun();

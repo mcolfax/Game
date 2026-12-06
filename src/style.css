@@ -2506,3 +2506,8 @@ html.stage-small .stall-group > .ware-row { gap: 8px; }
 .stall-group h3, html.stage-small .stall-group h3 { flex-direction: column; align-items: center; gap: 2px; text-align: center; }
 .stall-group > .ware-row, html.staged .stall-group > .ware-row { justify-content: center; }
 html.staged .stall-group .ware-slot { flex: 0 1 150px; }
+
+/* Screen-reader-only live region (see ui/dialogs.ts), and a visible focus ring for any control that has none of its own. */
+#sr-live { position: absolute; width: 1px; height: 1px; margin: -1px; padding: 0; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0; }
+:where(button, [role="button"], a, input, textarea, select, [tabindex]):focus-visible { outline: 2px solid var(--gold); outline-offset: 2px; }
+.sheet:focus { outline: none; }
