@@ -83,4 +83,37 @@ describe('no flicker', () => {
     expect(kept === total || kept === 0).toBe(true);
     await page.context().close();
   });
+
+  it('a Tally plays without the screen being rebuilt between lines (only at its start and its end)', async () => {
+    const ctx = await srv.browser.newContext({ viewport: { width: 1280, height: 800 }, deviceScaleFactor: 1 });
+    const page = await ctx.newPage();
+    await page.goto(`${srv.url}/?e2e`);
+    await page.keyboard.press('Space');
+    await page.waitForSelector('[data-act="settings"]', { timeout: 60_000 });
+    if (await page.$('[data-act="skip-welcome"]')) await page.click('[data-act="skip-welcome"]');
+    await page.click('[data-act="setup"]');
+    await page.click('[data-act="start"]');
+    await page.waitForSelector('.handbar');
+    await page.addStyleTag({ content: '#toast-root, #coach-root { display: none !important; }' });
+    for (let i = 0; i < 9; i++) {
+      await page.locator('[data-act="hand"]').first().click({ force: true });
+      await page.locator(`[data-act="cell"][data-i="${i}"]`).click({ force: true });
+      await page.waitForTimeout(120);
+    }
+    await page.mouse.move(2, 2);
+    await page.evaluate(() => {
+      const w = window as unknown as { __lines: number; __rebuilds: string[] };
+      w.__lines = 0; w.__rebuilds = [];
+      new MutationObserver((ms) => ms.forEach((m) => { if (m.type === 'attributes' && (m.target as HTMLElement).dataset.line && (m.target as HTMLElement).classList.contains('lit')) w.__lines++; })).observe(document.body, { subtree: true, attributes: true, attributeFilter: ['class'] });
+      new MutationObserver((ms) => ms.forEach((m) => { if (m.type === 'childList' && (m.target as HTMLElement).id === 'app') w.__rebuilds.push(`${Math.round(performance.now())}ms, lines lit so far: ${w.__lines}`); })).observe(document.getElementById('app')!, { childList: true });
+    });
+    await page.keyboard.press('Space'); // Tally
+    await page.waitForSelector('.cm-total.show, .reward, [data-act="collect"]', { timeout: 40_000 }).catch(() => null);
+    await page.waitForTimeout(1500);
+    const { lines, rebuilds } = await page.evaluate(() => { const w = window as unknown as { __lines: number; __rebuilds: string[] }; return { lines: w.__lines, rebuilds: w.__rebuilds }; });
+    expect(lines, 'the Tally should have lit at least one line').toBeGreaterThan(0);
+    const mid = rebuilds.filter((r) => { const n = Number(/lines lit so far: (\d+)/.exec(r)?.[1]); return n > 1; });
+    expect(mid, `the screen was rebuilt part-way through the Tally: ${rebuilds.join(' | ')}`).toEqual([]);
+    await ctx.close();
+  });
 });
