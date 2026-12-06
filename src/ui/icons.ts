@@ -1,5 +1,6 @@
 import type { Suit } from '../game/types';
 import { artUrl } from './art';
+import { S } from './store';
 
 /** The Moon's moods (src/assets/art/moon/<mood>.webp); views pick one with moonMood(). */
 export type MoonMood = 'smug' | 'greedy' | 'impatient' | 'furious' | 'grin' | 'stunned' | 'laugh' | 'reckoning' | 'reckoning1' | 'reckoning2' | 'paid';
@@ -76,6 +77,15 @@ export function moonPath(f: number, cx = 50, cy = 50, r = 40): string {
  *  when the sprites are missing (the caller falls back to the Moon). Pixel art lives in src/assets/art/scale/. */
 let scaleAngle = 13;
 let scalePaidShown = false;
+const PILE_MAX = 21;
+/** Where loose coin i sits in the left pan, in sprite pixels from the pan's apex: rows of 6, 5, 4, 3, 2, 1 stacked on the dish. */
+function pileXY(i: number): [number, number] {
+  let r = 0, n = 6, rest = i;
+  while (rest >= n && n > 1) { rest -= n; n--; r++; }
+  return [Math.round(((rest - (n - 1) / 2) * 3.2 - 1.5) * 10) / 10, 11 - 2 * (r + 1)];
+}
+const pileCount = (t: number, paid: boolean) => paid ? PILE_MAX : t <= 0.004 ? 0 : Math.min(PILE_MAX, Math.ceil(t * PILE_MAX));
+const pileCoin = (i: number, delay = -1) => { const [x, y] = pileXY(i); return `<i class="ps-c${delay >= 0 ? ' new' : ''}" style="--x:${x};--y:${y}${delay > 0 ? `;--d:${delay}ms` : ''}"></i>`; };
 export function scaleHtml(f: number, paid: boolean): string {
   const u = (k: string) => artUrl('scale', k);
   if (!u('post') || !u('beam') || !u('pan') || !u('weight')) return '';
@@ -83,8 +93,8 @@ export function scaleHtml(f: number, paid: boolean): string {
   const a1 = paid ? -5 : Math.round((1 - t) * 130) / 10;
   const a0 = scaleAngle;
   scaleAngle = a1;
-  const stage = paid ? 5 : t <= 0.004 ? 0 : Math.max(1, Math.min(5, Math.ceil(t * 5 - 0.001)));
-  const coins = stage > 0 ? `<img class="ps-coins" src="${u('coins-' + stage) ?? ''}" alt="" draggable="false">` : '';
+  const n = pileCount(t, paid);
+  const coins = Array.from({ length: n }, (_, i) => pileCoin(i)).join('');
   if (!paid) scalePaidShown = false;
   const rock = paid && !scalePaidShown;   // the swing past level plays once, not again on the redraw after it
   if (rock) scalePaidShown = true;
@@ -92,19 +102,19 @@ export function scaleHtml(f: number, paid: boolean): string {
   return `<span class="pscale ${paid ? 'is-paid' : ''} ${moving ? 'moving' : ''}" style="--a0:${a0}deg;--a1:${a1}deg" role="img" aria-label="${Math.round(t * 100)}% of the debt repaid">
     <img class="ps-post" src="${u('post')}" alt="" draggable="false">
     <span class="ps-arm"><img class="ps-beam" src="${u('beam')}" alt="" draggable="false">
-      <span class="ps-pan l" data-stage="${stage}"><img src="${u('pan')}" alt="" draggable="false">${coins}</span>
+      <span class="ps-pan l" data-n="${n}"><img src="${u('pan')}" alt="" draggable="false"><span class="ps-pile">${coins}</span></span>
       <span class="ps-pan r"><img src="${u('pan')}" alt="" draggable="false"><img src="${u('weight')}" alt="" draggable="false"></span>
     </span></span>`;
 }
 
-/** Move the scale on screen to f (0..1 of the debt repaid) without redrawing the panel: the beam eases to its new angle and the
- *  coin heap in the left pan grows a step when it passes one. With `paid` it plays the swing past level. Used while a Tally plays. */
-export function scaleSet(f: number, paid = false): void {
+/** Move the scale on screen to f (0..1 of the debt repaid) without redrawing the panel: the beam eases to its new angle and loose
+ *  coins land in the left pan to match (`land`: wait for the gold flying in from a scoring beat first). With `paid` it plays the swing
+ *  past level. Used while a Tally plays. */
+export function scaleSet(f: number, paid = false, land = false): void {
   const el = document.querySelector<HTMLElement>('.pscale');
   if (!el) return;
   const t = Math.max(0, Math.min(1, f));
   const a1 = paid ? -5 : Math.round((1 - t) * 130) / 10;
-  const stage = paid ? 5 : t <= 0.004 ? 0 : Math.max(1, Math.min(5, Math.ceil(t * 5 - 0.001)));
   el.style.setProperty('--a0', `${scaleAngle}deg`);
   scaleAngle = a1;
   el.classList.remove('moving');
@@ -116,18 +126,34 @@ export function scaleSet(f: number, paid = false): void {
     el.classList.add('is-paid');
   }
   el.style.setProperty('--a1', `${a1}deg`);
-  const pan = el.querySelector('.ps-pan.l');
-  if (!pan) return;
-  const have = Number(pan.getAttribute('data-stage') ?? '0');
-  if (have === stage) return;
-  pan.setAttribute('data-stage', String(stage));
-  let img = pan.querySelector<HTMLImageElement>('img.ps-coins');
-  if (stage === 0) { img?.remove(); return; }
-  const url = artUrl('scale', 'coins-' + stage);
-  if (!url) return;
-  if (!img) { img = document.createElement('img'); img.className = 'ps-coins'; img.alt = ''; img.draggable = false; pan.appendChild(img); }
-  img.src = url;
-  img.classList.remove('heap-up'); void img.offsetWidth; img.classList.add('heap-up');
+  const pan = el.querySelector<HTMLElement>('.ps-pan.l');
+  const pile = pan?.querySelector<HTMLElement>('.ps-pile');
+  if (!pan || !pile) return;
+  const have = pile.children.length, want = pileCount(t, paid);
+  if (want < have) { for (let i = have; i > want; i--) pile.lastElementChild?.remove(); }
+  else if (want > have) {
+    const wait = land && document.documentElement.dataset.motion === 'full' ? 480 / (S.ui.speed || 1) : 0;
+    pile.insertAdjacentHTML('beforeend', Array.from({ length: want - have }, (_, k) => pileCoin(have + k, Math.round(wait + k * 45))).join(''));
+  }
+  pan.setAttribute('data-n', String(want));
+}
+
+/** Strain on the scale as an overpayment climbs: 0 is calm, 1 shakes hard (a little more is the last second before it breaks). */
+export function scaleStrain(amp: number): void {
+  const el = document.querySelector<HTMLElement>('.pscale');
+  if (!el) return;
+  const a = Math.max(0, Math.min(1.6, amp));
+  el.style.setProperty('--amp', a.toFixed(2));
+  el.classList.toggle('strain', a > 0.02);
+}
+
+/** The scale gives way: the beam cracks, snaps off the post and falls with both pans. */
+export function scaleBreak(): void {
+  const el = document.querySelector<HTMLElement>('.pscale');
+  if (!el) return;
+  el.classList.remove('strain', 'is-paid', 'moving');
+  void el.offsetWidth;
+  el.classList.add('broke');
 }
 
 let moonUid = 0;

@@ -2541,3 +2541,30 @@ html:not([data-motion="full"]) .pscale, html:not([data-motion="full"]) .pscale *
 html.stage-small .pscale { --u: 1px; }
 html.stage-small .panel.left .ledger .ledger-nums { flex: 1; }
 html.stage-small .panel.left .ledger { display: flex; flex-direction: row; justify-content: center; align-items: center; gap: 8px; margin: 2px auto 0; max-width: none; text-align: center; }
+
+/* Loose gold piling up in the debt scale's left pan, and the scale breaking under a huge overpayment. */
+.pscale .ps-pile { position: absolute; left: 0; top: 0; width: 0; height: 0; }
+.pscale .ps-c { position: absolute; left: calc(var(--x) * var(--u)); top: calc(var(--y) * var(--u)); width: calc(3 * var(--u)); height: calc(2 * var(--u)); border-radius: var(--u); background: linear-gradient(#ffe39a, #e8b04a 60%, #9a6a1c); box-shadow: 0 0 0 1px #4a2e08; }
+.pscale .ps-c.new { animation: ps-drop 0.18s ease-out backwards; animation-delay: var(--d, 0ms); }
+@keyframes ps-drop { 0% { opacity: 0; transform: translateY(calc(var(--u) * -5)); } 100% { opacity: 1; transform: none; } }
+.pscale.strain { --amp: 0; filter: drop-shadow(0 0 calc(4px + var(--amp) * 8px) #ffd98acc) brightness(calc(1 + var(--amp) * 0.25)); animation: ps-strain 0.09s linear infinite alternate; }
+@keyframes ps-strain {
+  0% { translate: calc(var(--u) * -1.1 * var(--amp)) calc(var(--u) * 0.4 * var(--amp)); }
+  50% { translate: calc(var(--u) * 0.9 * var(--amp)) calc(var(--u) * -0.6 * var(--amp)); }
+  100% { translate: calc(var(--u) * 1.2 * var(--amp)) calc(var(--u) * 0.3 * var(--amp)); }
+}
+.pscale.broke .ps-arm { animation: ps-snap 1.5s ease-in both; }
+.pscale.broke .ps-pan { animation: ps-snap-pan 1.5s ease-in both; }
+.pscale.broke::after { content: ''; position: absolute; inset: -10px; background: radial-gradient(circle, #fffbe6cc, transparent 65%); animation: ps-flash 0.7s ease-out both; pointer-events: none; }
+@keyframes ps-snap {
+  0% { rotate: var(--a1); translate: 0 0; opacity: 1; }
+  16% { rotate: -25deg; translate: 0 0; opacity: 1; }
+  100% { rotate: -190deg; translate: calc(var(--u) * -26) calc(var(--u) * 46); opacity: 0; }
+}
+@keyframes ps-snap-pan {
+  0% { rotate: calc(var(--a1) * -1); }
+  16% { rotate: 25deg; }
+  100% { rotate: 190deg; }
+}
+html:not([data-motion="full"]) .pscale.broke .ps-arm { display: none; }
+html:not([data-motion="full"]) .pscale.strain { animation: none; }
