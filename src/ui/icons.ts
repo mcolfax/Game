@@ -75,6 +75,7 @@ export function moonPath(f: number, cx = 50, cy = 50, r = 40): string {
  *  the beam levelling as you pay. When the round is paid it swings past level and settles with the coin side heavier. Returns ''
  *  when the sprites are missing (the caller falls back to the Moon). Pixel art lives in src/assets/art/scale/. */
 let scaleAngle = 13;
+let scalePaidShown = false;
 export function scaleHtml(f: number, paid: boolean): string {
   const u = (k: string) => artUrl('scale', k);
   if (!u('post') || !u('beam') || !u('pan') || !u('weight')) return '';
@@ -83,14 +84,50 @@ export function scaleHtml(f: number, paid: boolean): string {
   const a0 = scaleAngle;
   scaleAngle = a1;
   const stage = paid ? 5 : t <= 0.004 ? 0 : Math.max(1, Math.min(5, Math.ceil(t * 5 - 0.001)));
-  const coins = stage > 0 ? `<img src="${u('coins-' + stage) ?? ''}" alt="" draggable="false">` : '';
-  const moving = Math.abs(a0 - a1) > 0.05 || paid;
+  const coins = stage > 0 ? `<img class="ps-coins" src="${u('coins-' + stage) ?? ''}" alt="" draggable="false">` : '';
+  if (!paid) scalePaidShown = false;
+  const rock = paid && !scalePaidShown;   // the swing past level plays once, not again on the redraw after it
+  if (rock) scalePaidShown = true;
+  const moving = Math.abs(a0 - a1) > 0.05 || rock;
   return `<span class="pscale ${paid ? 'is-paid' : ''} ${moving ? 'moving' : ''}" style="--a0:${a0}deg;--a1:${a1}deg" role="img" aria-label="${Math.round(t * 100)}% of the debt repaid">
     <img class="ps-post" src="${u('post')}" alt="" draggable="false">
     <span class="ps-arm"><img class="ps-beam" src="${u('beam')}" alt="" draggable="false">
-      <span class="ps-pan l"><img src="${u('pan')}" alt="" draggable="false">${coins}</span>
+      <span class="ps-pan l" data-stage="${stage}"><img src="${u('pan')}" alt="" draggable="false">${coins}</span>
       <span class="ps-pan r"><img src="${u('pan')}" alt="" draggable="false"><img src="${u('weight')}" alt="" draggable="false"></span>
     </span></span>`;
+}
+
+/** Move the scale on screen to f (0..1 of the debt repaid) without redrawing the panel: the beam eases to its new angle and the
+ *  coin heap in the left pan grows a step when it passes one. With `paid` it plays the swing past level. Used while a Tally plays. */
+export function scaleSet(f: number, paid = false): void {
+  const el = document.querySelector<HTMLElement>('.pscale');
+  if (!el) return;
+  const t = Math.max(0, Math.min(1, f));
+  const a1 = paid ? -5 : Math.round((1 - t) * 130) / 10;
+  const stage = paid ? 5 : t <= 0.004 ? 0 : Math.max(1, Math.min(5, Math.ceil(t * 5 - 0.001)));
+  el.style.setProperty('--a0', `${scaleAngle}deg`);
+  scaleAngle = a1;
+  el.classList.remove('moving');
+  el.classList.add('live');
+  if (paid) {
+    scalePaidShown = true;
+    el.classList.remove('is-paid');
+    void el.offsetWidth;
+    el.classList.add('is-paid');
+  }
+  el.style.setProperty('--a1', `${a1}deg`);
+  const pan = el.querySelector('.ps-pan.l');
+  if (!pan) return;
+  const have = Number(pan.getAttribute('data-stage') ?? '0');
+  if (have === stage) return;
+  pan.setAttribute('data-stage', String(stage));
+  let img = pan.querySelector<HTMLImageElement>('img.ps-coins');
+  if (stage === 0) { img?.remove(); return; }
+  const url = artUrl('scale', 'coins-' + stage);
+  if (!url) return;
+  if (!img) { img = document.createElement('img'); img.className = 'ps-coins'; img.alt = ''; img.draggable = false; pan.appendChild(img); }
+  img.src = url;
+  img.classList.remove('heap-up'); void img.offsetWidth; img.classList.add('heap-up');
 }
 
 let moonUid = 0;

@@ -118,6 +118,28 @@ export function coinBurst(el: Element | null, count = 14) {
   }
 }
 
+/** Gold flying from a scoring beat into the left pan of the debt scale: n small coins that arc over and drop in as the heap grows. */
+export function scaleFeed(from: Element | null, n = 1) {
+  const pan = document.querySelector('.pscale .ps-pan.l img');
+  if (!from || !pan || reducedMotion()) return;
+  const a = from.getBoundingClientRect(), b = pan.getBoundingClientRect();
+  const x0 = a.left + a.width / 2, y0 = a.top + a.height / 2, x1 = b.left + b.width / 2, y1 = b.top + b.height * 0.45;
+  for (let i = 0; i < Math.min(3, n); i++) {
+    const c = document.createElement('div');
+    c.className = 'coin-p';
+    c.style.width = c.style.height = '8px';
+    c.style.left = `${x0}px`;
+    c.style.top = `${y0}px`;
+    document.body.appendChild(c);
+    const dx = x1 - x0 + (Math.random() - 0.5) * 12, dy = y1 - y0;
+    const up = -(24 + Math.random() * 22);
+    c.animate(
+      [{ transform: 'translate(-50%,-50%) scale(.6)', opacity: 0 }, { transform: `translate(calc(-50% + ${dx * 0.5}px), calc(-50% + ${up}px)) scale(1)`, opacity: 1, offset: 0.4 }, { transform: `translate(calc(-50% + ${dx}px), calc(-50% + ${dy}px)) scale(.8)`, opacity: 1, offset: 0.92 }, { transform: `translate(calc(-50% + ${dx}px), calc(-50% + ${dy}px)) scale(.3)`, opacity: 0 }],
+      { duration: (520 + Math.random() * 160) / (S.ui.speed || 1), delay: i * 70, easing: 'cubic-bezier(.3,.6,.5,1)', fill: 'backwards' },
+    ).onfinish = () => c.remove();
+  }
+}
+
 /** Stamp "PAID" over the ledger. */
 export function paidStamp() {
   const ledger = document.querySelector('.ledger');

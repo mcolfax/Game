@@ -26,7 +26,8 @@ import { practiceTarget, beginPractice } from './game/practice';
 import { saveProfile, saveRun, loadRun, clearRun, recordRunEnd, markSeen, noteProgress, defaultProfile, checkProfileUnlocks, type UnlockNote } from './game/profile';
 import { lockedContent, isUnlocked, KIND_LABEL } from './game/unlocks';
 import { sfx, setMuted, preloadMusic, startMusic, ensureAudio, stopMusic, setMood, duckMusic, musicState, soundTest } from './ui/audio';
-import { shake, traceLine, callout, calloutBelow, coinBurst, paidStamp, hitPulse, spiritFx, trinketFx, editionFx, sealFx, wildFx, transformFx, growFx, tollFx, goldSwipeFx, ghostFx, glassFx, xmultFx, fortuneCast, playMoonLedger, LINE_CELLS } from './ui/juice';
+import { scaleSet } from './ui/icons';
+import { shake, scaleFeed, traceLine, callout, calloutBelow, coinBurst, paidStamp, hitPulse, spiritFx, trinketFx, editionFx, sealFx, wildFx, transformFx, growFx, tollFx, goldSwipeFx, ghostFx, glassFx, xmultFx, fortuneCast, playMoonLedger, LINE_CELLS } from './ui/juice';
 import { startReveal, skipReveal, placeRevealFx } from './ui/pack-reveal';
 import { COLOR_ORDER } from './ui/colorblind';
 import { applyA11y, markRarity } from './ui/a11y';
@@ -652,7 +653,7 @@ function bump(el: Element | null, cls = 'bump') {
 }
 
 /** Per-Tally animation state: which spirits have announced themselves, and whether we are ablaze. */
-const tallyFx = { called: new Set<number>(), trinkets: new Set<number>(), ablaze: false, need: 0, specials: 0 };
+const tallyFx = { called: new Set<number>(), trinkets: new Set<number>(), ablaze: false, need: 0, specials: 0, running: 0 };
 
 function spiritAt(ev: ScoreEvent) {
   const r = S.run!;
@@ -742,6 +743,14 @@ function playEvent(ev: ScoreEvent, i: number) {
   }
   if (chipsEl) { chipsEl.textContent = fmt(ev.chips); if (ev.tone === 'chips' || ev.tone === 'pattern') bump(chipsEl); }
   if (multEl) { multEl.textContent = fmt(ev.mult); if (ev.tone !== 'chips') bump(multEl); }
+  // The debt scale takes the running Tally as it builds: its beam levels and gold lands in the left pan.
+  const run = S.run;
+  if (run && ev.tone !== 'info') {
+    const now = ev.chips * ev.mult, was = tallyFx.running;
+    tallyFx.running = now;
+    scaleSet((run.score + now) / Math.max(1, run.target));
+    if (now > was) scaleFeed(ev.tone === 'chips' || ev.tone === 'pattern' ? chipsEl : multEl, Math.max(1, Math.min(3, Math.ceil(((now - was) / Math.max(1, run.target)) * 12))));
+  }
   // On fire: this Tally alone already pays what is left of the hour.
   if (!tallyFx.ablaze && tallyFx.need > 0 && ev.chips * ev.mult >= tallyFx.need) {
     tallyFx.ablaze = true;
@@ -751,14 +760,16 @@ function playEvent(ev: ScoreEvent, i: number) {
   }
 }
 
-async function countUp(el: HTMLElement | null, from: number, to: number, ms: number) {
+async function countUp(el: HTMLElement | null, from: number, to: number, ms: number, onStep?: (v: number) => void) {
   if (!el) return;
   const start = performance.now();
   return new Promise<void>((res) => {
     const step = (now: number) => {
       const k = Math.min(1, (now - start) / ms);
       const e = 1 - Math.pow(1 - k, 3);
-      el.textContent = fmt(Math.floor(from + (to - from) * e));
+      const v = Math.floor(from + (to - from) * e);
+      el.textContent = fmt(v);
+      onStep?.(v);
       if (k < 1) requestAnimationFrame(step);
       else res();
     };
@@ -789,6 +800,7 @@ async function doTally() {
   tallyFx.ablaze = false;
   tallyFx.specials = 0;
   tallyFx.need = Math.max(1, r.target - r.score);
+  tallyFx.running = 0;
   duckMusic(true);
   if (!res.events.length) {
     const banner = $('#banner');
@@ -826,8 +838,9 @@ async function doTally() {
   if (ratio >= 1) shake(ratio >= 3 ? 9 : 5);
   await sleep(350 / sp);
   // A longer count-up for bigger Tallies builds anticipation.
-  await countUp($<HTMLElement>('#score'), r.score, r.score + res.total, Math.min(1400, 600 + 250 * Math.log2(1 + ratio)) / sp);
+  await countUp($<HTMLElement>('#score'), r.score, r.score + res.total, Math.min(1400, 600 + 250 * Math.log2(1 + ratio)) / sp, (v) => scaleSet(v / Math.max(1, r.target)));
   const paid = r.score + res.total >= r.target;
+  scaleSet((r.score + res.total) / Math.max(1, r.target), paid);
   if (paid) {
     paidStamp();
     coinBurst($('#score'), ratio >= 3 ? 24 : 14);

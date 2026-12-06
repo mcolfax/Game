@@ -2527,6 +2527,11 @@ html.staged .stall-group .ware-slot { flex: 0 1 150px; }
 .pscale.is-paid .ps-arm { animation: ps-arm-paid 1.2s ease-out both; }
 .pscale.is-paid .ps-pan { animation: ps-pan-paid 1.2s ease-out both; }
 .pscale.is-paid::after { content: ''; position: absolute; inset: -8px; background: radial-gradient(circle, #ffe9a866, transparent 65%); animation: ps-flash 1.1s ease-out both; pointer-events: none; }
+/* Live updates while a Tally plays: the beam eases to each new angle, and the coin heap pops when it grows a step. */
+.pscale.live .ps-arm { transition: rotate 0.35s cubic-bezier(.3, .9, .3, 1); }
+.pscale.live .ps-pan { transition: rotate 0.35s cubic-bezier(.3, .9, .3, 1); }
+.pscale .heap-up { animation: ps-heap 0.28s ease-out; transform-origin: 50% 100%; }
+@keyframes ps-heap { 0% { transform: translateY(calc(var(--u) * 2)) scale(.9, .6); } 60% { transform: translateY(calc(var(--u) * -1)) scale(1.04, 1.08); } 100% { transform: none; } }
 @keyframes ps-arm { from { rotate: var(--a0); } to { rotate: var(--a1); } }
 @keyframes ps-pan { from { rotate: calc(var(--a0) * -1); } to { rotate: calc(var(--a1) * -1); } }
 @keyframes ps-arm-paid { 0% { rotate: var(--a0); } 30% { rotate: -9deg; } 55% { rotate: -2deg; } 75% { rotate: -6.5deg; } 100% { rotate: -5deg; } }
@@ -2534,4 +2539,5 @@ html.staged .stall-group .ware-slot { flex: 0 1 150px; }
 @keyframes ps-flash { 0% { opacity: 0; } 15% { opacity: 1; } 100% { opacity: 0; } }
 html:not([data-motion="full"]) .pscale, html:not([data-motion="full"]) .pscale * , html:not([data-motion="full"]) .pscale::after { animation: none !important; }
 html.stage-small .pscale { --u: 1px; }
+html.stage-small .panel.left .ledger .ledger-nums { flex: 1; }
 html.stage-small .panel.left .ledger { display: flex; flex-direction: row; justify-content: center; align-items: center; gap: 8px; margin: 2px auto 0; max-width: none; text-align: center; }
