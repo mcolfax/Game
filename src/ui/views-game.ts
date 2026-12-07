@@ -671,7 +671,7 @@ export function shopView(r: RunState): string {
       <div class="market-head">
         <div>
           <h1>The Night Market</h1>
-          ${r.reckoning && r.moonSays ? moonBubble(r) : `${merchantBubble()}<p class="sub">${touchUI() ? 'Tap' : 'Click'} anything for details. Everything has a price.</p>`}
+          ${r.reckoning && r.moonSays ? moonBubble(r) : `<p class="sub">${touchUI() ? 'Tap' : 'Click'} anything for details. Everything has a price.</p>`}
         </div>
         <div class="market-right">${fortuneTray(r)}<div class="purse" title="Interest: $1 per $5 held, up to $${interestCap(r)}">$${r.gold}</div></div>
       </div>
@@ -688,6 +688,7 @@ export function shopView(r: RunState): string {
             ${boss ? `<div class="boss-warn"><span class="bw-head">${collectorPic(boss.id, g(boss.glyph))}<span class="bw-name">${boss.name}</span></span><small>${boss.desc}</small></div>` : ''}
             ${r.marketTags.length ? `<div class="market-tags"><span>Tags in play</span>${tagChips(r.marketTags)}</div>` : ''}
           </div>
+          ${r.reckoning ? '' : merchantBubble()}
         </aside>
         <div class="mkt-main">
           <section class="mkt-shelf"><div class="stall-groups">${wares}</div></section>

@@ -40,4 +40,16 @@ describe('Night Market descriptions', () => {
     const lost = await page.evaluate(() => [...document.querySelectorAll('.screen.shop .ware-slot, .screen.shop .btn')].filter((el) => !(el as unknown as { __kept?: boolean }).__kept).length);
     expect(lost).toBe(0);
   }, 120_000);
+
+  it('clicking wares updates the market in place (no whole-screen rebuild)', async () => {
+    const page = await marketPage(s);
+    await page.evaluate(() => { for (const el of document.querySelectorAll('.screen.shop *')) (el as unknown as { __kept: boolean }).__kept = true; });
+    const n = await page.evaluate(() => document.querySelectorAll('.screen.shop *').length);
+    for (const i of [0, 1, 4, 0]) {
+      await page.locator('.screen.shop [data-act="ware"]').nth(i).click({ force: true });
+      const lost = await page.evaluate(() => [...document.querySelectorAll('.screen.shop img, .screen.shop .ware-slot, .screen.shop .mkt-main')].filter((el) => !(el as unknown as { __kept?: boolean }).__kept).map((e) => e.className || e.tagName));
+      expect(lost, `after clicking ware ${i + 1}`).toEqual([]);
+    }
+    expect(n).toBeGreaterThan(50);
+  }, 120_000);
 });

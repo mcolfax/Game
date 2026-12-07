@@ -325,9 +325,15 @@ function render() {
     // (a Fortune's details box is lifted out of its tray by popfit, so it is not swapped with it: take it away here)
     app.querySelectorAll(':scope > .fortune-panel').forEach((el) => el.remove());
     oldTrays.forEach((el, i) => el.replaceWith(nextTrays[i]));
+  } else if (S.screen === 'game' && r?.phase === 'shop' && lastScreenKind === 'game:shop' && !oldOverlays.length && !nextOverlays.length) {
+    // The market: update the page in place instead of rebuilding it, so the stalls' art is not torn down and reloaded and no
+    // looping effect restarts on every click (rebuilding the whole screen showed as a flicker).
+    app.querySelectorAll(':scope > .ware-pop, :scope > .fortune-panel').forEach((el) => el.remove()); // (popfit lifts these out of the page)
+    morphChildren(app, next.content);
   } else {
     app.innerHTML = html + modal;
   }
+  lastScreenKind = S.screen === 'game' && r ? `game:${r.phase}` : S.screen;
   lastBase = baseKey;
   app.querySelectorAll('.overlay > .sheet').forEach((el) => {
     const top = openSheets.get(sheetKey(el));
@@ -364,6 +370,24 @@ function render() {
 /** Update an open window in place: the dimmed, blurred backdrop and the sheet stay the same elements, and only what is
  *  inside the sheet is swapped. Replacing the whole window re-creates its backdrop blur, which flashes on some GPUs
  *  (the Steam Deck) even when nothing about it changed. False when the two are not the same kind of window. */
+let lastScreenKind = '';
+/** Make `oldParent`'s children match `fresh`'s, reusing every node that can stay (same tag), so unchanged parts are never rebuilt. */
+function morphChildren(oldParent: Node, fresh: Node): void {
+  const want = Array.from(fresh.childNodes);
+  want.forEach((n, i) => {
+    const o = oldParent.childNodes[i];
+    if (!o) { oldParent.appendChild(n); return; }
+    if (o.nodeType === 3 && n.nodeType === 3) { if (o.nodeValue !== n.nodeValue) o.nodeValue = n.nodeValue; return; }
+    if (o.nodeType !== 1 || n.nodeType !== 1 || (o as Element).tagName !== (n as Element).tagName) { oldParent.replaceChild(n, o); return; }
+    const oe = o as Element, ne = n as Element;
+    for (const a of Array.from(oe.attributes)) if (!ne.hasAttribute(a.name)) oe.removeAttribute(a.name);
+    for (const a of Array.from(ne.attributes)) if (oe.getAttribute(a.name) !== a.value) oe.setAttribute(a.name, a.value);
+    if (oe instanceof HTMLInputElement || oe instanceof HTMLTextAreaElement) { oe.value = (ne as HTMLInputElement).value; return; }
+    morphChildren(oe, ne);
+  });
+  while (oldParent.childNodes.length > want.length) oldParent.removeChild(oldParent.lastChild!);
+}
+
 function morphOverlay(oldEl: HTMLElement, nextEl: HTMLElement): boolean {
   const base = (e: Element) => e.className.replace(/\bsteady\b/g, '').replace(/\s+/g, ' ').trim();
   if (base(oldEl) !== base(nextEl) || oldEl.children.length !== nextEl.children.length) return false;

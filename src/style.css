@@ -1907,7 +1907,7 @@ html.stage-small .cm-total { min-height: 1.6em; }
 html.stage-small .screen.end, html.stage-small .screen.menu-screen, html.stage-small .screen.title { padding-top: 12px; padding-bottom: 12px; }
 /* The market fits by scrolling inside itself if it must; the page never scrolls. */
 /* The side column (Collector notes included) never grows past the screen: its notes scroll inside themselves. */
-html.staged .mkt-side { max-height: calc(var(--sh) - 150px); }
+html.staged .mkt-side { max-height: calc(var(--sh) - 170px); }
 html.staged .mkt-notes { min-height: 0; overflow-y: auto; scrollbar-width: thin; scrollbar-color: var(--line) transparent; }
 html.staged .screen.shop .market { min-height: 0; overflow-y: auto; scrollbar-width: thin; scrollbar-color: var(--line) transparent; }
 html.stage-small .market h1 { font-size: 1.6rem; }
@@ -2514,20 +2514,17 @@ html.stage-small .stall-group > .ware-row { gap: 8px; }
 html.staged .stall-group .ware-slot { flex: 0 1 150px; }
 
 /* ---------- Wilbur Fizzlebottom, the Night Market's failed inventor ---------- */
-.market-head > div:first-child:has(.merchant-bubble) { flex: 1 1 0; min-width: 0; }
-.merchant-bubble { display: flex; align-items: center; gap: 10px; width: 100%; max-width: 640px; overflow: hidden; height: 92px; box-sizing: border-box; margin: 6px 0 4px; padding: 6px 14px 6px 8px; text-align: left;
-  background: var(--panel); border: 1px solid var(--gold); border-radius: 12px; }
-.merchant-bubble .merchant-pic { flex: none; width: 80px; height: 80px; padding: 0; border: 0; border-radius: 10px; background: #1a1230; cursor: pointer; overflow: hidden; }
+/* He stands in the market's left column, under the buttons and notes, so he costs the screen no height. */
+.merchant-bubble { flex: 1 1 auto; min-height: 84px; overflow: auto; box-sizing: border-box; padding: 7px 9px 8px; text-align: left; background: var(--panel); border: 1px solid var(--gold); border-radius: 12px;
+  scrollbar-width: thin; scrollbar-color: var(--line) transparent; }
+.merchant-bubble .merchant-pic { float: left; width: 46px; height: 46px; margin: 0 8px 2px 0; padding: 0; border: 0; border-radius: 9px; background: #1a1230; cursor: pointer; overflow: hidden; }
 .merchant-bubble .merchant-pic:hover { box-shadow: 0 0 0 2px var(--gold2); }
 .merchant-bubble .merchant-pic:active { transform: translateY(1px); }
 .merchant-bubble .merchant-face { display: block; width: 100%; height: 100%; object-fit: contain; image-rendering: pixelated; }
-.merchant-bubble .merchant-face.fallback { display: grid; place-items: center; font-size: 1.6rem; color: var(--gold); }
-.merchant-bubble .who { font-family: var(--mono); font-size: .6rem; letter-spacing: .12em; text-transform: uppercase; color: var(--gold); }
-.merchant-bubble p { margin: 2px 0 0; font-family: var(--display); font-style: italic; font-size: .85rem; line-height: 1.28; }
-html.stage-small .merchant-bubble { max-width: 600px; height: 76px; padding: 4px 10px 4px 6px; margin: 2px 0 0; }
-html.stage-small .merchant-bubble .merchant-pic { width: 66px; height: 66px; }
-html.stage-small .merchant-bubble p { font-size: .74rem; line-height: 1.18; }
-@media (max-width: 700px) { .merchant-bubble { max-width: none; height: auto; min-height: 64px; } }
+.merchant-bubble .merchant-face.fallback { display: grid; place-items: center; font-size: 1.4rem; color: var(--gold); }
+.merchant-bubble .who { font-family: var(--mono); font-size: .54rem; line-height: 1.25; letter-spacing: .1em; text-transform: uppercase; color: var(--gold); padding-top: 3px; }
+.merchant-bubble p { margin: 3px 0 0; font-family: var(--display); font-style: italic; font-size: .76rem; line-height: 1.26; }
+.merchant-bubble .say::after { content: ''; display: block; clear: both; }
 /* He has more to say: an arrow after the line, and a soft ring on his portrait that sits still for anyone who asked for less motion. */
 .merchant-bubble .more-cue { color: var(--gold2); font-style: normal; }
 .merchant-bubble.more .merchant-pic { box-shadow: 0 0 0 2px var(--gold); }
@@ -2604,19 +2601,8 @@ html.stage-small .panel.left .cm-wrap { gap: 2px; }
 html.stage-small .panel.left .cm-total.proj { line-height: 1.05; }
 html.stage-small .panel.left .cm-total.proj small { line-height: 1.1; }
 html.stage-small .panel.left .hour-card { padding-top: 6px; padding-bottom: 6px; }
-/* Short windows (a docked Steam Deck, a phone on its side): the market has no height to spare, so his bubble is slimmer. */
-@media (max-height: 640px) {
-  html.stage-small .merchant-bubble { height: 56px; padding: 2px 10px 2px 5px; margin: 0; }
-  html.stage-small .merchant-bubble .merchant-pic { width: 48px; height: 48px; }
-  html.stage-small .merchant-bubble .who { display: none; }
-  html.stage-small .merchant-bubble p { margin: 0; font-size: .7rem; line-height: 1.12; }
-}
-/* Very short windows (a small phone on its side): slimmer still. */
-@media (max-height: 420px) {
-  /* The title and his bubble share one row. */
-  html.stage-small .market-head > div:first-child:has(.merchant-bubble) { display: flex; align-items: center; gap: 10px; }
-  html.stage-small .market-head > div:first-child:has(.merchant-bubble) h1 { flex: none; white-space: nowrap; }
-  html.stage-small .merchant-bubble { height: 44px; padding: 1px 8px 1px 4px; gap: 6px; flex: 1 1 0; min-width: 0; width: auto; }
-  html.stage-small .merchant-bubble .merchant-pic { width: 38px; height: 38px; }
-  html.stage-small .merchant-bubble p { font-size: .62rem; line-height: 1.08; }
-}
+.mkt-side .merchant-bubble { flex-shrink: 8; min-height: 64px; }
+/* With Wilbur under it, the Collector's note spends less height: the picture sits beside the name. */
+.mkt-notes .boss-warn .bw-head { flex-wrap: nowrap; }
+.mkt-notes .boss-warn .collector-art.ca-md { width: 32px; height: 32px; flex: none; }
+@media (max-height: 420px) { .mkt-side .merchant-bubble { min-height: 44px; } html.staged .mkt-side { max-height: calc(var(--sh) - 192px); } }
