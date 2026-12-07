@@ -46,7 +46,7 @@ import { initGamepad, padAfterRender } from './ui/gamepad';
 import { startMarketSwirl } from './ui/swirl';
 import { runBoot, hideBoot, runStudio } from './ui/boot';
 import { startLoomBackground } from './ui/loom-bg';
-import { startMarketTextFit } from './ui/fit';
+import { startMarketTextFit, fit as fitMarketText } from './ui/fit';
 import { sendRemote } from './ui/diag-remote';
 import { initDiag, crumb, noteRender, diagReport } from './ui/diag';
 import { initPlaytest, sendDiag, loadDiagSummary, runContext, GAME_VERSION, isPlaytestOwner, loadInbox, noteRunStart, sendFeedback, sendRunSummary, submitDaily, loadDailyBoard, hasBoard } from './ui/playtest';
@@ -330,6 +330,7 @@ function render() {
     // looping effect restarts on every click (rebuilding the whole screen showed as a flicker).
     app.querySelectorAll(':scope > .ware-pop, :scope > .fortune-panel').forEach((el) => el.remove()); // (popfit lifts these out of the page)
     morphChildren(app, next.content);
+    fitMarketText(); // the in-place update resets the fitted font sizes without adding or removing nodes, so the observer misses it
   } else {
     app.innerHTML = html + modal;
   }
