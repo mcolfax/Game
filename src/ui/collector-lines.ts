@@ -1,6 +1,9 @@
 // What each Collector says when you send them home, and what they no longer hold over you.
 // Shown on the "Collector paid" sheet after every night, and on the final win for the last Night's Collector.
 
+import { seedFromString } from '../game/rng';
+import { COLLECTOR_EXIT_MORE } from './collector-exit-more';
+
 export interface CollectorExit { say: string; lifted: string }
 
 export const COLLECTOR_EXIT: Record<string, CollectorExit> = {
@@ -36,4 +39,17 @@ export const COLLECTOR_EXIT: Record<string, CollectorExit> = {
 };
 
 const FALLBACK: CollectorExit = { say: 'Paid. Go.', lifted: 'Their rule no longer holds.' };
-export const collectorExit = (id: string): CollectorExit => COLLECTOR_EXIT[id] ?? FALLBACK;
+
+/** Every line a Collector may say on being sent home: the original first, then the rest. */
+export const collectorSayPool = (id: string): string[] => [(COLLECTOR_EXIT[id] ?? FALLBACK).say, ...(COLLECTOR_EXIT_MORE[id] ?? [])];
+
+/**
+ * What a Collector says on being sent home. `key` (the run's seed and the night) picks the line, so it is stable while the
+ * sheet is rebuilt and after a reload, and different from one run or night to the next. With no key it is the original line.
+ */
+export function collectorExit(id: string, key = ''): CollectorExit {
+  const base = COLLECTOR_EXIT[id] ?? FALLBACK;
+  if (!key) return base;
+  const pool = collectorSayPool(id);
+  return { ...base, say: pool[seedFromString(`${key}|${id}`) % pool.length] };
+}

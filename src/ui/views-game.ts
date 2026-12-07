@@ -410,7 +410,7 @@ function rewardOverlay(r: RunState): string {
     rows.push(after < rw.tithe ? tallyRow('short', 'You cannot cover it', rw.tithe - after, '$', next(), ' short') : tallyRow('left', 'You will have left', after - rw.tithe, '$', next()));
   }
   const done = elapsed > at + 600;
-  const exit = boss ? collectorExit(boss.id) : null;
+  const exit = boss ? collectorExit(boss.id, `${r.seedText}|${r.night}`) : null;
   const moons = boss ? `<ol class="rw-moons" aria-label="Night ${r.night} of ${NIGHTS} paid">${Array.from({ length: NIGHTS }, (_, i) => `<li class="${i < r.night ? 'on' : ''}"><svg viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="40" class="dk"/>${i < r.night ? `<path d="${moonPath(1)}" class="lit"/>` : ''}</svg></li>`).join('')}</ol>` : '';
   return `<div class="overlay"><div class="sheet reward ${boss ? 'rw-collector' : ''} ${done ? 'rw-done' : ''}" data-el="${Math.round(elapsed)}" style="--el:${Math.round(elapsed)}ms">
     ${boss ? `<div class="rw-eyebrow">Night ${r.night} of ${NIGHTS} · Collector paid</div>
@@ -859,7 +859,7 @@ function winEndView(r: RunState): string {
   const sat = SATCHEL_BY_ID[r.satchelId];
   const hours = r.stats.hours ?? [];
   const boss = BOSS_BY_ID[r.bossId];
-  const exit = boss ? collectorExit(boss.id) : undefined;
+  const exit = boss ? collectorExit(boss.id, `${r.seedText}|${r.night}`) : undefined;
   r.stats.quip ||= winQuip({ debt: r.debt, daily: !!r.daily, bossId: r.bossId, night: r.night });
   let tithes = 0;
   for (let n = 1; n <= NIGHTS; n++) tithes += titheFor(r, n);
