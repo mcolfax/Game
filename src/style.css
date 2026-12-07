@@ -2602,22 +2602,6 @@ html.stage-small .panel.left .cm-wrap { gap: 2px; }
 html.stage-small .panel.left .cm-total.proj { line-height: 1.05; }
 html.stage-small .panel.left .cm-total.proj small { line-height: 1.1; }
 html.stage-small .panel.left .hour-card { padding-top: 6px; padding-bottom: 6px; }
-/* Short windows (a docked Steam Deck, a phone on its side): the market has no height to spare, so his bubble is slimmer. */
-@media (max-height: 640px) {
-  html.stage-small .merchant-bubble { height: 56px; padding: 2px 10px 2px 5px; margin: 0; }
-  html.stage-small .merchant-bubble .merchant-pic { width: 48px; height: 48px; }
-  html.stage-small .merchant-bubble .who { display: none; }
-  html.stage-small .merchant-bubble p { margin: 0; font-size: .7rem; line-height: 1.12; }
-}
-/* Very short windows (a small phone on its side): slimmer still. */
-@media (max-height: 420px) {
-  /* The title and his bubble share one row. */
-  html.stage-small .market-head > div:first-child:has(.merchant-bubble) { display: flex; align-items: center; gap: 10px; }
-  html.stage-small .market-head > div:first-child:has(.merchant-bubble) h1 { flex: none; white-space: nowrap; }
-  html.stage-small .merchant-bubble { height: 44px; padding: 1px 8px 1px 4px; gap: 6px; flex: 1 1 0; min-width: 0; width: auto; }
-  html.stage-small .merchant-bubble .merchant-pic { width: 38px; height: 38px; }
-  html.stage-small .merchant-bubble p { font-size: .62rem; line-height: 1.08; }
-}
 
 /* The debt box: the scale fills it and the figures sit on a dark floor in front, so the numbers stay readable
    whatever the scale is doing (white break flash included). Layers: scale + glow, floor, figures. */
@@ -2657,3 +2641,16 @@ html.stage-small .panel.left .ledger .score { font-size: clamp(16px, calc(92cqw 
 .panel.left .ledger .paid-stamp { left: auto; right: 8px; top: 6px; translate: none; font-size: 0.85rem; padding: 0 7px; border-width: 2px; z-index: 3; }
 @keyframes stamp-c { from { transform: rotate(-8deg) scale(2.2); opacity: 0; } to { transform: rotate(-8deg) scale(1); opacity: 1; } }
 .panel.left .ledger .paid-stamp { transform: rotate(-8deg); animation-name: stamp-c; }
+/* Very short windows (a small phone on its side): his box is slimmer still. */
+@media (max-height: 420px) {
+  html.staged .mkt-side { max-height: calc(var(--sh) - 200px); }
+  .mkt-notes { padding: 6px 8px; gap: 4px; font-size: .78rem; }
+  .mkt-notes .boss-warn { padding-top: 4px; gap: 2px; }
+  .mkt-notes .boss-warn small { font-size: .7rem; line-height: 1.25; }
+  .mkt-notes .boss-warn .bw-head { flex-wrap: nowrap; }
+  .mkt-notes .boss-warn .collector-art.ca-md { width: 28px; height: 28px; flex: none; }
+  html.stage-small .merchant-bubble { min-height: 0; max-height: 44px; padding: 1px 8px 1px 4px; gap: 6px; }
+  html.stage-small .merchant-bubble .merchant-pic { width: 38px; height: 38px; }
+  html.stage-small .merchant-bubble .who { display: none; }
+  html.stage-small .merchant-bubble p { margin: 0; font-size: .62rem; line-height: 1.1; }
+}
