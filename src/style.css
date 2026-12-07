@@ -681,9 +681,9 @@ html.staged .sheet.help { width: min(920px, 92%); }
 .best-tally, .final-bag { text-align: left; }
 .final-bag { margin-top: 16px; }
 .bt-body { display: flex; gap: 12px; align-items: flex-start; }
-.mini-loom { --cs: 40px; display: grid; grid-template-columns: repeat(3, var(--cs)); gap: 3px; flex: none; }
+.mini-loom { --cs: 56px; display: grid; grid-template-columns: repeat(3, var(--cs)); gap: 3px; flex: none; }
 .mini-loom .tile { --ts: var(--cs); border-radius: 6px; }
-.mini-empty { width: var(--cs); height: var(--cs); border-radius: 6px; border: 1px dashed var(--line); }
+.mini-empty { width: var(--cs); height: calc(var(--cs) * 30 / 28); border-radius: 6px; border: 1px dashed var(--line); }
 .bt-lines { border-collapse: collapse; font-size: 0.8rem; width: 100%; }
 .bt-lines th { color: var(--muted); font-weight: 500; text-align: left; padding: 2px 4px; font-size: 0.72rem; }
 .bt-lines td { padding: 3px 4px; border-top: 1px dashed var(--line); }
@@ -2658,3 +2658,4 @@ html.stage-small .hour-card .boss p { display: -webkit-box; -webkit-box-orient: 
 /* A scale that already broke stays broken when the panel is redrawn (the success window opens over it): just the post, no replay. */
 .pscale.broke.settled .ps-arm, .pscale.broke.settled .ps-pan { animation: none; display: none; }
 .pscale.broke.settled::after { display: none; }
+@media (max-width: 640px) { .mini-loom { --cs: 28px; } }
