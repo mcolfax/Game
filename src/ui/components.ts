@@ -3,7 +3,7 @@ import { artImg, artIcon, collectorPic } from './art';
 import { BOSS_BY_ID } from '../game/bosses';
 import { CHALLENGE_BY_ID } from '../game/challenges';
 // Shared HTML building blocks: tiles, spirit/trinket cards and tooltip content.
-import type { Edition, Enh, RunState, Tile, TrinketInst } from '../game/types';
+import type { Edition, Enh, RunState, Seal, Tile, TrinketInst } from '../game/types';
 import { TRINKET_BY_ID } from '../game/trinkets';
 import { SPIRIT_BY_ID, type SpiritDef } from '../game/spirits';
 import { EDITIONS } from '../game/editions';
@@ -67,8 +67,52 @@ export function tileHtml(t: Tile, opts: { hidden?: boolean; masked?: boolean; cl
   return `<div role="img" aria-label="${label}" class="tile suit-${hidden ? 'hidden' : t.suit} enh-${enh} ${px} ${ed} ${opts.cls ?? ''}" ${hidden ? '' : tip} ${opts.attrs ?? ''}>${masked ? '' : sealDot(t)}</div>`;
 }
 
+/** A Wax Seal: a pressed wax disc, lit from the top left and shadowed bottom right, with a symbol for what it does pressed into it
+ *  (vermilion: a ring and dot, scores again; gold: an ingot; jade: a leaf, like the Fortune sprig; indigo: a plus, one more in hand).
+ *  Drawn in whole art pixels like the tile art, so the symbol (not only the colour) tells the seals apart. */
+const WAX = ['..oooo...', '.oooooooo', 'ooooooooo', 'ooooooooo', 'ooooooooo', 'ooooooooo', 'oooooooo.', '.ooooooo.', '...ooo...'];
+const SEAL_GLYPH: Record<Seal, string[]> = {
+  vermilion: ['.XXX.', 'X...X', 'X.X.X', 'X...X', '.XXX.'],
+  gold: ['X...X', 'XXXXX', 'XXXXX', '.XXX.', '.....'],
+  jade: ['..XXX', '.XXXX', 'XXXX.', 'XXX..', 'X....'],
+  indigo: ['..X..', '..X..', 'XXXXX', '..X..', '..X..'],
+};
+/** Wax colours: main, lit edge, shaded edge and pressed-in symbol. */
+const SEAL_SHADES: Record<Seal, [string, string, string]> = {
+  vermilion: ['#d8432f', '#ff8a6e', '#7a1d12'],
+  gold: ['#e8b04a', '#ffe39a', '#8a5a10'],
+  jade: ['#3fae8c', '#8ff0cf', '#135a45'],
+  indigo: ['#6a6ee0', '#b4b8ff', '#2a2e8a'],
+};
+const sealSvgCache = new Map<Seal, string>();
+function sealSvg(seal: Seal): string {
+  const hit = sealSvgCache.get(seal);
+  if (hit) return hit;
+  const [main, lit, dark] = SEAL_SHADES[seal];
+  const wax = new Set<string>();
+  WAX.forEach((row, y) => [...row].forEach((ch, x) => { if (ch === 'o') wax.add(`${x},${y}`); }));
+  const px = new Map<string, string>();
+  for (const k of wax) {
+    const [x, y] = k.split(',').map(Number);
+    const top = !wax.has(`${x},${y - 1}`) || !wax.has(`${x - 1},${y}`);
+    const bot = !wax.has(`${x},${y + 1}`) || !wax.has(`${x + 1},${y}`);
+    px.set(k, top && !bot ? lit : bot ? dark : main);
+  }
+  const sym = new Set<string>();
+  SEAL_GLYPH[seal].forEach((row, y) => [...row].forEach((ch, x) => { if (ch === 'X') sym.add(`${x + 2},${y + 2}`); }));
+  for (const k of sym) px.set(k, dark);
+  for (const k of sym) { const [x, y] = k.split(',').map(Number); const n = `${x + 1},${y + 1}`; if (!sym.has(n) && px.get(n) === main) px.set(n, lit); }
+  const rects = [...px].map(([k, c]) => { const [x, y] = k.split(','); return `<rect x="${x}" y="${y}" width="1" height="1" fill="${c}"/>`; }).join('');
+  const svg = `<svg viewBox="0 0 9 9" shape-rendering="crispEdges" aria-hidden="true">${rects}</svg>`;
+  sealSvgCache.set(seal, svg);
+  return svg;
+}
+/** The seal's mark on a tile (also used by the rules binder's demo tile). */
+export function sealMark(seal: Seal): string {
+  return `<span class="seal-dot seal-${seal}" title="${SEALS[seal].name}">${sealSvg(seal)}</span>`;
+}
 function sealDot(t: Tile): string {
-  return t.seal ? `<span class="seal-dot seal-${t.seal}" title="${SEALS[t.seal].name}"></span>` : '';
+  return t.seal ? sealMark(t.seal) : '';
 }
 
 export function sealLine(t: Tile): string {

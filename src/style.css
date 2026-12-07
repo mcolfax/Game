@@ -1144,20 +1144,18 @@ body:has(#app .overlay) #toast-root { visibility: hidden; }
 /* ---------- v0.5: seals, fortunes, packs ---------- */
 :root { --seal-vermilion: #d8432f; --seal-gold: #e8b04a; --seal-jade: #3fae8c; --seal-indigo: #6a6ee0; --fortune: #c88bd8; }
 .seal-dot {
-  position: absolute; top: calc(var(--u, 3px) * 3); right: calc(var(--u, 3px) * 3); width: calc(var(--u, 3px) * 5); height: calc(var(--u, 3px) * 5);
-  background: var(--sc); pointer-events: none; image-rendering: pixelated;
+  position: absolute; left: calc(var(--u, 3px) * 19); top: calc(var(--u, 3px) * 1); width: calc(var(--u, 3px) * 9); height: calc(var(--u, 3px) * 9);
+  pointer-events: none; image-rendering: pixelated;
   filter: drop-shadow(var(--u, 3px) 0 0 #1a1530) drop-shadow(calc(var(--u, 3px) * -1) 0 0 #1a1530) drop-shadow(0 var(--u, 3px) 0 #1a1530) drop-shadow(0 calc(var(--u, 3px) * -1) 0 #1a1530);
 }
-/* One shape per seal, so they never rely on colour alone: circle, diamond, square, triangle (stair-stepped like the art). */
-.seal-vermilion { clip-path: polygon(20% 0, 80% 0, 80% 20%, 100% 20%, 100% 80%, 80% 80%, 80% 100%, 20% 100%, 20% 80%, 0 80%, 0 20%, 20% 20%); }
-.seal-gold { clip-path: polygon(40% 0, 60% 0, 60% 20%, 80% 20%, 80% 40%, 100% 40%, 100% 60%, 80% 60%, 80% 80%, 60% 80%, 60% 100%, 40% 100%, 40% 80%, 20% 80%, 20% 60%, 0 60%, 0 40%, 20% 40%, 20% 20%, 40% 20%); }
-.seal-jade { clip-path: none; }
-.seal-indigo { clip-path: polygon(40% 0, 60% 0, 60% 40%, 80% 40%, 80% 80%, 100% 80%, 100% 100%, 0 100%, 0 80%, 20% 80%, 20% 40%, 40% 40%); }
+.seal-dot svg { display: block; width: 100%; height: 100%; }
+/* Each Wax Seal has its own symbol pressed into the wax, so they never rely on colour alone (see sealMark in components.ts). */
 .seal-vermilion { --sc: var(--seal-vermilion); }
 .seal-gold { --sc: var(--seal-gold); }
 .seal-jade { --sc: var(--seal-jade); }
 .seal-indigo { --sc: var(--seal-indigo); }
-.tile.spirit .seal-dot { top: auto; bottom: calc(var(--u, 3px) * 7); right: calc(var(--u, 3px) * 3); }
+/* Spirit tiles keep their suit mark at the top right, so the seal sits lower down the right edge, above the level plate. */
+.tile.spirit .seal-dot { left: calc(var(--u, 3px) * 18); top: calc(var(--u, 3px) * 15); }
 .tag.seal-tag { background: var(--sc); color: #fff; border-color: transparent; }
 
 .fortune-tray { position: relative; background: var(--bg2); border: 1px solid var(--line); border-radius: 12px; padding: 8px; display: flex; flex-direction: column; gap: 6px; }

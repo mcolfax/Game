@@ -19,9 +19,9 @@ import { ACHIEVEMENTS } from '../game/achievements';
 import { fmt } from '../game/scoring';
 import { loadRun, type Profile } from '../game/profile';
 import { UNLOCKS, isUnlocked, unlockFor, unlockKey, unlockName, unlockGlyph, KIND_LABEL, type UnlockDef } from '../game/unlocks';
-import type { Edition } from '../game/types';
+import type { Edition, Seal } from '../game/types';
 import { S, type CollectionTab, type RecordsTab } from './store';
-import { g, spiritInfoHtml, trinketInfoHtml, fortuneInfoHtml, ENH_INFO, esc as escHtml } from './components';
+import { g, sealMark, spiritInfoHtml, trinketInfoHtml, fortuneInfoHtml, ENH_INFO, esc as escHtml } from './components';
 import { moonArt, moonPath, suitInked } from './icons';
 import { talk as talkState, talkBubbleHtml, setReckoningPaid, type TalkKey } from './moon-talk';
 import { artIcon, artUrl, collectorPic } from './art';
@@ -279,7 +279,7 @@ const mysteryDetail = (label: string, hint = 'Not yet found. Come across it in a
   `<div class="info mystery-info"><div class="info-head"><span class="info-glyph">?</span><div><b>???</b><small>${label}</small></div></div><p>${hint}</p></div>`;
 
 function collectionEntries(tab: CollectionTab, p: Profile): BinderEntry[] {
-  const demoTile = (cls: string, seal = '') => `<div class="tile suit-moon ${cls}"><span class="rank">5</span><span class="glyph">${suitInked('moon')}</span>${seal ? `<span class="seal-dot seal-${seal}"></span>` : ''}</div>`;
+  const demoTile = (cls: string, seal = '') => `<div class="tile suit-moon ${cls}"><span class="rank">5</span><span class="glyph">${suitInked('moon')}</span>${seal ? sealMark(seal as Seal) : ''}</div>`;
   if (tab === 'spirits') {
     return (['common', 'uncommon', 'rare', 'legendary'] as const).flatMap((rar) => SPIRITS.filter((s) => s.rarity === rar).map((s): BinderEntry => {
       const label = `${rar[0].toUpperCase()}${rar.slice(1)} Spirit Tile`;
