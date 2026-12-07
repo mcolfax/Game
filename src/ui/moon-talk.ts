@@ -9,6 +9,8 @@
 // nothing around it ever moves. The app rebuilds the screen on every state change, so the bubble's current
 // state lives here (not in the DOM) and menuView() renders from it.
 
+import { MOON_LINES_MORE } from './moon-lines-more';
+
 export type TalkKey =
   | 'continue' | 'new' | 'daily' | 'challengesLocked' | 'challengesOpen'
   | 'training' | 'collection' | 'records' | 'rules'
@@ -20,7 +22,7 @@ export type TalkKey =
   | 'paid';
 
 /** {n} is the night; on the fail screen {boss} is the Collector's name and {short} how far short the run fell. */
-export const MOON_LINES: Record<TalkKey, string[]> = {
+const BASE_MOON_LINES: Record<TalkKey, string[]> = {
   paid: [
     'Your ledger is closed. I keep looking for something to add to it.',
     'Nothing owed. It is the strangest thing. I do not know where to put my hands.',
@@ -344,6 +346,10 @@ export const MOON_LINES: Record<TalkKey, string[]> = {
     'Even my worst night was not enough.',
   ],
 };
+
+export const MOON_LINES: Record<TalkKey, string[]> = Object.fromEntries(
+  (Object.keys(BASE_MOON_LINES) as TalkKey[]).map((k) => [k, [...BASE_MOON_LINES[k], ...(MOON_LINES_MORE[k] ?? [])]]),
+) as Record<TalkKey, string[]>;
 
 // ---------- the shuffle bag ----------
 
