@@ -15,6 +15,7 @@ import {
   BUY_CHARTER, BUY_RARE, BUY_STREAK, CHAT_TIERS, COLLECTOR_LINES, GREET_AFTER_LOSS, GREET_AFTER_WIN, GREET_DAILY, GREET_FIRST,
   GREET_FRIEND, GREET_REGULAR, PACK_PICK, PACK_SKIP, SATCHEL_LINES,
 } from './merchant-lines';
+import { MERCHANT_LINES_MORE } from './merchant-lines-more';
 import { relationship, type Mood } from './merchant-story';
 
 export type MerchantMood = Mood;
@@ -41,7 +42,7 @@ const MOOD: Record<MerchantKey, MerchantMood> = {
 };
 
 /** {n} is the night, {gold} the purse, {cost} what the thing costs. */
-export const MERCHANT_LINES: Record<MerchantKey, string[]> = {
+const BASE_MERCHANT_LINES: Record<MerchantKey, string[]> = {
   greet: [
     'Welcome, welcome! Mind the nose cone, it is also the counter. Wilbur Fizzlebottom, Gentleman Inventor, at your service.',
     'A customer! Do you know how long it has been? Eleven minutes. It felt longer.',
@@ -207,6 +208,10 @@ export const MERCHANT_LINES: Record<MerchantKey, string[]> = {
   greetDaily: GREET_DAILY, buyRare: BUY_RARE, buyCharter: BUY_CHARTER, buyStreak: BUY_STREAK, packPick: PACK_PICK, packSkip: PACK_SKIP,
   chat0: CHAT_TIERS[0], chat1: CHAT_TIERS[1], chat2: CHAT_TIERS[2], chat3: CHAT_TIERS[3], chat4: CHAT_TIERS[4],
 };
+
+export const MERCHANT_LINES: Record<MerchantKey, string[]> = Object.fromEntries(
+  (Object.keys(BASE_MERCHANT_LINES) as MerchantKey[]).map((k) => [k, [...BASE_MERCHANT_LINES[k], ...(MERCHANT_LINES_MORE[k] ?? [])]]),
+) as Record<MerchantKey, string[]>;
 
 // ---------- the shuffle bag ----------
 

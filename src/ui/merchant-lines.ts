@@ -4,6 +4,8 @@
 // Voice: a pompous, impeccably dressed gentleman inventor, earnest rather than snide. Cheerfully failed at everything, and
 // proud of it. He is never cruel to the player, only to himself. The Moon is "she"; the cat is Admiral Biscuit.
 
+import { COLLECTOR_LINES_MORE } from './merchant-collector-more';
+
 /** What he says about himself when poked, in tiers that unlock as the story moves (see chatTiers in merchant-talk.ts). */
 export const CHAT_TIERS: string[][] = [
   // 0: always. The market, the Moon, his airs. Nothing of his story yet.
@@ -226,7 +228,7 @@ export const PACK_SKIP = [
 ];
 
 /** One or two lines for each Collector, said when the Collector is the next round. By Collector id (see game/bosses.ts). */
-export const COLLECTOR_LINES: Record<string, string[]> = {
+const BASE_COLLECTOR_LINES: Record<string, string[]> = {
   tax_man: [
     `The Tax Man is coming. He once audited my rocket. I said it was a loss. He said that is rather the point.`,
     `The center cell will be sealed. I recommend not relying on the middle. In my experience the middle is always the first thing to go.`,
@@ -340,6 +342,10 @@ export const COLLECTOR_LINES: Record<string, string[]> = {
     `She is red tonight. I would stay quiet. Say little. Buy something modest. And do not, under any circumstances, mention the rocket.`,
   ],
 };
+
+export const COLLECTOR_LINES: Record<string, string[]> = Object.fromEntries(
+  Object.entries(BASE_COLLECTOR_LINES).map(([id, lines]) => [id, [...lines, ...(COLLECTOR_LINES_MORE[id] ?? [])]]),
+);
 
 /** Two lines for each Satchel, said when a run begins with it. By Satchel id (see game/satchels.ts). */
 export const SATCHEL_LINES: Record<string, string[]> = {
