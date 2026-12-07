@@ -212,6 +212,7 @@ describe.each(VIEWPORTS)('screens fit at $name', (vp) => {
     const waresNow = () => page.$$eval('.screen.shop [data-act="ware"]', (els) => els.length);
     for (let i = 0; i < await waresNow(); i++) {
       const wares = await waresNow();
+      await page.keyboard.press('Escape'); // close the last ware's details first: its box can sit over the next ware, and a click there would press its Buy button
       await page.locator('.screen.shop [data-act="ware"]').nth(i).click({ force: true });
       await check(`market ware ${i + 1}`);
       // Hovering another ware while one is open must not stack a second box; exactly one details box at a time.

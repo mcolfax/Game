@@ -2188,10 +2188,10 @@ html.stage-small .challenge .ch-body ul li { line-height: 1.3; }
 .pk-ring { position: absolute; left: var(--cx, 50%); top: var(--cy, 40%); width: 120px; height: 120px; margin: -60px 0 0 -60px; border-radius: 50%; opacity: 0;
   border: 6px solid var(--ring); background: color-mix(in srgb, var(--ring) 25%, transparent);
   box-shadow: 0 0 50px 18px color-mix(in srgb, var(--ring) 80%, transparent), inset 0 0 40px color-mix(in srgb, var(--ring) 80%, transparent); }
-.fx-full .pk-ring { animation: pk-ring calc(var(--k) * var(--flashms)) ease-out calc(var(--k) * var(--win) + var(--el)) both; }
+.fx-full .pk-ring { animation: pk-ring calc(var(--k) * var(--flashms)) ease-out calc(var(--k) * var(--win) + var(--el)) forwards; }
 @keyframes pk-ring { 0% { opacity: var(--peak); transform: scale(0.2); } 50% { opacity: calc(var(--peak) * 0.9); transform: scale(2.6); } 100% { opacity: 0; transform: scale(4.2); } }
 .pk-bit { position: absolute; left: var(--cx, 50%); top: var(--cy, 40%); width: var(--z); height: var(--z); background: var(--c); opacity: 0; }
-.fx-full .pk-bit { animation: pk-bit var(--d) cubic-bezier(0.2, 0.6, 0.4, 1) calc(var(--k) * var(--win) + var(--el)) both; }
+.fx-full .pk-bit { animation: pk-bit var(--d) cubic-bezier(0.2, 0.6, 0.4, 1) calc(var(--k) * var(--win) + var(--el)) forwards; }
 @keyframes pk-bit { 0% { transform: translate(0, 0); opacity: 1; } 45% { transform: translate(var(--dx), var(--dy)); opacity: 1; } 100% { transform: translate(calc(var(--dx) * 1.2), calc(var(--dy) * 1.2 + 150px)); opacity: 0; } }
 .pack-sheet.jolt { animation: pk-jolt calc(var(--k) * 320ms) ease-out calc(var(--k) * var(--win) + var(--el)) both; }
 @keyframes pk-jolt { 0%, 100% { transform: none; } 15% { transform: translate(calc(var(--jolt) * -1), calc(var(--jolt) * 0.5)); } 35% { transform: translate(calc(var(--jolt) * 0.8), calc(var(--jolt) * -0.6)); } 60% { transform: translate(calc(var(--jolt) * -0.5), calc(var(--jolt) * 0.3)); } }
@@ -2568,7 +2568,7 @@ html.stage-small .panel.left .ledger { display: flex; flex-direction: row; justi
 .pscale .ps-c { position: absolute; left: calc(var(--x) * var(--u)); top: calc(var(--y) * var(--u)); width: calc(3 * var(--u)); height: calc(2 * var(--u)); border-radius: var(--u); background: linear-gradient(#ffe39a, #e8b04a 60%, #9a6a1c); box-shadow: 0 0 0 1px #4a2e08; }
 .pscale .ps-c.new { animation: ps-drop 0.18s ease-out backwards; animation-delay: var(--d, 0ms); }
 @keyframes ps-drop { 0% { opacity: 0; transform: translateY(calc(var(--u) * -5)); } 100% { opacity: 1; transform: none; } }
-.pscale.strain { --amp: 0; filter: drop-shadow(0 0 calc(3px + var(--amp) * 4px) #ffd98acc) brightness(calc(1 + var(--amp) * 0.25)); animation: ps-strain 0.09s linear infinite alternate; }
+.pscale.strain { will-change: transform; --amp: 0; filter: drop-shadow(0 0 calc(3px + var(--amp) * 4px) #ffd98acc) brightness(calc(1 + var(--amp) * 0.25)); animation: ps-strain 0.09s linear infinite alternate; }
 @keyframes ps-strain {
   0% { translate: calc(var(--u) * -1.1 * var(--amp)) calc(var(--u) * 0.4 * var(--amp)); }
   50% { translate: calc(var(--u) * 0.9 * var(--amp)) calc(var(--u) * -0.6 * var(--amp)); }
@@ -2652,3 +2652,9 @@ html.stage-small .panel.left .ledger .score { font-size: clamp(16px, calc(92cqw 
   html.stage-small .merchant-bubble .who { display: none; }
   html.stage-small .merchant-bubble p { margin: 0; font-size: .62rem; line-height: 1.1; }
 }
+/* The Collector's rule is also written out in the Tonight panel on the right, so the left card shows only its first lines when the stage is
+   compact: the left panel must never need to scroll (the debt box and a Fortune below it need the room). */
+html.stage-small .hour-card .boss p { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; line-clamp: 2; overflow: hidden; }
+/* A scale that already broke stays broken when the panel is redrawn (the success window opens over it): just the post, no replay. */
+.pscale.broke.settled .ps-arm, .pscale.broke.settled .ps-pan { animation: none; display: none; }
+.pscale.broke.settled::after { display: none; }
