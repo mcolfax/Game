@@ -72,7 +72,21 @@ export interface Profile {
   reckoningWon: boolean;
   /** Times the Moon has collected in the Reckoning. */
   reckoningLosses: number;
+  /** Wilbur Fizzlebottom, the Night Market's stallkeeper: his story carries across runs (see ui/merchant-story.ts). */
+  wilbur: WilburState;
 }
+
+export interface WilburState {
+  /** Night Markets visited, across every run. */
+  visits: number;
+  /** Gold spent at his stall, across every run. */
+  spent: number;
+  /** Story beats told so far. */
+  told: number;
+  /** The visit count when the last beat was told. */
+  lastBeat: number;
+}
+const freshWilbur = (): WilburState => ({ visits: 0, spent: 0, told: 0, lastBeat: 0 });
 
 const PROFILE_KEY = 'dttm.profile';
 const RUN_KEY = 'dttm.run';
@@ -80,7 +94,7 @@ const RUN_KEY = 'dttm.run';
 export function defaultProfile(): Profile {
   return {
     version: 1, runs: 0, wins: 0, bestTally: 0, furthestNight: 0, maxDebtWon: 0, maxDebt: 1, satchelWins: {}, spiritsBought: 0, fortunesUsed: 0, unlocks: [],
-    onboarded: false, lessonsDone: [], hintsSeen: [], seen: { spirits: [], trinkets: [], bosses: [], fortunes: [], seals: [], editions: [], enhancements: [] }, history: [], daily: {}, achievements: [], finalesBeaten: [], challengesWon: [], interest: 0, stamps: [], reckoningWon: false, reckoningLosses: 0,
+    onboarded: false, lessonsDone: [], hintsSeen: [], seen: { spirits: [], trinkets: [], bosses: [], fortunes: [], seals: [], editions: [], enhancements: [] }, history: [], daily: {}, achievements: [], finalesBeaten: [], challengesWon: [], interest: 0, stamps: [], reckoningWon: false, reckoningLosses: 0, wilbur: freshWilbur(),
   };
 }
 
@@ -96,6 +110,7 @@ export function loadProfile(): Profile {
     p.achievements ??= [];
     p.finalesBeaten ??= [];
     p.challengesWon ??= [];
+    p.wilbur = { ...freshWilbur(), ...p.wilbur };
     migrateLedger(p);
     // Older profiles: grant anything their stats already earned.
     if (evaluateUnlocks({ p }).length) saveProfile(p);
