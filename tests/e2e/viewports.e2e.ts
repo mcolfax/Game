@@ -207,13 +207,20 @@ describe.each(VIEWPORTS)('screens fit at $name', (vp) => {
       await check(`market with Collector ${id}`);
     }
     // Open each ware in turn: its details box must stay on screen wherever the ware sits.
-    const wares = await page.$$eval('.screen.shop [data-act="ware"]', (els) => els.length);
-    for (let i = 0; i < wares; i++) {
+    // The count is read again each time round: opening a ware can sell it when the click lands on its Buy button, and how much gold the run
+    // has decides that, so a fixed count made this step flaky.
+    const waresNow = () => page.$$eval('.screen.shop [data-act="ware"]', (els) => els.length);
+    for (let i = 0; i < await waresNow(); i++) {
+      const wares = await waresNow();
       await page.locator('.screen.shop [data-act="ware"]').nth(i).click({ force: true });
       await check(`market ware ${i + 1}`);
       // Hovering another ware while one is open must not stack a second box; exactly one details box at a time.
-      await page.locator('.screen.shop [data-act="ware"]').nth((i + 1) % wares).hover({ force: true });
-      const boxes = await page.evaluate(() => document.querySelectorAll('.ware-pop').length + document.querySelectorAll('#tip-root.show').length);
+      const left = await waresNow();
+      await page.locator('.screen.shop [data-act="ware"]').nth((i + 1) % left).hover({ force: true });
+      // The box opens a moment after the pointer arrives, so give it a moment before counting (a slow machine was reading it too early).
+      const countBoxes = () => page.evaluate(() => document.querySelectorAll('.ware-pop').length + document.querySelectorAll('#tip-root.show').length);
+      await page.waitForFunction(() => document.querySelectorAll('.ware-pop').length + document.querySelectorAll('#tip-root.show').length >= 1, undefined, { timeout: 3000 }).catch(() => undefined);
+      const boxes = await countBoxes();
       if (boxes !== 1) problems.push(`market ware ${i + 1}: ${boxes} details boxes open at once`);
       if (i === 0 || i === wares - 1) await snap(`market-ware-${i + 1}`);
     }

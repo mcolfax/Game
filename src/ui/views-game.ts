@@ -24,7 +24,7 @@ import { artImg, artIcon, artUrl, collectorPic } from './art';
 import { revealState, revealVars, revealBitsHtml } from './pack-reveal';
 import { TAG_BY_ID } from '../game/tags';
 import { tileHtml, trinketInfoHtml, trinketSlotHtml, spiritInfoHtml, ENH_INFO, SUIT_NAME, tileName, g, fortuneInfoHtml } from './components';
-import { moonArt, moonPath, moonPhaseSvg, type MoonMood } from './icons';
+import { moonArt, moonPath, moonPhaseSvg, scaleHtml, type MoonMood } from './icons';
 import { failCause, failQuip, winQuip } from './moon-talk';
 import { ledgerStatus } from '../game/ledger';
 import { collectorExit } from './collector-lines';
@@ -174,8 +174,8 @@ function leftPanel(r: RunState): string {
   const f = Math.min(1, r.score / Math.max(1, r.target));
   return `<aside class="panel left ${r.hour === 2 ? 'boss-hour' : ''}">
     ${hourCard(r)}
-    <div class="ledger" title="Pay the round's debt before your Tallies run out. The moon fills as you pay.">
-      <span class="ledger-moon">${moonPhaseSvg(f, { size: 54, mood: moonMood(r) })}</span>
+    <div class="ledger" title="Pay the round's debt before your Tallies run out. The scale levels as you pay.">
+      ${(() => { const sc = scaleHtml(f, r.score >= r.target); return sc ? `<span class="ledger-scale">${sc}</span>` : `<span class="ledger-moon">${moonPhaseSvg(f, { size: 54, mood: moonMood(r) })}</span>`; })()}
       <div class="ledger-nums"><label>Owed this round</label>
         <div class="ledger-line"><b id="score" class="score">${fmt(r.score)}</b><span class="of">/</span><b class="target">${fmt(r.target)}</b></div></div>
     </div>
