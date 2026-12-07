@@ -10,19 +10,33 @@ export const LINE_CELLS: Record<string, number[]> = {
   r0: [0, 1, 2], r1: [3, 4, 5], r2: [6, 7, 8], c0: [0, 3, 6], c1: [1, 4, 7], c2: [2, 5, 8], d0: [0, 4, 8], d1: [2, 4, 6],
 };
 
+let shaking: Animation | null = null;
 /** Shake the play area; strength is roughly pixels. */
 export function shake(strength: number) {
   if (!motionOk()) return;
   const el = document.querySelector<HTMLElement>('.play') ?? document.querySelector<HTMLElement>('#app');
   if (!el?.animate) return;
+  // One shake at a time: a Tally asks for one on every line, and stacked shakes on the whole screen made it flicker on weaker GPUs
+  // (a Steam Deck). A stronger shake still takes over from a weaker one that is running.
   const s = Math.min(14, strength);
+  if (shaking && shaking.playState === 'running') {
+    if (s <= (shaking as Animation & { __s?: number }).__s!) return;
+    shaking.cancel();
+  }
   const frames: Keyframe[] = [];
   for (let i = 0; i < 6; i++) {
     const k = 1 - i / 6;
     frames.push({ transform: `translate(${(Math.random() * 2 - 1) * s * k}px, ${(Math.random() * 2 - 1) * s * k}px)` });
   }
   frames.push({ transform: 'none' });
-  el.animate(frames, { duration: 320, easing: 'ease-out' });
+  // will-change only while it shakes: the screen is moved as one picture instead of being repainted every frame.
+  el.style.willChange = 'transform';
+  const a = el.animate(frames, { duration: 320, easing: 'ease-out' });
+  (a as Animation & { __s?: number }).__s = s;
+  shaking = a;
+  const done = () => { if (shaking === a) { shaking = null; el.style.willChange = ''; } };
+  a.onfinish = done;
+  a.oncancel = done;
 }
 
 /** Draw a glowing stroke across a scoring line on the Loom. */
@@ -34,7 +48,7 @@ export function traceLine(lineId: string, ms: number) {
   // The thread lives inside the Loom, in layout px; the window may show the game scaled (see stage.ts).
   const k = loom.offsetWidth ? box.width / loom.offsetWidth : 1;
   const pts = cells.map((c) => {
-    const r = document.querySelector(`[data-cell="${c}"]`)?.getBoundingClientRect();
+    const r = document.querySelector(`[data-lcell="${c}"]`)?.getBoundingClientRect();
     return r ? [(r.left + r.width / 2 - box.left) / k, (r.top + r.height / 2 - box.top) / k] : null;
   });
   if (pts.some((p) => !p)) return;
@@ -58,7 +72,7 @@ export function traceLine(lineId: string, ms: number) {
   const hold = dur + 700;
   const fade = { duration: 600, delay: hold - 600, fill: 'both' as const, easing: 'ease-in' };
   // The tiles it passes brighten for a moment (a soft glow, nothing placed on them).
-  const lit = cells.map((c, j) => ({ el: document.querySelector(`[data-cell="${c}"] .tile`) as HTMLElement | null, at: (ext + (j * span) / 2) / len }));
+  const lit = cells.map((c, j) => ({ el: document.querySelector(`[data-lcell="${c}"] .tile`) as HTMLElement | null, at: (ext + (j * span) / 2) / len }));
   if (still) {
     for (const el of [glow, core]) el.animate([{ opacity: 1 }, { opacity: 0 }], fade);
   } else {

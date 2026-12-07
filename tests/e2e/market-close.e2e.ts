@@ -58,4 +58,31 @@ describe('Night Market descriptions', () => {
     }
     expect(n).toBeGreaterThan(50);
   }, 120_000);
+
+  it('a scale that broke stays broken when the screen is redrawn (the success window opens over it)', async () => {
+    const page = await marketPage(s);
+    const cls = await page.evaluate(() => {
+      const d = (window as unknown as { __dttm: { S: { run: { phase: string; score: number; target: number } }; render: () => void } }).__dttm;
+      d.S.run.phase = 'play'; d.S.run.score = Math.ceil(d.S.run.target * 2); d.render();
+      return document.querySelector('.pscale')?.className ?? 'none';
+    });
+    expect(cls).toContain('broke');
+    expect(cls).toContain('settled');
+    expect(cls).not.toContain('is-paid');
+  }, 120_000);
+
+  it('The Funhouse turns the Loom round: the tile lands where you click and shows there', async () => {
+    const page = await marketPage(s);
+    const out = await page.evaluate(() => {
+      type R = { phase: string; hour: number; bossId: string; hand: { id: number }[]; grid: ({ id: number } | null)[]; sealed?: unknown };
+      const d = (window as unknown as { __dttm: { S: { run: R; ui: { selected: number[] } }; render: () => void } }).__dttm;
+      const r = d.S.run;
+      r.phase = 'play'; r.hour = 2; r.bossId = 'funhouse'; r.grid = Array(9).fill(null); d.S.ui.selected = [r.hand[0].id];
+      d.render();
+      (document.querySelector('[data-cell="0"]') as HTMLElement).click();
+      return { atVisual0: !!document.querySelector('[data-cell="0"] .tile'), logical: r.grid.findIndex((t) => t !== null) };
+    });
+    expect(out.atVisual0).toBe(true);
+    expect(out.logical).toBe(8);
+  }, 120_000);
 });

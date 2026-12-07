@@ -23,7 +23,7 @@ const RAW: BossDef[] = [
   { id: 'miser', name: 'The Miser', glyph: '⛀', desc: 'No interest after this round, and nothing pays gold while scoring.', miser: true },
   { id: 'hawker', name: 'The Hawker', glyph: '⚑', desc: 'You can only Tally a full Loom. Hand size +1.', fullLoom: true, handSizeMod: 1 },
   { id: 'juggler', name: 'The Juggler', glyph: '◎', desc: 'Hand size +2, but one fewer Tally.', handSizeMod: 2, talliesMod: -1 },
-  { id: 'funhouse', name: 'The Funhouse', glyph: '⟲', desc: 'The Loom is mirrored: each tile lands in the opposite cell (top to bottom and left to right).', mirrorLoom: true },
+  { id: 'funhouse', name: 'The Funhouse', glyph: '⟲', desc: 'The Loom is turned upside down: patterns read backwards, left for right and top for bottom.', mirrorLoom: true },
   { id: 'masked_guest', name: 'The Masked Guest', glyph: '☺', desc: 'Spirit Tiles in your hand look like plain tiles until placed.', maskSpirits: true },
   { id: 'star_eater', name: 'The Star Eater', glyph: '✶', desc: 'Your highest-level pattern scores at level 1.', eatsTopPattern: true },
   // Final Collectors: one of these comes for the last Night instead.
@@ -110,7 +110,7 @@ export const BOSS_TIPS: Record<string, string> = {
   hawker: 'Every Tally needs a full Loom. Fill all nine cells, use the extra tile in hand to plan, and Burn early for tiles that complete lines.',
   juggler: 'A bigger hand but one fewer Tally: take time to build each Loom, since each Tally has to count.',
   star_eater: 'Your best-levelled pattern drops to level 1. Keep a second pattern levelled as a backup, or lean on flat Chips and ×Mult this round.',
-  funhouse: 'Every tile lands in the cell opposite the one you pick, and the center stays put. Aim at the mirror image of where you want it: the highlight shows where it will land.',
+  funhouse: 'The Loom is turned 180°, so every pattern reads backwards: a row left to right now scores right to left, and the top row is at the bottom. Tiles land where you click.',
   masked_guest: 'Your Spirits hide among plain tiles in hand. Count them before the round (the right panel lists them), and play tiles whose number and suit you need, since each one still shows those.',
   reck_principal: 'Only a full Loom can Tally, but your hand is a tile bigger. Plan the whole grid, then fill it: partial Tallies are not allowed.',
   reck_interest: 'Each Tally that leaves you short makes the debt bigger, so waiting costs you. Save your biggest ×Mult for a Tally that can finish the round, and do not spend early Tallies on small scores.',
