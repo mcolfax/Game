@@ -2570,7 +2570,7 @@ html.stage-small .panel.left .ledger { display: flex; flex-direction: row; justi
 .pscale .ps-c { position: absolute; left: calc(var(--x) * var(--u)); top: calc(var(--y) * var(--u)); width: calc(3 * var(--u)); height: calc(2 * var(--u)); border-radius: var(--u); background: linear-gradient(#ffe39a, #e8b04a 60%, #9a6a1c); box-shadow: 0 0 0 1px #4a2e08; }
 .pscale .ps-c.new { animation: ps-drop 0.18s ease-out backwards; animation-delay: var(--d, 0ms); }
 @keyframes ps-drop { 0% { opacity: 0; transform: translateY(calc(var(--u) * -5)); } 100% { opacity: 1; transform: none; } }
-.pscale.strain { --amp: 0; filter: drop-shadow(0 0 calc(3px + var(--amp) * 4px) #ffd98acc) brightness(calc(1 + var(--amp) * 0.25)); animation: ps-strain 0.09s linear infinite alternate; }
+.pscale.strain { will-change: transform; --amp: 0; filter: drop-shadow(0 0 calc(3px + var(--amp) * 4px) #ffd98acc) brightness(calc(1 + var(--amp) * 0.25)); animation: ps-strain 0.09s linear infinite alternate; }
 @keyframes ps-strain {
   0% { translate: calc(var(--u) * -1.1 * var(--amp)) calc(var(--u) * 0.4 * var(--amp)); }
   50% { translate: calc(var(--u) * 0.9 * var(--amp)) calc(var(--u) * -0.6 * var(--amp)); }

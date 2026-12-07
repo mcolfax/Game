@@ -10,19 +10,33 @@ export const LINE_CELLS: Record<string, number[]> = {
   r0: [0, 1, 2], r1: [3, 4, 5], r2: [6, 7, 8], c0: [0, 3, 6], c1: [1, 4, 7], c2: [2, 5, 8], d0: [0, 4, 8], d1: [2, 4, 6],
 };
 
+let shaking: Animation | null = null;
 /** Shake the play area; strength is roughly pixels. */
 export function shake(strength: number) {
   if (!motionOk()) return;
   const el = document.querySelector<HTMLElement>('.play') ?? document.querySelector<HTMLElement>('#app');
   if (!el?.animate) return;
+  // One shake at a time: a Tally asks for one on every line, and stacked shakes on the whole screen made it flicker on weaker GPUs
+  // (a Steam Deck). A stronger shake still takes over from a weaker one that is running.
   const s = Math.min(14, strength);
+  if (shaking && shaking.playState === 'running') {
+    if (s <= (shaking as Animation & { __s?: number }).__s!) return;
+    shaking.cancel();
+  }
   const frames: Keyframe[] = [];
   for (let i = 0; i < 6; i++) {
     const k = 1 - i / 6;
     frames.push({ transform: `translate(${(Math.random() * 2 - 1) * s * k}px, ${(Math.random() * 2 - 1) * s * k}px)` });
   }
   frames.push({ transform: 'none' });
-  el.animate(frames, { duration: 320, easing: 'ease-out' });
+  // will-change only while it shakes: the screen is moved as one picture instead of being repainted every frame.
+  el.style.willChange = 'transform';
+  const a = el.animate(frames, { duration: 320, easing: 'ease-out' });
+  (a as Animation & { __s?: number }).__s = s;
+  shaking = a;
+  const done = () => { if (shaking === a) { shaking = null; el.style.willChange = ''; } };
+  a.onfinish = done;
+  a.oncancel = done;
 }
 
 /** Draw a glowing stroke across a scoring line on the Loom. */
