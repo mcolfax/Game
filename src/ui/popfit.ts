@@ -22,7 +22,12 @@ export function fitPopovers(): void {
   for (const pop of document.querySelectorAll<HTMLElement>(SEL)) {
     // Only the CSS "drop-down" form is moved; on phones the same box is already a fixed sheet at the bottom.
     if (!anchors.has(pop)) {
-      if (getComputedStyle(pop).position !== 'absolute') continue;
+      if (getComputedStyle(pop).position !== 'absolute') {
+        // The phone sheet is already `fixed`, but a frosted ancestor (the market shelves) makes fixed mean "inside the shelf", so
+        // it could end up above the top of the screen. Hang it off the app too, where fixed is the screen.
+        if (getComputedStyle(pop).position === 'fixed' && pop.parentElement !== (app ?? document.body)) { pop.style.zIndex = '90'; (app ?? document.body).appendChild(pop); }
+        continue;
+      }
       anchors.set(pop, pop.parentElement!);
       // Some panels are transformed (the 3D Spirit table), which would make `fixed` relative to them. Hang the box
       // straight off the app instead, where fixed means the stage.
