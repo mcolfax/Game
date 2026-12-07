@@ -166,7 +166,7 @@ function leftPanel(r: RunState): string {
     ${hourCard(r)}
     <div class="ledger" title="Pay the round's debt before your Tallies run out. The scale levels as you pay.">
       ${(() => { const sc = scaleHtml(f, r.score >= r.target); return sc ? `<span class="ledger-scale">${sc}</span>` : `<span class="ledger-moon">${moonPhaseSvg(f, { size: 54, mood: moonMood(r) })}</span>`; })()}
-      <div class="ledger-nums"><label>Owed this round</label>
+      <div class="ledger-nums" style="--len:${fmt(Math.max(r.score, r.target)).length * 2 + 3}"><label>Owed this round</label>
         <div class="ledger-line"><b id="score" class="score">${fmt(r.score)}</b><span class="of">/</span><b class="target">${fmt(r.target)}</b></div></div>
     </div>
     ${projectionHtml(r)}

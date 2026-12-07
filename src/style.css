@@ -2583,3 +2583,42 @@ html.stage-small .panel.left .cm-wrap { gap: 2px; }
 html.stage-small .panel.left .cm-total.proj { line-height: 1.05; }
 html.stage-small .panel.left .cm-total.proj small { line-height: 1.1; }
 html.stage-small .panel.left .hour-card { padding-top: 6px; padding-bottom: 6px; }
+
+/* The debt box: the scale fills it and the figures sit on a dark floor in front, so the numbers stay readable
+   whatever the scale is doing (white break flash included). Layers: scale + glow, floor, figures. */
+@media (min-width: 641px) {
+  .panel.left .ledger {
+    display: block; position: relative; flex: none; align-self: stretch; width: auto; margin: 0; max-width: none; height: 118px; padding: 0; overflow: hidden; container-type: inline-size;
+    background: var(--bg2); border: 1px solid var(--line); border-radius: 12px; text-align: center;
+  }
+  .panel.left .ledger .ledger-scale { position: absolute; left: 50%; top: 4px; translate: -50% 0; z-index: 0; overflow: visible; }
+  .panel.left .ledger .pscale { --u: 3px; }
+  .panel.left .ledger::after {
+    content: ''; position: absolute; left: 0; right: 0; bottom: 0; height: 68px; z-index: 1; pointer-events: none;
+    background: linear-gradient(to bottom, #0e0c1d00, #0e0c1de6 24px, #0e0c1dee 40px);
+  }
+  .panel.left .ledger .ledger-nums { position: absolute; left: 6px; right: 6px; bottom: 8px; z-index: 2; display: flex; flex-direction: column-reverse; align-items: center; gap: 4px; }
+  .panel.left .ledger label { color: #ffd98a; font-size: 0.66rem; letter-spacing: 0.1em; text-transform: uppercase; }
+  .panel.left .ledger-line { flex-wrap: nowrap; white-space: nowrap; justify-content: center; align-items: baseline; gap: 6px; }
+  .panel.left .ledger .score { font-size: clamp(16px, calc(92cqw / (var(--len) * 0.62 + 2.5)), 2rem); line-height: 1; color: #efe6d2; }
+  .panel.left .ledger .of { color: #c9c2e0; font-size: 0.7em; }
+  .panel.left .ledger .target { color: #ff7a62; font-size: clamp(14px, calc(0.7 * 92cqw / (var(--len) * 0.62 + 2.5)), 1.4rem); }
+}
+html.stage-small .panel.left .ledger { display: block; margin: 0; max-width: none; height: 86px; }
+html.stage-small .panel.left .ledger .pscale { --u: 2px; }
+html.stage-small .panel.left .ledger::after { height: 48px; }
+html.stage-small .panel.left .ledger .score { font-size: clamp(16px, calc(92cqw / (var(--len) * 0.62 + 2.5)), 1.6rem); }
+@media (forced-colors: active), (prefers-contrast: more) {
+  .panel.left .ledger::after { background: #0e0c1d; }
+  .panel.left .ledger .score { color: #fff; }
+}
+@media (min-width: 641px) and (max-height: 660px) {
+  html.stage-small .panel.left .ledger { height: 64px; }
+  html.stage-small .panel.left .ledger .pscale { --u: 1.5px; }
+  html.stage-small .panel.left .ledger::after { height: 40px; }
+  html.stage-small .panel.left .ledger .score { font-size: clamp(14px, calc(92cqw / (var(--len) * 0.62 + 2.5)), 1.35rem); }
+}
+/* The PAID stamp sits in the debt box's top-right corner, never over the figures. */
+.panel.left .ledger .paid-stamp { left: auto; right: 8px; top: 6px; translate: none; font-size: 0.85rem; padding: 0 7px; border-width: 2px; z-index: 3; }
+@keyframes stamp-c { from { transform: rotate(-8deg) scale(2.2); opacity: 0; } to { transform: rotate(-8deg) scale(1); opacity: 1; } }
+.panel.left .ledger .paid-stamp { transform: rotate(-8deg); animation-name: stamp-c; }
