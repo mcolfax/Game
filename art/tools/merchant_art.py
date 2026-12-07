@@ -12,15 +12,16 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import market_art as M
 from PIL import Image
 
-WHO = ("a dapper, eccentric Victorian-style gentleman inventor in his fifties, warm tan skin, wild swept-back brown hair with a streak of grey, "
-       "a magnificent waxed handlebar mustache, a battered tall top hat with a crooked pair of brass goggles resting on its band, "
-       "a plum velvet waistcoat with gold buttons, a loosely knotted cravat, a scorched sooty coat, a lit red paper lantern hanging from a pole beside him, "
-       "bust portrait, head and shoulders, facing the viewer, both eyes clearly visible")
+WHO = ("a frazzled, eccentric middle-aged gentleman inventor, weathered lined face, heavy brow, large nose, bags under small slightly bloodshot eyes, stubbly jaw, "
+       "wild frizzy brown hair with grey streaks sticking out in all directions and singed at the tips, a scraggly drooping handlebar mustache, "
+       "a crooked battered tall top hat with a scorched hole and a pair of brass goggles resting on its band, a sooty smudged face, "
+       "a plum velvet waistcoat with mismatched buttons, a crooked loosely knotted cravat, a scorched patched coat, wisps of smoke, "
+       "bust portrait, head and shoulders, facing the viewer, both eyes clearly visible, gritty caricature, realistic proportions, not anime")
 MOODS = {
-    "open":  "grand theatrical smile, one hand raised in a flourish, a little soot on his cheek",
-    "glad":  "delighted wide-eyed grin, hat tipped back, holding up a gold coin",
-    "wry":   "scheming sideways smirk, one eyebrow raised, twirling the end of his mustache",
-    "sour":  "affronted scowl, nose in the air, arms crossed, a puff of smoke rising from his top hat",
+    "open":  "a nervous, over-eager lopsided grin, one eyebrow higher than the other",
+    "glad":  "a gap-toothed manic delighted grin, hat knocked askew, holding up a gold coin",
+    "wry":   "a shifty sideways glance, a sly crooked smirk, one hand tugging nervously at his mustache",
+    "sour":  "an affronted scowl, jaw clenched, a thin plume of smoke rising from the hat, arms crossed",
 }
 
 # Portraits need more detail than item icons: a 128px grid with 64 colours keeps faces readable.
