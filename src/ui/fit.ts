@@ -12,7 +12,7 @@ function textWidth(el: HTMLElement): number {
   return range.getBoundingClientRect().width;
 }
 
-function fit(): void {
+export function fit(): void {
   const els = document.querySelectorAll<HTMLElement>(SEL);
   if (!els.length) return;
   for (const el of els) {
