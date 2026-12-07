@@ -98,7 +98,7 @@ export function moonBubble(r: RunState): string {
 }
 
 /** Wilbur's speech bubble in the Night Market; his portrait is a button (poke him for a quip). */
-function merchantBubble(): string {
+export function merchantBubble(): string {
   const m = S.ui.merchant;
   if (!m) return '';
   const url = artUrl('merchant', m.mood);
@@ -680,6 +680,7 @@ export function shopView(r: RunState): string {
           <h1>The Night Market</h1>
           ${r.reckoning && r.moonSays ? moonBubble(r) : `${merchantBubble()}<p class="sub">${touchUI() ? 'Tap' : 'Click'} anything for details. Everything has a price.</p>`}
         </div>
+        ${r.reckoning ? '' : merchantBubble()}
         <div class="market-right">${fortuneTray(r)}<div class="purse" title="Interest: $1 per $5 held, up to $${interestCap(r)}">$${r.gold}</div></div>
       </div>
       <div class="mkt">

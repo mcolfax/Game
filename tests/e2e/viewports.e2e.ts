@@ -188,7 +188,7 @@ describe.each(VIEWPORTS)('screens fit at $name', (vp) => {
       if (!(await page.$('.sp-pop [data-act="sell-spirit"]'))) problems.push(`market Spirit ${i + 1}: no Sell button`);
       if (i === 0 || i === nSpirits - 1) await snap(`market-spirit-${i + 1}`);
     }
-    await page.locator('.screen.shop h1').first().click({ force: true });
+    await page.locator('.screen.shop h1').first().click({ force: true, position: { x: 3, y: 3 } }); // (its left edge: a details box can sit over the middle of it)
     await settle(page);
     if (await page.$('.sp-pop')) problems.push('Spirit details box stayed open after clicking away');
     // A market on a Collector night shows the Collector's notes: the tallest the side column gets.
@@ -230,7 +230,7 @@ describe.each(VIEWPORTS)('screens fit at $name', (vp) => {
     await firstWare.scrollIntoViewIfNeeded();
     await firstWare.click({ force: true });
     await page.locator('.screen.shop h1').first().scrollIntoViewIfNeeded();
-    await page.locator('.screen.shop h1').first().click({ force: true }); // a heading: nothing to press
+    await page.locator('.screen.shop h1').first().click({ force: true, position: { x: 3, y: 3 } }); // (its left edge: a details box can sit over the middle of it) // a heading: nothing to press
     await settle(page);
     if (await page.$('.ware-pop')) problems.push('details box stayed open after clicking away');
 
