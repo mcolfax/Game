@@ -86,7 +86,8 @@ function pileXY(i: number): [number, number] {
 }
 const pileCount = (t: number, paid: boolean) => paid ? PILE_MAX : t <= 0.004 ? 0 : Math.min(PILE_MAX, Math.ceil(t * PILE_MAX));
 const pileCoin = (i: number, delay = -1) => { const [x, y] = pileXY(i); return `<i class="ps-c${delay >= 0 ? ' new' : ''}" style="--x:${x};--y:${y}${delay > 0 ? `;--d:${delay}ms` : ''}"></i>`; };
-export function scaleHtml(f: number, paid: boolean): string {
+/** `broken`: the scale already gave way under an overpayment (see scaleBreak); redraws of the panel keep it broken, without replaying the snap. */
+export function scaleHtml(f: number, paid: boolean, broken = false): string {
   const u = (k: string) => artUrl('scale', k);
   if (!u('post') || !u('beam') || !u('pan') || !u('weight')) return '';
   const t = Math.max(0, Math.min(1, f));
@@ -96,10 +97,11 @@ export function scaleHtml(f: number, paid: boolean): string {
   const n = pileCount(t, paid);
   const coins = Array.from({ length: n }, (_, i) => pileCoin(i)).join('');
   if (!paid) scalePaidShown = false;
+  if (broken) paid = false;
   const rock = paid && !scalePaidShown;   // the swing past level plays once, not again on the redraw after it
   if (rock) scalePaidShown = true;
   const moving = Math.abs(a0 - a1) > 0.05 || rock;
-  return `<span class="pscale ${paid ? 'is-paid' : ''} ${moving ? 'moving' : ''}" style="--a0:${a0}deg;--a1:${a1}deg" role="img" aria-label="${Math.round(t * 100)}% of the debt repaid">
+  return `<span class="pscale ${paid ? 'is-paid' : ''} ${moving && !broken ? 'moving' : ''} ${broken ? 'broke settled' : ''}" style="--a0:${a0}deg;--a1:${a1}deg" role="img" aria-label="${Math.round(t * 100)}% of the debt repaid">
     <img class="ps-post" src="${u('post')}" alt="" draggable="false">
     <span class="ps-arm"><img class="ps-beam" src="${u('beam')}" alt="" draggable="false">
       <span class="ps-pan l" data-n="${n}"><img src="${u('pan')}" alt="" draggable="false"><span class="ps-pile">${coins}</span></span>

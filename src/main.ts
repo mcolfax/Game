@@ -462,14 +462,13 @@ function setProjection(cell: number, tileId?: number) {
   const id = tileId ?? S.ui.selected[S.ui.selected.length - 1];
   const tile = r.hand.find((t) => t.id === id);
   const picked = cell;
-  if (cell >= 0) cell = landingCell(r, cell); // The Funhouse: the tile lands in the mirrored cell
+  if (cell >= 0) cell = landingCell(r, cell); // The Funhouse: the Loom is shown turned round, so the logical cell is the opposite one
   if (cell < 0 || !tile || r.grid[cell] !== null || (id === undefined)) {
     previewCell = -1;
     wrap.outerHTML = projectionHtml(r);
     return;
   }
   previewCell = picked;
-  if (picked !== cell) $(`[data-cell="${cell}"]`)?.classList.add('landing');
   const before = projectTally(r).total;
   r.grid[cell] = tile;
   const res = projectTally(r);
@@ -479,7 +478,7 @@ function setProjection(cell: number, tileId?: number) {
   const tag = document.createElement('span');
   tag.className = `cell-proj ${gain > 0 ? 'up' : ''}`;
   tag.textContent = gain > 0 ? `+${fmt(gain)}` : '+0';
-  $(`[data-cell="${cell}"]`)?.appendChild(tag);
+  $(`[data-cell="${picked}"]`)?.appendChild(tag);
 }
 document.addEventListener('mouseover', (e) => {
   if (!S.run || S.run.phase !== 'play' || S.ui.selected.length === 0) return;
@@ -626,19 +625,22 @@ function placeAt(cell: number, tileId?: number) {
   if (id === undefined) { flashHint(); return; }
   const handIdx = r.hand.findIndex((t) => t.id === id);
   const before = r.grid.map((t) => (t ? { id: t.id, suit: t.suit, enh: t.enh, seal: t.seal } : null));
-  if (!place(r, handIdx, cell)) { sfx.error(); return; }
+  if (!place(r, handIdx, cell)) {
+    sfx.error();
+    return;
+  }
   cell = landingCell(r, cell);
   S.ui.selected = S.ui.selected.filter((s) => s !== id && r.hand.some((t) => t.id === s));
   tutEvent('place');
   if (r.grid[cell]?.spirit) sfx.gold(); else sfx.place();
   render();
-  $(`[data-cell="${cell}"] .tile`)?.classList.add('drop');
+  $(`[data-lcell="${cell}"] .tile`)?.classList.add('drop');
   let k = 0;
   r.grid.forEach((t, i) => {
     const b = before[i];
     if (!t || !b || b.id !== t.id || i === cell) return;
     const kind = t.suit !== b.suit ? t.suit : t.enh !== b.enh ? t.enh : t.seal !== b.seal ? (t.seal as string) : '';
-    if (kind) transformFx($(`[data-cell="${cell}"]`), $(`[data-cell="${i}"]`), kind, 220 + k++ * 220);
+    if (kind) transformFx($(`[data-lcell="${cell}"]`), $(`[data-lcell="${i}"]`), kind, 220 + k++ * 220);
   });
   if (gridFull(r)) setTimeout(() => void doTally(), 260);
 }
@@ -662,7 +664,7 @@ function doBurn() {
   sfx.burn();
   S.ui.justSpent = 'b';
   render();
-  r.grid.forEach((t, i) => { if (t?.spirit && sweepers[i] >= 0 && t.spirit.n > sweepers[i]) growFx($(`[data-cell="${i}"]`), t.spirit.n - sweepers[i], 1); });
+  r.grid.forEach((t, i) => { if (t?.spirit && sweepers[i] >= 0 && t.spirit.n > sweepers[i]) growFx($(`[data-lcell="${i}"]`), t.spirit.n - sweepers[i], 1); });
   if (goldBefore > r.gold) tollFx($('#gold'), $('.boss .bg') ?? $('.hour-card'), goldBefore - r.gold);
 }
 
@@ -732,7 +734,7 @@ function playEvent(ev: ScoreEvent, i: number) {
   if (ev.tone === 'pattern' && ev.lineId) {
     document.querySelectorAll('.lit').forEach((e) => e.classList.remove('lit'));
     $(`[data-line="${ev.lineId}"]`)?.classList.add('lit');
-    for (const c of LINE_CELLS[ev.lineId]) $(`[data-cell="${c}"]`)?.classList.add('lit');
+    for (const c of LINE_CELLS[ev.lineId]) $(`[data-lcell="${c}"]`)?.classList.add('lit');
     const banner = $('#banner');
     if (banner && ev.pattern) {
       const v = patternValue(ev.pattern, S.run!.levels[ev.pattern]);
@@ -745,7 +747,7 @@ function playEvent(ev: ScoreEvent, i: number) {
   } else {
     const target = ev.trinketUid !== undefined ? $(`[data-trinket="${ev.trinketUid}"]`)
       : ev.handTileId !== undefined ? $(`[data-hand-tile="${ev.handTileId}"]`)
-      : ev.cell !== undefined ? $(`[data-cell="${ev.cell}"]`) : $('.cm');
+      : ev.cell !== undefined ? $(`[data-lcell="${ev.cell}"]`) : $('.cm');
     popup(target, ev.text, ev.tone);
     // A spirit's first action this Tally gets a name tag and a bell.
     const sp = spiritAt(ev);
@@ -1276,7 +1278,7 @@ document.addEventListener('pointermove', (e) => {
   const cell = r && picked >= 0 && canPlace(r, r.hand.findIndex((t) => t.id === d.id), picked) ? picked : -1;
   if (cell !== d.cell) {
     document.querySelectorAll('.cell.drag-over').forEach((c) => c.classList.remove('drag-over'));
-    if (cell >= 0 && r) $(`[data-cell="${landingCell(r, cell)}"]`)?.classList.add('drag-over');
+    if (cell >= 0 && r) $(`[data-cell="${cell}"]`)?.classList.add('drag-over');
     d.cell = cell;
     setProjection(cell, d.id);
   }

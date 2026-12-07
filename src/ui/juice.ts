@@ -34,7 +34,7 @@ export function traceLine(lineId: string, ms: number) {
   // The thread lives inside the Loom, in layout px; the window may show the game scaled (see stage.ts).
   const k = loom.offsetWidth ? box.width / loom.offsetWidth : 1;
   const pts = cells.map((c) => {
-    const r = document.querySelector(`[data-cell="${c}"]`)?.getBoundingClientRect();
+    const r = document.querySelector(`[data-lcell="${c}"]`)?.getBoundingClientRect();
     return r ? [(r.left + r.width / 2 - box.left) / k, (r.top + r.height / 2 - box.top) / k] : null;
   });
   if (pts.some((p) => !p)) return;
@@ -58,7 +58,7 @@ export function traceLine(lineId: string, ms: number) {
   const hold = dur + 700;
   const fade = { duration: 600, delay: hold - 600, fill: 'both' as const, easing: 'ease-in' };
   // The tiles it passes brighten for a moment (a soft glow, nothing placed on them).
-  const lit = cells.map((c, j) => ({ el: document.querySelector(`[data-cell="${c}"] .tile`) as HTMLElement | null, at: (ext + (j * span) / 2) / len }));
+  const lit = cells.map((c, j) => ({ el: document.querySelector(`[data-lcell="${c}"] .tile`) as HTMLElement | null, at: (ext + (j * span) / 2) / len }));
   if (still) {
     for (const el of [glow, core]) el.animate([{ opacity: 1 }, { opacity: 0 }], fade);
   } else {

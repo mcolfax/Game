@@ -175,7 +175,7 @@ function leftPanel(r: RunState): string {
   return `<aside class="panel left ${r.hour === 2 ? 'boss-hour' : ''}">
     ${hourCard(r)}
     <div class="ledger" title="Pay the round's debt before your Tallies run out. The scale levels as you pay.">
-      ${(() => { const sc = scaleHtml(f, r.score >= r.target); return sc ? `<span class="ledger-scale">${sc}</span>` : `<span class="ledger-moon">${moonPhaseSvg(f, { size: 54, mood: moonMood(r) })}</span>`; })()}
+      ${(() => { const sc = scaleHtml(f, r.score >= r.target, r.score >= r.target * 1.6); return sc ? `<span class="ledger-scale">${sc}</span>` : `<span class="ledger-moon">${moonPhaseSvg(f, { size: 54, mood: moonMood(r) })}</span>`; })()}
       <div class="ledger-nums" style="--len:${fmt(Math.max(r.score, r.target)).length * 2 + 3}"><label>Owed this round</label>
         <div class="ledger-line"><b id="score" class="score">${fmt(r.score)}</b><span class="of">/</span><b class="target">${fmt(r.target)}</b></div></div>
     </div>
@@ -311,18 +311,24 @@ function bagGrid(tiles: Tile[], all: Tile[], sumLabel = 'Left'): string {
 function boardHtml(r: RunState): string {
   const boss = activeBoss(r);
   const prev = previewLines(r);
-  const marker = (id: string, pos: string) => {
+  const flipLine = (id: string) => (boss?.mirrorLoom && id[0] !== 'd' ? `${id[0]}${2 - Number(id[1])}` : id); // the rows and columns swap ends when the Loom is turned
+  const marker = (id0: string, pos: string) => {
+    const id = flipLine(id0);
     const p = prev.find((x) => x.line.id === id)!;
     const state = p.disabled ? 'off' : p.pattern ? 'ready' : p.full ? 'dead' : '';
     const text = p.disabled ? '✕' : p.pattern ? PATTERNS[p.pattern].name : p.full ? '—' : '';
     const arrow = { r: '◂', c: '▾', d: id === 'd0' ? '↘' : '↙' }[id[0] as 'r' | 'c' | 'd'];
     return `<div class="marker ${state} ${pos}" data-line="${id}" title="${p.line.label}"><span class="ar">${arrow}</span><span class="mt">${text}</span></div>`;
   };
-  const cells = r.grid.map((t, i) => {
-    const sealed = isSealed(r, i);
+  // The Funhouse turns the Loom 180 degrees: the cell you see at position i holds logical cell 8 - i, so a tile lands where you click.
+  const flip = !!boss?.mirrorLoom;
+  const cells = r.grid.map((_, i) => {
+    const L = flip ? 8 - i : i;
+    const t = r.grid[L];
+    const sealed = isSealed(r, L);
     const inner = t ? tileHtml(t, { cls: 'placed' }) : sealed ? '<span class="seal">⊘</span>' : '';
     const key = 'QWEASDZXC'[i];
-    return `<div class="cell ${sealed ? 'sealed' : ''} ${t ? 'filled' : ''}" data-cell="${i}" data-act="cell" data-i="${i}" style="grid-area:g${i}">${inner}${!t && !sealed ? `<span class="key">${key}</span>` : ''}</div>`;
+    return `<div class="cell ${sealed ? 'sealed' : ''} ${t ? 'filled' : ''}" data-cell="${i}" data-lcell="${L}" data-act="cell" data-i="${i}" style="grid-area:g${i}">${inner}${!t && !sealed ? `<span class="key">${key}</span>` : ''}</div>`;
   }).join('');
   return `<main class="board">
     <div class="loom ${boss ? 'boss-loom' : ''} ${boss?.mirrorLoom ? 'mirrored' : ''}">

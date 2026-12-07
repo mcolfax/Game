@@ -2652,3 +2652,9 @@ html.stage-small .panel.left .ledger .score { font-size: clamp(16px, calc(92cqw 
   html.stage-small .merchant-bubble .who { display: none; }
   html.stage-small .merchant-bubble p { margin: 0; font-size: .62rem; line-height: 1.1; }
 }
+/* The Collector's rule is also written out in the Tonight panel on the right, so the left card shows only its first lines when the stage is
+   compact: the left panel must never need to scroll (the debt box and a Fortune below it need the room). */
+html.stage-small .hour-card .boss p { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; line-clamp: 2; overflow: hidden; }
+/* A scale that already broke stays broken when the panel is redrawn (the success window opens over it): just the post, no replay. */
+.pscale.broke.settled .ps-arm, .pscale.broke.settled .ps-pan { animation: none; display: none; }
+.pscale.broke.settled::after { display: none; }
