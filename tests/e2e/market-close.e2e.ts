@@ -30,6 +30,12 @@ describe('Night Market descriptions', () => {
     }
   }, 120_000);
 
+  it('Wilbur is drawn once, in the title row', async () => {
+    const page = await marketPage(s);
+    const where = await page.evaluate(() => [...document.querySelectorAll('.merchant-bubble')].map((e) => e.parentElement?.className));
+    expect(where).toEqual(['market-head']);
+  }, 120_000);
+
   it('poking Wilbur changes his line without redrawing the rest of the market', async () => {
     const page = await marketPage(s);
     await page.evaluate(() => { for (const el of document.querySelectorAll('.screen.shop .ware-slot, .screen.shop .btn')) (el as unknown as { __kept: boolean }).__kept = true; });
