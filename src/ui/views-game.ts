@@ -98,7 +98,7 @@ export function moonBubble(r: RunState): string {
 }
 
 /** Wilbur's speech bubble in the Night Market; his portrait is a button (poke him for a quip). */
-function merchantBubble(): string {
+export function merchantBubble(): string {
   const m = S.ui.merchant;
   if (!m) return '';
   const url = artUrl('merchant', m.mood);

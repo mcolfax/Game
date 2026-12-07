@@ -36,7 +36,7 @@ import { COLOR_ORDER } from './ui/colorblind';
 import { applyA11y, markRarity } from './ui/a11y';
 import { SPIRIT_BY_ID } from './game/spirits';
 import { S, saveSettings, type CollectionTab, type RecordsTab, type Screen } from './ui/store';
-import { playView, shopView, endView, modalHtml, projectionHtml } from './ui/views-game';
+import { playView, shopView, endView, modalHtml, projectionHtml, merchantBubble } from './ui/views-game';
 import { menuView, setupView, trainingView, collectionView, recordsView, challengesView } from './ui/views-menu';
 import { coachHtml, tutAdvance, tutEvent, tutNext, tutHighlight, startLesson } from './ui/tutorial';
 import { tipContent } from './ui/components';
@@ -322,6 +322,8 @@ function render() {
   const nextTrays = Array.from(next.content.querySelectorAll('.fortune-tray')).filter((el) => !el.closest('.overlay'));
   if (lastBase === baseKey && oldTrays.length === nextTrays.length && oldOverlays.length === nextOverlays.length && (oldOverlays.length || oldTrays.length)) {
     oldOverlays.forEach((el, i) => { if (!morphOverlay(el as HTMLElement, nextOverlays[i] as HTMLElement)) el.replaceWith(nextOverlays[i]); });
+    // (a Fortune's details box is lifted out of its tray by popfit, so it is not swapped with it: take it away here)
+    app.querySelectorAll(':scope > .fortune-panel').forEach((el) => el.remove());
     oldTrays.forEach((el, i) => el.replaceWith(nextTrays[i]));
   } else {
     app.innerHTML = html + modal;
@@ -413,10 +415,13 @@ function hideTip() {
 // Phones fire a compatibility "mouseover" after every tap; hover tooltips are only for a real mouse
 // (touch players press and hold instead, below).
 let lastPointer = 'mouse';
-document.addEventListener('pointerdown', (e) => { lastPointer = e.pointerType; }, { capture: true });
-document.addEventListener('pointermove', (e) => { if (e.pointerType === 'mouse') lastPointer = 'mouse'; }, { capture: true });
+// After Esc / B closes a description, a mouse resting on the item must not bring a hover tip straight back (the redraw makes the
+// browser report a fresh hover); the tip waits until the pointer moves again.
+let tipQuiet = false;
+document.addEventListener('pointerdown', (e) => { lastPointer = e.pointerType; tipQuiet = false; }, { capture: true });
+document.addEventListener('pointermove', (e) => { if (e.pointerType === 'mouse') { lastPointer = 'mouse'; tipQuiet = false; } }, { capture: true });
 document.addEventListener('mouseover', (e) => {
-  if (lastPointer !== 'mouse') return;
+  if (lastPointer !== 'mouse' || tipQuiet) return;
   const el = (e.target as HTMLElement).closest<HTMLElement>('[data-tip]');
   if (el) showTip(el);
   else hideTip();
@@ -820,6 +825,15 @@ function wilburArrives(r: RunState): void {
 }
 
 /** Poking his portrait: the next line of the story he is in the middle of, or else something off the cuff. */
+/** Swap in his new line without redrawing the market, so nothing else on the screen restarts its animations. */
+function patchMerchantBubble(): void {
+  const old = document.querySelector('.merchant-bubble');
+  if (!old || !S.ui.merchant) { render(); return; }
+  const t = document.createElement('template');
+  t.innerHTML = merchantBubble();
+  old.replaceWith(t.content.firstElementChild!);
+  padAfterRender();
+}
 function wilburChats(): void {
   const m = S.ui.merchant;
   const next = m?.queue.shift();
@@ -1072,7 +1086,7 @@ function act(name: string, el: HTMLElement, e: Event) {
     }
     // ---- market
     case 'ware': { const k = el.dataset.i ?? null; S.ui.ware = S.ui.ware === k ? null : k; if (S.ui.ware !== null && Math.random() < 0.5) merchantSay('browse'); sfx.select(); render(); break; }
-    case 'merchant': wilburChats(); sfx.select(); render(); break;
+    case 'merchant': wilburChats(); sfx.select(); patchMerchantBubble(); break;
     case 'buy': {
       S.ui.ware = null; S.ui.packOpt = -1;
       const i = Number(el.dataset.i), item = r?.shop[i];
@@ -1277,6 +1291,16 @@ document.addEventListener('pointercancel', () => endTouchDrag(false));
 document.addEventListener('click', (e) => { if (swallowClick) { swallowClick = false; e.stopPropagation(); e.preventDefault(); } }, { capture: true });
 // The browser's own drag (images, text) would fight the pointer drag above.
 app.addEventListener('dragstart', (e) => e.preventDefault());
+/** Close any open description box (market ware, trinket, Spirit, Fortune, or a tooltip). Returns whether one was open. */
+function closeDescriptions(): boolean {
+  const tipOpen = !!document.querySelector('#tip-root.show');
+  const was = S.ui.ware !== null || S.ui.openTrinket >= 0 || S.ui.openSpirit >= 0 || S.ui.fortune >= 0;
+  if (!was && !tipOpen) return false;
+  S.ui.ware = null; S.ui.openTrinket = -1; S.ui.openSpirit = -1; S.ui.fortune = -1;
+  inspected = ''; holdTip = ''; tipQuiet = true; hideTip();
+  if (was) render();
+  return true;
+}
 window.addEventListener('keydown', (e) => {
   if ((e.target as HTMLElement).tagName === 'TEXTAREA' && e.key !== 'Escape') return;
   if ((e.target as HTMLElement).tagName === 'INPUT') {
@@ -1293,7 +1317,8 @@ window.addEventListener('keydown', (e) => {
   }
   // Menu sub-screens (New Run, Training, Collection, Records, Challenges): Esc / the controller's B goes back to the main menu.
   if (e.key === 'Escape' && !S.ui.modal && S.ui.ware === null && ['setup', 'training', 'collection', 'records', 'challenges'].includes(S.screen)) { act('menu', document.body, e); return; }
-  if (e.key === 'Escape' && S.ui.ware !== null) { S.ui.ware = null; render(); return; }
+  // Esc / a controller's B closes whatever description box is open: a market ware's, a trinket's, a Spirit's, a Fortune's, or a hover / tap tip.
+  if (e.key === 'Escape' && closeDescriptions()) return;
   // With tiles picked up in the hand, Esc (a controller's B) puts them back before it does anything else.
   if (e.key === 'Escape' && !S.ui.modal && S.screen === 'game' && S.run?.phase === 'play' && S.ui.selected.length > 0) {
     S.ui.selected = [];
