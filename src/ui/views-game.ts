@@ -20,7 +20,7 @@ import { S } from './store';
 import { suitSvg } from './icons';
 import { CHARTER_BY_ID } from '../game/charters';
 import { charterChips, tagChips, charterInfoHtml, spiritTileInfo } from './components';
-import { artImg, artIcon, collectorPic } from './art';
+import { artImg, artIcon, artUrl, collectorPic } from './art';
 import { revealState, revealVars, revealBitsHtml } from './pack-reveal';
 import { TAG_BY_ID } from '../game/tags';
 import { tileHtml, trinketInfoHtml, trinketSlotHtml, spiritInfoHtml, ENH_INFO, SUIT_NAME, tileName, g, fortuneInfoHtml } from './components';
@@ -95,6 +95,16 @@ export function topbar(r: RunState | null, inShop: boolean): string {
 /** What the Moon is saying in the Reckoning (kept on the run so rebuilding the screen never changes it). */
 export function moonBubble(r: RunState): string {
   return r.reckoning && r.moonSays ? `<div class="reck-bubble" role="status">${moonArt(r.phase === 'victory' ? 'paid' : reckFace(r.hour), 'moon-art reck-face')}<div><div class="who">The Moon</div><p>${esc(r.moonSays)}</p></div></div>` : '';
+}
+
+/** Wilbur's speech bubble in the Night Market; his portrait is a button (poke him for a quip). */
+function merchantBubble(): string {
+  const m = S.ui.merchant;
+  if (!m) return '';
+  const url = artUrl('merchant', m.mood);
+  const face = url ? `<img class="art-img merchant-face" src="${url}" alt="" draggable="false">` : '<span class="merchant-face fallback" aria-hidden="true">☉</span>';
+  const more = m.queue.length > 0;
+  return `<div class="merchant-bubble mood-${m.mood}${more ? ' more' : ''}"><button class="merchant-pic" data-act="merchant" aria-label="${more ? 'Hear more from Wilbur' : 'Chat with Wilbur'}" title="${more ? 'He has more to say' : 'Poke Wilbur'}">${face}</button><div class="say" role="status"><div class="who">Wilbur Fizzlebottom</div><p>${esc(m.say)}${more ? ' <span class="more-cue" aria-hidden="true">▸</span>' : ''}</p></div></div>`;
 }
 
 function hourCard(r: RunState): string {
@@ -661,7 +671,7 @@ export function shopView(r: RunState): string {
       <div class="market-head">
         <div>
           <h1>The Night Market</h1>
-          ${r.reckoning && r.moonSays ? moonBubble(r) : `<p class="sub">${touchUI() ? 'Tap' : 'Click'} anything for details. Everything has a price.</p>`}
+          ${r.reckoning && r.moonSays ? moonBubble(r) : `${merchantBubble()}<p class="sub">${touchUI() ? 'Tap' : 'Click'} anything for details. Everything has a price.</p>`}
         </div>
         <div class="market-right">${fortuneTray(r)}<div class="purse" title="Interest: $1 per $5 held, up to $${interestCap(r)}">$${r.gold}</div></div>
       </div>

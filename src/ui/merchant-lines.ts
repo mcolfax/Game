@@ -1,0 +1,398 @@
+// Wilbur Fizzlebottom's barks, by situation. The logic that picks from them is in merchant-talk.ts; the story he tells over
+// many runs is in merchant-story.ts. Every line must fit his bubble (200 characters at most) and none may repeat.
+//
+// Voice: a pompous, impeccably dressed gentleman inventor, earnest rather than snide. Cheerfully failed at everything, and
+// proud of it. He is never cruel to the player, only to himself. The Moon is "she"; the cat is Admiral Biscuit.
+
+/** What he says about himself when poked, in tiers that unlock as the story moves (see chatTiers in merchant-talk.ts). */
+export const CHAT_TIERS: string[][] = [
+  // 0: always. The market, the Moon, his airs. Nothing of his story yet.
+  [
+    `Do not poke the stallkeeper. It is rude. Do it again, I like the company.`,
+    `The market never closes. It is the only reliable thing about the place. That, and the tea.`,
+    `Never trust a lantern that does not flicker. They are hiding something. Mine flickers. I checked.`,
+    `I have a rule: never sell a thing I have not at least attempted to set on fire. It builds trust.`,
+    `Between us, the tithe is a bit steep. I pay mine in antiques.`,
+    `That Collector with the mask once owed me for a mooncake. Still does. I do not hold grudges. I keep a ledger.`,
+    `If you see a rabbit in a vest, do not buy anything from him. He is my competition. He is better at this than I am.`,
+    `The tiles talk at night, you know. Mostly about you. Mostly nicely.`,
+    `I have never dared ask whether the Moon takes sugar. I put in three. For courage.`,
+    `A debt is only a promise you have not finished keeping. Mine are mostly on napkins.`,
+    `I am something of a Gentleman Inventor, you know. Do ask me about it. Not yet. Later. I need to prepare.`,
+    `The secret of good business is never to look desperate. I have been practicing since birth. It has not worked yet.`,
+    `Look at the stars from here, friend. Really look. Splendid, are they not? Do not tell the Moon I said so.`,
+    `I find that people buy more when I stand up straight. So I stand on a barrel. It works.`,
+    `Care for a biscuit? I have none. The offer is nonetheless sincere.`,
+  ],
+  // 1: after the crash.
+  [
+    `My rocket had a tea tray. Everyone remembers the crash. Nobody remembers the tea tray.`,
+    `People ask whether I regret building a rocket. I regret the landing. The rest was excellent.`,
+    `I wired home every night for a month. Nobody answered. I suspect the antenna. It is a fork. A good fork, but a fork.`,
+    `The nose cone makes an excellent counter. The cockpit makes an excellent wardrobe. The engine makes a very poor neighbor.`,
+    `The air up here is thin, friend. I survive on pride and a leaky tank. Mostly pride.`,
+    `The hardest part of building a rocket is the part after the building. I would write a book. I have no paper.`,
+    `Everyone said a gentleman should not go to the Moon in a drawing room chair. Well. Look who is on the Moon. In a chair.`,
+    `I called it the Mark Four because there was no One to Three. I thought it sounded distinguished.`,
+    `I have measured the crater. Forty feet across. A perfect circle. The finest thing I ever made, and I made it with my entire rocket.`,
+    `It is quite hard to be dignified in a crater. I have found a way. One simply refuses to leave it.`,
+    `I keep the original blueprints framed. They show a lovely, gentle landing. I do not know why the rocket ignored them.`,
+    `The gravity here is wonderful for the back. My lumbago has not troubled me since the crash. A silver lining. Scorched, but silver.`,
+    `My stock is half wreck and half dignity. Mind which half you buy.`,
+    `I once spent a week naming the crater. I proposed Fizzlebottom Basin. The Moon proposed "that hole". We compromised on "that hole".`,
+  ],
+  // 2: after the Admiral and Philippa.
+  [
+    `Admiral Biscuit sits on the stock until a customer reaches for it, and then he bites them. Affectionately.`,
+    `Philippa always said I would not build a thing that left the ground. I should like to tell her I built several. They all came back down, but they left.`,
+    `The Admiral has expressed no opinion on the rent. This is his way of agreeing with me.`,
+    `I once invented a self-folding deck chair. It folded. With me in it. The Admiral watched. He has never forgotten.`,
+    `I tried to teach the Admiral to haggle. He sits there and glares until people pay. It is, I admit, more effective than my approach.`,
+    `The Humming Hat is still in the wreck somewhere. I like to think it hums to itself in the dark. Rather companionable.`,
+    `Eleven rejections from the Royal Society. I keep count on one wall. The Admiral keeps count on the other. With scratches.`,
+    `When I left, Philippa gave me a single cheese sandwich. I carried it all the way up. I have not had the heart to eat it. It is a fossil now.`,
+    `The Admiral is not a naval officer. He is a cat. He earned the title through sheer bearing.`,
+    `I did not intend the Moon as my final home. I intended her as my first stop. Plans, however, are the first things to burn.`,
+    `When I was a boy I wrote to the Moon. Every night. She never wrote back. I assumed she was busy. She was. Very.`,
+    `My first invention was spectacles that let you see through walls. They worked, in that you could see through the walls. There was no glass. We called it fashion.`,
+    `The Admiral sleeps in the good chair. I have not the heart to move him. I sit on the barrel.`,
+    `Some days I look down at the Earth and think, "Philippa is down there, rolling her eyes." It is rather comforting, really.`,
+  ],
+  // 3: after the offer.
+  [
+    `The Mark Five now has a rudimentary steering wheel. Also a second one, in case the first is lost. I am nothing if not prepared.`,
+    `The lantern has still not gone out. I checked this morning. Then I thanked it, quietly. I did not want to be seen thanking it.`,
+    `The Moon has not asked again about the Mark Five. This is her way of being patient. It is deeply alarming.`,
+    `I wonder what a Moon does with a rocket she is given. I should hate for it to be a paperweight. She is very large. It would be a very small paperweight.`,
+    `The Admiral has gone quiet since the offer. He sits at the edge of the crater and watches the Earth. I do not ask what he thinks. He would tell me.`,
+    `Can a person miss a place he has never been? Home was a leaky roof and a sister who rolled her eyes. I miss it entirely.`,
+    `If one were to leave, one might leave the stall to someone. The Admiral is the obvious candidate. He has the temperament. He lacks the thumbs.`,
+    `I have been working out how to build a rocket from a stall. It turns out one needs a great many stalls. This is a point in favor of staying.`,
+    `Four years of rent, and I still owe her the rocket twice. I cannot decide whether the Moon is generous or merely patient. She would say both.`,
+    `What a thing, to be offered everything I wanted, and find I have come to like the view.`,
+    `I drew the Mark Five a window. It does not open. It is purely so the Admiral may look out. He thinks it is quite fine.`,
+    `Between us, I think the Moon is lonely. She lends because it is the only way anyone visits. She has never said so. I have served tea to a shadow. One notices.`,
+    `The market is brighter this week. Either the lanterns have been trimmed or I have been weeping. I shall not specify.`,
+    `I told the Moon a joke last night. About a rocket. She did not laugh. Three hours later, she did. It was the most terrifying and wonderful sound.`,
+  ],
+  // 4: after the Moon is beaten.
+  [
+    `Free and clear, friend! The nose cone is mine. The crater is, if anything, an easement. I feel like a landowner.`,
+    `Do you know, the Moon sent flowers? Moonflowers. I did not know they existed. The Admiral sat on them within the hour.`,
+    `The Mark Five stands outside the stall, quite proudly. Four feet. That is its record. It is also its ceiling. It is magnificent.`,
+    `I have had a letter from Philippa. It says only "Rocket?" in very small writing. I take it as encouragement.`,
+    `My new motto: "Fizzlebottom and Biscuit. Where Things Land, Eventually."`,
+    `I am applying to the Royal Society again. Twelfth time. Under a new name: Wilbur Fizzlebottom, Lunar Merchant. They shall have to take that seriously.`,
+    `Do try the tea. It is a new blend. The kettle is no longer part of the wreck. This is progress.`,
+    `I used to think I had failed at everything. Now I think I have simply been practicing for this stall. It is a great comfort.`,
+    `I am the first person ever to open a shop on the Moon. Historically, that is rather notable. I intend to be insufferable about it.`,
+    `The Moon dropped by again. Sat in the good chair. Said nothing for an hour. Left with a biscuit. I think we are friends. Do not tell her I said so.`,
+    `I am teaching the Admiral to keep the books. He has eaten the books. This is a metaphor for retail.`,
+    `Friend, you have shopped here a long time. I have decided to name a crater after you. The small one, left of the stall. It is currently a puddle. Of what, I will not say.`,
+    `The lantern is still lit. I do not need it to be. I like to think it stays out of loyalty.`,
+    `Every so often I look at the wreck and feel no shame. Only a mild, affectionate embarrassment. This is growth.`,
+  ],
+];
+
+export const GREET_REGULAR = [
+  `Ah, my regular! I have saved you the good barrel. It is the same as the other barrels, but you will feel special.`,
+  `Night {n}, and back you come! I am beginning to think you like my prices. Do not tell me otherwise.`,
+  `Welcome back! I have rearranged the stock since you were last here. It looks the same. It is not.`,
+  `My favorite customer returns! I say that to all of them. In your case I have checked.`,
+  `Look who it is! I was just about to light the lantern. Well. It was already lit. I was about to look at it.`,
+  `You again! Splendid. I was beginning to think the Moon had eaten you.`,
+  `Do come in. I have been pricing things in your honor. That is, I have priced them exactly as before. In honor.`,
+  `A returning patron! This stall is practically a landmark. Do sign the guest book. It is a napkin.`,
+  `Ah, a face I recognize! Not a very good face. A familiar one. It is a compliment, in context.`,
+  `Welcome, welcome! The usual? I have no idea what that is. Surprise me.`,
+  `Good evening, friend! The wreck is warm and the tea is lukewarm. All is well.`,
+  `You are becoming a fixture. I have started to dust around you. Slightly.`,
+  `Night {n}. The market is lovely tonight. The prices are also lovely. One of those is true.`,
+  `Back at my stall, I see! I have a good feeling about you. I also had a good feeling about the Mark Four.`,
+];
+
+export const GREET_FRIEND = [
+  `Friend! The Admiral has been asking after you. He has not, in fact. He sniffed the air in your direction. It is much the same.`,
+  `Welcome home, dear friend. Sit, sit. The kettle is on. It is not a kettle. It is on.`,
+  `Night {n}! You keep me in business, and I do not mean that figuratively. I mean it with receipts.`,
+  `Do come in. The good chair is yours. It has been yours for some time. The Admiral is simply on it.`,
+  `I saw you coming from the rim of the crater. I put the kettle on and straightened my cravat. Both were tangled. It took some time.`,
+  `You are, I think, my longest-standing customer. This is not a boast. It is a medal I am awarding you. It is a napkin.`,
+  `Friend! Come, see what I found in the crater this morning. It is a sock. It is not mine. Fascinating.`,
+  `Ah! Here you are. My day is complete, and I have not even sold anything yet. That is a lie. I sold two things. But the feeling is genuine.`,
+  `Another night, another visit. I am quite sentimental about it, friend. Do not make a thing of it.`,
+  `I have been practicing my greeting. "Hello. Welcome. At your service." Oh, it is you. I shall not need to practice.`,
+  `Back among the antiquities! They have missed you. The Admiral has not. He is a cat. He misses no one.`,
+  `Night {n}. You and I, friend, are the most loyal of the Moon's tenants. She does not know it yet.`,
+  `I have a good feeling about tonight. It is probably the tea. It is probably mostly the tea.`,
+  `Ah, the one person in the market who laughs at my jokes. Even the bad ones. Especially the bad ones.`,
+];
+
+export const GREET_FIRST = [
+  `A fresh night! The Moon's ledger does love a clean page. So do I. Fewer corrections.`,
+  `Night one again! Fear not. Every great fortune begins with a modest first market and an unwise loan.`,
+  `A new debt, a new beginning. I always say: begin well, and at least you will be cheerfully doomed.`,
+  `Welcome to the first night! The stock is fresh, the prices are fresh, and the optimism is, frankly, obligatory.`,
+  `Another run begins! I put the kettle on the moment I heard the tiles shuffling.`,
+  `A clean Loom and a full purse. Do not look at the tithe. It is a long way off. Look at my trinkets instead.`,
+  `Night one! Do not mind the Moon. She starts out gentle. She always does. Then she does the other thing.`,
+  `A fresh start! I have always thought a new beginning was the most expensive thing in the market. Do buy something.`,
+];
+
+export const GREET_AFTER_LOSS = [
+  `Ah. Back so soon after that unfortunate business. Do not fret. The Moon has a long memory. I, however, have forgotten entirely.`,
+  `The last run was, ah, regrettable. We shall not speak of it. I shall simply nod meaningfully. There. Done.`,
+  `You look like a person who has been collected. Chin up! I have been collected. It is a form of travel.`,
+  `Defeat is only a very expensive education, friend. I hold a degree in it. It is not accredited.`,
+  `Sit, sit. I have tea. I have sympathy. The tea is better.`,
+  `It was a hard end. I heard from a passing lantern. Let us make this one a better beginning.`,
+  `Better luck this time! I always say that. It has never once been true for me. But for you, I mean it.`,
+  `Failure, you know, is only success on a long, humbling installment plan. I have been paying it off for decades.`,
+  `Do not be disheartened. The Moon beats everyone. She beat me. In a manner of speaking. With the ground.`,
+  `A new run! Wonderful. I have saved all my cheerfulness for this exact moment. It is mostly stored in the kettle.`,
+];
+
+export const GREET_AFTER_WIN = [
+  `A winner returns! Splendid! Sit in the good chair. The Admiral will move. He will not, but I shall ask.`,
+  `I heard you beat the final Collector! The whole market is talking about it. By the whole market I mean me, to the cat.`,
+  `Victory looks well on you, friend. Slightly smug around the edges. It is very becoming.`,
+  `Back after a triumph! Do spend your winnings here. I mean, enjoy them. But also here.`,
+  `You won! Do not let it go to your head. If it does, I have a hat that fits. It hums.`,
+  `A conquering debtor returns! I would throw a parade, but I have no parade. I have a very short procession of one.`,
+  `Congratulations on paying off the Moon. I am still working on paying off the Moon. We shall compare notes.`,
+  `Another victory! The tiles have clearly taken a shine to you. I find that sort of thing very suspicious and very promising.`,
+];
+
+export const GREET_DAILY = [
+  `The Daily Moon! Everyone gets the same tiles. The fairest thing about the place, which is not saying much.`,
+  `A daily seed, is it? Same tiles for all, and nobody to blame but yourself. A gentleman's contest.`,
+  `Today everyone is shopping the same stock. I do hope that does not make me less special.`,
+  `A Daily run! Do be careful. One bad purchase and the whole world will know. By the whole world I mean the leaderboard.`,
+  `Same night, same stock, same luck as every other gambler in the market. And yet I am the only one selling napkins.`,
+  `The daily moon, how delightful. Everyone gets the same tiles, and I get the same stock. We are all, for once, equal.`,
+];
+
+export const BUY_RARE = [
+  `Ah! A rare one! You have an eye! I have been guarding that piece for weeks. Mostly from the Admiral.`,
+  `That is the finest thing on the shelf, and you chose it without hesitation. I could weep. I shall, later, privately.`,
+  `A rare find, and well bought! I would say it was a bargain. It was not. But it was well bought.`,
+  `Oh, that is an exquisite choice. The sort of thing one finds once in a lifetime. And then again, once a market.`,
+  `I have never been so proud of a customer. I have also never been so tempted to raise the price retroactively.`,
+  `Treasure! True treasure! I knew it would find a good home. Or at least a home with a purse.`,
+  `That one has been in my family for four days. Still. It means a great deal.`,
+  `A superb purchase. The Royal Society would be furious. I take that as the highest praise.`,
+];
+
+export const BUY_CHARTER = [
+  `A Charter! Signed in ink, sealed in lantern-light, and valid for the whole run. I am very proud of the paperwork.`,
+  `You have signed it! A fine, binding decision. I always read the fine print. There is none. It is a very relaxing process.`,
+  `The Charter is yours! Do keep it somewhere dry. It is far more valuable than the paper suggests.`,
+  `Splendid! A long-term investment! I have so few of those. I mostly sell short-term disasters.`,
+  `A signature! How official. I feel like a banker. I do not like it. I shall have to lie down.`,
+  `A Charter, signed and stamped! Now you and I are legally bound to each other. Only for the duration of the run. Mostly.`,
+  `Done! Welcome to a most prestigious arrangement. I shall have the certificate framed. It is a napkin.`,
+  `Magnificent! I would have asked for a deposit, but you look trustworthy. Also, I have no way of tracking you down.`,
+];
+
+export const BUY_STREAK = [
+  `Another one?! My goodness. You are buying like a person with a plan. Or a person with no plan. Either is thrilling.`,
+  `You are on a spree, friend! I have never had a spree. Do you mind if I watch?`,
+  `Three purchases and counting! I am going to need a bigger napkin for the receipts.`,
+  `Do keep going! The stall has never been so empty. It is the happiest moment of my week.`,
+  `You are single-handedly funding my rent. I shall send a thank-you letter. To the Moon, because she will receive it first.`,
+  `A shopping frenzy! Do not let me interrupt. Please. I can hold the Admiral.`,
+  `Another sale! I am beginning to suspect you like me. That, or you cannot read the prices.`,
+  `Look at you go! I am getting dizzy. And richer. Mostly dizzy.`,
+];
+
+export const PACK_PICK = [
+  `A fine choice from the packet! Luck is a funny thing. It likes to be chosen.`,
+  `Excellent pick! The packet is very pleased. It is, I think, humming.`,
+  `That is just what I would have chosen. If I had known what was in the packet. Which I did not.`,
+  `Well picked! The others are already envious. I can hear them rustling.`,
+  `Ah, the right one! You can always tell. Usually from the glow. Today from the smugness.`,
+  `A good pull, friend! If I had packets like that, I would have retired long ago. I do not. I have these.`,
+  `Chosen, and tucked away! That is one of life's quiet joys: choosing well, and telling no one.`,
+  `Splendid taste. You would have made a fine inventor. Do not take that as an insult. It is only partly one.`,
+];
+
+export const PACK_SKIP = [
+  `You took nothing? Brave. Or thrifty. Or you did not like the glow. I would not blame you for the glow.`,
+  `Left it all? The packet is crushed. I shall comfort it later. With tea.`,
+  `No pick! A decision not to decide. How very Fizzlebottom of you.`,
+  `Passing on every one? You have more discipline than I do. I would have taken them all and sat on them.`,
+  `Perhaps wise. Perhaps not. The packet will remember. It will not say. But it will remember.`,
+  `Nothing for you in the packet, then. A pity. There was a bargain in there. A small one. Possibly.`,
+];
+
+/** One or two lines for each Collector, said when the Collector is the next round. By Collector id (see game/bosses.ts). */
+export const COLLECTOR_LINES: Record<string, string[]> = {
+  tax_man: [
+    `The Tax Man is coming. He once audited my rocket. I said it was a loss. He said that is rather the point.`,
+    `The center cell will be sealed. I recommend not relying on the middle. In my experience the middle is always the first thing to go.`,
+  ],
+  fog: [
+    `The Fog tonight! You will not see the suits in your hand. I am used to it. I have been in a fog since the landing.`,
+    `Buy things that work blind, friend. I make all my purchases that way. It explains the stock.`,
+  ],
+  ox: [
+    `The Ox! He takes a Tally. One fewer. That is how he is. He is, I am told, otherwise a lovely animal.`,
+    `One fewer Tally. I would buy something with force behind it. The Ox respects force. And apples.`,
+  ],
+  weaver: [
+    `The Weaver cuts your diagonals. She is rather pointed about it. I tried knitting once. The cat is still tangled.`,
+    `No diagonals tonight. Invest in rows and columns. Straight lines! The honest ones.`,
+  ],
+  glutton: [
+    `The Glutton eats two tiles of your hand. Rude. I invited him to dinner once. It was the last I saw of my dinner. Or my table.`,
+    `A smaller hand tonight. Buy something that rewards a thin one. Dignity, for example. It costs nothing.`,
+  ],
+  thief: [
+    `The Thief! Guard your leftmost trinket. He once stole the first thing I ever invented. I have forgotten what it was. I assume it was valuable.`,
+    `Your leftmost trinket will do nothing. Put a decoy on the left. I keep my least favorite hat there. Nobody has ever wanted it.`,
+  ],
+  crooked: [
+    `The Crooked Mirror stops your rows. I saw myself in it once. It showed me as a successful inventor. Cruel.`,
+    `Rows will not score. Think columns, think diagonals. Think of anything but horizontal. I recommend a lie-down.`,
+  ],
+  ash: [
+    `The Ash Widow! She takes your Burns. She is awfully melancholy. I tried to cheer her up with my rocket story. It did not help.`,
+    `No Burns tonight! You must play what you are dealt. A philosophy I know well. I was dealt a rocket.`,
+  ],
+  hollow_monk: [
+    `The Hollow Monk quiets your Spirits. They hate it. They stand about looking sullen. Rather like my customers.`,
+    `Spirits will not work tonight. Lean on plain things! Plain tiles. Plain virtue. Plain tea.`,
+  ],
+  ink_thief: [
+    `The Ink Thief strips the enhancements from your tiles. He once stole my signature. I have signed "Wilbur Fizzlebottom, Probably" ever since.`,
+    `Plain tiles tonight. Do not rely on seals and editions. A little bare-knuckle tile never hurt anyone. Well. It has hurt me.`,
+  ],
+  gate: [
+    `The Gatekeeper closes the columns. He is a stickler about doors. I once asked him to hold one open. He shut it. On a friend.`,
+    `No columns tonight. Rows and diagonals, friend. You were always, I think, more of a horizontal person.`,
+  ],
+  sleeper: [
+    `The Sleeper makes every pattern level one. He is the only Collector I find calming. He is unconscious. It is lovely.`,
+    `Your patterns shrink to level one tonight. Buy for the small. I have always been an expert at the small.`,
+  ],
+  spider: [
+    `The Spider! Only the lines through the center will score. She is very good at webs. I am very good at walking into them.`,
+    `Four lines count tonight, and every one goes through the middle. If you must buy something, buy something that loves the center.`,
+  ],
+  tide: [
+    `The Tide washes your hand away after each Tally. A restless soul. I tried to hold it back with a bucket once. It won.`,
+    `Your hand will not stay put. Hold nothing dear. I do not. It is how I survived the crash.`,
+  ],
+  ferryman: [
+    `The Ferryman charges two coins a Burn. A shocking fee. I took his boat once. I did not have the fare. I do not talk about the rest.`,
+    `Every Burn will cost you. Hold your Burns, or hold your gold. He is not easy to argue with. He is very good with an oar.`,
+  ],
+  wanderer: [
+    `The Wanderer takes a tile and a Burn. He is on a journey. Rather like mine, but with fewer craters.`,
+    `A smaller hand and one Burn fewer. Make do. I made do with a rocket made of furniture. You will manage.`,
+  ],
+  toll_keeper: [
+    `The Toll Keeper! Two coins every Tally. I tried to haggle with him once. It was the longest hour of my life. He gave me a receipt for it.`,
+    `Every Tally will cost you. Bring coins, friend. I would lend you some, but I owe the Moon my coins, my cat, and a large amount of furniture.`,
+  ],
+  parrot: [
+    `The Parrot allows each pattern once. Squawk! He is an unbearable bore. He repeats himself. Like me.`,
+    `Each pattern counts only once tonight. Variety, friend! Diversify! I have failed in a dozen different ways.`,
+  ],
+  miser: [
+    `The Miser! No interest tonight, nor gold from scoring. A terrible influence. I adore him.`,
+    `The Miser pays you nothing, so spend what you have. Here, for example. I mean, wisely. Primarily here.`,
+  ],
+  hawker: [
+    `The Hawker, my rival! He only takes a full Loom. A showman. He once outsold me with a banana. A banana!`,
+    `A full Loom only, tonight. No half measures. A fine philosophy. I have never once held to it.`,
+  ],
+  juggler: [
+    `The Juggler! Two more tiles in hand, one fewer Tally. A restless sort. I tried juggling once. The Admiral took the shortest ball. It was alive.`,
+    `A bigger hand, a Tally fewer. A bargain, in a way. I like bargains. I have never found one. But I like them.`,
+  ],
+  funhouse: [
+    `The Funhouse! The Loom turns around. I have been upside down since the landing. I find it quite natural.`,
+    `The Loom is mirrored tonight. Place with care, friend. Think the opposite. It is how I plan my business. It explains the business.`,
+  ],
+  masked_guest: [
+    `The Masked Guest! Your Spirits will look like tiles. I know the feeling. I have looked like an inventor for years.`,
+    `Your Spirits go incognito. Do not lose track of which is which. I lost a cat that way once. He turned up on the stock.`,
+  ],
+  star_eater: [
+    `The Star Eater! He gobbles your best pattern. A terrible habit. I have told him: chew. He does not listen.`,
+    `Your highest-level pattern drops to level one tonight. Spread your stars about. It is the first lesson of astronomy and the last of business.`,
+  ],
+  corners: [
+    `The Warden seals a corner. A different one each night. I wrote to him. He says it is policy. I say it is corners.`,
+    `One corner will be sealed. Do not get attached to any particular corner. I once did. It was the first to go.`,
+  ],
+  moon_herself: [
+    `The Moon Herself, tonight. Friend. Good luck. I shall light a lantern. She will put it out. I shall light another.`,
+    `She is coming tonight. Buy anything that scares you less than she does. That is a very short list. Let us find it together.`,
+  ],
+  eclipse: [
+    `The Eclipse! The center sealed and the suits hidden. A shadow within a shadow. I felt that way my first week. It passes.`,
+    `Tonight is dark. Buy things that work in the dark. I have a great deal of experience in the dark. Mostly with furniture.`,
+  ],
+  blood_moon: [
+    `The Blood Moon! The Moon in a temper. Every pattern drops to level one, and your first trinket goes numb. Patience, friend.`,
+    `She is red tonight. I would stay quiet. Say little. Buy something modest. And do not, under any circumstances, mention the rocket.`,
+  ],
+};
+
+/** Two lines for each Satchel, said when a run begins with it. By Satchel id (see game/satchels.ts). */
+export const SATCHEL_LINES: Record<string, string[]> = {
+  plain: [
+    `The Plain Satchel! Nothing fancy about it. I respect that. I have nothing fancy either. I do have a cravat.`,
+    `A plain start. It leaves room to grow. I have always thought the best canvases were blank. Mine certainly were.`,
+  ],
+  lantern: [
+    `The Lantern Satchel! A friend of the stall. It warms the heart and the hand. And it has a Spirit in it. I do like a Spirit.`,
+    `A lantern in your bag! I am immensely fond of lanterns. I live next to one. We have an arrangement.`,
+  ],
+  tide: [
+    `The Tide Satchel! Back and forth, ebb and flow. I understand. I once ebbed so badly I flowed out of a house.`,
+    `Ah, the Tide. Unpredictable, rolling. You carry yourself like someone who does not mind getting wet.`,
+  ],
+  merchant: [
+    `The Merchant's Purse! A colleague! A fellow professional! I would shake your hand but I would rather not give anything away.`,
+    `A Merchant's Purse at my stall. That is a flex. Do not lose your head. It is, of course, the only thing worth buying.`,
+  ],
+  gambler: [
+    `The Gambler's Pouch! A brave soul. I wager you will enjoy the market. I wager nothing. I have nothing to wager. It is a tragedy.`,
+    `A gambler! I once bet on a rocket. I won nothing. It was very educational.`,
+  ],
+  ascetic: [
+    `The Ascetic's Bowl! A person of few possessions. I envy you. I have a great many. They are all broken.`,
+    `Ah, the Ascetic. You bring a bowl to a market. I admire the minimalism. I shall try to sell you as little as possible. I shall fail.`,
+  ],
+  eclipse: [
+    `The Eclipse Satchel! Dark, handsome, mysterious. I wore a hat like it once. It ate a pigeon.`,
+    `An Eclipse Satchel. A little shadow in the bag. A little light in the market. I like the balance.`,
+  ],
+  scribe: [
+    `The Scribe's Case! A writer! I once wrote a novel. Eleven pages. Mostly about a rocket. The reviews were not kind.`,
+    `A Scribe among us! You will write wonderful things in the ledger. I shall write you a receipt. On a napkin.`,
+  ],
+  festival: [
+    `The Festival Satchel! How festive! Lanterns, ribbons, confetti. I once attended a festival. I did not leave for three days.`,
+    `Festive! I always say a good party helps the business. I say that mainly to myself, in the mirror.`,
+  ],
+  pearl: [
+    `The Pearl Satchel! Lustrous! I admire a thing that began as an irritation and ended as an asset. Much like my rocket.`,
+    `A pearl! They say it is a grain of grit in an oyster's despair. I know the feeling. In my case the grit was a rocket.`,
+  ],
+  pawn: [
+    `The Pawnbroker's Chest! A rival! A fellow dealer! We shall not undercut each other. Out of professional courtesy. And fear.`,
+    `A Pawnbroker in my humble stall! I feel I should be wearing a better waistcoat. I am wearing my best.`,
+  ],
+  collector: [
+    `The Collector's Box! A fellow hoarder! I have a box of my own. It is mostly the wreck. Do not look in the box.`,
+    `A Rare Spirit to start, and a Burn fewer. A bold trade. I once traded a perfectly good umbrella for a hat that hums. I regret nothing. I regret the hat.`,
+  ],
+  fool: [
+    `The Fool's Cup! A brave choice. A foolish one. I have made both. The Fool always lands on his feet. Mostly. Not the Mark Four.`,
+    `A Fool's Cup! I admire a gentleman with a sense of the absurd. It is the only sense that has never let me down.`,
+  ],
+};
