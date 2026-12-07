@@ -563,6 +563,13 @@ export function packFocus(r: RunState): number {
   return p.options.findIndex((_, i) => !p.taken.includes(i));
 }
 
+/** Header line: a one-pick pack just says "Choose one"; "more" only appears once a pick has been made. */
+function packLeftText(picks: number, left: number): string {
+  if (picks <= 1) return 'Choose one';
+  const word = left === 1 ? 'one' : String(left);
+  return left === picks ? `Choose ${word}` : `Choose ${word} more`;
+}
+
 function packOverlay(r: RunState): string {
   const p = r.pack!;
   const left = p.picks - p.taken.length;
@@ -610,7 +617,7 @@ function packOverlay(r: RunState): string {
   const fxLayer = rv ? `<div class="pk-fx" aria-hidden="true"><div class="pk-ring"></div>${revealBitsHtml(rv.plan)}</div>` : '';
   return `<div class="overlay pack-overlay"><div class="sheet pack-sheet pack-${p.kind}${rv ? ` revealing fx-${rv.plan.level}${rv.plan.jolt ? ' jolt' : ''}` : ''}" style="${rv ? revealVars(rv.plan, rv.el) : ''}">
     ${rv ? '<div class="pk-skipper" data-act="pack-skip-anim"></div>' : ''}${fxLayer}
-    <div class="pack-top"><h2>${p.name}</h2><span class="pack-left">Choose ${left} more</span>
+    <div class="pack-top"><h2>${p.name}</h2><span class="pack-left">${packLeftText(p.picks, left)}</span>
       <button class="btn pack-skip" data-act="pack-skip">${p.taken.length ? 'Done' : 'Skip pack'}</button></div>
     <div class="pack-stage" style="--n:${p.options.length}"><div class="ware-row pack-row" style="--n:${p.options.length}">${cards}</div>${envelope}</div>
     ${detail}
