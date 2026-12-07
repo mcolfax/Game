@@ -767,7 +767,7 @@ function bestTallyHtml(b: BestTally): string {
   return `<section class="best-tally">
     <h3>Best Tally · ${fmt(b.total)} <small>Night ${b.night} · ${HOUR_NAMES[b.hour]}</small></h3>
     <div class="bt-body">
-      <div class="mini-loom">${b.cells.map((t) => (t ? tileHtml(t, { cls: 'mini' }) : '<div class="mini-empty"></div>')).join('')}</div>
+      <div class="mini-loom">${b.cells.map((t) => (t ? tileHtml(t, { cls: 'bt-tile' }) : '<div class="mini-empty"></div>')).join('')}</div>
       <table class="bt-lines"><tr><th>Line</th><th>Pattern</th><th>Chips</th><th>Mult</th></tr>${rows}${rest}
         <tr class="sum"><td colspan="2">Total</td><td class="c">${num(b.chips)}</td><td class="m">×${num(b.mult)}</td></tr></table>
     </div></section>`;
