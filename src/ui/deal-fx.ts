@@ -17,6 +17,15 @@ export function captureHand(): HandRects {
   return out;
 }
 
+/**
+ * How much the page scales this tile up on screen (the stage is CSS-scaled to fit the window). Rects are measured in
+ * screen pixels but a translate() is applied in the tile's own pixels, so a distance has to be divided by this, or on a
+ * scaled stage the tiles start too far away (in a Mac full-screen window the kept tiles jumped right over the burning ones).
+ */
+function scaleOf(el: HTMLElement, r: DOMRect): number {
+  return el.offsetWidth ? r.width / el.offsetWidth || 1 : 1;
+}
+
 const FLY = 7; // poses in a flight
 const SLIDE = 4; // poses in the slide
 
@@ -34,12 +43,15 @@ export function playDraw(before: HandRects, burnMs: number): void {
   }
 
   // Kept tiles close the gaps.
+  let slid = false;
   for (const el of tiles) {
     const was = before.get(Number(el.dataset.handTile));
     if (!was) continue;
     const now = el.getBoundingClientRect();
-    const dx = was.left - now.left, dy = was.top - now.top;
+    const k = scaleOf(el, now);
+    const dx = (was.left - now.left) / k, dy = (was.top - now.top) / k;
     if (Math.abs(dx) < 1 && Math.abs(dy) < 1) continue;
+    slid = true;
     const poses: Keyframe[] = [0, 0.4, 0.75, 1].map((t) => ({ transform: `translate(${Math.round(dx * (1 - t))}px, ${Math.round(dy * (1 - t))}px)`, easing: 'steps(1, start)' }));
     el.animate(poses, { duration: FRAME * (SLIDE - 1), delay: burnMs, fill: 'backwards' });
   }
@@ -47,14 +59,14 @@ export function playDraw(before: HandRects, burnMs: number): void {
   // New tiles fly in from the Bag (or rise from below the hand if the Bag isn't on screen).
   const bag = document.querySelector<HTMLElement>('.bag-btn');
   const b = bag && bag.offsetWidth ? bag.getBoundingClientRect() : null;
-  const slid = tiles.some((el) => { const w = before.get(Number(el.dataset.handTile)); return w && Math.abs(w.left - el.getBoundingClientRect().left) >= 1; });
   const start = burnMs + (slid ? FRAME * SLIDE : 0);
   drawn.sort((a, c) => a.getBoundingClientRect().left - c.getBoundingClientRect().left); // leftmost gap first
   drawn.forEach((el, n) => {
     const now = el.getBoundingClientRect();
     const cx = now.left + now.width / 2, cy = now.top + now.height / 2;
     const fx = b ? b.left + b.width / 2 : cx, fy = b ? b.top + b.height / 2 : cy + now.height * 1.5;
-    const dx = fx - cx, dy = fy - cy;
+    const k = scaleOf(el, now);
+    const dx = (fx - cx) / k, dy = (fy - cy) / k;
     const lift = Math.min(90, 30 + Math.hypot(dx, dy) * 0.15);
     const spin = dx > 0 ? -1 : 1;
     const poses: Keyframe[] = [];

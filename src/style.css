@@ -2400,6 +2400,9 @@ html.stage-small .ware:not(.pack-card) .ware-art .tile { --ts: 58px; }
 .ware-slot.sold, .ware-slot.sold:has(.ware:hover) { transform: none; }
 .price-tag { position: relative; z-index: 2; }
 
+/* A hand button's small line never wraps: on a scaled-up stage (a Mac full-screen window with Large text) "select
+   tiles" broke onto two lines and spilled out of the bottom of Burn, while "2 selected" fitted. */
+.handbar .btn small { white-space: nowrap; }
 /* All Burns used: the button says so instead of inviting a pick. */
 .handbar .btn.burn.spent { opacity: 0.6; }
 .handbar .btn.burn.spent small { color: var(--danger); }
