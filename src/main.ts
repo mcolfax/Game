@@ -51,6 +51,8 @@ import { initGamepad, padAfterRender } from './ui/gamepad';
 import { startMarketSwirl } from './ui/swirl';
 import { runBoot, hideBoot, runStudio } from './ui/boot';
 import { startLoomBackground } from './ui/loom-bg';
+import { makeRenderer, sceneFor, COLLECTOR_SCENES, MARKET_SWIRL } from './ui/loom-scenes';
+import { makeGlBackground } from './ui/loom-gl';
 import { startMarketTextFit, fit as fitMarketText } from './ui/fit';
 import { sendRemote } from './ui/diag-remote';
 import { initDiag, crumb, noteRender, diagReport } from './ui/diag';
@@ -315,16 +317,20 @@ function render() {
   const next = document.createElement('template');
   next.innerHTML = html + modal;
   const nextOverlays = Array.from(next.content.querySelectorAll('.overlay'));
-  const base = document.createElement('div');
-  base.append(next.content.cloneNode(true));
-  base.querySelectorAll('.overlay').forEach((el) => el.remove());
   // The Fortune tray changes on every open/close of a Fortune; it is swapped on its own so the screen around it does not redraw.
-  base.querySelectorAll('.fortune-tray').forEach((el) => el.remove());
+  const nextTrays = Array.from(next.content.querySelectorAll('.fortune-tray')).filter((el) => !el.closest('.overlay'));
+  // The screen without its windows and its Fortune tray: they are taken out for a moment, the rest is read off, and
+  // they go back (cheaper than copying the whole page to take them out of the copy).
+  const holes = [...nextOverlays.filter((el) => !el.parentElement?.closest('.overlay')), ...nextTrays].map((el) => {
+    const hole = document.createComment('');
+    el.replaceWith(hole);
+    return () => hole.replaceWith(el);
+  });
   // The Moon drawings number their clip paths afresh on every draw; that alone is not a change.
-  const baseKey = base.innerHTML.replace(/\bmp\d+c\b/g, 'mpc');
+  const baseKey = next.innerHTML.replace(/\bmp\d+c\b/g, 'mpc');
+  holes.forEach((putBack) => putBack());
   const oldOverlays = Array.from(app.querySelectorAll('.overlay'));
   const oldTrays = Array.from(app.querySelectorAll('.fortune-tray')).filter((el) => !el.closest('.overlay'));
-  const nextTrays = Array.from(next.content.querySelectorAll('.fortune-tray')).filter((el) => !el.closest('.overlay'));
   if (lastBase === baseKey && oldTrays.length === nextTrays.length && oldOverlays.length === nextOverlays.length && (oldOverlays.length || oldTrays.length)) {
     oldOverlays.forEach((el, i) => { if (!morphOverlay(el as HTMLElement, nextOverlays[i] as HTMLElement)) el.replaceWith(nextOverlays[i]); });
     // (a Fortune's details box is lifted out of its tray by popfit, so it is not swapped with it: take it away here)
@@ -337,7 +343,16 @@ function render() {
     morphChildren(app, next.content);
     fitMarketText(); // the in-place update resets the fitted font sizes without adding or removing nodes, so the observer misses it
   } else {
-    app.innerHTML = html + modal;
+    // Every other change: patch the page into its new state rather than rebuilding it, keeping each element that comes
+    // out exactly the same (see patchChildren). A rebuild re-parsed, re-styled and re-laid-out the whole screen on every
+    // click, and reloaded its art. The result is the same page, with the same behaviour where anything did change.
+    app.querySelectorAll(':scope > .ware-pop, :scope > .fortune-panel').forEach((el) => el.remove()); // (popfit lifts these out of the page)
+    const focused = document.activeElement;
+    dropHeldPoses(app);
+    patchPage(app, next.content);
+    // A rebuild took the keyboard focus away (the focused button was replaced); do the same, or Space and Enter would
+    // press whatever was clicked last.
+    if (focused instanceof HTMLElement && focused.isConnected && app.contains(focused)) focused.blur();
   }
   lastScreenKind = S.screen === 'game' && r ? `game:${r.phase}` : S.screen;
   lastBase = baseKey;
@@ -392,6 +407,54 @@ function morphChildren(oldParent: Node, fresh: Node): void {
     morphChildren(oe, ne);
   });
   while (oldParent.childNodes.length > want.length) oldParent.removeChild(oldParent.lastChild!);
+}
+
+/** A kept element must also look like a fresh one: let go of the end pose a finished scripted effect holds on it (a Web
+ *  Animation with fill forwards, such as the ending scene's fallen tiles), which a rebuild dropped with the element.
+ *  Effects still playing carry on, and CSS animations are left to the styles. */
+function dropHeldPoses(root: Element): void {
+  for (const a of root.getAnimations?.({ subtree: true }) ?? []) {
+    if (a.playState !== 'finished' || 'animationName' in a || 'transitionProperty' in a) continue;
+    const fill = a.effect?.getTiming().fill;
+    if (fill === 'forwards' || fill === 'both') a.cancel();
+  }
+}
+
+/** Make `parent`'s children match `fresh`'s (whose nodes are moved in where needed). An element is kept, and only its
+ *  contents patched, when it is the same tag with exactly the same attributes, as written, as its replacement. Anything
+ *  else is replaced outright, just as rebuilding the page would: an element whose class or style changed (so it plays
+ *  the entrance animation its new class asks for, and transitions nothing), one a script marked after the last render
+ *  (a gamepad highlight, a rarity badge, a tally's glow), and every text field (whose typed text a rebuild resets). */
+function patchPage(parent: Node, fresh: DocumentFragment): void {
+  patchChildren(parent, fresh, !fresh.querySelector('input, textarea, select'));
+}
+function patchChildren(parent: Node, fresh: Node, noFields: boolean): void {
+  let o = parent.firstChild, n = fresh.firstChild;
+  while (n) {
+    const nextN = n.nextSibling; // (n may be moved out of `fresh` below)
+    if (!o) { parent.appendChild(n); n = nextN; continue; }
+    const nextO = o.nextSibling;
+    const type = o.nodeType;
+    if (type === n.nodeType && (type === Node.TEXT_NODE || type === Node.COMMENT_NODE)) {
+      if (o.nodeValue !== n.nodeValue) o.nodeValue = n.nodeValue;
+    } else if (type === Node.ELEMENT_NODE && n.nodeType === Node.ELEMENT_NODE && sameElement(o as Element, n as Element)) {
+      // A whole part that came out the same is left as it is (checked natively, which is much quicker than walking it;
+      // it would miss text typed into a field, hence `noFields`).
+      if (!(noFields && o.isEqualNode(n))) patchChildren(o, n, noFields);
+    } else {
+      parent.replaceChild(n, o);
+    }
+    o = nextO; n = nextN;
+  }
+  while (o) { const nextO = o.nextSibling; parent.removeChild(o); o = nextO; }
+}
+const TEXT_FIELDS = new Set(['INPUT', 'TEXTAREA', 'SELECT']);
+function sameElement(o: Element, n: Element): boolean {
+  if (o.tagName !== n.tagName || TEXT_FIELDS.has(o.tagName)) return false; // (an HTML and an SVG tag never share a tagName's case)
+  const want = n.attributes, have = o.attributes;
+  if (want.length !== have.length) return false;
+  for (let i = 0; i < want.length; i++) if (o.getAttribute(want[i].name) !== want[i].value) return false;
+  return true;
 }
 
 function morphOverlay(oldEl: HTMLElement, nextEl: HTMLElement): boolean {
@@ -1440,7 +1503,11 @@ if (!S.profile.onboarded) S.ui.modal = 'welcome';
 // Hook for automated play-testing from the browser console / Playwright: always in dev, and in any build opened
 // with ?e2e (the viewport suite in tests/e2e drives the production build this way).
 if (import.meta.env.DEV || new URLSearchParams(location.search).has('e2e')) {
-  (window as unknown as Record<string, unknown>).__dttm = { S, render, diagReport, musicState, newRun, rollShop, BOSS_BY_ID, makeSpiritTile, SPIRIT_BY_ID, FORTUNES };
+  (window as unknown as Record<string, unknown>).__dttm = { S, render, diagReport, musicState, newRun, rollShop, BOSS_BY_ID, makeSpiritTile, SPIRIT_BY_ID, FORTUNES,
+    // tests/e2e/backgrounds.e2e.ts: each backdrop scene drawn by the JS and the GPU renderer, side by side
+    bg: { makeRenderer, makeGlBackground, sceneFor, COLLECTOR_SCENES, MARKET_SWIRL },
+    // tests/e2e/patch.e2e.ts: real screens patched into one another must come out exactly as freshly built
+    patchPage };
 }
 
 startMarketSwirl();
