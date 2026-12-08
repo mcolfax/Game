@@ -46,6 +46,8 @@ import { initGamepad, padAfterRender } from './ui/gamepad';
 import { startMarketSwirl } from './ui/swirl';
 import { runBoot, hideBoot, runStudio } from './ui/boot';
 import { startLoomBackground } from './ui/loom-bg';
+import { makeRenderer, sceneFor, COLLECTOR_SCENES, MARKET_SWIRL } from './ui/loom-scenes';
+import { makeGlBackground } from './ui/loom-gl';
 import { startMarketTextFit, fit as fitMarketText } from './ui/fit';
 import { sendRemote } from './ui/diag-remote';
 import { initDiag, crumb, noteRender, diagReport } from './ui/diag';
@@ -1395,7 +1397,9 @@ if (!S.profile.onboarded) S.ui.modal = 'welcome';
 // Hook for automated play-testing from the browser console / Playwright: always in dev, and in any build opened
 // with ?e2e (the viewport suite in tests/e2e drives the production build this way).
 if (import.meta.env.DEV || new URLSearchParams(location.search).has('e2e')) {
-  (window as unknown as Record<string, unknown>).__dttm = { S, render, diagReport, musicState, newRun, rollShop, BOSS_BY_ID, makeSpiritTile, SPIRIT_BY_ID, FORTUNES };
+  (window as unknown as Record<string, unknown>).__dttm = { S, render, diagReport, musicState, newRun, rollShop, BOSS_BY_ID, makeSpiritTile, SPIRIT_BY_ID, FORTUNES,
+    // tests/e2e/backgrounds.e2e.ts: each backdrop scene drawn by the JS and the GPU renderer, side by side
+    bg: { makeRenderer, makeGlBackground, sceneFor, COLLECTOR_SCENES, MARKET_SWIRL } };
 }
 
 startMarketSwirl();

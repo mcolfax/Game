@@ -1,0 +1,84 @@
+// One full-window pixel backdrop canvas (the Loom scene, the market swirl). It draws on the GPU (loom-gl.ts) where WebGL
+// works, and otherwise in plain JS on a 2D canvas (loom-scenes.ts), the same picture either way. If the GPU path fails at
+// any point (no WebGL, a driver that refuses a shader, a lost context), the canvas is swapped for a plain one and the JS
+// renderer carries on from the next frame.
+import { makeRenderer, type LoomRenderer, type Scene } from './loom-scenes';
+import { makeGlBackground, type GlBackground } from './loom-gl';
+import { crumb } from './diag';
+
+export interface PixelBg {
+  /** The canvas on the page. It can be replaced (once, by a plain one), so read it each time rather than keeping it. */
+  readonly el: HTMLCanvasElement;
+  /** Draw `scene` at time `time` (s) at W×H pixels, scaled up to fill the window with hard pixel edges. */
+  draw(scene: Scene, W: number, H: number, time: number): void;
+  /** While the backdrop is hidden: let go of the GPU canvas's full-window buffers (the next draw sizes it again). */
+  sleep(): void;
+}
+
+/** The GPU canvas matches the window's device pixels (so its own nearest-neighbour upscale is the one you see), up to this. */
+const MAX_SIDE = 2560;
+/** Browser tests run on a software GPU, which the game otherwise leaves alone (see loom-gl.ts): they set this to use it. */
+const SOFTWARE_GL_OK = (globalThis as { __dttmSoftwareGl?: boolean }).__dttmSoftwareGl === true;
+
+/** `makeJs` builds the JS renderer, when that is the one in use (the market swirl brings its own, see loom-scenes.ts). */
+export function createPixelBg(className: string, makeJs: (scene: Scene, W: number, H: number) => LoomRenderer = makeRenderer): PixelBg {
+  const make = () => {
+    const c = document.createElement('canvas');
+    c.className = className;
+    c.setAttribute('aria-hidden', 'true');
+    return c;
+  };
+  let el = make();
+  document.body.prepend(el);
+
+  let gl: GlBackground | null = null;
+  try { gl = makeGlBackground(el, { allowSoftware: SOFTWARE_GL_OK }); } catch { gl = null; }
+  el.dataset.renderer = gl ? 'gpu' : 'js';
+
+  // The plain-JS renderer, set up on first use.
+  let ctx: CanvasRenderingContext2D | null = null;
+  let img: ImageData | null = null, buf: Uint32Array | null = null;
+  let cpu: { scene: Scene; W: number; H: number; r: LoomRenderer } | null = null;
+  const useJs = (why: string) => {
+    if (gl || !ctx) {
+      // A canvas that has had a WebGL context can't give a 2D one: put a fresh canvas in its place, keeping its styling.
+      const fresh = make();
+      fresh.style.cssText = el.style.cssText;
+      fresh.dataset.renderer = 'js';
+      if (el.isConnected) el.replaceWith(fresh); else document.body.prepend(fresh);
+      el = fresh;
+      if (why) crumb(`${className}: drawing in JS (${why})`);
+    }
+    gl = null;
+    ctx = el.getContext('2d');
+  };
+  if (!gl) useJs('');
+
+  return {
+    get el() { return el; },
+    draw(scene, W, H, time) {
+      if (gl) {
+        try {
+          const k = Math.min(window.devicePixelRatio || 1, MAX_SIDE / Math.max(1, innerWidth, innerHeight));
+          const bw = Math.max(1, Math.round(innerWidth * k)), bh = Math.max(1, Math.round(innerHeight * k));
+          if (el.width !== bw || el.height !== bh) { el.width = bw; el.height = bh; }
+          gl.draw(scene, W, H, time);
+          return;
+        } catch (e) {
+          useJs(e instanceof Error ? e.message : String(e));
+        }
+      }
+      if (!ctx) return;
+      if (el.width !== W || el.height !== H || !img) {
+        el.width = W; el.height = H;
+        img = ctx.createImageData(W, H); buf = new Uint32Array(img.data.buffer);
+      }
+      if (!cpu || cpu.scene !== scene || cpu.W !== W || cpu.H !== H) cpu = { scene, W, H, r: makeJs(scene, W, H) };
+      cpu.r.draw(buf!, time);
+      ctx.putImageData(img, 0, 0);
+    },
+    sleep() {
+      if (gl && (el.width > 1 || el.height > 1)) { el.width = 1; el.height = 1; }
+    },
+  };
+}

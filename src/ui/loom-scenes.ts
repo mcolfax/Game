@@ -5,9 +5,13 @@
 // (which deepens from Night 1 to Night 8); a Collector's round swaps in that Collector's own scene, whose colours are
 // lifted from the Collector's portrait and whose motion matches what they are (the Tide rolls, the Spider's web
 // sways, the Juggler's balls arc). The DOM side lives in loom-bg.ts.
+//
+// Each field is written twice: here in plain JS, and as a WebGL shader in loom-gl.ts, which draws the same picture on the
+// GPU (this JS version is the fallback where WebGL is missing). Change one, change the other: tests/e2e/backgrounds.e2e.ts
+// renders every scene both ways and fails when they drift apart.
 
 type Rgb = [number, number, number];
-export type FieldKind = 'loom' | 'fog' | 'tide' | 'moon' | 'web' | 'lattice' | 'bars' | 'vortex' | 'blobs' | 'rings' | 'reckon';
+export type FieldKind = 'loom' | 'fog' | 'tide' | 'moon' | 'web' | 'lattice' | 'bars' | 'vortex' | 'blobs' | 'rings' | 'reckon' | 'swirl';
 export type PartStyle = 'embers' | 'flakes' | 'glints' | 'lanterns' | 'confetti' | 'juggle' | 'coins' | 'wind' | 'pages';
 
 export interface Part { s: PartStyle; c: string | string[]; n?: number }
@@ -94,6 +98,9 @@ export const COLLECTOR_SCENES: Record<string, Scene> = {
 
 export const STANDARD_SCENE: Scene = S('loom', STD_EARLY, STD_PARTS, {}, 1);
 
+/** The Night Market's backdrop (swirl.ts): a slow pixel swirl in ink, plum, violet, deep teal and teal. */
+export const MARKET_SWIRL: Scene = S('swirl', ['#110d28', '#281446', '#422064', '#124652', '#1e686c']);
+
 /** The scene for a round: the Collector's, else the standard one, shaded for the Night (1..8). */
 export function sceneFor(collectorId: string | null | undefined, night = 1): Scene {
   if (collectorId && COLLECTOR_SCENES[collectorId]) return COLLECTOR_SCENES[collectorId];
@@ -104,7 +111,7 @@ export function sceneFor(collectorId: string | null | undefined, night = 1): Sce
 
 // ---------------------------------------------------------------------------------------------- colour helpers
 
-function hex(c: string): Rgb { return [parseInt(c.slice(1, 3), 16), parseInt(c.slice(3, 5), 16), parseInt(c.slice(5, 7), 16)]; }
+export function hex(c: string): Rgb { return [parseInt(c.slice(1, 3), 16), parseInt(c.slice(3, 5), 16), parseInt(c.slice(5, 7), 16)]; }
 function toHex([r, g, b]: Rgb): string { return '#' + [r, g, b].map((v) => Math.round(v).toString(16).padStart(2, '0')).join(''); }
 function mix(a: Rgb, b: Rgb, k: number): Rgb { return [a[0] + (b[0] - a[0]) * k, a[1] + (b[1] - a[1]) * k, a[2] + (b[2] - a[2]) * k]; }
 const clamp01 = (x: number) => (x < 0 ? 0 : x > 1 ? 1 : x);
@@ -116,6 +123,7 @@ const px = ([r, g, b]: Rgb) => (255 << 24) | (b << 16) | (g << 8) | r; // little
 // ---------------------------------------------------------------------------------------------- fields
 // A field returns 0..1 for a pixel at (u, v) (u spans -1..1, v spans ±H/W), polar (r, th), at time t.
 
+export type Rgb3 = Rgb;
 type Field = (u: number, v: number, r: number, th: number, t: number, o: Record<string, number>, k: any, i: number) => number;
 
 /** Per-pixel geometry of a renderer: u, v, radius and angle for every pixel (computed once). */
@@ -125,7 +133,22 @@ interface Geo { W: number; H: number; xs: Float32Array; ys: Float32Array; rr: Fl
 interface Prep { init?: (o: Record<string, number>, g: Geo) => any; frame?: (t: number, o: Record<string, number>, g: Geo, st: any) => any }
 
 /** The Reckoning moon's craters: x, y (in moon radii from its middle) and radius. Uneven on purpose. */
-const CRATERS: Array<[number, number, number]> = [[-0.38, -0.42, 0.17], [0.27, -0.2, 0.1], [0.5, 0.3, 0.2], [-0.2, 0.28, 0.08], [-0.55, 0.12, 0.06], [0.05, 0.6, 0.12]];
+export const CRATERS: Array<[number, number, number]> = [[-0.38, -0.42, 0.17], [0.27, -0.2, 0.1], [0.5, 0.3, 0.2], [-0.2, 0.28, 0.08], [-0.55, 0.12, 0.06], [0.05, 0.6, 0.12]];
+
+/** The Reckoning's market skyline at (u, v): -1 for sky, 0 for a dark roof or wall, 10+ for a lit window (static). */
+export function skylineAt(u: number, v: number): number {
+  const cell = Math.floor((u + 1) * 7), cu = (u + 1) * 7 - cell;
+  const base = 0.42 - (0.1 * hash(cell, 1) + 0.07 * hash(cell, 2) * (1 - Math.abs(cu - 0.5) * 2));
+  if (v <= base) return -1;
+  const gx = (u + 1) * 30, gy = (v - base) * 30;
+  const lit = fract(gx) < 0.5 && fract(gy) < 0.5 && gy > 0.6 && hash(Math.floor(gx) + 91 * Math.floor(gy), 5) > 0.9;
+  return lit ? 10 + gx : 0;
+}
+
+/** The Penalty's broken orbits: 0 where ring `k` has a gap in angular slice `slice` (floor(angle / 2π * 18)), else 1. */
+export function penaltyGap(slice: number, k: number): number {
+  return hash(slice, k + 3) > 0.55 ? 0 : 1;
+}
 
 const FIELDS: Record<FieldKind, Field> = {
   // Horizontal silk threads that drift and shear, with a faint cross-thread shimmer. Gold only on the crests.
@@ -206,7 +229,7 @@ const FIELDS: Record<FieldKind, Field> = {
       const nodes = 6 + 3 * k, turn = (k % 2 ? -1 : 1) * (0.05 + 0.02 * k);
       const ph = fract(a / 6.2832 * nodes + t * turn * nodes * 0.3 * (1 + err));
       const node = ph < 0.14 ? 1 : 0;
-      const gap = o.stage === 2 && hash(Math.floor(a / 6.2832 * 18), k + 3) > 0.55 ? 0 : 1; // the Penalty's rings are broken
+      const gap = o.stage === 2 ? penaltyGap(Math.floor(a / 6.2832 * 18), k) : 1; // the Penalty's rings are broken
       const line = dist < 0.0065 ? 1 : 0;
       ring = Math.max(ring, gap * fade * (node ? 0.95 : line ? 0.5 : 0.25 * (dist < 0.011 ? 1 : 0)));
     }
@@ -277,6 +300,14 @@ const FIELDS: Record<FieldKind, Field> = {
     const w = Math.sin(d * o.k - t * 0.9) * 0.5 + 0.5;
     return clamp01(0.08 + 0.5 * w * (1 - d * 0.5) + (w > 0.93 ? 0.25 : 0));
   },
+  // The Night Market's swirl: its arms bent by a few slow waves whose speeds have irrational ratios, so it never loops.
+  swirl: (u, v, r, th, t, _o, k) => {
+    const warp = 0.9 * Math.sin(4.3 * u + k.a) + 0.75 * Math.sin(5.1 * v - k.b) + 0.55 * Math.sin(3.3 * (u - v) + k.c)
+      + 0.4 * Math.sin(8 * r - 2 * th + k.a * 1.3); // wavy edges along the arms
+    const s = Math.sin(4 * th + k.k * Math.pow(r, 0.8) + warp - t * 0.42)
+      + 0.25 * Math.sin(2 * th - 5 * r + t * 0.27);
+    return s * 0.5 + 0.5;
+  },
 };
 
 const PREP: Partial<Record<FieldKind, Prep>> = {
@@ -290,13 +321,7 @@ const PREP: Partial<Record<FieldKind, Prep>> = {
         const d = Math.hypot(dx, dy);
         D[i] = d; A[i] = Math.atan2(dy, dx);
         E[i] = Math.exp(-d * 1.7); G[i] = Math.exp(-Math.max(0, d - o.rad) * o.glow); X[i] = Math.exp(-d * 1.2); L[i] = Math.log(d + 0.12);
-        const cell = Math.floor((u + 1) * 7), cu = (u + 1) * 7 - cell;
-        const base = 0.42 - (0.1 * hash(cell, 1) + 0.07 * hash(cell, 2) * (1 - Math.abs(cu - 0.5) * 2));
-        if (v > base) {
-          const gx = (u + 1) * 30, gy = (v - base) * 30;
-          const lit = fract(gx) < 0.5 && fract(gy) < 0.5 && gy > 0.6 && hash(Math.floor(gx) + 91 * Math.floor(gy), 5) > 0.9;
-          S[i] = lit ? 10 + gx : 0;
-        }
+        S[i] = skylineAt(u, v);
       }
       return { D, A, S, E, G, X, L };
     },
@@ -321,6 +346,8 @@ const PREP: Partial<Record<FieldKind, Prep>> = {
     frame: (t, _o, _g, st) => ({ h: st.h, a: st.a, sway: [0.012 * Math.sin(t * 0.6 + 0), 0.012 * Math.sin(t * 0.6 + 1)] }),
   },
   lattice: { frame: (_t, o) => ({ ca: Math.cos(o.ang), sa: Math.sin(o.ang) }) },
+  // slow, never-repeating drift of the warp and the swirl's tightness
+  swirl: { frame: (t) => ({ a: t * 0.31, b: t * 0.1913, c: t * 0.0737, k: 19 + 3 * Math.sin(t * 0.0571) }) },
   blobs: {
     frame: (t, o, g) => {
       const bx: number[] = [], by: number[] = [];
@@ -430,6 +457,17 @@ const PARTS: Record<PartStyle, { n: number; draw: (p: Part, plot: Plot, W: numbe
 };
 function countOf(p: Part, base: number): number { return Math.max(1, Math.round(base * (p.n ?? 1))); }
 
+/** Where a scene's particles land at scene time t: `emit` gets each whole pixel (on screen) with its colour and opacity (0..1],
+ *  in drawing order. Both renderers draw them from this, so they show exactly the same particles. */
+export function drawParticles(scene: Scene, W: number, H: number, t: number, emit: (ix: number, iy: number, c: Rgb, a: number) => void): void {
+  const plot: Plot = (x, y, c, a) => {
+    const ix = Math.round(x), iy = Math.round(y);
+    if (ix < 0 || iy < 0 || ix >= W || iy >= H || a <= 0.02) return;
+    emit(ix, iy, c, a > 1 ? 1 : a);
+  };
+  for (const p of scene.parts ?? []) PARTS[p.s].draw(p, plot, W, H, t);
+}
+
 // ---------------------------------------------------------------------------------------------- renderer
 
 export interface LoomRenderer { draw(buf: Uint32Array, t: number): void }
@@ -448,11 +486,9 @@ export function makeRenderer(scene: Scene, W: number, H: number): LoomRenderer {
   const pal = new Uint32Array(palRgb.map(px));
   const field = FIELDS[scene.field], o = scene.opt ?? {}, speed = scene.speed ?? 1;
   const last = pal.length - 1;
-  const plot: Plot = (x, y, c, a) => {
-    const ix = Math.round(x), iy = Math.round(y);
-    if (ix < 0 || iy < 0 || ix >= W || iy >= H || a <= 0.02) return;
+  const blend = (ix: number, iy: number, c: Rgb, k: number) => {
     const j = iy * W + ix, d = buf_ref!;
-    const q = d[j], dr = q & 255, dg = (q >> 8) & 255, db = (q >> 16) & 255, k = a > 1 ? 1 : a;
+    const q = d[j], dr = q & 255, dg = (q >> 8) & 255, db = (q >> 16) & 255;
     d[j] = px([dr + (c[0] - dr) * k, dg + (c[1] - dg) * k, db + (c[2] - db) * k]);
   };
   let buf_ref: Uint32Array | null = null;
@@ -467,7 +503,36 @@ export function makeRenderer(scene: Scene, W: number, H: number): LoomRenderer {
         buf[i] = pal[l];
       }
       buf_ref = buf;
-      for (const p of scene.parts ?? []) PARTS[p.s].draw(p, plot, W, H, t);
+      drawParticles(scene, W, H, t, blend);
+    },
+  };
+}
+
+/** The market swirl's JS renderer: what makeRenderer(MARKET_SWIRL) draws, pixel for pixel (tests/loom-scenes.test.ts),
+ *  in a loop of its own. Sharing makeRenderer's loop would make its call to the field function see two kinds of field on
+ *  every visit to the market, and the JS engine then runs the Loom's backdrop markedly slower. */
+export function makeSwirlRenderer(W: number, H: number): LoomRenderer {
+  const n = W * H, pal = new Uint32Array(MARKET_SWIRL.pal.map((c) => px(hex(c)))), last = pal.length - 1;
+  const xs = new Float32Array(n), ys = new Float32Array(n), rr = new Float32Array(n), th = new Float32Array(n);
+  for (let y = 0, i = 0; y < H; y++) for (let x = 0; x < W; x++, i++) {
+    const u = (x - W / 2) / (W / 2), v = (y - H / 2) / (W / 2);
+    xs[i] = u; ys[i] = v; rr[i] = Math.hypot(u, v); th[i] = Math.atan2(v, u);
+  }
+  return {
+    draw(buf, t) {
+      // slow, never-repeating drift of the warp and the swirl's tightness (as PREP.swirl.frame)
+      const a = t * 0.31, b = t * 0.1913, c = t * 0.0737, k = 19 + 3 * Math.sin(t * 0.0571);
+      for (let i = 0; i < n; i++) {
+        const u = xs[i], v = ys[i], r = rr[i];
+        const warp = 0.9 * Math.sin(4.3 * u + a) + 0.75 * Math.sin(5.1 * v - b) + 0.55 * Math.sin(3.3 * (u - v) + c)
+          + 0.4 * Math.sin(8 * r - 2 * th[i] + a * 1.3); // wavy edges along the arms
+        const s = Math.sin(4 * th[i] + k * Math.pow(r, 0.8) + warp - t * 0.42)
+          + 0.25 * Math.sin(2 * th[i] - 5 * r + t * 0.27);
+        let l = Math.floor((s * 0.5 + 0.5) * pal.length);
+        if (l < 0) l = 0; else if (l > last) l = last;
+        if (r > 1.05 && l > 0) l--; // darker corners
+        buf[i] = pal[l];
+      }
     },
   };
 }
