@@ -1210,7 +1210,7 @@ function act(name: string, el: HTMLElement, e: Event) {
     }
     case 'pack-skip-anim': skipReveal(); render(); break;
     case 'pack-skip': if (r) { S.ui.packOpt = -1; closePack(r); merchantSay('packSkip'); resetFortuneUi(); tutEvent('pack'); render(); } break;
-    case 'leave': if (r && !wipeBusy()) void ditherWipe(() => { S.ui.ware = null; resetFortuneUi(); leaveShop(r); if (r.reckoning) moonSay(r, roundOpenKey(r.hour)); tutEvent('leave'); S.ui.selected = []; S.ui.lastTotal = null; sfx.place(); render(); }); break;
+    case 'leave': if (r && !wipeBusy()) void ditherWipe(() => { S.ui.ware = null; resetFortuneUi(); leaveShop(r); if (r.reckoning) moonSay(r, roundOpenKey(r.hour)); tutEvent('leave'); S.ui.selected = []; S.ui.lastTotal = null; if (activeBoss(r)) sfx.collector(); else sfx.place(); render(); }); break;
     // ---- modals & settings
     case 'bag': S.ui.modal = 'bag'; render(); break;
     case 'bag-view': S.ui.bagView = el.dataset.id as 'remaining' | 'all'; render(); break;

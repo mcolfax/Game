@@ -151,6 +151,12 @@ export const sfx = {
   reroll: () => clicks(12, 0.32, 0.07, 1500),
   /** A Tally used, dawn a little nearer: a distant bell, a step higher each time. */
   dawn: (i: number) => bell(196 * Math.pow(2, (Math.max(0, Math.min(i, 6)) * 2) / 12), 1.6, 0.045, 0, [1, 2.76, 5.4], [1, 0.4, 0.2]),
+  /** A Collector's round opens: a chiptune boss alarm, a square wave rising twice, then a hit. */
+  collector: () => {
+    [0, 0.3].forEach((d) => [0, 4, 7, 12].forEach((s, k) => tone(330 * Math.pow(2, s / 12), 0.07, 'square', 0.035, d + k * 0.06, 0, sfxBus, 0.002)));
+    tone(110, 0.4, 'square', 0.05, 0.62, -50, sfxBus, 0.003);
+    noise(0.2, 0.08, 'lowpass', 1200, 0.62, 0, 1, 0.003);
+  },
   /** Controller or keyboard focus moved: a tiny bead. */
   menu: () => tone(1320, 0.03, 'triangle', 0.02, 0, 0, sfxBus, 0.002),
   /** Debt paid: a stamp thunk and a shower of coins. */
