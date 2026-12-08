@@ -98,6 +98,7 @@ npm run dev        # http://localhost:5173
 | `npm run build:single` | Build one self-contained HTML file (fonts, music and art inlined) |
 | `npm run desktop` | Run the Tauri desktop wrapper (needs Rust) |
 | `npm run balance` | Full-run bot across every satchel and Debt; writes `docs/balance-report.md` (`-- --only plain --debts 1,6` for quick experiments) |
+| `npm run studies` | Rebuild the index of design studies and other artifacts ([docs/studies.md](docs/studies.md)) from `docs/studies.json` |
 
 ## Controls
 - **Mouse:** click a hand tile, then an empty cell (or drag it there). Select several tiles and press **Burn** to redraw.
