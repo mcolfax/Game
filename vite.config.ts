@@ -14,4 +14,10 @@ export default defineConfig({
     __APP_VERSION__: JSON.stringify(pkg.version),
     __BUILD__: JSON.stringify(`${day} · ${commit}`),
   },
+  build: {
+    // Item art (src/assets/art) stays as separate files. Inlined (Vite's default for files under 4 KB) its ~300 pictures were
+    // half the game's script as base64 text, and every redraw carried that text through the HTML it builds and compares.
+    // The loading screen already preloads each file (boot.ts), and build:single still inlines them (scripts/single-file.mjs).
+    assetsInlineLimit: (file: string) => (/[\\/]src[\\/]assets[\\/]art[\\/]/.test(file) ? false : undefined),
+  },
 });
