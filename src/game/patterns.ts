@@ -43,17 +43,25 @@ export function patternValue(id: PatternId, level: number): { chips: number; mul
 }
 
 export function classify(f: Face[]): PatternId | null {
-  const [a, b, c] = f;
+  return classify3(f[0], f[1], f[2]);
+}
+
+/** classify for three faces given one by one. It runs thousands of times a Tally when wild tiles are about (each can be any
+ *  of 27 faces), so it makes no arrays: the ranks are put in order by hand. */
+function classify3(a: Face, b: Face, c: Face): PatternId | null {
   const sameSuit = a.suit === b.suit && b.suit === c.suit;
-  const r = [a.rank, b.rank, c.rank].sort((x, y) => x - y);
-  const sameRank = r[0] === r[2];
-  const consecutive = r[1] === r[0] + 1 && r[2] === r[1] + 1;
+  let lo = a.rank, mid = b.rank, hi = c.rank, t: number;
+  if (lo > mid) { t = lo; lo = mid; mid = t; }
+  if (mid > hi) { t = mid; mid = hi; hi = t; }
+  if (lo > mid) { t = lo; lo = mid; mid = t; }
+  const sameRank = lo === hi;
+  const consecutive = mid === lo + 1 && hi === mid + 1;
   if (sameSuit && sameRank) return 'echo';
   if (sameRank) return 'triad';
   if (sameSuit && consecutive) return 'chain';
   if (consecutive) return 'stair';
   if (sameSuit) return 'thread';
-  if (r[0] === r[1] || r[1] === r[2]) return 'pair';
+  if (lo === mid || mid === hi) return 'pair';
   if (a.suit !== b.suit && b.suit !== c.suit && a.suit !== c.suit) return 'prism';
   return null;
 }
@@ -66,6 +74,8 @@ export function plainFaces(t: Tile): Face[] {
   return t.suit === 'omen' ? ALL_FACES : [{ suit: t.suit, rank: t.rank }];
 }
 
+const ORDER_OF = Object.fromEntries(PATTERN_ORDER.map((p, i) => [p, i])) as Record<PatternId, number>;
+
 /** Best pattern for three tiles; wild tiles resolve to whatever helps most. */
 export function evaluateLine(tiles: Tile[], facesOf: (t: Tile) => Face[] = plainFaces): { pattern: PatternId; faces: Face[] } | null {
   const options: Face[][] = tiles.map(facesOf);
@@ -74,9 +84,9 @@ export function evaluateLine(tiles: Tile[], facesOf: (t: Tile) => Face[] = plain
   for (const a of options[0])
     for (const b of options[1])
       for (const c of options[2]) {
-        const p = classify([a, b, c]);
+        const p = classify3(a, b, c);
         if (!p) continue;
-        const idx = PATTERN_ORDER.indexOf(p);
+        const idx = ORDER_OF[p];
         if (idx < bestIdx) {
           bestIdx = idx;
           best = { pattern: p, faces: [a, b, c] };

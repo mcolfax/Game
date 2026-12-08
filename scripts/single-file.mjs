@@ -8,7 +8,9 @@ const assets = 'dist/assets';
 const files = readdirSync(assets);
 const pick = (ext) => files.filter((f) => f.endsWith(ext)).map((f) => join(assets, f));
 const [cssFile] = pick('.css');
-const [jsFile] = pick('.js');
+// The entry script (index-*.js). The build also has small chunks (the desktop app's Tauri plugins, loaded only inside the
+// app) whose names can sort first, and picking one of those left the page with no game in it.
+const jsFile = pick('.js').find((f) => /[\\/]index-[^\\/]+\.js$/.test(f));
 if (!cssFile || !jsFile) throw new Error('Run `vite build` first.');
 
 let css = readFileSync(cssFile, 'utf8').replace(/url\(\.?\/?([^)'"]+\.woff2)\)/g, (_, name) => {

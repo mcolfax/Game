@@ -1,9 +1,11 @@
 import { initMoonTalk, moveMenuFocus, resetMenuTalk } from './ui/moon-talk';
-import { pickMerchantLine, greetKey, buyKey, chatKey, type PoolId } from './ui/merchant-talk';
+import { pickMerchantLine, greetKey, buyKey, chatKey, hasPool, type PoolId } from './ui/merchant-talk';
+import { motion } from './ui/motion';
 import { dueBeat } from './ui/merchant-story';
 import { pickGag } from './ui/merchant-gags';
 import './fonts.css';
-import { initStage, refitStage } from './ui/stage';
+import { fitText, initStage, refitStage } from './ui/stage';
+import { initFitNumbers } from './ui/fit-numbers';
 import { fitPopovers } from './ui/popfit';
 import { initUpdater, checkAtLaunch, applyAtLaunch, isBootUpdating } from './ui/updater';
 import { inApp, isFullscreen, setFullscreen, quitApp } from './ui/native';
@@ -42,8 +44,9 @@ import { coachHtml, tutAdvance, tutEvent, tutNext, tutHighlight, startLesson } f
 import { tipContent } from './ui/components';
 import { initInputSensing } from './ui/input';
 import { playTally } from './ui/tally';
-import { captureBurn, playBurn } from './ui/burn-fx';
-import { ditherWipe, dropTile, endingScene, wipeBusy } from './ui/scene-fx';
+import { burnTime, captureBurn, playBurn } from './ui/burn-fx';
+import { captureHand, playDraw } from './ui/deal-fx';
+import { ditherWipe, endingScene, wipeBusy } from './ui/scene-fx';
 import { flapReroll, rerollBusy } from './ui/market-fx';
 import { holdRects, releaseRects, rectOf } from './ui/rects';
 import { prepareTallyFx, hopLine, hitStop, collidePlates, rollText, fireTier, setFire, endFire, coinsToPurse, setPlate, FIRE_TIERS } from './ui/tally-fx';
@@ -51,6 +54,8 @@ import { initGamepad, padAfterRender } from './ui/gamepad';
 import { startMarketSwirl } from './ui/swirl';
 import { runBoot, hideBoot, runStudio } from './ui/boot';
 import { startLoomBackground } from './ui/loom-bg';
+import { makeRenderer, sceneFor, COLLECTOR_SCENES, MARKET_SWIRL } from './ui/loom-scenes';
+import { makeGlBackground } from './ui/loom-gl';
 import { startMarketTextFit, fit as fitMarketText } from './ui/fit';
 import { sendRemote } from './ui/diag-remote';
 import { initDiag, crumb, noteRender, diagReport } from './ui/diag';
@@ -77,6 +82,7 @@ let booted = false;
 
 const app = document.getElementById('app')!;
 initStage(app, () => { syncFullscreen(); render(); });
+initFitNumbers(app);
 // The menu's Fullscreen label follows the real state (Esc, F11, the OS's own controls).
 function syncFullscreen() {
   void isFullscreen().then((f) => { if (f !== S.ui.fullscreen) { S.ui.fullscreen = f; render(); } });
@@ -315,16 +321,20 @@ function render() {
   const next = document.createElement('template');
   next.innerHTML = html + modal;
   const nextOverlays = Array.from(next.content.querySelectorAll('.overlay'));
-  const base = document.createElement('div');
-  base.append(next.content.cloneNode(true));
-  base.querySelectorAll('.overlay').forEach((el) => el.remove());
   // The Fortune tray changes on every open/close of a Fortune; it is swapped on its own so the screen around it does not redraw.
-  base.querySelectorAll('.fortune-tray').forEach((el) => el.remove());
+  const nextTrays = Array.from(next.content.querySelectorAll('.fortune-tray')).filter((el) => !el.closest('.overlay'));
+  // The screen without its windows and its Fortune tray: they are taken out for a moment, the rest is read off, and
+  // they go back (cheaper than copying the whole page to take them out of the copy).
+  const holes = [...nextOverlays.filter((el) => !el.parentElement?.closest('.overlay')), ...nextTrays].map((el) => {
+    const hole = document.createComment('');
+    el.replaceWith(hole);
+    return () => hole.replaceWith(el);
+  });
   // The Moon drawings number their clip paths afresh on every draw; that alone is not a change.
-  const baseKey = base.innerHTML.replace(/\bmp\d+c\b/g, 'mpc');
+  const baseKey = next.innerHTML.replace(/\bmp\d+c\b/g, 'mpc');
+  holes.forEach((putBack) => putBack());
   const oldOverlays = Array.from(app.querySelectorAll('.overlay'));
   const oldTrays = Array.from(app.querySelectorAll('.fortune-tray')).filter((el) => !el.closest('.overlay'));
-  const nextTrays = Array.from(next.content.querySelectorAll('.fortune-tray')).filter((el) => !el.closest('.overlay'));
   if (lastBase === baseKey && oldTrays.length === nextTrays.length && oldOverlays.length === nextOverlays.length && (oldOverlays.length || oldTrays.length)) {
     oldOverlays.forEach((el, i) => { if (!morphOverlay(el as HTMLElement, nextOverlays[i] as HTMLElement)) el.replaceWith(nextOverlays[i]); });
     // (a Fortune's details box is lifted out of its tray by popfit, so it is not swapped with it: take it away here)
@@ -337,7 +347,16 @@ function render() {
     morphChildren(app, next.content);
     fitMarketText(); // the in-place update resets the fitted font sizes without adding or removing nodes, so the observer misses it
   } else {
-    app.innerHTML = html + modal;
+    // Every other change: patch the page into its new state rather than rebuilding it, keeping each element that comes
+    // out exactly the same (see patchChildren). A rebuild re-parsed, re-styled and re-laid-out the whole screen on every
+    // click, and reloaded its art. The result is the same page, with the same behaviour where anything did change.
+    app.querySelectorAll(':scope > .ware-pop, :scope > .fortune-panel').forEach((el) => el.remove()); // (popfit lifts these out of the page)
+    const focused = document.activeElement;
+    dropHeldPoses(app);
+    patchPage(app, next.content);
+    // A rebuild took the keyboard focus away (the focused button was replaced); do the same, or Space and Enter would
+    // press whatever was clicked last.
+    if (focused instanceof HTMLElement && focused.isConnected && app.contains(focused)) focused.blur();
   }
   lastScreenKind = S.screen === 'game' && r ? `game:${r.phase}` : S.screen;
   lastBase = baseKey;
@@ -366,6 +385,7 @@ function render() {
     if (r.phase === 'reward') playMoonLedger(`${r.seedText}|${r.night}|${r.hour}`);
   }
   padAfterRender();
+  fitText();
   fitPopovers();
   placeRevealFx();
   markRarity(app);
@@ -392,6 +412,54 @@ function morphChildren(oldParent: Node, fresh: Node): void {
     morphChildren(oe, ne);
   });
   while (oldParent.childNodes.length > want.length) oldParent.removeChild(oldParent.lastChild!);
+}
+
+/** A kept element must also look like a fresh one: let go of the end pose a finished scripted effect holds on it (a Web
+ *  Animation with fill forwards, such as the ending scene's fallen tiles), which a rebuild dropped with the element.
+ *  Effects still playing carry on, and CSS animations are left to the styles. */
+function dropHeldPoses(root: Element): void {
+  for (const a of root.getAnimations?.({ subtree: true }) ?? []) {
+    if (a.playState !== 'finished' || 'animationName' in a || 'transitionProperty' in a) continue;
+    const fill = a.effect?.getTiming().fill;
+    if (fill === 'forwards' || fill === 'both') a.cancel();
+  }
+}
+
+/** Make `parent`'s children match `fresh`'s (whose nodes are moved in where needed). An element is kept, and only its
+ *  contents patched, when it is the same tag with exactly the same attributes, as written, as its replacement. Anything
+ *  else is replaced outright, just as rebuilding the page would: an element whose class or style changed (so it plays
+ *  the entrance animation its new class asks for, and transitions nothing), one a script marked after the last render
+ *  (a gamepad highlight, a rarity badge, a tally's glow), and every text field (whose typed text a rebuild resets). */
+function patchPage(parent: Node, fresh: DocumentFragment): void {
+  patchChildren(parent, fresh, !fresh.querySelector('input, textarea, select'));
+}
+function patchChildren(parent: Node, fresh: Node, noFields: boolean): void {
+  let o = parent.firstChild, n = fresh.firstChild;
+  while (n) {
+    const nextN = n.nextSibling; // (n may be moved out of `fresh` below)
+    if (!o) { parent.appendChild(n); n = nextN; continue; }
+    const nextO = o.nextSibling;
+    const type = o.nodeType;
+    if (type === n.nodeType && (type === Node.TEXT_NODE || type === Node.COMMENT_NODE)) {
+      if (o.nodeValue !== n.nodeValue) o.nodeValue = n.nodeValue;
+    } else if (type === Node.ELEMENT_NODE && n.nodeType === Node.ELEMENT_NODE && sameElement(o as Element, n as Element)) {
+      // A whole part that came out the same is left as it is (checked natively, which is much quicker than walking it;
+      // it would miss text typed into a field, hence `noFields`).
+      if (!(noFields && o.isEqualNode(n))) patchChildren(o, n, noFields);
+    } else {
+      parent.replaceChild(n, o);
+    }
+    o = nextO; n = nextN;
+  }
+  while (o) { const nextO = o.nextSibling; parent.removeChild(o); o = nextO; }
+}
+const TEXT_FIELDS = new Set(['INPUT', 'TEXTAREA', 'SELECT']);
+function sameElement(o: Element, n: Element): boolean {
+  if (o.tagName !== n.tagName || TEXT_FIELDS.has(o.tagName)) return false; // (an HTML and an SVG tag never share a tagName's case)
+  const want = n.attributes, have = o.attributes;
+  if (want.length !== have.length) return false;
+  for (let i = 0; i < want.length; i++) if (o.getAttribute(want[i].name) !== want[i].value) return false;
+  return true;
 }
 
 function morphOverlay(oldEl: HTMLElement, nextEl: HTMLElement): boolean {
@@ -640,9 +708,7 @@ function placeAt(cell: number, tileId?: number) {
   tutEvent('place');
   if (r.grid[cell]?.spirit) sfx.gold(); else sfx.place();
   render();
-  // Full motion: the tile drops in with weight and squashes; otherwise the plain pop.
-  const placed = $<HTMLElement>(`[data-lcell="${cell}"] .tile`);
-  if (!dropTile(placed)) placed?.classList.add('drop');
+  $(`[data-lcell="${cell}"] .tile`)?.classList.add('drop');
   let k = 0;
   r.grid.forEach((t, i) => {
     const b = before[i];
@@ -667,6 +733,7 @@ function doBurn() {
   const sweepers = r.grid.map((t) => (t?.spirit ? t.spirit.n : -1));
   const goldBefore = r.gold;
   const ghosts = captureBurn(idxs.map((i) => r.hand[i].id)); // copies to burn away once the hand is redrawn
+  const kept = captureHand();
   if (!burn(r, idxs)) { sfx.error(); return; }
   S.ui.selected = [];
   tutEvent('burn');
@@ -674,6 +741,7 @@ function doBurn() {
   S.ui.justSpent = 'b';
   render();
   playBurn(ghosts);
+  playDraw(kept, burnTime(ghosts.length));
   r.grid.forEach((t, i) => { if (t?.spirit && sweepers[i] >= 0 && t.spirit.n > sweepers[i]) growFx($(`[data-lcell="${i}"]`), t.spirit.n - sweepers[i], 1); });
   if (goldBefore > r.gold) tollFx($('#gold'), $('.boss .bg') ?? $('.hour-card'), goldBefore - r.gold);
 }
@@ -845,7 +913,36 @@ function merchantSay(key: PoolId, keep: { bought?: number } = {}): void {
   const r = S.run;
   if (!r || r.reckoning) return;
   const { say, mood } = pickMerchantLine(key, { night: r.night, gold: r.gold });
-  S.ui.merchant = { say, mood, bought: keep.bought ?? S.ui.merchant?.bought ?? 0, queue: [] };
+  const was = S.ui.merchant;
+  S.ui.merchant = { say, mood, bought: keep.bought ?? was?.bought ?? 0, queue: [], once: was?.once ?? [], mine: was?.mine ?? [], chats: was?.chats };
+}
+
+// When he talks (docs/design/wilbur-rules.html): one line when you arrive, kept for the whole market. A new line has
+// to be earned (a big purchase, the first sale, the first dear reroll, a skipped pack, a poke, or one of the rare
+// moments); everything else only makes him pull a face for a moment.
+
+/** True the first time `what` happens in this market. */
+function wilburOnce(what: string): boolean {
+  const m = S.ui.merchant;
+  if (!m) return false;
+  const once = (m.once ??= []);
+  if (once.includes(what)) return false;
+  once.push(what);
+  return true;
+}
+
+let faceTimer = 0;
+/** He pulls a face for a moment and goes back to the face of his line; the words stay. */
+function wilburFace(mood: 'open' | 'glad' | 'wry' | 'sour'): void {
+  const m = S.ui.merchant;
+  if (!m) return;
+  m.flash = mood;
+  clearTimeout(faceTimer);
+  faceTimer = window.setTimeout(() => {
+    if (S.ui.merchant !== m || !m.flash) return;
+    m.flash = undefined;
+    if (document.querySelector('.merchant-bubble')) patchMerchantBubble();
+  }, 1500);
 }
 
 /** He walks into view: the next beat of his story if one is due (the rest of it comes as the portrait is poked), otherwise a greeting. */
@@ -864,6 +961,7 @@ function wilburArrives(r: RunState): void {
     S.ui.merchant = { say: gag.stage.say, mood: gag.stage.mood, bought: 0, queue: gag.stage.then ? [gag.stage.then] : [] };
   } else {
     const last = S.profile.history[0];
+    if (r.hour === 2) S.ui.merchant = { say: '', mood: 'open', bought: 0, queue: [], once: ['collector'] }; // the greeting is about the Collector
     merchantSay(greetKey({ night: r.night, hour: r.hour, gold: r.gold, visits: w.visits, bossId: r.bossId, satchelId: r.satchelId, daily: !!r.daily, lastRun: last ? (last.won ? 'won' : 'lost') : undefined }), { bought: 0 });
   }
   saveProfile(S.profile);
@@ -881,10 +979,34 @@ function patchMerchantBubble(): void {
 }
 function wilburChats(): void {
   const m = S.ui.merchant;
+  if (m) m.flash = undefined;
   const next = m?.queue.shift();
   if (m && next) { m.say = next.say; m.mood = next.mood; return; }
-  merchantSay(chatKey(S.profile.wilbur.told));
+  // Plain chat: three lines a market, then one to say he has a shop to run, then only a look.
+  const chats = m?.chats ?? 0;
+  if (chats >= 4) { wilburFace('wry'); return; }
+  merchantSay(chats < 3 ? chatKey(S.profile.wilbur.told) : 'chatDone');
+  if (S.ui.merchant) S.ui.merchant.chats = chats + 1;
 }
+
+/** A sale: a line for the first one in a market, a wry face after that. */
+function wilburSold(): void {
+  if (wilburOnce('sell')) merchantSay('sell'); else wilburFace('wry');
+}
+
+/** A legendary Spirit Tile is for sale on the shelf right now (only Spirits come in legendary). */
+function shelfHasLegend(r: RunState): boolean {
+  return r.shop.some((s) => !s.sold && s.kind === 'spirit' && SPIRIT_BY_ID[s.tile!.spirit!.id]?.rarity === 'legendary');
+}
+
+/** A reroll: a sour line if a legendary went back in the crater or the price has just got dear, else a wry face. */
+function wilburRerolled(r: RunState, lostLegend: boolean): void {
+  if (lostLegend) merchantSay('lostLegend');
+  else if (r.rerollCost >= 4 && wilburOnce('dear')) merchantSay('rerollDear');
+  else wilburFace('wry');
+}
+
+let leaving = false;
 
 /** Gold he has taken from you this market counts toward his story. */
 function wilburPaid(gold: number): void {
@@ -927,13 +1049,14 @@ async function doTally() {
   res.events.forEach((ev, k) => { if (ev.cell !== undefined || ev.tone === 'pattern') endStart = k + 1; });
   let i = 0;
   for (const ev of res.events) {
-    if (i === endStart && i > 0) await sleep(320 / sp);
+    if (i === endStart && i > 0) await sleep(450 / sp);
     playEvent(ev, i);
     const special = ev.tone === 'xmult' || (i >= endStart && ev.trinketUid !== undefined);
     i++;
-    const base = ev.tone === 'pattern' ? 560 : special ? 520 : 400;
-    const floor = ev.tone === 'pattern' ? 200 : special ? 300 : 100;
-    await sleep(Math.max(floor, base * Math.pow(0.92, i)) / sp);
+    // Opening beats are slow enough to follow tile by tile; each one after comes about 6% quicker, down to a floor.
+    const base = ev.tone === 'pattern' ? 950 : special ? 800 : 700;
+    const floor = ev.tone === 'pattern' ? 360 : special ? 420 : 170;
+    await sleep(Math.max(floor, base * Math.pow(0.94, i)) / sp);
     // Hit-stop: let big multipliers land.
     if (ev.tone === 'xmult') await sleep(160 / sp);
   }
@@ -943,7 +1066,8 @@ async function doTally() {
   // Chips and Mult collide, and the total rolls out of the join on digit reels.
   if (res.events.length) { await collidePlates(); sfx.collide(); }
   if (totalEl) {
-    rollText(totalEl, '= ', res.total, 450 / sp);
+    // (in the compact stage the total sits on the plates' row and the stylesheet already puts the '=' before it)
+    rollText(totalEl, document.documentElement.classList.contains('stage-small') ? '' : '= ', res.total, 450 / sp);
     totalEl.classList.toggle('big', ratio >= 1);
     totalEl.classList.toggle('huge', ratio >= 3);
     bump(totalEl, 'show');
@@ -1136,7 +1260,7 @@ function act(name: string, el: HTMLElement, e: Event) {
       const end = r.phase as RunState['phase'];
       if (end === 'shop') {
         // The Loom gives way to the Night Market through a dither wipe.
-        void ditherWipe(() => { if (wasBoss) sfx.gold(); else sfx.buy(); render(); });
+        void ditherWipe(() => { if (wasBoss) sfx.gold(); else sfx.buy(); render(); }, true);
       } else if (end === 'gameover' || end === 'victory') {
         // The run ends here (the last tithe paid, or not): the receipt clears and the Loom acts it out first.
         S.ui.animating = true;
@@ -1147,23 +1271,35 @@ function act(name: string, el: HTMLElement, e: Event) {
       break;
     }
     // ---- market
-    case 'ware': { const k = el.dataset.i ?? null; S.ui.ware = S.ui.ware === k ? null : k; if (S.ui.ware !== null && Math.random() < 0.5) merchantSay('browse'); sfx.select(); render(); break; }
+    case 'ware': { const k = el.dataset.i ?? null; S.ui.ware = S.ui.ware === k ? null : k; if (S.ui.ware !== null && r && r.hour === 2 && !r.reckoning && wilburOnce('collector')) merchantSay(hasPool(`boss:${r.bossId}`) ? `boss:${r.bossId}` : 'greetBoss'); sfx.select(); render(); break; }
     case 'merchant': wilburChats(); sfx.select(); patchMerchantBubble(); break;
     case 'buy': {
       S.ui.ware = null; S.ui.packOpt = -1;
       const i = Number(el.dataset.i), item = r?.shop[i];
       const cost = r && item ? itemCost(r, item) : 0, poor = !!r && !!item && !item.sold && r.gold < cost;
+      const goldBefore = r?.gold ?? 0, uidsBefore = new Set(r?.trinkets.map((t) => t.uid) ?? []);
       if (r && item && buy(r, i)) {
         tutEvent('buy'); sfx.buy(); resetFortuneUi(); startReveal(r.pack);
         const rarity = item.kind === 'trinket' ? TRINKET_BY_ID[item.trinketId!]?.rarity : item.kind === 'spirit' ? SPIRIT_BY_ID[item.tile!.spirit!.id]?.rarity : undefined;
         const bought = S.ui.merchant?.bought ?? 0;
         wilburPaid(cost);
-        merchantSay(buyKey(item.kind, cost, { rare: rarity === 'rare' || rarity === 'legendary', bought }), { bought: bought + 1 });
-      } else { sfx.error(); if (poor) merchantSay('broke'); else if (item && !item.sold) merchantSay('full'); }
+        const m = S.ui.merchant;
+        if (m) { m.bought = bought + 1; (m.mine ??= []).push(...r.trinkets.filter((t) => !uidsBefore.has(t.uid)).map((t) => t.uid)); }
+        const rare = rarity === 'rare' || rarity === 'legendary';
+        if (rarity === 'legendary') merchantSay('buyLegend');
+        else if (r.gold <= 0 && wilburOnce('spentOut')) merchantSay('spentOut');
+        else if (r.shop.every((s) => s.sold) && wilburOnce('soldOut')) merchantSay('soldOut');
+        else if (rare || cost * 2 >= goldBefore || bought === 2) merchantSay(buyKey(item.kind, cost, { rare, bought }));
+        else wilburFace('glad');
+      } else { sfx.error(); if (poor || (item && !item.sold)) wilburFace('sour'); }
       render(); break;
     }
-    case 'sell': if (r && sell(r, Number(el.dataset.uid))) { tutEvent('sell'); sfx.gold(); merchantSay('sell'); } S.ui.openTrinket = -1; render(); break;
-    case 'sell-spirit': if (r && sellSpirit(r, Number(el.dataset.id))) { tutEvent('sell'); sfx.gold(); merchantSay('sell'); } render(); break;
+    case 'sell': {
+      const uid = Number(el.dataset.uid);
+      if (r && sell(r, uid)) { tutEvent('sell'); sfx.gold(); if (S.ui.merchant?.mine?.includes(uid)) merchantSay('buyback'); else wilburSold(); }
+      S.ui.openTrinket = -1; render(); break;
+    }
+    case 'sell-spirit': if (r && sellSpirit(r, Number(el.dataset.id))) { tutEvent('sell'); sfx.gold(); wilburSold(); } render(); break;
     case 'upgrade': if (r && upgradeSpirit(r, Number(el.dataset.id))) { tutEvent('upgrade'); sfx.xmult(); } else sfx.error(); render(); break;
     case 'move':
       if (r && !S.ui.animating) { moveTrinket(r, Number(el.dataset.uid), Number(el.dataset.dir) as -1 | 1); tutEvent('move'); sfx.select(); render(); }
@@ -1174,8 +1310,8 @@ function act(name: string, el: HTMLElement, e: Event) {
       if (rerollBusy()) break;
       S.ui.ware = null;
       // The stalls flip over like a departures board (market-fx.ts); a reroll you cannot pay for just buzzes.
-      if (r && r.phase === 'shop' && r.gold >= r.rerollCost) void flapReroll(() => { if (reroll(r)) { sfx.reroll(); merchantSay(r.rerollCost >= 4 ? 'rerollDear' : 'reroll'); } else sfx.error(); render(); });
-      else { if (r && reroll(r)) { sfx.reroll(); merchantSay(r.rerollCost >= 4 ? 'rerollDear' : 'reroll'); } else sfx.error(); render(); }
+      if (r && r.phase === 'shop' && r.gold >= r.rerollCost) { const lost = shelfHasLegend(r); void flapReroll(() => { if (reroll(r)) { sfx.reroll(); wilburRerolled(r, lost); } else sfx.error(); render(); }); }
+      else { const lost = !!r && shelfHasLegend(r); if (r && reroll(r)) { sfx.reroll(); wilburRerolled(r, lost); } else { sfx.error(); wilburFace('sour'); } render(); }
       break;
     case 'skip-round': {
       const msg = r && !S.ui.animating ? skipRound(r) : false;
@@ -1203,7 +1339,7 @@ function act(name: string, el: HTMLElement, e: Event) {
       if (msg === false) { sfx.error(); render(); break; }
       sfx.buy();
       toast(msg, 'ability', 2500);
-      merchantSay('packPick');
+      wilburFace('glad');
       S.ui.packSel = [];
       S.ui.packOpt = -1;
       tutEvent('pack');
@@ -1212,7 +1348,13 @@ function act(name: string, el: HTMLElement, e: Event) {
     }
     case 'pack-skip-anim': skipReveal(); render(); break;
     case 'pack-skip': if (r) { S.ui.packOpt = -1; closePack(r); merchantSay('packSkip'); resetFortuneUi(); tutEvent('pack'); render(); } break;
-    case 'leave': if (r && !wipeBusy()) void ditherWipe(() => { S.ui.ware = null; resetFortuneUi(); leaveShop(r); if (r.reckoning) moonSay(r, roundOpenKey(r.hour)); tutEvent('leave'); S.ui.selected = []; S.ui.lastTotal = null; if (activeBoss(r)) sfx.collector(); else sfx.place(); render(); }); break;
+    case 'leave': {
+      if (!r || wipeBusy() || leaving) break;
+      const go = () => { leaving = false; void ditherWipe(() => { S.ui.ware = null; resetFortuneUi(); leaveShop(r); if (r.reckoning) moonSay(r, roundOpenKey(r.hour)); tutEvent('leave'); S.ui.selected = []; S.ui.lastTotal = null; if (activeBoss(r)) sfx.collector(); else sfx.place(); render(); }); };
+      // Leaving without buying a thing gets a parting line, and a moment to read it.
+      if (!r.reckoning && S.ui.merchant && !S.ui.merchant.bought && motion() !== 'off') { merchantSay('leaveEmpty'); patchMerchantBubble(); leaving = true; window.setTimeout(go, 1100); } else go();
+      break;
+    }
     // ---- modals & settings
     case 'bag': S.ui.modal = 'bag'; render(); break;
     case 'bag-view': S.ui.bagView = el.dataset.id as 'remaining' | 'all'; render(); break;
@@ -1386,7 +1528,11 @@ window.addEventListener('keydown', (e) => {
   // Menu sub-screens (New Run, Training, Collection, Records, Challenges): Esc / the controller's B goes back to the main menu.
   if (e.key === 'Escape' && !S.ui.modal && S.ui.ware === null && ['setup', 'training', 'collection', 'records', 'challenges'].includes(S.screen)) { act('menu', document.body, e); return; }
   // Esc / a controller's B closes whatever description box is open: a market ware's, a trinket's, a Spirit's, a Fortune's, or a hover / tap tip.
-  if (e.key === 'Escape' && closeDescriptions()) return;
+  // A description that only follows the mouse is not one the player opened. With tiles picked up, Esc puts them back
+  // straight away (hiding that description too) instead of spending the press on it.
+  const hoverTipOnly = !inspected && !holdTip && S.ui.ware === null && S.ui.openTrinket < 0 && S.ui.openSpirit < 0 && S.ui.fortune < 0;
+  if (e.key === 'Escape' && hoverTipOnly && S.ui.selected.length > 0 && S.screen === 'game' && S.run?.phase === 'play') { tipQuiet = true; hideTip(); }
+  else if (e.key === 'Escape' && closeDescriptions()) return;
   // With tiles picked up in the hand, Esc (a controller's B) puts them back before it does anything else.
   if (e.key === 'Escape' && !S.ui.modal && S.screen === 'game' && S.run?.phase === 'play' && S.ui.selected.length > 0) {
     S.ui.selected = [];
@@ -1436,7 +1582,11 @@ if (!S.profile.onboarded) S.ui.modal = 'welcome';
 // Hook for automated play-testing from the browser console / Playwright: always in dev, and in any build opened
 // with ?e2e (the viewport suite in tests/e2e drives the production build this way).
 if (import.meta.env.DEV || new URLSearchParams(location.search).has('e2e')) {
-  (window as unknown as Record<string, unknown>).__dttm = { S, render, diagReport, musicState, newRun, rollShop, BOSS_BY_ID, makeSpiritTile, SPIRIT_BY_ID, FORTUNES };
+  (window as unknown as Record<string, unknown>).__dttm = { S, render, diagReport, musicState, newRun, rollShop, BOSS_BY_ID, makeSpiritTile, SPIRIT_BY_ID, FORTUNES,
+    // tests/e2e/backgrounds.e2e.ts: each backdrop scene drawn by the JS and the GPU renderer, side by side
+    bg: { makeRenderer, makeGlBackground, sceneFor, COLLECTOR_SCENES, MARKET_SWIRL },
+    // tests/e2e/patch.e2e.ts: real screens patched into one another must come out exactly as freshly built
+    patchPage };
 }
 
 startMarketSwirl();

@@ -27,6 +27,7 @@ export type MerchantKey =
   | 'buyTrinket' | 'buyTile' | 'buySpirit' | 'buyStar' | 'buyPack' | 'buyDear' | 'buyRare' | 'buyCharter' | 'buyStreak'
   | 'reroll' | 'rerollDear' | 'broke' | 'full' | 'packPick' | 'packSkip'
   | 'sell' | 'erase' | 'browse'
+  | 'chatDone' | 'buyLegend' | 'spentOut' | 'soldOut' | 'buyback' | 'lostLegend' | 'leaveEmpty'
   | 'chat0' | 'chat1' | 'chat2' | 'chat3' | 'chat4';
 export type PoolId = MerchantKey | `boss:${string}` | `sat:${string}`;
 
@@ -38,6 +39,7 @@ const MOOD: Record<MerchantKey, MerchantMood> = {
   buyTrinket: 'glad', buyTile: 'glad', buySpirit: 'glad', buyStar: 'glad', buyPack: 'glad', buyDear: 'glad', buyRare: 'glad', buyCharter: 'glad', buyStreak: 'glad',
   reroll: 'wry', rerollDear: 'sour', broke: 'sour', full: 'wry', packPick: 'glad', packSkip: 'wry',
   sell: 'wry', erase: 'wry', browse: 'open',
+  chatDone: 'open', buyLegend: 'glad', spentOut: 'glad', soldOut: 'glad', buyback: 'wry', lostLegend: 'sour', leaveEmpty: 'wry',
   chat0: 'wry', chat1: 'wry', chat2: 'wry', chat3: 'wry', chat4: 'glad',
 };
 
@@ -189,6 +191,54 @@ const BASE_MERCHANT_LINES: Record<MerchantKey, string[]> = {
     'A cleaner bag is a happier bag. Mostly. Sometimes it is just a lonelier one.',
     'Rest well, little tile. You were a good tile. Or a bad one. I did not look.',
     'The sweetest sound in retail: nothing at all.',
+  ],
+  // After three chats in one market: he has a shop to run.
+  chatDone: [
+    'I do have a shop to run, friend. Buy something and I will tell you anything.',
+    'That is all the stories I give away for free tonight. The rest are for paying customers.',
+    'Enough about me! There is plenty about me. But there are also wares.',
+    'I must polish the stock now. It does not polish itself. I have asked.',
+    'Save some questions for next time. I have to save some answers.',
+  ],
+  // The rare moments that always earn a line (see docs/design/wilbur-rules.html).
+  buyLegend: [
+    'I was saving that for my retirement. And for my rocket. Mostly the rocket.',
+    'A legend! It leaves my shelf and takes a little of my heart with it. And all of your gold.',
+    'You have bought the finest thing I own. I shall have to start calling the second finest thing "the finest".',
+    'Handle it gently. It is older than the Moon. Do not tell the Moon.',
+    'That one does not come round twice. I know. I have tried to find another. Twice.',
+  ],
+  spentOut: [
+    'Every coin! I shall frame one. I cannot. You have none left.',
+    'Your purse is empty and my heart is full. That is how commerce is meant to feel.',
+    'Down to nothing! A bold strategy. I respect it. I live in a crater.',
+    'Not a copper left? Then we are equals, friend. Mostly equals. I have a rocket.',
+    'You spent it all here. I am touched. I am also counting.',
+  ],
+  soldOut: [
+    'Sold out! I have never been sold out. I need to sit down. On the counter. It is also the nose cone.',
+    'The shelves are bare! I shall have to go and find more things. In the crater. Where things are.',
+    'Everything! You bought everything! I must write to my mother. She said this would never happen.',
+    'An empty stall. It is beautiful. It echoes.',
+  ],
+  buyback: [
+    'Returns! Within the hour! A record.',
+    'Back already? It missed me. They always miss me.',
+    'I see you have tried it and found it wanting. So did I. That is why I sold it.',
+    'Bought and sold in one night. You are a merchant now. Welcome to the crater.',
+  ],
+  lostLegend: [
+    'You... rerolled that. I will tell no one. I will think about it forever.',
+    'That was a legend, friend. It has gone back to the crater. It may never forgive us.',
+    'Gone, just like that. I polished it this morning. With my sleeve. My good sleeve.',
+    'Ah. You did not want the finest thing on my shelf. Bold. Wrong, but bold.',
+  ],
+  leaveEmpty: [
+    'Window shopping! A fine tradition. Not a profitable one.',
+    'Nothing? Not even a tile? I shall put the kettle back.',
+    'Come back with a fuller purse! Or the same purse and fewer doubts.',
+    'Off you go, then. The stock will be here. Probably. Mostly.',
+    'Leaving with your gold? How very sensible. I disapprove.',
   ],
   browse: [
     'Go on, pick it up. If you break it, you bought it. That is the law of the stall. Also the law of my rocket.',

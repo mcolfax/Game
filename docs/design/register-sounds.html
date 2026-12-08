@@ -1,0 +1,139 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>PAID stamp: register sounds</title>
+<meta name="claude:search" content="A pick board of cash-register sounds for the PAID stamp on a pixel-art roguelike's receipt: the current sound and six new synthesized options (ka-ching, bell and sliding drawer, ding and coin spill, counter bell, arcade coin, heavy mechanical till), each played with the stamp landing on a small receipt. Dark indigo and gold.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,600;9..144,800&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: the game's own design pitch board: wry, exact, short.
+   IDEA: one moment (the stamp lands) heard seven ways, each next to the receipt it belongs to.
+   PICTURE: a small receipt with the green PAID stamp slamming down as the sound plays.
+   COLOUR and TYPE: the game's tokens (indigo night, ivory receipt, jade stamp, gold); Fraunces + JetBrains Mono.
+   LAYOUT: title band, a grid of option cards (receipt, name, what you hear, play + pick), picks at the end. */
+:root{color-scheme:dark;--bg:#0e0c1d;--bg2:#17142c;--panel:#1f1a39;--panel2:#282247;--line:#3b3466;--ink:#efe6d2;--muted:#a59fc2;--gold:#e8b04a;--gold2:#ffd98a;--jade:#4cc7a0;--k:#06040e;--paper:#f6eedc;--paper2:#e6dcc4}
+:root[data-theme=light],:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Fraunces,Georgia,serif;overflow-x:clip}
+.band{padding:clamp(28px,4vw,52px) max(5vw,16px)}
+.wrap{max-width:1180px;margin:0 auto}
+h1{font-size:clamp(34px,5vw,52px);line-height:1.05;margin:0 0 12px;font-weight:800;text-wrap:balance}
+h2{font-size:clamp(24px,3vw,32px);line-height:1.1;margin:0 0 6px}
+h3{font-size:19px;line-height:1.2;margin:0}
+p{margin:0 0 10px}
+.lede{font-size:18px;max-width:66ch}
+.muted{color:var(--muted)}
+header.band{background:linear-gradient(#0b0a1f,#141238 70%,var(--bg));border-bottom:2px solid var(--line)}
+.n{background:var(--panel);border:2px solid var(--k);box-shadow:inset 2px 2px 0 #ffffff10,inset -2px -2px 0 #0004,0 4px 0 var(--k)}
+.btn{font:700 14px/1 'JetBrains Mono',monospace;min-height:44px;padding:0 16px;background:var(--gold);color:#1a1530;border:2px solid var(--k);box-shadow:0 4px 0 #8a5a12;cursor:pointer}
+.btn:active{transform:translateY(4px);box-shadow:none}
+.btn.ghost{background:var(--panel2);color:var(--ink);box-shadow:0 4px 0 var(--k)}
+button:focus-visible{outline:3px solid var(--gold2);outline-offset:3px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,330px),1fr));gap:18px}
+.opt{padding:14px;display:flex;flex-direction:column;gap:12px}
+.opt.picked{outline:3px solid var(--gold);outline-offset:-3px}
+.opt h3 span{font:700 13px 'JetBrains Mono',monospace;color:var(--gold2);margin-right:6px}
+.opt h3 em{font:700 11px 'JetBrains Mono',monospace;font-style:normal;color:var(--muted);border:2px solid var(--line);padding:1px 6px;margin-left:8px;vertical-align:2px}
+.opt p{font-size:15px;color:var(--muted);margin:0;flex:1}
+.row{display:flex;gap:10px;flex-wrap:wrap}
+.pick{min-height:44px;padding:0 14px;font:600 15px Fraunces;background:var(--panel2);color:var(--ink);border:2px solid var(--line);cursor:pointer}
+.pick[aria-pressed=true]{background:var(--gold);color:#2a1a02;border-color:var(--k)}
+/* receipt */
+.stage{position:relative;height:170px;background:#0b0a1f radial-gradient(#ffffff0a 1px,transparent 1px) 0 0/8px 8px;border:2px solid var(--k);display:grid;place-items:center;cursor:pointer;overflow:hidden}
+.rc{position:relative;width:200px;background:var(--paper);color:#2a2238;padding:10px 14px 12px;font:500 12px/1.5 'JetBrains Mono',monospace;box-shadow:0 4px 0 var(--k);clip-path:polygon(0 0,100% 0,100% 100%,94% 96%,88% 100%,82% 96%,76% 100%,70% 96%,64% 100%,58% 96%,52% 100%,46% 96%,40% 100%,34% 96%,28% 100%,22% 96%,16% 100%,10% 96%,4% 100%,0 96%)}
+.rc .h{font:700 11px 'JetBrains Mono',monospace;letter-spacing:.12em;text-align:center;color:#6a5f80;margin-bottom:4px}
+.rc div.l{display:flex;justify-content:space-between}
+.rc .t{border-top:2px dashed #b9ad94;margin-top:4px;padding-top:3px;font-weight:700}
+.stamp{position:absolute;right:10px;top:34px;border:3px solid #2f9d7b;color:#2f9d7b;border-radius:6px;padding:0 10px;font:800 20px Fraunces,serif;letter-spacing:.14em;background:#4cc7a01a;transform:rotate(-12deg);opacity:0}
+.stamp.go{animation:slam .38s cubic-bezier(.2,1.8,.4,1) forwards}
+@keyframes slam{from{transform:rotate(-12deg) scale(2.4);opacity:0}to{transform:rotate(-12deg) scale(1);opacity:1}}
+.rc.jolt{animation:jolt .18s steps(2,end)}
+@keyframes jolt{50%{transform:translateY(2px)}}
+@media (prefers-reduced-motion:reduce){.stamp.go{animation:none;opacity:1}.rc.jolt{animation:none}}
+.hint{position:absolute;right:6px;bottom:4px;font:700 11px 'JetBrains Mono',monospace;color:#5a5480;pointer-events:none}
+.picks ul{margin:6px 0 0;padding-left:20px}
+.copyrow{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:6px;flex-wrap:wrap}
+footer{color:var(--muted);font-size:14px}
+</style>
+</head>
+<body>
+<header class="band"><div class="wrap">
+  <h1>The PAID stamp: register sounds</h1>
+  <p class="lede">When the receipt is stamped PAID, the till should sound like money changing hands. Round two: five takes on a classic “Ca-Ching” (a dull mechanical “ca”, then a bright, hissy, ringing “ching”), next to today’s sound. Click a receipt (or Play) to hear it with the stamp landing.</p>
+  <p class="muted">Every sound is built from the game’s own little synth, so what you hear here is what the game will play.</p>
+</div></header>
+
+<section class="band"><div class="wrap"><div class="grid" id="grid"></div>
+  <div class="row" style="margin-top:22px"><button class="pick" id="none" aria-pressed="false">None of these, try again</button></div>
+</div></section>
+
+<section class="band picks" style="border-top:2px solid var(--line)"><div class="wrap">
+  <div class="copyrow"><h2>Your pick</h2><button class="btn" id="copy">Copy pick</button></div>
+  <p id="summary" class="muted">Nothing picked yet.</p>
+</div></section>
+<footer class="band"><div class="wrap">Played at the moment the stamp hits, as in the game.</div></footer>
+
+<script>
+// ---- the game's synth (src/ui/audio.ts), as it is
+let ac=null,bus=null,noiseBuf=null;
+function ctx(){if(!ac){ac=new AudioContext();bus=ac.createGain();bus.gain.value=1;bus.connect(ac.destination)}if(ac.state==='suspended')ac.resume();return ac}
+function tone(freq,dur,type='triangle',vol=0.07,delay=0,slide=0,attack=0.01){const a=ctx();const t0=a.currentTime+delay;const o=a.createOscillator(),g=a.createGain();o.type=type;o.frequency.setValueAtTime(freq,t0);if(slide)o.frequency.exponentialRampToValueAtTime(Math.max(40,freq+slide),t0+dur);g.gain.setValueAtTime(0.0001,t0);g.gain.exponentialRampToValueAtTime(vol,t0+attack);g.gain.exponentialRampToValueAtTime(0.0001,t0+Math.max(dur,attack+0.02));o.connect(g).connect(bus);o.start(t0);o.stop(t0+Math.max(dur,attack+0.02)+0.02)}
+function noise(dur,vol,filter,freq,delay=0,sweepTo=0,q=1,attack=0.02){const a=ctx();if(!noiseBuf){noiseBuf=a.createBuffer(1,a.sampleRate,a.sampleRate);const d=noiseBuf.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1}const t0=a.currentTime+delay;const src=a.createBufferSource();src.buffer=noiseBuf;src.loop=true;const f=a.createBiquadFilter();f.type=filter;f.Q.value=q;f.frequency.setValueAtTime(freq,t0);if(sweepTo)f.frequency.exponentialRampToValueAtTime(sweepTo,t0+dur);const g=a.createGain();g.gain.setValueAtTime(0.0001,t0);g.gain.exponentialRampToValueAtTime(vol,t0+attack);g.gain.exponentialRampToValueAtTime(0.0001,t0+Math.max(dur,attack+0.01));src.connect(f).connect(g).connect(bus);src.start(t0,Math.random()*0.5);src.stop(t0+dur+0.05)}
+function clicks(n,span,vol,freq,delay=0){for(let i=0;i<n;i++)noise(0.014,vol*(0.6+Math.random()*0.4),'bandpass',freq*(0.75+Math.random()*0.5),delay+Math.random()*span,0,5,0.002)}
+function bell(freq,dur,vol,delay=0,ratios=[1,2.76,5.4,8.93],decay=[1,0.6,0.4,0.25]){ratios.forEach((r,i)=>tone(freq*r,dur*(decay[i]??0.3),'sine',vol/(i+1),delay,0,0.004))}
+
+// ---- the options
+// Round 2: "Ca-Ching". Every option is the same two beats: CA, a dull mechanical knock (the key and the drawer
+// catch), then CHING, which starts with a hissy "ch" burst and blooms into a bright ringing bell.
+function ca(d=0,body=150,v=1){noise(0.05,0.13*v,'bandpass',1100,d,700,1.5,0.002);tone(body,0.07,'square',0.035*v,d,-40,0.002);noise(0.03,0.08*v,'lowpass',400,d+0.01,0,1,0.002)}
+function ch(d,v=1){noise(0.06,0.09*v,'highpass',6500,d,0,1,0.002);noise(0.12,0.04*v,'bandpass',9000,d+0.01,0,2,0.004)}
+function ching(f,dur,v,d,shimmer=true){bell(f,dur,v,d,[1,1.5,2.76,4.07,5.4],[1,0.8,0.6,0.45,0.3]);bell(f*1.006,dur*0.8,v*0.45,d,[1,2.76],[1,0.6]);if(shimmer)noise(dur*0.5,0.018,'highpass',8000,d+0.02,0,1,0.01)}
+const OPTS=[
+ {id:'current',k:'0',t:'Today’s sound',now:1,d:'For comparison: a sine “bell”, a low drawer thump and four soft ticks.',play(){
+  tone(2093,0.9,'sine',0.06);tone(2637,0.7,'sine',0.03,0.005);tone(4186,0.25,'sine',0.012);
+  noise(0.12,0.1,'lowpass',500,0.14);tone(80,0.16,'sine',0.12,0.14);
+  [0,1,2,3].forEach(k=>tone(2800+k*340,0.06,'triangle',0.025,0.3+k*0.055))}},
+ {id:'cc-classic',k:'A',t:'Ca-Ching',d:'The straight version: a wooden “ca”, then the “ch” hiss and a bright bell that rings out for about a second.',play(){
+  ca(0);ch(0.11);ching(2093,1.2,0.08,0.11)}},
+ {id:'cc-snappy',k:'B',t:'Ca-Ching, snappy',d:'Tighter and higher: the two beats closer together and the bell dying quickly. Lighter if it plays often.',play(){
+  ca(0,180,0.9);ch(0.075,0.9);ching(2637,0.6,0.075,0.075,false)}},
+ {id:'cc-coins',k:'C',t:'Ca-Ching and coins',d:'The straight version, then a few coins drop into the drawer under the ringing bell.',play(){
+  ca(0);ch(0.11);ching(2093,1.1,0.075,0.11);
+  for(let i=0;i<6;i++){const t=0.3+i*0.05+Math.random()*0.02,f=3200+Math.random()*2400,v=0.025*(1-i/8);tone(f,0.07,'sine',v,t,0,0.002);tone(f*1.49,0.04,'sine',v*0.3,t,0,0.002)}}},
+ {id:'cc-big',k:'D',t:'Ca-CHING!',d:'Heavier: a deeper drawer slam for “ca”, a lower, bigger bell with a long ring and a sparkle on top.',play(){
+  ca(0,110,1.25);tone(60,0.2,'sine',0.14,0);ch(0.13,1.2);ching(1568,1.6,0.095,0.13);ching(3136,0.5,0.03,0.13,false)}},
+ {id:'cc-retro',k:'E',t:'Ca-Ching, pixel',d:'The same two beats in the game’s chiptune voice: a noise “ca”, then a square-wave “ching” with a bell under it.',play(){
+  noise(0.05,0.12,'bandpass',900,0,0,1.5,0.002);tone(130,0.06,'square',0.04);
+  noise(0.05,0.08,'highpass',7000,0.1,0,1,0.002);
+  tone(1976,0.08,'square',0.04,0.1);tone(2637,0.45,'square',0.035,0.16);bell(2637,0.9,0.04,0.16,[1,2.76],[1,0.5])}},
+];
+
+const RECEIPT=`<div class="h">NIGHT 1 · DUSK</div><div class="l"><span>Owed</span><span>1,800</span></div><div class="l"><span>Tallies</span><span>2,140</span></div><div class="l t"><span>Paid</span><span>$6</span></div>`;
+const KEY='dttm-register-pick-r2';let pick=null;try{pick=localStorage.getItem(KEY)}catch{}
+const $=s=>document.querySelector(s);
+function draw(){
+ $('#grid').innerHTML=OPTS.map(o=>`<article class="opt n ${pick===o.id?'picked':''}">
+  <div class="stage" data-play="${o.id}" role="button" tabindex="0" aria-label="Play ${o.t}"><div class="rc">${RECEIPT}<div class="stamp">PAID</div></div><span class="hint">click to play</span></div>
+  <h3><span>${o.k}</span>${o.t}${o.now?'<em>in the game now</em>':''}</h3><p>${o.d}</p>
+  <div class="row"><button class="btn ghost" data-play="${o.id}">Play</button>${o.now?'':`<button class="pick" data-pick="${o.id}" aria-pressed="${pick===o.id}">${pick===o.id?'Picked':'Pick '+o.k}</button>`}</div></article>`).join('');
+ $('#none').setAttribute('aria-pressed',pick==='none');
+ const o=OPTS.find(o=>o.id===pick);$('#summary').textContent=o?`${o.k}: ${o.t}`:pick==='none'?'None of these, try again':'Nothing picked yet.';
+}
+function play(id){
+ const o=OPTS.find(o=>o.id===id);const card=document.querySelector(`.stage[data-play="${id}"]`);const st=card.querySelector('.stamp'),rc=card.querySelector('.rc');
+ st.classList.remove('go');rc.classList.remove('jolt');void st.offsetWidth;st.classList.add('go');
+ setTimeout(()=>{rc.classList.add('jolt');o.play()},140);
+}
+document.addEventListener('click',e=>{
+ const pl=e.target.closest('[data-play]');if(pl){play(pl.dataset.play);return}
+ const pk=e.target.closest('[data-pick]');if(pk){pick=pick===pk.dataset.pick?null:pk.dataset.pick;try{localStorage.setItem(KEY,pick??'')}catch{};draw();return}
+ if(e.target.id==='none'){pick=pick==='none'?null:'none';try{localStorage.setItem(KEY,pick??'')}catch{};draw()}
+});
+document.addEventListener('keydown',e=>{const s=e.target.closest?.('.stage');if(s&&(e.key==='Enter'||e.key===' ')){e.preventDefault();play(s.dataset.play)}});
+$('#copy').onclick=async e=>{const o=OPTS.find(o=>o.id===pick);const t='Register sound pick: '+(o?`${o.k}: ${o.t}`:pick==='none'?'None of these, try again':'(none)');try{await navigator.clipboard.writeText(t);e.target.textContent='Copied'}catch{e.target.textContent='Copy failed'}setTimeout(()=>e.target.textContent='Copy pick',1500)};
+draw();
+</script>
+</body>
+</html>

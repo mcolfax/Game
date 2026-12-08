@@ -319,7 +319,9 @@ html.staged .screen.dawn {
 }
 .rc-head { display: flex; justify-content: space-between; font-family: var(--mono); font-size: .7rem; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; border-bottom: 2px dashed #1a1530; padding-bottom: 6px; margin-bottom: 8px; }
 .receipt .tally { gap: 4px; margin: 0; }
-.tally .tr { display: flex; align-items: baseline; gap: 8px; animation: tr-print calc(3 * 70ms) steps(3, end) both; animation-delay: calc(var(--at) - var(--el, 0ms)); }
+/* Fill backwards only: a printed row keeps no clip at all, so an engine that ends a stepped animation one frame short
+   (seen on the Mac app's WebKit) can't leave the bottom of the text cut off. */
+.tally .tr { display: flex; align-items: baseline; gap: 8px; animation: tr-print calc(3 * 70ms) steps(3, end) backwards; animation-delay: calc(var(--at) - var(--el, 0ms)); }
 @keyframes tr-print { from { clip-path: inset(0 0 100% 0); } to { clip-path: inset(0); } }
 .tally .tr span { color: #4a4266; font-size: .92rem; font-family: var(--mono); }
 .tally .tr i { flex: 1; min-width: 8px; }
@@ -331,12 +333,13 @@ html.staged .screen.dawn {
 .tally .rc-purse b, .tally .left b { color: #7a4c06; }
 .tally .tithe b, .tally .short b { color: #a3301f; }
 .rc-stamp {
-  position: absolute; right: 16px; bottom: 14px; padding: 2px 10px; font-family: var(--display); font-weight: 800; font-size: 1.5rem;
-  text-transform: uppercase; color: #a3301f; border: 3px solid #a3301f; transform: rotate(-8deg); opacity: .85; pointer-events: none;
-  animation: rc-stamp calc(3 * 70ms) steps(3, end) both; animation-delay: calc(var(--stamp) - var(--el, 0ms));
+  position: absolute; right: 74px; bottom: 10px; padding: 0 12px; border-radius: 7px; font-family: var(--display); font-weight: 800; font-size: 1.4rem;
+  letter-spacing: .14em; text-transform: uppercase; color: #2f9d7b; border: 3px solid #2f9d7b; background: #4cc7a01a;
+  transform: rotate(-12deg); pointer-events: none;
+  animation: rc-stamp .38s cubic-bezier(.2, 1.8, .4, 1) both; animation-delay: calc(var(--stamp) - var(--el, 0ms));
 }
-.rc-stamp.short { color: #6e1d14; border-color: #6e1d14; }
-@keyframes rc-stamp { from { transform: rotate(-8deg) scale(2.2); opacity: 0; } 34% { opacity: .85; } to { transform: rotate(-8deg) scale(1); opacity: .85; } }
+.rc-stamp.short { color: #a3301f; border-color: #a3301f; background: #e5533a14; }
+@keyframes rc-stamp { from { transform: rotate(-12deg) scale(2.4); opacity: 0; } to { transform: rotate(-12deg) scale(1); opacity: 1; } }
 .rw-done .tally .tr, .rw-done .rw-stamp, .rw-done .rc-stamp { animation: none; }
 @media (prefers-reduced-motion: reduce) { .tally .tr, .rw-stamp, .rc-stamp { animation: none; } }
 html.staged .sheet.rw-collector { --rw-pic: clamp(88px, calc(var(--sh) * .16), 168px); }
@@ -2680,3 +2683,18 @@ html.stage-small .hour-card .boss p { display: -webkit-box; -webkit-box-orient: 
 
 /* Dither wipe between the Night Market and the Loom (src/ui/scene-fx.ts): a low-res canvas scaled up with hard edges. */
 .wipe { position: fixed; inset: 0; width: 100%; height: 100%; z-index: 9000; image-rendering: pixelated; pointer-events: auto; }
+
+/* Compact stage (most windowed desktops, small screens): the score sits on the plates' row as an equation,
+   [chips] × [mult] = total, instead of on a row of its own. The box keeps one size whatever it shows (empty, a
+   preview, a Tally rolling out), so placing tiles or tallying never changes the left panel's height. */
+html.stage-small .panel.left .cm-wrap { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 6px; }
+html.stage-small .panel.left .cm-total,
+html.stage-small .panel.left .cm-total.proj,
+html.stage-small .panel.left .cm-total.big,
+html.stage-small .panel.left .cm-total.huge { min-height: 0; height: 2.2rem; min-width: 5.6em; display: flex; align-items: center; justify-content: flex-start; gap: 5px; font-size: 1.1rem; line-height: 1; text-align: left; white-space: nowrap; }
+html.stage-small .panel.left .cm-total::before { content: '='; font-size: 0.95rem; color: #9b94b9; }
+html.stage-small .panel.left .cm-total small { display: none; }
+html.stage-small .panel.left .cm-wrap { grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr); }
+html.stage-small .panel.left .cm-total { min-width: 0; }
+html.stage-small .panel.left .cm .chips, html.stage-small .panel.left .cm .mult { white-space: nowrap; overflow: hidden; min-width: 0; }
+html.stage-small .panel.left .cm-total:has(> .cm-hint)::before { visibility: hidden; }

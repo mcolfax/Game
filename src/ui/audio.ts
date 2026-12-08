@@ -149,6 +149,8 @@ export const sfx = {
   coin: (i: number) => { const f = note(Math.min(i, 14), 1046); tone(f, 0.09, 'sine', 0.04, 0, 0, sfxBus, 0.002); tone(f * 2.01, 0.05, 'sine', 0.012); },
   /** The stalls reroll: a run of split-flap clicks. */
   reroll: () => clicks(12, 0.32, 0.07, 1500),
+  /** A tile pulled from the Bag: a short cloth rustle and a soft tick, rising a little with each draw. */
+  draw: (i = 0) => { noise(0.09, 0.05, 'bandpass', 1800 + Math.min(i, 6) * 150, 0, 1400, 1.2, 0.01); tone(note(Math.min(i, 6), 784), 0.04, 'triangle', 0.02, 0.05, 0, sfxBus, 0.002); },
   /** A Tally used, dawn a little nearer: a distant bell, a step higher each time. */
   dawn: (i: number) => bell(196 * Math.pow(2, (Math.max(0, Math.min(i, 6)) * 2) / 12), 1.6, 0.045, 0, [1, 2.76, 5.4], [1, 0.4, 0.2]),
   /** A Collector's round opens: a chiptune boss alarm, a square wave rising twice, then a hit. */
@@ -170,11 +172,13 @@ export const sfx = {
     tone(150 + (i % 2) * 20, 0.04, 'square', 0.03);
     noise(0.02, 0.04, 'bandpass', 5200, 0.05);
   },
-  /** The receipt is stamped: a cash register. The drawer bell, the drawer thunking open, coins settling in the till. */
+  /** The receipt is stamped: Ca-Ching. A dull mechanical "ca" (the key and the drawer catch), then the "ching": a hissy
+   *  burst that blooms into a bright bell ringing out for about a second (docs/design/register-sounds.html, option A). */
   register: () => {
-    tone(2093, 0.9, 'sine', 0.06); tone(2637, 0.7, 'sine', 0.03, 0.005); tone(4186, 0.25, 'sine', 0.012);
-    noise(0.12, 0.1, 'lowpass', 500, 0.14); tone(80, 0.16, 'sine', 0.12, 0.14);
-    [0, 1, 2, 3].forEach((k) => tone(2800 + k * 340, 0.06, 'triangle', 0.025, 0.3 + k * 0.055));
+    noise(0.05, 0.13, 'bandpass', 1100, 0, 700, 1.5, 0.002); tone(150, 0.07, 'square', 0.035, 0, -40, sfxBus, 0.002); noise(0.03, 0.08, 'lowpass', 400, 0.01, 0, 1, 0.002);
+    noise(0.06, 0.09, 'highpass', 6500, 0.11, 0, 1, 0.002); noise(0.12, 0.04, 'bandpass', 9000, 0.12, 0, 2, 0.004);
+    bell(2093, 1.2, 0.08, 0.11, [1, 1.5, 2.76, 4.07, 5.4], [1, 0.8, 0.6, 0.45, 0.3]); bell(2093 * 1.006, 0.96, 0.036, 0.11, [1, 2.76], [1, 0.6]);
+    noise(0.6, 0.018, 'highpass', 8000, 0.13, 0, 1, 0.01);
   },
   shatter: () => { noise(0.35, 0.08, 'highpass', 3000); tone(2637, 0.12, 'square', 0.02, 0.02); },
   /** The total lands: a soft gong under a rising chord. */

@@ -1,6 +1,6 @@
 [package]
 name = "debt-to-the-moon"
-version = "0.12.7"
+version = "0.13.4"
 description = "Debt to the Moon: a night-market roguelike"
 authors = []
 license = ""
@@ -25,4 +25,11 @@ tauri = { version = "2.13.0", features = [] }
 tauri-plugin-log = "2"
 tauri-plugin-updater = "2"
 tauri-plugin-process = "2"
-tauri-plugin-dialog = "2"
+
+# Release builds: smaller downloads. The Rust side is only a thin host for the web view (the game runs in the page),
+# so optimising it for size costs nothing you can feel.
+[profile.release]
+codegen-units = 1 # optimise the crate as one unit
+lto = true        # and across crates
+opt-level = "s"   # for size
+strip = true      # no debug symbols in the shipped app

@@ -9,7 +9,8 @@
 import { stageScale } from './stage';
 
 const SEL = '.ware-pop, .fortune-panel';
-// A box's item, kept after the box moves out of it (the screen is redrawn from scratch on every change, so these never go stale).
+// A box's item, kept after the box moves out of it. A render always puts in a new box (main.ts removes the lifted ones first),
+// so these never go stale.
 const anchors = new WeakMap<HTMLElement, HTMLElement>();
 const MARGIN = 8; // layout px kept clear of the screen edge
 const GAP = 8; // layout px between the item and its box
@@ -18,7 +19,8 @@ export function fitPopovers(): void {
   const staged = document.documentElement.classList.contains('staged');
   const app = document.getElementById('app');
   const k = staged ? stageScale() || 1 : 1; // layout px × k = screen px
-  const origin = staged && app ? app.getBoundingClientRect() : { left: 0, top: 0, right: innerWidth, bottom: innerHeight };
+  // (measured only once there is a box to place: asking for it lays the page out there and then, on every render)
+  let screen: { left: number; top: number; right: number; bottom: number } | null = null;
   for (const pop of document.querySelectorAll<HTMLElement>(SEL)) {
     // Only the CSS "drop-down" form is moved; on phones the same box is already a fixed sheet at the bottom.
     if (!anchors.has(pop)) {
@@ -34,6 +36,7 @@ export function fitPopovers(): void {
       pop.style.zIndex = '90';
       (app ?? document.body).appendChild(pop);
     }
+    const origin = screen ??= staged && app ? app.getBoundingClientRect() : { left: 0, top: 0, right: innerWidth, bottom: innerHeight };
     const anchor = anchors.get(pop)!.getBoundingClientRect(); // screen px
     const W = (origin.right - origin.left) / k; // the screen, in layout px
     const H = (origin.bottom - origin.top) / k;

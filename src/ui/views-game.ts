@@ -101,10 +101,11 @@ export function moonBubble(r: RunState): string {
 export function merchantBubble(): string {
   const m = S.ui.merchant;
   if (!m) return '';
-  const url = artUrl('merchant', m.mood);
+  const mood = m.flash ?? m.mood; // a passing reaction, or the face of the line he is saying
+  const url = artUrl('merchant', mood);
   const face = url ? `<img class="art-img merchant-face" src="${url}" alt="" draggable="false">` : '<span class="merchant-face fallback" aria-hidden="true">☉</span>';
   const more = m.queue.length > 0;
-  return `<div class="merchant-bubble mood-${m.mood}${more ? ' more' : ''}"><button class="merchant-pic" data-act="merchant" aria-label="${more ? 'Hear more from Wilbur' : 'Chat with Wilbur'}" title="${more ? 'He has more to say' : 'Poke Wilbur'}">${face}</button><div class="say" role="status"><div class="who">Wilbur Fizzlebottom</div><p>${esc(m.say)}${more ? ' <span class="more-cue" aria-hidden="true">▸</span>' : ''}</p></div></div>`;
+  return `<div class="merchant-bubble mood-${mood}${more ? ' more' : ''}"><button class="merchant-pic" data-act="merchant" aria-label="${more ? 'Hear more from Wilbur' : 'Chat with Wilbur'}" title="${more ? 'He has more to say' : 'Poke Wilbur'}">${face}</button><div class="say" role="status"><div class="who">Wilbur Fizzlebottom</div><p>${esc(m.say)}${more ? ' <span class="more-cue" aria-hidden="true">▸</span>' : ''}</p></div></div>`;
 }
 
 function hourCard(r: RunState): string {
@@ -145,7 +146,8 @@ export function projectionHtml(r: RunState, res?: { chips: number; mult: number;
     const pays = p.total >= need;
     total = `<div class="cm-total proj ${pays ? 'pays' : ''}" id="cmTotal"><small>${previewing ? 'if placed here' : 'this Loom scores'}</small>${fmt(p.total)}<small class="need">${pays ? 'pays the round ✓' : `${Math.round((100 * p.total) / Math.max(1, need))}% of the ${fmt(need)} still owed`}</small></div>`;
   } else {
-    total = `<div class="cm-total" id="cmTotal">${S.ui.lastTotal !== null ? `<small>last Tally</small>${fmt(S.ui.lastTotal)}` : `<small class="cm-hint">${live ? 'complete a line to see its score' : ''}</small>`}</div>`;
+    // At rest the box only hints: a finished Tally's score has already gone into the scale's running total.
+    total = `<div class="cm-total" id="cmTotal"><small class="cm-hint">${live ? 'complete a line to see its score' : ''}</small></div>`;
   }
   return `<div class="cm-wrap" id="cmWrap"><div class="cm ${p && p.lines.length && live ? 'is-proj' : ''}">
       <div class="chips" id="chips">${chips}</div><span class="x">×</span><div class="mult" id="mult">${mult}</div>

@@ -101,7 +101,10 @@ export function rollText(el: HTMLElement | null, prefix: string, value: number, 
     reel.append(strip);
     el.append(reel);
     // One reel step per digit passed, so each digit lands square on the line.
-    strip.animate([{ transform: 'translateY(0)' }, { transform: `translateY(${-n}em)` }], { duration: ms + d * 70, easing: `steps(${Math.max(1, n)}, end)`, fill: 'forwards' });
+    const end = `translateY(${-n}em)`;
+    const roll = strip.animate([{ transform: 'translateY(0)' }, { transform: end }], { duration: ms + d * 70, easing: `steps(${Math.max(1, n)}, end)`, fill: 'forwards' });
+    // Commit the last digit outright, so an engine that stops a stepped animation one step short can't show the wrong number.
+    roll.onfinish = () => { strip.style.transform = end; roll.cancel(); };
   }
   el.setAttribute('aria-label', prefix + text);
 }
