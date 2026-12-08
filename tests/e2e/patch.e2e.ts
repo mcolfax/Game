@@ -23,8 +23,9 @@ async function title(): Promise<Page> {
   await page.addStyleTag({ content: '#toast-root, #coach-root { display: none !important; }' });
   return page;
 }
-async function play(page: Page): Promise<void> {
+async function play(page: Page, seed?: string): Promise<void> {
   await page.click('[data-act="setup"]');
+  if (seed) await page.fill('#seedInput', seed);
   await page.click('[data-act="start"]');
   await page.waitForSelector('.screen.play .handbar');
   await page.waitForTimeout(500);
@@ -135,7 +136,9 @@ describe('patching the page instead of rebuilding it', () => {
 
   it('after a Tally with every effect (the fire, the rolling total, the coins), the round redraws exactly as a fresh build', async () => {
     const page = await title();
-    await play(page);
+    // A fixed deal: the first three tiles dealt on this seed, laid along the top row, weave a pattern. On a random seed
+    // they often weave nothing ("Nothing woven…", a total of 0), and then no fire is lit however small the debt.
+    await play(page, 'ABC');
     for (let k = 0; k < 3; k++) { await page.click('[data-act="hand"]'); await page.click('[data-act="cell"]:not(.filled)'); }
     // A tiny debt: the plates go up in Moonfire, the total rolls, the gold flies to the purse, and the hour is paid.
     await poke(page, 'const r = d.S.run; r.target = r.score + 1; d.S.ui.fx = "full"; d.S.ui.speed = 3');
