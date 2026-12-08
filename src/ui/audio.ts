@@ -172,11 +172,13 @@ export const sfx = {
     tone(150 + (i % 2) * 20, 0.04, 'square', 0.03);
     noise(0.02, 0.04, 'bandpass', 5200, 0.05);
   },
-  /** The receipt is stamped: a cash register. The drawer bell, the drawer thunking open, coins settling in the till. */
+  /** The receipt is stamped: Ca-Ching. A dull mechanical "ca" (the key and the drawer catch), then the "ching": a hissy
+   *  burst that blooms into a bright bell ringing out for about a second (docs/design/register-sounds.html, option A). */
   register: () => {
-    tone(2093, 0.9, 'sine', 0.06); tone(2637, 0.7, 'sine', 0.03, 0.005); tone(4186, 0.25, 'sine', 0.012);
-    noise(0.12, 0.1, 'lowpass', 500, 0.14); tone(80, 0.16, 'sine', 0.12, 0.14);
-    [0, 1, 2, 3].forEach((k) => tone(2800 + k * 340, 0.06, 'triangle', 0.025, 0.3 + k * 0.055));
+    noise(0.05, 0.13, 'bandpass', 1100, 0, 700, 1.5, 0.002); tone(150, 0.07, 'square', 0.035, 0, -40, sfxBus, 0.002); noise(0.03, 0.08, 'lowpass', 400, 0.01, 0, 1, 0.002);
+    noise(0.06, 0.09, 'highpass', 6500, 0.11, 0, 1, 0.002); noise(0.12, 0.04, 'bandpass', 9000, 0.12, 0, 2, 0.004);
+    bell(2093, 1.2, 0.08, 0.11, [1, 1.5, 2.76, 4.07, 5.4], [1, 0.8, 0.6, 0.45, 0.3]); bell(2093 * 1.006, 0.96, 0.036, 0.11, [1, 2.76], [1, 0.6]);
+    noise(0.6, 0.018, 'highpass', 8000, 0.13, 0, 1, 0.01);
   },
   shatter: () => { noise(0.35, 0.08, 'highpass', 3000); tone(2637, 0.12, 'square', 0.02, 0.02); },
   /** The total lands: a soft gong under a rising chord. */
