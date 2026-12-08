@@ -1,0 +1,269 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Motion maybes</title>
+<meta name="claude:search" content="A pick board for the seven 'maybe' motion ideas in a pixel-art night-market roguelike: weighted tile placement, ghost stitches showing which lines a cell would finish, idle motion by rarity, Collector entrances, a sleepy Moon that wakes up, dealing from the satchel, and toasts as hanging signs. Each idea has three animated options to compare and pick. Dark indigo and gold.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,600;9..144,800&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: the game's own design pitch board: wry, exact, short.
+   IDEA: seven undecided ideas, each as a row of three little stages to compare side by side.
+   PICTURE: the animations themselves, drawn in the game's tiles, plates and colours.
+   COLOUR and TYPE: the game's tokens (indigo night, ivory tiles, gold, jade, violet, lacquer); Fraunces + JetBrains Mono.
+   LAYOUT: title band, jump links, one section per idea (three option stages), picks at the end. */
+:root{color-scheme:dark;--bg:#0e0c1d;--bg2:#17142c;--panel:#1f1a39;--panel2:#282247;--line:#3b3466;--ink:#efe6d2;--muted:#a59fc2;--gold:#e8b04a;--gold2:#ffd98a;--chips:#4cc7a0;--mult:#c98cf2;--danger:#e5533a;--k:#06040e}
+:root[data-theme=light],:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Fraunces,Georgia,serif;overflow-x:clip}
+.band{padding:clamp(28px,4vw,52px) max(5vw,16px)}
+.wrap{max-width:1240px;margin:0 auto}
+h1{font-size:clamp(34px,5vw,52px);line-height:1.05;margin:0 0 12px;font-weight:800;text-wrap:balance}
+h2{font-size:clamp(26px,3vw,34px);line-height:1.1;margin:0 0 6px;text-wrap:balance}
+h3{font-size:19px;line-height:1.2;margin:0}
+p{margin:0 0 10px}
+.lede{font-size:18px;max-width:66ch}
+.muted{color:var(--muted)}
+code{font-family:'JetBrains Mono',monospace;font-size:.88em;background:#0008;padding:1px 5px;overflow-wrap:anywhere}
+header.band{background:linear-gradient(#0b0a1f,#141238 70%,var(--bg));border-bottom:2px solid var(--line)}
+.n{background:var(--panel);border:2px solid var(--k);box-shadow:inset 2px 2px 0 #ffffff10,inset -2px -2px 0 #0004,0 4px 0 var(--k)}
+.btn{font:700 14px/1 'JetBrains Mono',monospace;min-height:44px;padding:0 16px;background:var(--gold);color:#1a1530;border:2px solid var(--k);box-shadow:0 4px 0 #8a5a12;cursor:pointer}
+.btn:active{transform:translateY(4px);box-shadow:none}
+.btn.ghost{background:var(--panel2);color:var(--ink);box-shadow:0 4px 0 var(--k)}
+button:focus-visible,a:focus-visible,.stage:focus-visible{outline:3px solid var(--gold2);outline-offset:3px}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.scroll{display:flex;gap:8px;overflow-x:auto;padding:12px max(5vw,16px);background:var(--bg2);border-bottom:2px solid var(--line);position:relative;z-index:5}
+.scroll a{flex:none;color:var(--ink);text-decoration:none;padding:10px 12px;border:2px solid var(--line);white-space:nowrap;font-size:15px}
+.scroll a:hover{border-color:var(--gold)}
+.scroll a.done{border-color:var(--gold);color:var(--gold2)}
+@media(min-width:900px){.scroll{position:sticky;top:0}}
+html{scroll-padding-top:80px}
+.sec{border-top:2px solid var(--line)}
+.sec .ctx{max-width:72ch;color:var(--muted);margin-bottom:6px}
+.sec .where{font-size:14px;color:var(--muted);margin-bottom:18px}
+.opts{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,350px),1fr));gap:18px}
+.opt{padding:12px;display:flex;flex-direction:column;gap:10px}
+.opt.picked{outline:3px solid var(--gold);outline-offset:-3px}
+.opt h3 span{font:700 13px 'JetBrains Mono',monospace;color:var(--gold2);margin-right:6px}
+.opt p{font-size:15px;color:var(--muted);margin:0;flex:1}
+.opt .row{justify-content:space-between}
+.pick{min-height:44px;padding:0 14px;font:600 15px Fraunces;background:var(--panel2);color:var(--ink);border:2px solid var(--line);cursor:pointer}
+.pick[aria-pressed=true]{background:var(--gold);color:#2a1a02;border-color:var(--k)}
+.skiprow{margin-top:14px;display:flex;gap:10px;align-items:center;flex-wrap:wrap;color:var(--muted);font-size:15px}
+.picks ul{margin:6px 0 0;padding-left:20px}
+.copyrow{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:6px;flex-wrap:wrap}
+footer{color:var(--muted);font-size:14px}
+/* stages */
+.stage{position:relative;height:150px;background:#0b0a1f radial-gradient(#ffffff0a 1px,transparent 1px) 0 0/8px 8px;border:2px solid var(--k);overflow:hidden;cursor:pointer}
+.sc{position:absolute;left:50%;top:50%;width:320px;height:140px;transform:translate(-50%,-50%)}
+.sh{position:absolute;inset:0}
+.replay{position:absolute;right:6px;bottom:4px;font:700 11px 'JetBrains Mono',monospace;color:#5a5480;pointer-events:none}
+.a{position:absolute}
+.tl{width:44px;height:48px;background:#f6eedc;border:2px solid #06040e;box-shadow:inset 0 -4px 0 #d8cdb4,0 3px 0 #06040e;overflow:hidden}
+.tl.s{width:30px;height:32px;box-shadow:inset 0 -3px 0 #d8cdb4,0 2px 0 #06040e}
+.tl .r{position:absolute;left:3px;top:0;font:700 13px 'JetBrains Mono',monospace;font-style:normal}
+.tl.s .r{font-size:10px;left:2px}
+.r.coin{color:#b07a12}.r.moon{color:#2a4bb8}.r.knot{color:#b8321f}.r.lantern{color:#7a4c06}
+.sy{position:absolute;left:50%;top:54%;transform:translate(-50%,-50%);width:22px;height:22px}
+.tl.s .sy{transform:translate(-50%,-50%) scale(.66)}
+.sy.coin{border-radius:50%;background:#e8b04a;border:2px solid #7a4c06}
+.sy.coin::after{content:'';position:absolute;left:50%;top:50%;width:8px;height:8px;margin:-4px;background:#f6eedc;border:2px solid #7a4c06}
+.sy.moon{border-radius:50%;box-shadow:inset 7px -3px 0 0 #2a4bb8}
+.sy.knot{width:16px;height:16px;background:#d0402a;border:2px solid #6e1a10;transform:translate(-50%,-50%) rotate(45deg)}
+.tl.s .sy.knot{transform:translate(-50%,-50%) rotate(45deg) scale(.66)}
+.sy.lantern{width:16px;height:20px;background:#d0402a;border:2px solid #6e1a10;border-radius:4px;box-shadow:0 -4px 0 -1px #e8b04a,0 4px 0 -1px #e8b04a}
+.back{background:#2a2247 repeating-linear-gradient(45deg,#3b3466 0 3px,transparent 3px 8px);box-shadow:inset 0 -4px 0 #1f1a39,0 3px 0 #06040e}
+.cell{width:44px;height:48px;border:2px dashed var(--line)}
+.cell.s{width:30px;height:32px}
+.px{width:4px;height:4px}
+.bn{font:700 13px Fraunces,serif;padding:1px 8px;background:#1f1a39;border:2px solid var(--gold);color:var(--gold2);white-space:nowrap}
+.stitch{height:3px;background:repeating-linear-gradient(90deg,var(--gold2) 0 5px,transparent 5px 9px);transform-origin:left}
+.lbl{font:700 11px 'JetBrains Mono',monospace;white-space:nowrap;color:var(--muted)}
+.shine{left:-30px;top:-10px;width:12px;height:80px;background:#ffffffaa;transform:rotate(25deg)}
+.moonf{width:64px;height:64px;border-radius:50%;background:#d9d2b8;border:2px solid #06040e;box-shadow:inset -9px -7px 0 #a79f86;overflow:hidden}
+.eye{width:10px;height:8px;background:#2a2230;top:22px;overflow:hidden}
+.lid{left:0;top:0;width:10px;height:8px;background:#c9c1a6}
+.mouth{left:24px;top:42px;width:14px;height:3px;background:#2a2230}
+.brow{width:12px;height:3px;background:#2a2230;top:16px;opacity:0}
+.zz{font:800 14px Fraunces,serif;color:#a59fc2}
+.bub{width:16px;height:16px;border-radius:50%;border:2px solid #cfd6ff;background:#cfd6ff22}
+.satchel{width:44px;height:40px;background:#7a4a24;border:2px solid #06040e;border-radius:12px 12px 6px 6px;box-shadow:inset 0 6px 0 #a4683a}
+.satchel::before{content:'';position:absolute;left:12px;top:-8px;width:16px;height:8px;border:2px solid #06040e;border-bottom:0;border-radius:8px 8px 0 0}
+.rope{width:2px;background:#8a6a4a}
+.sign{padding:6px 12px;background:#7a4a24;border:2px solid #06040e;box-shadow:inset 0 3px 0 #a4683a,inset 0 -3px 0 #5a3418,0 4px 0 #06040e;color:#ffe6b0;font:700 14px Fraunces,serif;white-space:nowrap;transform-origin:50% -30px}
+.banner{width:190px;background:#a3301f;border:2px solid #06040e;border-top:0;color:#ffe6b0;font:700 14px Fraunces,serif;text-align:center;padding:10px 6px 14px;clip-path:polygon(0 0,100% 0,100% 100%,50% 86%,0 100%)}
+.rod{height:6px;background:var(--gold);border:2px solid #06040e}
+.plank{padding:8px 14px;background:#6a4020;border:2px solid #06040e;color:#ffe6b0;font:700 14px Fraunces,serif;white-space:nowrap;transform-origin:50% 0;box-shadow:inset 0 3px 0 #8a5a30}
+.curt{top:0;width:162px;height:140px;background:repeating-linear-gradient(90deg,#7a1f18 0 10px,#a3301f 10px 18px,#5a1410 18px 20px)}
+.val{left:0;top:0;width:320px;height:12px;background:repeating-linear-gradient(90deg,#e8b04a 0 8px,#b07a12 8px 16px)}
+.poster{width:120px;height:122px;background:#efe2c0;border:2px solid #06040e;box-shadow:0 4px 0 #06040e;transform-origin:50% 0;text-align:center;color:#2a2230}
+.poster .hd{font:800 12px 'JetBrains Mono',monospace;letter-spacing:.12em;margin-top:5px}
+.poster .pic{position:absolute;left:30px;top:24px;width:60px;height:46px;background:#d6c7a0;border:2px solid #2a2230;display:grid;place-items:center}
+.poster .nm{position:absolute;left:0;right:0;top:76px;font:700 13px Fraunces,serif}
+.poster .rl{position:absolute;left:6px;right:6px;top:96px;font:600 9px 'JetBrains Mono',monospace;color:#5a4a3a;line-height:1.2;text-align:left}
+.stamp{border:3px solid #a3301f;color:#a3301f;font:800 14px Fraunces,serif;padding:0 6px;text-transform:uppercase}
+.dark{left:-320px;top:-140px;width:960px;height:420px;background:radial-gradient(circle at 50% 50%,transparent 0 34px,#06040ecc 36px,#06040e 60px)}
+.lamp{width:14px;height:18px;background:#e8b04a;border:2px solid #06040e;border-radius:4px;box-shadow:0 0 0 3px #ffd98a55}
+.ring{width:20px;height:20px;margin:-10px 0 0 -10px;border:2px solid var(--gold2);border-radius:50%}
+.mark{display:flex;align-items:center;gap:3px;font:700 11px Fraunces,serif;color:#5a5480}
+.mark b{font-size:10px;display:inline-block}.mark.on{color:var(--gold2)}
+.brk{width:36px;height:38px;background:linear-gradient(var(--gold2),var(--gold2)) 0 0/8px 2px no-repeat,linear-gradient(var(--gold2),var(--gold2)) 0 0/2px 8px no-repeat,linear-gradient(var(--gold2),var(--gold2)) 100% 0/8px 2px no-repeat,linear-gradient(var(--gold2),var(--gold2)) 100% 0/2px 8px no-repeat,linear-gradient(var(--gold2),var(--gold2)) 0 100%/8px 2px no-repeat,linear-gradient(var(--gold2),var(--gold2)) 0 100%/2px 8px no-repeat,linear-gradient(var(--gold2),var(--gold2)) 100% 100%/8px 2px no-repeat,linear-gradient(var(--gold2),var(--gold2)) 100% 100%/2px 8px no-repeat}
+.badge{font:700 11px 'JetBrains Mono',monospace;background:var(--gold);color:#2a1a02;border:2px solid #06040e;padding:0 3px}
+.pl{background:#120f24;border:2px solid;font:700 22px 'JetBrains Mono',monospace;display:grid;place-items:center}
+.pl.c{color:var(--chips);border-color:#2e7a63}.pl.m{color:var(--mult);border-color:#7a5596}
+.ghostn{font:700 16px 'JetBrains Mono',monospace;color:var(--chips)}.ghostn.m{color:var(--mult)}
+.gem{width:6px;height:6px;border:1px solid #06040e;transform:rotate(45deg)}
+.shadow{width:36px;height:4px;background:#00000066;border-radius:50%}
+.vs{font:800 34px Fraunces,serif;color:#e5533a;text-shadow:3px 3px 0 #06040e}
+.frame{width:116px;height:122px;border:6px solid #a3301f;outline:2px solid #06040e}
+.frame.hot{border-color:#c98cf2}
+.moonf.sm{width:44px;height:44px;box-shadow:inset -6px -5px 0 #a79f86}
+.speech{max-width:190px;padding:6px 10px;background:#efe6d2;color:#2a2230;border:2px solid #06040e;font:600 13px Fraunces,serif;transform-origin:0 50%}
+.card2{width:84px;height:40px;background:#1f1a39;border:2px solid #06040e;font:600 11px 'JetBrains Mono',monospace;color:var(--muted);padding:3px 6px}
+.arc{width:240px;height:120px;border:2px dashed #3b3466;border-bottom:0;border-radius:120px 120px 0 0}
+.roofs{left:0;width:320px;height:36px;background:#06040e;clip-path:polygon(0 40%,8% 40%,8% 20%,14% 20%,14% 45%,24% 45%,30% 10%,36% 45%,48% 45%,48% 25%,56% 25%,56% 50%,66% 50%,72% 15%,78% 50%,88% 50%,88% 30%,96% 30%,96% 55%,100% 55%,100% 100%,0 100%)}
+.debtbar{width:100px;height:8px;background:#1f1a39;border:2px solid #06040e}.debtbar i{display:block;height:100%;width:0;background:var(--gold)}
+.cloud{width:120px;height:56px;background:#3b3466;border:2px solid #06040e;border-radius:28px;box-shadow:inset 0 6px 0 #4a4280}
+.barline{width:250px;height:3px;background:#3b3466}
+.slip{width:130px;padding:8px 8px 30px;background:#f6eedc;color:#2a2230;font:600 10px 'JetBrains Mono',monospace;text-align:center;letter-spacing:.06em}.slip b{display:block;font:700 14px Fraunces,serif;letter-spacing:0;margin-top:3px}
+.wil{width:60px;height:70px;background:#c08a5a;border:2px solid #06040e;border-radius:26px 26px 6px 6px;box-shadow:inset 0 16px 0 #5a3418}
+.wil i{position:absolute;top:26px;width:6px;height:6px;background:#2a2230}.wil i:first-child{left:16px}.wil i:nth-child(2){right:16px}.wil b{position:absolute;left:20px;top:42px;width:18px;height:4px;background:#2a2230}
+.string{width:280px;height:20px;border-bottom:2px solid #8a6a4a;border-radius:0 0 50% 50%}
+.lamp.off{background:#3b3466;box-shadow:none}
+.tag{padding:4px 10px;background:#efe6d2;color:#2a2230;border:2px solid #06040e;font:700 13px Fraunces,serif;white-space:nowrap}
+.opt.decided{outline:3px solid var(--gold);outline-offset:-3px}
+@media(prefers-reduced-motion:reduce){.px{display:none}}
+</style></head>
+<body>
+<header class="band"><div class="wrap">
+ <h1>The maybes, round two</h1>
+ <p class="lede">Weighted placement is decided (Drop and squash is in the game). The other six ideas get three fresh takes each, mostly smaller and simpler than round one, and a few reframe the idea itself. Every stage plays when it scrolls into view; click it to play again. Pick the take you like for each idea, or mark the idea as a skip. Your picks gather at the bottom.</p>
+ <p class="muted" style="font-size:15px;max-width:70ch">The Collector entrance options play the arcade boss alarm you picked, so turn your sound on for that section. All the drawings are simplified versions of the game's tiles and panels, made for comparing motion, not final art.</p>
+</div></header>
+<nav class="scroll" id="nav" aria-label="Ideas"></nav>
+<main id="main"></main>
+<section class="band sec" id="picks"><div class="wrap">
+ <div class="copyrow"><h2>Your picks</h2><button class="btn" id="copy">Copy picks</button></div>
+ <p class="muted">Kept in this browser only. Copy them to paste into a message.</p>
+ <div class="picks n" style="padding:14px" id="pickList"></div>
+</div></section>
+<footer class="band"><div class="wrap">Each idea names the files it would touch. Built from the "Maybe" list on the motion ideas board.</div></footer>
+<script>
+{
+const $=(s,r=document)=>r.querySelector(s),$$=(s,r=document)=>[...r.querySelectorAll(s)];
+const mk=(t,c,h)=>{const e=document.createElement(t);if(c)e.className=c;if(h!=null)e.innerHTML=h;return e};
+const RM=matchMedia('(prefers-reduced-motion: reduce)').matches;
+const F=(e,poses,frame=83,o={})=>e.animate(poses.map(p=>({...p,easing:'steps(1,end)'})),{duration:frame*Math.max(1,poses.length-1),fill:'both',...o});
+function el(p,cls,x,y,h=''){const e=mk('div','a '+cls,h);e.style.left=x+'px';e.style.top=y+'px';p.appendChild(e);return e}
+const TH=(r,s)=>`<i class="r ${s}">${r}</i><b class="sy ${s}"></b>`;
+const tile=(p,r,s,x,y,small)=>el(p,'tl'+(small?' s':''),x,y,TH(r,s));
+const tx=x=>`translateX(-50%) ${x||''}`;
+function shake(sh,a=4){if(RM)return;F(sh,[a,-a,a*.6,-a*.4,0].map((d,k)=>({transform:d?`translate(${d}px,${k%2?d/2:-d/2}px)`:'none'})),40,{fill:'none'})}
+function sparks(p,x,y,col,n=10,r=40,delay=0,up=0){if(RM)return;for(let k=0;k<n;k++){const e=el(p,'px',x,y);e.style.background=Array.isArray(col)?col[k%col.length]:col;e.style.opacity=0;const a=Math.random()*Math.PI*2,d=r*(.4+Math.random()*.6),dx=Math.cos(a)*d,dy=Math.sin(a)*d-up;
+ e.animate([{opacity:1,transform:'none'},{opacity:1,transform:`translate(${dx*.7}px,${dy*.7}px)`,offset:.6},{opacity:0,transform:`translate(${dx}px,${dy+8}px)`}],{duration:420+Math.random()*220,delay,easing:'steps(6,end)',fill:'forwards'}).onfinish=()=>e.remove()}}
+const GOLD=['#ffd98a','#e8b04a','#fff4d0'],DUST=['#a59fc2','#6a6490'];
+const SPIDER='<svg width="56" height="40" viewBox="0 0 14 10" shape-rendering="crispEdges"><path fill="#c98cf2" d="M5 3h4v4H5zM6 2h2v1H6zM4 4h1v1H3v1H2v1H1V6h1V5h1V4zM9 4h1v1h1v1h1v1h1V6h-1V5h-1V4h-1zM4 6h1v1H4v1H3v1H2V8h1V7h1zM9 6h1v1h1v1h1v1h-1V8h-1V7H9zM3 2h1v1h1v1H4V3H3zM10 2h1v1h-1v1H9V3h1z"/><path fill="#ffd98a" d="M6 4h1v1H6zM7 4h1v1H7z"/></svg>';
+const RAR=[['Common','#8b8299'],['Uncommon','#4cc7a0'],['Rare','#5a8cf0'],['Legendary','#e8b04a']];
+
+/* the arcade boss alarm (the picked Collector sound) */
+let AC=null;
+function alarm(){try{if(!AC)AC=new (window.AudioContext||window.webkitAudioContext)();if(AC.state==='suspended')AC.resume()}catch{return}
+ const tone=(f,dur,type,v,delay,slide=0,att=.002)=>{const t=AC.currentTime+.01+delay,o=AC.createOscillator(),g=AC.createGain();o.type=type;o.frequency.setValueAtTime(f,t);if(slide)o.frequency.exponentialRampToValueAtTime(Math.max(40,f+slide),t+dur);g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(v,t+att);g.gain.exponentialRampToValueAtTime(.0001,t+dur);o.connect(g).connect(AC.destination);o.start(t);o.stop(t+dur+.05)};
+ [0,.3].forEach(d=>[0,4,7,12].forEach((s,k)=>tone(330*Math.pow(2,s/12),.07,'square',.035,d+k*.06)));tone(110,.4,'square',.05,.62,-50,.003);
+ const b=AC.createBuffer(1,AC.sampleRate*.3,AC.sampleRate),dd=b.getChannelData(0);for(let i=0;i<dd.length;i++)dd[i]=Math.random()*2-1;const s=AC.createBufferSource(),f=AC.createBiquadFilter(),g=AC.createGain(),t=AC.currentTime+.63;s.buffer=b;f.type='lowpass';f.frequency.value=1200;g.gain.setValueAtTime(.08,t);g.gain.exponentialRampToValueAtTime(.0001,t+.2);s.connect(f).connect(g).connect(AC.destination);s.start(t)}
+
+/* ---------------- the ideas and their options; each option draws itself into a fresh stage ---------------- */
+const IDEAS=[
+ {id:'weight',name:'Weighted placement',decided:1,ctx:'Decided: you picked Drop and squash, and it is in the game now (Full motion).',where:'src/ui/scene-fx.ts (dropTile), src/main.ts (placeAt)',opts:[
+  ['Drop and squash','The tile falls in three frames, squashes flat for one, springs back, and puffs a little dust.',sh=>{[0,1,2].forEach(k=>el(sh,'cell',86+k*52,72));tile(sh,3,'coin',86,72);tile(sh,5,'coin',190,72);
+   const t=tile(sh,4,'coin',138,72);t.style.transformOrigin='50% 100%';F(t,[{transform:'translateY(-120px)'},{transform:'translateY(-80px)'},{transform:'translateY(-30px)'},{transform:'translateY(0) scale(1.14,.8)'},{transform:'translateY(-4px) scale(.95,1.06)'},{transform:'none'}],50);sparks(sh,160,122,DUST,8,22,160)}]]},
+ {id:'ghost',name:'Previewing what a cell would score',ctx:'Round two. With a tile picked, pointing at an empty cell hints at what placing it there would do. These options keep the Loom itself clean.',where:'src/ui/views-game.ts (cell hover, line markers, plates)',opts:[
+  ['The line markers wake up','Nothing changes on the grid. The arrows at the ends of the lines this cell would finish brighten and bob, showing their pattern name.',sh=>{const g=grid(sh,4);const mk2=(x,y,txt,rot)=>{const m=el(sh,'mark',x,y,`<b style="transform:rotate(${rot}deg)">▼</b><span>${txt}</span>`);return m};
+   const row=mk2(g.x+108,g.y+36+8,'Triad',-90),col=mk2(g.x+34+4,g.y-14,'Pair',0),dead=mk2(g.x+108,g.y+8,'',-90);dead.style.opacity=.35;
+   [row,col].forEach((m,k)=>{m.classList.add('on');F(m,[{transform:'none'},{transform:k?'translateY(-2px)':'translateX(2px)'},{transform:'none'}],140,{iterations:5,delay:k*70,fill:'none'})});hand(sh)}],
+  ['Corner brackets and a count','The cell gets blinking gold corner brackets and a small badge saying how many lines it would finish.',sh=>{const g=grid(sh,4);const c=el(sh,'brk',g.x+34-3,g.y+36-3);F(c,[{opacity:1},{opacity:.25},{opacity:1},{opacity:.25},{opacity:1},{opacity:.25},{opacity:1}],160,{fill:'forwards'});
+   const b=el(sh,'badge',g.x+34+26,g.y+36-8,'×2');F(b,[{transform:'scale(0)'},{transform:'scale(1.4)'},{transform:'none'}],60,{delay:150});hand(sh)}],
+  ['Ghost numbers on the plates','The Loom stays as it is. Faint numbers on the Chips and Mult plates show what this cell would add.',sh=>{grid(sh,4);const c=el(sh,'pl c',4,40,'<span>0</span>'),m=el(sh,'pl m',4,96,'<span>0</span>');[c,m].forEach(p=>{p.style.width='58px';p.style.height='34px';p.style.fontSize='18px'});
+   const gc=el(sh,'ghostn',66,48,'+35'),gm=el(sh,'ghostn m',66,104,'+3');[gc,gm].forEach((e,k)=>{e.style.opacity=0;F(e,[{opacity:0},{opacity:.35},{opacity:.6},{opacity:.4},{opacity:.6},{opacity:.4},{opacity:.6}],130,{delay:k*60,fill:'forwards'})});hand(sh)}]]},
+ {id:'idle',name:'Idle motion by rarity',ctx:'Round two. Subtler ways for rarity to show while tiles sit still: one small detail rather than the whole tile moving.',where:'src/ui/pixel-tiles.ts, src/style.css (.tile.spirit)',opts:[
+  ['A rarity gem that glints','A tiny gem in the corner, in the rarity colour. It catches the light now and then; Legendary most often.',sh=>{const ts=rarityRow(sh);ts.forEach((t,k)=>{const g=el(t,'gem',33,3);g.style.background=RAR[k][1];if(!k)return;for(let i=0;i<k;i++)setTimeout(()=>{F(g,[{background:'#fff',transform:'scale(1.6)'},{background:'#fff',transform:'scale(1.2)'},{background:RAR[k][1],transform:'none'}],70)},300+i*(3000/k)+k*90)})}],
+  ['Floating on a shadow','Spirit tiles hover a pixel above a shadow that breathes; rarer ones float a touch higher and faster.',sh=>{const ts=rarityRow(sh);ts.forEach((t,k)=>{if(!k)return;const s=el(sh,'shadow',t.offsetLeft+4,t.offsetTop+50);t.style.zIndex=1;const h=[0,1,2,3][k],sp=[0,420,330,250][k];
+   F(t,[{transform:`translateY(${-h}px)`},{transform:`translateY(${-h*2}px)`},{transform:`translateY(${-h}px)`},{transform:'none'}],sp,{iterations:4,fill:'none'});F(s,[{transform:'scaleX(.85)'},{transform:'scaleX(.7)'},{transform:'scaleX(.85)'},{transform:'none'}],sp,{iterations:4,fill:'none'})})}],
+  ['Rising motes','Rare and Legendary tiles let off the occasional pixel mote in their colour, like warmth off a lantern. Common and Uncommon stay still.',sh=>{const ts=rarityRow(sh);[[2,4],[3,8]].forEach(([i,n])=>{const t=ts[i];for(let k=0;k<n;k++){const m=el(sh,'px',t.offsetLeft+8+Math.random()*28,t.offsetTop+6);m.style.background=k%2?RAR[i][1]:'#fff4d0';m.style.opacity=0;
+   F(m,[0,1,2,3,4,5].map(s=>({opacity:s<5?1-s/6:0,transform:`translate(${Math.sin(s+k)*2}px,${-s*5}px)`})),110,{delay:200+k*(3000/n),fill:'forwards'})}})}]]},
+ {id:'collector',name:'Collector entrances',ctx:'Round two. Each still plays the arcade boss alarm. These lean into the arcade feel, or stay inside the game\'s own screen.',where:'src/ui/views-game.ts (round start), src/main.ts (leave)',sound:1,opts:[
+  ['Versus screen','A fighting-game intro: your satchel slides in from the left, the Collector from the right, VS slams between them, the name drops below.',sh=>{const L=el(sh,'satchel',40,44),R=el(sh,'',210,40,SPIDER);const v=el(sh,'vs',160,40,'VS');v.style.transform=tx();v.style.opacity=0;const n=el(sh,'bn',230,96,'The Spider');n.style.transform=tx();n.style.opacity=0;
+   F(L,[{transform:'translateX(-120px)'},{transform:'translateX(-40px)'},{transform:'translateX(6px)'},{transform:'none'}],60);F(R,[{transform:'translateX(130px)'},{transform:'translateX(40px)'},{transform:'translateX(-6px)'},{transform:'none'}],60,{delay:300});
+   setTimeout(()=>{F(v,[{opacity:1,transform:tx('scale(2.4)')},{opacity:1,transform:tx('scale(1.4)')},{opacity:1,transform:tx()}],50,{fill:'forwards'});shake(sh,5);sparks(sh,160,58,['#e5533a','#ffd98a'],14,60)},620);
+   setTimeout(()=>F(n,[{opacity:1,transform:tx('translateY(-20px)')},{opacity:1,transform:tx()}],60,{fill:'forwards'}),900)}],
+  ['The Loom changes hands','No overlay. The Loom\'s frame recolours to the Collector\'s colour in a sweep around its edge, and the round\'s rule stamps across it.',sh=>{const fr=el(sh,'frame',102,3);const g=grid(sh,4);
+   const segs=['inset(0 100% 100% 0)','inset(0 0 100% 0)','inset(0 0 50% 0)','inset(0 0 0 0)'];const over=el(sh,'frame hot',102,3);F(over,segs.map(c=>({clipPath:c})),110,{fill:'forwards',delay:100});
+   setTimeout(()=>{const s=el(sh,'stamp',160,52,'Four lines only');s.style.transform=tx('rotate(-8deg)');F(s,[{transform:tx('rotate(-8deg) scale(2.2)'),opacity:0},{transform:tx('rotate(-8deg) scale(1.4)'),opacity:.7},{transform:tx('rotate(-8deg)'),opacity:1}],45,{fill:'forwards'});shake(sh,3)},650)}],
+  ['The Moon announces them','The Moon pops up in the corner with a speech bubble, and the Collector\'s token drops into the round card with a bounce.',sh=>{const m=el(sh,'moonf sm',20,20);const b=el(sh,'speech',84,18,'The Spider is here to collect.');b.style.opacity=0;const card=el(sh,'card2',200,84,'<span>Collector</span>');
+   F(m,[{transform:'translateY(80px)'},{transform:'translateY(20px)'},{transform:'translateY(-4px)'},{transform:'none'}],60);F(b,[{opacity:0,transform:'scale(.4)'},{opacity:1,transform:'scale(1.1)'},{opacity:1,transform:'none'}],60,{delay:260,fill:'forwards'});
+   setTimeout(()=>{const t=el(sh,'',258,86,SPIDER);t.firstElementChild.setAttribute('width','28');t.firstElementChild.setAttribute('height','20');F(t,[{transform:'translateY(-80px)'},{transform:'translateY(-30px)'},{transform:'translateY(2px) scale(1.2,.8)'},{transform:'translateY(-4px)'},{transform:'none'}],55);setTimeout(()=>shake(sh,2),170)},700)}]]},
+ {id:'moon',name:'The Moon reacts to the round',ctx:'Round two. Instead of a sleepy Moon, the Moon\'s portrait shows where the round stands.',where:'src/ui/moon-talk.ts, src/ui/views-game.ts (Moon portrait)',opts:[
+  ['The Moon sets toward dawn','The Moon sinks along an arc and pales a little with each Tally used, nearly touching the rooftops on the last one.',sh=>{el(sh,'arc',40,30);const m=el(sh,'moonf sm',40,20);el(sh,'roofs',0,104);const lb=el(sh,'lbl',160,8,'Tallies 3');lb.style.transform=tx();
+   const P=[[40,20],[120,6],[200,20],[250,62]];P.forEach(([x,y],k)=>setTimeout(()=>{if(!k)return;F(m,[{left:P[k-1][0]+'px',top:P[k-1][1]+'px'},{left:(P[k-1][0]+x)/2+'px',top:(P[k-1][1]+y)/2+'px'},{left:x+'px',top:y+'px',filter:`brightness(${1-k*.08}) sepia(${k*.25})`}],120,{fill:'forwards'});lb.textContent=k===3?'Last Tally':'Tallies '+(3-k)},k*800))}],
+  ['Face follows the debt','Not sleep but mood: smug while the debt is large, uneasy as you close in, sour when it is paid.',sh=>{const m=moon(sh);m.lids.forEach(l=>l.style.transform='scaleY(.4)');const bar=el(sh,'debtbar',110,108,'<i></i>');m.lb.textContent='Debt 1,800';
+   const st=[[.25,'Debt 1,200',.3,0,'none'],[.6,'Debt 500',0,1,'translateY(1px)'],[1,'Paid',0,2,'translateY(2px)']];
+   st.forEach(([w,t,lid,mood],k)=>setTimeout(()=>{F($('i',bar),[{width:(w*100-15)+'%'},{width:w*100+'%'}],80,{fill:'forwards'});m.lb.textContent=t;m.lids.forEach(l=>F(l,[{transform:`scaleY(${lid})`}],60,{fill:'forwards'}));
+    if(mood>=1){m.brows.forEach((b,j)=>F(b,[{opacity:1,transform:`rotate(${(j?-1:1)*(mood===1?-14:18)}deg)`}],60,{fill:'forwards'}));}
+    if(mood===1)sparks(sh,196,40,['#cfd6ff'],3,10);if(mood===2){shake(sh,2);F(m.face,[{filter:'sepia(.6) hue-rotate(-20deg) saturate(2)'}],60,{fill:'forwards'})}},400+k*700))}],
+  ['Behind a cloud','The Moon hides behind a cloud early in the round and peeks out further with each Tally.',sh=>{const m=moon(sh);m.lids.forEach(l=>l.style.transform='scaleY(0)');const c=el(sh,'cloud',100,26);
+   [0,1,2].forEach(k=>setTimeout(()=>{F(c,[{transform:`translateX(${k*-26}px)`},{transform:`translateX(${k*-26-14}px)`},{transform:`translateX(${(k+1)*-26}px)`}],100,{fill:'forwards'});m.lb.textContent=k===2?'Last Tally':'Tallies '+(2-k);if(k===2)m.brows.forEach((b,j)=>F(b,[{opacity:1,transform:`rotate(${j?-18:18}deg)`}],60,{fill:'forwards'}))},300+k*700))}]]},
+ {id:'deal',name:'Dealing a new hand',ctx:'Round two. Quicker, simpler ways for a hand to arrive, no satchel needed.',where:'src/style.css (.tile.in-hand.fresh, deal)',opts:[
+  ['Slide up from the bar','Each tile slides up out of the hand bar in two quick frames, left to right.',sh=>{el(sh,'barline',60,130);hand5(sh).forEach((t,k)=>{t.style.clipPath='inset(-20px -20px 0 -20px)';F(t,[{transform:'translateY(54px)'},{transform:'translateY(26px)'},{transform:'translateY(-3px)'},{transform:'none'}],45,{delay:k*70})})}],
+  ['All at once, one clack','The whole hand drops together from just above and lands with a single bounce.',sh=>{hand5(sh).forEach(t=>{t.style.transformOrigin='50% 100%';F(t,[{transform:'translateY(-40px)',opacity:0},{transform:'translateY(-14px)'},{transform:'translateY(0) scale(1.06,.9)'},{transform:'translateY(-3px)'},{transform:'none'}],50)});setTimeout(()=>shake(sh,2),110)}],
+  ['Pop from a sparkle','A gold sparkle appears at each slot, then the tile pops out of it, growing in three frames.',sh=>{hand5(sh).forEach((t,k)=>{const x=t.offsetLeft+22,y=t.offsetTop+24;t.style.opacity=0;setTimeout(()=>{sparks(sh,x,y,GOLD,6,18);F(t,[{opacity:1,transform:'scale(.2)'},{opacity:1,transform:'scale(.6)'},{opacity:1,transform:'scale(1.12)'},{opacity:1,transform:'none'}],50,{fill:'forwards'})},k*90)})}]]},
+ {id:'toast',name:'Toasts',ctx:'Round two. Toasts that borrow from things already in the game: the receipt, the merchant, the lanterns.',where:'src/ui/components.ts (toast), src/style.css (#toast-root)',opts:[
+  ['Printed slip','A narrow slip feeds out of the top edge like the payout receipt, gets a small stamp, then tears away.',sh=>{const s=el(sh,'slip',95,0,'<div>NEW SPIRIT</div><b>Lantern Boy</b>');s.style.clipPath='inset(0 0 100% 0)';F(s,[100,75,50,25,0].map(v=>({clipPath:`inset(0 0 ${v}% 0)`})),70,{fill:'forwards'});
+   setTimeout(()=>{const st=el(s,'stamp',74,50,'New');st.style.fontSize='11px';F(st,[{transform:'rotate(-10deg) scale(2)',opacity:0},{transform:'rotate(-10deg) scale(1.3)',opacity:.7},{transform:'rotate(-10deg)',opacity:1}],45,{fill:'forwards'})},450);
+   setTimeout(()=>F(s,[{transform:'none'},{transform:'translate(4px,-10px) rotate(3deg)'},{transform:'translate(10px,-40px) rotate(8deg)',opacity:.5},{transform:'translate(16px,-90px) rotate(12deg)',opacity:0}],70,{fill:'forwards'}),2200)}],
+  ['The merchant says it','Wilbur, the merchant, leans in from the side with the news in his speech bubble.',sh=>{const w=el(sh,'wil',10,50,'<i></i><i></i><b></b>');const b=el(sh,'speech',82,40,'A Charter! Signed for the whole run.');b.style.opacity=0;
+   F(w,[{transform:'translateX(-80px)'},{transform:'translateX(-30px)'},{transform:'translateX(4px) rotate(4deg)'},{transform:'none'}],60);F(b,[{opacity:0,transform:'scale(.4)'},{opacity:1,transform:'scale(1.1)'},{opacity:1,transform:'none'}],60,{delay:240,fill:'forwards'});
+   setTimeout(()=>{F(w,[{transform:'none'},{transform:'translateX(-30px)'},{transform:'translateX(-80px)'}],60,{fill:'forwards'});F(b,[{opacity:1},{opacity:0}],120,{fill:'forwards'})},2300)}],
+  ['Lantern string','A string of lanterns lights up across the top one by one, carrying the message on a little tag.',sh=>{const n=7,ls=[];el(sh,'string',20,22);for(let k=0;k<n;k++){const l=el(sh,'lamp off',28+k*42,22+Math.sin(k/(n-1)*Math.PI)*12);ls.push(l)}
+   ls.forEach((l,k)=>setTimeout(()=>{l.classList.remove('off');F(l,[{transform:'scale(1.3)'},{transform:'none'}],60)},k*90));
+   const t=el(sh,'tag',160,52,'★ Round skipped: a Purse Tag');t.style.transform=tx();t.style.opacity=0;F(t,[{opacity:1,transform:tx('translateY(-16px) rotate(-6deg)')},{opacity:1,transform:tx('rotate(4deg)')},{opacity:1,transform:tx('rotate(-2deg)')},{opacity:1,transform:tx()}],80,{delay:680,fill:'forwards'})}]]}];
+
+/* scene pieces shared by several options */
+function grid(sh,hole){const x=110,y=12,ts=[];const S=[[3,'coin'],[4,'moon'],[5,'knot'],[2,'coin'],null,[6,'coin'],[7,'moon'],[1,'knot'],[9,'knot']];
+ S.forEach((t,k)=>{const cx=x+(k%3)*34,cy=y+Math.floor(k/3)*36;if(t)ts[k]=tile(sh,t[0],t[1],cx,cy,1);else el(sh,'cell s',cx,cy)});sh._g=ts;return{x,y}}
+function hand(sh){const h=tile(sh,4,'coin',240,96,1);h.style.outline='2px solid #ffd98a';h.style.outlineOffset='1px';const l=el(sh,'lbl',226,80,'picked');return h}
+function rarityRow(sh){return RAR.map(([n,c],k)=>{const t=tile(sh,[3,6,8,9][k],['coin','moon','knot','lantern'][k],32+k*72,34);const l=el(sh,'lbl',54+k*72,92,n);l.style.transform=tx();l.style.color=c;return t})}
+function twinkle(sh,t,n){for(let k=0;k<n;k++){setTimeout(()=>{const s=el(sh,'px',t.offsetLeft+36,t.offsetTop+4);s.style.background='#fff';F(s,[{opacity:1,transform:'scale(1)'},{opacity:1,transform:'scale(1.5)'},{opacity:.6,transform:'scale(1)'},{opacity:0}],80).onfinish=()=>s.remove()},300+k*1100)}}
+function moon(sh){const face=el(sh,'moonf',128,24);const eyes=[18,36].map(x=>el(face,'eye',x,22));const lids=eyes.map(e=>{const l=el(e,'lid',0,0);l.style.transformOrigin='top';l.style.transform='scaleY(.85)';return l});
+ const brows=[16,34].map((x,j)=>el(face,'brow',x,14));el(face,'mouth',24,42);const lb=el(sh,'lbl',160,98,'Tallies 3');lb.style.transform=tx();return{face,lids,brows,lb}}
+function zs(sh,n){for(let k=0;k<n;k++){const z=el(sh,'zz',196,30,'z');z.style.opacity=0;F(z,[{opacity:1,transform:'none'},{opacity:1,transform:'translate(6px,-8px)'},{opacity:.6,transform:'translate(12px,-16px) scale(1.2)'},{opacity:0,transform:'translate(18px,-24px)'}],180,{delay:k*500,fill:'forwards'})}}
+function hand5(sh){return [[5,'coin'],[9,'moon'],[3,'moon'],[9,'coin'],[8,'knot']].map(([r,s],k)=>tile(sh,r,s,80+k*48,80))}
+
+/* ---------------- render ---------------- */
+const KEY='dttm-maybe-picks-r2';let picks={};try{picks=JSON.parse(localStorage.getItem(KEY)||'{}')}catch{}
+picks.weight=0;
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(picks))}catch{}};
+$('#nav').innerHTML=IDEAS.map(m=>`<a href="#${m.id}" data-n="${m.id}">${m.name}</a>`).join('')+'<a href="#picks">Your picks</a>';
+$('#main').innerHTML=IDEAS.map((m,i)=>`<section class="band sec" id="${m.id}"><div class="wrap"><h2>${i+1}. ${m.name}</h2><p class="ctx">${m.ctx}</p><p class="where">Would touch: <code>${m.where}</code></p>
+<div class="opts">${m.opts.map((o,k)=>`<article class="opt n" data-k="${k}"><div class="stage" role="button" tabindex="0" aria-label="Play ${o[0]}"><span class="replay">click to replay</span></div><h3><span>${'ABC'[k]}</span>${o[0]}</h3><p>${o[1]}</p><div class="row"><span></span>${m.decided?'<b style="color:var(--gold2)">In the game</b>':`<button class="pick" aria-pressed="false">Pick ${'ABC'[k]}</button>`}</div></article>`).join('')}</div>
+${m.decided?'':'<div class="skiprow"><button class="pick skip" aria-pressed="false">None of these: skip the idea</button></div>'}</div></section>`).join('');
+function play(m,k,stage){$$('.sc',stage).forEach(s=>s.remove());const sc=mk('div','sc','<div class="sh"></div>');stage.prepend(sc);const sh=sc.firstElementChild;if(m.sound)alarm();m.opts[k][2](sh)}
+IDEAS.forEach(m=>{const sec=$('#'+m.id);$$('.opt',sec).forEach(o=>{const k=+o.dataset.k,st=$('.stage',o);const go=()=>play(m,k,st);st.onclick=go;st.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();go()}};
+  if(m.decided){o.classList.add('decided');return}
+  $('.pick',o).onclick=()=>{picks[m.id]=picks[m.id]===k?undefined:k;if(picks[m.id]===undefined)delete picks[m.id];save();sync()}});
+ if(m.decided)return;
+ $('.skip',sec).onclick=()=>{picks[m.id]=picks[m.id]==='skip'?undefined:'skip';if(picks[m.id]===undefined)delete picks[m.id];save();sync()}});
+// Play each stage the first time it scrolls into view (silently: sound only on a click).
+const io=new IntersectionObserver(es=>es.forEach(e=>{if(!e.isIntersecting)return;io.unobserve(e.target);const o=e.target.closest('.opt'),m=IDEAS.find(x=>x.id===e.target.closest('section').id);
+ const s=m.sound;m.sound=0;play(m,+o.dataset.k,e.target);m.sound=s}),{threshold:.6});
+$$('.stage').forEach(s=>io.observe(s));
+const label=(m,p)=>p==='skip'?'Skip':`${'ABC'[p]}: ${m.opts[p][0]}`;
+function sync(){IDEAS.forEach(m=>{const sec=$('#'+m.id),p=picks[m.id];if(m.decided){$(`#nav a[data-n="${m.id}"]`).classList.add('done');return}$$('.opt',sec).forEach(o=>{const on=p===+o.dataset.k;o.classList.toggle('picked',on);$('.pick',o).setAttribute('aria-pressed',on);$('.pick',o).textContent=on?'Picked':`Pick ${'ABC'[+o.dataset.k]}`});
+  $('.skip',sec).setAttribute('aria-pressed',p==='skip');$(`#nav a[data-n="${m.id}"]`).classList.toggle('done',p!=null)});
+ const ms=IDEAS.filter(m=>picks[m.id]!=null);$('#pickList').innerHTML=ms.length?`<ul>${ms.map(m=>`<li>${m.name}: <b>${label(m,picks[m.id])}</b></li>`).join('')}</ul>`:'<p class="muted" style="margin:0">Nothing picked yet.</p>'}
+sync();
+$('#copy').onclick=async e=>{const t='Motion maybe picks\n'+IDEAS.map(m=>`${m.name}: ${picks[m.id]!=null?label(m,picks[m.id]):'(not picked)'}`).join('\n');try{await navigator.clipboard.writeText(t);e.target.textContent='Copied'}catch{e.target.textContent='Copy failed'}setTimeout(()=>e.target.textContent='Copy picks',1500)};
+}
+</script>
+</body>
+</html>

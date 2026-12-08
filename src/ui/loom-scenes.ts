@@ -92,6 +92,9 @@ export const COLLECTOR_SCENES: Record<string, Scene> = {
   ink_thief: S('blobs', ['#040202', '#1c1513', '#442f2a', '#88574b', '#cc8667'], [{ s: 'glints', c: '#b87a62', n: 0.3 }], { n: 6, r: 0.17, inv: 1 }, 0.7),
 };
 
+/** Dawn: every scene drifts toward this ramp as the round's Tallies run out (most strongly low in the sky). */
+const DAWN: Scene['pal'] = ['#2c1530', '#542244', '#8c3a4c', '#d06a52', '#f8b46c'];
+
 export const STANDARD_SCENE: Scene = S('loom', STD_EARLY, STD_PARTS, {}, 1);
 
 /** The scene for a round: the Collector's, else the standard one, shaded for the Night (1..8). */
@@ -432,7 +435,11 @@ function countOf(p: Part, base: number): number { return Math.max(1, Math.round(
 
 // ---------------------------------------------------------------------------------------------- renderer
 
-export interface LoomRenderer { draw(buf: Uint32Array, t: number): void }
+export interface LoomRenderer {
+  draw(buf: Uint32Array, t: number): void;
+  /** How near dawn the round is, 0..1 (Tallies used). The sky creeps there over about a second, or jumps with `snap`. */
+  setDawn(k: number, snap?: boolean): void;
+}
 
 /** Build a renderer for a scene at W×H pixels. `draw` fills the whole buffer (W*H little-endian RGBA pixels) for time t (s). */
 export function makeRenderer(scene: Scene, W: number, H: number): LoomRenderer {
@@ -444,10 +451,26 @@ export function makeRenderer(scene: Scene, W: number, H: number): LoomRenderer {
   }
   const geo: Geo = { W, H, xs, ys, rr, th };
   const prep = PREP[scene.field], stat = prep?.init?.(scene.opt ?? {}, geo);
-  const palRgb = scene.pal.map(hex);
-  const pal = new Uint32Array(palRgb.map(px));
+  const palRgb = scene.pal.map(hex), dawnRgb = DAWN.map(hex), white: Rgb = [255, 246, 222];
   const field = FIELDS[scene.field], o = scene.opt ?? {}, speed = scene.speed ?? 1;
-  const last = pal.length - 1;
+  const L = palRgb.length, last = L - 1;
+  // Dawn works in horizontal bands: the sky warms most near the horizon (the bottom of the screen).
+  const BANDS = 8, band = new Uint8Array(n), ph = new Uint8Array(n);
+  for (let y = 0, i = 0; y < H; y++) for (let x = 0; x < W; x++, i++) { band[i] = Math.min(BANDS - 1, Math.floor((y / H) * BANDS)); ph[i] = ((x + (y >> 1)) >> 1) & 3; }
+  // One palette per band, plus four shades of the brightest colour per band for the lights to cycle through
+  // (classic palette cycling: lit pixels step through the shades in diagonal bands, so light runs along the threads).
+  const pal = new Uint32Array(BANDS * L), cyc = new Uint32Array(BANDS * 4);
+  let dawnAt = 0, dawnTo = 0;
+  const build = () => {
+    for (let b = 0; b < BANDS; b++) {
+      const f = dawnAt * 0.85 * (0.35 + 0.65 * Math.pow(b / (BANDS - 1), 1.3));
+      const row = palRgb.map((c, l) => mix(c, dawnRgb[l], f));
+      row.forEach((c, l) => { pal[b * L + l] = px(c); });
+      const top = row[last], below = row[last - 1];
+      [top, mix(top, white, 0.3), top, mix(top, below, 0.45)].forEach((c, k) => { cyc[b * 4 + k] = px(c); });
+    }
+  };
+  build();
   const plot: Plot = (x, y, c, a) => {
     const ix = Math.round(x), iy = Math.round(y);
     if (ix < 0 || iy < 0 || ix >= W || iy >= H || a <= 0.02) return;
@@ -457,17 +480,24 @@ export function makeRenderer(scene: Scene, W: number, H: number): LoomRenderer {
   };
   let buf_ref: Uint32Array | null = null;
   return {
+    setDawn(k, snap = false) {
+      dawnTo = clamp01(k);
+      if (snap) { dawnAt = dawnTo; build(); }
+    },
     draw(buf, time) {
+      if (dawnAt !== dawnTo) { dawnAt = Math.abs(dawnTo - dawnAt) < 0.004 ? dawnTo : dawnAt + (dawnTo - dawnAt) * 0.12; build(); }
       const t = time * speed;
       const k = prep?.frame?.(t, o, geo, stat);
+      const step = Math.floor(time * 6); // the lights cycle at 6 steps a second
       for (let i = 0; i < n; i++) {
-        let l = Math.floor(field(xs[i], ys[i], rr[i], th[i], t, o, k, i) * pal.length);
+        let l = Math.floor(field(xs[i], ys[i], rr[i], th[i], t, o, k, i) * L);
         if (l < 0) l = 0; else if (l > last) l = last;
         if (rr[i] > 1.05 && l > 0) l--; // darker corners
-        buf[i] = pal[l];
+        buf[i] = l === last ? cyc[band[i] * 4 + ((ph[i] - step) & 3)] : pal[band[i] * L + l];
       }
       buf_ref = buf;
-      for (const p of scene.parts ?? []) PARTS[p.s].draw(p, plot, W, H, t);
+      // The stars go out as dawn comes.
+      for (const p of scene.parts ?? []) PARTS[p.s].draw(p.s === 'glints' && dawnAt > 0 ? { ...p, n: (p.n ?? 1) * (1 - 0.85 * dawnAt) } : p, plot, W, H, t);
     },
   };
 }

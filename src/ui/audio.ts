@@ -57,7 +57,7 @@ function ctx(): AudioContext | null {
   return ac;
 }
 
-function tone(freq: number, dur: number, type: OscillatorType = 'triangle', vol = 0.07, delay = 0, slide = 0, bus: AudioNode | null = sfxBus) {
+function tone(freq: number, dur: number, type: OscillatorType = 'triangle', vol = 0.07, delay = 0, slide = 0, bus: AudioNode | null = sfxBus, attack = 0.01) {
   const a = ctx();
   if (!a || !bus) return;
   const t0 = a.currentTime + delay;
@@ -67,15 +67,15 @@ function tone(freq: number, dur: number, type: OscillatorType = 'triangle', vol 
   o.frequency.setValueAtTime(freq, t0);
   if (slide) o.frequency.exponentialRampToValueAtTime(Math.max(40, freq + slide), t0 + dur);
   g.gain.setValueAtTime(0.0001, t0);
-  g.gain.exponentialRampToValueAtTime(vol, t0 + 0.01);
-  g.gain.exponentialRampToValueAtTime(0.0001, t0 + dur);
+  g.gain.exponentialRampToValueAtTime(vol, t0 + attack);
+  g.gain.exponentialRampToValueAtTime(0.0001, t0 + Math.max(dur, attack + 0.02));
   o.connect(g).connect(bus);
   o.start(t0);
-  o.stop(t0 + dur + 0.02);
+  o.stop(t0 + Math.max(dur, attack + 0.02) + 0.02);
 }
 
 let noiseBuf: AudioBuffer | null = null;
-function noise(dur: number, vol: number, filter: BiquadFilterType, freq: number, delay = 0, sweepTo = 0) {
+function noise(dur: number, vol: number, filter: BiquadFilterType, freq: number, delay = 0, sweepTo = 0, q = 1, attack = 0.02) {
   const a = ctx();
   if (!a || !sfxBus) return;
   if (!noiseBuf) {
@@ -86,17 +86,30 @@ function noise(dur: number, vol: number, filter: BiquadFilterType, freq: number,
   const t0 = a.currentTime + delay;
   const src = a.createBufferSource();
   src.buffer = noiseBuf;
+  src.loop = true;
   const f = a.createBiquadFilter();
   f.type = filter;
+  f.Q.value = q;
   f.frequency.setValueAtTime(freq, t0);
   if (sweepTo) f.frequency.exponentialRampToValueAtTime(sweepTo, t0 + dur);
   const g = a.createGain();
   g.gain.setValueAtTime(0.0001, t0);
-  g.gain.exponentialRampToValueAtTime(vol, t0 + 0.02);
-  g.gain.exponentialRampToValueAtTime(0.0001, t0 + dur);
+  g.gain.exponentialRampToValueAtTime(vol, t0 + attack);
+  g.gain.exponentialRampToValueAtTime(0.0001, t0 + Math.max(dur, attack + 0.01));
   src.connect(f).connect(g).connect(sfxBus);
-  src.start(t0);
+  // Start somewhere in the buffer, so repeated short clicks don't all sound the same.
+  src.start(t0, Math.random() * 0.5);
   src.stop(t0 + dur + 0.05);
+}
+
+/** Short ticks scattered over `span` seconds: split-flaps, crackle, rattling coins. */
+function clicks(n: number, span: number, vol: number, freq: number, delay = 0) {
+  for (let i = 0; i < n; i++) noise(0.014, vol * (0.6 + Math.random() * 0.4), 'bandpass', freq * (0.75 + Math.random() * 0.5), delay + Math.random() * span, 0, 5, 0.002);
+}
+
+/** A struck bell or gong: sine partials at inharmonic ratios, the higher ones dying sooner. */
+function bell(freq: number, dur: number, vol: number, delay = 0, ratios = [1, 2.76, 5.4, 8.93], decay = [1, 0.6, 0.4, 0.25]) {
+  ratios.forEach((r, i) => tone(freq * r, dur * (decay[i] ?? 0.3), 'sine', vol / (i + 1), delay, 0, sfxBus, 0.004));
 }
 
 // Pentatonic ladder so rising sequences always sound pleasant.
@@ -109,11 +122,14 @@ function note(step: number, base = 392) {
 
 export const sfx = {
   select: () => tone(880, 0.05, 'sine', 0.04),
-  place: () => { tone(180, 0.08, 'square', 0.04); tone(520, 0.06, 'triangle', 0.04, 0.01); },
-  burn: () => { tone(300, 0.25, 'sawtooth', 0.03, 0, -220); noise(0.3, 0.05, 'bandpass', 1200, 0, 300); },
+  /** A tile lands: ceramic on wood, a hard clack and a tiny bounce. */
+  place: () => { noise(0.02, 0.12, 'highpass', 2500, 0, 0, 1, 0.002); tone(1100, 0.05, 'triangle', 0.05); tone(2400, 0.03, 'sine', 0.02, 0.005); noise(0.015, 0.05, 'highpass', 3500, 0.04, 0, 1, 0.002); },
+  /** Paper catching: a soft roar, lots of small crackles, a low settle. */
+  burn: () => { noise(0.35, 0.08, 'bandpass', 900, 0, 300, 0.7); clicks(14, 0.5, 0.06, 3000, 0.02); tone(110, 0.3, 'sine', 0.05, 0, -40); },
   line: (i: number) => { tone(note(i, 330), 0.18, 'triangle', 0.06); tone(note(i + 2, 330), 0.18, 'sine', 0.03, 0.03); },
   chips: (i: number) => tone(note(Math.min(i, 14), 523), 0.07, 'sine', 0.035),
-  mult: (i: number) => tone(note(Math.min(i, 14), 262), 0.1, 'square', 0.03),
+  /** A hollow wood-block knock, rising, so +Mult reads apart from the Chips ladder. */
+  mult: (i: number) => { tone(note(Math.min(i, 14), 262) * 2, 0.06, 'triangle', 0.06, 0, 0, sfxBus, 0.003); noise(0.02, 0.04, 'bandpass', 1200, 0, 0, 2, 0.002); },
   xmult: (big = false) => {
     tone(196, 0.26, 'sawtooth', 0.05, 0, 200);
     tone(392, 0.26, 'square', 0.03, 0.05, 200);
@@ -124,23 +140,56 @@ export const sfx = {
   /** A small temple bell when a Spirit Tile's ability fires. */
   spirit: () => { tone(1568, 0.5, 'sine', 0.035); tone(2349, 0.35, 'sine', 0.018, 0.01); tone(784, 0.4, 'triangle', 0.02); },
   /** The Tally already pays the hour: a rising whoosh. */
-  fire: () => { noise(0.6, 0.07, 'bandpass', 300, 0, 2400); tone(262, 0.5, 'sawtooth', 0.025, 0.05, 260); },
+  fire: (tier = 1) => { const i = Math.max(0, Math.min(3, tier)); noise(0.4 + 0.15 * i, 0.04 + 0.02 * i, 'bandpass', 300, 0, 1200 + i * 800); tone(131 * Math.pow(2, (i * 4) / 12), 0.4 + 0.1 * i, 'sawtooth', 0.012 + 0.006 * i, 0.05, 130); },
+  /** The hit-stop: a sharp crack as time freezes, a thump when it starts again (90 ms later). */
+  hitstop: () => { noise(0.04, 0.12, 'highpass', 2000, 0, 0, 1, 0.002); tone(1200, 0.06, 'square', 0.03); tone(60, 0.25, 'sine', 0.18, 0.1, 0, sfxBus, 0.004); },
+  /** Chips and Mult meet: a clack that opens into a short major chord. */
+  collide: () => { noise(0.02, 0.1, 'highpass', 2500, 0, 0, 1, 0.002); [0, 4, 7].forEach((s, i) => tone(262 * Math.pow(2, (s + 12) / 12), 0.5, 'triangle', 0.035, 0.03 + i * 0.02)); },
+  /** A coin of the Tally's gold lands in the purse; the coins climb as the purse fills. */
+  coin: (i: number) => { const f = note(Math.min(i, 14), 1046); tone(f, 0.09, 'sine', 0.04, 0, 0, sfxBus, 0.002); tone(f * 2.01, 0.05, 'sine', 0.012); },
+  /** The stalls reroll: a run of split-flap clicks. */
+  reroll: () => clicks(12, 0.32, 0.07, 1500),
+  /** A Tally used, dawn a little nearer: a distant bell, a step higher each time. */
+  dawn: (i: number) => bell(196 * Math.pow(2, (Math.max(0, Math.min(i, 6)) * 2) / 12), 1.6, 0.045, 0, [1, 2.76, 5.4], [1, 0.4, 0.2]),
+  /** A Collector's round opens: a chiptune boss alarm, a square wave rising twice, then a hit. */
+  collector: () => {
+    [0, 0.3].forEach((d) => [0, 4, 7, 12].forEach((s, k) => tone(330 * Math.pow(2, s / 12), 0.07, 'square', 0.035, d + k * 0.06, 0, sfxBus, 0.002)));
+    tone(110, 0.4, 'square', 0.05, 0.62, -50, sfxBus, 0.003);
+    noise(0.2, 0.08, 'lowpass', 1200, 0.62, 0, 1, 0.003);
+  },
+  /** Controller or keyboard focus moved: a tiny bead. */
+  menu: () => tone(1320, 0.03, 'triangle', 0.02, 0, 0, sfxBus, 0.002),
   /** Debt paid: a stamp thunk and a shower of coins. */
   paid: () => {
     tone(90, 0.18, 'sine', 0.14); noise(0.08, 0.08, 'lowpass', 900);
     [0, 2, 4, 5, 7, 9, 10].forEach((s, i) => tone(note(s + 10, 262), 0.12, 'sine', 0.04, 0.12 + i * 0.045));
   },
+  /** The receipt prints a line: a typewriter clack (a dry click on the strike, a small carriage tick after it). */
+  print: (i = 0) => {
+    noise(0.03, 0.09, 'highpass', 2600 + (i % 3) * 300);
+    tone(150 + (i % 2) * 20, 0.04, 'square', 0.03);
+    noise(0.02, 0.04, 'bandpass', 5200, 0.05);
+  },
+  /** The receipt is stamped: a cash register. The drawer bell, the drawer thunking open, coins settling in the till. */
+  register: () => {
+    tone(2093, 0.9, 'sine', 0.06); tone(2637, 0.7, 'sine', 0.03, 0.005); tone(4186, 0.25, 'sine', 0.012);
+    noise(0.12, 0.1, 'lowpass', 500, 0.14); tone(80, 0.16, 'sine', 0.12, 0.14);
+    [0, 1, 2, 3].forEach((k) => tone(2800 + k * 340, 0.06, 'triangle', 0.025, 0.3 + k * 0.055));
+  },
   shatter: () => { noise(0.35, 0.08, 'highpass', 3000); tone(2637, 0.12, 'square', 0.02, 0.02); },
-  total: () => { [0, 2, 4, 7].forEach((s, i) => tone(note(s + 5, 262), 0.35, 'triangle', 0.05, i * 0.05)); },
-  win: () => { [0, 2, 4, 5, 7, 9].forEach((s, i) => tone(note(s + 5, 262), 0.3, 'triangle', 0.05, i * 0.08)); },
+  /** The total lands: a soft gong under a rising chord. */
+  total: () => { bell(131, 1.4, 0.07, 0, [1, 1.48, 2.03], [1, 0.7, 0.4]); [0, 4, 7, 12].forEach((s, i) => tone(262 * Math.pow(2, s / 12), 0.5, 'triangle', 0.035, 0.05 + i * 0.05)); },
+  /** Round won: chimes running up two octaves. */
+  win: () => { [0, 1, 2, 3, 4, 5, 6, 7].forEach((s, i) => tone(note(s + 5, 262), 0.6, 'sine', 0.04, i * 0.06, 0, sfxBus, 0.004)); },
   lose: () => { [4, 3, 1, 0].forEach((s, i) => tone(note(s, 196), 0.45, 'sawtooth', 0.035, i * 0.18)); },
-  /** Booster pack opening: three thumps (harder each time), a burst, then a pluck per choice landing. */
-  packShake: (i: number) => { tone(95 + i * 28, 0.12, 'square', 0.05 + i * 0.015); noise(0.06, 0.025 + i * 0.01, 'lowpass', 500 + i * 200); },
-  packBurst: () => { noise(0.35, 0.07, 'bandpass', 1500, 0, 3600); tone(784, 0.45, 'sine', 0.05); tone(1175, 0.55, 'sine', 0.03, 0.04); tone(392, 0.3, 'triangle', 0.04); },
-  packLand: (i: number) => tone(note(Math.min(i, 6) * 2 + 7, 262), 0.28, 'triangle', 0.05),
+  /** Booster pack opening, a lucky bag: rattles like coins in a bag (harder each time), a paper tear, a chime per card landing. */
+  packShake: (i: number) => { noise(0.07, 0.05 + i * 0.02, 'highpass', 4000, 0, 0, 1, 0.003); clicks(4 + i * 2, 0.08, 0.04, 3000); },
+  packBurst: () => { noise(0.25, 0.08, 'bandpass', 2000, 0, 5000, 1, 0.004); bell(1318, 0.8, 0.05, 0.05); },
+  packLand: (i: number) => tone(note(Math.min(i, 6) * 2 + 9, 523), 0.5, 'sine', 0.04, 0, 0, sfxBus, 0.003),
   buy: () => { tone(988, 0.07, 'sine', 0.05); tone(1480, 0.1, 'sine', 0.05, 0.07); },
   unlock: () => { [0, 4, 7, 12].forEach((s, i) => { tone(523 * Math.pow(2, s / 12), 0.6, 'sine', 0.04, i * 0.09); }); },
-  error: () => tone(140, 0.15, 'square', 0.04),
+  /** Not allowed: a dull, muted wooden tock. */
+  error: () => { tone(180, 0.08, 'triangle', 0.06, 0, 0, sfxBus, 0.003); noise(0.03, 0.04, 'bandpass', 600, 0, 0, 2, 0.002); },
   info: () => tone(660, 0.05, 'sine', 0.025),
 };
 

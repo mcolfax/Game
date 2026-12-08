@@ -10,6 +10,7 @@
 // Works on every screen, because every interactive element carries a `data-act`.
 
 import { S } from './store';
+import { sfx } from './audio';
 
 // (The pack reveal's skip layer covers the whole window while it plays; it is not a button to land the highlight on.)
 const FOCUSABLE = '[data-act]:not([disabled]):not(.overlay):not([data-act="close-bg"]):not(.pk-skipper)';
@@ -66,7 +67,7 @@ function paint(announce = false): void {
   }
   if (el) {
     el.classList.add('pad-focus');
-    if (announce) el.dispatchEvent(new CustomEvent('padfocus', { bubbles: true })); // the title screen's Moon reacts to pad moves
+    if (announce) { el.dispatchEvent(new CustomEvent('padfocus', { bubbles: true })); sfx.menu(); } // the title screen's Moon reacts to pad moves
     // Only follow the highlight when the player moved it. The default highlight (a sheet's "Got it" button sits at the
     // bottom of a long one) and re-renders must not scroll a sheet away from its top.
     if (announce) el.scrollIntoView({ block: 'nearest', inline: 'nearest' });

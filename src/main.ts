@@ -42,6 +42,11 @@ import { coachHtml, tutAdvance, tutEvent, tutNext, tutHighlight, startLesson } f
 import { tipContent } from './ui/components';
 import { initInputSensing } from './ui/input';
 import { playTally } from './ui/tally';
+import { captureBurn, playBurn } from './ui/burn-fx';
+import { ditherWipe, dropTile, endingScene, wipeBusy } from './ui/scene-fx';
+import { flapReroll, rerollBusy } from './ui/market-fx';
+import { holdRects, releaseRects, rectOf } from './ui/rects';
+import { prepareTallyFx, hopLine, hitStop, collidePlates, rollText, fireTier, setFire, endFire, coinsToPurse, setPlate, FIRE_TIERS } from './ui/tally-fx';
 import { initGamepad, padAfterRender } from './ui/gamepad';
 import { startMarketSwirl } from './ui/swirl';
 import { runBoot, hideBoot, runStudio } from './ui/boot';
@@ -635,7 +640,9 @@ function placeAt(cell: number, tileId?: number) {
   tutEvent('place');
   if (r.grid[cell]?.spirit) sfx.gold(); else sfx.place();
   render();
-  $(`[data-lcell="${cell}"] .tile`)?.classList.add('drop');
+  // Full motion: the tile drops in with weight and squashes; otherwise the plain pop.
+  const placed = $<HTMLElement>(`[data-lcell="${cell}"] .tile`);
+  if (!dropTile(placed)) placed?.classList.add('drop');
   let k = 0;
   r.grid.forEach((t, i) => {
     const b = before[i];
@@ -659,12 +666,14 @@ function doBurn() {
   const idxs = S.ui.selected.map((id) => r.hand.findIndex((t) => t.id === id)).filter((i) => i >= 0);
   const sweepers = r.grid.map((t) => (t?.spirit ? t.spirit.n : -1));
   const goldBefore = r.gold;
+  const ghosts = captureBurn(idxs.map((i) => r.hand[i].id)); // copies to burn away once the hand is redrawn
   if (!burn(r, idxs)) { sfx.error(); return; }
   S.ui.selected = [];
   tutEvent('burn');
   sfx.burn();
   S.ui.justSpent = 'b';
   render();
+  playBurn(ghosts);
   r.grid.forEach((t, i) => { if (t?.spirit && sweepers[i] >= 0 && t.spirit.n > sweepers[i]) growFx($(`[data-lcell="${i}"]`), t.spirit.n - sweepers[i], 1); });
   if (goldBefore > r.gold) tollFx($('#gold'), $('.boss .bg') ?? $('.hour-card'), goldBefore - r.gold);
 }
@@ -673,7 +682,7 @@ function doBurn() {
 
 function popup(el: Element | null, text: string, tone: string) {
   if (!el) return;
-  const r = el.getBoundingClientRect();
+  const r = rectOf(el);
   const p = document.createElement('div');
   p.className = `pop tone-${tone}`;
   p.textContent = text;
@@ -744,6 +753,7 @@ function playEvent(ev: ScoreEvent, i: number) {
     }
     bump($('[data-act="patterns"]'), 'flash');
     traceLine(ev.lineId, 320 / S.ui.speed);
+    hopLine(LINE_CELLS[ev.lineId], Math.max(240, Math.min(700, (320 / S.ui.speed) * 1.8)));
     sfx.line(i % 12);
   } else {
     const target = ev.trinketUid !== undefined ? $(`[data-trinket="${ev.trinketUid}"]`)
@@ -760,9 +770,11 @@ function playEvent(ev: ScoreEvent, i: number) {
     if (ev.text === 'Shattered!') { sfx.shatter(); shake(5); glassFx(target); }
     specialFx(ev, target, chipsEl, multEl, sp);
     if (ev.tone === 'xmult') {
+      // Hit-stop: the source flashes white and the screen holds for a moment, then the hit lands.
       const x = Number(/×([\d.]+)/.exec(ev.text)?.[1] ?? 1.5);
-      shake(3 + x * 2);
-      hitPulse(multEl, 'slam');
+      hitStop(target?.querySelector('.tile') ?? target);
+      sfx.hitstop();
+      setTimeout(() => { shake(3 + x * 2); hitPulse(multEl, 'slam'); sfx.xmult(/×([2-9]|1\d)/.test(ev.text)); }, 90);
     }
     if (ev.trinketUid !== undefined) {
       bump(target, 'jiggle');
@@ -776,12 +788,12 @@ function playEvent(ev: ScoreEvent, i: number) {
     else if (ev.cell !== undefined) bump(target?.querySelector('.tile') ?? null, 'ping');
     if (ev.tone === 'chips') sfx.chips(i % 15);
     else if (ev.tone === 'mult') sfx.mult(i % 15);
-    else if (ev.tone === 'xmult') sfx.xmult(/×([2-9]|1\d)/.test(ev.text));
+    else if (ev.tone === 'xmult') { /* sounds with the hit-stop above */ }
     else if (ev.tone === 'gold') sfx.gold();
     else sfx.info();
   }
-  if (chipsEl) { chipsEl.textContent = fmt(ev.chips); if (ev.tone === 'chips' || ev.tone === 'pattern') bump(chipsEl); }
-  if (multEl) { multEl.textContent = fmt(ev.mult); if (ev.tone !== 'chips') bump(multEl); }
+  if (chipsEl) { setPlate(chipsEl, fmt(ev.chips)); if (ev.tone === 'chips' || ev.tone === 'pattern') bump(chipsEl); }
+  if (multEl) { setPlate(multEl, fmt(ev.mult)); if (ev.tone !== 'chips') bump(multEl); }
   // The debt scale takes the running Tally as it builds: its beam levels and gold lands in the left pan.
   const run = S.run;
   if (run && ev.tone !== 'info') {
@@ -790,12 +802,18 @@ function playEvent(ev: ScoreEvent, i: number) {
     scaleSet((run.score + now) / Math.max(1, run.target), false, now > was);
     if (now > was) scaleFeed(ev.tone === 'chips' || ev.tone === 'pattern' ? chipsEl : multEl, Math.max(1, Math.min(3, Math.ceil(((now - was) / Math.max(1, run.target)) * 12))));
   }
-  // On fire: this Tally alone already pays what is left of the hour.
-  if (!tallyFx.ablaze && tallyFx.need > 0 && ev.chips * ev.mult >= tallyFx.need) {
-    tallyFx.ablaze = true;
-    $('.cm')?.classList.add('ablaze');
-    sfx.fire();
-    shake(4);
+  // The fire under the plates climbs through its tiers as the Tally grows: Smoulder at half of what is still owed,
+  // Flame once this Tally alone pays it (on fire), then Blaze at twice and Moonfire at four times.
+  const tier = tallyFx.need > 0 ? fireTier((ev.chips * ev.mult) / tallyFx.need) : -1;
+  if (tier >= 0 && setFire(tier)) {
+    // setFire is true when the tier rises: each tier gets a longer, brighter whoosh.
+    sfx.fire(tier);
+    if (tier >= 1 && !tallyFx.ablaze) {
+      tallyFx.ablaze = true;
+      $('.cm')?.classList.add('ablaze');
+      shake(4);
+    }
+    if (tier >= 2) callout($('.cm'), `${FIRE_TIERS[tier].name}!`, tier === 3 ? 'rar-legendary' : 'rar-rare');
   }
 }
 
@@ -885,6 +903,8 @@ async function doTally() {
   // with the score animation for the same thread.
   document.documentElement.classList.add('tallying');
   render();
+  holdRects(); // nothing is redrawn until the Tally ends: measure the targets once
+  prepareTallyFx();
   const res: ScoreResult = scoreTally(r);
   const sp = S.ui.speed;
   tallyFx.called.clear();
@@ -920,8 +940,10 @@ async function doTally() {
   document.querySelectorAll('.lit').forEach((e) => e.classList.remove('lit'));
   const totalEl = $('#cmTotal');
   const ratio = res.total / Math.max(1, r.target - r.score);
+  // Chips and Mult collide, and the total rolls out of the join on digit reels.
+  if (res.events.length) { await collidePlates(); sfx.collide(); }
   if (totalEl) {
-    totalEl.textContent = `= ${fmt(res.total)}`;
+    rollText(totalEl, '= ', res.total, 450 / sp);
     totalEl.classList.toggle('big', ratio >= 1);
     totalEl.classList.toggle('huge', ratio >= 3);
     bump(totalEl, 'show');
@@ -951,9 +973,11 @@ async function doTally() {
     coinBurst($('#score'), ratio >= 3 ? 24 : 14);
     sfx.paid();
   }
-  if (res.gold) popup($('#gold'), `+$${res.gold}`, 'gold');
-  await sleep((paid ? 900 : 450) / sp);
+  const coinMs = res.gold ? coinsToPurse($('#cmTotal'), $('#gold'), r.gold, res.gold) : 0;
+  await sleep(Math.max((paid ? 900 : 450) / sp, coinMs));
   duckMusic(false);
+  releaseRects();
+  endFire();
   document.documentElement.classList.remove('tallying');
   const owed = Math.max(1, r.target - r.score);
   const goldBefore = r.gold;
@@ -966,6 +990,9 @@ async function doTally() {
     else moonSay(r, tallyKey({ ratio: res.total / owed, hour: r.hour, talliesLeft: r.talliesLeft }));
   }
   tutEvent('tally');
+  // The run is over: the Loom acts it out before the end screen (the sound starts with it).
+  const ending = (r.phase as RunState['phase']) === 'gameover' ? 'loss' : (r.phase as RunState['phase']) === 'victory' ? 'win' : null;
+  if (ending) { if (ending === 'loss') sfx.lose(); else sfx.win(); await endingScene(ending); }
   S.ui.lastTotal = res.total;
   S.ui.justSpent = 't';
   S.ui.animating = false;
@@ -973,7 +1000,8 @@ async function doTally() {
   if (tollPaid > 0) tollFx($('#gold'), $('.boss .bg') ?? $('.hour-card'), tollPaid);
   const phase = r.phase as RunState['phase'];
   if (phase === 'reward') sfx.win();
-  else if (phase === 'gameover') sfx.lose();
+  else if (phase === 'gameover' && !ending) sfx.lose();
+  else if (phase === 'play') sfx.dawn((r.talliesMax ?? r.talliesLeft) - r.talliesLeft - 1);
 }
 
 // ---------------------------------------------------------------- actions
@@ -1100,15 +1128,22 @@ function act(name: string, el: HTMLElement, e: Event) {
     case 'burn': doBurn(); break;
     case 'tally': void doTally(); break;
     case 'collect': {
-      if (!r) break;
+      if (!r || wipeBusy() || S.ui.animating) break;
       const wasBoss = r.hour === 2;
       collectReward(r);
       resetFortuneUi();
       tutEvent('collect');
-      if (r.phase === 'shop') { if (wasBoss) sfx.gold(); else sfx.buy(); }
-      else if (r.phase === 'gameover') sfx.lose();
-      else if (r.phase === 'victory') sfx.win();
-      render();
+      const end = r.phase as RunState['phase'];
+      if (end === 'shop') {
+        // The Loom gives way to the Night Market through a dither wipe.
+        void ditherWipe(() => { if (wasBoss) sfx.gold(); else sfx.buy(); render(); });
+      } else if (end === 'gameover' || end === 'victory') {
+        // The run ends here (the last tithe paid, or not): the receipt clears and the Loom acts it out first.
+        S.ui.animating = true;
+        document.querySelector('.sheet.reward')?.closest('.overlay')?.remove();
+        if (end === 'gameover') sfx.lose(); else sfx.win();
+        void endingScene(end === 'gameover' ? 'loss' : 'win').then(() => { S.ui.animating = false; render(); });
+      } else render();
       break;
     }
     // ---- market
@@ -1135,7 +1170,13 @@ function act(name: string, el: HTMLElement, e: Event) {
       break;
     case 'spirit-slot': S.ui.openSpirit = S.ui.openSpirit === Number(el.dataset.id) ? -1 : Number(el.dataset.id); sfx.select(); render(); break;
     case 'trinket': S.ui.openTrinket = S.ui.openTrinket === Number(el.dataset.uid) ? -1 : Number(el.dataset.uid); render(); break;
-    case 'reroll': S.ui.ware = null; if (r && reroll(r)) { sfx.buy(); merchantSay(r.rerollCost >= 4 ? 'rerollDear' : 'reroll'); } else sfx.error(); render(); break;
+    case 'reroll':
+      if (rerollBusy()) break;
+      S.ui.ware = null;
+      // The stalls flip over like a departures board (market-fx.ts); a reroll you cannot pay for just buzzes.
+      if (r && r.phase === 'shop' && r.gold >= r.rerollCost) void flapReroll(() => { if (reroll(r)) { sfx.reroll(); merchantSay(r.rerollCost >= 4 ? 'rerollDear' : 'reroll'); } else sfx.error(); render(); });
+      else { if (r && reroll(r)) { sfx.reroll(); merchantSay(r.rerollCost >= 4 ? 'rerollDear' : 'reroll'); } else sfx.error(); render(); }
+      break;
     case 'skip-round': {
       const msg = r && !S.ui.animating ? skipRound(r) : false;
       if (msg) { sfx.unlock(); toast(`<b>Round skipped</b> ${msg}`, 'ability', 2600); S.ui.selected = []; } else sfx.error();
@@ -1171,7 +1212,7 @@ function act(name: string, el: HTMLElement, e: Event) {
     }
     case 'pack-skip-anim': skipReveal(); render(); break;
     case 'pack-skip': if (r) { S.ui.packOpt = -1; closePack(r); merchantSay('packSkip'); resetFortuneUi(); tutEvent('pack'); render(); } break;
-    case 'leave': if (r) { S.ui.ware = null; resetFortuneUi(); leaveShop(r); if (r.reckoning) moonSay(r, roundOpenKey(r.hour)); tutEvent('leave'); S.ui.selected = []; S.ui.lastTotal = null; sfx.place(); render(); } break;
+    case 'leave': if (r && !wipeBusy()) void ditherWipe(() => { S.ui.ware = null; resetFortuneUi(); leaveShop(r); if (r.reckoning) moonSay(r, roundOpenKey(r.hour)); tutEvent('leave'); S.ui.selected = []; S.ui.lastTotal = null; if (activeBoss(r)) sfx.collector(); else sfx.place(); render(); }); break;
     // ---- modals & settings
     case 'bag': S.ui.modal = 'bag'; render(); break;
     case 'bag-view': S.ui.bagView = el.dataset.id as 'remaining' | 'all'; render(); break;
