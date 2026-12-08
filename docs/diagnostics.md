@@ -35,6 +35,10 @@ No names, no typed text: only ids, screens and timings.
   The shipped publishable key can only INSERT (row-level security, no read, no update); only the developer's login reads.
   Players can turn it off in Settings → Sound & play → *Send crash reports* (on by default). Code: `src/ui/diag-remote.ts`;
   the app's CSP allows only that host (`src-tauri/tauri.conf.json`). Needs a new desktop release to take effect.
+  Size: the table refuses a `rec` over 24,000 bytes as stored (checked before compression) and caps each text column, so the
+  public key can't fill it with big rows. Records are made under 16 KB of JSON (`fitRecord` in `diag.ts` keeps the newest
+  crumbs and clips detail, context and environment, marking the record `clipped`); real ones are under 2 KB. If the table
+  still refuses one, the sender retries once with only what identifies it.
 - **Everywhere:** the last 100 records are kept on the device (`localStorage` key `dttm_diag_v1`). In dev, or any build opened
   with `?e2e`, `__dttm.diagReport()` returns them as JSON. Without the setting on, or offline, desktop records stay on the machine (offline ones are retried).
 
