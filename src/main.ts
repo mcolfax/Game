@@ -43,6 +43,7 @@ import { tipContent } from './ui/components';
 import { initInputSensing } from './ui/input';
 import { playTally } from './ui/tally';
 import { captureBurn, playBurn } from './ui/burn-fx';
+import { ditherWipe, endingScene, wipeBusy } from './ui/scene-fx';
 import { flapReroll, rerollBusy } from './ui/market-fx';
 import { holdRects, releaseRects, rectOf } from './ui/rects';
 import { prepareTallyFx, hopLine, hitStop, collidePlates, rollText, fireTier, setFire, endFire, coinsToPurse, setPlate, FIRE_TIERS } from './ui/tally-fx';
@@ -987,6 +988,9 @@ async function doTally() {
     else moonSay(r, tallyKey({ ratio: res.total / owed, hour: r.hour, talliesLeft: r.talliesLeft }));
   }
   tutEvent('tally');
+  // The run is over: the Loom acts it out before the end screen (the sound starts with it).
+  const ending = (r.phase as RunState['phase']) === 'gameover' ? 'loss' : (r.phase as RunState['phase']) === 'victory' ? 'win' : null;
+  if (ending) { if (ending === 'loss') sfx.lose(); else sfx.win(); await endingScene(ending); }
   S.ui.lastTotal = res.total;
   S.ui.justSpent = 't';
   S.ui.animating = false;
@@ -994,7 +998,7 @@ async function doTally() {
   if (tollPaid > 0) tollFx($('#gold'), $('.boss .bg') ?? $('.hour-card'), tollPaid);
   const phase = r.phase as RunState['phase'];
   if (phase === 'reward') sfx.win();
-  else if (phase === 'gameover') sfx.lose();
+  else if (phase === 'gameover' && !ending) sfx.lose();
   else if (phase === 'play') sfx.dawn((r.talliesMax ?? r.talliesLeft) - r.talliesLeft - 1);
 }
 
@@ -1122,15 +1126,22 @@ function act(name: string, el: HTMLElement, e: Event) {
     case 'burn': doBurn(); break;
     case 'tally': void doTally(); break;
     case 'collect': {
-      if (!r) break;
+      if (!r || wipeBusy() || S.ui.animating) break;
       const wasBoss = r.hour === 2;
       collectReward(r);
       resetFortuneUi();
       tutEvent('collect');
-      if (r.phase === 'shop') { if (wasBoss) sfx.gold(); else sfx.buy(); }
-      else if (r.phase === 'gameover') sfx.lose();
-      else if (r.phase === 'victory') sfx.win();
-      render();
+      const end = r.phase as RunState['phase'];
+      if (end === 'shop') {
+        // The Loom gives way to the Night Market through a dither wipe.
+        void ditherWipe(() => { if (wasBoss) sfx.gold(); else sfx.buy(); render(); });
+      } else if (end === 'gameover' || end === 'victory') {
+        // The run ends here (the last tithe paid, or not): the receipt clears and the Loom acts it out first.
+        S.ui.animating = true;
+        document.querySelector('.sheet.reward')?.closest('.overlay')?.remove();
+        if (end === 'gameover') sfx.lose(); else sfx.win();
+        void endingScene(end === 'gameover' ? 'loss' : 'win').then(() => { S.ui.animating = false; render(); });
+      } else render();
       break;
     }
     // ---- market
@@ -1199,7 +1210,7 @@ function act(name: string, el: HTMLElement, e: Event) {
     }
     case 'pack-skip-anim': skipReveal(); render(); break;
     case 'pack-skip': if (r) { S.ui.packOpt = -1; closePack(r); merchantSay('packSkip'); resetFortuneUi(); tutEvent('pack'); render(); } break;
-    case 'leave': if (r) { S.ui.ware = null; resetFortuneUi(); leaveShop(r); if (r.reckoning) moonSay(r, roundOpenKey(r.hour)); tutEvent('leave'); S.ui.selected = []; S.ui.lastTotal = null; sfx.place(); render(); } break;
+    case 'leave': if (r && !wipeBusy()) void ditherWipe(() => { S.ui.ware = null; resetFortuneUi(); leaveShop(r); if (r.reckoning) moonSay(r, roundOpenKey(r.hour)); tutEvent('leave'); S.ui.selected = []; S.ui.lastTotal = null; sfx.place(); render(); }); break;
     // ---- modals & settings
     case 'bag': S.ui.modal = 'bag'; render(); break;
     case 'bag-view': S.ui.bagView = el.dataset.id as 'remaining' | 'all'; render(); break;

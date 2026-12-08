@@ -18,7 +18,7 @@ export function startLoomBackground(): void {
   const still = { get matches() { return reducedMotion(); } };
 
   let H = 0, img: ImageData, buf: Uint32Array;
-  let key = '', renderer: LoomRenderer | null = null;
+  let key = '', renderer: LoomRenderer | null = null, dawn = -1;
   function size() {
     H = Math.max(60, Math.round((W * innerHeight) / Math.max(1, innerWidth)));
     cv.width = W; cv.height = H;
@@ -39,6 +39,8 @@ export function startLoomBackground(): void {
       const fresh = k !== key;
       key = k;
       renderer = makeRenderer(sceneFor(el.dataset.scene || null, Number(el.dataset.night) || 1), W, H);
+      dawn = Number(el.dataset.dawn) || 0;
+      renderer.setDawn(dawn, true);
       last = -1e9;
       if (fresh) { // fade the new scene in rather than cutting to it
         cv.style.transition = 'none'; cv.style.opacity = '0';
@@ -46,6 +48,9 @@ export function startLoomBackground(): void {
         cv.style.transition = ''; cv.style.opacity = '';
       }
     }
+    // Dawn creeps in as the round's Tallies are used (a still frame just redraws at the new colour).
+    const d = Number(el.dataset.dawn) || 0;
+    if (d !== dawn) { dawn = d; renderer.setDawn(d, still.matches); if (still.matches) last = -1e9; }
     if (still.matches && last > 0) return IDLE;
     if (last > 0 && document.documentElement.classList.contains('tallying')) return IDLE; // hold the frame while the score plays
     if (now - last < 1000 / FPS) return Math.max(4, 1000 / FPS - (now - last));

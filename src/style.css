@@ -2677,3 +2677,6 @@ html.stage-small .hour-card .boss p { display: -webkit-box; -webkit-box-orient: 
 .pscale.broke.settled .ps-arm, .pscale.broke.settled .ps-pan { animation: none; display: none; }
 .pscale.broke.settled::after { display: none; }
 @media (max-width: 640px) { .mini-loom { --cs: 28px; } }
+
+/* Dither wipe between the Night Market and the Loom (src/ui/scene-fx.ts): a low-res canvas scaled up with hard edges. */
+.wipe { position: fixed; inset: 0; width: 100%; height: 100%; z-index: 9000; image-rendering: pixelated; pointer-events: auto; }
