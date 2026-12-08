@@ -61,13 +61,24 @@
       "about": "The playable game, hosted as an artifact. docs/diagnostics.md refers to it by this slug."
     },
     {
+      "title": "Motion maybes",
+      "slug": "f61d14e7-db31-4e18-82f2-439536f974a7",
+      "url": "https://claude.ai/artifact/XPgrM4jQqjGmZNK6BsEbFC",
+      "date": "2026-12-08",
+      "area": "sound",
+      "kind": "page",
+      "about": "Follow-up to the motion ideas board: three takes on each idea voted Maybe, each playing live, to pick one or skip the idea. Round two keeps Drop and squash for tile placement and offers fresh takes on the other six.",
+      "repo": "docs/design/motion-maybes.html"
+    },
+    {
       "title": "Sound effects ideas",
       "slug": "a32ddc16-b7c4-4f3c-9438-79cbc2cc1f2e",
       "url": "https://claude.ai/artifact/M9hnh67sCvYxStkmDptgbP",
       "date": "2026-12-08",
       "area": "sound",
       "kind": "page",
-      "about": "Listening board: each moment (placing tiles, scoring, the payout receipt, the market, the Moon, menus) has its current sound beside new options, synthesized live. Pick one per moment, play a whole Tally with your picks and copy the list."
+      "about": "Listening board: each moment (placing tiles, scoring, the payout receipt, the market, the Moon, menus) has its current sound beside new options, synthesized live. Pick one per moment, play a whole Tally with your picks and copy the list.",
+      "repo": "docs/design/sound-ideas.html"
     },
     {
       "title": "Motion & visuals ideas",
@@ -76,7 +87,8 @@
       "date": "2026-12-07",
       "area": "sound",
       "kind": "page",
-      "about": "27 animation and visual ideas, each with a small live demo: scoring juice, tile placement, the market, the Moon, screen transitions and the effects engine. Vote yes, maybe or skip and copy your picks."
+      "about": "27 animation and visual ideas, each with a small live demo: scoring juice, tile placement, the market, the Moon, screen transitions and the effects engine. Vote yes, maybe or skip and copy your picks.",
+      "repo": "docs/design/motion-ideas.html"
     },
     {
       "title": "Special item Tally effects: round 3",
