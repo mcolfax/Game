@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { BOSSES } from '../src/game/bosses';
-import { COLLECTOR_SCENES, makeRenderer, sceneFor } from '../src/ui/loom-scenes';
+import { COLLECTOR_SCENES, MARKET_SWIRL, makeRenderer, makeSwirlRenderer, sceneFor } from '../src/ui/loom-scenes';
 
 describe('loom background scenes', () => {
   it('has a scene for every Collector, and none for ids that do not exist', () => {
@@ -13,6 +13,17 @@ describe('loom background scenes', () => {
     expect(early.field).toBe('loom');
     expect(late.pal).not.toEqual(early.pal);
     expect(sceneFor('nobody', 3).field).toBe('loom');
+  });
+
+  it("the market swirl's own JS loop draws exactly what the shared renderer (and so the GPU) draws", () => {
+    for (const [w, h] of [[240, 150], [240, 427], [97, 61]]) {
+      const shared = makeRenderer(MARKET_SWIRL, w, h), own = makeSwirlRenderer(w, h);
+      const a = new Uint32Array(w * h), b = new Uint32Array(w * h);
+      for (const t of [0, 2000, 2911.5, 31337.25]) {
+        shared.draw(a, t); own.draw(b, t);
+        expect(b).toEqual(a);
+      }
+    }
   });
 
   it('renders every scene into opaque pixels at landscape and portrait sizes, at any time', () => {

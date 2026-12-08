@@ -3,7 +3,7 @@
 import type { RunState } from './types';
 import { BOSS_BY_ID } from './bosses';
 import { betterDaily, dailyResult, type DailyResult } from './daily';
-import { RUN_VERSION } from './run';
+import { RUN_VERSION, relinkTiles } from './run';
 import { DEBTS, baseMods } from './satchels';
 import { accrueInterest, migrateLedger } from './ledger';
 import { evaluateUnlocks, unlockGlyph, unlockName, type UnlockDef, type UnlockKind } from './unlocks';
@@ -120,8 +120,19 @@ export function loadProfile(): Profile {
   }
 }
 
+/**
+ * What each key last held when this page wrote it. The game saves the profile and the run after every change it draws,
+ * and most draws (picking a tile, opening a description) change neither: those skip the storage write. Serializing is
+ * cheap; the write is the part that reaches the disk (and, in the desktop app, crosses to another process).
+ */
+const written = new Map<string, string>();
+function store(key: string, value: string): void {
+  if (written.get(key) === value) return;
+  try { localStorage.setItem(key, value); written.set(key, value); } catch { written.delete(key); }
+}
+
 export function saveProfile(p: Profile): void {
-  try { localStorage.setItem(PROFILE_KEY, JSON.stringify(p)); } catch { /* ignore */ }
+  store(PROFILE_KEY, JSON.stringify(p));
 }
 
 export function markSeen(p: Profile, kind: keyof Profile['seen'], id: string): boolean {
@@ -202,7 +213,7 @@ export function recordRunEnd(p: Profile, run: RunState): UnlockNote[] {
 }
 
 export function saveRun(run: RunState): void {
-  try { localStorage.setItem(RUN_KEY, JSON.stringify(run)); } catch { /* ignore */ }
+  store(RUN_KEY, JSON.stringify(run));
 }
 
 export function loadRun(): RunState | null {
@@ -229,13 +240,15 @@ export function loadRun(): RunState | null {
     run.stats.hours ??= [];
     run.stats.best ??= null;
     run.stats.death ??= '';
-    return run;
+    // JSON gave the bag and the hand / Loom / piles separate copies of each tile; make them one tile again.
+    return relinkTiles(run);
   } catch {
     return null;
   }
 }
 
 export function clearRun(): void {
+  written.delete(RUN_KEY);
   try { localStorage.removeItem(RUN_KEY); } catch { /* ignore */ }
 }
 

@@ -14,6 +14,61 @@ import { TAGS, TAG_BY_ID } from './tags';
 import { CHALLENGE_BY_ID, challengeOf } from './challenges';
 
 export const RUN_VERSION = 3;
+
+/**
+ * A full copy of a run that shares nothing with it, for scoring "what if" without touching the real one (projectTally).
+ * A run is plain data (objects, arrays, numbers, strings), so this is a plain deep copy, many times quicker than
+ * structuredClone; like it, it keeps shared objects shared (a tile in both the bag and the hand is one tile in the copy).
+ * Anything that is not plain data, should a run ever hold some, is handed to structuredClone.
+ */
+export function copyRun(run: RunState): RunState {
+  return copyPlain(run, new Map()) as RunState;
+}
+function copyPlain(v: unknown, made: Map<object, unknown>): unknown {
+  if (v === null || typeof v !== 'object') return v;
+  const done = made.get(v);
+  if (done !== undefined) return done;
+  if (Array.isArray(v)) {
+    const a: unknown[] = new Array(v.length);
+    made.set(v, a);
+    for (let i = 0; i < v.length; i++) a[i] = copyPlain(v[i], made);
+    return a;
+  }
+  if (Object.getPrototypeOf(v) !== Object.prototype) {
+    const c: unknown = structuredClone(v);
+    made.set(v, c);
+    return c;
+  }
+  const o: Record<string, unknown> = {};
+  made.set(v, o);
+  for (const k of Object.keys(v)) o[k] = copyPlain((v as Record<string, unknown>)[k], made);
+  return o;
+}
+
+/**
+ * A live run holds ONE object per tile: the bag and the hand / Loom / draw and discard piles all point at it, so a Spirit
+ * that grows (spirit.n) or levels up changes everywhere at once. A copy made through JSON (a saved run) gives every
+ * list its own copy instead, and the copies drift apart. This puts the single tile back: each hand / Loom / pile entry
+ * becomes the bag's tile with the same id. During a round (play, reward) the in-play copy is the newest state of the tile
+ * and is copied onto the bag's; between rounds the bag is (Spirit upgrades and sales touch only the bag). Returns the run.
+ */
+export function relinkTiles(run: RunState): RunState {
+  const byId = new Map<number, Tile>();
+  for (const t of run.bag) byId.set(t.id, t);
+  const inPlayWins = run.phase === 'play' || run.phase === 'reward';
+  const one = (t: Tile): Tile => {
+    const b = byId.get(t.id);
+    if (!b || b === t) return t;
+    if (inPlayWins) Object.assign(b, t);
+    return b;
+  };
+  run.hand = run.hand.map(one);
+  run.drawPile = run.drawPile.map(one);
+  run.discard = run.discard.map(one);
+  run.grid = run.grid.map((t) => (t ? one(t) : t));
+  return run;
+}
+
 export const NIGHTS = 8;
 export const HOUR_NAMES = ['Dusk', 'Midnight', 'The Collector'];
 /** The three rounds of the Reckoning. */
