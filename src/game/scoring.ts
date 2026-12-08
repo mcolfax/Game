@@ -3,7 +3,7 @@ import { LINES, PATTERNS, PATTERN_ORDER, evaluateLine, patternValue, plainFaces 
 import { TRINKET_BY_ID } from './trinkets';
 import { SPIRIT_BY_ID, type SpiritDef } from './spirits';
 import { chance } from './rng';
-import { activeBoss, activeTrinkets, isSealed } from './run';
+import { activeBoss, activeTrinkets, isSealed, relinkTiles } from './run';
 import { challengeOf } from './challenges';
 
 export interface ScoreResult {
@@ -232,16 +232,9 @@ export function fmt(n: number): string {
  * make next, so the projection matches unless something else consumes randomness first.
  */
 export function projectTally(run: RunState): ScoreResult {
-  const rng = run.rng.s;
-  const levels = { ...run.levels };
-  const sn = run.bag.map((t) => t.spirit?.n ?? 0);
-  const tn = run.trinkets.map((t) => t.n);
-  const fortunes = [...run.fortunes];
-  const res = scoreTally(run);
-  run.rng.s = rng;
-  run.levels = levels;
-  run.bag.forEach((t, i) => { if (t.spirit) t.spirit.n = sn[i]; });
-  run.trinkets.forEach((t, i) => { t.n = tn[i]; });
-  run.fortunes = fortunes;
-  return res;
+  // Scored on a copy, so nothing a Tally changes (growing Spirits and trinkets, pattern levels, the RNG, Fortunes) can
+  // leak into the real run, whatever new effect is added later. structuredClone keeps shared tiles shared; the JSON
+  // fallback (older WebKit) gets that back from relinkTiles.
+  const copy = typeof structuredClone === 'function' ? structuredClone(run) : relinkTiles(JSON.parse(JSON.stringify(run)) as RunState);
+  return scoreTally(copy);
 }

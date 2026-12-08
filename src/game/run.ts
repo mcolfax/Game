@@ -14,6 +14,31 @@ import { TAGS, TAG_BY_ID } from './tags';
 import { CHALLENGE_BY_ID, challengeOf } from './challenges';
 
 export const RUN_VERSION = 3;
+
+/**
+ * A live run holds ONE object per tile: the bag and the hand / Loom / draw and discard piles all point at it, so a Spirit
+ * that grows (spirit.n) or levels up changes everywhere at once. A copy made through JSON (a saved run) gives every
+ * list its own copy instead, and the copies drift apart. This puts the single tile back: each hand / Loom / pile entry
+ * becomes the bag's tile with the same id. During a round (play, reward) the in-play copy is the newest state of the tile
+ * and is copied onto the bag's; between rounds the bag is (Spirit upgrades and sales touch only the bag). Returns the run.
+ */
+export function relinkTiles(run: RunState): RunState {
+  const byId = new Map<number, Tile>();
+  for (const t of run.bag) byId.set(t.id, t);
+  const inPlayWins = run.phase === 'play' || run.phase === 'reward';
+  const one = (t: Tile): Tile => {
+    const b = byId.get(t.id);
+    if (!b || b === t) return t;
+    if (inPlayWins) Object.assign(b, t);
+    return b;
+  };
+  run.hand = run.hand.map(one);
+  run.drawPile = run.drawPile.map(one);
+  run.discard = run.discard.map(one);
+  run.grid = run.grid.map((t) => (t ? one(t) : t));
+  return run;
+}
+
 export const NIGHTS = 8;
 export const HOUR_NAMES = ['Dusk', 'Midnight', 'The Collector'];
 /** The three rounds of the Reckoning. */
