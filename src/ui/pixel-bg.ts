@@ -2,7 +2,7 @@
 // works, and otherwise in plain JS on a 2D canvas (loom-scenes.ts), the same picture either way. If the GPU path fails at
 // any point (no WebGL, a driver that refuses a shader, a lost context), the canvas is swapped for a plain one and the JS
 // renderer carries on from the next frame.
-import { makeRenderer, type LoomRenderer, type Scene } from './loom-scenes';
+import { dawnEase, makeRenderer, type LoomRenderer, type Scene } from './loom-scenes';
 import { makeGlBackground, type GlBackground } from './loom-gl';
 import { crumb } from './diag';
 
@@ -11,6 +11,8 @@ export interface PixelBg {
   readonly el: HTMLCanvasElement;
   /** Draw `scene` at time `time` (s) at W×H pixels, scaled up to fill the window with hard pixel edges. */
   draw(scene: Scene, W: number, H: number, time: number): void;
+  /** How near dawn the round is, 0..1: the sky creeps there over the next frames drawn, or jumps there with `snap`. */
+  setDawn(k: number, snap?: boolean): void;
   /** While the backdrop is hidden: let go of the GPU canvas's full-window buffers (the next draw sizes it again). */
   sleep(): void;
 }
@@ -38,7 +40,8 @@ export function createPixelBg(className: string, makeJs: (scene: Scene, W: numbe
   // The plain-JS renderer, set up on first use.
   let ctx: CanvasRenderingContext2D | null = null;
   let img: ImageData | null = null, buf: Uint32Array | null = null;
-  let cpu: { scene: Scene; W: number; H: number; r: LoomRenderer } | null = null;
+  let cpu: { scene: Scene; W: number; H: number; r: LoomRenderer; dawn: number } | null = null;
+  const dawn = dawnEase(); // stepped once per frame drawn, whichever renderer draws it
   const useJs = (why: string) => {
     if (gl || !ctx) {
       // A canvas that has had a WebGL context can't give a 2D one: put a fresh canvas in its place, keeping its styling.
@@ -57,12 +60,13 @@ export function createPixelBg(className: string, makeJs: (scene: Scene, W: numbe
   return {
     get el() { return el; },
     draw(scene, W, H, time) {
+      const d = dawn.step();
       if (gl) {
         try {
           const k = Math.min(window.devicePixelRatio || 1, MAX_SIDE / Math.max(1, innerWidth, innerHeight));
           const bw = Math.max(1, Math.round(innerWidth * k)), bh = Math.max(1, Math.round(innerHeight * k));
           if (el.width !== bw || el.height !== bh) { el.width = bw; el.height = bh; }
-          gl.draw(scene, W, H, time);
+          gl.draw(scene, W, H, time, d);
           return;
         } catch (e) {
           useJs(e instanceof Error ? e.message : String(e));
@@ -73,10 +77,12 @@ export function createPixelBg(className: string, makeJs: (scene: Scene, W: numbe
         el.width = W; el.height = H;
         img = ctx.createImageData(W, H); buf = new Uint32Array(img.data.buffer);
       }
-      if (!cpu || cpu.scene !== scene || cpu.W !== W || cpu.H !== H) cpu = { scene, W, H, r: makeJs(scene, W, H) };
+      if (!cpu || cpu.scene !== scene || cpu.W !== W || cpu.H !== H) cpu = { scene, W, H, r: makeJs(scene, W, H), dawn: 0 };
+      if (cpu.dawn !== d) { cpu.dawn = d; cpu.r.setDawn(d, true); }
       cpu.r.draw(buf!, time);
       ctx.putImageData(img, 0, 0);
     },
+    setDawn(k, snap) { dawn.set(k, snap); },
     sleep() {
       if (gl && (el.width > 1 || el.height > 1)) { el.width = 1; el.height = 1; }
     },

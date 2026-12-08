@@ -53,11 +53,13 @@ async function backdropColours(page: Page): Promise<number> {
   }, png);
 }
 
-/** The backdrop alone as it shows on screen, frozen (the reduced-motion still frame, which is always the same moment). */
+/** The backdrop alone as it shows on screen, frozen (the reduced-motion still frame, which is always the same moment),
+ *  three quarters of the way to dawn. */
 async function stillBackdrop(page: Page): Promise<string> {
   await page.evaluate(() => {
     const d = (window as unknown as { __dttm: { S: { ui: { fx: string } } } }).__dttm;
     d.S.ui.fx = 'off';
+    document.querySelector<HTMLElement>('.screen.play')!.dataset.dawn = '0.75'; // most of the way to dawn
     dispatchEvent(new Event('resize')); // the backdrop draws its still frame again
   });
   await page.addStyleTag({ content: HIDE_UI });
@@ -66,14 +68,14 @@ async function stillBackdrop(page: Page): Promise<string> {
 }
 
 describe('pixel backdrops', () => {
-  it('every scene, at every size and moment, looks the same drawn on the GPU as drawn in JS', async () => {
+  it('every scene, at every size, moment and hour of dawn, looks the same drawn on the GPU as drawn in JS', async () => {
     const page = await playPage({ init: GPU });
     const res = await page.evaluate(() => {
       type Sc = { field: string };
       const { bg } = (window as unknown as { __dttm: { bg: {
         sceneFor: (id: string | null, night: number) => Sc; COLLECTOR_SCENES: Record<string, Sc>; MARKET_SWIRL: Sc;
-        makeRenderer: (s: Sc, W: number, H: number) => { draw: (buf: Uint32Array, t: number) => void };
-        makeGlBackground: (c: HTMLCanvasElement, o: { allowSoftware: boolean }) => { draw: (s: Sc, W: number, H: number, t: number) => void; read: () => Uint8Array } | null;
+        makeRenderer: (s: Sc, W: number, H: number) => { draw: (buf: Uint32Array, t: number) => void; setDawn: (k: number, snap?: boolean) => void };
+        makeGlBackground: (c: HTMLCanvasElement, o: { allowSoftware: boolean }) => { draw: (s: Sc, W: number, H: number, t: number, dawn?: number) => void; read: () => Uint8Array } | null;
       } } }).__dttm;
       const gl = bg.makeGlBackground(document.createElement('canvas'), { allowSoftware: true });
       if (!gl) return null;
@@ -83,12 +85,14 @@ describe('pixel backdrops', () => {
         const W = sc.field === 'swirl' ? 240 : 320;
         for (const H of [Math.round(W * 0.625), Math.round(W * 1.78)]) { // a wide window and a phone held upright
           let worst = 0, total = 0;
-          const times = [0, 1000, 1733.37, 2000, 2911.5];
-          for (const t of times) {
-            const buf = new Uint32Array(W * H);
-            bg.makeRenderer(sc, W, H).draw(buf, t);
+          // Each moment with its own dawn (the sky warming as the Tallies run out), and the cycling lights at all 4 steps.
+          const times = [0, 1000.2, 1733.37, 2000.37, 2911.5, 1000.5], dawns = [0, 0.37, 1, 0.62, 0.15, 0.85];
+          for (const [k, t] of times.entries()) {
+            const buf = new Uint32Array(W * H), r = bg.makeRenderer(sc, W, H);
+            r.setDawn(dawns[k], true);
+            r.draw(buf, t);
             const js = new Uint8Array(buf.buffer);
-            gl.draw(sc, W, H, t);
+            gl.draw(sc, W, H, t, dawns[k]);
             const gp = gl.read();
             let diff = 0;
             for (let i = 0; i < W * H * 4; i += 4) {

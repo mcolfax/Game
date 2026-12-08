@@ -114,6 +114,58 @@ describe('patching the page instead of rebuilding it', () => {
     expect(out.othersKept).toBe(4);
   });
 
+  it('an effect that finished holding its end pose lets go of it at a redraw that keeps its element; one still playing carries on', async () => {
+    const page = await title();
+    await play(page);
+    const out = await page.evaluate(async () => {
+      const d = (window as unknown as { __dttm: D }).__dttm;
+      d.render();
+      const loom = document.querySelector<HTMLElement>('.board .loom')!, panel = document.querySelector<HTMLElement>('.panel.right')!;
+      const held = loom.animate([{ opacity: 1 }, { opacity: 0.2 }], { duration: 20, fill: 'forwards' });
+      await held.finished;
+      const playing = panel.animate([{ transform: 'none' }, { transform: 'translateY(2px)' }], { duration: 5000 });
+      const during = getComputedStyle(loom).opacity;
+      document.querySelectorAll<HTMLElement>('.tile.in-hand')[2].click(); // a pick: the round redraws (a redraw that changes
+      await new Promise((r) => setTimeout(r, 100)); //                     nothing leaves the screen alone, as it always did)
+      return { kept: loom.isConnected && panel.isConnected, during, after: getComputedStyle(loom).opacity, playing: playing.playState };
+    });
+    // (a rebuild dropped both with the old elements; the one still playing is the in-place update's gain)
+    expect(out).toEqual({ kept: true, during: '0.2', after: '1', playing: 'running' });
+  });
+
+  it('after a Tally with every effect (the fire, the rolling total, the coins), the round redraws exactly as a fresh build', async () => {
+    const page = await title();
+    await play(page);
+    for (let k = 0; k < 3; k++) { await page.click('[data-act="hand"]'); await page.click('[data-act="cell"]:not(.filled)'); }
+    // A tiny debt: the plates go up in Moonfire, the total rolls, the gold flies to the purse, and the hour is paid.
+    await poke(page, 'const r = d.S.run; r.target = r.score + 1; d.S.ui.fx = "full"; d.S.ui.speed = 3');
+    await page.click('[data-act="tally"]');
+    await page.waitForSelector('.cm-fire', { timeout: 20_000 });
+    await page.waitForFunction(() => {
+      const d = (window as unknown as { __dttm: D }).__dttm;
+      return !d.S.ui.animating && d.S.run?.phase === 'reward';
+    }, null, { timeout: 30_000 });
+    const out = await page.evaluate(async () => {
+      const d = (window as unknown as { __dttm: D }).__dttm;
+      const app = document.getElementById('app')!;
+      const settle = async () => { d.render(); await new Promise((r) => setTimeout(r, 300)); }; // (and let the text fitting run)
+      const screen = () => {
+        const s = app.querySelector('.screen.play')!.cloneNode(true) as HTMLElement;
+        s.querySelectorAll('.overlay').forEach((o) => o.remove()); // (the receipt plays on its own clock)
+        return s.outerHTML.replace(/\bmp\d+c\b/g, 'mpc');
+      };
+      const leftovers = app.querySelectorAll('.cm-fire, [data-fire], .reel').length;
+      await settle();
+      const patched = screen();
+      app.innerHTML = '';
+      await settle(); // drawn into an empty page: a fresh build
+      return { leftovers, same: patched === screen(), size: patched.length };
+    });
+    expect(out.leftovers).toBe(0);
+    expect(out.size).toBeGreaterThan(2000);
+    expect(out.same).toBe(true);
+  });
+
   it('newly dealt tiles still come in with the deal animation', async () => {
     const page = await title();
     await play(page);

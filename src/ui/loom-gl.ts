@@ -7,12 +7,13 @@
 // nearest-neighbour sampling inside GL, so the pixels stay hard-edged on every browser engine (some ignore CSS
 // `image-rendering: pixelated` on a WebGL canvas). Each field below mirrors its JS twin in loom-scenes.ts line for line;
 // tests/e2e/backgrounds.e2e.ts checks that the two agree.
-import { CRATERS, drawParticles, hex, penaltyGap, skylineAt, type FieldKind, type Scene } from './loom-scenes';
+import { CRATERS, DAWN_BANDS, dawnPalette, drawParticles, lightStep, penaltyGap, skylineAt, type FieldKind, type Scene } from './loom-scenes';
 
 /** Draws scenes onto one canvas. Throws if the GPU path fails at any point (the caller then falls back to plain JS). */
 export interface GlBackground {
-  /** Draw `scene` at time `time` (seconds, before the scene's speed) at W×H pixels, scaled up to fill the canvas. */
-  draw(scene: Scene, W: number, H: number, time: number): void;
+  /** Draw `scene` at time `time` (seconds, before the scene's speed) at W×H pixels, scaled up to fill the canvas, with
+   *  the sky `dawn` (0..1) of the way to dawn. */
+  draw(scene: Scene, W: number, H: number, time: number, dawn?: number): void;
   /** The last frame's pixels at W×H (row 0 at the top, RGBA), for tests. */
   read(): Uint8Array;
 }
@@ -21,7 +22,8 @@ const PRELUDE = `
 precision highp float;
 uniform vec2 uSize;
 uniform float uT;
-uniform vec3 uPal0, uPal1, uPal2, uPal3, uPal4;
+uniform sampler2D uPal; // one row per dawn band: the 5 colours, then the 4 shades the lights cycle through (dawnPalette)
+uniform float uStep, uLights; // the lights' step this frame (0..3); 0 for a scene without lights
 uniform vec4 uO0, uO1, uO2;
 uniform vec2 uBlob[6];
 uniform sampler2D uTab; // a static lookup table worked out in JS (see tableFor)
@@ -196,7 +198,11 @@ void main() {
   float r = sqrt(u * u + v * v), th = at2(v, u);
   float l = clamp(floor(field(u, v, r, th, uT, x, y) * 5.0), 0.0, 4.0);
   if (r > 1.05 && l > 0.0) l -= 1.0; // darker corners
-  gl_FragColor = vec4(l < 0.5 ? uPal0 : l < 1.5 ? uPal1 : l < 2.5 ? uPal2 : l < 3.5 ? uPal3 : uPal4, 1.0);
+  // The dawn band, floor(y / H * ${DAWN_BANDS}) as in JS: the half pixel keeps a rounding error from crossing a band edge.
+  float band = min(${f(DAWN_BANDS - 1)}, floor((y * ${f(DAWN_BANDS)} + 0.5) / H));
+  // The brightest colour cycles through 4 shades, along diagonal bands (phaseOf: ((x + (y >> 1)) >> 1) & 3).
+  float col = l > 3.5 && uLights > 0.5 ? 5.0 + mod(floor((x + floor(y * 0.5)) * 0.5) - uStep + 4.0, 4.0) : l;
+  gl_FragColor = vec4(texture2D(uPal, vec2((col + 0.5) / 9.0, (band + 0.5) / ${f(DAWN_BANDS)})).rgb, 1.0);
 }`;
 }
 
@@ -321,7 +327,21 @@ export function makeGlBackground(cv: HTMLCanvasElement, opts: { allowSoftware?: 
     return target;
   };
 
-  const rgb01 = (c: string) => hex(c).map((n) => n / 255);
+  // The colours: one row per dawn band (5 colours, then the lights' 4 shades), worked out by the JS renderer's own code.
+  const palTex = texture(9, DAWN_BANDS, g.RGBA, null);
+  let palOf: { scene: Scene; dawn: number } | null = null;
+  const palette = (scene: Scene, dawn: number) => {
+    g.bindTexture(g.TEXTURE_2D, palTex);
+    if (palOf && palOf.scene === scene && palOf.dawn === dawn) return;
+    const { pal, cyc } = dawnPalette(scene, dawn), d = new Uint8Array(9 * DAWN_BANDS * 4);
+    for (let b = 0; b < DAWN_BANDS; b++) for (let i = 0; i < 9; i++) {
+      const c = i < 5 ? pal[b * 5 + i] : cyc[b * 4 + i - 5], j = (b * 9 + i) * 4;
+      d[j] = c & 255; d[j + 1] = (c >>> 8) & 255; d[j + 2] = (c >>> 16) & 255; d[j + 3] = 255;
+    }
+    g.pixelStorei(g.UNPACK_ALIGNMENT, 1);
+    g.texImage2D(g.TEXTURE_2D, 0, g.RGBA, 9, DAWN_BANDS, 0, g.RGBA, g.UNSIGNED_BYTE, d);
+    palOf = { scene, dawn };
+  };
   const fullscreen = (p: WebGLProgram) => {
     const loc = g.getAttribLocation(p, 'aPos');
     g.bindBuffer(g.ARRAY_BUFFER, tri);
@@ -333,7 +353,7 @@ export function makeGlBackground(cv: HTMLCanvasElement, opts: { allowSoftware?: 
   let pts = new Float32Array(6 * 256);
 
   return {
-    draw(scene, W, H, time) {
+    draw(scene, W, H, time, dawn = 0) {
       if (g.isContextLost()) throw new Error('context lost');
       const t = time * (scene.speed ?? 1);
       const o = scene.opt ?? {};
@@ -347,7 +367,10 @@ export function makeGlBackground(cv: HTMLCanvasElement, opts: { allowSoftware?: 
       g.useProgram(p);
       const u = (name: string) => g.getUniformLocation(p, name);
       g.uniform2f(u('uSize'), W, H);
-      scene.pal.forEach((c, i) => g.uniform3fv(u(`uPal${i}`), rgb01(c)));
+      g.activeTexture(g.TEXTURE2); palette(scene, dawn); g.uniform1i(u('uPal'), 2);
+      g.activeTexture(g.TEXTURE0);
+      g.uniform1f(u('uStep'), lightStep(time) & 3);
+      g.uniform1f(u('uLights'), scene.lights === false ? 0 : 1);
       let T = t;
       const o0 = [0, 0, 0, 0], o1 = [0, 0, 0, 0], o2 = [0, 0, 0, 0];
       switch (scene.field) {
@@ -393,7 +416,7 @@ export function makeGlBackground(cv: HTMLCanvasElement, opts: { allowSoftware?: 
         if ((n + 1) * 6 > pts.length) { const bigger = new Float32Array(pts.length * 2); bigger.set(pts); pts = bigger; }
         pts.set([ix, iy, c[0] / 255, c[1] / 255, c[2] / 255, a], n * 6);
         n++;
-      });
+      }, dawn);
       if (n) {
         g.useProgram(pointProg);
         g.uniform2f(g.getUniformLocation(pointProg, 'uSize'), W, H);

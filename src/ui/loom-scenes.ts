@@ -21,6 +21,8 @@ export interface Scene {
   speed?: number; // multiplies time for the field and the particles
   opt?: Record<string, number>;
   parts?: Part[];
+  /** false: no palette-cycled lights on the brightest colour (the market swirl). */
+  lights?: boolean;
 }
 
 const S = (field: FieldKind, pal: Scene['pal'], parts: Part[] = [], opt: Record<string, number> = {}, speed = 1): Scene => ({ field, pal, parts, opt, speed });
@@ -96,10 +98,13 @@ export const COLLECTOR_SCENES: Record<string, Scene> = {
   ink_thief: S('blobs', ['#040202', '#1c1513', '#442f2a', '#88574b', '#cc8667'], [{ s: 'glints', c: '#b87a62', n: 0.3 }], { n: 6, r: 0.17, inv: 1 }, 0.7),
 };
 
+/** Dawn: every scene drifts toward this ramp as the round's Tallies run out (most strongly low in the sky). */
+const DAWN: Scene['pal'] = ['#2c1530', '#542244', '#8c3a4c', '#d06a52', '#f8b46c'];
+
 export const STANDARD_SCENE: Scene = S('loom', STD_EARLY, STD_PARTS, {}, 1);
 
 /** The Night Market's backdrop (swirl.ts): a slow pixel swirl in ink, plum, violet, deep teal and teal. */
-export const MARKET_SWIRL: Scene = S('swirl', ['#110d28', '#281446', '#422064', '#124652', '#1e686c']);
+export const MARKET_SWIRL: Scene = { ...S('swirl', ['#110d28', '#281446', '#422064', '#124652', '#1e686c']), lights: false };
 
 /** The scene for a round: the Collector's, else the standard one, shaded for the Night (1..8). */
 export function sceneFor(collectorId: string | null | undefined, night = 1): Scene {
@@ -458,19 +463,61 @@ const PARTS: Record<PartStyle, { n: number; draw: (p: Part, plot: Plot, W: numbe
 function countOf(p: Part, base: number): number { return Math.max(1, Math.round(base * (p.n ?? 1))); }
 
 /** Where a scene's particles land at scene time t: `emit` gets each whole pixel (on screen) with its colour and opacity (0..1],
- *  in drawing order. Both renderers draw them from this, so they show exactly the same particles. */
-export function drawParticles(scene: Scene, W: number, H: number, t: number, emit: (ix: number, iy: number, c: Rgb, a: number) => void): void {
+ *  in drawing order. Both renderers draw them from this, so they show exactly the same particles. The stars go out as
+ *  `dawn` comes (0..1). */
+export function drawParticles(scene: Scene, W: number, H: number, t: number, emit: (ix: number, iy: number, c: Rgb, a: number) => void, dawn = 0): void {
   const plot: Plot = (x, y, c, a) => {
     const ix = Math.round(x), iy = Math.round(y);
     if (ix < 0 || iy < 0 || ix >= W || iy >= H || a <= 0.02) return;
     emit(ix, iy, c, a > 1 ? 1 : a);
   };
-  for (const p of scene.parts ?? []) PARTS[p.s].draw(p, plot, W, H, t);
+  for (const p of scene.parts ?? []) PARTS[p.s].draw(p.s === 'glints' && dawn > 0 ? { ...p, n: (p.n ?? 1) * (1 - 0.85 * dawn) } : p, plot, W, H, t);
+}
+
+// ---------------------------------------------------------------------------------------------- dawn and the lights
+
+/** Dawn works in horizontal bands: the sky warms most near the horizon (the bottom of the screen). */
+export const DAWN_BANDS = 8;
+/** Which band row y (0 at the top) of H is in. */
+export const bandOf = (y: number, H: number) => Math.min(DAWN_BANDS - 1, Math.floor((y / H) * DAWN_BANDS));
+/** Where pixel (x, y) is in the lights' 4-step cycle: diagonal bands, so light runs along the threads. */
+export const phaseOf = (x: number, y: number) => ((x + (y >> 1)) >> 1) & 3;
+/** The lights step through their 4 shades at 6 steps a second (of real time, not the scene's). */
+export const lightStep = (time: number) => Math.floor(time * 6);
+
+/** A scene's colours at `dawn` (0..1): one 5-colour palette per band (`pal`, band b at b*5), and four shades of each band's
+ *  brightest colour for the lights to cycle through (`cyc`, band b at b*4; classic palette cycling). Little-endian RGBA. */
+export function dawnPalette(scene: Scene, dawn: number, pal = new Uint32Array(DAWN_BANDS * 5), cyc = new Uint32Array(DAWN_BANDS * 4)) {
+  const palRgb = scene.pal.map(hex), dawnRgb = DAWN.map(hex), white: Rgb = [255, 246, 222];
+  const L = palRgb.length, last = L - 1;
+  for (let b = 0; b < DAWN_BANDS; b++) {
+    const f = dawn * 0.85 * (0.35 + 0.65 * Math.pow(b / (DAWN_BANDS - 1), 1.3));
+    const row = palRgb.map((c, l) => mix(c, dawnRgb[l], f));
+    row.forEach((c, l) => { pal[b * L + l] = px(c); });
+    const top = row[last], below = row[last - 1];
+    [top, mix(top, white, 0.3), top, mix(top, below, 0.45)].forEach((c, k) => { cyc[b * 4 + k] = px(c); });
+  }
+  return { pal, cyc };
+}
+
+/** How near dawn the sky is: it creeps toward the target a little on every frame drawn (about a second at 12 fps), or
+ *  jumps there with `snap`. Both renderers step it the same way (pixel-bg.ts holds the one in use). */
+export function dawnEase(): { set(k: number, snap?: boolean): void; step(): number; readonly at: number } {
+  let at = 0, to = 0;
+  return {
+    set(k, snap = false) { to = clamp01(k); if (snap) at = to; },
+    step() { if (at !== to) at = Math.abs(to - at) < 0.004 ? to : at + (to - at) * 0.12; return at; },
+    get at() { return at; },
+  };
 }
 
 // ---------------------------------------------------------------------------------------------- renderer
 
-export interface LoomRenderer { draw(buf: Uint32Array, t: number): void }
+export interface LoomRenderer {
+  draw(buf: Uint32Array, t: number): void;
+  /** How near dawn the round is, 0..1 (Tallies used). The sky creeps there over about a second, or jumps with `snap`. */
+  setDawn(k: number, snap?: boolean): void;
+}
 
 /** Build a renderer for a scene at W×H pixels. `draw` fills the whole buffer (W*H little-endian RGBA pixels) for time t (s). */
 export function makeRenderer(scene: Scene, W: number, H: number): LoomRenderer {
@@ -482,10 +529,13 @@ export function makeRenderer(scene: Scene, W: number, H: number): LoomRenderer {
   }
   const geo: Geo = { W, H, xs, ys, rr, th };
   const prep = PREP[scene.field], stat = prep?.init?.(scene.opt ?? {}, geo);
-  const palRgb = scene.pal.map(hex);
-  const pal = new Uint32Array(palRgb.map(px));
   const field = FIELDS[scene.field], o = scene.opt ?? {}, speed = scene.speed ?? 1;
-  const last = pal.length - 1;
+  const L = scene.pal.length, last = L - 1, lights = scene.lights !== false;
+  const band = new Uint8Array(n), ph = new Uint8Array(n);
+  for (let y = 0, i = 0; y < H; y++) for (let x = 0; x < W; x++, i++) { band[i] = bandOf(y, H); ph[i] = phaseOf(x, y); }
+  const { pal, cyc } = dawnPalette(scene, 0);
+  const dawn = dawnEase();
+  let built = 0;
   const blend = (ix: number, iy: number, c: Rgb, k: number) => {
     const j = iy * W + ix, d = buf_ref!;
     const q = d[j], dr = q & 255, dg = (q >> 8) & 255, db = (q >> 16) & 255;
@@ -493,24 +543,29 @@ export function makeRenderer(scene: Scene, W: number, H: number): LoomRenderer {
   };
   let buf_ref: Uint32Array | null = null;
   return {
+    setDawn(k, snap = false) { dawn.set(k, snap); },
     draw(buf, time) {
+      const d = dawn.step();
+      if (d !== built) { built = d; dawnPalette(scene, d, pal, cyc); }
       const t = time * speed;
       const k = prep?.frame?.(t, o, geo, stat);
+      const step = lightStep(time);
       for (let i = 0; i < n; i++) {
-        let l = Math.floor(field(xs[i], ys[i], rr[i], th[i], t, o, k, i) * pal.length);
+        let l = Math.floor(field(xs[i], ys[i], rr[i], th[i], t, o, k, i) * L);
         if (l < 0) l = 0; else if (l > last) l = last;
         if (rr[i] > 1.05 && l > 0) l--; // darker corners
-        buf[i] = pal[l];
+        buf[i] = l === last && lights ? cyc[band[i] * 4 + ((ph[i] - step) & 3)] : pal[band[i] * L + l];
       }
       buf_ref = buf;
-      drawParticles(scene, W, H, t, blend);
+      drawParticles(scene, W, H, t, blend, d);
     },
   };
 }
 
 /** The market swirl's JS renderer: what makeRenderer(MARKET_SWIRL) draws, pixel for pixel (tests/loom-scenes.test.ts),
  *  in a loop of its own. Sharing makeRenderer's loop would make its call to the field function see two kinds of field on
- *  every visit to the market, and the JS engine then runs the Loom's backdrop markedly slower. */
+ *  every visit to the market, and the JS engine then runs the Loom's backdrop markedly slower. The market has no dawn
+ *  and no cycling lights. */
 export function makeSwirlRenderer(W: number, H: number): LoomRenderer {
   const n = W * H, pal = new Uint32Array(MARKET_SWIRL.pal.map((c) => px(hex(c)))), last = pal.length - 1;
   const xs = new Float32Array(n), ys = new Float32Array(n), rr = new Float32Array(n), th = new Float32Array(n);
@@ -519,6 +574,7 @@ export function makeSwirlRenderer(W: number, H: number): LoomRenderer {
     xs[i] = u; ys[i] = v; rr[i] = Math.hypot(u, v); th[i] = Math.atan2(v, u);
   }
   return {
+    setDawn() {},
     draw(buf, t) {
       // slow, never-repeating drift of the warp and the swirl's tightness (as PREP.swirl.frame)
       const a = t * 0.31, b = t * 0.1913, c = t * 0.0737, k = 19 + 3 * Math.sin(t * 0.0571);

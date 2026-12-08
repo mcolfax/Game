@@ -10,6 +10,7 @@
 // state lives here (not in the DOM) and menuView() renders from it.
 
 import { MOON_LINES_MORE } from './moon-lines-more';
+import { sfx } from './audio';
 
 export type TalkKey =
   | 'continue' | 'new' | 'daily' | 'challengesLocked' | 'challengesOpen'
@@ -496,6 +497,7 @@ export function moveMenuFocus(step: 1 | -1): void {
   const from = at >= 0 ? at : Math.min(talk.idx, items.length - 1);
   const next = at < 0 && step === 1 ? from : (from + step + items.length) % items.length;
   items[next].focus({ preventScroll: true });
+  sfx.menu();
 }
 
 export function initMoonTalk(): void {
