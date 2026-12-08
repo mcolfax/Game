@@ -1,5 +1,6 @@
 import { initMoonTalk, moveMenuFocus, resetMenuTalk } from './ui/moon-talk';
-import { pickMerchantLine, greetKey, buyKey, chatKey, type PoolId } from './ui/merchant-talk';
+import { pickMerchantLine, greetKey, buyKey, chatKey, hasPool, type PoolId } from './ui/merchant-talk';
+import { motion } from './ui/motion';
 import { dueBeat } from './ui/merchant-story';
 import { pickGag } from './ui/merchant-gags';
 import './fonts.css';
@@ -909,7 +910,36 @@ function merchantSay(key: PoolId, keep: { bought?: number } = {}): void {
   const r = S.run;
   if (!r || r.reckoning) return;
   const { say, mood } = pickMerchantLine(key, { night: r.night, gold: r.gold });
-  S.ui.merchant = { say, mood, bought: keep.bought ?? S.ui.merchant?.bought ?? 0, queue: [] };
+  const was = S.ui.merchant;
+  S.ui.merchant = { say, mood, bought: keep.bought ?? was?.bought ?? 0, queue: [], once: was?.once ?? [], mine: was?.mine ?? [] };
+}
+
+// When he talks (docs/design/wilbur-rules.html): one line when you arrive, kept for the whole market. A new line has
+// to be earned (a big purchase, the first sale, the first dear reroll, a skipped pack, a poke, or one of the rare
+// moments); everything else only makes him pull a face for a moment.
+
+/** True the first time `what` happens in this market. */
+function wilburOnce(what: string): boolean {
+  const m = S.ui.merchant;
+  if (!m) return false;
+  const once = (m.once ??= []);
+  if (once.includes(what)) return false;
+  once.push(what);
+  return true;
+}
+
+let faceTimer = 0;
+/** He pulls a face for a moment and goes back to the face of his line; the words stay. */
+function wilburFace(mood: 'open' | 'glad' | 'wry' | 'sour'): void {
+  const m = S.ui.merchant;
+  if (!m) return;
+  m.flash = mood;
+  clearTimeout(faceTimer);
+  faceTimer = window.setTimeout(() => {
+    if (S.ui.merchant !== m || !m.flash) return;
+    m.flash = undefined;
+    if (document.querySelector('.merchant-bubble')) patchMerchantBubble();
+  }, 1500);
 }
 
 /** He walks into view: the next beat of his story if one is due (the rest of it comes as the portrait is poked), otherwise a greeting. */
@@ -928,6 +958,7 @@ function wilburArrives(r: RunState): void {
     S.ui.merchant = { say: gag.stage.say, mood: gag.stage.mood, bought: 0, queue: gag.stage.then ? [gag.stage.then] : [] };
   } else {
     const last = S.profile.history[0];
+    if (r.hour === 2) S.ui.merchant = { say: '', mood: 'open', bought: 0, queue: [], once: ['collector'] }; // the greeting is about the Collector
     merchantSay(greetKey({ night: r.night, hour: r.hour, gold: r.gold, visits: w.visits, bossId: r.bossId, satchelId: r.satchelId, daily: !!r.daily, lastRun: last ? (last.won ? 'won' : 'lost') : undefined }), { bought: 0 });
   }
   saveProfile(S.profile);
@@ -945,10 +976,30 @@ function patchMerchantBubble(): void {
 }
 function wilburChats(): void {
   const m = S.ui.merchant;
+  if (m) m.flash = undefined;
   const next = m?.queue.shift();
   if (m && next) { m.say = next.say; m.mood = next.mood; return; }
   merchantSay(chatKey(S.profile.wilbur.told));
 }
+
+/** A sale: a line for the first one in a market, a wry face after that. */
+function wilburSold(): void {
+  if (wilburOnce('sell')) merchantSay('sell'); else wilburFace('wry');
+}
+
+/** A legendary Spirit Tile is for sale on the shelf right now (only Spirits come in legendary). */
+function shelfHasLegend(r: RunState): boolean {
+  return r.shop.some((s) => !s.sold && s.kind === 'spirit' && SPIRIT_BY_ID[s.tile!.spirit!.id]?.rarity === 'legendary');
+}
+
+/** A reroll: a sour line if a legendary went back in the crater or the price has just got dear, else a wry face. */
+function wilburRerolled(r: RunState, lostLegend: boolean): void {
+  if (lostLegend) merchantSay('lostLegend');
+  else if (r.rerollCost >= 4 && wilburOnce('dear')) merchantSay('rerollDear');
+  else wilburFace('wry');
+}
+
+let leaving = false;
 
 /** Gold he has taken from you this market counts toward his story. */
 function wilburPaid(gold: number): void {
@@ -1212,23 +1263,35 @@ function act(name: string, el: HTMLElement, e: Event) {
       break;
     }
     // ---- market
-    case 'ware': { const k = el.dataset.i ?? null; S.ui.ware = S.ui.ware === k ? null : k; if (S.ui.ware !== null && Math.random() < 0.5) merchantSay('browse'); sfx.select(); render(); break; }
+    case 'ware': { const k = el.dataset.i ?? null; S.ui.ware = S.ui.ware === k ? null : k; if (S.ui.ware !== null && r && r.hour === 2 && !r.reckoning && wilburOnce('collector')) merchantSay(hasPool(`boss:${r.bossId}`) ? `boss:${r.bossId}` : 'greetBoss'); sfx.select(); render(); break; }
     case 'merchant': wilburChats(); sfx.select(); patchMerchantBubble(); break;
     case 'buy': {
       S.ui.ware = null; S.ui.packOpt = -1;
       const i = Number(el.dataset.i), item = r?.shop[i];
       const cost = r && item ? itemCost(r, item) : 0, poor = !!r && !!item && !item.sold && r.gold < cost;
+      const goldBefore = r?.gold ?? 0, uidsBefore = new Set(r?.trinkets.map((t) => t.uid) ?? []);
       if (r && item && buy(r, i)) {
         tutEvent('buy'); sfx.buy(); resetFortuneUi(); startReveal(r.pack);
         const rarity = item.kind === 'trinket' ? TRINKET_BY_ID[item.trinketId!]?.rarity : item.kind === 'spirit' ? SPIRIT_BY_ID[item.tile!.spirit!.id]?.rarity : undefined;
         const bought = S.ui.merchant?.bought ?? 0;
         wilburPaid(cost);
-        merchantSay(buyKey(item.kind, cost, { rare: rarity === 'rare' || rarity === 'legendary', bought }), { bought: bought + 1 });
-      } else { sfx.error(); if (poor) merchantSay('broke'); else if (item && !item.sold) merchantSay('full'); }
+        const m = S.ui.merchant;
+        if (m) { m.bought = bought + 1; (m.mine ??= []).push(...r.trinkets.filter((t) => !uidsBefore.has(t.uid)).map((t) => t.uid)); }
+        const rare = rarity === 'rare' || rarity === 'legendary';
+        if (rarity === 'legendary') merchantSay('buyLegend');
+        else if (r.gold <= 0 && wilburOnce('spentOut')) merchantSay('spentOut');
+        else if (r.shop.every((s) => s.sold) && wilburOnce('soldOut')) merchantSay('soldOut');
+        else if (rare || cost * 2 >= goldBefore || bought === 2) merchantSay(buyKey(item.kind, cost, { rare, bought }));
+        else wilburFace('glad');
+      } else { sfx.error(); if (poor || (item && !item.sold)) wilburFace('sour'); }
       render(); break;
     }
-    case 'sell': if (r && sell(r, Number(el.dataset.uid))) { tutEvent('sell'); sfx.gold(); merchantSay('sell'); } S.ui.openTrinket = -1; render(); break;
-    case 'sell-spirit': if (r && sellSpirit(r, Number(el.dataset.id))) { tutEvent('sell'); sfx.gold(); merchantSay('sell'); } render(); break;
+    case 'sell': {
+      const uid = Number(el.dataset.uid);
+      if (r && sell(r, uid)) { tutEvent('sell'); sfx.gold(); if (S.ui.merchant?.mine?.includes(uid)) merchantSay('buyback'); else wilburSold(); }
+      S.ui.openTrinket = -1; render(); break;
+    }
+    case 'sell-spirit': if (r && sellSpirit(r, Number(el.dataset.id))) { tutEvent('sell'); sfx.gold(); wilburSold(); } render(); break;
     case 'upgrade': if (r && upgradeSpirit(r, Number(el.dataset.id))) { tutEvent('upgrade'); sfx.xmult(); } else sfx.error(); render(); break;
     case 'move':
       if (r && !S.ui.animating) { moveTrinket(r, Number(el.dataset.uid), Number(el.dataset.dir) as -1 | 1); tutEvent('move'); sfx.select(); render(); }
@@ -1239,8 +1302,8 @@ function act(name: string, el: HTMLElement, e: Event) {
       if (rerollBusy()) break;
       S.ui.ware = null;
       // The stalls flip over like a departures board (market-fx.ts); a reroll you cannot pay for just buzzes.
-      if (r && r.phase === 'shop' && r.gold >= r.rerollCost) void flapReroll(() => { if (reroll(r)) { sfx.reroll(); merchantSay(r.rerollCost >= 4 ? 'rerollDear' : 'reroll'); } else sfx.error(); render(); });
-      else { if (r && reroll(r)) { sfx.reroll(); merchantSay(r.rerollCost >= 4 ? 'rerollDear' : 'reroll'); } else sfx.error(); render(); }
+      if (r && r.phase === 'shop' && r.gold >= r.rerollCost) { const lost = shelfHasLegend(r); void flapReroll(() => { if (reroll(r)) { sfx.reroll(); wilburRerolled(r, lost); } else sfx.error(); render(); }); }
+      else { const lost = !!r && shelfHasLegend(r); if (r && reroll(r)) { sfx.reroll(); wilburRerolled(r, lost); } else { sfx.error(); wilburFace('sour'); } render(); }
       break;
     case 'skip-round': {
       const msg = r && !S.ui.animating ? skipRound(r) : false;
@@ -1268,7 +1331,7 @@ function act(name: string, el: HTMLElement, e: Event) {
       if (msg === false) { sfx.error(); render(); break; }
       sfx.buy();
       toast(msg, 'ability', 2500);
-      merchantSay('packPick');
+      wilburFace('glad');
       S.ui.packSel = [];
       S.ui.packOpt = -1;
       tutEvent('pack');
@@ -1277,7 +1340,13 @@ function act(name: string, el: HTMLElement, e: Event) {
     }
     case 'pack-skip-anim': skipReveal(); render(); break;
     case 'pack-skip': if (r) { S.ui.packOpt = -1; closePack(r); merchantSay('packSkip'); resetFortuneUi(); tutEvent('pack'); render(); } break;
-    case 'leave': if (r && !wipeBusy()) void ditherWipe(() => { S.ui.ware = null; resetFortuneUi(); leaveShop(r); if (r.reckoning) moonSay(r, roundOpenKey(r.hour)); tutEvent('leave'); S.ui.selected = []; S.ui.lastTotal = null; if (activeBoss(r)) sfx.collector(); else sfx.place(); render(); }); break;
+    case 'leave': {
+      if (!r || wipeBusy() || leaving) break;
+      const go = () => { leaving = false; void ditherWipe(() => { S.ui.ware = null; resetFortuneUi(); leaveShop(r); if (r.reckoning) moonSay(r, roundOpenKey(r.hour)); tutEvent('leave'); S.ui.selected = []; S.ui.lastTotal = null; if (activeBoss(r)) sfx.collector(); else sfx.place(); render(); }); };
+      // Leaving without buying a thing gets a parting line, and a moment to read it.
+      if (!r.reckoning && S.ui.merchant && !S.ui.merchant.bought && motion() !== 'off') { merchantSay('leaveEmpty'); patchMerchantBubble(); leaving = true; window.setTimeout(go, 1100); } else go();
+      break;
+    }
     // ---- modals & settings
     case 'bag': S.ui.modal = 'bag'; render(); break;
     case 'bag-view': S.ui.bagView = el.dataset.id as 'remaining' | 'all'; render(); break;
