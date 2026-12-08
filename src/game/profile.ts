@@ -120,8 +120,19 @@ export function loadProfile(): Profile {
   }
 }
 
+/**
+ * What each key last held when this page wrote it. The game saves the profile and the run after every change it draws,
+ * and most draws (picking a tile, opening a description) change neither: those skip the storage write. Serializing is
+ * cheap; the write is the part that reaches the disk (and, in the desktop app, crosses to another process).
+ */
+const written = new Map<string, string>();
+function store(key: string, value: string): void {
+  if (written.get(key) === value) return;
+  try { localStorage.setItem(key, value); written.set(key, value); } catch { written.delete(key); }
+}
+
 export function saveProfile(p: Profile): void {
-  try { localStorage.setItem(PROFILE_KEY, JSON.stringify(p)); } catch { /* ignore */ }
+  store(PROFILE_KEY, JSON.stringify(p));
 }
 
 export function markSeen(p: Profile, kind: keyof Profile['seen'], id: string): boolean {
@@ -202,7 +213,7 @@ export function recordRunEnd(p: Profile, run: RunState): UnlockNote[] {
 }
 
 export function saveRun(run: RunState): void {
-  try { localStorage.setItem(RUN_KEY, JSON.stringify(run)); } catch { /* ignore */ }
+  store(RUN_KEY, JSON.stringify(run));
 }
 
 export function loadRun(): RunState | null {
@@ -237,6 +248,7 @@ export function loadRun(): RunState | null {
 }
 
 export function clearRun(): void {
+  written.delete(RUN_KEY);
   try { localStorage.removeItem(RUN_KEY); } catch { /* ignore */ }
 }
 

@@ -1,7 +1,7 @@
 import { describe, it, expect, beforeAll } from 'vitest';
 import { newRun, makeSpiritTile, place, applyTally, relinkTiles } from '../src/game/run';
 import { scoreTally, projectTally } from '../src/game/scoring';
-import { saveRun, loadRun } from '../src/game/profile';
+import { saveRun, loadRun, clearRun } from '../src/game/profile';
 import { SPIRITS } from '../src/game/spirits';
 import { TRINKETS } from '../src/game/trinkets';
 import type { RunState, Tile } from '../src/game/types';
@@ -84,6 +84,34 @@ describe('saving and continuing a run', () => {
     bagOx.spirit!.level = 2; // upgraded at the market after an earlier continue
     relinkTiles(copy);
     expect(copy.grid.find((t) => t?.spirit)!.spirit!.level).toBe(2);
+  });
+});
+
+describe('storage writes', () => {
+  it('skips a save that would write what is already stored, and never skips after a clear', () => {
+    clearRun(); // (an earlier test saved this very run)
+    const ls = globalThis.localStorage;
+    let writes = 0;
+    const set = ls.setItem;
+    ls.setItem = (k: string, v: string) => { writes++; set(k, v); };
+    try {
+      const { run } = roundWithGrowingSpirit();
+      saveRun(run);
+      saveRun(run);
+      saveRun(run);
+      expect(writes).toBe(1);
+      run.gold += 1;
+      saveRun(run);
+      expect(writes).toBe(2);
+      expect(loadRun()!.gold).toBe(run.gold);
+      clearRun();
+      expect(loadRun()).toBeNull();
+      saveRun(run); // same contents as before the clear: must be written again
+      expect(writes).toBe(3);
+      expect(loadRun()).not.toBeNull();
+    } finally {
+      ls.setItem = set;
+    }
   });
 });
 
