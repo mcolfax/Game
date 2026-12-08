@@ -1,27 +1,65 @@
 {
-  "about": "Every claude.ai artifact made for Debt to the Moon: option boards, before-and-after checks, tuners and ideas boards. Edit this file, then run `npm run studies` to rebuild docs/studies.md and docs/studies/index.html (the hub page). See CLAUDE.md for the full routine.",
+  "about": "Every claude.ai artifact made for Debt to the Moon: the hosted build, option boards, before-and-after checks, tuners and ideas boards. Edit this file, then run `npm run artifacts` to rebuild docs/artifacts.md and docs/artifacts/index.html (the hub page). See CLAUDE.md for the full routine.",
   "folder": "Debt to the Moon",
   "folderId": "75685323-08ac-4533-ad48-87e08877a093",
   "hub": {
-    "title": "Debt to the Moon studies",
+    "title": "Debt to the Moon artifacts",
     "slug": "1be10e18-7bc5-4482-9d39-adfa09473d48",
     "url": "https://claude.ai/artifact/4Sg1xpvbbTFDvUu7avL94K"
   },
-  "game": {
-    "title": "Debt to the Moon (hosted build)",
-    "slug": "3d7d61b2-a9db-4855-8a89-f58ee9d4d2ed",
-    "url": "https://claude.ai/artifact/8bPvAK45zFzT8uAoJ4EhBr"
-  },
+  "build": "3d7d61b2-a9db-4855-8a89-f58ee9d4d2ed",
   "areas": [
-    { "id": "sound", "name": "Sound and motion", "color": "#c98cf2" },
-    { "id": "loom", "name": "Loom and Tally", "color": "#4cc7a0" },
-    { "id": "market", "name": "Night Market", "color": "#e8b04a" },
-    { "id": "packs", "name": "Packs", "color": "#ff7ad9" },
-    { "id": "look", "name": "Type, tiles and chrome", "color": "#7f9cff" },
-    { "id": "screens", "name": "Menus and end screens", "color": "#e5533a" },
-    { "id": "tech", "name": "Rendering and performance", "color": "#8d9bb5" }
+    {
+      "id": "game",
+      "name": "The game",
+      "color": "#efe6d2"
+    },
+    {
+      "id": "sound",
+      "name": "Sound and motion",
+      "color": "#c98cf2"
+    },
+    {
+      "id": "loom",
+      "name": "Loom and Tally",
+      "color": "#4cc7a0"
+    },
+    {
+      "id": "market",
+      "name": "Night Market",
+      "color": "#e8b04a"
+    },
+    {
+      "id": "packs",
+      "name": "Packs",
+      "color": "#ff7ad9"
+    },
+    {
+      "id": "look",
+      "name": "Type, tiles and chrome",
+      "color": "#7f9cff"
+    },
+    {
+      "id": "screens",
+      "name": "Menus and end screens",
+      "color": "#e5533a"
+    },
+    {
+      "id": "tech",
+      "name": "Rendering and performance",
+      "color": "#8d9bb5"
+    }
   ],
-  "studies": [
+  "artifacts": [
+    {
+      "title": "Debt to the Moon",
+      "slug": "3d7d61b2-a9db-4855-8a89-f58ee9d4d2ed",
+      "url": "https://claude.ai/artifact/8bPvAK45zFzT8uAoJ4EhBr",
+      "date": "2026-12-06",
+      "area": "game",
+      "kind": "page",
+      "about": "The playable game, hosted as an artifact. docs/diagnostics.md refers to it by this slug."
+    },
     {
       "title": "Sound effects ideas",
       "slug": "a32ddc16-b7c4-4f3c-9438-79cbc2cc1f2e",
@@ -215,14 +253,6 @@
       "about": "First round of typeface pairings for the game.",
       "outcome": "Kept Fraunces and JetBrains Mono for now (docs/design-language.md, section 3).",
       "repo": "docs/design/type-options.html"
-    },
-    {
-      "title": "Logo options",
-      "date": "2026-12-03",
-      "area": "look",
-      "kind": "repo",
-      "about": "Five logo lockups (stacked, one-line, moonlight thread, lacquer plaque, moon lockup) and a comparison sheet. Kept in the repo only; no artifact.",
-      "repo": "docs/design/logo-options/"
     },
     {
       "title": "Debt to the Moon Menus",

@@ -1,19 +1,19 @@
-// Builds the studies index from docs/studies.json:
-//   docs/studies.md          readable on GitHub
-//   docs/studies/index.html  the hub page published as the "Debt to the Moon studies" artifact
-// Usage: npm run studies            (rebuild both files)
-//        npm run studies -- --check (exit 1 if either file is out of date)
+// Builds the artifact index from docs/artifacts.json:
+//   docs/artifacts.md          readable on GitHub
+//   docs/artifacts/index.html  the hub page published as the "Debt to the Moon artifacts" artifact
+// Usage: npm run artifacts            (rebuild both files)
+//        npm run artifacts -- --check (exit 1 if either file is out of date)
 import { readFileSync, writeFileSync, mkdirSync, existsSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
-const SRC = join(root, 'docs/studies.json');
-const MD = join(root, 'docs/studies.md');
-const HTML = join(root, 'docs/studies/index.html');
+const SRC = join(root, 'docs/artifacts.json');
+const MD = join(root, 'docs/artifacts.md');
+const HTML = join(root, 'docs/artifacts/index.html');
 
 const reg = JSON.parse(readFileSync(SRC, 'utf8'));
-const KINDS = { page: 'Page', design: 'Design canvas', repo: 'Repo only' };
+const KINDS = { page: 'Page', design: 'Design canvas' };
 const WD = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
 const MON = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
 
@@ -27,23 +27,23 @@ for (const a of reg.areas ?? []) {
   areaById.set(a.id, a);
 }
 const seen = new Set();
-for (const [i, s] of (reg.studies ?? []).entries()) {
-  const at = `studies[${i}] "${s.title ?? '?'}"`;
+for (const [i, s] of (reg.artifacts ?? []).entries()) {
+  const at = `artifacts[${i}] "${s.title ?? '?'}"`;
   for (const k of ['title', 'date', 'area', 'kind', 'about']) if (!s[k]) problems.push(`${at}: missing ${k}`);
   if (s.date && !/^\d{4}-\d{2}-\d{2}$/.test(s.date)) problems.push(`${at}: date must be YYYY-MM-DD`);
   if (s.area && !areaById.has(s.area)) problems.push(`${at}: unknown area "${s.area}" (add it to "areas")`);
   if (s.kind && !KINDS[s.kind]) problems.push(`${at}: kind must be one of ${Object.keys(KINDS).join(', ')}`);
-  if (s.kind !== 'repo') {
-    if (!/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/.test(s.slug ?? '')) problems.push(`${at}: slug must be the artifact's UUID`);
-    if (!/^https:\/\/claude\.ai\/artifact\/\S+$/.test(s.url ?? '')) problems.push(`${at}: url must be the artifact's claude.ai link`);
-  }
+  if (!/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/.test(s.slug ?? '')) problems.push(`${at}: slug must be the artifact's UUID`);
+  if (!/^https:\/\/claude\.ai\/artifact\/\S+$/.test(s.url ?? '')) problems.push(`${at}: url must be the artifact's claude.ai link`);
   if (s.slug) {
     if (seen.has(s.slug)) problems.push(`${at}: slug listed twice`);
     seen.add(s.slug);
   }
 }
+const build = (reg.artifacts ?? []).find((s) => s.slug === reg.build);
+if (!build) problems.push('"build" must be the slug of the hosted game, listed in "artifacts"');
 if (problems.length) {
-  console.error(`docs/studies.json has ${problems.length} problem(s):\n- ${problems.join('\n- ')}`);
+  console.error(`docs/artifacts.json has ${problems.length} problem(s):\n- ${problems.join('\n- ')}`);
   process.exit(1);
 }
 
@@ -53,16 +53,16 @@ const dayNum = (iso) => { const [y, m, d] = iso.split('-').map(Number); return D
 const dayDate = (n) => new Date(n * 864e5);
 const short = (iso) => { const d = dayDate(dayNum(iso)); return `${d.getUTCDate()} ${MON[d.getUTCMonth()]}`; };
 const long = (iso) => `${short(iso)} ${iso.slice(0, 4)}`;
-const anchor = (s) => (s.slug ? `s-${s.slug.slice(0, 8)}` : `r-${s.title.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '')}`);
+const anchor = (s) => `s-${s.slug.slice(0, 8)}`;
 const areaOrder = new Map(reg.areas.map((a, i) => [a.id, i]));
 
-const studies = reg.studies.map((s, i) => ({ ...s, i, id: anchor(s), a: areaById.get(s.area) }));
+const items = reg.artifacts.map((s, i) => ({ ...s, i, id: anchor(s), a: areaById.get(s.area) }));
 const byNewest = (x, y) => y.date.localeCompare(x.date) || x.i - y.i;
 const groups = reg.areas
-  .map((a) => ({ a, list: studies.filter((s) => s.area === a.id).sort(byNewest) }))
+  .map((a) => ({ a, list: items.filter((s) => s.area === a.id).sort(byNewest) }))
   .filter((g) => g.list.length)
   .sort((x, y) => y.list[0].date.localeCompare(x.list[0].date) || areaOrder.get(x.a.id) - areaOrder.get(y.a.id));
-const dates = studies.map((s) => s.date).sort();
+const dates = items.map((s) => s.date).sort();
 const first = dates[0];
 const last = dates.at(-1);
 const range = first.slice(0, 7) === last.slice(0, 7)
@@ -73,22 +73,22 @@ const plural = (n, w) => `${n} ${n === 1 ? w : w.endsWith('y') ? `${w.slice(0, -
 // ---- markdown -------------------------------------------------------------
 const cell = (t) => String(t).replace(/\|/g, '\\|').replace(/\n/g, ' ');
 const md = [
-  '# Debt to the Moon studies',
+  '# Debt to the Moon artifacts',
   '',
-  '<!-- Generated by scripts/studies.mjs from docs/studies.json. Edit the JSON, then run `npm run studies`. -->',
+  '<!-- Generated by scripts/artifacts.mjs from docs/artifacts.json. Edit the JSON, then run `npm run artifacts`. -->',
   '',
-  `Every claude.ai artifact made for the game: ${plural(studies.length, 'study')} in ${plural(groups.length, 'area')}, ${range}. Newest first in each area.`,
+  `Every claude.ai artifact made for the game: ${plural(items.length, 'artifact')} in ${plural(groups.length, 'area')}, ${range}. Newest first in each area.`,
   '',
   `- Hub page: ${reg.hub?.url ? `[${reg.hub.title}](${reg.hub.url})` : 'not published yet'}`,
   `- claude.ai folder: **${reg.folder}** (Artifacts page)`,
-  `- Hosted build: [${reg.game.title}](${reg.game.url})`,
-  '- To add one: see "Studies and artifacts" in CLAUDE.md.',
+  `- Hosted build: [${build.title}](${build.url})`,
+  '- To add one: see "Artifacts" in CLAUDE.md.',
   '',
 ];
 for (const { a, list } of groups) {
-  md.push(`## ${a.name}`, '', '| Date | Study | Kind | Notes |', '|---|---|---|---|');
+  md.push(`## ${a.name}`, '', '| Date | Artifact | Kind | Notes |', '|---|---|---|---|');
   for (const s of list) {
-    const name = s.url ? `[${cell(s.title)}](${s.url})` : cell(s.title);
+    const name = `[${cell(s.title)}](${s.url})`;
     let notes = cell(s.about);
     if (s.outcome) notes += ` **Outcome:** ${cell(s.outcome)}`;
     if (s.repo) notes += ` Repo copy: \`${cell(s.repo)}\``;
@@ -124,30 +124,30 @@ const label = (k) => {
     ? [WD[d.getUTCDay()], `${d.getUTCDate()} ${MON[d.getUTCMonth()]}`]
     : ['Week of', `${d.getUTCDate()} ${MON[d.getUTCMonth()]}`];
 };
-const tile = (s) => `<a class="tile${s.kind === 'repo' ? ' hollow' : ''}" href="#${s.id}" style="--c:${s.a.color}" title="${esc(`${s.title} (${s.a.name})`)}" aria-label="${esc(`${s.title}, ${s.a.name}`)}"></a>`;
+const tile = (s) => `<a class="tile" href="#${s.id}" style="--c:${s.a.color}" title="${esc(`${s.title} (${s.a.name})`)}" aria-label="${esc(`${s.title}, ${s.a.name}`)}"></a>`;
 const cols = keys.map((k) => {
-  const inside = studies
+  const inside = items
     .filter((s) => bucketKey(dayNum(s.date)) === k)
     .sort((x, y) => areaOrder.get(x.area) - areaOrder.get(y.area) || x.i - y.i);
   const [l1, l2] = label(k);
   return `<div class="col"><div class="stack">${inside.map(tile).join('')}</div><div class="day${inside.length ? '' : ' none'}"><span>${l1}</span>${l2}</div></div>`;
 }).join('\n');
 
-const chips = [`<button class="chip" type="button" data-area="" aria-pressed="true">All <span class="n">${studies.length}</span></button>`]
+const chips = [`<button class="chip" type="button" data-area="" aria-pressed="true">All <span class="n">${items.length}</span></button>`]
   .concat(groups.map(({ a, list }) => `<button class="chip" type="button" data-area="${esc(a.id)}" aria-pressed="false"><span class="sw" style="--c:${a.color}"></span>${esc(a.name)} <span class="n">${list.length}</span></button>`))
   .join('\n');
 
 const row = (s) => {
-  const name = s.url ? `<a href="${esc(s.url)}">${esc(s.title)}</a>` : esc(s.title);
+  const name = `<a href="${esc(s.url)}">${esc(s.title)}</a>`;
   const q = [s.title, s.about, s.outcome, s.repo, s.a.name, KINDS[s.kind]].filter(Boolean).join(' ').toLowerCase();
   return `<li class="row" id="${s.id}" data-area="${esc(s.area)}" data-q="${esc(q)}">
-<span class="tile${s.kind === 'repo' ? ' hollow' : ''}" style="--c:${s.a.color}" aria-hidden="true"></span>
+<span class="tile" style="--c:${s.a.color}" aria-hidden="true"></span>
 <div><h3>${name}</h3><p>${esc(s.about)}</p>${s.outcome ? `<p class="out"><b>Outcome</b> ${esc(s.outcome)}</p>` : ''}${s.repo ? `<p class="repo">Repo copy <code>${esc(s.repo)}</code></p>` : ''}</div>
 <div class="side"><time datetime="${s.date}">${short(s.date)}</time><span>${KINDS[s.kind]}</span></div>
 </li>`;
 };
 const sections = groups.map(({ a, list }) => `<section class="area" id="a-${esc(a.id)}" data-area="${esc(a.id)}">
-<h2><span class="sw" style="--c:${a.color}"></span>${esc(a.name)}<span class="n">${plural(list.length, 'study')}</span></h2>
+<h2><span class="sw" style="--c:${a.color}"></span>${esc(a.name)}<span class="n">${plural(list.length, 'artifact')}</span></h2>
 <ol class="rows">
 ${list.map(row).join('\n')}
 </ol>
@@ -158,14 +158,14 @@ const html = `<!DOCTYPE html>
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>${esc(reg.hub?.title || 'Debt to the Moon studies')}</title>
-<meta name="claude:search" content="An index of every design study, option board, before-and-after check and tuner made for Debt to the Moon, a pixel-art night-market roguelike. Each study is a coloured tile on a calendar strip, set on the day it was made, and is listed by area with its link, a note and what was decided. Search or filter by area. Deep indigo with lacquered tiles, like a market ledger.">
+<title>${esc(reg.hub?.title || 'Debt to the Moon artifacts')}</title>
+<meta name="claude:search" content="An index of every artifact made for Debt to the Moon, a pixel-art night-market roguelike: the hosted game, design option boards, before-and-after checks, tuners and ideas boards. Each artifact is a coloured tile on a calendar strip, set on the day it was made, and is listed by area with its link, a note and what was decided. Search or filter by area. Deep indigo with lacquered tiles, like a market ledger.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,600;9..144,800&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
 <style>
 /* VOICE everyday reference, wry and exact, like the game's own pitch boards
-   IDEA the Night Market's ledger: every study is a lacquered tile laid on the day it was made
+   IDEA the Night Market's ledger: every artifact is a lacquered tile laid on the day it was made
    PICTURE a calendar strip of tiles stacked per day, coloured by area, each one a link to its entry
    COLOUR the game's night indigo and ivory, area colours from its tokens (jade, violet, gold, pink, moon blue, red, grey)
    TYPE Fraunces for names and prose, JetBrains Mono for dates and counts
@@ -189,7 +189,6 @@ a:focus-visible,button:focus-visible,input:focus-visible{outline:3px solid var(-
 .col{display:flex;flex-direction:column;justify-content:flex-end;gap:10px}
 .stack{display:flex;flex-wrap:wrap-reverse;justify-content:center;gap:5px;padding-inline:4px}
 .tile{display:block;flex:none;width:var(--t,32px);height:var(--t,32px);background:var(--c);border:2px solid var(--k);box-shadow:inset 0 3px 0 rgba(255,255,255,.38),inset 0 -3px 0 rgba(0,0,0,.32),0 2px 0 var(--k)}
-.tile.hollow{background:transparent;border:2px dashed var(--c);box-shadow:none}
 a.tile{transition:transform .12s ease,opacity .2s ease}
 a.tile:hover{transform:translateY(-3px)}
 a.tile.dim{opacity:.18}
@@ -238,33 +237,33 @@ footer p b{color:var(--ink);font-weight:600}
 <div class="wrap">
 <div class="top">
 <div>
-<h1>Debt to the Moon studies</h1>
-<p class="lede">${plural(studies.length, 'study')} in ${plural(groups.length, 'area')}, ${esc(range)}. Each tile is one study, set on the day it was last updated; tap a tile to jump to it.</p>
+<h1>Debt to the Moon artifacts</h1>
+<p class="lede">${plural(items.length, 'artifact')} in ${plural(groups.length, 'area')}, ${esc(range)}. Each tile is one artifact, set on the day it was last updated; tap a tile to jump to it.</p>
 </div>
-<a class="btn" href="${esc(reg.game.url)}">Play the current build</a>
+<a class="btn" href="${esc(build.url)}">Play the current build</a>
 </div>
-<nav class="strip" aria-label="Studies by ${unit}"><div class="cols">
+<nav class="strip" aria-label="Artifacts by ${unit}"><div class="cols">
 ${cols}
 </div></nav>
 <div class="bar">
 <div class="chips" role="group" aria-label="Filter by area">
 ${chips}
 </div>
-<div class="find"><input id="q" type="search" aria-label="Search studies" placeholder="Search titles, notes and outcomes" autocomplete="off"></div>
+<div class="find"><input id="q" type="search" aria-label="Search artifacts" placeholder="Search titles, notes and outcomes" autocomplete="off"></div>
 </div>
 </div>
 </header>
 <main class="band">
 <div class="wrap">
 ${sections}
-<p class="empty" id="empty" hidden>No studies match. Clear the search or pick All.</p>
+<p class="empty" id="empty" hidden>No artifacts match. Clear the search or pick All.</p>
 </div>
 </main>
 <footer class="band">
 <div class="wrap">
 <h2>How this list stays current</h2>
-<p>The list lives in <b>docs/studies.json</b> in the game's repository, and this page is built from it. After publishing a new artifact for the game, add an entry there, run <b>npm run studies</b>, republish this page from <b>docs/studies/index.html</b>, and file the artifact in the <b>${esc(reg.folder)}</b> folder on claude.ai. Claude Code sessions in the repository get a reminder whenever they publish an artifact that is not listed yet.</p>
-<p>Dashed tiles are studies kept only in the repository. Last study added ${esc(long(last))}.</p>
+<p>The list lives in <b>docs/artifacts.json</b> in the game's repository, and this page is built from it. After publishing a new artifact for the game, add an entry there, run <b>npm run artifacts</b>, republish this page from <b>docs/artifacts/index.html</b>, and file the artifact in the <b>${esc(reg.folder)}</b> folder on claude.ai. Claude Code sessions in the repository get a reminder whenever they publish an artifact that is not listed yet.</p>
+<p>Last artifact added ${esc(long(last))}.</p>
 </div>
 </footer>
 <script>
@@ -299,14 +298,14 @@ const outputs = [[MD, mdOut], [HTML, html]];
 if (process.argv.includes('--check')) {
   const stale = outputs.filter(([p, s]) => !existsSync(p) || readFileSync(p, 'utf8') !== s).map(([p]) => p.slice(root.length + 1));
   if (stale.length) {
-    console.error(`Out of date: ${stale.join(', ')}. Run npm run studies.`);
+    console.error(`Out of date: ${stale.join(', ')}. Run npm run artifacts.`);
     process.exit(1);
   }
-  console.log('Studies index is up to date.');
+  console.log('Artifact index is up to date.');
 } else {
   for (const [p, s] of outputs) {
     mkdirSync(dirname(p), { recursive: true });
     writeFileSync(p, s);
   }
-  console.log(`Wrote docs/studies.md and docs/studies/index.html (${plural(studies.length, 'study')}, ${plural(groups.length, 'area')}).`);
+  console.log(`Wrote docs/artifacts.md and docs/artifacts/index.html (${plural(items.length, 'artifact')}, ${plural(groups.length, 'area')}).`);
 }

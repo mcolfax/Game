@@ -15,7 +15,7 @@
     "desktop:build": "tauri build",
     "tauri": "tauri",
     "release": "node scripts/release.mjs",
-    "studies": "node scripts/studies.mjs",
+    "artifacts": "node scripts/artifacts.mjs",
     "test:e2e": "vitest run --config vitest.e2e.config.ts"
   },
   "devDependencies": {
