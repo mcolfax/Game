@@ -52,6 +52,7 @@ import { holdRects, releaseRects, rectOf } from './ui/rects';
 import { prepareTallyFx, hopLine, hitStop, collidePlates, rollText, fireTier, setFire, endFire, coinsToPurse, setPlate, FIRE_TIERS } from './ui/tally-fx';
 import { initGamepad, padAfterRender } from './ui/gamepad';
 import { startMarketSwirl } from './ui/swirl';
+import { backdropDiag } from './ui/pixel-bg';
 import { runBoot, hideBoot, runStudio } from './ui/boot';
 import { startLoomBackground } from './ui/loom-bg';
 import { makeRenderer, sceneFor, COLLECTOR_SCENES, MARKET_SWIRL } from './ui/loom-scenes';
@@ -72,6 +73,7 @@ initDiag({
   },
   context: () => ({
     screen: S.screen, modal: S.ui.modal, fx: S.ui.fx, music: S.ui.music, muted: S.ui.muted, animating: S.ui.animating,
+    bg: backdropDiag(), // what draws the backdrops: the graphics card (which), or the processor (and why)
     ...(S.run && !S.run.tutorial ? { run: runContext(S.run), hand: S.run.hand.length, bag: S.run.bag.length } : {}),
     ...(S.run?.tutorial ? { tutorial: S.tut?.lessonId } : {}),
   }),

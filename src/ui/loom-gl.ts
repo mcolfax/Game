@@ -16,6 +16,8 @@ export interface GlBackground {
   draw(scene: Scene, W: number, H: number, time: number, dawn?: number): void;
   /** The last frame's pixels at W×H (row 0 at the top, RGBA), for tests. */
   read(): Uint8Array;
+  /** The graphics card drawing it, as the browser names it (Settings > Display, and the diagnostics). */
+  readonly gpu: string;
 }
 
 const PRELUDE = `
@@ -221,8 +223,8 @@ void main() { gl_FragColor = texture2D(uImg, gl_FragCoord.xy / uOut); }`;
 const SOFTWARE_GL = /swiftshader|llvmpipe|softpipe|lavapipe|software|basic render/i;
 
 /** Set up the GPU renderer on `cv`, or null when this browser can't (no WebGL, no full-precision shaders) or when its
- *  WebGL runs in software (unless `allowSoftware`, for tests in a headless browser). */
-export function makeGlBackground(cv: HTMLCanvasElement, opts: { allowSoftware?: boolean } = {}): GlBackground | null {
+ *  WebGL runs in software (unless `allowSoftware`, for tests in a headless browser); `refused` then hears why. */
+export function makeGlBackground(cv: HTMLCanvasElement, opts: { allowSoftware?: boolean; refused?: (why: string, gpu?: string) => void } = {}): GlBackground | null {
   let gl: WebGLRenderingContext | null = null;
   try {
     gl = cv.getContext('webgl', {
@@ -230,14 +232,13 @@ export function makeGlBackground(cv: HTMLCanvasElement, opts: { allowSoftware?: 
       powerPreference: 'low-power', failIfMajorPerformanceCaveat: !opts.allowSoftware,
     });
   } catch { gl = null; }
-  if (!gl) return null;
-  const drop = () => { gl!.getExtension('WEBGL_lose_context')?.loseContext(); return null; }; // free it now, not at GC
-  if (!opts.allowSoftware) {
-    const dbg = gl.getExtension('WEBGL_debug_renderer_info');
-    if (SOFTWARE_GL.test(String(gl.getParameter(dbg ? dbg.UNMASKED_RENDERER_WEBGL : gl.RENDERER) ?? ''))) return drop();
-  }
+  if (!gl) { opts.refused?.('no WebGL, or only a slow one'); return null; }
+  const dbg = gl.getExtension('WEBGL_debug_renderer_info');
+  const gpu = String(gl.getParameter(dbg ? dbg.UNMASKED_RENDERER_WEBGL : gl.RENDERER) ?? '');
+  const drop = (why: string) => { opts.refused?.(why, gpu); gl!.getExtension('WEBGL_lose_context')?.loseContext(); return null; }; // free it now, not at GC
+  if (!opts.allowSoftware && SOFTWARE_GL.test(gpu)) return drop('software WebGL');
   const hp = gl.getShaderPrecisionFormat(gl.FRAGMENT_SHADER, gl.HIGH_FLOAT);
-  if (!hp || hp.precision < 23) return drop(); // the fields need full 32-bit floats
+  if (!hp || hp.precision < 23) return drop('no full-precision shaders'); // the fields need full 32-bit floats
   const g = gl;
 
   const shader = (type: number, src: string) => {
@@ -353,6 +354,7 @@ export function makeGlBackground(cv: HTMLCanvasElement, opts: { allowSoftware?: 
   let pts = new Float32Array(6 * 256);
 
   return {
+    gpu,
     draw(scene, W, H, time, dawn = 0) {
       if (g.isContextLost()) throw new Error('context lost');
       const t = time * (scene.speed ?? 1);
