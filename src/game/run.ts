@@ -16,6 +16,36 @@ import { CHALLENGE_BY_ID, challengeOf } from './challenges';
 export const RUN_VERSION = 3;
 
 /**
+ * A full copy of a run that shares nothing with it, for scoring "what if" without touching the real one (projectTally).
+ * A run is plain data (objects, arrays, numbers, strings), so this is a plain deep copy, many times quicker than
+ * structuredClone; like it, it keeps shared objects shared (a tile in both the bag and the hand is one tile in the copy).
+ * Anything that is not plain data, should a run ever hold some, is handed to structuredClone.
+ */
+export function copyRun(run: RunState): RunState {
+  return copyPlain(run, new Map()) as RunState;
+}
+function copyPlain(v: unknown, made: Map<object, unknown>): unknown {
+  if (v === null || typeof v !== 'object') return v;
+  const done = made.get(v);
+  if (done !== undefined) return done;
+  if (Array.isArray(v)) {
+    const a: unknown[] = new Array(v.length);
+    made.set(v, a);
+    for (let i = 0; i < v.length; i++) a[i] = copyPlain(v[i], made);
+    return a;
+  }
+  if (Object.getPrototypeOf(v) !== Object.prototype) {
+    const c: unknown = structuredClone(v);
+    made.set(v, c);
+    return c;
+  }
+  const o: Record<string, unknown> = {};
+  made.set(v, o);
+  for (const k of Object.keys(v)) o[k] = copyPlain((v as Record<string, unknown>)[k], made);
+  return o;
+}
+
+/**
  * A live run holds ONE object per tile: the bag and the hand / Loom / draw and discard piles all point at it, so a Spirit
  * that grows (spirit.n) or levels up changes everywhere at once. A copy made through JSON (a saved run) gives every
  * list its own copy instead, and the copies drift apart. This puts the single tile back: each hand / Loom / pile entry

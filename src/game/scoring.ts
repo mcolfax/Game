@@ -3,7 +3,7 @@ import { LINES, PATTERNS, PATTERN_ORDER, evaluateLine, patternValue, plainFaces 
 import { TRINKET_BY_ID } from './trinkets';
 import { SPIRIT_BY_ID, type SpiritDef } from './spirits';
 import { chance } from './rng';
-import { activeBoss, activeTrinkets, isSealed, relinkTiles } from './run';
+import { activeBoss, activeTrinkets, copyRun, isSealed } from './run';
 import { challengeOf } from './challenges';
 
 export interface ScoreResult {
@@ -233,8 +233,6 @@ export function fmt(n: number): string {
  */
 export function projectTally(run: RunState): ScoreResult {
   // Scored on a copy, so nothing a Tally changes (growing Spirits and trinkets, pattern levels, the RNG, Fortunes) can
-  // leak into the real run, whatever new effect is added later. structuredClone keeps shared tiles shared; the JSON
-  // fallback (older WebKit) gets that back from relinkTiles.
-  const copy = typeof structuredClone === 'function' ? structuredClone(run) : relinkTiles(JSON.parse(JSON.stringify(run)) as RunState);
-  return scoreTally(copy);
+  // leak into the real run, whatever new effect is added later (copyRun keeps shared tiles shared).
+  return scoreTally(copyRun(run));
 }

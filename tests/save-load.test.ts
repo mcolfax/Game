@@ -1,5 +1,5 @@
 import { describe, it, expect, beforeAll } from 'vitest';
-import { newRun, makeSpiritTile, place, applyTally, relinkTiles } from '../src/game/run';
+import { newRun, makeSpiritTile, place, applyTally, relinkTiles, copyRun, collectReward } from '../src/game/run';
 import { scoreTally, projectTally } from '../src/game/scoring';
 import { saveRun, loadRun, clearRun } from '../src/game/profile';
 import { SPIRITS } from '../src/game/spirits';
@@ -139,5 +139,52 @@ describe('projectTally', () => {
     const { run } = roundWithGrowingSpirit();
     const projected = projectTally(run).total;
     expect(scoreTally(run).total).toBe(projected);
+  });
+});
+
+describe('copyRun (what a preview is scored on)', () => {
+  /** Runs at several points: dealt, mid-round with Spirits and trinkets, after a Tally, in the market. */
+  function samples(): RunState[] {
+    const out: RunState[] = [];
+    const fresh = newRun({ seedText: 'COPY1', satchelId: 'plain', debt: 3, locked: [] });
+    out.push(fresh);
+    const { run } = roundWithGrowingSpirit();
+    run.trinkets = TRINKETS.slice(0, 5).map((t, i) => ({ id: t.id, uid: 2000 + i, n: i, edition: 'base' }));
+    out.push(structuredClone(run));
+    applyTally(run, scoreTally(run));
+    out.push(structuredClone(run));
+    for (let i = 0; i < 4 && run.phase === 'play'; i++) { while (run.grid.some((c) => c === null) && run.hand.length) place(run, 0, run.grid.indexOf(null)); applyTally(run, scoreTally(run)); }
+    if (run.phase === 'reward') collectReward(run);
+    out.push(run);
+    return out;
+  }
+
+  it('is the same as structuredClone, keeps shared tiles shared, and shares nothing with the run', () => {
+    for (const run of samples()) {
+      const copy = copyRun(run);
+      expect(copy).toStrictEqual(structuredClone(run));
+      // one tile per tile, as in the run
+      const bagIds = new Map(copy.bag.map((t) => [t.id, t]));
+      for (const t of [...copy.hand, ...copy.drawPile, ...copy.discard, ...copy.grid]) if (t && bagIds.has(t.id)) expect(t).toBe(bagIds.get(t.id));
+      // nothing reachable from the copy is an object of the run's
+      const theirs = new Set<object>();
+      const walk = (v: unknown, into: Set<object>) => { if (v && typeof v === 'object' && !into.has(v)) { into.add(v); Object.values(v).forEach((x) => walk(x, into)); } };
+      walk(run, theirs);
+      const mine = new Set<object>();
+      walk(copy, mine);
+      expect([...mine].filter((o) => theirs.has(o))).toEqual([]);
+    }
+  });
+
+  it('copies anything that is not plain data the way structuredClone does', () => {
+    const run = newRun({ seedText: 'COPY2', satchelId: 'plain', debt: 1, locked: [] });
+    const odd = run as unknown as Record<string, unknown>;
+    odd.when = new Date(5);
+    odd.seen = new Set([1, 2]);
+    const copy = copyRun(run) as unknown as Record<string, unknown>;
+    expect(copy.when).toEqual(new Date(5));
+    expect(copy.when).not.toBe(odd.when);
+    expect(copy.seen).toEqual(new Set([1, 2]));
+    expect(copy.seen).not.toBe(odd.seen);
   });
 });

@@ -10,6 +10,33 @@ const f = (suit: 'coin' | 'moon' | 'knot', rank: number) => ({ suit, rank });
 const tile = (id: number, suit: Tile['suit'], rank: number, enh: Tile['enh'] = 'none'): Tile => ({ id, suit, rank, enh, edition: 'base' });
 
 describe('patterns', () => {
+  it('classifies every possible three faces exactly as the original (array-sorting) version did', () => {
+    // The original classify, kept here as the reference for the allocation-free one in patterns.ts.
+    const reference = (fs: { suit: string; rank: number }[]) => {
+      const [a, b, c] = fs;
+      const sameSuit = a.suit === b.suit && b.suit === c.suit;
+      const r = [a.rank, b.rank, c.rank].sort((x, y) => x - y);
+      const sameRank = r[0] === r[2];
+      const consecutive = r[1] === r[0] + 1 && r[2] === r[1] + 1;
+      if (sameSuit && sameRank) return 'echo';
+      if (sameRank) return 'triad';
+      if (sameSuit && consecutive) return 'chain';
+      if (consecutive) return 'stair';
+      if (sameSuit) return 'thread';
+      if (r[0] === r[1] || r[1] === r[2]) return 'pair';
+      if (a.suit !== b.suit && b.suit !== c.suit && a.suit !== c.suit) return 'prism';
+      return null;
+    };
+    const faces = ['moon', 'coin', 'knot', 'omen'].flatMap((suit) => Array.from({ length: 11 }, (_, rank) => ({ suit, rank })));
+    let n = 0;
+    for (const a of faces) for (const b of faces) for (const c of faces) {
+      const got = classify([a, b, c] as Parameters<typeof classify>[0]);
+      if (got !== reference([a, b, c])) throw new Error(`${JSON.stringify([a, b, c])}: ${got} vs ${reference([a, b, c])}`);
+      n++;
+    }
+    expect(n).toBe(44 ** 3);
+  });
+
   it('classifies each pattern', () => {
     expect(classify([f('coin', 4), f('coin', 4), f('coin', 4)])).toBe('echo');
     expect(classify([f('coin', 4), f('moon', 4), f('knot', 4)])).toBe('triad');
