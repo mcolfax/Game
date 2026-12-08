@@ -11,6 +11,7 @@ import { rectOf } from './rects';
 import { arcSpark, freezeParticles, spark } from './particles';
 import { reducedMotion } from './a11y';
 import { fmt } from '../game/scoring';
+import { sfx } from './audio';
 
 const COIN = 'M2 0h3v1h1v1h1v3h-1v1h-1v1h-3v-1h-1v-1h-1v-3h1v-1h1z';
 const STAR = 'M3 0h1v2h1v1h2v1h-2v1h-1v2h-1v-2h-1v-1h-2v-1h2v-1h1z';
@@ -208,6 +209,7 @@ export function coinsToPurse(from: Element | null, purse: HTMLElement | null, st
       // Spread the gold over the coins, so the last coin lands on the full amount.
       shown = startGold + Math.round((gold * (i + 1)) / n);
       show(shown);
+      sfx.coin(i);
       frames(purse, [{ transform: 'none' }, { transform: `translateY(${-2 * U}px)` }, { transform: 'none' }], beat(50));
     }, at + dur * 0.95);
   }

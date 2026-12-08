@@ -770,7 +770,8 @@ function playEvent(ev: ScoreEvent, i: number) {
       // Hit-stop: the source flashes white and the screen holds for a moment, then the hit lands.
       const x = Number(/×([\d.]+)/.exec(ev.text)?.[1] ?? 1.5);
       hitStop(target?.querySelector('.tile') ?? target);
-      setTimeout(() => { shake(3 + x * 2); hitPulse(multEl, 'slam'); }, 90);
+      sfx.hitstop();
+      setTimeout(() => { shake(3 + x * 2); hitPulse(multEl, 'slam'); sfx.xmult(/×([2-9]|1\d)/.test(ev.text)); }, 90);
     }
     if (ev.trinketUid !== undefined) {
       bump(target, 'jiggle');
@@ -784,7 +785,7 @@ function playEvent(ev: ScoreEvent, i: number) {
     else if (ev.cell !== undefined) bump(target?.querySelector('.tile') ?? null, 'ping');
     if (ev.tone === 'chips') sfx.chips(i % 15);
     else if (ev.tone === 'mult') sfx.mult(i % 15);
-    else if (ev.tone === 'xmult') sfx.xmult(/×([2-9]|1\d)/.test(ev.text));
+    else if (ev.tone === 'xmult') { /* sounds with the hit-stop above */ }
     else if (ev.tone === 'gold') sfx.gold();
     else sfx.info();
   }
@@ -802,10 +803,11 @@ function playEvent(ev: ScoreEvent, i: number) {
   // Flame once this Tally alone pays it (on fire), then Blaze at twice and Moonfire at four times.
   const tier = tallyFx.need > 0 ? fireTier((ev.chips * ev.mult) / tallyFx.need) : -1;
   if (tier >= 0 && setFire(tier)) {
+    // setFire is true when the tier rises: each tier gets a longer, brighter whoosh.
+    sfx.fire(tier);
     if (tier >= 1 && !tallyFx.ablaze) {
       tallyFx.ablaze = true;
       $('.cm')?.classList.add('ablaze');
-      sfx.fire();
       shake(4);
     }
     if (tier >= 2) callout($('.cm'), `${FIRE_TIERS[tier].name}!`, tier === 3 ? 'rar-legendary' : 'rar-rare');
@@ -936,7 +938,7 @@ async function doTally() {
   const totalEl = $('#cmTotal');
   const ratio = res.total / Math.max(1, r.target - r.score);
   // Chips and Mult collide, and the total rolls out of the join on digit reels.
-  if (res.events.length) await collidePlates();
+  if (res.events.length) { await collidePlates(); sfx.collide(); }
   if (totalEl) {
     rollText(totalEl, '= ', res.total, 450 / sp);
     totalEl.classList.toggle('big', ratio >= 1);
@@ -993,6 +995,7 @@ async function doTally() {
   const phase = r.phase as RunState['phase'];
   if (phase === 'reward') sfx.win();
   else if (phase === 'gameover') sfx.lose();
+  else if (phase === 'play') sfx.dawn((r.talliesMax ?? r.talliesLeft) - r.talliesLeft - 1);
 }
 
 // ---------------------------------------------------------------- actions
@@ -1158,8 +1161,8 @@ function act(name: string, el: HTMLElement, e: Event) {
       if (rerollBusy()) break;
       S.ui.ware = null;
       // The stalls flip over like a departures board (market-fx.ts); a reroll you cannot pay for just buzzes.
-      if (r && r.phase === 'shop' && r.gold >= r.rerollCost) void flapReroll(() => { if (reroll(r)) { sfx.buy(); merchantSay(r.rerollCost >= 4 ? 'rerollDear' : 'reroll'); } else sfx.error(); render(); });
-      else { if (r && reroll(r)) { sfx.buy(); merchantSay(r.rerollCost >= 4 ? 'rerollDear' : 'reroll'); } else sfx.error(); render(); }
+      if (r && r.phase === 'shop' && r.gold >= r.rerollCost) void flapReroll(() => { if (reroll(r)) { sfx.reroll(); merchantSay(r.rerollCost >= 4 ? 'rerollDear' : 'reroll'); } else sfx.error(); render(); });
+      else { if (r && reroll(r)) { sfx.reroll(); merchantSay(r.rerollCost >= 4 ? 'rerollDear' : 'reroll'); } else sfx.error(); render(); }
       break;
     case 'skip-round': {
       const msg = r && !S.ui.animating ? skipRound(r) : false;
