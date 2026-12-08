@@ -166,19 +166,23 @@ describe('patching the page instead of rebuilding it', () => {
     expect(out.same).toBe(true);
   });
 
-  it('newly dealt tiles still come in with the deal animation', async () => {
+  it('a tile drawn after a Burn is pulled out of the Bag instead of the plain deal', async () => {
     const page = await title();
     await play(page);
+    await poke(page, 'd.S.ui.fx = "full"');
     const before = await page.$$eval('.tile.in-hand', (ts) => ts.map((t) => (t as HTMLElement).dataset.id));
     await page.keyboard.press('1');
     await page.keyboard.press('b'); // burn it: a new tile is drawn
     await page.waitForFunction((ids) => [...document.querySelectorAll<HTMLElement>('.tile.in-hand')].some((t) => !ids.includes(t.dataset.id!)), before);
     const dealt = await page.evaluate((ids) => {
       const t = [...document.querySelectorAll<HTMLElement>('.tile.in-hand')].find((e) => !ids.includes(e.dataset.id!))!;
-      return { fresh: t.classList.contains('fresh'), anim: t.getAnimations().map((a) => (a as CSSAnimation).animationName) };
+      const a = t.getAnimations();
+      const first = a[0]?.effect instanceof KeyframeEffect ? a[0].effect.getKeyframes()[0] : null;
+      return { fresh: t.classList.contains('fresh'), n: a.length, from: String(first?.transform ?? '') };
     }, before);
-    expect(dealt.fresh).toBe(true);
-    expect(dealt.anim).toContain('deal');
+    expect(dealt.fresh).toBe(false);
+    expect(dealt.n).toBe(1);
+    expect(dealt.from).toMatch(/translate\(/); // starts away from its slot, at the Bag
   });
 
   it('a redraw takes the keyboard focus off the page, as a rebuild did (so Space cannot press the last button clicked)', async () => {
