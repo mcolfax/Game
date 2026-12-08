@@ -42,6 +42,8 @@ import { coachHtml, tutAdvance, tutEvent, tutNext, tutHighlight, startLesson } f
 import { tipContent } from './ui/components';
 import { initInputSensing } from './ui/input';
 import { playTally } from './ui/tally';
+import { captureBurn, playBurn } from './ui/burn-fx';
+import { flapReroll, rerollBusy } from './ui/market-fx';
 import { holdRects, releaseRects, rectOf } from './ui/rects';
 import { prepareTallyFx, hopLine, hitStop, collidePlates, rollText, fireTier, setFire, endFire, coinsToPurse, setPlate, FIRE_TIERS } from './ui/tally-fx';
 import { initGamepad, padAfterRender } from './ui/gamepad';
@@ -661,12 +663,14 @@ function doBurn() {
   const idxs = S.ui.selected.map((id) => r.hand.findIndex((t) => t.id === id)).filter((i) => i >= 0);
   const sweepers = r.grid.map((t) => (t?.spirit ? t.spirit.n : -1));
   const goldBefore = r.gold;
+  const ghosts = captureBurn(idxs.map((i) => r.hand[i].id)); // copies to burn away once the hand is redrawn
   if (!burn(r, idxs)) { sfx.error(); return; }
   S.ui.selected = [];
   tutEvent('burn');
   sfx.burn();
   S.ui.justSpent = 'b';
   render();
+  playBurn(ghosts);
   r.grid.forEach((t, i) => { if (t?.spirit && sweepers[i] >= 0 && t.spirit.n > sweepers[i]) growFx($(`[data-lcell="${i}"]`), t.spirit.n - sweepers[i], 1); });
   if (goldBefore > r.gold) tollFx($('#gold'), $('.boss .bg') ?? $('.hour-card'), goldBefore - r.gold);
 }
@@ -1150,7 +1154,13 @@ function act(name: string, el: HTMLElement, e: Event) {
       break;
     case 'spirit-slot': S.ui.openSpirit = S.ui.openSpirit === Number(el.dataset.id) ? -1 : Number(el.dataset.id); sfx.select(); render(); break;
     case 'trinket': S.ui.openTrinket = S.ui.openTrinket === Number(el.dataset.uid) ? -1 : Number(el.dataset.uid); render(); break;
-    case 'reroll': S.ui.ware = null; if (r && reroll(r)) { sfx.buy(); merchantSay(r.rerollCost >= 4 ? 'rerollDear' : 'reroll'); } else sfx.error(); render(); break;
+    case 'reroll':
+      if (rerollBusy()) break;
+      S.ui.ware = null;
+      // The stalls flip over like a departures board (market-fx.ts); a reroll you cannot pay for just buzzes.
+      if (r && r.phase === 'shop' && r.gold >= r.rerollCost) void flapReroll(() => { if (reroll(r)) { sfx.buy(); merchantSay(r.rerollCost >= 4 ? 'rerollDear' : 'reroll'); } else sfx.error(); render(); });
+      else { if (r && reroll(r)) { sfx.buy(); merchantSay(r.rerollCost >= 4 ? 'rerollDear' : 'reroll'); } else sfx.error(); render(); }
+      break;
     case 'skip-round': {
       const msg = r && !S.ui.animating ? skipRound(r) : false;
       if (msg) { sfx.unlock(); toast(`<b>Round skipped</b> ${msg}`, 'ability', 2600); S.ui.selected = []; } else sfx.error();

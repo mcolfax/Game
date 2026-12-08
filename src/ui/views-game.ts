@@ -401,18 +401,23 @@ function rewardOverlay(r: RunState): string {
   let at = boss ? 700 : 150;
   const rows: string[] = [];
   const next = () => { const t = at; at += TALLY_STEP; return t; };
-  rows.push(tallyRow('debt', 'Debt paid', r.score, '', next(), ` of ${fmt(r.target)}`));
+  rows.push(tallyRow('rc-debt', 'Debt paid', r.score, '', next(), ` of ${fmt(r.target)}`));
   for (const l of rw.lines) rows.push(tallyRow('', l.label, l.amount, '+$', next()));
   rows.push(tallyRow('tot', 'Earned', rw.total, '+$', next()));
-  rows.push(tallyRow('purse', 'In your purse', after, '$', next()));
+  rows.push(tallyRow('rc-purse', 'In your purse', after, '$', next()));
   if (rw.tithe) {
     rows.push(tallyRow('tithe', "The Moon's tithe", rw.tithe, '−$', next()));
     rows.push(after < rw.tithe ? tallyRow('short', 'You cannot cover it', rw.tithe - after, '$', next(), ' short') : tallyRow('left', 'You will have left', after - rw.tithe, '$', next()));
   }
+  // The receipt's stamp lands after the last line has printed.
+  const stampAt = at + 120;
+  at += 300;
   const done = elapsed > at + 600;
+  const short = !!rw.tithe && after < rw.tithe;
+  const ticket = `${String(r.night).padStart(2, '0')}${r.hour + 1}${String(r.stats.tallies % 100).padStart(2, '0')}`;
   const exit = boss ? collectorExit(boss.id, `${r.seedText}|${r.night}`) : null;
   const moons = boss ? `<ol class="rw-moons" aria-label="Night ${r.night} of ${NIGHTS} paid">${Array.from({ length: NIGHTS }, (_, i) => `<li class="${i < r.night ? 'on' : ''}"><svg viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="40" class="dk"/>${i < r.night ? `<path d="${moonPath(1)}" class="lit"/>` : ''}</svg></li>`).join('')}</ol>` : '';
-  return `<div class="overlay"><div class="sheet reward ${boss ? 'rw-collector' : ''} ${done ? 'rw-done' : ''}" data-el="${Math.round(elapsed)}" style="--el:${Math.round(elapsed)}ms">
+  return `<div class="overlay"><div class="sheet reward ${boss ? 'rw-collector' : ''} ${done ? 'rw-done' : ''}" data-key="${key}" data-el="${Math.round(elapsed)}" style="--el:${Math.round(elapsed)}ms">
     ${boss ? `<div class="rw-eyebrow">Night ${r.night} of ${NIGHTS} · Collector paid</div>
       <div class="rw-pic">${collectorPic(boss.id, `<span class="rw-glyph">${g(boss.glyph)}</span>`, 'lg')}<span class="rw-stamp" style="--at:350ms">SENT HOME</span></div>
       <h2>${boss.name}</h2>
@@ -422,7 +427,11 @@ function rewardOverlay(r: RunState): string {
       <hr class="rw-rule">`
       : reck ? `${moonBubble(r)}<h2>${RECKONING_NAMES[r.hour]} Settled</h2>`
       : `${r.tutorial ? '' : moonLedger(r)}<h2>${HOUR_NAMES[r.hour]} Settled</h2>`}
-    <ul class="tally">${rows.join('')}</ul>
+    <div class="receipt" style="--stamp:${stampAt}ms">
+      <div class="rc-head" aria-hidden="true"><span>Night Market</span><span>No. ${ticket}</span></div>
+      <ul class="tally">${rows.join('')}</ul>
+      <div class="rc-stamp ${short ? 'short' : ''}" aria-hidden="true">${short ? 'Short' : 'Paid'}</div>
+    </div>
     <button class="btn primary big" data-act="collect">${reck && r.hour === 2 ? 'Collect Your Dawn' : rw.tithe ? (after < rw.tithe ? 'Face the Moon' : 'Pay the Tithe') : 'To the Night Market'}</button>
   </div></div>`;
 }

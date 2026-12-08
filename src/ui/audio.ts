@@ -130,6 +130,18 @@ export const sfx = {
     tone(90, 0.18, 'sine', 0.14); noise(0.08, 0.08, 'lowpass', 900);
     [0, 2, 4, 5, 7, 9, 10].forEach((s, i) => tone(note(s + 10, 262), 0.12, 'sine', 0.04, 0.12 + i * 0.045));
   },
+  /** The receipt prints a line: a typewriter clack (a dry click on the strike, a small carriage tick after it). */
+  print: (i = 0) => {
+    noise(0.03, 0.09, 'highpass', 2600 + (i % 3) * 300);
+    tone(150 + (i % 2) * 20, 0.04, 'square', 0.03);
+    noise(0.02, 0.04, 'bandpass', 5200, 0.05);
+  },
+  /** The receipt is stamped: a cash register. The drawer bell, the drawer thunking open, coins settling in the till. */
+  register: () => {
+    tone(2093, 0.9, 'sine', 0.06); tone(2637, 0.7, 'sine', 0.03, 0.005); tone(4186, 0.25, 'sine', 0.012);
+    noise(0.12, 0.1, 'lowpass', 500, 0.14); tone(80, 0.16, 'sine', 0.12, 0.14);
+    [0, 1, 2, 3].forEach((k) => tone(2800 + k * 340, 0.06, 'triangle', 0.025, 0.3 + k * 0.055));
+  },
   shatter: () => { noise(0.35, 0.08, 'highpass', 3000); tone(2637, 0.12, 'square', 0.02, 0.02); },
   total: () => { [0, 2, 4, 7].forEach((s, i) => tone(note(s + 5, 262), 0.35, 'triangle', 0.05, i * 0.05)); },
   win: () => { [0, 2, 4, 5, 7, 9].forEach((s, i) => tone(note(s + 5, 262), 0.3, 'triangle', 0.05, i * 0.08)); },

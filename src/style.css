@@ -310,20 +310,35 @@ html.staged .screen.dawn {
 .rw-moons .lit { fill: #f0d79a; }
 .rw-rule { border: 0; border-top: 1px solid var(--line); margin: 14px 0; }
 .tally { list-style: none; margin: 0 0 6px; padding: 0; display: grid; gap: 7px; text-align: left; }
-.tally .tr { display: flex; align-items: baseline; gap: 8px; animation: tr-in .3s ease-out both; animation-delay: calc(var(--at) - var(--el, 0ms)); }
-.tally .tr span { color: var(--muted); font-size: .92rem; }
-.tally .tr i { flex: 1; border-bottom: 1px dotted var(--line); transform: translateY(-3px); min-width: 8px; }
-.tally .tr b { font-family: var(--mono); font-size: .88rem; font-weight: 600; font-variant-numeric: tabular-nums; }
-.tally .tot span { color: var(--ink); font-weight: 700; }
-.tally .tot b, .tally .debt b { color: #8fd9b0; }
-.tally .tot b { font-size: 1.05rem; }
-.tally .purse b { color: var(--gold2); }
-.tally .tithe b, .tally .short b { color: var(--danger); }
-.tally .left b { color: var(--gold2); font-size: 1.05rem; }
-.tally .left span, .tally .short span { color: var(--ink); font-weight: 700; }
-@keyframes tr-in { from { opacity: 0; transform: translateY(6px); } }
-.rw-done .tally .tr, .rw-done .rw-stamp { animation: none; }
-@media (prefers-reduced-motion: reduce) { .tally .tr, .rw-stamp { animation: none; } }
+/* The payout is a market receipt: ivory paper, ink type, lines that print one at a time in three stepped frames,
+   the totals ruled off, and a stamp that lands when the last line is out. Zigzag tear along the bottom edge. */
+.receipt {
+  position: relative; margin: 4px auto 0; width: min(100%, 380px); padding: 12px 16px 56px;
+  background: #f6eedc; color: #1a1530; border: 2px solid #06040e; box-shadow: 4px 4px 0 #06040e;
+  clip-path: polygon(0 0, 100% 0, 100% 100%, 95% calc(100% - 6px), 90% 100%, 85% calc(100% - 6px), 80% 100%, 75% calc(100% - 6px), 70% 100%, 65% calc(100% - 6px), 60% 100%, 55% calc(100% - 6px), 50% 100%, 45% calc(100% - 6px), 40% 100%, 35% calc(100% - 6px), 30% 100%, 25% calc(100% - 6px), 20% 100%, 15% calc(100% - 6px), 10% 100%, 5% calc(100% - 6px), 0 100%);
+}
+.rc-head { display: flex; justify-content: space-between; font-family: var(--mono); font-size: .7rem; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; border-bottom: 2px dashed #1a1530; padding-bottom: 6px; margin-bottom: 8px; }
+.receipt .tally { gap: 4px; margin: 0; }
+.tally .tr { display: flex; align-items: baseline; gap: 8px; animation: tr-print calc(3 * 70ms) steps(3, end) both; animation-delay: calc(var(--at) - var(--el, 0ms)); }
+@keyframes tr-print { from { clip-path: inset(0 0 100% 0); } to { clip-path: inset(0); } }
+.tally .tr span { color: #4a4266; font-size: .92rem; font-family: var(--mono); }
+.tally .tr i { flex: 1; min-width: 8px; }
+.tally .tr b { font-family: var(--mono); font-size: .92rem; font-weight: 700; font-variant-numeric: tabular-nums; color: #1a1530; }
+.tally .tot, .tally .left, .tally .short { border-top: 2px dashed #1a1530; padding-top: 5px; margin-top: 3px; }
+.tally .tot span, .tally .left span, .tally .short span { color: #1a1530; font-weight: 700; }
+.tally .tot b, .tally .rc-debt b { color: #17654c; }
+.tally .tot b, .tally .left b { font-size: 1.05rem; }
+.tally .rc-purse b, .tally .left b { color: #7a4c06; }
+.tally .tithe b, .tally .short b { color: #a3301f; }
+.rc-stamp {
+  position: absolute; right: 16px; bottom: 14px; padding: 2px 10px; font-family: var(--display); font-weight: 800; font-size: 1.5rem;
+  text-transform: uppercase; color: #a3301f; border: 3px solid #a3301f; transform: rotate(-8deg); opacity: .85; pointer-events: none;
+  animation: rc-stamp calc(3 * 70ms) steps(3, end) both; animation-delay: calc(var(--stamp) - var(--el, 0ms));
+}
+.rc-stamp.short { color: #6e1d14; border-color: #6e1d14; }
+@keyframes rc-stamp { from { transform: rotate(-8deg) scale(2.2); opacity: 0; } 34% { opacity: .85; } to { transform: rotate(-8deg) scale(1); opacity: .85; } }
+.rw-done .tally .tr, .rw-done .rw-stamp, .rw-done .rc-stamp { animation: none; }
+@media (prefers-reduced-motion: reduce) { .tally .tr, .rw-stamp, .rc-stamp { animation: none; } }
 html.staged .sheet.rw-collector { --rw-pic: clamp(88px, calc(var(--sh) * .16), 168px); }
 html.staged .sheet.rw-collector .rw-say, html.staged .sheet.rw-collector .rw-lift { margin-bottom: 6px; }
 html.stage-small .sheet.rw-collector h2 { font-size: 1.35rem; margin: 2px 0; }
