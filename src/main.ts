@@ -43,7 +43,7 @@ import { tipContent } from './ui/components';
 import { initInputSensing } from './ui/input';
 import { playTally } from './ui/tally';
 import { captureBurn, playBurn } from './ui/burn-fx';
-import { ditherWipe, endingScene, wipeBusy } from './ui/scene-fx';
+import { ditherWipe, dropTile, endingScene, wipeBusy } from './ui/scene-fx';
 import { flapReroll, rerollBusy } from './ui/market-fx';
 import { holdRects, releaseRects, rectOf } from './ui/rects';
 import { prepareTallyFx, hopLine, hitStop, collidePlates, rollText, fireTier, setFire, endFire, coinsToPurse, setPlate, FIRE_TIERS } from './ui/tally-fx';
@@ -640,7 +640,9 @@ function placeAt(cell: number, tileId?: number) {
   tutEvent('place');
   if (r.grid[cell]?.spirit) sfx.gold(); else sfx.place();
   render();
-  $(`[data-lcell="${cell}"] .tile`)?.classList.add('drop');
+  // Full motion: the tile drops in with weight and squashes; otherwise the plain pop.
+  const placed = $<HTMLElement>(`[data-lcell="${cell}"] .tile`);
+  if (!dropTile(placed)) placed?.classList.add('drop');
   let k = 0;
   r.grid.forEach((t, i) => {
     const b = before[i];
