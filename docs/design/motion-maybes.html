@@ -1,0 +1,252 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Motion maybes</title>
+<meta name="claude:search" content="A pick board for the seven 'maybe' motion ideas in a pixel-art night-market roguelike: weighted tile placement, ghost stitches showing which lines a cell would finish, idle motion by rarity, Collector entrances, a sleepy Moon that wakes up, dealing from the satchel, and toasts as hanging signs. Each idea has three animated options to compare and pick. Dark indigo and gold.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,600;9..144,800&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: the game's own design pitch board: wry, exact, short.
+   IDEA: seven undecided ideas, each as a row of three little stages to compare side by side.
+   PICTURE: the animations themselves, drawn in the game's tiles, plates and colours.
+   COLOUR and TYPE: the game's tokens (indigo night, ivory tiles, gold, jade, violet, lacquer); Fraunces + JetBrains Mono.
+   LAYOUT: title band, jump links, one section per idea (three option stages), picks at the end. */
+:root{color-scheme:dark;--bg:#0e0c1d;--bg2:#17142c;--panel:#1f1a39;--panel2:#282247;--line:#3b3466;--ink:#efe6d2;--muted:#a59fc2;--gold:#e8b04a;--gold2:#ffd98a;--chips:#4cc7a0;--mult:#c98cf2;--danger:#e5533a;--k:#06040e}
+:root[data-theme=light],:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Fraunces,Georgia,serif;overflow-x:clip}
+.band{padding:clamp(28px,4vw,52px) max(5vw,16px)}
+.wrap{max-width:1240px;margin:0 auto}
+h1{font-size:clamp(34px,5vw,52px);line-height:1.05;margin:0 0 12px;font-weight:800;text-wrap:balance}
+h2{font-size:clamp(26px,3vw,34px);line-height:1.1;margin:0 0 6px;text-wrap:balance}
+h3{font-size:19px;line-height:1.2;margin:0}
+p{margin:0 0 10px}
+.lede{font-size:18px;max-width:66ch}
+.muted{color:var(--muted)}
+code{font-family:'JetBrains Mono',monospace;font-size:.88em;background:#0008;padding:1px 5px;overflow-wrap:anywhere}
+header.band{background:linear-gradient(#0b0a1f,#141238 70%,var(--bg));border-bottom:2px solid var(--line)}
+.n{background:var(--panel);border:2px solid var(--k);box-shadow:inset 2px 2px 0 #ffffff10,inset -2px -2px 0 #0004,0 4px 0 var(--k)}
+.btn{font:700 14px/1 'JetBrains Mono',monospace;min-height:44px;padding:0 16px;background:var(--gold);color:#1a1530;border:2px solid var(--k);box-shadow:0 4px 0 #8a5a12;cursor:pointer}
+.btn:active{transform:translateY(4px);box-shadow:none}
+.btn.ghost{background:var(--panel2);color:var(--ink);box-shadow:0 4px 0 var(--k)}
+button:focus-visible,a:focus-visible,.stage:focus-visible{outline:3px solid var(--gold2);outline-offset:3px}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.scroll{display:flex;gap:8px;overflow-x:auto;padding:12px max(5vw,16px);background:var(--bg2);border-bottom:2px solid var(--line);position:relative;z-index:5}
+.scroll a{flex:none;color:var(--ink);text-decoration:none;padding:10px 12px;border:2px solid var(--line);white-space:nowrap;font-size:15px}
+.scroll a:hover{border-color:var(--gold)}
+.scroll a.done{border-color:var(--gold);color:var(--gold2)}
+@media(min-width:900px){.scroll{position:sticky;top:0}}
+html{scroll-padding-top:80px}
+.sec{border-top:2px solid var(--line)}
+.sec .ctx{max-width:72ch;color:var(--muted);margin-bottom:6px}
+.sec .where{font-size:14px;color:var(--muted);margin-bottom:18px}
+.opts{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,350px),1fr));gap:18px}
+.opt{padding:12px;display:flex;flex-direction:column;gap:10px}
+.opt.picked{outline:3px solid var(--gold);outline-offset:-3px}
+.opt h3 span{font:700 13px 'JetBrains Mono',monospace;color:var(--gold2);margin-right:6px}
+.opt p{font-size:15px;color:var(--muted);margin:0;flex:1}
+.opt .row{justify-content:space-between}
+.pick{min-height:44px;padding:0 14px;font:600 15px Fraunces;background:var(--panel2);color:var(--ink);border:2px solid var(--line);cursor:pointer}
+.pick[aria-pressed=true]{background:var(--gold);color:#2a1a02;border-color:var(--k)}
+.skiprow{margin-top:14px;display:flex;gap:10px;align-items:center;flex-wrap:wrap;color:var(--muted);font-size:15px}
+.picks ul{margin:6px 0 0;padding-left:20px}
+.copyrow{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:6px;flex-wrap:wrap}
+footer{color:var(--muted);font-size:14px}
+/* stages */
+.stage{position:relative;height:150px;background:#0b0a1f radial-gradient(#ffffff0a 1px,transparent 1px) 0 0/8px 8px;border:2px solid var(--k);overflow:hidden;cursor:pointer}
+.sc{position:absolute;left:50%;top:50%;width:320px;height:140px;transform:translate(-50%,-50%)}
+.sh{position:absolute;inset:0}
+.replay{position:absolute;right:6px;bottom:4px;font:700 11px 'JetBrains Mono',monospace;color:#5a5480;pointer-events:none}
+.a{position:absolute}
+.tl{width:44px;height:48px;background:#f6eedc;border:2px solid #06040e;box-shadow:inset 0 -4px 0 #d8cdb4,0 3px 0 #06040e;overflow:hidden}
+.tl.s{width:30px;height:32px;box-shadow:inset 0 -3px 0 #d8cdb4,0 2px 0 #06040e}
+.tl .r{position:absolute;left:3px;top:0;font:700 13px 'JetBrains Mono',monospace;font-style:normal}
+.tl.s .r{font-size:10px;left:2px}
+.r.coin{color:#b07a12}.r.moon{color:#2a4bb8}.r.knot{color:#b8321f}.r.lantern{color:#7a4c06}
+.sy{position:absolute;left:50%;top:54%;transform:translate(-50%,-50%);width:22px;height:22px}
+.tl.s .sy{transform:translate(-50%,-50%) scale(.66)}
+.sy.coin{border-radius:50%;background:#e8b04a;border:2px solid #7a4c06}
+.sy.coin::after{content:'';position:absolute;left:50%;top:50%;width:8px;height:8px;margin:-4px;background:#f6eedc;border:2px solid #7a4c06}
+.sy.moon{border-radius:50%;box-shadow:inset 7px -3px 0 0 #2a4bb8}
+.sy.knot{width:16px;height:16px;background:#d0402a;border:2px solid #6e1a10;transform:translate(-50%,-50%) rotate(45deg)}
+.tl.s .sy.knot{transform:translate(-50%,-50%) rotate(45deg) scale(.66)}
+.sy.lantern{width:16px;height:20px;background:#d0402a;border:2px solid #6e1a10;border-radius:4px;box-shadow:0 -4px 0 -1px #e8b04a,0 4px 0 -1px #e8b04a}
+.back{background:#2a2247 repeating-linear-gradient(45deg,#3b3466 0 3px,transparent 3px 8px);box-shadow:inset 0 -4px 0 #1f1a39,0 3px 0 #06040e}
+.cell{width:44px;height:48px;border:2px dashed var(--line)}
+.cell.s{width:30px;height:32px}
+.px{width:4px;height:4px}
+.bn{font:700 13px Fraunces,serif;padding:1px 8px;background:#1f1a39;border:2px solid var(--gold);color:var(--gold2);white-space:nowrap}
+.stitch{height:3px;background:repeating-linear-gradient(90deg,var(--gold2) 0 5px,transparent 5px 9px);transform-origin:left}
+.lbl{font:700 11px 'JetBrains Mono',monospace;white-space:nowrap;color:var(--muted)}
+.shine{left:-30px;top:-10px;width:12px;height:80px;background:#ffffffaa;transform:rotate(25deg)}
+.moonf{width:64px;height:64px;border-radius:50%;background:#d9d2b8;border:2px solid #06040e;box-shadow:inset -9px -7px 0 #a79f86;overflow:hidden}
+.eye{width:10px;height:8px;background:#2a2230;top:22px;overflow:hidden}
+.lid{left:0;top:0;width:10px;height:8px;background:#c9c1a6}
+.mouth{left:24px;top:42px;width:14px;height:3px;background:#2a2230}
+.brow{width:12px;height:3px;background:#2a2230;top:16px;opacity:0}
+.zz{font:800 14px Fraunces,serif;color:#a59fc2}
+.bub{width:16px;height:16px;border-radius:50%;border:2px solid #cfd6ff;background:#cfd6ff22}
+.satchel{width:44px;height:40px;background:#7a4a24;border:2px solid #06040e;border-radius:12px 12px 6px 6px;box-shadow:inset 0 6px 0 #a4683a}
+.satchel::before{content:'';position:absolute;left:12px;top:-8px;width:16px;height:8px;border:2px solid #06040e;border-bottom:0;border-radius:8px 8px 0 0}
+.rope{width:2px;background:#8a6a4a}
+.sign{padding:6px 12px;background:#7a4a24;border:2px solid #06040e;box-shadow:inset 0 3px 0 #a4683a,inset 0 -3px 0 #5a3418,0 4px 0 #06040e;color:#ffe6b0;font:700 14px Fraunces,serif;white-space:nowrap;transform-origin:50% -30px}
+.banner{width:190px;background:#a3301f;border:2px solid #06040e;border-top:0;color:#ffe6b0;font:700 14px Fraunces,serif;text-align:center;padding:10px 6px 14px;clip-path:polygon(0 0,100% 0,100% 100%,50% 86%,0 100%)}
+.rod{height:6px;background:var(--gold);border:2px solid #06040e}
+.plank{padding:8px 14px;background:#6a4020;border:2px solid #06040e;color:#ffe6b0;font:700 14px Fraunces,serif;white-space:nowrap;transform-origin:50% 0;box-shadow:inset 0 3px 0 #8a5a30}
+.curt{top:0;width:162px;height:140px;background:repeating-linear-gradient(90deg,#7a1f18 0 10px,#a3301f 10px 18px,#5a1410 18px 20px)}
+.val{left:0;top:0;width:320px;height:12px;background:repeating-linear-gradient(90deg,#e8b04a 0 8px,#b07a12 8px 16px)}
+.poster{width:120px;height:122px;background:#efe2c0;border:2px solid #06040e;box-shadow:0 4px 0 #06040e;transform-origin:50% 0;text-align:center;color:#2a2230}
+.poster .hd{font:800 12px 'JetBrains Mono',monospace;letter-spacing:.12em;margin-top:5px}
+.poster .pic{position:absolute;left:30px;top:24px;width:60px;height:46px;background:#d6c7a0;border:2px solid #2a2230;display:grid;place-items:center}
+.poster .nm{position:absolute;left:0;right:0;top:76px;font:700 13px Fraunces,serif}
+.poster .rl{position:absolute;left:6px;right:6px;top:96px;font:600 9px 'JetBrains Mono',monospace;color:#5a4a3a;line-height:1.2;text-align:left}
+.stamp{border:3px solid #a3301f;color:#a3301f;font:800 14px Fraunces,serif;padding:0 6px;text-transform:uppercase}
+.dark{left:-320px;top:-140px;width:960px;height:420px;background:radial-gradient(circle at 50% 50%,transparent 0 34px,#06040ecc 36px,#06040e 60px)}
+.lamp{width:14px;height:18px;background:#e8b04a;border:2px solid #06040e;border-radius:4px;box-shadow:0 0 0 3px #ffd98a55}
+.ring{width:20px;height:20px;margin:-10px 0 0 -10px;border:2px solid var(--gold2);border-radius:50%}
+@media(prefers-reduced-motion:reduce){.px{display:none}}
+</style></head>
+<body>
+<header class="band"><div class="wrap">
+ <h1>The maybes, with new options to choose from</h1>
+ <p class="lede">The seven motion ideas you marked <b>Maybe</b>, each worked into three different takes. Every stage plays when it scrolls into view; click it to play again. Pick the take you like for each idea, or mark the idea as a skip. Your picks gather at the bottom.</p>
+ <p class="muted" style="font-size:15px;max-width:70ch">The Collector entrance options play the arcade boss alarm you picked, so turn your sound on for that section. All the drawings are simplified versions of the game's tiles and panels, made for comparing motion, not final art.</p>
+</div></header>
+<nav class="scroll" id="nav" aria-label="Ideas"></nav>
+<main id="main"></main>
+<section class="band sec" id="picks"><div class="wrap">
+ <div class="copyrow"><h2>Your picks</h2><button class="btn" id="copy">Copy picks</button></div>
+ <p class="muted">Kept in this browser only. Copy them to paste into a message.</p>
+ <div class="picks n" style="padding:14px" id="pickList"></div>
+</div></section>
+<footer class="band"><div class="wrap">Each idea names the files it would touch. Built from the "Maybe" list on the motion ideas board.</div></footer>
+<script>
+{
+const $=(s,r=document)=>r.querySelector(s),$$=(s,r=document)=>[...r.querySelectorAll(s)];
+const mk=(t,c,h)=>{const e=document.createElement(t);if(c)e.className=c;if(h!=null)e.innerHTML=h;return e};
+const RM=matchMedia('(prefers-reduced-motion: reduce)').matches;
+const F=(e,poses,frame=83,o={})=>e.animate(poses.map(p=>({...p,easing:'steps(1,end)'})),{duration:frame*Math.max(1,poses.length-1),fill:'both',...o});
+function el(p,cls,x,y,h=''){const e=mk('div','a '+cls,h);e.style.left=x+'px';e.style.top=y+'px';p.appendChild(e);return e}
+const TH=(r,s)=>`<i class="r ${s}">${r}</i><b class="sy ${s}"></b>`;
+const tile=(p,r,s,x,y,small)=>el(p,'tl'+(small?' s':''),x,y,TH(r,s));
+const tx=x=>`translateX(-50%) ${x||''}`;
+function shake(sh,a=4){if(RM)return;F(sh,[a,-a,a*.6,-a*.4,0].map((d,k)=>({transform:d?`translate(${d}px,${k%2?d/2:-d/2}px)`:'none'})),40,{fill:'none'})}
+function sparks(p,x,y,col,n=10,r=40,delay=0,up=0){if(RM)return;for(let k=0;k<n;k++){const e=el(p,'px',x,y);e.style.background=Array.isArray(col)?col[k%col.length]:col;e.style.opacity=0;const a=Math.random()*Math.PI*2,d=r*(.4+Math.random()*.6),dx=Math.cos(a)*d,dy=Math.sin(a)*d-up;
+ e.animate([{opacity:1,transform:'none'},{opacity:1,transform:`translate(${dx*.7}px,${dy*.7}px)`,offset:.6},{opacity:0,transform:`translate(${dx}px,${dy+8}px)`}],{duration:420+Math.random()*220,delay,easing:'steps(6,end)',fill:'forwards'}).onfinish=()=>e.remove()}}
+const GOLD=['#ffd98a','#e8b04a','#fff4d0'],DUST=['#a59fc2','#6a6490'];
+const SPIDER='<svg width="56" height="40" viewBox="0 0 14 10" shape-rendering="crispEdges"><path fill="#c98cf2" d="M5 3h4v4H5zM6 2h2v1H6zM4 4h1v1H3v1H2v1H1V6h1V5h1V4zM9 4h1v1h1v1h1v1h1V6h-1V5h-1V4h-1zM4 6h1v1H4v1H3v1H2V8h1V7h1zM9 6h1v1h1v1h1v1h-1V8h-1V7H9zM3 2h1v1h1v1H4V3H3zM10 2h1v1h-1v1H9V3h1z"/><path fill="#ffd98a" d="M6 4h1v1H6zM7 4h1v1H7z"/></svg>';
+const RAR=[['Common','#8b8299'],['Uncommon','#4cc7a0'],['Rare','#5a8cf0'],['Legendary','#e8b04a']];
+
+/* the arcade boss alarm (the picked Collector sound) */
+let AC=null;
+function alarm(){try{if(!AC)AC=new (window.AudioContext||window.webkitAudioContext)();if(AC.state==='suspended')AC.resume()}catch{return}
+ const tone=(f,dur,type,v,delay,slide=0,att=.002)=>{const t=AC.currentTime+.01+delay,o=AC.createOscillator(),g=AC.createGain();o.type=type;o.frequency.setValueAtTime(f,t);if(slide)o.frequency.exponentialRampToValueAtTime(Math.max(40,f+slide),t+dur);g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(v,t+att);g.gain.exponentialRampToValueAtTime(.0001,t+dur);o.connect(g).connect(AC.destination);o.start(t);o.stop(t+dur+.05)};
+ [0,.3].forEach(d=>[0,4,7,12].forEach((s,k)=>tone(330*Math.pow(2,s/12),.07,'square',.035,d+k*.06)));tone(110,.4,'square',.05,.62,-50,.003);
+ const b=AC.createBuffer(1,AC.sampleRate*.3,AC.sampleRate),dd=b.getChannelData(0);for(let i=0;i<dd.length;i++)dd[i]=Math.random()*2-1;const s=AC.createBufferSource(),f=AC.createBiquadFilter(),g=AC.createGain(),t=AC.currentTime+.63;s.buffer=b;f.type='lowpass';f.frequency.value=1200;g.gain.setValueAtTime(.08,t);g.gain.exponentialRampToValueAtTime(.0001,t+.2);s.connect(f).connect(g).connect(AC.destination);s.start(t)}
+
+/* ---------------- the ideas and their options; each option draws itself into a fresh stage ---------------- */
+const IDEAS=[
+ {id:'weight',name:'Weighted placement',ctx:'A tile set on the Loom should feel like it has weight. Today it pops in.',where:'src/main.ts (place), src/style.css (.tile.drop)',opts:[
+  ['Drop and squash','The tile falls in three frames, squashes flat for one, springs back, and puffs a little dust.',sh=>{[0,1,2].forEach(k=>el(sh,'cell',86+k*52,72));tile(sh,3,'coin',86,72);tile(sh,5,'coin',190,72);
+   const t=tile(sh,4,'coin',138,72);F(t,[{transform:'translateY(-120px)'},{transform:'translateY(-80px)'},{transform:'translateY(-30px)'},{transform:'translateY(0) scale(1.14,.8)'},{transform:'translateY(-4px) scale(.95,1.06)'},{transform:'none'}],50);sparks(sh,160,122,DUST,8,22,160)}],
+  ['Slam and nudge','It lands hard: the Loom shakes once and the tiles beside it jolt a pixel away, then settle.',sh=>{[0,1,2].forEach(k=>el(sh,'cell',86+k*52,72));const L=tile(sh,3,'coin',86,72),R=tile(sh,5,'coin',190,72);
+   const t=tile(sh,4,'coin',138,72);F(t,[{transform:'translateY(-120px)'},{transform:'translateY(-50px)'},{transform:'translateY(0) scale(1.08,.88)'},{transform:'none'}],45);
+   setTimeout(()=>{shake(sh,4);F(L,[{transform:'translateX(-4px) rotate(-4deg)'},{transform:'translateX(-2px)'},{transform:'none'}],60,{fill:'none'});F(R,[{transform:'translateX(4px) rotate(4deg)'},{transform:'translateX(2px)'},{transform:'none'}],60,{fill:'none'});sparks(sh,160,122,DUST,10,30)},90)}],
+  ['Magnetic snap','The tile glides up from the hand, overshoots the cell by a hair, snaps back with a click, and the cell outline flashes gold.',sh=>{[0,1,2].forEach(k=>el(sh,'cell',86+k*52,30));const c=sh.children[1];tile(sh,3,'coin',86,30);tile(sh,5,'coin',190,30);
+   const t=tile(sh,4,'coin',138,30);F(t,[{transform:'translateY(92px) scale(.85)'},{transform:'translateY(60px) scale(.9)'},{transform:'translateY(24px)'},{transform:'translateY(-5px)'},{transform:'translateY(1px)'},{transform:'none'}],45);
+   setTimeout(()=>{c.style.borderColor='#ffd98a';c.style.borderStyle='solid';F(c,[{opacity:1},{opacity:.3},{opacity:1},{opacity:.3},{opacity:1}],60).onfinish=()=>{c.style.borderColor='';c.style.borderStyle=''}},200)}]]},
+ {id:'ghost',name:'Ghost stitches on lines a cell would finish',ctx:'With a tile picked, pointing at an empty cell previews the lines it would complete, before you commit.',where:'src/ui/views-game.ts (cell hover), src/ui/juice.ts',opts:[
+  ['Marching stitches','Dashed gold stitches run along each line the cell would finish, marching toward it.',sh=>{const g=grid(sh,4);const c=[g.x+34+15,g.y+36+16];
+   [[g.x,c[1],102,0],[c[0],g.y,108,90]].forEach(([x,y,w,a])=>{const s=el(sh,'stitch',x,y-1,'');s.style.width=w+'px';s.style.transform=`rotate(${a}deg)`;s.style.transformOrigin='0 50%';s.style.opacity=0;F(s,[{opacity:1,clipPath:'inset(0 100% 0 0)'},{opacity:1,clipPath:'inset(0 66% 0 0)'},{opacity:1,clipPath:'inset(0 33% 0 0)'},{opacity:1,clipPath:'inset(0 0 0 0)'}],70,{fill:'forwards'});
+    s.animate([{backgroundPosition:'0 0'},{backgroundPosition:'18px 0'}],{duration:600,iterations:4,easing:'steps(2,end)',delay:280})});hand(sh)}],
+  ['Ghost tile and score','A see-through copy of the tile sits in the cell, and a small label above says what it would score.',sh=>{const g=grid(sh,4);const t=tile(sh,4,'coin',g.x+34,g.y+36,1);t.style.opacity=0;F(t,[{opacity:0},{opacity:.3},{opacity:.55},{opacity:.4},{opacity:.55},{opacity:.4},{opacity:.55}],120,{fill:'forwards'});
+   const b=el(sh,'bn',g.x+50,0,'Triad <span style="color:var(--chips)">+35</span> <span style="color:var(--mult)">+3</span>');b.style.transform=tx();b.style.opacity=0;F(b,[{opacity:0,transform:tx('translateY(-6px)')},{opacity:1,transform:tx('translateY(-2px)')},{opacity:1,transform:tx()}],70,{delay:200,fill:'forwards'});hand(sh)}],
+  ['Thread pulls taut','The tiles already in the line lift a pixel and glow, and a thread is drawn tight between them.',sh=>{const g=grid(sh,4);const row=[sh._g[3],sh._g[5]];
+   row.forEach((t,k)=>{t.style.outline='2px solid transparent';F(t,[{transform:'none'},{transform:'translateY(-2px)',outlineColor:'#ffd98a'},{transform:'translateY(-3px)',outlineColor:'#ffd98a'}],60,{delay:k*60,fill:'forwards'})});
+   const l=el(sh,'',g.x+14,g.y+36+15,'');l.style.cssText+=';width:72px;height:2px;background:#ffd98a;transform-origin:left;transform:scaleX(0)';F(l,[0,.33,.66,1,1.0].map(s=>({transform:`scaleX(${s})`})),60,{delay:180,fill:'forwards'});hand(sh)}]]},
+ {id:'idle',name:'Idle motion by rarity',ctx:'Tiles and spirits sitting still say a little about how rare they are. Common ones stay still; the rarer, the more life.',where:'src/style.css (.tile.spirit), src/ui/pixel-tiles.ts',opts:[
+  ['Breathing tiers','Uncommon gives the odd sparkle, Rare bobs a pixel, Legendary bobs with a mote circling it.',sh=>{const ts=rarityRow(sh);
+   twinkle(sh,ts[1],3);[ts[2],ts[3]].forEach((t,k)=>F(t,[{transform:'none'},{transform:'translateY(-2px)'},{transform:'none'},{transform:'none'}],250,{iterations:4,delay:k*120,fill:'none'}));
+   const m=el(sh,'px',0,0);m.style.background='#ffd98a';const c=[ts[3].offsetLeft+22,ts[3].offsetTop+24];m.animate(Array.from({length:9},(_,k)=>{const a=k/8*Math.PI*2;return{transform:`translate(${c[0]+Math.cos(a)*30}px,${c[1]+Math.sin(a)*12}px)`}}),{duration:1200,iterations:3,easing:'steps(8,end)'})}],
+  ['Shine sweep','A pixel glint sweeps across the face now and then: never on Common, often on Legendary.',sh=>{const ts=rarityRow(sh);[[1,1],[2,2],[3,4]].forEach(([i,n])=>{for(let k=0;k<n;k++){const s=mk('div','a shine');ts[i].appendChild(s);F(s,[0,15,30,45,60,75].map(x=>({transform:`translateX(${x}px) rotate(25deg)`})),45,{delay:200+k*3600/n/1.3+i*90,fill:'none'}).onfinish=()=>s.remove()}})}],
+  ['Rim light cycling','The rarity-coloured rim cycles through its shades: slow on Uncommon, faster on Rare, a full rainbow on Legendary.',sh=>{const ts=rarityRow(sh);
+   const C=[null,['#2e7a63','#4cc7a0','#a9efd6','#4cc7a0'],['#2a4bb8','#5a8cf0','#bcd0ff','#5a8cf0'],['#e8b04a','#f07a8a','#6fd0c0','#c98cf2','#ffd98a']];
+   [1,2,3].forEach(i=>{ts[i].style.outline='2px solid '+C[i][0];ts[i].style.outlineOffset='1px';const f=[500,300,180][i-1];F(ts[i],C[i].map(c=>({outlineColor:c})).concat([{outlineColor:C[i][0]}]),f,{iterations:Math.ceil(3600/(f*C[i].length)),fill:'none'})})}]]},
+ {id:'collector',name:'Collector entrances',ctx:'A Collector round opens with a short entrance (about 1.5 s, skippable), timed to the arcade boss alarm.',where:'src/ui/views-game.ts (round start), src/ui/audio.ts (collector)',sound:1,opts:[
+  ['Curtain and name plate','A closed curtain shivers, opens in steps; the Collector stands in black, colour comes in over three frames, the name plate slams down.',sh=>{const e=el(sh,'',132,30,SPIDER);e.style.filter='brightness(0)';const n=el(sh,'bn',160,100,'The Spider');n.style.transform=tx();n.style.opacity=0;
+   const L=el(sh,'curt',0,0),R=el(sh,'curt',158,0);el(sh,'val',0,0);
+   [L,R].forEach((c,k)=>{F(c,Array.from({length:7},(_,j)=>({transform:`translateX(${(j%2?1:-1)*(k?1:-1)}px)`})),80,{fill:'none'});setTimeout(()=>F(c,[0,40,90,140,165].map(d=>({transform:`translateX(${k?d:-d}px)`})),70,{fill:'forwards'}),560)});
+   setTimeout(()=>F(e,[{filter:'brightness(0)'},{filter:'brightness(.5) saturate(.4)'},{filter:'brightness(.8) saturate(.8)'},{filter:'none'}],90,{fill:'forwards'}),850);
+   setTimeout(()=>{F(n,[{opacity:1,transform:tx('translateY(-30px)')},{opacity:1,transform:tx('translateY(-8px)')},{opacity:1,transform:tx('translateY(2px)')},{opacity:1,transform:tx()}],45,{fill:'forwards'});shake(sh,3)},1150)}],
+  ['Wanted poster','A notice drops onto a nail and swings; the portrait inks in, the name is stamped, and the round\'s rule types out underneath.',sh=>{el(sh,'px',158,6).style.background='#8a6a4a';
+   const p=el(sh,'poster',100,8,`<div class="hd">COLLECTOR</div><div class="pic">${SPIDER}</div><div class="nm"></div><div class="rl"></div>`);const pic=$('.pic svg',p);pic.style.opacity=0;
+   F(p,[{transform:'translateY(-140px)'},{transform:'translateY(-60px)'},{transform:'rotate(9deg)'},{transform:'rotate(-6deg)'},{transform:'rotate(4deg)'},{transform:'rotate(-2deg)'},{transform:'none'}],70);
+   setTimeout(()=>F(pic,[{opacity:.25},{opacity:.5},{opacity:.75},{opacity:1}],90,{fill:'forwards'}),520);
+   setTimeout(()=>{$('.nm',p).textContent='The Spider';F($('.nm',p),[{transform:'scale(1.6)'},{transform:'scale(1.1)'},{transform:'none'}],45);shake(sh,3)},900);
+   const rule='Only the four lines through the centre score.';setTimeout(()=>{let k=0;const r=$('.rl',p),iv=setInterval(()=>{r.textContent=rule.slice(0,k+=3);if(k>=rule.length)clearInterval(iv)},45)},1100)}],
+  ['Lantern in the dark','The screen goes dark; a lantern swings in and its circle of light finds the Collector, then the light floods out.',sh=>{const e=el(sh,'',132,46,SPIDER);const n=el(sh,'bn',160,104,'The Spider');n.style.transform=tx();n.style.opacity=0;
+   const d=el(sh,'dark',0,0),lp=el(sh,'lamp',0,0);const path=[[-110,-20],[-60,-30],[-20,-26],[10,-14],[0,-8],[0,-6]];
+   F(d,path.map(([x,y])=>({transform:`translate(${x}px,${y+20}px)`})),110,{fill:'forwards'});F(lp,path.map(([x,y])=>({transform:`translate(${153+x}px,${36+y}px) rotate(${x/8}deg)`})),110,{fill:'forwards'});
+   setTimeout(()=>{F(d,[1,1.6,2.4,4,7].map(s=>({transform:`translate(0,14px) scale(${s})`,opacity:s>3?.5:1})).concat([{opacity:0}]),70,{fill:'forwards'});F(lp,[{opacity:1},{opacity:0}],140,{fill:'forwards'});F(n,[{opacity:1,transform:tx('scale(1.4)')},{opacity:1,transform:tx('scale(1.1)')},{opacity:1,transform:tx()}],45,{fill:'forwards',delay:200});setTimeout(()=>shake(sh,3),200)},700)}]]},
+ {id:'moon',name:'A sleepy Moon that wakes up',ctx:'The Moon in the corner dozes early in a round and wakes as the Tallies run out, so the debt feels like it is watching.',where:'src/ui/moon-talk.ts, src/ui/views-game.ts (Moon portrait)',opts:[
+  ['Eyelids by Tallies','Each Tally used lifts the eyelids a little more. On the last one the eyes are wide and the brows come down.',sh=>{const m=moon(sh);const lv=[[85,'Tallies 3'],[60,'Tallies 2'],[30,'Tallies 1'],[0,'Last Tally']];
+   zs(sh,2);lv.forEach(([h,t],k)=>setTimeout(()=>{m.lids.forEach(l=>F(l,[{transform:`scaleY(${h/100+.08})`},{transform:`scaleY(${h/100})`}],60,{fill:'forwards'}));m.lb.textContent=t;if(k===3){m.brows.forEach((b,j)=>F(b,[{opacity:1,transform:`rotate(${j?-18:18}deg)`}],60,{fill:'forwards'}));shake(sh,2)}},k*700))}],
+  ['Snore bubble','A bubble swells and shrinks as it snores. A big Tally pops it: the Moon jolts awake with a "!".',sh=>{const m=moon(sh);const b=el(sh,'bub',190,58);F(b,[.6,.8,1,1.2,1,.8,.6,.8,1,1.2,1,.8,.6,.8,1,1.3].map(s=>({transform:`scale(${s})`})),110,{fill:'forwards'});
+   setTimeout(()=>{b.remove();sparks(sh,198,66,['#cfd6ff'],8,20);m.lids.forEach(l=>F(l,[{transform:'scaleY(0)'}],60,{fill:'forwards'}));F(m.face,[{transform:'translateY(-8px)'},{transform:'translateY(-3px)'},{transform:'none'}],60);const x=el(sh,'bn',196,14,'!');F(x,[{transform:'scale(1.6)'},{transform:'none'}],60);shake(sh,3)},1700)}],
+  ['Nodding off','The Moon slowly tips sideways, catches itself with a jolt each Tally, and on the last it stays bolt upright, staring.',sh=>{const m=moon(sh);m.face.style.transformOrigin='50% 100%';
+   const nod=(d)=>{F(m.face,[0,4,8,12,16].map(a=>({transform:`rotate(${a}deg)`})),130,{delay:d,fill:'forwards'});setTimeout(()=>{F(m.face,[{transform:'rotate(-6deg) translateY(-4px)'},{transform:'rotate(2deg)'},{transform:'none'}],60,{fill:'forwards'})},d+560)};
+   nod(0);nod(800);setTimeout(()=>{m.lids.forEach(l=>F(l,[{transform:'scaleY(0)'}],60,{fill:'forwards'}));m.brows.forEach((b,j)=>F(b,[{opacity:1,transform:`rotate(${j?-18:18}deg)`}],60,{fill:'forwards'}));m.lb.textContent='Last Tally';shake(sh,2)},1500)}]]},
+ {id:'deal',name:'Deal from the satchel',ctx:'Drawing a new hand: the tiles come out of your satchel instead of fading into place.',where:'src/style.css (.tile.in-hand.fresh, deal), src/ui/views-game.ts (hand)',opts:[
+  ['Fan out','Tiles arc out of the satchel to their places one after another, like cards dealt across a table.',sh=>{const s=el(sh,'satchel',14,80);hand5(sh).forEach((t,k)=>{const dx=24-t.offsetLeft,dy=16;F(t,[{transform:`translate(${dx}px,${dy}px) scale(.3)`,opacity:0},{transform:`translate(${dx*.66}px,${dy-30}px) scale(.6)`},{transform:`translate(${dx*.33}px,${dy-40}px) scale(.85)`},{transform:'translateY(-14px)'},{transform:'translateY(2px)'},{transform:'none'}],45,{delay:k*110})});F(s,[{transform:'scale(1.1,.9)'},{transform:'none'}],90,{iterations:3,fill:'none'})}],
+  ['Face-down, then flip','Tiles slide out face-down into a row, then turn over one by one, left to right.',sh=>{el(sh,'satchel',14,80);const ts=hand5(sh);ts.forEach((t,k)=>{const face=t.innerHTML;t.innerHTML='';t.classList.add('back');F(t,[{transform:`translateX(${30-t.offsetLeft}px)`,opacity:0},{transform:`translateX(${(30-t.offsetLeft)/2}px)`},{transform:'none'}],60,{delay:k*70});
+   setTimeout(()=>F(t,[{transform:'scaleX(.5)'},{transform:'scaleX(.05)'}],50,{fill:'forwards'}).onfinish=()=>{t.classList.remove('back');t.innerHTML=face;F(t,[{transform:'scaleX(.05)'},{transform:'scaleX(.5)'},{transform:'scaleX(1.05)'},{transform:'none'}],50,{fill:'forwards'})},600+k*130)})}],
+  ['Shaken out from above','The satchel tips over the hand; the tiles drop into their slots and bounce, right to left.',sh=>{const s=el(sh,'satchel',138,-6);F(s,[{transform:'rotate(0)'},{transform:'rotate(90deg)'},{transform:'rotate(150deg)'},{transform:'rotate(160deg)'},{transform:'rotate(150deg)'}],70,{fill:'forwards'});
+   hand5(sh).reverse().forEach((t,k)=>F(t,[{transform:`translate(${160-t.offsetLeft-22}px,-60px)`,opacity:0},{transform:`translate(${(160-t.offsetLeft-22)/2}px,-40px)`},{transform:'translateY(-10px)'},{transform:'translateY(0) scale(1.08,.88)'},{transform:'translateY(-4px)'},{transform:'none'}],45,{delay:250+k*90}))}]]},
+ {id:'toast',name:'Toasts as hanging signs',ctx:'Toasts (an unlock, a Round skipped, a Charter signed) arrive as part of the market instead of a floating box.',where:'src/ui/components.ts (toast), src/style.css (#toast-root)',opts:[
+  ['Hanging sign','A wooden sign drops on two ropes, swings, settles; after a moment it is pulled back up.',sh=>{const w=el(sh,'',160,0,'');w.style.transform=tx();const r1=el(w,'rope',-60,0),r2=el(w,'rope',58,0);r1.style.height=r2.style.height='34px';const s=el(w,'sign',-80,30,'★ New spirit: Lantern Boy');s.style.transformOrigin='50% -30px';
+   F(w,[{transform:tx('translateY(-90px)')},{transform:tx('translateY(-40px)')},{transform:tx('translateY(6px)')},{transform:tx()}],60);F(s,[{transform:'none'},{transform:'none'},{transform:'none'},{transform:'rotate(6deg)'},{transform:'rotate(-4deg)'},{transform:'rotate(2.5deg)'},{transform:'rotate(-1deg)'},{transform:'none'}],90);
+   setTimeout(()=>F(w,[{transform:tx()},{transform:tx('translateY(-30px)')},{transform:tx('translateY(-90px)')}],70,{fill:'forwards'}),2300)}],
+  ['Cloth banner','A gold rod drops in and a red cloth banner unrolls down from it in steps, then rolls back up.',sh=>{const w=el(sh,'',65,4,'');const rod=el(w,'rod',-6,0);rod.style.width='202px';const b=el(w,'banner',0,6,'★ Round skipped<br><span style="font-size:12px;font-weight:600">a Purse Tag is yours</span>');
+   F(w,[{transform:'translateY(-40px)'},{transform:'none'}],60);F(b,[100,80,60,40,20,0].map(v=>({clipPath:`inset(0 0 ${v}% 0)`})),70,{delay:120});setTimeout(()=>F(b,[0,30,60,100].map(v=>({clipPath:`inset(0 0 ${v}% 0)`})),70,{fill:'forwards'}),2300)}],
+  ['Shop shingle','A plank swings down on a hinge from the top edge like a shop\'s shingle, wobbles, then flips back up.',sh=>{const p=el(sh,'plank',160,0,'Charter signed: it lasts the run');p.style.transform=tx();sh.style.perspective='300px';
+   F(p,[{transform:tx('rotateX(90deg)')},{transform:tx('rotateX(50deg)')},{transform:tx('rotateX(-25deg)')},{transform:tx('rotateX(12deg)')},{transform:tx('rotateX(-5deg)')},{transform:tx()}],70);
+   setTimeout(()=>F(p,[{transform:tx()},{transform:tx('rotateX(45deg)')},{transform:tx('rotateX(90deg)')}],70,{fill:'forwards'}),2300)}]]}];
+
+/* scene pieces shared by several options */
+function grid(sh,hole){const x=110,y=12,ts=[];const S=[[3,'coin'],[4,'moon'],[5,'knot'],[2,'coin'],null,[6,'coin'],[7,'moon'],[1,'knot'],[9,'knot']];
+ S.forEach((t,k)=>{const cx=x+(k%3)*34,cy=y+Math.floor(k/3)*36;if(t)ts[k]=tile(sh,t[0],t[1],cx,cy,1);else el(sh,'cell s',cx,cy)});sh._g=ts;return{x,y}}
+function hand(sh){const h=tile(sh,4,'coin',240,96,1);h.style.outline='2px solid #ffd98a';h.style.outlineOffset='1px';const l=el(sh,'lbl',226,80,'picked');return h}
+function rarityRow(sh){return RAR.map(([n,c],k)=>{const t=tile(sh,[3,6,8,9][k],['coin','moon','knot','lantern'][k],32+k*72,34);const l=el(sh,'lbl',54+k*72,92,n);l.style.transform=tx();l.style.color=c;return t})}
+function twinkle(sh,t,n){for(let k=0;k<n;k++){setTimeout(()=>{const s=el(sh,'px',t.offsetLeft+36,t.offsetTop+4);s.style.background='#fff';F(s,[{opacity:1,transform:'scale(1)'},{opacity:1,transform:'scale(1.5)'},{opacity:.6,transform:'scale(1)'},{opacity:0}],80).onfinish=()=>s.remove()},300+k*1100)}}
+function moon(sh){const face=el(sh,'moonf',128,24);const eyes=[18,36].map(x=>el(face,'eye',x,22));const lids=eyes.map(e=>{const l=el(e,'lid',0,0);l.style.transformOrigin='top';l.style.transform='scaleY(.85)';return l});
+ const brows=[16,34].map((x,j)=>el(face,'brow',x,14));el(face,'mouth',24,42);const lb=el(sh,'lbl',160,98,'Tallies 3');lb.style.transform=tx();return{face,lids,brows,lb}}
+function zs(sh,n){for(let k=0;k<n;k++){const z=el(sh,'zz',196,30,'z');z.style.opacity=0;F(z,[{opacity:1,transform:'none'},{opacity:1,transform:'translate(6px,-8px)'},{opacity:.6,transform:'translate(12px,-16px) scale(1.2)'},{opacity:0,transform:'translate(18px,-24px)'}],180,{delay:k*500,fill:'forwards'})}}
+function hand5(sh){return [[5,'coin'],[9,'moon'],[3,'moon'],[9,'coin'],[8,'knot']].map(([r,s],k)=>tile(sh,r,s,80+k*48,80))}
+
+/* ---------------- render ---------------- */
+const KEY='dttm-maybe-picks';let picks={};try{picks=JSON.parse(localStorage.getItem(KEY)||'{}')}catch{}
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(picks))}catch{}};
+$('#nav').innerHTML=IDEAS.map(m=>`<a href="#${m.id}" data-n="${m.id}">${m.name}</a>`).join('')+'<a href="#picks">Your picks</a>';
+$('#main').innerHTML=IDEAS.map((m,i)=>`<section class="band sec" id="${m.id}"><div class="wrap"><h2>${i+1}. ${m.name}</h2><p class="ctx">${m.ctx}</p><p class="where">Would touch: <code>${m.where}</code></p>
+<div class="opts">${m.opts.map((o,k)=>`<article class="opt n" data-k="${k}"><div class="stage" role="button" tabindex="0" aria-label="Play ${o[0]}"><span class="replay">click to replay</span></div><h3><span>${'ABC'[k]}</span>${o[0]}</h3><p>${o[1]}</p><div class="row"><span></span><button class="pick" aria-pressed="false">Pick ${'ABC'[k]}</button></div></article>`).join('')}</div>
+<div class="skiprow"><button class="pick skip" aria-pressed="false">None of these: skip the idea</button></div></div></section>`).join('');
+function play(m,k,stage){$$('.sc',stage).forEach(s=>s.remove());const sc=mk('div','sc','<div class="sh"></div>');stage.prepend(sc);const sh=sc.firstElementChild;if(m.sound)alarm();m.opts[k][2](sh)}
+IDEAS.forEach(m=>{const sec=$('#'+m.id);$$('.opt',sec).forEach(o=>{const k=+o.dataset.k,st=$('.stage',o);const go=()=>play(m,k,st);st.onclick=go;st.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();go()}};
+  $('.pick',o).onclick=()=>{picks[m.id]=picks[m.id]===k?undefined:k;if(picks[m.id]===undefined)delete picks[m.id];save();sync()}});
+ $('.skip',sec).onclick=()=>{picks[m.id]=picks[m.id]==='skip'?undefined:'skip';if(picks[m.id]===undefined)delete picks[m.id];save();sync()}});
+// Play each stage the first time it scrolls into view (silently: sound only on a click).
+const io=new IntersectionObserver(es=>es.forEach(e=>{if(!e.isIntersecting)return;io.unobserve(e.target);const o=e.target.closest('.opt'),m=IDEAS.find(x=>x.id===e.target.closest('section').id);
+ const s=m.sound;m.sound=0;play(m,+o.dataset.k,e.target);m.sound=s}),{threshold:.6});
+$$('.stage').forEach(s=>io.observe(s));
+const label=(m,p)=>p==='skip'?'Skip':`${'ABC'[p]}: ${m.opts[p][0]}`;
+function sync(){IDEAS.forEach(m=>{const sec=$('#'+m.id),p=picks[m.id];$$('.opt',sec).forEach(o=>{const on=p===+o.dataset.k;o.classList.toggle('picked',on);$('.pick',o).setAttribute('aria-pressed',on);$('.pick',o).textContent=on?'Picked':`Pick ${'ABC'[+o.dataset.k]}`});
+  $('.skip',sec).setAttribute('aria-pressed',p==='skip');$(`#nav a[data-n="${m.id}"]`).classList.toggle('done',p!=null)});
+ const ms=IDEAS.filter(m=>picks[m.id]!=null);$('#pickList').innerHTML=ms.length?`<ul>${ms.map(m=>`<li>${m.name}: <b>${label(m,picks[m.id])}</b></li>`).join('')}</ul>`:'<p class="muted" style="margin:0">Nothing picked yet.</p>'}
+sync();
+$('#copy').onclick=async e=>{const t='Motion maybe picks\n'+IDEAS.map(m=>`${m.name}: ${picks[m.id]!=null?label(m,picks[m.id]):'(not picked)'}`).join('\n');try{await navigator.clipboard.writeText(t);e.target.textContent='Copied'}catch{e.target.textContent='Copy failed'}setTimeout(()=>e.target.textContent='Copy picks',1500)};
+}
+</script>
+</body>
+</html>
