@@ -1,4 +1,4 @@
-# Fast checks on every pull request: type check and the unit tests (a few seconds, no browser).
+# Fast checks on every pull request: type check, the unit tests and the bundle size (a few seconds, no browser).
 name: Checks
 
 on:
@@ -18,3 +18,17 @@ jobs:
       - run: npm ci
       - run: npx tsc --noEmit
       - run: npm test
+      # The built game's size by kind of file, against the base branch and a budget (scripts/bundle-size.mjs). The table
+      # is on the run's summary page; the step fails if a budget is exceeded.
+      - name: Bundle size
+        env:
+          BASE_REF: ${{ github.base_ref }}
+        run: |
+          npx vite build --logLevel warn
+          if [ -n "$BASE_REF" ] && git fetch -q --depth=1 origin "$BASE_REF" && git worktree add -q ../base FETCH_HEAD \
+            && ln -s "$PWD/node_modules" ../base/node_modules && (cd ../base && npx vite build --logLevel warn); then
+            node scripts/bundle-size.mjs dist --base ../base/dist
+          else
+            echo "::warning::Could not build the base branch; the sizes are shown without the change."
+            node scripts/bundle-size.mjs dist
+          fi
