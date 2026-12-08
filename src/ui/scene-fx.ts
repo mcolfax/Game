@@ -120,25 +120,3 @@ export async function endingScene(kind: 'loss' | 'win'): Promise<void> {
   }
   await wait(last + f * 5 + beat(350));
 }
-
-const MOTE = 'M2 2h3v3h-3z';
-/**
- * A tile set on the Loom drops in with weight: three frames of fall, one squashed flat, a spring back, and a puff
- * of dust from under it. Returns false (and does nothing) below Full motion, so the caller can use its plain pop.
- */
-export function dropTile(el: HTMLElement | null): boolean {
-  if (!el || motion() !== 'full') return false;
-  const u = el.offsetWidth / 28;
-  el.style.transformOrigin = '50% 100%';
-  const a = frames(el, [
-    { transform: `translateY(${-30 * u}px)` }, { transform: `translateY(${-18 * u}px)` }, { transform: `translateY(${-6 * u}px)` },
-    { transform: 'translateY(0) scale(1.14, 0.8)' }, { transform: `translateY(${-u}px) scale(0.95, 1.06)` }, { transform: 'none' },
-  ], 50);
-  if (a) a.onfinish = () => { el.style.transformOrigin = ''; };
-  const r = el.getBoundingClientRect();
-  for (let i = 0; i < 6; i++) {
-    const side = i % 2 ? 1 : -1;
-    spark(MOTE, r.left + r.width / 2 + side * r.width * 0.35, r.bottom - 2, 6, i % 3 ? '#a59fc2' : '#6a6490', side * (10 + i * 4), -6 - (i % 3) * 4, 0, 150, 380);
-  }
-  return true;
-}

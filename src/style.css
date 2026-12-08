@@ -319,7 +319,9 @@ html.staged .screen.dawn {
 }
 .rc-head { display: flex; justify-content: space-between; font-family: var(--mono); font-size: .7rem; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; border-bottom: 2px dashed #1a1530; padding-bottom: 6px; margin-bottom: 8px; }
 .receipt .tally { gap: 4px; margin: 0; }
-.tally .tr { display: flex; align-items: baseline; gap: 8px; animation: tr-print calc(3 * 70ms) steps(3, end) both; animation-delay: calc(var(--at) - var(--el, 0ms)); }
+/* Fill backwards only: a printed row keeps no clip at all, so an engine that ends a stepped animation one frame short
+   (seen on the Mac app's WebKit) can't leave the bottom of the text cut off. */
+.tally .tr { display: flex; align-items: baseline; gap: 8px; animation: tr-print calc(3 * 70ms) steps(3, end) backwards; animation-delay: calc(var(--at) - var(--el, 0ms)); }
 @keyframes tr-print { from { clip-path: inset(0 0 100% 0); } to { clip-path: inset(0); } }
 .tally .tr span { color: #4a4266; font-size: .92rem; font-family: var(--mono); }
 .tally .tr i { flex: 1; min-width: 8px; }
