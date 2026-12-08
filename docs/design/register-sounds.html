@@ -61,7 +61,7 @@ footer{color:var(--muted);font-size:14px}
 <body>
 <header class="band"><div class="wrap">
   <h1>The PAID stamp: register sounds</h1>
-  <p class="lede">When the receipt is stamped PAID, the till should sound like money changing hands. Here is the sound in the game today and six new ones. Click a receipt (or Play) to hear it with the stamp landing.</p>
+  <p class="lede">When the receipt is stamped PAID, the till should sound like money changing hands. Round two: five takes on a classic “Ca-Ching” (a dull mechanical “ca”, then a bright, hissy, ringing “ching”), next to today’s sound. Click a receipt (or Play) to hear it with the stamp landing.</p>
   <p class="muted">Every sound is built from the game’s own little synth, so what you hear here is what the game will play.</p>
 </div></header>
 
@@ -85,42 +85,33 @@ function clicks(n,span,vol,freq,delay=0){for(let i=0;i<n;i++)noise(0.014,vol*(0.
 function bell(freq,dur,vol,delay=0,ratios=[1,2.76,5.4,8.93],decay=[1,0.6,0.4,0.25]){ratios.forEach((r,i)=>tone(freq*r,dur*(decay[i]??0.3),'sine',vol/(i+1),delay,0,0.004))}
 
 // ---- the options
+// Round 2: "Ca-Ching". Every option is the same two beats: CA, a dull mechanical knock (the key and the drawer
+// catch), then CHING, which starts with a hissy "ch" burst and blooms into a bright ringing bell.
+function ca(d=0,body=150,v=1){noise(0.05,0.13*v,'bandpass',1100,d,700,1.5,0.002);tone(body,0.07,'square',0.035*v,d,-40,0.002);noise(0.03,0.08*v,'lowpass',400,d+0.01,0,1,0.002)}
+function ch(d,v=1){noise(0.06,0.09*v,'highpass',6500,d,0,1,0.002);noise(0.12,0.04*v,'bandpass',9000,d+0.01,0,2,0.004)}
+function ching(f,dur,v,d,shimmer=true){bell(f,dur,v,d,[1,1.5,2.76,4.07,5.4],[1,0.8,0.6,0.45,0.3]);bell(f*1.006,dur*0.8,v*0.45,d,[1,2.76],[1,0.6]);if(shimmer)noise(dur*0.5,0.018,'highpass',8000,d+0.02,0,1,0.01)}
 const OPTS=[
- {id:'current',k:'0',t:'Today’s sound',now:1,d:'A sine “bell”, a low drawer thump and four soft ticks. Reads more like a chime than a till.',play(){
+ {id:'current',k:'0',t:'Today’s sound',now:1,d:'For comparison: a sine “bell”, a low drawer thump and four soft ticks.',play(){
   tone(2093,0.9,'sine',0.06);tone(2637,0.7,'sine',0.03,0.005);tone(4186,0.25,'sine',0.012);
   noise(0.12,0.1,'lowpass',500,0.14);tone(80,0.16,'sine',0.12,0.14);
   [0,1,2,3].forEach(k=>tone(2800+k*340,0.06,'triangle',0.025,0.3+k*0.055))}},
- {id:'kaching',k:'A',t:'Ka-ching',d:'The classic: a key clacks, the gears ratchet, the bell rings twice (a bright strike and its shimmer), and the drawer thumps open.',play(){
-  noise(0.02,0.12,'highpass',2500,0,0,1,0.002);tone(160,0.04,'square',0.03);
-  clicks(7,0.09,0.08,1800,0.02);
-  bell(1976,1.1,0.08,0.11,[1,2.32,4.25,6.8],[1,0.7,0.45,0.3]);bell(1982,0.7,0.03,0.125,[1,2.32],[1,0.5]);
-  noise(0.12,0.12,'lowpass',380,0.17);tone(70,0.18,'sine',0.14,0.17)}},
- {id:'slide',k:'B',t:'Bell and sliding drawer',d:'A lever, one long ringing bell, then the drawer slides out on its runners and stops with a knock; a few coins jostle.',play(){
-  tone(180,0.05,'square',0.04);noise(0.03,0.1,'bandpass',1200,0,0,2,0.003);
-  bell(2349,1.4,0.065,0.04,[1,2.76,5.4],[1,0.5,0.3]);bell(2362,1.1,0.03,0.04,[1,2.76],[1,0.5]);
-  noise(0.28,0.07,'bandpass',600,0.12,2200,2,0.04);
-  noise(0.06,0.13,'lowpass',300,0.4,0,1,0.003);tone(65,0.15,'sine',0.13,0.4);
-  clicks(4,0.06,0.05,4200,0.42)}},
- {id:'coins',k:'C',t:'Ding and coin spill',d:'One bright ding, then a handful of coins pours into the till, each a little quieter than the last.',play(){
-  bell(2637,0.7,0.065,0,[1,2.76,5.4],[1,0.5,0.3]);noise(0.04,0.05,'highpass',5000,0.12,0,1,0.003);
-  for(let i=0;i<10;i++){const t=0.13+i*0.042+Math.random()*0.02,f=3000+Math.random()*2600,v=0.032*(1-i/13);tone(f,0.08,'sine',v,t,0,0.002);tone(f*1.49,0.05,'sine',v*0.35,t,0,0.002)}
-  noise(0.08,0.06,'lowpass',500,0.16)}},
- {id:'counter',k:'D',t:'Counter bell, twice',d:'The shop-counter bell, struck twice (ding-ding!), and the wooden drawer knocks open beneath it.',play(){
-  bell(3136,0.55,0.06,0,[1,2.4,4.1],[1,0.5,0.3]);bell(3136,0.8,0.055,0.15,[1,2.4,4.1],[1,0.5,0.3]);
-  noise(0.1,0.12,'lowpass',420,0.3,0,1,0.003);tone(75,0.16,'sine',0.13,0.3);tone(240,0.05,'triangle',0.04,0.3)}},
- {id:'arcade',k:'E',t:'Arcade coin',d:'Pixel-game money: the two-note coin blip, then a quick rising sparkle. Matches the art, less like a real till.',play(){
-  noise(0.04,0.05,'highpass',6000,0,0,1,0.002);
-  tone(988,0.07,'square',0.045);tone(1319,0.34,'square',0.045,0.07);
-  [0,4,7,12].forEach((s,i)=>tone(1319*Math.pow(2,s/12),0.12,'square',0.018,0.18+i*0.045))}},
- {id:'till',k:'F',t:'Heavy brass till',d:'A big old machine: a deep crank that ratchets up, a large brass bell, and the drawer banging out on its spring.',play(){
-  for(let i=0;i<6;i++){noise(0.02,0.1,'bandpass',900+i*120,i*0.03,0,4,0.002);tone(120+i*15,0.03,'square',0.03,i*0.03)}
-  bell(1760,1.3,0.085,0.2,[1,2.76,5.4,8.93],[1,0.6,0.4,0.25]);
-  noise(0.15,0.16,'lowpass',300,0.32,0,1,0.003);tone(55,0.25,'sine',0.16,0.32);
-  tone(220,0.3,'triangle',0.02,0.34,60)}},
+ {id:'cc-classic',k:'A',t:'Ca-Ching',d:'The straight version: a wooden “ca”, then the “ch” hiss and a bright bell that rings out for about a second.',play(){
+  ca(0);ch(0.11);ching(2093,1.2,0.08,0.11)}},
+ {id:'cc-snappy',k:'B',t:'Ca-Ching, snappy',d:'Tighter and higher: the two beats closer together and the bell dying quickly. Lighter if it plays often.',play(){
+  ca(0,180,0.9);ch(0.075,0.9);ching(2637,0.6,0.075,0.075,false)}},
+ {id:'cc-coins',k:'C',t:'Ca-Ching and coins',d:'The straight version, then a few coins drop into the drawer under the ringing bell.',play(){
+  ca(0);ch(0.11);ching(2093,1.1,0.075,0.11);
+  for(let i=0;i<6;i++){const t=0.3+i*0.05+Math.random()*0.02,f=3200+Math.random()*2400,v=0.025*(1-i/8);tone(f,0.07,'sine',v,t,0,0.002);tone(f*1.49,0.04,'sine',v*0.3,t,0,0.002)}}},
+ {id:'cc-big',k:'D',t:'Ca-CHING!',d:'Heavier: a deeper drawer slam for “ca”, a lower, bigger bell with a long ring and a sparkle on top.',play(){
+  ca(0,110,1.25);tone(60,0.2,'sine',0.14,0);ch(0.13,1.2);ching(1568,1.6,0.095,0.13);ching(3136,0.5,0.03,0.13,false)}},
+ {id:'cc-retro',k:'E',t:'Ca-Ching, pixel',d:'The same two beats in the game’s chiptune voice: a noise “ca”, then a square-wave “ching” with a bell under it.',play(){
+  noise(0.05,0.12,'bandpass',900,0,0,1.5,0.002);tone(130,0.06,'square',0.04);
+  noise(0.05,0.08,'highpass',7000,0.1,0,1,0.002);
+  tone(1976,0.08,'square',0.04,0.1);tone(2637,0.45,'square',0.035,0.16);bell(2637,0.9,0.04,0.16,[1,2.76],[1,0.5])}},
 ];
 
 const RECEIPT=`<div class="h">NIGHT 1 · DUSK</div><div class="l"><span>Owed</span><span>1,800</span></div><div class="l"><span>Tallies</span><span>2,140</span></div><div class="l t"><span>Paid</span><span>$6</span></div>`;
-const KEY='dttm-register-pick';let pick=null;try{pick=localStorage.getItem(KEY)}catch{}
+const KEY='dttm-register-pick-r2';let pick=null;try{pick=localStorage.getItem(KEY)}catch{}
 const $=s=>document.querySelector(s);
 function draw(){
  $('#grid').innerHTML=OPTS.map(o=>`<article class="opt n ${pick===o.id?'picked':''}">
