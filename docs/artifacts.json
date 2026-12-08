@@ -52,6 +52,28 @@
   ],
   "artifacts": [
     {
+      "title": "When Wilbur talks",
+      "slug": "ee131138-4cb7-4338-8cc0-43dfd846bd3b",
+      "url": "https://claude.ai/artifact/WQ7Pkp26gvkxqHmJ3if6oU",
+      "date": "2026-12-08",
+      "area": "market",
+      "kind": "page",
+      "about": "Rules for when Wilbur says a new line or changes face in the Night Market, so he speaks once per market and only when it is earned.",
+      "outcome": "Shipped as one line per market (commit be7f57e), then three chats per market when poked, a closing line, and after that only a look (commit 14ca4d3).",
+      "repo": "docs/design/wilbur-rules.html"
+    },
+    {
+      "title": "PAID stamp: register sounds",
+      "slug": "24950d90-1275-4dac-ab1e-cc4ccdc07ff9",
+      "url": "https://claude.ai/artifact/5X1JS9ySz1ZaBK6HPzqtGQ",
+      "date": "2026-12-08",
+      "area": "sound",
+      "kind": "page",
+      "about": "Listening board for the till sound when the receipt is stamped PAID: five takes on a classic Ca-Ching beside the current sound, each played with the stamp landing.",
+      "outcome": "A Ca-Ching take shipped with the green, rounded stamp (commit 1cebf24).",
+      "repo": "docs/design/register-sounds.html"
+    },
+    {
       "title": "Debt to the Moon",
       "slug": "3d7d61b2-a9db-4855-8a89-f58ee9d4d2ed",
       "url": "https://claude.ai/artifact/8bPvAK45zFzT8uAoJ4EhBr",
