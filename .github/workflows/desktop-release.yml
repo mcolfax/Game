@@ -201,6 +201,37 @@ jobs:
           python art/steam/make_steam.py --installer
           npm run tauri icon art/app-icon.png
 
+      # Sign with an Apple Developer ID and notarize, so players don't need the "Open Anyway" step. Dormant until the
+      # Apple Developer secrets exist (docs/desktop.md, "No Open Anyway step on Mac"); until then the build stays
+      # ad-hoc signed, as before. The variables are only set when the secrets are there: tauri reads a set but empty
+      # APPLE_CERTIFICATE as a certificate to import, and fails.
+      - name: Apple Developer signing (only once its secrets exist)
+        env:
+          APPLE_CERTIFICATE: ${{ secrets.APPLE_CERTIFICATE }}
+          APPLE_CERTIFICATE_PASSWORD: ${{ secrets.APPLE_CERTIFICATE_PASSWORD }}
+          APPLE_SIGNING_IDENTITY: ${{ secrets.APPLE_SIGNING_IDENTITY }}
+          APPLE_ID: ${{ secrets.APPLE_ID }}
+          APPLE_PASSWORD: ${{ secrets.APPLE_PASSWORD }}
+          APPLE_TEAM_ID: ${{ secrets.APPLE_TEAM_ID }}
+        run: |
+          if [ -z "$APPLE_CERTIFICATE" ]; then
+            echo "No APPLE_CERTIFICATE secret: the Mac build is ad-hoc signed, and players open it once with Open Anyway."
+            exit 0
+          fi
+          missing=""
+          for v in APPLE_CERTIFICATE_PASSWORD APPLE_SIGNING_IDENTITY APPLE_ID APPLE_PASSWORD APPLE_TEAM_ID; do
+            [ -n "${!v}" ] || missing="$missing $v"
+          done
+          if [ -n "$missing" ]; then echo "::error::APPLE_CERTIFICATE is set, but these secrets are missing:$missing"; exit 1; fi
+          # The certificate must be one line of base64; a copy pasted with line breaks would not decode.
+          APPLE_CERTIFICATE=$(printf '%s' "$APPLE_CERTIFICATE" | tr -d ' \r\n')
+          echo "::add-mask::$APPLE_CERTIFICATE"
+          d="END_$(openssl rand -hex 12)"
+          for v in APPLE_CERTIFICATE APPLE_CERTIFICATE_PASSWORD APPLE_SIGNING_IDENTITY APPLE_ID APPLE_PASSWORD APPLE_TEAM_ID; do
+            printf '%s<<%s\n%s\n%s\n' "$v" "$d" "${!v}" "$d" >> "$GITHUB_ENV"
+          done
+          echo "The Mac build will be signed with the Developer ID and notarized (a few minutes more)."
+
       - uses: tauri-apps/tauri-action@v0
         env:
           GITHUB_TOKEN: ${{ secrets.RELEASES_TOKEN }}

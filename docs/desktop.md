@@ -33,7 +33,7 @@ is already released is skipped. Pushing a tag such as `v0.9.1` works too. In abo
 Windows and Linux builds are on the releases page, and installed games pick them up on their next launch.
 The version number must go up each time, or installed copies won't see the release as newer.
 
-The workflow publishes Windows and Linux without waiting for the Mac build, and fills any missing platform entries into `latest.json` before publishing, so the update list always names all three. The live release is **v0.9.29** (2026-12-05), with 16 files; a release counts as live only when it is published, not a draft.
+The workflow publishes Windows and Linux without waiting for the Mac build, and fills any missing platform entries into `latest.json` before publishing, so the update list always names all three. The live release is **v0.13.4** (2026-12-08), with 16 files; a release counts as live only when it is published, not a draft.
 
 ## One-time setup for releases
 
@@ -55,9 +55,28 @@ update really came from you.
 ### Optional: no "Open Anyway" step on Mac
 
 To get rid of the first-launch warning, the Mac build has to be signed and notarized with an Apple Developer
-account (99 USD a year). With an account, add its certificate and login as secrets (`APPLE_CERTIFICATE`,
-`APPLE_CERTIFICATE_PASSWORD`, `APPLE_SIGNING_IDENTITY`, `APPLE_ID`, `APPLE_PASSWORD`, `APPLE_TEAM_ID`) and
-pass them to the tauri-action step in the workflow. Steam builds don't need any of this.
+account (99 USD a year). The workflow is ready for it: add the six secrets below and the next release's Mac build
+is signed and notarized (it takes a few minutes longer). Until then it stays as it is. Steam builds don't need any
+of this.
+
+1. Join the Apple Developer Program (developer.apple.com/programs) and wait for the membership to be confirmed.
+2. On a Mac, create the certificate: Xcode → Settings → Accounts → your account → Manage Certificates → **+** →
+   **Developer ID Application**. Then in Keychain Access, under My Certificates, right-click
+   "Developer ID Application: …" → Export, save it as `developer-id.p12` and choose a password.
+3. Add these secrets to *this* repo, the same way as `RELEASES_TOKEN` above:
+   - `APPLE_CERTIFICATE`: the certificate as text. Run `base64 -i developer-id.p12 | pbcopy` in Terminal and paste.
+   - `APPLE_CERTIFICATE_PASSWORD`: the password chosen when exporting it.
+   - `APPLE_SIGNING_IDENTITY`: the certificate's full name, such as `Developer ID Application: Your Name (AB12CD34EF)`.
+     `security find-identity -v -p codesigning` lists it.
+   - `APPLE_ID`: the email address of the Apple account.
+   - `APPLE_PASSWORD`: an app-specific password, not the account password. Make one at account.apple.com →
+     Sign-In and Security → App-Specific Passwords.
+   - `APPLE_TEAM_ID`: the 10-character Team ID, shown under Membership details at developer.apple.com/account.
+4. Delete `developer-id.p12` from the Mac, or keep it only in your password manager.
+
+If `APPLE_CERTIFICATE` is set but one of the others is missing, the Mac build stops and names the missing secret.
+The Developer ID certificate lasts five years; when it runs out, export a new one and replace the first two secrets.
+After the first signed release, the Open Anyway step in "Installing" above can go.
 
 ## Building it yourself (developers)
 
