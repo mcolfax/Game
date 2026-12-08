@@ -33,11 +33,14 @@ describe('touch taps on a tile in the hand', () => {
     await page.waitForTimeout(1500);
 
     const touch = async (x: number, y: number, o: { dx?: number; dy?: number; hold?: number }) => {
+      const down = Date.now();
       await cdp.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [{ x, y }] });
       for (let i = 1; i <= 3 && (o.dx || o.dy); i++) {
         await cdp.send('Input.dispatchTouchEvent', { type: 'touchMove', touchPoints: [{ x: x + ((o.dx ?? 0) * i) / 3, y: y + ((o.dy ?? 0) * i) / 3 }] });
       }
-      await page.waitForTimeout(o.hold ?? 60);
+      // The finger stays down `hold` ms in all, counted from touching down: each move above takes the browser a frame or
+      // more to take in, and adding that on top pushed a "500ms" tap past the 650ms at which a press becomes a hold.
+      await page.waitForTimeout(Math.max(0, (o.hold ?? 60) - (Date.now() - down)));
       await cdp.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] });
       await page.waitForTimeout(250);
     };
