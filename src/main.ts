@@ -43,6 +43,7 @@ import { tipContent } from './ui/components';
 import { initInputSensing } from './ui/input';
 import { playTally } from './ui/tally';
 import { holdRects, releaseRects, rectOf } from './ui/rects';
+import { prepareTallyFx, hopLine, hitStop, collidePlates, rollText, fireTier, setFire, endFire, coinsToPurse, setPlate, FIRE_TIERS } from './ui/tally-fx';
 import { initGamepad, padAfterRender } from './ui/gamepad';
 import { startMarketSwirl } from './ui/swirl';
 import { runBoot, hideBoot, runStudio } from './ui/boot';
@@ -745,6 +746,7 @@ function playEvent(ev: ScoreEvent, i: number) {
     }
     bump($('[data-act="patterns"]'), 'flash');
     traceLine(ev.lineId, 320 / S.ui.speed);
+    hopLine(LINE_CELLS[ev.lineId], Math.max(240, Math.min(700, (320 / S.ui.speed) * 1.8)));
     sfx.line(i % 12);
   } else {
     const target = ev.trinketUid !== undefined ? $(`[data-trinket="${ev.trinketUid}"]`)
@@ -761,9 +763,10 @@ function playEvent(ev: ScoreEvent, i: number) {
     if (ev.text === 'Shattered!') { sfx.shatter(); shake(5); glassFx(target); }
     specialFx(ev, target, chipsEl, multEl, sp);
     if (ev.tone === 'xmult') {
+      // Hit-stop: the source flashes white and the screen holds for a moment, then the hit lands.
       const x = Number(/×([\d.]+)/.exec(ev.text)?.[1] ?? 1.5);
-      shake(3 + x * 2);
-      hitPulse(multEl, 'slam');
+      hitStop(target?.querySelector('.tile') ?? target);
+      setTimeout(() => { shake(3 + x * 2); hitPulse(multEl, 'slam'); }, 90);
     }
     if (ev.trinketUid !== undefined) {
       bump(target, 'jiggle');
@@ -781,8 +784,8 @@ function playEvent(ev: ScoreEvent, i: number) {
     else if (ev.tone === 'gold') sfx.gold();
     else sfx.info();
   }
-  if (chipsEl) { chipsEl.textContent = fmt(ev.chips); if (ev.tone === 'chips' || ev.tone === 'pattern') bump(chipsEl); }
-  if (multEl) { multEl.textContent = fmt(ev.mult); if (ev.tone !== 'chips') bump(multEl); }
+  if (chipsEl) { setPlate(chipsEl, fmt(ev.chips)); if (ev.tone === 'chips' || ev.tone === 'pattern') bump(chipsEl); }
+  if (multEl) { setPlate(multEl, fmt(ev.mult)); if (ev.tone !== 'chips') bump(multEl); }
   // The debt scale takes the running Tally as it builds: its beam levels and gold lands in the left pan.
   const run = S.run;
   if (run && ev.tone !== 'info') {
@@ -791,12 +794,17 @@ function playEvent(ev: ScoreEvent, i: number) {
     scaleSet((run.score + now) / Math.max(1, run.target), false, now > was);
     if (now > was) scaleFeed(ev.tone === 'chips' || ev.tone === 'pattern' ? chipsEl : multEl, Math.max(1, Math.min(3, Math.ceil(((now - was) / Math.max(1, run.target)) * 12))));
   }
-  // On fire: this Tally alone already pays what is left of the hour.
-  if (!tallyFx.ablaze && tallyFx.need > 0 && ev.chips * ev.mult >= tallyFx.need) {
-    tallyFx.ablaze = true;
-    $('.cm')?.classList.add('ablaze');
-    sfx.fire();
-    shake(4);
+  // The fire under the plates climbs through its tiers as the Tally grows: Smoulder at half of what is still owed,
+  // Flame once this Tally alone pays it (on fire), then Blaze at twice and Moonfire at four times.
+  const tier = tallyFx.need > 0 ? fireTier((ev.chips * ev.mult) / tallyFx.need) : -1;
+  if (tier >= 0 && setFire(tier)) {
+    if (tier >= 1 && !tallyFx.ablaze) {
+      tallyFx.ablaze = true;
+      $('.cm')?.classList.add('ablaze');
+      sfx.fire();
+      shake(4);
+    }
+    if (tier >= 2) callout($('.cm'), `${FIRE_TIERS[tier].name}!`, tier === 3 ? 'rar-legendary' : 'rar-rare');
   }
 }
 
@@ -887,6 +895,7 @@ async function doTally() {
   document.documentElement.classList.add('tallying');
   render();
   holdRects(); // nothing is redrawn until the Tally ends: measure the targets once
+  prepareTallyFx();
   const res: ScoreResult = scoreTally(r);
   const sp = S.ui.speed;
   tallyFx.called.clear();
@@ -922,8 +931,10 @@ async function doTally() {
   document.querySelectorAll('.lit').forEach((e) => e.classList.remove('lit'));
   const totalEl = $('#cmTotal');
   const ratio = res.total / Math.max(1, r.target - r.score);
+  // Chips and Mult collide, and the total rolls out of the join on digit reels.
+  if (res.events.length) await collidePlates();
   if (totalEl) {
-    totalEl.textContent = `= ${fmt(res.total)}`;
+    rollText(totalEl, '= ', res.total, 450 / sp);
     totalEl.classList.toggle('big', ratio >= 1);
     totalEl.classList.toggle('huge', ratio >= 3);
     bump(totalEl, 'show');
@@ -953,10 +964,11 @@ async function doTally() {
     coinBurst($('#score'), ratio >= 3 ? 24 : 14);
     sfx.paid();
   }
-  if (res.gold) popup($('#gold'), `+$${res.gold}`, 'gold');
-  await sleep((paid ? 900 : 450) / sp);
+  const coinMs = res.gold ? coinsToPurse($('#cmTotal'), $('#gold'), r.gold, res.gold) : 0;
+  await sleep(Math.max((paid ? 900 : 450) / sp, coinMs));
   duckMusic(false);
   releaseRects();
+  endFire();
   document.documentElement.classList.remove('tallying');
   const owed = Math.max(1, r.target - r.score);
   const goldBefore = r.gold;

@@ -1122,14 +1122,17 @@ body:has(#app .overlay) #toast-root { visibility: hidden; }
 }
 @keyframes stamp { from { transform: rotate(-12deg) scale(2.4); opacity: 0; } to { transform: rotate(-12deg) scale(1); opacity: 1; } }
 .cm { position: relative; border-radius: 14px; }
-.cm.ablaze::before {
-  content: ''; position: absolute; inset: -10px -6px; z-index: 0; border-radius: 16px;
-  background: radial-gradient(ellipse at 50% 100%, #ff9a3c 0%, #e0475c 35%, transparent 70%);
-  animation: flame 0.35s ease-in-out infinite alternate; will-change: transform, opacity;
-}
+/* The Tally's fire (tally-fx.ts): a pixel fire burning inside each score plate, behind its number, in tiers. Drawn on
+   small canvases at 3 CSS px a pixel. The plate is its own stacking context, so the fire (z-index -1) paints over the
+   plate's fill and under its digits, which get a hard dark edge to stay readable. */
+.cm .chips, .cm .mult { position: relative; isolation: isolate; }
+.cm-fire { position: absolute; left: 0; bottom: 0; z-index: -1; pointer-events: none; image-rendering: pixelated; }
+.cm[data-fire] .chips, .cm[data-fire] .mult { text-shadow: 0 2px 0 #06040e, 2px 0 0 #06040e, -2px 0 0 #06040e, 0 -2px 0 #06040e; }
+/* Digit reels for the Tally total. */
+.reel { display: inline-block; height: 1em; line-height: 1em; overflow: hidden; vertical-align: -0.12em; }
+.reel-strip { display: block; white-space: pre; }
 .cm.ablaze .chips, .cm.ablaze .mult { position: relative; z-index: 1; box-shadow: 0 0 22px #ff9a3ccc; }
 .cm.ablaze .x { position: relative; z-index: 1; }
-@keyframes flame { from { transform: scaleY(1) translateY(0); opacity: 0.75; } to { transform: scaleY(1.18) translateY(-4px); opacity: 1; } }
 .mult.slam { animation: slam 0.32s cubic-bezier(.2, 1.8, .4, 1); }
 @keyframes slam { 0% { transform: scale(1.6); filter: brightness(1.8); } 100% { transform: scale(1); filter: none; } }
 .cm-total.big { font-size: 1.7rem; color: #ffd27a; text-shadow: 0 0 14px #e8b04a; }
@@ -1138,7 +1141,7 @@ body:has(#app .overlay) #toast-root { visibility: hidden; }
 .toggles { display: flex; gap: 6px; justify-content: center; flex-wrap: wrap; margin-top: 14px; }
 @media (prefers-reduced-motion: reduce) {
   .tut-hl, .tile.spirit.in-hand .sg { animation: none; }
-  .cm.ablaze::before, .callout, .paid-stamp { animation-duration: 0.01s; }
+  .callout, .paid-stamp { animation-duration: 0.01s; }
 }
 
 /* ---------- v0.5: seals, fortunes, packs ---------- */
