@@ -911,7 +911,7 @@ function merchantSay(key: PoolId, keep: { bought?: number } = {}): void {
   if (!r || r.reckoning) return;
   const { say, mood } = pickMerchantLine(key, { night: r.night, gold: r.gold });
   const was = S.ui.merchant;
-  S.ui.merchant = { say, mood, bought: keep.bought ?? was?.bought ?? 0, queue: [], once: was?.once ?? [], mine: was?.mine ?? [] };
+  S.ui.merchant = { say, mood, bought: keep.bought ?? was?.bought ?? 0, queue: [], once: was?.once ?? [], mine: was?.mine ?? [], chats: was?.chats };
 }
 
 // When he talks (docs/design/wilbur-rules.html): one line when you arrive, kept for the whole market. A new line has
@@ -979,7 +979,11 @@ function wilburChats(): void {
   if (m) m.flash = undefined;
   const next = m?.queue.shift();
   if (m && next) { m.say = next.say; m.mood = next.mood; return; }
-  merchantSay(chatKey(S.profile.wilbur.told));
+  // Plain chat: three lines a market, then one to say he has a shop to run, then only a look.
+  const chats = m?.chats ?? 0;
+  if (chats >= 4) { wilburFace('wry'); return; }
+  merchantSay(chats < 3 ? chatKey(S.profile.wilbur.told) : 'chatDone');
+  if (S.ui.merchant) S.ui.merchant.chats = chats + 1;
 }
 
 /** A sale: a line for the first one in a market, a wry face after that. */

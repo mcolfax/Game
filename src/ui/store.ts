@@ -67,7 +67,7 @@ export const S = {
     /** Market item whose details are open ('0'..'n' for stalls, 'charter'). */
     ware: null as string | null,
     /** What Wilbur is saying in the Night Market right now (null until he greets you). */
-    merchant: null as { say: string; mood: 'open' | 'glad' | 'wry' | 'sour'; bought: number; /** The rest of the story beat he is telling; poking his portrait brings the next line. */ queue: { mood: 'open' | 'glad' | 'wry' | 'sour'; say: string }[]; /** Things he has already remarked on in this market. */ once?: string[]; /** Trinkets bought in this market (selling one back gets a line). */ mine?: number[]; /** A face he pulls for a moment without saying anything new. */ flash?: 'open' | 'glad' | 'wry' | 'sour' } | null,
+    merchant: null as { say: string; mood: 'open' | 'glad' | 'wry' | 'sour'; bought: number; /** The rest of the story beat he is telling; poking his portrait brings the next line. */ queue: { mood: 'open' | 'glad' | 'wry' | 'sour'; say: string }[]; /** Things he has already remarked on in this market. */ once?: string[]; /** Trinkets bought in this market (selling one back gets a line). */ mine?: number[]; /** Times you have poked him for plain chat in this market (story lines do not count). */ chats?: number; /** A face he pulls for a moment without saying anything new. */ flash?: 'open' | 'glad' | 'wry' | 'sour' } | null,
     /** Pack option whose details are showing (-1: the first one on offer). */
     packOpt: -1,
     /** Held Fortune whose card is open (-1 for none). */

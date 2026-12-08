@@ -27,7 +27,7 @@ export type MerchantKey =
   | 'buyTrinket' | 'buyTile' | 'buySpirit' | 'buyStar' | 'buyPack' | 'buyDear' | 'buyRare' | 'buyCharter' | 'buyStreak'
   | 'reroll' | 'rerollDear' | 'broke' | 'full' | 'packPick' | 'packSkip'
   | 'sell' | 'erase' | 'browse'
-  | 'buyLegend' | 'spentOut' | 'soldOut' | 'buyback' | 'lostLegend' | 'leaveEmpty'
+  | 'chatDone' | 'buyLegend' | 'spentOut' | 'soldOut' | 'buyback' | 'lostLegend' | 'leaveEmpty'
   | 'chat0' | 'chat1' | 'chat2' | 'chat3' | 'chat4';
 export type PoolId = MerchantKey | `boss:${string}` | `sat:${string}`;
 
@@ -39,7 +39,7 @@ const MOOD: Record<MerchantKey, MerchantMood> = {
   buyTrinket: 'glad', buyTile: 'glad', buySpirit: 'glad', buyStar: 'glad', buyPack: 'glad', buyDear: 'glad', buyRare: 'glad', buyCharter: 'glad', buyStreak: 'glad',
   reroll: 'wry', rerollDear: 'sour', broke: 'sour', full: 'wry', packPick: 'glad', packSkip: 'wry',
   sell: 'wry', erase: 'wry', browse: 'open',
-  buyLegend: 'glad', spentOut: 'glad', soldOut: 'glad', buyback: 'wry', lostLegend: 'sour', leaveEmpty: 'wry',
+  chatDone: 'open', buyLegend: 'glad', spentOut: 'glad', soldOut: 'glad', buyback: 'wry', lostLegend: 'sour', leaveEmpty: 'wry',
   chat0: 'wry', chat1: 'wry', chat2: 'wry', chat3: 'wry', chat4: 'glad',
 };
 
@@ -191,6 +191,14 @@ const BASE_MERCHANT_LINES: Record<MerchantKey, string[]> = {
     'A cleaner bag is a happier bag. Mostly. Sometimes it is just a lonelier one.',
     'Rest well, little tile. You were a good tile. Or a bad one. I did not look.',
     'The sweetest sound in retail: nothing at all.',
+  ],
+  // After three chats in one market: he has a shop to run.
+  chatDone: [
+    'I do have a shop to run, friend. Buy something and I will tell you anything.',
+    'That is all the stories I give away for free tonight. The rest are for paying customers.',
+    'Enough about me! There is plenty about me. But there are also wares.',
+    'I must polish the stock now. It does not polish itself. I have asked.',
+    'Save some questions for next time. I have to save some answers.',
   ],
   // The rare moments that always earn a line (see docs/design/wilbur-rules.html).
   buyLegend: [
