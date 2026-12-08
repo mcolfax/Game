@@ -1386,7 +1386,11 @@ window.addEventListener('keydown', (e) => {
   // Menu sub-screens (New Run, Training, Collection, Records, Challenges): Esc / the controller's B goes back to the main menu.
   if (e.key === 'Escape' && !S.ui.modal && S.ui.ware === null && ['setup', 'training', 'collection', 'records', 'challenges'].includes(S.screen)) { act('menu', document.body, e); return; }
   // Esc / a controller's B closes whatever description box is open: a market ware's, a trinket's, a Spirit's, a Fortune's, or a hover / tap tip.
-  if (e.key === 'Escape' && closeDescriptions()) return;
+  // A description that only follows the mouse is not one the player opened. With tiles picked up, Esc puts them back
+  // straight away (hiding that description too) instead of spending the press on it.
+  const hoverTipOnly = !inspected && !holdTip && S.ui.ware === null && S.ui.openTrinket < 0 && S.ui.openSpirit < 0 && S.ui.fortune < 0;
+  if (e.key === 'Escape' && hoverTipOnly && S.ui.selected.length > 0 && S.screen === 'game' && S.run?.phase === 'play') { tipQuiet = true; hideTip(); }
+  else if (e.key === 'Escape' && closeDescriptions()) return;
   // With tiles picked up in the hand, Esc (a controller's B) puts them back before it does anything else.
   if (e.key === 'Escape' && !S.ui.modal && S.screen === 'game' && S.run?.phase === 'play' && S.ui.selected.length > 0) {
     S.ui.selected = [];
