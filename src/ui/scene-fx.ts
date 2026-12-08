@@ -17,7 +17,8 @@ let wiping = false;
 export const wipeBusy = (): boolean => wiping;
 
 /** Cover the screen, run `change` (which re-renders), uncover. Resolves when the screen is clear again. */
-export async function ditherWipe(change: () => void): Promise<void> {
+/** `slow` is the unhurried dissolve into the Night Market after paying the tithe. */
+export async function ditherWipe(change: () => void, slow = false): Promise<void> {
   const m = motion();
   if (m === 'off' || wiping) { change(); return; }
   wiping = true;
@@ -30,9 +31,9 @@ export async function ditherWipe(change: () => void): Promise<void> {
   try {
     if (m === 'gentle') {
       cv.style.background = INDIGO;
-      await cv.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 140, fill: 'forwards' }).finished;
+      await cv.animate([{ opacity: 0 }, { opacity: 1 }], { duration: slow ? 280 : 140, fill: 'forwards' }).finished;
       change();
-      await cv.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 160, fill: 'forwards' }).finished;
+      await cv.animate([{ opacity: 1 }, { opacity: 0 }], { duration: slow ? 320 : 160, fill: 'forwards' }).finished;
       return;
     }
     const g = cv.getContext('2d')!;
@@ -44,10 +45,10 @@ export async function ditherWipe(change: () => void): Promise<void> {
       for (let i = 0; i < at.length; i++) px[i] = (cover ? at[i] < p : at[i] >= p) ? ink : 0;
       g.putImageData(img, 0, 0);
     };
-    const STEPS = 6, f = beat(FRAME * 0.75);
+    const STEPS = slow ? 9 : 6, f = beat(slow ? FRAME : FRAME * 0.75);
     for (let s = 1; s <= STEPS; s++) { draw(s / STEPS, true); await wait(f); }
     change();
-    await wait(f);
+    await wait(slow ? f * 3 : f);
     for (let s = 1; s <= STEPS; s++) { draw(s / STEPS, false); await wait(f); }
   } finally {
     cv.remove();

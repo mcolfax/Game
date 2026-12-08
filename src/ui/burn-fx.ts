@@ -54,6 +54,12 @@ function edgeAt(g: CanvasRenderingContext2D, p: number): void {
   }
 }
 
+/** How long burning this many tiles takes, start to last ash (ms). */
+export function burnTime(count: number): number {
+  if (!count || motion() === 'off') return 0;
+  return motion() === 'full' ? (count - 1) * 90 + (STEPS + 1) * FRAME * 0.8 : 400;
+}
+
 /** Burn the copies where the tiles stood. */
 export function playBurn(ghosts: BurnGhost[]): void {
   if (!ghosts.length) return;

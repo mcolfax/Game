@@ -42,7 +42,8 @@ import { coachHtml, tutAdvance, tutEvent, tutNext, tutHighlight, startLesson } f
 import { tipContent } from './ui/components';
 import { initInputSensing } from './ui/input';
 import { playTally } from './ui/tally';
-import { captureBurn, playBurn } from './ui/burn-fx';
+import { burnTime, captureBurn, playBurn } from './ui/burn-fx';
+import { captureHand, playDraw } from './ui/deal-fx';
 import { ditherWipe, endingScene, wipeBusy } from './ui/scene-fx';
 import { flapReroll, rerollBusy } from './ui/market-fx';
 import { holdRects, releaseRects, rectOf } from './ui/rects';
@@ -728,6 +729,7 @@ function doBurn() {
   const sweepers = r.grid.map((t) => (t?.spirit ? t.spirit.n : -1));
   const goldBefore = r.gold;
   const ghosts = captureBurn(idxs.map((i) => r.hand[i].id)); // copies to burn away once the hand is redrawn
+  const kept = captureHand();
   if (!burn(r, idxs)) { sfx.error(); return; }
   S.ui.selected = [];
   tutEvent('burn');
@@ -735,6 +737,7 @@ function doBurn() {
   S.ui.justSpent = 'b';
   render();
   playBurn(ghosts);
+  playDraw(kept, burnTime(ghosts.length));
   r.grid.forEach((t, i) => { if (t?.spirit && sweepers[i] >= 0 && t.spirit.n > sweepers[i]) growFx($(`[data-lcell="${i}"]`), t.spirit.n - sweepers[i], 1); });
   if (goldBefore > r.gold) tollFx($('#gold'), $('.boss .bg') ?? $('.hour-card'), goldBefore - r.gold);
 }
@@ -988,13 +991,14 @@ async function doTally() {
   res.events.forEach((ev, k) => { if (ev.cell !== undefined || ev.tone === 'pattern') endStart = k + 1; });
   let i = 0;
   for (const ev of res.events) {
-    if (i === endStart && i > 0) await sleep(320 / sp);
+    if (i === endStart && i > 0) await sleep(450 / sp);
     playEvent(ev, i);
     const special = ev.tone === 'xmult' || (i >= endStart && ev.trinketUid !== undefined);
     i++;
-    const base = ev.tone === 'pattern' ? 560 : special ? 520 : 400;
-    const floor = ev.tone === 'pattern' ? 200 : special ? 300 : 100;
-    await sleep(Math.max(floor, base * Math.pow(0.92, i)) / sp);
+    // Opening beats are slow enough to follow tile by tile; each one after comes about 6% quicker, down to a floor.
+    const base = ev.tone === 'pattern' ? 950 : special ? 800 : 700;
+    const floor = ev.tone === 'pattern' ? 360 : special ? 420 : 170;
+    await sleep(Math.max(floor, base * Math.pow(0.94, i)) / sp);
     // Hit-stop: let big multipliers land.
     if (ev.tone === 'xmult') await sleep(160 / sp);
   }
@@ -1197,7 +1201,7 @@ function act(name: string, el: HTMLElement, e: Event) {
       const end = r.phase as RunState['phase'];
       if (end === 'shop') {
         // The Loom gives way to the Night Market through a dither wipe.
-        void ditherWipe(() => { if (wasBoss) sfx.gold(); else sfx.buy(); render(); });
+        void ditherWipe(() => { if (wasBoss) sfx.gold(); else sfx.buy(); render(); }, true);
       } else if (end === 'gameover' || end === 'victory') {
         // The run ends here (the last tithe paid, or not): the receipt clears and the Loom acts it out first.
         S.ui.animating = true;

@@ -149,6 +149,8 @@ export const sfx = {
   coin: (i: number) => { const f = note(Math.min(i, 14), 1046); tone(f, 0.09, 'sine', 0.04, 0, 0, sfxBus, 0.002); tone(f * 2.01, 0.05, 'sine', 0.012); },
   /** The stalls reroll: a run of split-flap clicks. */
   reroll: () => clicks(12, 0.32, 0.07, 1500),
+  /** A tile pulled from the Bag: a short cloth rustle and a soft tick, rising a little with each draw. */
+  draw: (i = 0) => { noise(0.09, 0.05, 'bandpass', 1800 + Math.min(i, 6) * 150, 0, 1400, 1.2, 0.01); tone(note(Math.min(i, 6), 784), 0.04, 'triangle', 0.02, 0.05, 0, sfxBus, 0.002); },
   /** A Tally used, dawn a little nearer: a distant bell, a step higher each time. */
   dawn: (i: number) => bell(196 * Math.pow(2, (Math.max(0, Math.min(i, 6)) * 2) / 12), 1.6, 0.045, 0, [1, 2.76, 5.4], [1, 0.4, 0.2]),
   /** A Collector's round opens: a chiptune boss alarm, a square wave rising twice, then a hit. */
