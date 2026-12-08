@@ -1,0 +1,387 @@
+{
+  "about": "Every claude.ai artifact made for Debt to the Moon: the hosted build, option boards, before-and-after checks, tuners and ideas boards. Edit this file, then run `npm run artifacts` to rebuild docs/artifacts.md and docs/artifacts/index.html (the hub page). See CLAUDE.md for the full routine.",
+  "folder": "Debt to the Moon",
+  "folderId": "75685323-08ac-4533-ad48-87e08877a093",
+  "hub": {
+    "title": "Debt to the Moon artifacts",
+    "slug": "1be10e18-7bc5-4482-9d39-adfa09473d48",
+    "url": "https://claude.ai/artifact/4Sg1xpvbbTFDvUu7avL94K"
+  },
+  "build": "3d7d61b2-a9db-4855-8a89-f58ee9d4d2ed",
+  "areas": [
+    {
+      "id": "game",
+      "name": "The game",
+      "color": "#efe6d2"
+    },
+    {
+      "id": "sound",
+      "name": "Sound and motion",
+      "color": "#c98cf2"
+    },
+    {
+      "id": "loom",
+      "name": "Loom and Tally",
+      "color": "#4cc7a0"
+    },
+    {
+      "id": "market",
+      "name": "Night Market",
+      "color": "#e8b04a"
+    },
+    {
+      "id": "packs",
+      "name": "Packs",
+      "color": "#ff7ad9"
+    },
+    {
+      "id": "look",
+      "name": "Type, tiles and chrome",
+      "color": "#7f9cff"
+    },
+    {
+      "id": "screens",
+      "name": "Menus and end screens",
+      "color": "#e5533a"
+    },
+    {
+      "id": "tech",
+      "name": "Rendering and performance",
+      "color": "#8d9bb5"
+    }
+  ],
+  "artifacts": [
+    {
+      "title": "When Wilbur talks",
+      "slug": "ee131138-4cb7-4338-8cc0-43dfd846bd3b",
+      "url": "https://claude.ai/artifact/WQ7Pkp26gvkxqHmJ3if6oU",
+      "date": "2026-12-08",
+      "area": "market",
+      "kind": "page",
+      "about": "Rules for when Wilbur says a new line or changes face in the Night Market, so he speaks once per market and only when it is earned.",
+      "outcome": "Shipped as one line per market (commit be7f57e), then three chats per market when poked, a closing line, and after that only a look (commit 14ca4d3).",
+      "repo": "docs/design/wilbur-rules.html"
+    },
+    {
+      "title": "PAID stamp: register sounds",
+      "slug": "24950d90-1275-4dac-ab1e-cc4ccdc07ff9",
+      "url": "https://claude.ai/artifact/5X1JS9ySz1ZaBK6HPzqtGQ",
+      "date": "2026-12-08",
+      "area": "sound",
+      "kind": "page",
+      "about": "Listening board for the till sound when the receipt is stamped PAID: five takes on a classic Ca-Ching beside the current sound, each played with the stamp landing.",
+      "outcome": "A Ca-Ching take shipped with the green, rounded stamp (commit 1cebf24).",
+      "repo": "docs/design/register-sounds.html"
+    },
+    {
+      "title": "Debt to the Moon",
+      "slug": "3d7d61b2-a9db-4855-8a89-f58ee9d4d2ed",
+      "url": "https://claude.ai/artifact/8bPvAK45zFzT8uAoJ4EhBr",
+      "date": "2026-12-06",
+      "area": "game",
+      "kind": "page",
+      "about": "The playable game, hosted as an artifact. docs/diagnostics.md refers to it by this slug."
+    },
+    {
+      "title": "Motion maybes",
+      "slug": "f61d14e7-db31-4e18-82f2-439536f974a7",
+      "url": "https://claude.ai/artifact/XPgrM4jQqjGmZNK6BsEbFC",
+      "date": "2026-12-08",
+      "area": "sound",
+      "kind": "page",
+      "about": "Follow-up to the motion ideas board: three takes on each idea voted Maybe, each playing live, to pick one or skip the idea. Round two keeps Drop and squash for tile placement and offers fresh takes on the other six.",
+      "repo": "docs/design/motion-maybes.html"
+    },
+    {
+      "title": "Sound effects ideas",
+      "slug": "a32ddc16-b7c4-4f3c-9438-79cbc2cc1f2e",
+      "url": "https://claude.ai/artifact/M9hnh67sCvYxStkmDptgbP",
+      "date": "2026-12-08",
+      "area": "sound",
+      "kind": "page",
+      "about": "Listening board: each moment (placing tiles, scoring, the payout receipt, the market, the Moon, menus) has its current sound beside new options, synthesized live. Pick one per moment, play a whole Tally with your picks and copy the list.",
+      "repo": "docs/design/sound-ideas.html"
+    },
+    {
+      "title": "Motion & visuals ideas",
+      "slug": "b3a73439-1ecc-4d4e-9763-df64a9b9265e",
+      "url": "https://claude.ai/artifact/PBh77GgMndGrGhSKG9EtUm",
+      "date": "2026-12-07",
+      "area": "sound",
+      "kind": "page",
+      "about": "27 animation and visual ideas, each with a small live demo: scoring juice, tile placement, the market, the Moon, screen transitions and the effects engine. Vote yes, maybe or skip and copy your picks.",
+      "repo": "docs/design/motion-ideas.html"
+    },
+    {
+      "title": "Special item Tally effects: round 3",
+      "slug": "f6eae6c5-0101-4d5d-9dde-1a74084df117",
+      "url": "https://claude.ai/artifact/XVSpw1MZZBMTJNHkLa2y74",
+      "date": "2026-12-07",
+      "area": "loom",
+      "kind": "design",
+      "about": "Third round of options for the effects special items (spirits, trinkets, editions, seals) play during a Tally."
+    },
+    {
+      "title": "Left panel Tallies and Burns counters: options",
+      "slug": "331db488-4a92-47cc-b2d6-8ed4b3b5bb99",
+      "url": "https://claude.ai/artifact/7K6f2RbV5c6r2Qufgr2THz",
+      "date": "2026-12-05",
+      "area": "loom",
+      "kind": "design",
+      "about": "Ways to show the Tallies and Burns left in a round in the left panel.",
+      "outcome": "Option 1 shipped: pixel tally sticks and flames, with spent ones kept as sockets and ash (docs/design-language.md)."
+    },
+    {
+      "title": "Loom Tally UX: pixel pass options",
+      "slug": "b2121b48-e034-45e2-81ae-2295f2da4e49",
+      "url": "https://claude.ai/artifact/NzMmeY5vVgFyXPP2th3V7E",
+      "date": "2026-12-05",
+      "area": "loom",
+      "kind": "design",
+      "about": "Pixel-art treatments for how a Tally plays out on the Loom."
+    },
+    {
+      "title": "Spirit tray layout options",
+      "slug": "f4fce02f-de51-4acc-9d0f-9e4df02f3fd4",
+      "url": "https://claude.ai/artifact/XFdC3e1yQarCGiaLstUgR1",
+      "date": "2026-12-05",
+      "area": "loom",
+      "kind": "design",
+      "about": "Layouts for the tray that holds your Spirit Tiles during play."
+    },
+    {
+      "title": "Loom scenes: brighter and faster",
+      "slug": "f7bce344-0fc0-4a00-86cb-8575b0c7fdb8",
+      "url": "https://claude.ai/artifact/XbKZeWVJhFGEiwJwgWkAxP",
+      "date": "2026-12-04",
+      "area": "loom",
+      "kind": "page",
+      "about": "Before and after for the Loom backgrounds: the four darkest scenes brought up to standard brightness, and the slow scenes made 2 to 7 times cheaper to draw with pixel-identical output."
+    },
+    {
+      "title": "Loom background validation – all 36 scenes",
+      "slug": "cb44f3f1-040d-4ff4-9a62-cf7c03106564",
+      "url": "https://claude.ai/artifact/S6qJZ1buHVv3wRTQSuUFCP",
+      "date": "2026-12-04",
+      "area": "loom",
+      "kind": "page",
+      "about": "Screenshots of all 36 Loom background scenes in the real game, each checked and tagged."
+    },
+    {
+      "title": "Night Market layouts for Steam Deck",
+      "slug": "a775598f-64a7-48b5-bbaf-79f0cbc7197c",
+      "url": "https://claude.ai/artifact/MgMPysRRB1SPHiWLQ2XAHy",
+      "date": "2026-12-07",
+      "area": "market",
+      "kind": "design",
+      "about": "Night Market layouts sized for the Steam Deck's 1280×800 screen."
+    },
+    {
+      "title": "Night Market: item type options",
+      "slug": "758ef17a-39cf-4b2b-a6f7-35566fcaf8df",
+      "url": "https://claude.ai/artifact/FWxscN1nDcXi5TJEzh6Zy8",
+      "date": "2026-12-05",
+      "area": "market",
+      "kind": "design",
+      "about": "Ways to tell trinkets, Spirit Tiles, tiles and Constellations apart at a glance in the market.",
+      "outcome": "Shipped as coloured type ribbons and labelled stall shelves (commit 7eb5070)."
+    },
+    {
+      "title": "Night Market: item type options (page)",
+      "slug": "1268f162-02d6-40c6-9e91-7628429194d3",
+      "url": "https://claude.ai/artifact/3GrWLWC2UftCGpdESkZ86e",
+      "date": "2026-12-05",
+      "area": "market",
+      "kind": "page",
+      "about": "The same item type options as a plain page, for viewing outside the design canvas."
+    },
+    {
+      "title": "Fortune slots: label vs hint",
+      "slug": "17b41049-95d0-447f-9cf4-fc8ec1250c09",
+      "url": "https://claude.ai/artifact/3vmQaYjqUcqpSeoz8yXUG8",
+      "date": "2026-12-04",
+      "area": "market",
+      "kind": "page",
+      "about": "What an empty Fortune slot should say: a short label or a longer hint.",
+      "outcome": "Label chosen: empty Fortune slots say \"Fortune\" (commit a05c7bf)."
+    },
+    {
+      "title": "Night Market swirl validation",
+      "slug": "9cd4da46-bb6f-40f0-a910-eb081715ca0e",
+      "url": "https://claude.ai/artifact/LNExHPJSs7PWS5xowr5iJ1",
+      "date": "2026-12-04",
+      "area": "market",
+      "kind": "page",
+      "about": "Check that the market's background swirl shows on desktop and phone landscape after the body-background fix.",
+      "outcome": "Swirl confirmed visible since commit d8f86bd; nothing more to change."
+    },
+    {
+      "title": "Debt to the Moon: pack art options",
+      "slug": "273fdfc8-f7ce-4349-ba87-db9b862a709a",
+      "url": "https://claude.ai/artifact/5r7Hg3cgb6evC6cUxFs7Bo",
+      "date": "2026-12-03",
+      "area": "packs",
+      "kind": "page",
+      "about": "Art directions for the Fortune, Tile, Star and Spirit booster packs: flat foil, procedural and lucky-envelope.",
+      "outcome": "Direction C (lucky envelope) chosen; the first-round C set shipped and the normalised C2 set is kept as an alternative (art/proposed-packs/README.md).",
+      "repo": "art/proposed-packs/"
+    },
+    {
+      "title": "Debt to the Moon: pack opening animations",
+      "slug": "db2347f6-6f19-4087-ba16-3a0ad9ab5834",
+      "url": "https://claude.ai/artifact/U4V5juPZXa7PKYmgTMjmYo",
+      "date": "2026-12-03",
+      "area": "packs",
+      "kind": "page",
+      "about": "Animation options for tearing open a booster pack.",
+      "repo": "docs/design/pack-open-animations.html"
+    },
+    {
+      "title": "Debt to the Moon: pack reveal tuner",
+      "slug": "ad58011d-f998-4b8f-8224-f039aaabbce8",
+      "url": "https://claude.ai/artifact/NQWBinc4yuxvuJT2YTFfzw",
+      "date": "2026-12-03",
+      "area": "packs",
+      "kind": "page",
+      "about": "Live tuner for the timing and feel of the pack reveal.",
+      "repo": "docs/design/pack-reveal-tuner.html"
+    },
+    {
+      "title": "Debt to the Moon: tile and suit options",
+      "slug": "58434791-889b-4eed-a316-85e7290bc461",
+      "url": "https://claude.ai/artifact/Bu9TzFzkfrSGSHBBuX5fVr",
+      "date": "2026-12-04",
+      "area": "look",
+      "kind": "page",
+      "about": "Tile faces and suit styles compared against today's tiles.",
+      "repo": "docs/design/tile-options/"
+    },
+    {
+      "title": "Debt to the Moon: UI chrome options",
+      "slug": "2dc05927-0c7d-4081-aa53-4ff2d1976452",
+      "url": "https://claude.ai/artifact/6egAVYkegPAGGivDVoLnEu",
+      "date": "2026-12-04",
+      "area": "look",
+      "kind": "page",
+      "about": "Flat, framed and notched panel chrome, each shown on the menu, play, market and settings screens next to today's.",
+      "repo": "docs/design/chrome-options/"
+    },
+    {
+      "title": "Debt to the Moon: type system options, round 2",
+      "slug": "771c8215-b816-4ec2-a8f3-ac9f1d3d5adc",
+      "url": "https://claude.ai/artifact/Fi5z9jYoRyJqFVpu5XE6Km",
+      "date": "2026-12-03",
+      "area": "look",
+      "kind": "page",
+      "about": "Second round of typeface pairings for display, prose, numerals and micro labels.",
+      "outcome": "Kept Fraunces and JetBrains Mono for now (docs/design-language.md, section 3).",
+      "repo": "docs/design/type-options-2.html"
+    },
+    {
+      "title": "Debt to the Moon: type system options",
+      "slug": "3ae244cc-74b5-4545-93b5-f127ed210a14",
+      "url": "https://claude.ai/artifact/8GjRJB4X2iGtPF9pHSaa5H",
+      "date": "2026-12-03",
+      "area": "look",
+      "kind": "page",
+      "about": "First round of typeface pairings for the game.",
+      "outcome": "Kept Fraunces and JetBrains Mono for now (docs/design-language.md, section 3).",
+      "repo": "docs/design/type-options.html"
+    },
+    {
+      "title": "Debt to the Moon Menus",
+      "slug": "a506a2ac-8d9c-467d-982b-3aed3471956e",
+      "url": "https://claude.ai/artifact/MNvwedtTf192qVWyBcm1WD",
+      "date": "2026-12-03",
+      "area": "screens",
+      "kind": "page",
+      "about": "Four menu screens mocked up in the game's own palette, fonts and art."
+    },
+    {
+      "title": "Win State Final",
+      "slug": "cc4ef1ab-d1af-4bd1-96af-b8348692fe6b",
+      "url": "https://claude.ai/artifact/SEGv84wVA6UAAaxgeT6TTQ",
+      "date": "2026-12-03",
+      "area": "screens",
+      "kind": "page",
+      "about": "The chosen design for the run-won screen."
+    },
+    {
+      "title": "Win State Options",
+      "slug": "19e62d14-6a4e-4a04-a4d8-30bc04e0293f",
+      "url": "https://claude.ai/artifact/4CVXQJNJbLhCpgyAoEdWMt",
+      "date": "2026-12-03",
+      "area": "screens",
+      "kind": "page",
+      "about": "Options for the run-won screen.",
+      "outcome": "Narrowed to Win State Final."
+    },
+    {
+      "title": "Collector Cleared Options",
+      "slug": "62da6677-5d50-4453-88f6-a4f937ec2734",
+      "url": "https://claude.ai/artifact/DCzhDrqsvQLk2PgG2YC3Zd",
+      "date": "2026-12-03",
+      "area": "screens",
+      "kind": "page",
+      "about": "Options for the screen after a Collector is cleared: full-screen mock-ups by tab, with a scenario picker and a phone-width toggle to judge the quips and layout."
+    },
+    {
+      "title": "Fail State Final",
+      "slug": "0dacecfe-b385-4c80-99d5-3d7d0481a23b",
+      "url": "https://claude.ai/artifact/2gwpBu2bX9GNGKhX5xr2qY",
+      "date": "2026-12-03",
+      "area": "screens",
+      "kind": "page",
+      "about": "The chosen design for the run-lost screen."
+    },
+    {
+      "title": "Fail State Options",
+      "slug": "0ba10161-7282-4189-8acc-19253444642a",
+      "url": "https://claude.ai/artifact/2SHfngUPRgitwyd4whs6am",
+      "date": "2026-12-03",
+      "area": "screens",
+      "kind": "page",
+      "about": "Options for the run-lost screen.",
+      "outcome": "Narrowed to Fail State Final."
+    },
+    {
+      "title": "Bundle experiment: inlined art",
+      "slug": "9fff86ae-4ef9-4b0c-926a-32f7a6035d5f",
+      "url": "https://claude.ai/artifact/LkvQFV2AVSz2AJUrBpnJ9t",
+      "date": "2026-12-04",
+      "area": "tech",
+      "kind": "page",
+      "about": "Startup timing with the art split out of the main script (assetsInlineLimit: 0), measured on fast and slow connections.",
+      "outcome": "Reverted: the script got smaller, but preloading about 290 separate art files made the menu slower on slow connections."
+    },
+    {
+      "title": "Outline and shadow fixes: prototype before and after",
+      "slug": "f19dbf8e-cd0d-44c8-ae7f-89b6c7e01165",
+      "url": "https://claude.ai/artifact/WqUdQaABPyihpMHK4GtdEU",
+      "date": "2026-12-04",
+      "area": "tech",
+      "kind": "page",
+      "about": "Cheaper outlines for seals and the selected tile, prototyped and measured against the current build.",
+      "outcome": "Not shipped: the gain was small once the shimmer fix landed, and the selected-tile outline looked different."
+    },
+    {
+      "title": "CSS effects: before and after",
+      "slug": "6bb1d2e9-fae3-493f-96f5-f2b1b24f4141",
+      "url": "https://claude.ai/artifact/EJKTkzTyb9xnj45b9FZgVE",
+      "date": "2026-12-04",
+      "area": "tech",
+      "kind": "page",
+      "about": "Each flagged CSS effect measured on its own for browser CPU.",
+      "outcome": "Only the Gilt and Moonlit shimmer mattered; stepping it at 10 fps about halved CPU on a full screen of editioned tiles (commit 979daf3)."
+    },
+    {
+      "title": "Perf pass 1 – before and after",
+      "slug": "ea49a8fd-7717-4074-b5ae-53fd4e0af09a",
+      "url": "https://claude.ai/artifact/VvzNgHXaVdNnDk76dKDJLh",
+      "date": "2026-12-04",
+      "area": "tech",
+      "kind": "page",
+      "about": "First performance pass, with before and after measurements."
+    }
+  ]
+}

@@ -1,7 +1,7 @@
 {
   "name": "debt-to-the-moon",
   "private": true,
-  "version": "0.13.4",
+  "version": "0.13.5",
   "type": "module",
   "scripts": {
     "dev": "vite",
@@ -16,6 +16,7 @@
     "desktop:build": "tauri build",
     "tauri": "tauri",
     "release": "node scripts/release.mjs",
+    "artifacts": "node scripts/artifacts.mjs",
     "test:e2e": "vitest run --config vitest.e2e.config.ts"
   },
   "devDependencies": {

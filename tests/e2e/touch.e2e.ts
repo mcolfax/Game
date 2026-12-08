@@ -173,4 +173,88 @@ describe('the Burn button', () => {
     expect(before).not.toMatch(/none left/);
     expect(after).toMatch(/none left/);
   });
+
+  // A Mac full-screen window (1512 x 949 at 2x) with Large text: the compact stage is drawn at 1.25x, with its text
+  // zoomed up to make up for the snapped scale. That is where both of these went wrong.
+  async function scaledRound() {
+    const ctx = await browser.newContext({ viewport: { width: 1512, height: 949 }, deviceScaleFactor: 2 });
+    const page = await ctx.newPage();
+    await page.goto(`${url}/?e2e`);
+    await page.keyboard.press('Space');
+    await page.waitForSelector('[data-act="settings"]', { timeout: 60_000 });
+    if (await page.$('[data-act="skip-welcome"]')) await page.click('[data-act="skip-welcome"]');
+    await page.addStyleTag({ content: '#toast-root, #coach-root { display: none !important; }' });
+    await page.evaluate(() => { (window as unknown as { __dttm: { S: { ui: { textSize: string } } } }).__dttm.S.ui.textSize = 'large'; window.dispatchEvent(new Event('resize')); });
+    await page.click('[data-act="setup"]');
+    await page.fill('#seedInput', 'ABC');
+    await page.click('[data-act="start"]');
+    await page.waitForSelector('.screen.play .handbar');
+    expect(await page.evaluate(() => document.getElementById('app')!.style.transform)).toBe('scale(1.25)');
+    return { ctx, page };
+  }
+
+  it('keeps its size and its one-line label whatever the label says, on a scaled-up stage', async () => {
+    const { ctx, page } = await scaledRound();
+    const shapes = await page.evaluate(() => {
+      const d = (window as unknown as { __dttm: { S: { run: { burnsLeft: number; hand: { id: number }[] }; ui: { selected: number[] } }; render: () => void } }).__dttm;
+      const out: string[] = [];
+      for (const set of [() => { d.S.run.burnsLeft = 2; d.S.ui.selected = []; }, () => { d.S.ui.selected = d.S.run.hand.slice(0, 2).map((t) => t.id); }, () => { d.S.ui.selected = []; d.S.run.burnsLeft = 0; }]) {
+        set();
+        d.render();
+        const b = document.querySelector<HTMLElement>('.handbar .burn')!;
+        const small = b.querySelector('small')!;
+        const range = document.createRange();
+        range.selectNodeContents(small);
+        const r = b.getBoundingClientRect(), t = range.getBoundingClientRect();
+        const lines = range.getClientRects().length;
+        const inside = t.left >= r.left - 0.5 && t.right <= r.right + 0.5 && t.bottom <= r.bottom + 0.5;
+        out.push(`${Math.round(r.width)}x${Math.round(r.height)} ${lines} line${lines > 1 ? 's' : ''}${inside ? '' : ' (spills)'}`);
+      }
+      return out;
+    });
+    await ctx.close();
+    expect(shapes).toEqual([shapes[0], shapes[0], shapes[0]]);
+    expect(shapes[0]).toMatch(/ 1 line$/);
+  });
+
+  it('burns tiles away while the tiles kept stand still, then slides them only left, on a scaled-up stage', async () => {
+    const { ctx, page } = await scaledRound();
+    await page.locator('[data-act="hand"]').nth(1).click();
+    await page.locator('[data-act="hand"]').nth(3).click();
+    const before = await page.evaluate(() => Object.fromEntries([...document.querySelectorAll<HTMLElement>('[data-hand-tile]')].map((t) => [t.dataset.handTile, t.getBoundingClientRect().left])));
+    // Where every tile in the hand stands on each frame from the Burn until the hand has settled.
+    await page.evaluate(() => {
+      const w = window as unknown as { trace: Record<string, number>[] };
+      w.trace = [];
+      const t0 = performance.now();
+      const frame = () => {
+        w.trace.push(Object.fromEntries([...document.querySelectorAll<HTMLElement>('[data-hand-tile]')].map((t) => [t.dataset.handTile, t.getBoundingClientRect().left])));
+        if (performance.now() - t0 < 2000) requestAnimationFrame(frame);
+      };
+      requestAnimationFrame(frame);
+    });
+    await page.keyboard.press('b');
+    await page.waitForTimeout(2200);
+    const trace = await page.evaluate(() => (window as unknown as { trace: Record<string, number>[] }).trace);
+    const settled = trace[trace.length - 1];
+    await ctx.close();
+    const kept = Object.keys(before).filter((id) => id in settled);
+    const drawn = Object.keys(settled).filter((id) => !(id in before));
+    expect(kept.length).toBe(3);
+    expect(drawn.length).toBe(2);
+    const problems: string[] = [];
+    for (const id of kept) {
+      let last = before[id];
+      for (const f of trace) {
+        if (f[id] > before[id] + 0.5) { problems.push(`tile ${id} stood right of where it was (${Math.round(f[id])} > ${Math.round(before[id])})`); break; }
+        if (f[id] > last + 0.5) { problems.push(`tile ${id} moved right during the slide`); break; }
+        last = f[id];
+      }
+    }
+    // The new tiles only leave the Bag once the kept tiles have finished closing the gaps.
+    const slideEnd = trace.findIndex((f) => kept.every((id) => Math.abs(f[id] - settled[id]) < 0.5));
+    const firstFlight = trace.findIndex((f, i) => i > 0 && drawn.some((id) => Math.abs(f[id] - trace[0][id]) >= 0.5));
+    if (firstFlight >= 0 && firstFlight < slideEnd) problems.push('a new tile left the Bag before the kept tiles had finished sliding');
+    expect(problems).toEqual([]);
+  });
 });
