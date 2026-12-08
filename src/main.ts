@@ -42,6 +42,7 @@ import { coachHtml, tutAdvance, tutEvent, tutNext, tutHighlight, startLesson } f
 import { tipContent } from './ui/components';
 import { initInputSensing } from './ui/input';
 import { playTally } from './ui/tally';
+import { holdRects, releaseRects, rectOf } from './ui/rects';
 import { initGamepad, padAfterRender } from './ui/gamepad';
 import { startMarketSwirl } from './ui/swirl';
 import { runBoot, hideBoot, runStudio } from './ui/boot';
@@ -673,7 +674,7 @@ function doBurn() {
 
 function popup(el: Element | null, text: string, tone: string) {
   if (!el) return;
-  const r = el.getBoundingClientRect();
+  const r = rectOf(el);
   const p = document.createElement('div');
   p.className = `pop tone-${tone}`;
   p.textContent = text;
@@ -885,6 +886,7 @@ async function doTally() {
   // with the score animation for the same thread.
   document.documentElement.classList.add('tallying');
   render();
+  holdRects(); // nothing is redrawn until the Tally ends: measure the targets once
   const res: ScoreResult = scoreTally(r);
   const sp = S.ui.speed;
   tallyFx.called.clear();
@@ -954,6 +956,7 @@ async function doTally() {
   if (res.gold) popup($('#gold'), `+$${res.gold}`, 'gold');
   await sleep((paid ? 900 : 450) / sp);
   duckMusic(false);
+  releaseRects();
   document.documentElement.classList.remove('tallying');
   const owed = Math.max(1, r.target - r.score);
   const goldBefore = r.gold;

@@ -4,6 +4,8 @@ import { S } from './store';
 import { reducedMotion } from './a11y';
 
 import { moonPath } from './icons';
+import { rectOf } from './rects';
+import { spark, arcSpark, thin } from './particles';
 const motionOk = () => S.ui.shake && !reducedMotion();
 
 export const LINE_CELLS: Record<string, number[]> = {
@@ -44,11 +46,11 @@ export function traceLine(lineId: string, ms: number) {
   const loom = document.querySelector<HTMLElement>('.loom');
   const cells = LINE_CELLS[lineId];
   if (!loom || !cells) return;
-  const box = loom.getBoundingClientRect();
+  const box = rectOf(loom);
   // The thread lives inside the Loom, in layout px; the window may show the game scaled (see stage.ts).
   const k = loom.offsetWidth ? box.width / loom.offsetWidth : 1;
   const pts = cells.map((c) => {
-    const r = document.querySelector(`[data-lcell="${c}"]`)?.getBoundingClientRect();
+    const cell = document.querySelector(`[data-lcell="${c}"]`), r = cell ? rectOf(cell) : null;
     return r ? [(r.left + r.width / 2 - box.left) / k, (r.top + r.height / 2 - box.top) / k] : null;
   });
   if (pts.some((p) => !p)) return;
@@ -89,7 +91,7 @@ export function traceLine(lineId: string, ms: number) {
 /** A name tag that pops above a Spirit Tile the first time it acts in a Tally. */
 export function callout(el: Element | null, text: string, cls = '') {
   if (!el) return;
-  const r = el.getBoundingClientRect();
+  const r = rectOf(el);
   const tag = document.createElement('div');
   tag.className = `callout ${cls}`;
   tag.textContent = text;
@@ -102,7 +104,7 @@ export function callout(el: Element | null, text: string, cls = '') {
 /** A name tag under an element near the top of the screen (the trinket rack). */
 export function calloutBelow(el: Element | null, text: string, cls = '') {
   if (!el) return;
-  const r = el.getBoundingClientRect();
+  const r = rectOf(el);
   const tag = document.createElement('div');
   tag.className = `callout below ${cls}`;
   tag.textContent = text;
@@ -115,7 +117,7 @@ export function calloutBelow(el: Element | null, text: string, cls = '') {
 /** Small coins bursting out of an element (e.g. when the debt is paid). */
 export function coinBurst(el: Element | null, count = 14) {
   if (!el || reducedMotion()) return;
-  const r = el.getBoundingClientRect();
+  const r = rectOf(el);
   for (let i = 0; i < count; i++) {
     const c = document.createElement('div');
     c.className = 'coin-p';
@@ -136,7 +138,7 @@ export function coinBurst(el: Element | null, count = 14) {
 export function scaleFeed(from: Element | null, n = 1) {
   const pan = document.querySelector('.pscale .ps-pan.l img');
   if (!from || !pan || reducedMotion()) return;
-  const a = from.getBoundingClientRect(), b = pan.getBoundingClientRect();
+  const a = rectOf(from), b = rectOf(pan);
   const x0 = a.left + a.width / 2, y0 = a.top + a.height / 2, x1 = b.left + b.width / 2, y1 = b.top + b.height * 0.45;
   for (let i = 0; i < Math.min(3, n); i++) {
     const c = document.createElement('div');
@@ -286,12 +288,23 @@ const SHAPES: Record<string, string> = {
 const EASE = 'cubic-bezier(.22,.8,.25,1)';
 /** Effects are drawn for a ~44px tile; scale distances up for the bigger tiles the game draws. */
 const scaleFor = (w: number) => Math.max(1, Math.min(2.6, w / 44));
-const geo = (el: Element) => { const r = el.getBoundingClientRect(); return { x: r.left + r.width / 2, y: r.top + r.height / 2, w: r.width, h: r.height, l: r.left, t: r.top }; };
+const geo = (el: Element) => { const r = rectOf(el); return { x: r.left + r.width / 2, y: r.top + r.height / 2, w: r.width, h: r.height, l: r.left, t: r.top }; };
 const NS = 'http://www.w3.org/2000/svg';
 
+// The effects budget for whole-element layers (glows, rings, rays, tints, pillars). Sprites have their own in
+// particles.ts. Past the cap the newest layer is dropped; a full-screen tint asked for again within a few frames
+// is merged into the one already playing, so a Tally with many trinkets never stacks flashes.
+const MAX_LAYERS = 36;
+let layers = 0;
+const tintAt = new Map<string, number>();
 function put(el: HTMLElement | SVGElement, frames: Keyframe[], dur: number, delay: number, easing = EASE) {
+  if (layers >= MAX_LAYERS) return;
+  layers++;
   document.body.appendChild(el);
-  el.animate(frames, { duration: dur, delay, easing, fill: 'both' }).onfinish = () => el.remove();
+  const a = el.animate(frames, { duration: dur, delay, easing, fill: 'both' });
+  const done = () => { layers--; el.remove(); };
+  a.onfinish = done;
+  a.oncancel = done;
 }
 function box(css: string, z = 79) {
   const d = document.createElement('div');
@@ -299,38 +312,14 @@ function box(css: string, z = 79) {
   return d;
 }
 function sprite(shape: string, x: number, y: number, size: number, color: string, dx: number, dy: number, rot: number, delay: number, dur: number, kind: 'fly' | 'rise' | 'fall' = 'fly') {
-  const svg = document.createElementNS(NS, 'svg');
-  svg.setAttribute('viewBox', '0 0 7 7');
-  svg.setAttribute('shape-rendering', 'crispEdges');
-  svg.style.cssText = `position:fixed;pointer-events:none;z-index:80;opacity:0;left:${x - size / 2}px;top:${y - size / 2}px;width:${size}px;height:${size}px`;
-  const p = document.createElementNS(NS, 'path');
-  p.setAttribute('d', SHAPES[shape]);
-  p.setAttribute('fill', color);
-  p.setAttribute('stroke', '#06040e');
-  p.setAttribute('stroke-width', '.55');
-  p.setAttribute('paint-order', 'stroke');
-  svg.appendChild(p);
-  const T = (f: number, sc: number) => `translate(${dx * f}px,${dy * f}px) scale(${sc}) rotate(${rot * f}deg)`;
-  if (kind === 'fall') put(svg, [{ transform: T(0, 1), opacity: 1 }, { transform: `translate(${dx * 0.5}px,${dy * 0.12}px) scale(1) rotate(${rot * 0.3}deg)`, opacity: 1, offset: 0.3 }, { transform: T(1, 1), opacity: 0 }], dur, delay, 'ease-in');
-  else put(svg, [{ transform: T(0, 0.2), opacity: 0 }, { transform: T(kind === 'rise' ? 0.2 : 0.3, 1.1), opacity: 1, offset: 0.15 }, { opacity: 1, offset: 0.65 }, { transform: T(1, kind === 'rise' ? 0.6 : 0.25), opacity: 0 }], dur, delay);
+  spark(SHAPES[shape], x, y, size, color, dx, dy, rot, delay, dur, kind);
 }
 /** A sprite on a high parabolic arc (coins, comet heads). */
 function arcSprite(shape: string, x: number, y: number, size: number, color: string, tx: number, ty: number, ay: number, rot: number, delay: number, dur: number) {
-  const svg = document.createElementNS(NS, 'svg');
-  svg.setAttribute('viewBox', '0 0 7 7');
-  svg.setAttribute('shape-rendering', 'crispEdges');
-  svg.style.cssText = `position:fixed;pointer-events:none;z-index:80;opacity:0;left:${x - size / 2}px;top:${y - size / 2}px;width:${size}px;height:${size}px`;
-  const p = document.createElementNS(NS, 'path');
-  p.setAttribute('d', SHAPES[shape]);
-  p.setAttribute('fill', color);
-  p.setAttribute('stroke', '#06040e');
-  p.setAttribute('stroke-width', '.55');
-  p.setAttribute('paint-order', 'stroke');
-  svg.appendChild(p);
-  const T = (f: number, lift: number, sc: number) => `translate(${tx * f}px,${ty * f + ay * lift}px) scale(${sc}) rotate(${rot * f}deg)`;
-  put(svg, [{ transform: T(0, 0, 0.6), opacity: 0 }, { transform: T(0.35, 1, 1.1), opacity: 1, offset: 0.35 }, { transform: T(0.75, 0.35, 1), opacity: 1, offset: 0.7 }, { transform: T(1, 0, 0.5), opacity: 0 }], dur, delay, 'ease-in-out');
+  arcSpark(SHAPES[shape], x, y, size, color, tx, ty, ay, rot, delay, dur);
 }
 function comet(shape: string, x: number, y: number, x2: number, y2: number, color: string, ay: number, delay: number, n: number, size: number, dur = 700) {
+  n = thin(n);
   for (let i = 0; i < n; i++) arcSprite(shape, x, y, Math.max(5, size - i * 1.6), color, x2 - x, y2 - y, ay, 120, delay + i * 38, dur);
 }
 function glowAt(x: number, y: number, size: number, color: string, op: number, delay: number, dur: number, z = 78) {
@@ -346,10 +335,14 @@ function ringAt(x: number, y: number, size: number, color: string, delay = 0, w 
   put(d, [{ transform: 'scale(.4)', opacity: 0 }, { opacity: 1, offset: 0.12 }, { transform: 'scale(2.6)', opacity: 0 }], dur, delay);
 }
 function screenFx(color: string, op: number, delay: number, dur: number, vignette = false) {
+  const key = `${color}|${vignette}`, at = performance.now() + delay;
+  if (Math.abs(at - (tintAt.get(key) ?? -1e9)) < 250) return;
+  tintAt.set(key, at);
   const d = box(`inset:0;background:${vignette ? `radial-gradient(circle at 50% 50%,transparent 40%,${color} 100%)` : color}`, 75);
   put(d, [{ opacity: 0 }, { opacity: op, offset: vignette ? 0.18 : 0.12 }, { opacity: 0 }], dur, delay, 'ease-out');
 }
 function burst(x: number, y: number, n: number, rad: number, shapes: string[], cols: string[], delay: number, size: number, kind: 'fly' | 'rise' | 'fall', dur = 800) {
+  n = thin(n);
   for (let i = 0; i < n; i++) {
     const a = (i / n) * Math.PI * 2 + 0.4, rr = rad * (i % 2 ? 1 : 0.7);
     sprite(shapes[i % shapes.length], x, y, size * (i % 3 === 0 ? 1.4 : 1), cols[i % cols.length], Math.round(Math.cos(a) * rr), Math.round(Math.sin(a) * rr) + (kind === 'rise' ? -12 : 0), (i % 2 ? 1 : -1) * (40 + i * 11), delay + (i % 4) * 25, dur, kind);
