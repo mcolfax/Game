@@ -4,7 +4,8 @@ import { motion } from './ui/motion';
 import { dueBeat } from './ui/merchant-story';
 import { pickGag } from './ui/merchant-gags';
 import './fonts.css';
-import { initStage, refitStage } from './ui/stage';
+import { fitText, initStage, refitStage } from './ui/stage';
+import { initFitNumbers } from './ui/fit-numbers';
 import { fitPopovers } from './ui/popfit';
 import { initUpdater, checkAtLaunch, applyAtLaunch, isBootUpdating } from './ui/updater';
 import { inApp, isFullscreen, setFullscreen, quitApp } from './ui/native';
@@ -81,6 +82,7 @@ let booted = false;
 
 const app = document.getElementById('app')!;
 initStage(app, () => { syncFullscreen(); render(); });
+initFitNumbers(app);
 // The menu's Fullscreen label follows the real state (Esc, F11, the OS's own controls).
 function syncFullscreen() {
   void isFullscreen().then((f) => { if (f !== S.ui.fullscreen) { S.ui.fullscreen = f; render(); } });
@@ -383,6 +385,7 @@ function render() {
     if (r.phase === 'reward') playMoonLedger(`${r.seedText}|${r.night}|${r.hour}`);
   }
   padAfterRender();
+  fitText();
   fitPopovers();
   placeRevealFx();
   markRarity(app);
@@ -1063,7 +1066,8 @@ async function doTally() {
   // Chips and Mult collide, and the total rolls out of the join on digit reels.
   if (res.events.length) { await collidePlates(); sfx.collide(); }
   if (totalEl) {
-    rollText(totalEl, '= ', res.total, 450 / sp);
+    // (in the compact stage the total sits on the plates' row and the stylesheet already puts the '=' before it)
+    rollText(totalEl, document.documentElement.classList.contains('stage-small') ? '' : '= ', res.total, 450 / sp);
     totalEl.classList.toggle('big', ratio >= 1);
     totalEl.classList.toggle('huge', ratio >= 3);
     bump(totalEl, 'show');

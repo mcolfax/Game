@@ -23,6 +23,18 @@ function minScale(): number {
 }
 
 let scale = 1;
+// The safety net (fitText): text steps down from the stage's chosen size until nothing that must not scroll does.
+// It only ever steps down for a given window, so text never jumps back and forth; a new window size starts again.
+// Each kind of screen keeps its own step, so a tight main menu does not shrink the board or the market.
+let baseFont = 16;
+let shrinks: Record<string, number> = {};
+let fitKey = '';
+const screenKind = (): string => {
+  const el = document.querySelector('#app > .screen');
+  return el ? (['play', 'shop', 'title', 'end', 'menu-screen'].find((k) => el.classList.contains(k)) ?? 'other') : 'none';
+};
+const SHRINK_STEP = 0.03;
+const SHRINK_MIN = 0.85;
 
 /**
  * Pixel-crisp scaling. A fractional scale (say 1.25) smears every 1px and 2px line of the pixel art and the panel
@@ -109,12 +121,38 @@ export function fitStage(app: HTMLElement): void {
   // Snapping down makes everything a little smaller than the window could show, so text takes that back
   // (up to a quarter), plus a touch extra: the stage's text was reported as small on a handheld.
   const zoom = Math.min(1.25, Math.max(1, raw / scale)) * 1.06;
-  root.style.fontSize = `${(16 * zoom).toFixed(2)}px`;
+  baseFont = 16 * zoom;
+  const key = `${iw}x${ih}|${small}|${S.ui.textSize}|${S.ui.crisp}`;
+  if (key !== fitKey) { fitKey = key; shrinks = {}; }
+  root.style.fontSize = `${(baseFont * (shrinks[screenKind()] ?? 1)).toFixed(2)}px`;
   // Windows with room to spare in both directions (a Steam Deck at 1280x800, any desktop window) get roomier panels.
   root.classList.toggle('roomy', w >= 1200 && h >= 790);
   root.style.setProperty('--sh', `${h}px`);
   pointWidthRules(w);
   app.style.cssText = `width:${w}px;height:${h}px;transform:scale(${scale});`;
+}
+
+/** The parts of a screen that must never scroll on the stage (lists inside windows may; these may not). */
+const NO_SCROLL = '.screen.title, .screen.play, .screen.shop, .screen.play > .panel, .screen.shop .panel, .screen.shop .market';
+
+/**
+ * After a redraw: if anything that must not scroll would, step the text down a little until it fits (or the floor
+ * is reached). Window shapes vary endlessly (full screen, a window with a title bar, a menu bar, a Dock), and the
+ * stage picks its text size from the window alone, so this catches what that estimate misses.
+ */
+export function fitText(): void {
+  const root = document.documentElement;
+  if (!root.classList.contains('staged')) return;
+  const kind = screenKind();
+  let shrink = shrinks[kind] ?? 1;
+  const size = `${(baseFont * shrink).toFixed(2)}px`;
+  if (root.style.fontSize !== size) root.style.fontSize = size; // a different screen than last time: its own size
+  const over = () => Array.from(document.querySelectorAll<HTMLElement>(NO_SCROLL)).some((el) => el.scrollHeight > el.clientHeight + 1);
+  while (shrink > SHRINK_MIN && over()) {
+    shrink = Math.max(SHRINK_MIN, shrink - SHRINK_STEP);
+    root.style.fontSize = `${(baseFont * shrink).toFixed(2)}px`;
+  }
+  shrinks[kind] = shrink;
 }
 
 /** The "turn your phone" card shown over the game when a phone is held upright. */

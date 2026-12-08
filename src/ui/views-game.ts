@@ -146,7 +146,8 @@ export function projectionHtml(r: RunState, res?: { chips: number; mult: number;
     const pays = p.total >= need;
     total = `<div class="cm-total proj ${pays ? 'pays' : ''}" id="cmTotal"><small>${previewing ? 'if placed here' : 'this Loom scores'}</small>${fmt(p.total)}<small class="need">${pays ? 'pays the round ✓' : `${Math.round((100 * p.total) / Math.max(1, need))}% of the ${fmt(need)} still owed`}</small></div>`;
   } else {
-    total = `<div class="cm-total" id="cmTotal">${S.ui.lastTotal !== null ? `<small>last Tally</small>${fmt(S.ui.lastTotal)}` : `<small class="cm-hint">${live ? 'complete a line to see its score' : ''}</small>`}</div>`;
+    // At rest the box only hints: a finished Tally's score has already gone into the scale's running total.
+    total = `<div class="cm-total" id="cmTotal"><small class="cm-hint">${live ? 'complete a line to see its score' : ''}</small></div>`;
   }
   return `<div class="cm-wrap" id="cmWrap"><div class="cm ${p && p.lines.length && live ? 'is-proj' : ''}">
       <div class="chips" id="chips">${chips}</div><span class="x">×</span><div class="mult" id="mult">${mult}</div>

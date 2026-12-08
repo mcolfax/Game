@@ -2682,3 +2682,18 @@ html.stage-small .hour-card .boss p { display: -webkit-box; -webkit-box-orient: 
 
 /* Dither wipe between the Night Market and the Loom (src/ui/scene-fx.ts): a low-res canvas scaled up with hard edges. */
 .wipe { position: fixed; inset: 0; width: 100%; height: 100%; z-index: 9000; image-rendering: pixelated; pointer-events: auto; }
+
+/* Compact stage (most windowed desktops, small screens): the score sits on the plates' row as an equation,
+   [chips] × [mult] = total, instead of on a row of its own. The box keeps one size whatever it shows (empty, a
+   preview, a Tally rolling out), so placing tiles or tallying never changes the left panel's height. */
+html.stage-small .panel.left .cm-wrap { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 6px; }
+html.stage-small .panel.left .cm-total,
+html.stage-small .panel.left .cm-total.proj,
+html.stage-small .panel.left .cm-total.big,
+html.stage-small .panel.left .cm-total.huge { min-height: 0; height: 2.2rem; min-width: 5.6em; display: flex; align-items: center; justify-content: flex-start; gap: 5px; font-size: 1.1rem; line-height: 1; text-align: left; white-space: nowrap; }
+html.stage-small .panel.left .cm-total::before { content: '='; font-size: 0.95rem; color: #9b94b9; }
+html.stage-small .panel.left .cm-total small { display: none; }
+html.stage-small .panel.left .cm-wrap { grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr); }
+html.stage-small .panel.left .cm-total { min-width: 0; }
+html.stage-small .panel.left .cm .chips, html.stage-small .panel.left .cm .mult { white-space: nowrap; overflow: hidden; min-width: 0; }
+html.stage-small .panel.left .cm-total:has(> .cm-hint)::before { visibility: hidden; }
