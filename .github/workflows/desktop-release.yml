@@ -15,7 +15,7 @@ name: Desktop release
 on:
   push:
     tags: ['v*']
-    branches: [main, ccr-7dce6259-qq6h7m]
+    branches: [main]
     paths: [package.json, .github/workflows/desktop-release.yml]
   workflow_dispatch:
 
@@ -107,7 +107,7 @@ jobs:
 
       - uses: actions/setup-node@v4
         with:
-          node-version: 20
+          node-version-file: .nvmrc
           cache: npm
 
       - uses: dtolnay/rust-toolchain@stable
@@ -176,7 +176,7 @@ jobs:
 
       - uses: actions/setup-node@v4
         with:
-          node-version: 20
+          node-version-file: .nvmrc
           cache: npm
 
       - uses: dtolnay/rust-toolchain@stable
