@@ -282,6 +282,7 @@ function setOption(key: string, val: string): void {
 
 /** The last screen drawn, without its windows (see render()). */
 let lastBase = '';
+let lastBubble = ''; // Wilbur's speech bubble as it is in `lastBase` (patchMerchantBubble keeps the two in step)
 
 function render() {
   if (!booted) return;
@@ -334,6 +335,7 @@ function render() {
   });
   // The Moon drawings number their clip paths afresh on every draw; that alone is not a change.
   const baseKey = next.innerHTML.replace(/\bmp\d+c\b/g, 'mpc');
+  const bubbleKey = next.content.querySelector('.merchant-bubble')?.outerHTML ?? '';
   holes.forEach((putBack) => putBack());
   const oldOverlays = Array.from(app.querySelectorAll('.overlay'));
   const oldTrays = Array.from(app.querySelectorAll('.fortune-tray')).filter((el) => !el.closest('.overlay'));
@@ -362,6 +364,7 @@ function render() {
   }
   lastScreenKind = S.screen === 'game' && r ? `game:${r.phase}` : S.screen;
   lastBase = baseKey;
+  lastBubble = bubbleKey;
   app.querySelectorAll('.overlay > .sheet').forEach((el) => {
     const top = openSheets.get(sheetKey(el));
     if (top === undefined) return;
@@ -976,7 +979,15 @@ function patchMerchantBubble(): void {
   if (!old || !S.ui.merchant) { render(); return; }
   const t = document.createElement('template');
   t.innerHTML = merchantBubble();
-  old.replaceWith(t.content.firstElementChild!);
+  const bubble = t.content.firstElementChild!;
+  // The screen is now drawn with the new bubble; note that, or the next render would take the bubble for a change
+  // still to make and redraw the whole page, replacing an open window (a pack mid-reveal) instead of updating it.
+  if (lastBubble && lastBase.includes(lastBubble)) {
+    const now = bubble.outerHTML;
+    lastBase = lastBase.replace(lastBubble, () => now);
+    lastBubble = now;
+  }
+  old.replaceWith(bubble);
   padAfterRender();
 }
 function wilburChats(): void {
