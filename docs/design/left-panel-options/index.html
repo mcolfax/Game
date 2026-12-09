@@ -1,0 +1,186 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Left panel breathing room</title>
+<meta name="claude:search" content="A pick board for the left panel of a pixel-art roguelike in its compact layout: today's panel beside three ways to lay out the Chips × Mult score row (preview under the plates, preview on the scale, the total in a plate of its own), each with the same two changes that free height. Real game screenshots at round start, with a line complete and late in a run, in a window and full screen. Dark indigo and gold.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,600;9..144,800&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: the game's own pitch board: plain, exact, short.
+   IDEA: the left panel judged where it lives, as real screenshots from the game, side by side.
+   PICTURE: four panels in a row (today, A, B, C), switched together between round start, a line complete and late game,
+   in a window and full screen.
+   COLOUR and TYPE: the game's tokens (indigo panels, gold, ivory ink); Fraunces + JetBrains Mono.
+   LAYOUT: title and controls, the four panels, what frees the room, the pick. Two panels a row at 720px and on phones. */
+:root{color-scheme:dark;--bg:#0e0c1d;--bg2:#17142c;--panel:#1f1a39;--line:#3b3466;--ink:#efe6d2;--muted:#a9a2c6;--gold:#e8b04a;--gold2:#ffd98a;--k:#06040e;--bad:#ff8a6e;--good:#7be0b0}
+:root[data-theme=light],:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Fraunces,Georgia,serif;overflow-x:clip}
+.band{padding:clamp(24px,4vw,48px) max(4vw,16px)}
+.wrap{max-width:1240px;margin:0 auto}
+h1{font-size:clamp(32px,5vw,50px);line-height:1.05;margin:0 0 12px;font-weight:800;letter-spacing:-.01em;text-wrap:balance}
+h2{font-size:clamp(23px,3vw,30px);line-height:1.1;margin:0 0 10px}
+h3{font-size:19px;line-height:1.2;margin:0}
+p{margin:0 0 10px}
+.lede{font-size:18px;max-width:70ch}
+.muted{color:var(--muted)}
+.mono{font-family:'JetBrains Mono',monospace}
+header.band{background:linear-gradient(#0b0a1f,#141238 70%,var(--bg));border-bottom:2px solid var(--line)}
+.controls{display:flex;flex-wrap:wrap;gap:12px 22px;margin-top:18px;align-items:center}
+.seg{display:inline-flex;flex-wrap:wrap;border:2px solid var(--k);box-shadow:0 4px 0 var(--k)}
+.seg button{font:700 14px/1 'JetBrains Mono',monospace;min-height:44px;padding:0 16px;background:var(--panel);color:var(--muted);border:0;border-right:2px solid var(--k);cursor:pointer}
+.seg button:last-child{border-right:0}
+.seg button[aria-pressed=true]{background:var(--gold);color:#1a1530}
+.seg button:hover:not([aria-pressed=true]){color:var(--ink)}
+button:focus-visible{outline:3px solid var(--gold2);outline-offset:3px}
+.lbl{font:500 14px 'JetBrains Mono',monospace;color:var(--muted);margin-right:8px}
+.grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:18px;margin-top:4px}
+.card{background:var(--panel);border:2px solid var(--k);box-shadow:inset 2px 2px 0 #ffffff10,inset -2px -2px 0 #0004,0 4px 0 var(--k);padding:12px;display:flex;flex-direction:column;gap:10px}
+.card.now{background:var(--bg2)}
+.card.pick{border-color:var(--gold);box-shadow:0 0 0 2px var(--gold),0 4px 0 var(--k)}
+.shot{background:#0b0918;display:grid;place-items:center}
+.shot img{display:block;width:100%;height:auto;image-rendering:auto}
+.tag{font:700 13px 'JetBrains Mono',monospace;color:var(--gold2)}
+.card.now .tag{color:var(--muted)}
+.card p{font-size:15.5px;margin:0}
+.fit{font:500 13.5px/1.45 'JetBrains Mono',monospace;padding-top:8px;border-top:1px dashed var(--line);margin-top:auto}
+.fit.ok{color:var(--good)}.fit.bad{color:var(--bad)}.fit.meh{color:var(--muted)}
+.sec{border-top:2px solid var(--line)}
+.cols{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:22px}
+.item h3{margin-bottom:6px}
+.item p{max-width:62ch}
+.pickbox{background:var(--panel);border:2px solid var(--gold);padding:18px 20px;max-width:880px}
+.pickbox p:last-child{margin:0}
+ul{margin:0;padding-left:20px}
+li{margin:0 0 6px}
+footer{color:var(--muted);font-size:14px}
+@media(max-width:980px){.grid{grid-template-columns:repeat(2,minmax(0,1fr))}.cols{grid-template-columns:1fr}}
+@media(max-width:600px){.grid{gap:10px}.card{padding:8px}.card p{font-size:14.5px}.seg button{padding:0 11px;font-size:13px}.lede{font-size:16.5px}}
+@media(prefers-reduced-motion:no-preference){.shot img{transition:opacity .15s}}
+</style>
+</head>
+<body>
+<header class="band">
+  <div class="wrap">
+    <h1>Left panel breathing room</h1>
+    <p class="lede">In the compact layout (your Mac window, and full screen as you recorded it) the left panel is full: the
+      score row is pressed between the scale and the Tallies, and at rest it ends in a stray <span class="mono">= 0</span>.
+      Here are three ways to lay out that row. Each comes with the same two changes that free height, and the height they free goes above and
+      below the score row.</p>
+    <div class="controls" role="group" aria-label="What the panels show">
+      <div><span class="lbl">Moment</span><span class="seg" id="state">
+        <button type="button" data-v="rest" aria-pressed="true">Round start</button><button type="button" data-v="preview" aria-pressed="false">Line complete</button><button type="button" data-v="late" aria-pressed="false">Late game</button></span></div>
+      <div><span class="lbl">Window</span><span class="seg" id="size">
+        <button type="button" data-v="win" aria-pressed="true">In a window</button><button type="button" data-v="full" aria-pressed="false">Full screen</button></span></div>
+    </div>
+  </div>
+</header>
+
+<main>
+  <section class="band">
+    <div class="wrap">
+      <div class="grid" id="grid"></div>
+    </div>
+  </section>
+
+  <section class="band sec">
+    <div class="wrap">
+      <h2>Where the room comes from</h2>
+      <p class="muted" style="max-width:70ch">A, B and C all include both of these. Either can also ship on its own with today's score row.</p>
+      <div class="cols" style="margin-top:14px">
+        <div class="item"><h3>The Skip offer becomes the round card's last line</h3>
+          <p>"Skip Dusk for [Tag] ›" sits under the Collector line inside the round card, instead of being a button of its
+            own. It still dims in place once you play a tile, so nothing below it moves.</p></div>
+        <div class="item"><h3>Purse and Tithe on one line each</h3>
+          <p>"Purse $4 | Tithe $4" with the label beside the amount, instead of the label above it. The colours and the
+            red Tithe when you cannot cover it stay as they are.</p></div>
+      </div>
+      <p class="muted" style="margin-top:16px;max-width:70ch">Together they free about 20px in a window and more at full screen. The full-size
+        layout (big screens, the 1440×900 stage) is not touched by any of this.</p>
+    </div>
+  </section>
+
+  <section class="band sec">
+    <div class="wrap">
+      <h2>My pick: B, with C as the safe alternative</h2>
+      <div class="pickbox">
+        <p>B is the only option with nothing at rest that looks like a placeholder: two plates, centred, and that is all.
+          The preview lands on the scale as "+188", which reads as what it is: what this Tally pays toward the debt. On a
+          Tally the total would roll in that spot and pour into the score. Its cost: the equation "= total" is no
+          longer spelled out on the row, and the number sits over the scale art (it has a dark edge so it stays readable).</p>
+        <p>C keeps the full equation on one row and needs the least code (the Tally already rolls into the box), but at rest
+          its gold plate is empty, which is still a placeholder, just a quieter one. A doesn't fit in a window without
+          stepping the text down, so I would not pick it.</p>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer class="band sec">
+  <div class="wrap">
+    <p>Screenshots of the game (v0.13.10) at 1512×850 in a window and at 1512×949 full screen with Large text, which is the
+      compact layout your recording shows. Every option is shown at today's text size; spare and overflow are measured in the game's
+      own pixels. The late-game panels have figures written in (42,350 paid of 220,000; 3,210 × 40 = 128,400).</p>
+  </div>
+</footer>
+
+<script>
+{
+  const OPTS = [
+    { id: 'now', tag: 'Today (v0.13.10)', name: 'One row, "= 0" at rest',
+      say: '[chips] × [mult] = total. The total has no box, so at rest a lone 0 trails the plates.',
+      fit: { win: ['meh', 'No spare height: the panel is full.'], full: ['meh', '12px spare, all of it under the Fortunes.'] } },
+    { id: 'a', tag: 'A', name: 'Preview under the plates',
+      say: 'The plates span the panel. The total is a short line under them once a line is complete; blank before that.',
+      fit: { win: ['bad', '9px too tall: the game steps the text down a notch.'], full: ['ok', '23px spare, around the score row.'] } },
+    { id: 'b', tag: 'B', name: 'Preview on the scale',
+      say: 'The plates span the panel and nothing follows them. With a line complete, the scale shows what the Tally would add.',
+      fit: { win: ['ok', '19px spare, around the score row.'], full: ['ok', '54px spare, around the score row.'] }, pick: true },
+    { id: 'c', tag: 'C', name: 'The total gets a plate',
+      say: '[chips] × [mult] = [total], three plates edge to edge. The total plate stays empty until a line is complete.',
+      fit: { win: ['ok', '19px spare, around the score row.'], full: ['ok', '54px spare, around the score row.'] } },
+  ];
+  const DIM = { win: [650, 1154], full: [650, 1294] };
+  const STATE = { rest: 'at round start', preview: 'with a line complete', late: 'late in a run' };
+  let state = 'rest', size = 'win';
+  const grid = document.getElementById('grid');
+  grid.innerHTML = OPTS.map((o) => `<article class="card ${o.id === 'now' ? 'now' : ''} ${o.pick ? 'pick' : ''}" id="c-${o.id}">
+      <div class="shot"><img alt="" width="650" height="1154" decoding="async"></div>
+      <div><div class="tag">${o.tag}${o.pick ? ' · my pick' : ''}</div><h3>${o.name}</h3></div>
+      <p>${o.say}</p>
+      <div class="fit"></div>
+    </article>`).join('');
+  const draw = () => {
+    for (const o of OPTS) {
+      const card = document.getElementById(`c-${o.id}`);
+      const img = card.querySelector('img');
+      img.width = DIM[size][0]; img.height = DIM[size][1];
+      img.src = `img/${size}-${o.id}-${state}.webp`;
+      img.alt = `${o.tag}: ${o.name}, the left panel ${STATE[state]}, ${size === 'win' ? 'in a window' : 'full screen'}`;
+      const [cls, text] = o.fit[size];
+      const fit = card.querySelector('.fit');
+      fit.className = `fit ${cls}`;
+      fit.textContent = `${size === 'win' ? 'In a window' : 'Full screen'}: ${text}`;
+    }
+  };
+  const wire = (id, set) => {
+    const box = document.getElementById(id);
+    box.addEventListener('click', (e) => {
+      const b = e.target.closest('button');
+      if (!b) return;
+      for (const x of box.querySelectorAll('button')) x.setAttribute('aria-pressed', String(x === b));
+      set(b.dataset.v);
+      draw();
+    });
+  };
+  wire('state', (v) => { state = v; });
+  wire('size', (v) => { size = v; });
+  // Preload the other moments so switching is instant.
+  for (const s of ['win', 'full']) for (const st of Object.keys(STATE)) for (const o of OPTS) { const i = new Image(); i.src = `img/${s}-${o.id}-${st}.webp`; }
+  draw();
+}
+</script>
+</body>
+</html>

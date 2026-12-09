@@ -447,6 +447,16 @@
       "area": "tech",
       "kind": "page",
       "about": "First performance pass, with before and after measurements."
+    },
+    {
+      "title": "Left panel breathing room",
+      "slug": "8fccb2b4-9566-447e-a537-894e2a4875eb",
+      "url": "https://claude.ai/artifact/JkuWRNBW4Mw68fRXBjTHYv",
+      "date": "2026-12-09",
+      "area": "look",
+      "kind": "page",
+      "about": "Today's compact left panel beside three ways to lay out the Chips × Mult row (preview under the plates, on the scale, or in a plate of its own), each with the Skip offer folded into the round card and one-line Purse and Tithe to free height.",
+      "repo": "docs/design/left-panel-options/"
     }
   ]
 }
