@@ -1,6 +1,9 @@
-# The browser suite: every screen at 12 screen sizes (Steam Deck to phones), checking nothing runs off screen
-# (including every Spirit's details box). It takes about ten minutes, so it only runs when the game itself changes.
-name: Viewports
+# The browser suite, in two jobs side by side, run when the game itself changes:
+#   - viewports: every screen at 12 screen sizes (Steam Deck to phones), checking nothing runs off screen (including
+#     every Spirit's details box). About ten minutes.
+#   - browser: everything else in tests/e2e: no flicker, in-place redraws, the backgrounds (graphics card and
+#     fallback), touch, gamepad, closing the market, and the diagnostics. A few minutes, so the checks take no longer.
+name: Browser tests
 
 on:
   pull_request:
@@ -20,3 +23,17 @@ jobs:
       - run: npm ci
       - run: npx playwright install --with-deps chromium
       - run: npx vitest run --config vitest.e2e.config.ts tests/e2e/viewports.e2e.ts
+
+  browser:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+      - run: npm ci
+      - run: npx playwright install --with-deps chromium
+      # Every browser test but the screen sizes, which have their own job; a new file in tests/e2e runs here.
+      - run: npx vitest run --config vitest.e2e.config.ts --exclude '**/viewports.e2e.ts'
