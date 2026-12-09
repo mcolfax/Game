@@ -79,7 +79,7 @@ export function moonMood(r: RunState | null): MoonMood {
 export function topbar(r: RunState | null, inShop: boolean): string {
   const mp = r && !r.tutorial ? moonProgress(r) : null;
   return `<header class="topbar">
-    <button class="brand" data-act="menu" title="${mp ? `Main menu · Debt to the Moon: ${mp.paid} of ${mp.total} rounds repaid` : 'Main menu'}">${mp ? `<span class="brand-phase">${moonPhaseSvg(mp.paid / mp.total, { mood: moonMood(r) })}</span>` : '<span class="brand-moon">☾</span>'} Debt to the Moon</button>
+    <div class="brand" title="${mp ? `Debt to the Moon: ${mp.paid} of ${mp.total} rounds repaid` : 'Debt to the Moon'}">${mp ? `<span class="brand-phase">${moonPhaseSvg(mp.paid / mp.total, { mood: moonMood(r) })}</span>` : '<span class="brand-moon">☾</span>'}<span class="brand-title">Debt to the Moon</span></div>
     ${r ? rackHtml(r, inShop) : ''}
     ${r ? spiritRackHtml(r, inShop) : ''}
     <div class="settings">
@@ -88,6 +88,7 @@ export function topbar(r: RunState | null, inShop: boolean): string {
       <button class="icon-btn ${S.ui.music ? '' : 'off'}" data-act="music" title="Music">♫</button>
       <button class="icon-btn" data-act="help" title="Rules">?</button>
       ${playtestMode() === 'on' ? '<button class="icon-btn fb-btn" data-act="feedback" title="Send feedback to the developer">✎</button>' : ''}
+      <button class="icon-btn menu-btn" data-act="pause" title="Menu (Esc)" aria-label="Menu">☰</button>
     </div>
   </header>`;
 }
