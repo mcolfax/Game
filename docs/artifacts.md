@@ -13,7 +13,7 @@ Every claude.ai artifact made for the game: 36 artifacts in 8 areas, 3 to 9 Dec 
 
 | Date | Artifact | Kind | Notes |
 |---|---|---|---|
-| 9 Dec | [Lower tithes: before and after](https://claude.ai/artifact/6pCZkYVwhfEEQEVh4U6jwf) | Page | Balance-bot runs on the same seeds with today's tithes and with Nights 4 to 8 cut to 10, 11, 12, 14, 16: win rate by Debt, how far runs get, and gold left to spend each Night. |
+| 9 Dec | [Lower tithes: before and after](https://claude.ai/artifact/6pCZkYVwhfEEQEVh4U6jwf) | Page | Balance-bot runs on the same seeds with today's tithes and with Nights 4 to 8 cut to 10, 11, 12, 14, 16: win rate by Debt, how far runs get, and gold left to spend each Night. **Outcome:** Shipped in v0.13.8 (commit df8c6e2): Nights 4 to 8 now cost $10, 11, 12, 14, 16. |
 | 6 Dec | [Debt to the Moon](https://claude.ai/artifact/8bPvAK45zFzT8uAoJ4EhBr) | Page | The playable game, hosted as an artifact. docs/diagnostics.md refers to it by this slug. |
 
 ## Type, tiles and chrome

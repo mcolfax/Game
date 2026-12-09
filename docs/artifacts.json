@@ -401,7 +401,8 @@
       "date": "2026-12-09",
       "area": "game",
       "kind": "page",
-      "about": "Balance-bot runs on the same seeds with today's tithes and with Nights 4 to 8 cut to 10, 11, 12, 14, 16: win rate by Debt, how far runs get, and gold left to spend each Night."
+      "about": "Balance-bot runs on the same seeds with today's tithes and with Nights 4 to 8 cut to 10, 11, 12, 14, 16: win rate by Debt, how far runs get, and gold left to spend each Night.",
+      "outcome": "Shipped in v0.13.8 (commit df8c6e2): Nights 4 to 8 now cost $10, 11, 12, 14, 16."
     }
   ]
 }
