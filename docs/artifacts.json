@@ -52,6 +52,15 @@
   ],
   "artifacts": [
     {
+      "title": "Wagers: how it all works",
+      "slug": "416496ed-00e2-4b4f-b9ea-a5c18f857336",
+      "url": "https://claude.ai/artifact/95MHvDrchKcM5E7FPBfiMT",
+      "date": "2026-12-09",
+      "area": "game",
+      "kind": "design",
+      "about": "High-fidelity mock-ups on real game screens of how wagers will work, one row per decision: where you take a before-round bet, how Glim offers an in-round bet, how the held draw looks, how a live bet shows, settling up, the Toss, and how much Glim says about the odds, with a pick for each row."
+    },
+    {
       "title": "Wagers on your own play",
       "slug": "c7c6c412-abbb-46b3-b571-01d021896648",
       "url": "https://claude.ai/artifact/RfpLmUvw7w6JcaeWhPti2s",
