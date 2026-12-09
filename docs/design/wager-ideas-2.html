@@ -1,0 +1,458 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Wagers on your own play</title>
+<meta name="claude:search" content="A second-round review board for a wager system in a pixel-art night-market roguelike about owing the Moon. One wager is offered at a time, each a bet on your own play, staked in debt; a rare single coin toss settles a tithe; and five space characters (a comet, a meteorite, a fallen star and two moon aliens) are offered as the wager master, each with image prompts to copy. A dealt run shows where wagers appear. Reviewers vote, pick a character and copy their picks.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,600;9..144,800&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: a game studio's pitch board, wry and exact, in the game's own design-doc voice.
+   IDEA: the wager master's posting board: one slip pinned per round, a rare coin before the Collector.
+   PICTURE: a whole run dealt out, Night by Night, showing the one wager each round posts and the rare toss.
+   COLOUR: the game's tokens: indigo night, gold for wagers taken before a round, violet for wagers during one, jade for the toss, red for debt.
+   TYPE: Fraunces for words, JetBrains Mono for numbers.
+   LAYOUT: title and four rules beside the dealt run; the eight wagers; the toss; where you see it; five characters; picks. */
+:root{color-scheme:dark;--bg:#0e0c1d;--bg2:#17142c;--panel:#1f1a39;--panel2:#282247;--line:#3b3466;--ink:#efe6d2;--muted:#b0aacb;--gold:#e8b04a;--gold2:#ffd98a;--lacquer:#a3301f;--chips:#4cc7a0;--mult:#c98cf2;--danger:#e5533a;--k:#06040e}
+:root[data-theme=light],:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:80px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Fraunces,Georgia,serif;overflow-x:clip}
+.band{padding:clamp(28px,4vw,56px) max(5vw,16px)}
+.alt{background:var(--bg2);border-block:2px solid var(--line)}
+.wrap{max-width:1240px;margin:0 auto}
+h1{font-size:clamp(34px,5vw,52px);line-height:1.05;margin:0 0 12px;font-weight:800;letter-spacing:-.02em;text-wrap:balance}
+h2{font-size:clamp(26px,3vw,34px);line-height:1.1;margin:0 0 8px;text-wrap:balance}
+h3{font-size:21px;line-height:1.2;margin:0}
+p{margin:0 0 10px}
+.lede{font-size:18px;max-width:70ch}
+.muted{color:var(--muted)}
+.sm{font-size:14px}
+.num,code{font-family:'JetBrains Mono',ui-monospace,monospace}
+code{font-size:.86em;background:#0008;padding:1px 5px;overflow-wrap:anywhere}
+header.band{background:linear-gradient(#0b0a1f,#141238 70%,var(--bg));border-bottom:2px solid var(--line)}
+.n{background:var(--panel);border:2px solid var(--k);box-shadow:inset 2px 2px 0 #ffffff10,inset -2px -2px 0 #0004,0 4px 0 var(--k)}
+.btn{font:700 14px/1 'JetBrains Mono',monospace;min-height:44px;padding:0 14px;background:var(--gold);color:#1a1530;border:2px solid var(--k);box-shadow:0 4px 0 #8a5a12;cursor:pointer;position:relative;top:0}
+.btn:active{top:4px;box-shadow:none}
+.btn.ghost{background:var(--panel2);color:var(--ink);box-shadow:0 4px 0 var(--k)}
+.btn[aria-pressed=true]{background:var(--chips);color:#06140e;box-shadow:0 4px 0 #1d6b52}
+.btn.sm{min-height:36px;font-size:13px;padding:0 10px}
+.btn:focus-visible,a:focus-visible,textarea:focus-visible{outline:3px solid var(--gold2);outline-offset:3px}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.scroll{display:flex;gap:8px;overflow-x:auto;padding:10px max(5vw,16px);background:var(--bg2);border-bottom:2px solid var(--line);position:relative;z-index:5}
+.scroll a{flex:none;color:var(--ink);text-decoration:none;padding:9px 12px;border:2px solid var(--line);white-space:nowrap;font-size:15px}
+.scroll a:hover{border-color:var(--gold)}
+@media(min-width:900px){.scroll{position:sticky;top:0}}
+img.px{image-rendering:pixelated}
+/* hero */
+.hero{display:grid;grid-template-columns:minmax(0,.85fr) minmax(0,1.15fr);gap:22px;margin-top:22px;align-items:start}
+.rules{list-style:none;margin:0;padding:0;display:grid;gap:10px}
+.rules li{padding:12px 14px}
+.rules b{display:block;font-size:17px}
+.run{padding:14px}
+.run table{width:100%;border-collapse:collapse;table-layout:fixed}
+.run th{font:600 13px Fraunces;color:var(--muted);text-align:left;padding:0 4px 6px}
+.run th:first-child{width:3.2em}
+.run td{padding:3px}
+.run td:first-child{font:700 15px 'JetBrains Mono';color:var(--muted);text-align:center}
+.slot{display:block;padding:6px 8px;border:2px solid var(--k);font-size:14px;line-height:1.25;min-height:44px}
+.slot small{display:block;font:700 11px 'JetBrains Mono';opacity:.85}
+.slot.before{background:#3a2c10;box-shadow:inset 0 0 0 2px var(--gold);color:#ffe9bd}
+.slot.during{background:#2c1d44;box-shadow:inset 0 0 0 2px var(--mult);color:#f0e2ff}
+.slot.toss{background:#12352b;box-shadow:inset 0 0 0 2px var(--chips);color:#c9f5e4}
+.slot.none{background:transparent;border-style:dashed;border-color:var(--line);color:var(--muted)}
+.legend{display:flex;flex-wrap:wrap;gap:8px 14px;font-size:14px;margin-top:10px;align-items:center}
+.legend i{display:inline-block;width:14px;height:14px;border:2px solid var(--k);vertical-align:-2px;margin-right:5px}
+/* wagers */
+.stakes{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:14px;margin:16px 0 20px}
+.stakes>div{padding:14px}
+table.t{width:100%;border-collapse:collapse;font-size:15px}
+.t th{font:600 13px Fraunces;color:var(--muted);text-align:left;padding:4px 6px;border-bottom:2px solid var(--line)}
+.t td{padding:5px 6px;border-bottom:1px solid #ffffff12}
+.t td.r,.t th.r{text-align:right;font-family:'JetBrains Mono';white-space:nowrap}
+.grid2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
+.w{padding:16px 18px;display:grid;gap:8px;align-content:start;box-shadow:inset 4px 0 0 var(--c),inset 2px 2px 0 #ffffff10,0 4px 0 var(--k)}
+.w.before{--c:var(--gold)}.w.during{--c:var(--mult)}
+.tag{display:inline-block;font:700 12px 'JetBrains Mono';padding:3px 8px;border:2px solid var(--k);white-space:nowrap}
+.tag.before{background:#3a2c10;color:var(--gold2)}.tag.during{background:#2c1d44;color:#eedcff}.tag.toss{background:#12352b;color:#c9f5e4}
+.bet{font-size:18px;margin:0}
+.wl{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px}
+.wl div{padding:8px 10px;border:2px solid var(--k);font-size:15px}
+.wl .y{background:#12352b}.wl .x{background:#3a1610}
+.wl b{display:block;font-size:13px;font-family:'JetBrains Mono'}
+.dl{display:grid;grid-template-columns:6.4em minmax(0,1fr);gap:4px 12px;margin:0;font-size:15px}
+.dl dt{font-weight:700;color:var(--muted)}
+.dl dd{margin:0}
+.vote{display:flex;flex-wrap:wrap;gap:8px}
+.vote .btn{min-width:76px}
+.vote .btn[data-v=skip][aria-pressed=true]{background:var(--danger);color:#1a0a06;box-shadow:0 4px 0 #6e1d14}
+.vote .btn[data-v=maybe][aria-pressed=true]{background:var(--gold2);color:#1a1530;box-shadow:0 4px 0 #8a5a12}
+/* toss */
+.tossgrid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.2fr);gap:22px;align-items:start}
+.coinrow{display:flex;gap:18px;align-items:center;margin:8px 0 14px}
+.coinrow img{width:84px;height:84px}
+.opts{display:grid;gap:12px}
+.opt{padding:14px 16px;display:grid;gap:6px}
+.opt.rec{box-shadow:inset 0 0 0 2px var(--gold),0 4px 0 var(--k)}
+.opt .btn{justify-self:start}
+/* mocks */
+.mocks{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;margin-top:16px}
+.mock{display:grid;gap:8px;align-content:start}
+.mock>p{margin:0}
+.scr{background:#120f26;border:2px solid var(--k);padding:12px;display:grid;gap:10px;min-height:250px;align-content:start}
+.card{background:var(--panel2);border:2px solid var(--k);box-shadow:inset 2px 2px 0 #ffffff12,0 3px 0 var(--k);padding:10px 12px;display:grid;gap:6px}
+.card .h{font:700 12px 'JetBrains Mono';color:var(--muted)}
+.card .big{font:700 22px 'JetBrains Mono'}
+.slip{background:#3a2c10;border:2px solid var(--k);box-shadow:inset 0 0 0 2px var(--gold);padding:10px;display:grid;gap:6px;font-size:15px}
+.slip.during{background:#2c1d44;box-shadow:inset 0 0 0 2px var(--mult)}
+.slip b{font-size:16px}
+.slip .terms{font:700 13px 'JetBrains Mono'}
+.slip .terms .y{color:var(--chips)}.slip .terms .x{color:#ff8f7a}
+.who{display:flex;gap:10px;align-items:center}
+.who img{width:56px;height:56px;flex:none;background:#0b0a1f;border:2px solid var(--k)}
+.who q{font-style:italic;font-size:15px;line-height:1.3}
+.minirow{display:flex;gap:6px}
+.minirow .btn{min-height:34px;font-size:12px;padding:0 10px}
+.loom{width:100%;max-width:190px;margin:0 auto;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px;padding:6px;background:#3a1610;border:2px solid var(--k);box-shadow:inset 0 0 0 2px var(--lacquer)}
+.loom i{aspect-ratio:1/1.05;background:#160f22}
+.loom i.f{background:#f6eedc;box-shadow:inset 0 -4px 0 #c9b68b}
+.stamp{font:700 13px 'JetBrains Mono';display:flex;justify-content:space-between;gap:10px;padding:4px 0;border-bottom:2px dotted var(--line)}
+.stamp:last-child{border:0}
+.stamp .x{color:#ff8f7a}.stamp .y{color:var(--chips)}
+/* characters */
+.chars{display:grid;gap:18px;margin-top:16px}
+.ch{display:grid;grid-template-columns:200px minmax(0,1fr) minmax(0,1fr);gap:0}
+.ch.rec{box-shadow:inset 0 0 0 2px var(--gold),0 4px 0 var(--k)}
+.ch .pic{background:#0b0a1f;background-image:radial-gradient(circle at 50% 40%,#2a2350,#0b0a1f 70%);display:grid;place-items:center;padding:16px;border-right:2px solid var(--k);gap:8px;align-content:center}
+.ch .pic img{width:136px;height:136px}
+.ch .pic small{font-size:12px;color:var(--muted);text-align:center}
+.ch .a,.ch .b{padding:16px 18px;display:grid;gap:8px;align-content:start}
+.ch .b{border-left:2px solid #ffffff10}
+.ch ul{margin:0;padding-left:18px;font-size:15px}
+.ch .lines{list-style:none;padding:0;display:grid;gap:6px}
+.ch .lines li{font-style:italic;border-left:3px solid var(--gold);padding-left:8px}
+.prompt{display:grid;gap:6px}
+.prompt .row{gap:6px}
+.prompt pre{white-space:pre-wrap;overflow-wrap:anywhere;margin:0;background:#07061a;border:2px solid var(--k);padding:10px;font:12.5px/1.45 'JetBrains Mono'}
+textarea{width:100%;min-height:90px;font:16px/1.4 Fraunces;background:var(--bg);color:var(--ink);border:2px solid var(--line);padding:10px}
+pre.out{white-space:pre-wrap;background:#07061a;border:2px solid var(--k);padding:12px;font:13px/1.5 'JetBrains Mono';margin:0;min-height:160px}
+.picks{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:22px}
+.q{display:grid;gap:6px;margin-bottom:12px}
+.q>span{font-size:15px;color:var(--muted)}
+footer{color:var(--muted);font-size:14px}
+@media(max-width:1000px){.hero,.tossgrid,.picks{grid-template-columns:minmax(0,1fr)}.mocks{grid-template-columns:minmax(0,1fr)}.ch{grid-template-columns:160px minmax(0,1fr)}.ch .b{grid-column:1/-1;border-left:0;border-top:2px solid #ffffff10}}
+@media(max-width:760px){.grid2,.stakes{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:600px){.ch{grid-template-columns:minmax(0,1fr)}.ch .pic{border-right:0;border-bottom:2px solid var(--k)}.ch .pic img{width:102px;height:102px}.dl{grid-template-columns:minmax(0,1fr)}.wl{grid-template-columns:minmax(0,1fr)}.slot{font-size:13px;padding:5px 6px}.run{padding:10px}.run th:first-child{width:3.2em;font-size:12px}}
+</style>
+</head>
+<body>
+<header class="band">
+ <div class="wrap">
+  <h1>Wagers on your own play</h1>
+  <p class="lede">Round two. No table games: every wager is a bet on how you play the next round or this one. Only one is ever on offer, you stake debt rather than gold, and a single coin toss for the tithe turns up now and then. Below the wagers are five space characters to run them, each with prompts ready for Recraft.</p>
+  <div class="hero">
+   <ol class="rules">
+    <li class="n"><b>One wager at a time</b>Each Dusk and Midnight posts one wager, picked by the seed the way Skip Tags are. Nothing else is offered while it is open, and the same kind never comes twice in a row.</li>
+    <li class="n"><b>Before the round, or during it</b><span>Some are taken before the round: in the Night Market, or on the round card until you place a tile. Others are offered on the Loom when their moment comes. The posting says which, so you can plan.</span></li>
+    <li class="n"><b>You stake debt</b>Lose and tonight's tithe goes up by the stake. Win and it pays gold with the round. Every wager is one yes or no, with no stake to pick.</li>
+    <li class="n"><b>Collector rounds stay clean</b>No wager on the Collector. Now and then the market before it offers the Toss instead: one flip for tonight's tithe.</li>
+   </ol>
+   <div class="run n" aria-label="A run dealt out">
+    <div class="row" style="justify-content:space-between;margin-bottom:8px"><h3>One run, dealt</h3><button class="btn sm" id="deal">Deal another run</button></div>
+    <table><thead><tr><th>Night</th><th>Dusk</th><th>Midnight</th><th>Before the Collector</th></tr></thead><tbody id="runBody"></tbody></table>
+    <div class="legend"><span><i style="background:#3a2c10;box-shadow:inset 0 0 0 2px var(--gold)"></i>Taken before the round</span><span><i style="background:#2c1d44;box-shadow:inset 0 0 0 2px var(--mult)"></i>Offered during it</span><span><i style="background:#12352b;box-shadow:inset 0 0 0 2px var(--chips)"></i>The Toss</span></div>
+    <p class="muted sm" id="runSum" style="margin:8px 0 0"></p>
+   </div>
+  </div>
+ </div>
+</header>
+
+<nav class="scroll" aria-label="Sections"><a href="#wagers">The eight wagers</a><a href="#toss">The Toss</a><a href="#see">Where you see it</a><a href="#chars">The wager master</a><a href="#build">Building it</a><a href="#picks">Your picks</a></nav>
+
+<section class="band" id="wagers">
+ <div class="wrap">
+  <h2>The eight wagers</h2>
+  <p class="lede">Four are taken before the round and four are offered during it. Raise the Debt and Last Call from round one come back as Over the Line and Second Wind. Votes of Skip take a wager out of the dealt run above.</p>
+  <div class="stakes">
+   <div class="n"><h3 style="margin-bottom:6px">The stake grows by Night</h3><table class="t"><thead><tr><th>Nights</th><th class="r">Stake (lose: tithe goes up)</th></tr></thead><tbody><tr><td>1 and 2</td><td class="r">$2</td></tr><tr><td>3 to 5</td><td class="r">$3</td></tr><tr><td>6 to 8</td><td class="r">$4</td></tr></tbody></table><p class="muted sm" style="margin:8px 0 0">Tithes run $4 to $16, so a lost wager adds a quarter to a half of the night's bill.</p></div>
+   <div class="n"><h3 style="margin-bottom:6px">Pay depends on how hard it is</h3><table class="t"><thead><tr><th>Odds</th><th class="r">Pays</th><th class="r">Night 4</th></tr></thead><tbody><tr><td>Short</td><td class="r">the stake</td><td class="r">$3</td></tr><tr><td>Fair</td><td class="r">2 × stake</td><td class="r">$6</td></tr><tr><td>Long</td><td class="r">3 × stake</td><td class="r">$9</td></tr></tbody></table><p class="muted sm" style="margin:8px 0 0">Examples on each slip are for Night 4: stake $3, tithe $10.</p></div>
+  </div>
+  <div class="grid2" id="wagerCards"></div>
+ </div>
+</section>
+
+<section class="band alt" id="toss">
+ <div class="wrap tossgrid">
+  <div>
+   <h2>The Toss: rare, and one flip</h2>
+   <div class="coinrow"><img class="px" id="coinH" alt="Heads: a crescent moon"><img class="px" id="coinT" alt="Tails: the wager master's mark"><p class="muted sm" style="margin:0">Heads, tonight's tithe is waived.<br>Tails, it is doubled.</p></div>
+   <ul style="margin:0;padding-left:20px">
+    <li><b>Rare.</b> About one Night in four, never Night 1 or Night 8, and at most twice a run. The seed decides, so a replay gets the same coins.</li>
+    <li><b>One flip.</b> Even odds. No re-flips, no double-or-nothing on the result, and nothing in the game changes the odds.</li>
+    <li><b>Optional.</b> Passing costs nothing and the offer is gone.</li>
+    <li><b>It takes the wager slot.</b> The market before the Collector has no round wager to post, so the Toss fits the one-at-a-time rule without a special case.</li>
+   </ul>
+   <p class="muted sm" style="margin-top:10px">The dealt run above shows how often it lands.</p>
+  </div>
+  <div>
+   <h3 style="margin-bottom:10px">Collector round or not? Before it.</h3>
+   <div class="opts">
+    <div class="opt n rec"><b>A. In the market before the Collector (recommended)</b><span>You flip after Midnight, while shopping, for the tithe that comes after the Collector. Heads frees gold to spend now; tails tells you to save and to play the Collector for its pay. The coin decides how you shop and play, instead of just being a number on a bill, and the Collector round itself stays about the Collector.</span><button class="btn ghost sm" data-toss="A" aria-pressed="false">Choose A</button></div>
+    <div class="opt n"><b>B. On the Collector's payout sheet</b><span>You flip just before the tithe is taken. More dramatic, but nothing you do afterwards can answer a tails, and that sheet is already the busiest in the game. If you pick this, offer it only when you could pay a doubled tithe, so a tails never ends the run on the spot.</span><button class="btn ghost sm" data-toss="B" aria-pressed="false">Choose B</button></div>
+    <div class="opt n"><b>C. On a Dusk or Midnight payout sheet</b><span>Off the Collector entirely, flipped right after a normal round. Same effect as A, but it lands on a screen with no shopping to change, so the result matters less.</span><button class="btn ghost sm" data-toss="C" aria-pressed="false">Choose C</button></div>
+   </div>
+  </div>
+ </div>
+</section>
+
+<section class="band" id="see">
+ <div class="wrap">
+  <h2>Where you see it</h2>
+  <p class="lede">No new page. The wager master shows up in three places, each in the game's notched chrome. The portrait follows the character you pick below.</p>
+  <div class="mocks">
+   <div class="mock"><b>In the Night Market</b><p class="muted sm">The next round's wager is pinned at the master's corner of the market. Take it here, or leave it and decide on the round card.</p>
+    <div class="scr"><div class="card"><span class="h">Next round · Midnight, Night 4</span><span class="big">Debt 2,600</span></div>
+     <div class="slip"><b>Cold Hands</b><span>Clear Midnight without Burning.</span><span class="terms"><span class="y">Win $3</span> · <span class="x">Lose: tithe +$3</span></span><div class="minirow"><button class="btn sm" tabindex="-1">Take it</button><button class="btn ghost sm" tabindex="-1">Pass</button></div></div>
+     <div class="who"><img class="px mPic" alt=""><span><b class="mName"></b><br><q class="mLine"></q></span></div></div></div>
+   <div class="mock"><b>On the round card</b><p class="muted sm">Until you place a tile, Burn or use a Fortune, the same window a Skip Tag uses. Skipping the round passes on its wager too.</p>
+    <div class="scr"><div class="card"><span class="h">Night 4 · Midnight</span><span class="big">0 / 2,600</span><span class="sm muted">3 Tallies · 2 Burns</span><button class="btn ghost sm" tabindex="-1" style="justify-self:start">Skip for a Purse Tag</button></div>
+     <div class="slip"><b>Over the Line</b><span>Finish the round at 150% of the debt (3,900).</span><span class="terms"><span class="y">Win $6</span> · <span class="x">Lose: tithe +$3</span></span><div class="minirow"><button class="btn sm" tabindex="-1">Take it</button><button class="btn ghost sm" tabindex="-1">Pass</button></div></div></div></div>
+   <div class="mock"><b>On the Loom, at its moment</b><p class="muted sm">A bar above the hand, with the master's portrait. Your next action, or Pass, closes it.</p>
+    <div class="scr"><div class="loom"><i class="f"></i><i class="f"></i><i></i><i class="f"></i><i class="f"></i><i></i><i class="f"></i><i></i><i></i></div>
+     <div class="slip during"><div class="who"><img class="px mPic" alt=""><span><b>Call Your Shot</b><br>Your next Tally scores 1,800 or more (1.5 × the 1,200 on the Loom now).</span></div><span class="terms"><span class="y">Win $6</span> · <span class="x">Lose: tithe +$3</span></span><div class="minirow"><button class="btn sm" tabindex="-1">Take it</button><button class="btn ghost sm" tabindex="-1">Pass</button></div></div></div></div>
+  </div>
+  <div class="n" style="padding:14px 16px;margin-top:16px;max-width:560px"><b>On the payout sheet and the dawn bill</b><div class="stamp"><span>Wager won: Cold Hands</span><span class="y">+$3</span></div><div class="stamp"><span>Wager lost: Call Your Shot, added to tonight's tithe</span><span class="x">+$3</span></div><div class="stamp"><span>Moon's tithe, Night 4 ($10 + $3)</span><span>$13</span></div></div>
+ </div>
+</section>
+
+<section class="band alt" id="chars">
+ <div class="wrap">
+  <h2>The wager master: five from the sky</h2>
+  <p class="lede">Each one has a look, a voice, a way of turning up mid-round, and ties to the Moon and Wilbur. The sprites are rough silhouette sketches drawn in the page, only to compare shapes. Each prompt uses the game's item style (from <code>art/market/manifest.json</code>) set up for a portrait, the way Wilbur's were made, with four moods to match his: open, glad, wry and sour. Generate on the cream background and I'll run them through Wilbur's finish step (cut out, 128 px grid, 64 colours).</p>
+  <div class="chars" id="charCards"></div>
+ </div>
+</section>
+
+<section class="band" id="build">
+ <div class="wrap">
+  <h2>Building it</h2>
+  <div class="grid2">
+   <div class="n" style="padding:16px 18px"><h3 style="margin-bottom:8px">The system (medium)</h3><ul style="margin:0;padding-left:20px">
+    <li>A <code>wager</code> on <code>RunState</code>: its kind, its terms, and posted, taken, won or lost. Posted in <code>startHour</code> from its own seed, beside <code>skipTag</code> (<code>src/game/run.ts:291</code>), so taking or passing never changes a draw.</li>
+    <li>Pre-round offers close with <code>roundFresh</code>, as Skip Tags do.</li>
+    <li>Lost stakes add to that Night's tithe in <code>titheFor</code> (<code>run.ts:251</code>); wins join the round's pay in <code>computeReward</code>.</li>
+    <li>Rounds end the moment the debt is paid (<code>run.ts:444</code>), so Over the Line and Let It Ride need one new step: "paid, keep playing or stop".</li>
+    <li>UI: a slip on the round card and in the market, a bar on the Loom, lines on the payout sheet.</li></ul></div>
+   <div class="n" style="padding:16px 18px"><h3 style="margin-bottom:8px">Each wager (small) and the checks</h3><ul style="margin:0;padding-left:20px">
+    <li>Each wager is a condition checked on place, Burn, Tally or round end: ten to thirty lines with a unit test.</li>
+    <li>The balance bot needs a policy (take every wager, then none) so <code>npm run balance</code> can show what wagers add to a run.</li>
+    <li>Off in Practice runs and the Reckoning. The Daily Moon gets the same postings for everyone, since they come from the seed.</li>
+    <li>Space and folk imagery only: coins, slips, chalk. No slot reels, chips or casino jingles, as DESIGN.md already asks for the sound.</li></ul></div>
+  </div>
+  <p class="muted sm" style="margin-top:12px">Parked from round one: the table games, the separate tab, Markers, Double Down and the gambler's kit. Items that care about wagers can come back once wagers exist.</p>
+ </div>
+</section>
+
+<section class="band alt" id="picks">
+ <div class="wrap picks">
+  <div>
+   <h2>Your picks</h2>
+   <div class="q"><span>Wager master</span><div class="row" id="pickChar"></div></div>
+   <div class="q"><span>What you stake</span><div class="row" id="pickStake"></div></div>
+   <div class="q"><span>The Toss happens</span><div class="row" id="pickToss"></div></div>
+   <label for="notes" class="muted" style="font-size:15px">Notes</label>
+   <textarea id="notes" placeholder="Anything to change, combine or drop"></textarea>
+   <div class="row" style="margin-top:10px"><button class="btn" id="copy">Copy picks</button><button class="btn ghost" id="clear">Clear</button><span id="copied" class="muted" aria-live="polite"></span></div>
+   <p class="muted sm" style="margin-top:10px">Votes on each wager are on its slip above. Everything is kept in this browser only.</p>
+  </div>
+  <pre class="out" id="out" aria-label="Your picks as text"></pre>
+ </div>
+</section>
+<footer class="band"><div class="wrap">Debt to the Moon design board, round two of the wager ideas. Stakes and pay are first guesses for the balance bot to test.</div></footer>
+
+<script>
+{
+const $=(s,r=document)=>r.querySelector(s),$$=(s,r=document)=>[...r.querySelectorAll(s)];
+const INK='#1a1530';
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+
+/* ---------- pixel sketch helpers ---------- */
+const grid=(W,H)=>Array.from({length:H},()=>Array(W).fill(null));
+function outline(g){const o=g.map(r=>r.slice());for(let y=0;y<g.length;y++)for(let x=0;x<g[0].length;x++){if(g[y][x])continue;if([[1,0],[-1,0],[0,1],[0,-1]].some(([dx,dy])=>g[y+dy]&&g[y+dy][x+dx]))o[y][x]=INK}return o}
+function url(g){const c=document.createElement('canvas');c.width=g[0].length;c.height=g.length;const x=c.getContext('2d');g.forEach((row,y)=>row.forEach((k,i)=>{if(!k)return;x.fillStyle=k;x.fillRect(i,y,1,1)}));return c.toDataURL()}
+function P(g){const H=g.length,W=g[0].length;const set=(x,y,c)=>{if(x>=0&&y>=0&&x<W&&y<H)g[y][x]=c};
+ return{set,rect:(a,b,c,d,k)=>{for(let y=b;y<=d;y++)for(let x=a;x<=c;x++)set(x,y,typeof k==='function'?k(x,y):k)},
+  ell:(cx,cy,rx,ry,k)=>{for(let y=0;y<H;y++)for(let x=0;x<W;x++){const dx=(x+.5-cx)/rx,dy=(y+.5-cy)/ry;if(dx*dx+dy*dy<=1)g[y][x]=typeof k==='function'?k(x,y,dx,dy):k}},
+  poly:(pts,k)=>{for(let y=0;y<H;y++)for(let x=0;x<W;x++){let inside=false;const px=x+.5,py=y+.5;for(let i=0,j=pts.length-1;i<pts.length;j=i++){const [xi,yi]=pts[i],[xj,yj]=pts[j];if((yi>py)!==(yj>py)&&px<(xj-xi)*(py-yi)/(yj-yi)+xi)inside=!inside}if(inside)g[y][x]=typeof k==='function'?k(x,y):k}}}}
+const SK=34;
+function sketch(fn){const g=grid(SK,SK);fn(P(g),g);return url(outline(g))}
+const eyes=(p,pts,c=INK)=>pts.forEach(([x,y])=>{p.rect(x,y,x+1,y+1,c);p.set(x,y,'#fffaf0')});
+const SPRITES={
+ tails:()=>sketch(p=>{for(let i=8;i>=0;i--)p.ell(15+i*2.2,17-i*.9,6.4-i*.55,4.8-i*.4,(x,y)=>(i%3===0?'#ffffff':i%3===1?'#8fd3ff':'#4a8fe0'));
+  p.ell(11,18,7.4,7.4,(x,y,dx,dy)=>dx+dy>.7?'#8fb8e8':'#dff0ff');p.rect(4,10,17,11,'#3f9a5a');p.rect(3,12,13,12,'#2c7442');
+  eyes(p,[[7,15],[12,15]]);p.rect(7,20,13,20,INK);p.rect(8,21,12,21,'#ffffff');p.set(7,19,INK);p.set(13,19,INK)}),
+ ferris:()=>sketch(p=>{p.ell(17,31,15,3,'#3a3048');p.ell(17,19,11,10,(x,y,dx)=>dx>.45?'#4a3d38':'#6b5a52');p.ell(11,12,5,4.4,'#6b5a52');p.ell(23,12,5,4.4,'#4a3d38');
+  [[9,22,2],[24,23,1.6],[14,8,1.5],[25,17,1.4]].forEach(([x,y,r])=>p.ell(x,y,r,r,'#3a302c'));[[20,25],[21,26],[22,26],[12,27]].forEach(([x,y])=>p.set(x,y,'#ff8a3a'));
+  p.rect(9,13,15,13,'#2f2622');p.rect(18,13,24,13,'#2f2622');eyes(p,[[11,15],[20,15]]);p.ell(21,16,3.3,3.3,(x,y,dx,dy)=>dx*dx+dy*dy>.45?'#e8b04a':null);
+  p.rect(12,21,21,21,INK);p.set(14,22,'#e8b04a');p.set(18,22,'#e8b04a');p.set(11,20,INK);p.set(22,20,INK)}),
+ pip:()=>sketch(p=>{const pts=[];for(let i=0;i<10;i++){const a=-Math.PI/2+i*Math.PI/5,r=i%2?6.6:15;pts.push([17+r*Math.cos(a),18+r*Math.sin(a)])}p.poly(pts,(x,y)=>x+y>36?'#e8a02a':'#ffd24a');
+  for(let y=3;y<=6;y++)for(let x=15;x<=18;x++)if(y<5)p.set(x,y,null);p.ell(12,21,1.4,1,'#ff9a8a');p.ell(22,21,1.4,1,'#ff9a8a');
+  eyes(p,[[13,17],[20,17]]);p.rect(15,21,19,21,INK);p.set(14,20,INK);p.set(20,20,INK);p.rect(15,24,19,25,'#c23b26');p.set(17,24,'#7a2618');p.set(17,25,'#7a2618');
+  [[3,3],[30,6],[5,30],[29,29]].forEach(([x,y])=>p.set(x,y,'#ffd98a'))}),
+ glim:()=>sketch(p=>{p.poly([[7,33],[27,33],[22,24],[12,24]],(x)=>x>19?'#5d6a86':'#8d9bb5');p.rect(15,20,19,24,'#a9a6bd');
+  p.ell(17,13,10,8,(x,y,dx)=>dx>.5?'#a9a6bd':'#d6d3e4');[[9,13,1],[24,9,1.2],[13,17,.9]].forEach(([x,y,r])=>p.ell(x,y,r,r,'#b7b3cb'));
+  p.rect(10,2,10,6,'#8d9bb5');p.rect(24,2,24,6,'#8d9bb5');p.ell(10.5,2,1.6,1.6,'#ffd98a');p.ell(24.5,2,1.6,1.6,'#ffd98a');
+  [[11,11],[17,10],[23,11]].forEach(([x,y])=>{p.ell(x,y,2.2,2.4,INK);p.set(x-1,y-1,'#fffaf0')});p.rect(14,17,20,17,INK);p.set(13,16,INK);p.set(21,16,INK)}),
+ wobble:()=>sketch(p=>{for(let t=0;t<5;t++){const x0=8+t*4.4;for(let y=19;y<32;y++)p.set(Math.round(x0+Math.sin(y*.7+t)*1.2),y,t%2?'#e3d8ff':'#9a84e0')}
+  p.ell(17,14,12,10,(x,y,dx,dy)=>y>18?null:dx<-.5&&dy<-.2?'#f0e8ff':'#c4b2f2');p.rect(6,18,28,19,'#9a84e0');
+  [[11,6],[19,8]].forEach(([x,y])=>{p.rect(x,y,x+3,y+3,'#fffaf0');p.set(x+1,y+1,INK);p.set(x+2,y+2,INK)});
+  p.rect(10,13,12,13,INK);p.rect(21,13,23,13,INK);p.rect(14,16,19,16,'#6a4fb0');p.set(13,15,'#6a4fb0');p.set(20,15,'#6a4fb0')})};
+
+/* ---------- the characters ---------- */
+const STYLE='Detailed pixel art game character portrait, crisp hand-placed pixels, dark pixel outline, soft cel shading with a bright highlight, warm limited palette, single character centred and fully visible with a small margin around it, plain flat light cream background, no text, no frame.';
+const CHARS=[
+ {id:'tails',name:'Tails',kind:'A comet who runs the book as she passes',rec:true,
+  look:'An icy blue-white comet head with a big grin, a green bookie\'s eyeshade and a long tail of blue fire with betting slips caught in it.',
+  voice:'Fast-talking, cheerful, always on her way somewhere else. Bets on everything, including whether you\'ll take her bet.',
+  shows:'Streaks across the top of the Loom when a during-the-round wager comes up, and parks in the sky over the market with her tail curled down to a chalk slate.',
+  ties:'She swings by the Moon every few rounds and pays her a cut each pass. Wilbur once tried to hitch a ride home on her tail.',
+  why:'Comets come and go, which is how in-round wagers and the rare Toss behave, and her name gives the Toss its line. The long tail keeps her round head from reading as a second Moon.',
+  lines:{market:'Posted it fresh, still warm from re-entry. You in?',win:'Paid! I\'ll be back round. I\'m always back round.',lose:'Into the Moon\'s ledger. Don\'t worry, she has the bigger book.',toss:'Heads, you win. Tails is me.'},
+  who:'a cheerful fast-talking comet bookmaker, a round icy blue-white comet head with a big toothy grin and bright eager eyes, a green celluloid bookie\'s eyeshade visor, a stubby pencil tucked into the visor band, a long streaming tail of blue and white fire curling behind, small wisps of flame for hands, a few paper betting slips fluttering in the tail, character portrait, facing the viewer, both eyes clearly visible, cartoon character, not anime',
+  moods:{open:'a cocky friendly grin, one brow raised, holding out a betting slip',glad:'laughing with eyes squeezed shut, tail flaring bright, a gold coin spinning above',wry:'a sly sideways glance and half smile, tapping the pencil on the visor',sour:'a pouting scowl, tail drooping and dim, visor pulled down'}},
+ {id:'ferris',name:'Ferris',kind:'An old iron meteorite who never left his crater',
+  look:'A lumpy, pitted lump of dark iron with a craggy face, a brass monocle, two gold teeth and cracks that still glow orange from the fall. Sits in his own smoking crater with a chalk slate.',
+  voice:'Gravelly, dry, unhurried. Has watched everything fall, and expects you to.',
+  shows:'Lands on the corner of the Loom with a small thud (no shake when Motion is reduced) when a wager comes up, and keeps a crater at the edge of the market.',
+  ties:'He fell to the Moon long before Wilbur and calls himself her oldest tenant. His crater is next to Wilbur\'s, and he bet against Wilbur\'s landing. He won.',
+  why:'The best tie to the cast you already have, and a lumpy silhouette that looks like nothing else in the game.',
+  lines:{market:'Next round\'s on the slate. Odds don\'t change. I don\'t either.',win:'Hmph. Paid. Don\'t get used to it.',lose:'Everything falls eventually. Even you.',toss:'Heads or tails. Gravity decides. I just watch.'},
+  who:'a grumpy old iron meteorite bookmaker, a lumpy dark grey-brown pitted space rock with a craggy face, heavy stone brow, small shrewd eyes, a brass monocle, two gold teeth in a crooked mouth, thin cracks glowing orange as if still hot from entry, holding a stub of chalk and a small slate of odds, sitting in a little smoking crater, character portrait, facing the viewer, both eyes clearly visible, cartoon character, not anime',
+  moods:{open:'a crooked gold-toothed grin, holding up the chalk',glad:'a deep rumbling laugh, cracks glowing bright orange, pebbles bouncing',wry:'one stone brow raised behind the monocle, a sceptical smirk',sour:'a stony scowl, the monocle popped out, a thin trail of smoke'}},
+ {id:'pip',name:'Pip',kind:'A fallen star trying to win her way back into the sky',
+  look:'A plump five-pointed golden star with a round face, rosy cheeks and one chipped point, a red bow tie and a dealer\'s garter on one arm, and a broken dotted line trailing up where her constellation used to hold her.',
+  voice:'Bright, competitive, a little desperate. Every win is stardust towards going home.',
+  shows:'Hangs from the market awning like a lantern, and twinkles in a corner of the Loom when a wager comes up. She flips herself for the Toss: bright side heads, dark side tails.',
+  ties:'She is the missing pip of The Ladder, the constellation that levels Stairs, which ties her to the Constellation stall and Star Packs. The Moon finds her loud.',
+  why:'A goal of her own that the player feeds, and a tie to a system already in the game. Her flip-herself Toss is the best moment of the five.',
+  lines:{market:'Bet me! I need the stardust. Not for me. For the Ladder.',win:'Aww. Paid in full. The Ladder can wait.',lose:'Ooh! That\'s one more rung. Thank you!',toss:'Watch closely. Bright side, you win. Dark side, I do.'},
+  who:'a small bright fallen star bookmaker, a plump five-pointed golden yellow star with a cute round face, rosy cheeks and big sparkling eyes, one point slightly chipped, a red bow tie and a dealer\'s sleeve garter on one point, a faint broken dotted constellation line trailing up from her like a snapped string, tiny sparkles around, character portrait, facing the viewer, both eyes clearly visible, cartoon character, not anime',
+  moods:{open:'an eager hopeful grin, holding a betting slip between two points',glad:'beaming, glowing extra bright with starburst sparkles',wry:'a mischievous wink and a crooked smile',sour:'dimmed to a dull grey-yellow, frowning, two points crossed'}},
+ {id:'glim',name:'Glim',kind:'A three-eyed moon native, the Moon\'s own actuary',
+  look:'A small pale alien with moon-grey skin speckled with tiny craters, three big glossy black eyes in a row, two antennae tipped with little glowing moons, a high silver collar and long thin fingers.',
+  voice:'Polite, precise, faintly unsettling. Always knows your odds and mentions them.',
+  shows:'Pops up from a crater hole beside the round card, one eye on the debt, one on your hand, one on your purse.',
+  ties:'Born on the Moon and works for her: Glim sets the odds she lends at. Thinks Wilbur is a statistical outlier and finds him fascinating.',
+  why:'The most "alien on the Moon" of the five, and an insider who makes the debt theme personal: the house is literally the Moon.',
+  lines:{market:'I have computed your chances. Shall I share them? No? Then shall we wager?',win:'Unexpected. I have adjusted my figures.',lose:'Exactly as predicted. The Moon thanks you.',toss:'A fair coin. I checked. Three times.'},
+  who:'a small pale lunar alien bookmaker, smooth moon-grey skin speckled with tiny craters, a big round head with three large glossy black eyes in a row, two thin antennae tipped with tiny glowing moons, a high silver collar, three long thin fingers on each hand holding a stick of chalk, character portrait, facing the viewer, all three eyes clearly visible, cartoon character, not anime',
+  moods:{open:'a thin polite smile, all three eyes on the viewer',glad:'a wide delighted grin, antennae glowing bright, fingers steepled',wry:'its three eyes looking three different ways, a knowing smirk',sour:'all three eyes narrowed, antennae drooping'}},
+ {id:'wobble',name:'Wobble',kind:'A moon jelly who drifts over the Loom with dice inside',
+  look:'A translucent violet jellyfish bell with a sleepy face, two gold dice tumbling visibly inside it, soft glowing tentacles and a tiny eyeshade perched on top.',
+  voice:'Dreamy, soft, sly. Says little and lets the dice inside do the talking.',
+  shows:'Floats down over the Loom when a wager comes up; the dice inside settle when it resolves. In the market it drifts above the stalls.',
+  ties:'Drifted up from the Moon\'s dark side on the solar wind. Wilbur is certain it is a weather balloon.',
+  why:'The most unusual look, and the dice inside are a built-in tell: you can see it thinking.',
+  lines:{market:'Mmm. A little wager? Just a little one.',win:'Oh. You won. How nice for you.',lose:'There it goes. Down into the Moon\'s book.',toss:'One flip. Don\'t blink.'},
+  who:'a dreamy floating moon jellyfish alien bookmaker, a translucent pale violet glassy dome-shaped bell with a sleepy friendly face, two gold dice tumbling visibly inside the bell, soft glowing frilly tentacles trailing below, one tentacle holding a tiny gold coin, a small green eyeshade visor perched on top, faint sparkles, character portrait, facing the viewer, both eyes clearly visible, cartoon character, not anime',
+  moods:{open:'a soft sly smile, half-lidded eyes',glad:'giggling, bell glowing bright, dice bouncing high inside',wry:'one eye open, a lopsided knowing smile',sour:'a pouting frown, bell clouded grey, dice lying still'}}];
+CHARS.forEach(c=>c.img=SPRITES[c.id]());
+const prompt=(c,m)=>`${STYLE} Subject: ${c.who}, ${c.moods[m]}.`;
+
+/* ---------- the wagers ---------- */
+const WAGERS=[
+ {id:'over',name:'Over the Line',when:'before',bet:'Finish the round at 150% of its debt.',win:'Fair: $6',lose:'Tithe +$3',
+  how:'With this wager taken, the round no longer ends the moment the debt is paid: keep Tallying to the line, or stop and lose the wager. Unused Tallies still pay $1 each, so chasing the line costs you those.',
+  fun:'Bot rounds score about 2× the debt on Night 1 and 1.1 to 1.4× on Night 8, so early it is nearly free money and late it is a real gamble on your build.',
+  watch:'Needs the new "paid, keep playing or stop" step.'},
+ {id:'one',name:'One and Done',when:'before',bet:'Clear the round with your first Tally.',win:'Long: $9',lose:'Tithe +$3',
+  how:'Settles after your first Tally. Placing all nine tiles is up to you; a partial Loom can win it if it scores enough.',
+  fun:'Rewards a strong opening hand and patient placement, and makes Burns before the first Tally matter more.',
+  watch:'Hand luck plays a big part, so it pays the most.'},
+ {id:'cold',name:'Cold Hands',when:'before',bet:'Clear the round without Burning.',win:'Short: $3',lose:'Tithe +$3, the moment you Burn',
+  how:'Lost the instant you Burn, so the debt lands while you watch. Burn-free satchels and The Ash Widow\'s players will know the feeling.',
+  fun:'Turns every bad draw into a choice: Burn and owe, or play around it.',
+  watch:'Never posted in a round where you can\'t Burn anyway.'},
+ {id:'called',name:'Called Pattern',when:'before',bet:'Score the named pattern in at least one line this round.',win:'Thread or Stair: $3 · Chain: $6 · Triad: $9',lose:'Tithe +$3',
+  how:'The posting names one pattern, drawn by the seed from those your bag can make. Echo is never called.',
+  fun:'Pulls your placement towards a goal for one round, and makes a levelled pattern worth chasing.',
+  watch:'Called Triad with a thin bag is cruel; the draw leans on what your bag holds.'},
+ {id:'shot',name:'Call Your Shot',when:'during',bet:'Your next Tally scores at least 1.5 × what the Loom would score now.',win:'Fair: $6',lose:'Tithe +$3',
+  how:'Offered once you have five or more tiles placed and a Tally left. The number comes from the live projection in the left panel, so you see exactly what you have to beat.',
+  fun:'Dares you to keep building instead of Tallying early, at the moment that decision is hardest.',
+  watch:'Shown only when the projection is above zero.'},
+ {id:'ride',name:'Let It Ride',when:'during',bet:'The round is paid with a Tally to spare. Play it: it must score half the debt on its own.',win:'The round\'s pay is doubled',lose:'The round still pays, and the tithe goes up by the same amount',
+  how:'Offered on the Tally that pays the round, if you have one left. Taking it uses that Tally, so you give up its $1.',
+  fun:'A pure "let it ride" on your own surplus, and losing it really is falling deeper into debt.',
+  watch:'Needs the same "keep playing" step as Over the Line.'},
+ {id:'wind',name:'Second Wind',when:'during',bet:'Your last Tally left the round unpaid. Take one more.',win:'You play on',lose:'Tithe +$3, $5, $8, $12, $17: the price climbs each use in a run',
+  how:'One extra Tally per round, and only in rounds where Second Wind is the posted wager, so it is a safety net you know is coming rather than one you always have. If the extra Tally falls short too, the run ends.',
+  fun:'The clearest "lose and fall further into debt" there is: the run goes on, and the bill comes at dawn.',
+  watch:'Makes runs easier; the bot should take it every time to measure the worst case.'},
+ {id:'hot',name:'Hot Hand',when:'during',bet:'You just scored 6 or more lines. Do it again on your next Tally.',win:'Fair: $6',lose:'Tithe +$3',
+  how:'Offered right after a Tally with 6 or more scoring lines, if the round is not yet paid and you have a Tally left.',
+  fun:'A big Tally becomes a moment to press your luck, and full-Loom builds get a wager of their own.',
+  watch:'Rare in early Nights, when few builds reach 6 lines.'}];
+const WN={before:'Before the round',during:'During the round'};
+let S={votes:{},char:'',stake:'',toss:'',notes:''};
+try{S=Object.assign(S,JSON.parse(localStorage.getItem('dttm-wager-picks-2')||'{}'))}catch(e){}
+const save=()=>{try{localStorage.setItem('dttm-wager-picks-2',JSON.stringify(S))}catch(e){}};
+$('#wagerCards').innerHTML=WAGERS.map(w=>`<article class="w n ${w.when}" data-w="${w.id}"><div class="row" style="justify-content:space-between"><h3>${w.name}</h3><span class="tag ${w.when}">${WN[w.when]}</span></div>
+ <p class="bet">${w.bet}</p><div class="wl"><div class="y"><b>Win</b>${w.win}</div><div class="x"><b>Lose</b>${w.lose}</div></div>
+ <dl class="dl"><dt>How</dt><dd>${w.how}</dd><dt>Why</dt><dd>${w.fun}</dd><dt>Watch</dt><dd>${w.watch}</dd></dl>
+ <div class="vote" role="group" aria-label="Vote on ${w.name}">${['yes','maybe','skip'].map(v=>`<button class="btn ghost sm" data-v="${v}" aria-pressed="${S.votes[w.id]===v}">${v[0].toUpperCase()+v.slice(1)}</button>`).join('')}</div></article>`).join('');
+$$('[data-w]').forEach(card=>{const id=card.dataset.w;$$('[data-v]',card).forEach(b=>b.onclick=()=>{S.votes[id]=S.votes[id]===b.dataset.v?undefined:b.dataset.v;$$('[data-v]',card).forEach(x=>x.setAttribute('aria-pressed',S.votes[id]===x.dataset.v));save();out();deal()})});
+
+/* ---------- the dealt run ---------- */
+const PATS=['Thread','Stair','Stair','Thread','Chain','Chain','Triad'];
+function deal(){const pool=WAGERS.filter(w=>S.votes[w.id]!=='skip');const pick=prev=>{const c=pool.filter(w=>w!==prev);return c.length?c[Math.floor(Math.random()*c.length)]:null};
+ let prev=null,tosses=0,posted=0,kinds={before:0,during:0};const rows=[];
+ for(let n=1;n<=8;n++){const d=n===1?null:pick(prev);if(d)prev=d;const m=pick(prev);if(m)prev=m;const t=n>=2&&n<=7&&tosses<2&&Math.random()<.25;if(t)tosses++;
+  [d,m].forEach(w=>{if(w){posted++;kinds[w.when]++}});
+  const cell=w=>w?`<span class="slot ${w.when}">${w.id==='called'?'Called: '+PATS[Math.floor(Math.random()*PATS.length)]:w.name}<small>${w.when==='before'?'before':'during'}</small></span>`:`<span class="slot none">${n===1?'none on Night 1 Dusk':'none'}<small>&nbsp;</small></span>`;
+  rows.push(`<tr><td>${n}</td><td>${cell(d)}</td><td>${cell(m)}</td><td>${t?'<span class="slot toss">The Toss<small>one flip</small></span>':'<span class="slot none">no wager<small>&nbsp;</small></span>'}</td></tr>`)}
+ $('#runBody').innerHTML=rows.join('');
+ $('#runSum').textContent=pool.length?`This run: ${posted} wagers posted (${kinds.before} before a round, ${kinds.during} during one) and ${tosses===0?'no Toss':tosses===1?'one Toss':'two Tosses'}. Night 1's Dusk has none while the player learns the Loom.`:'Every wager is voted Skip, so nothing is posted.'}
+$('#deal').onclick=deal;
+
+/* ---------- toss coins ---------- */
+function coin(side){const g=grid(18,18),p=P(g);p.ell(9,9,8.4,8.4,(x,y)=>x+y<14?'#ffd98a':x+y>21?'#b47a12':'#e8b04a');
+ if(side==='h'){p.ell(9,9,5,5,'#b47a12');p.ell(11,7.6,4.4,4.4,'#e8b04a')}else{p.ell(9,9,1.8,1.8,'#b47a12');for(let i=0;i<5;i++){const a=-Math.PI/2+i*2*Math.PI/5;p.ell(9+4.2*Math.cos(a),9+4.2*Math.sin(a),1.3,1.3,'#b47a12')}}return url(outline(g))}
+$('#coinH').src=coin('h');$('#coinT').src=coin('t');
+
+/* ---------- characters ---------- */
+$('#charCards').innerHTML=CHARS.map(c=>`<article class="ch n${c.rec?' rec':''}" data-ch="${c.id}">
+ <div class="pic"><img class="px" src="${c.img}" alt="Rough sketch of ${c.name}"><small>Rough silhouette sketch</small><button class="btn ghost sm" data-pickc="${c.id}" aria-pressed="${S.char===c.id}">Pick ${c.name}</button></div>
+ <div class="a"><div class="row"><h3>${c.name}</h3>${c.rec?'<span class="tag before">My pick</span>':''}</div><p style="margin:0" class="muted">${c.kind}</p>
+  <ul><li><b>Look.</b> ${c.look}</li><li><b>Voice.</b> ${c.voice}</li><li><b>Turns up.</b> ${c.shows}</li><li><b>Ties.</b> ${c.ties}</li><li><b>Why.</b> ${c.why}</li></ul>
+  <ul class="lines"><li>"${esc(c.lines.market)}"</li><li>"${esc(c.lines.lose)}"</li><li>"${esc(c.lines.toss)}"</li></ul></div>
+ <div class="b prompt"><b>Recraft prompt</b><div class="row" role="group" aria-label="Mood for ${c.name}">${Object.keys(c.moods).map((m,i)=>`<button class="btn ghost sm" data-mood="${m}" aria-pressed="${i===0}">${m}</button>`).join('')}</div>
+  <pre data-pr>${esc(prompt(c,'open'))}</pre><div class="row"><button class="btn sm" data-copyp>Copy prompt</button><span class="muted sm" data-len></span></div></div></article>`).join('');
+$$('[data-ch]').forEach(card=>{const c=CHARS.find(x=>x.id===card.dataset.ch);let mood='open';const pr=$('[data-pr]',card),len=$('[data-len]',card);const upd=()=>{const t=prompt(c,mood);pr.textContent=t;len.textContent=t.length+' characters'};upd();
+ $$('[data-mood]',card).forEach(b=>b.onclick=()=>{mood=b.dataset.mood;$$('[data-mood]',card).forEach(x=>x.setAttribute('aria-pressed',x===b));upd()});
+ $('[data-copyp]',card).onclick=async e=>{try{await navigator.clipboard.writeText(pr.textContent);e.target.textContent='Copied'}catch(err){e.target.textContent='Select the text to copy'}setTimeout(()=>e.target.textContent='Copy prompt',1600)}});
+
+/* ---------- picks ---------- */
+const STAKES=[['debt','Debt: the tithe goes up (recommended)'],['gold','Gold from my purse'],['either','Gold if I have it, else debt']];
+const TOSSES={A:'A, in the market before the Collector',B:'B, on the Collector\'s payout sheet',C:'C, on a Dusk or Midnight payout sheet'};
+function chips(el,items,key){el.innerHTML=items.map(([v,l])=>`<button class="btn ghost sm" data-k="${key}" data-val="${v}" aria-pressed="${S[key]===v}">${l}</button>`).join('')}
+chips($('#pickChar'),CHARS.map(c=>[c.id,c.name+(c.rec?' (my pick)':'')]),'char');
+chips($('#pickStake'),STAKES,'stake');
+chips($('#pickToss'),Object.entries(TOSSES).map(([k,v])=>[k,v.replace(/^., /,'')]),'toss');
+function syncPicks(){$$('[data-k]').forEach(b=>b.setAttribute('aria-pressed',S[b.dataset.k]===b.dataset.val));$$('[data-pickc]').forEach(b=>b.setAttribute('aria-pressed',S.char===b.dataset.pickc));$$('[data-toss]').forEach(b=>b.setAttribute('aria-pressed',S.toss===b.dataset.toss));mocks();out()}
+const setPick=(k,v)=>{S[k]=S[k]===v?'':v;save();syncPicks()};
+$$('[data-k]').forEach(b=>b.onclick=()=>setPick(b.dataset.k,b.dataset.val));
+$$('[data-pickc]').forEach(b=>b.onclick=()=>setPick('char',b.dataset.pickc));
+$$('[data-toss]').forEach(b=>b.onclick=()=>setPick('toss',b.dataset.toss));
+function mocks(){const c=CHARS.find(x=>x.id===S.char)||CHARS.find(x=>x.rec);$$('.mPic').forEach(i=>{i.src=c.img;i.alt=c.name});$$('.mLine').forEach(q=>q.textContent=c.lines.market);$$('.mName').forEach(b=>b.textContent=c.name)}
+const notes=$('#notes');notes.value=S.notes||'';notes.oninput=()=>{S.notes=notes.value;save();out()};
+function out(){const g=v=>WAGERS.filter(w=>S.votes[w.id]===v).map(w=>w.name);const nv=WAGERS.filter(w=>!S.votes[w.id]).map(w=>w.name);const c=CHARS.find(x=>x.id===S.char);
+ $('#out').textContent=['Wagers, round two: my picks','Wager master: '+(c?c.name+' ('+c.kind.toLowerCase()+')':'not chosen'),'Stake: '+((STAKES.find(s=>s[0]===S.stake)||[,'not chosen'])[1]),'The Toss: '+(TOSSES[S.toss]||'not chosen'),'Yes: '+(g('yes').join(', ')||'none'),'Maybe: '+(g('maybe').join(', ')||'none'),'Skip: '+(g('skip').join(', ')||'none'),nv.length?'Not voted: '+nv.join(', '):'',S.notes?'Notes: '+S.notes:''].filter(Boolean).join('\n')}
+$('#copy').onclick=async()=>{try{await navigator.clipboard.writeText($('#out').textContent);$('#copied').textContent='Copied.'}catch(e){$('#copied').textContent='Copy was blocked; select the text instead.'}};
+$('#clear').onclick=()=>{S={votes:{},char:'',stake:'',toss:'',notes:''};notes.value='';save();$$('[data-v]').forEach(x=>x.setAttribute('aria-pressed','false'));syncPicks();deal()};
+deal();syncPicks();
+}
+</script>
+</body>
+</html>

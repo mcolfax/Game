@@ -52,6 +52,16 @@
   ],
   "artifacts": [
     {
+      "title": "Wagers on your own play",
+      "slug": "c7c6c412-abbb-46b3-b571-01d021896648",
+      "url": "https://claude.ai/artifact/RfpLmUvw7w6JcaeWhPti2s",
+      "date": "2026-12-09",
+      "area": "game",
+      "kind": "page",
+      "about": "Round two of the wager ideas: eight bets on your own play, one posted per Dusk and Midnight and staked in debt, a rare one-flip Tithe Toss with three placements to choose from, three in-game mock-ups, and five space characters for the wager master with Recraft prompts per mood.",
+      "repo": "docs/design/wager-ideas-2.html"
+    },
+    {
       "title": "Wagers on the far side",
       "slug": "425dabb9-90b5-42e8-a281-14702e26aadf",
       "url": "https://claude.ai/artifact/9CKU2UoUyhanqC8R9FhjBL",
@@ -59,7 +69,8 @@
       "area": "game",
       "kind": "page",
       "about": "Ten gambling and wager ideas hosted by a proposed new character, Pokko the tanuki bookie (Blind Line, Three Cups, a pot, Raise the Debt, Last Call, Double Down, Tithe Toss, a tab, Marker tiles, a gambler's kit), with six playable tables sharing one purse and tab, and votes to copy back.",
-      "repo": "docs/design/wager-ideas.html"
+      "repo": "docs/design/wager-ideas.html",
+      "outcome": "Table games (Blind Line, Three Cups, the Pot), the tab, Markers, Double Down and the kit were dropped or parked; Raise the Debt, Last Call and the Tithe Toss carried into \"Wagers on your own play\", with a new character in place of Pokko."
     },
     {
       "title": "Ring or dots: the payout sheet",
@@ -127,6 +138,25 @@
       "outcome": "Shipped E with X: a ☰ button with the other icons opens the pause menu (also Esc and controller Start); the moon and title stayed as a fixed-size label at first, then were dropped from the top bar once the ☰ button was in, so the racks start at the left edge (DESIGN.md, The Moon ledger)."
     },
     {
+      "title": "Left panel breathing room",
+      "slug": "8fccb2b4-9566-447e-a537-894e2a4875eb",
+      "url": "https://claude.ai/artifact/JkuWRNBW4Mw68fRXBjTHYv",
+      "date": "2026-12-09",
+      "area": "look",
+      "kind": "page",
+      "about": "Today's compact left panel beside three ways to lay out the Chips × Mult row (preview under the plates, on the scale, or in a plate of its own), each with the Skip offer folded into the round card and one-line Purse and Tithe to free height.",
+      "repo": "docs/design/left-panel-options/"
+    },
+    {
+      "title": "Debt to the Moon: upright phone preview",
+      "slug": "2d579533-1a02-4401-a260-ffa09ee7151a",
+      "url": "https://claude.ai/artifact/6bkAZp7yodifD3JZYSgvYR",
+      "date": "2026-12-09",
+      "area": "game",
+      "kind": "page",
+      "about": "A playable build of branch ccr-f6b4e74d-86h9lk for trying the upright phone layout on a real phone: the round on one screen, the market's stock first, and the Sideways or upright card."
+    },
+    {
       "title": "When Wilbur talks",
       "slug": "ee131138-4cb7-4338-8cc0-43dfd846bd3b",
       "url": "https://claude.ai/artifact/WQ7Pkp26gvkxqHmJ3if6oU",
@@ -147,15 +177,6 @@
       "about": "Listening board for the till sound when the receipt is stamped PAID: five takes on a classic Ca-Ching beside the current sound, each played with the stamp landing.",
       "outcome": "A Ca-Ching take shipped with the green, rounded stamp (commit 1cebf24).",
       "repo": "docs/design/register-sounds.html"
-    },
-    {
-      "title": "Debt to the Moon",
-      "slug": "3d7d61b2-a9db-4855-8a89-f58ee9d4d2ed",
-      "url": "https://claude.ai/artifact/8bPvAK45zFzT8uAoJ4EhBr",
-      "date": "2026-12-06",
-      "area": "game",
-      "kind": "page",
-      "about": "The playable game, hosted as an artifact and republished at every release (npm run hosted; a scheduled task checks every 6 hours). Opens on a phone. docs/diagnostics.md refers to it by this slug."
     },
     {
       "title": "Motion maybes",
@@ -197,6 +218,24 @@
       "about": "Third round of options for the effects special items (spirits, trinkets, editions, seals) play during a Tally."
     },
     {
+      "title": "Night Market layouts for Steam Deck",
+      "slug": "a775598f-64a7-48b5-bbaf-79f0cbc7197c",
+      "url": "https://claude.ai/artifact/MgMPysRRB1SPHiWLQ2XAHy",
+      "date": "2026-12-07",
+      "area": "market",
+      "kind": "design",
+      "about": "Night Market layouts sized for the Steam Deck's 1280×800 screen."
+    },
+    {
+      "title": "Debt to the Moon",
+      "slug": "3d7d61b2-a9db-4855-8a89-f58ee9d4d2ed",
+      "url": "https://claude.ai/artifact/8bPvAK45zFzT8uAoJ4EhBr",
+      "date": "2026-12-06",
+      "area": "game",
+      "kind": "page",
+      "about": "The playable game, hosted as an artifact and republished at every release (npm run hosted; a scheduled task checks every 6 hours). Opens on a phone. docs/diagnostics.md refers to it by this slug."
+    },
+    {
       "title": "Left panel Tallies and Burns counters: options",
       "slug": "331db488-4a92-47cc-b2d6-8ed4b3b5bb99",
       "url": "https://claude.ai/artifact/7K6f2RbV5c6r2Qufgr2THz",
@@ -225,33 +264,6 @@
       "about": "Layouts for the tray that holds your Spirit Tiles during play."
     },
     {
-      "title": "Loom scenes: brighter and faster",
-      "slug": "f7bce344-0fc0-4a00-86cb-8575b0c7fdb8",
-      "url": "https://claude.ai/artifact/XbKZeWVJhFGEiwJwgWkAxP",
-      "date": "2026-12-04",
-      "area": "loom",
-      "kind": "page",
-      "about": "Before and after for the Loom backgrounds: the four darkest scenes brought up to standard brightness, and the slow scenes made 2 to 7 times cheaper to draw with pixel-identical output."
-    },
-    {
-      "title": "Loom background validation – all 36 scenes",
-      "slug": "cb44f3f1-040d-4ff4-9a62-cf7c03106564",
-      "url": "https://claude.ai/artifact/S6qJZ1buHVv3wRTQSuUFCP",
-      "date": "2026-12-04",
-      "area": "loom",
-      "kind": "page",
-      "about": "Screenshots of all 36 Loom background scenes in the real game, each checked and tagged."
-    },
-    {
-      "title": "Night Market layouts for Steam Deck",
-      "slug": "a775598f-64a7-48b5-bbaf-79f0cbc7197c",
-      "url": "https://claude.ai/artifact/MgMPysRRB1SPHiWLQ2XAHy",
-      "date": "2026-12-07",
-      "area": "market",
-      "kind": "design",
-      "about": "Night Market layouts sized for the Steam Deck's 1280×800 screen."
-    },
-    {
       "title": "Night Market: item type options",
       "slug": "758ef17a-39cf-4b2b-a6f7-35566fcaf8df",
       "url": "https://claude.ai/artifact/FWxscN1nDcXi5TJEzh6Zy8",
@@ -269,6 +281,24 @@
       "area": "market",
       "kind": "page",
       "about": "The same item type options as a plain page, for viewing outside the design canvas."
+    },
+    {
+      "title": "Loom scenes: brighter and faster",
+      "slug": "f7bce344-0fc0-4a00-86cb-8575b0c7fdb8",
+      "url": "https://claude.ai/artifact/XbKZeWVJhFGEiwJwgWkAxP",
+      "date": "2026-12-04",
+      "area": "loom",
+      "kind": "page",
+      "about": "Before and after for the Loom backgrounds: the four darkest scenes brought up to standard brightness, and the slow scenes made 2 to 7 times cheaper to draw with pixel-identical output."
+    },
+    {
+      "title": "Loom background validation – all 36 scenes",
+      "slug": "cb44f3f1-040d-4ff4-9a62-cf7c03106564",
+      "url": "https://claude.ai/artifact/S6qJZ1buHVv3wRTQSuUFCP",
+      "date": "2026-12-04",
+      "area": "loom",
+      "kind": "page",
+      "about": "Screenshots of all 36 Loom background scenes in the real game, each checked and tagged."
     },
     {
       "title": "Fortune slots: label vs hint",
@@ -289,6 +319,65 @@
       "kind": "page",
       "about": "Check that the market's background swirl shows on desktop and phone landscape after the body-background fix.",
       "outcome": "Swirl confirmed visible since commit d8f86bd; nothing more to change."
+    },
+    {
+      "title": "Debt to the Moon: tile and suit options",
+      "slug": "58434791-889b-4eed-a316-85e7290bc461",
+      "url": "https://claude.ai/artifact/Bu9TzFzkfrSGSHBBuX5fVr",
+      "date": "2026-12-04",
+      "area": "look",
+      "kind": "page",
+      "about": "Tile faces and suit styles compared against today's tiles.",
+      "repo": "docs/design/tile-options/"
+    },
+    {
+      "title": "Debt to the Moon: UI chrome options",
+      "slug": "2dc05927-0c7d-4081-aa53-4ff2d1976452",
+      "url": "https://claude.ai/artifact/6egAVYkegPAGGivDVoLnEu",
+      "date": "2026-12-04",
+      "area": "look",
+      "kind": "page",
+      "about": "Flat, framed and notched panel chrome, each shown on the menu, play, market and settings screens next to today's.",
+      "repo": "docs/design/chrome-options/"
+    },
+    {
+      "title": "Bundle experiment: inlined art",
+      "slug": "9fff86ae-4ef9-4b0c-926a-32f7a6035d5f",
+      "url": "https://claude.ai/artifact/LkvQFV2AVSz2AJUrBpnJ9t",
+      "date": "2026-12-04",
+      "area": "tech",
+      "kind": "page",
+      "about": "Startup timing with the art split out of the main script (assetsInlineLimit: 0), measured on fast and slow connections.",
+      "outcome": "Reverted: the script got smaller, but preloading about 290 separate art files made the menu slower on slow connections."
+    },
+    {
+      "title": "Outline and shadow fixes: prototype before and after",
+      "slug": "f19dbf8e-cd0d-44c8-ae7f-89b6c7e01165",
+      "url": "https://claude.ai/artifact/WqUdQaABPyihpMHK4GtdEU",
+      "date": "2026-12-04",
+      "area": "tech",
+      "kind": "page",
+      "about": "Cheaper outlines for seals and the selected tile, prototyped and measured against the current build.",
+      "outcome": "Not shipped: the gain was small once the shimmer fix landed, and the selected-tile outline looked different."
+    },
+    {
+      "title": "CSS effects: before and after",
+      "slug": "6bb1d2e9-fae3-493f-96f5-f2b1b24f4141",
+      "url": "https://claude.ai/artifact/EJKTkzTyb9xnj45b9FZgVE",
+      "date": "2026-12-04",
+      "area": "tech",
+      "kind": "page",
+      "about": "Each flagged CSS effect measured on its own for browser CPU.",
+      "outcome": "Only the Gilt and Moonlit shimmer mattered; stepping it at 10 fps about halved CPU on a full screen of editioned tiles (commit 979daf3)."
+    },
+    {
+      "title": "Perf pass 1 – before and after",
+      "slug": "ea49a8fd-7717-4074-b5ae-53fd4e0af09a",
+      "url": "https://claude.ai/artifact/VvzNgHXaVdNnDk76dKDJLh",
+      "date": "2026-12-04",
+      "area": "tech",
+      "kind": "page",
+      "about": "First performance pass, with before and after measurements."
     },
     {
       "title": "Debt to the Moon: pack art options",
@@ -320,26 +409,6 @@
       "kind": "page",
       "about": "Live tuner for the timing and feel of the pack reveal.",
       "repo": "docs/design/pack-reveal-tuner.html"
-    },
-    {
-      "title": "Debt to the Moon: tile and suit options",
-      "slug": "58434791-889b-4eed-a316-85e7290bc461",
-      "url": "https://claude.ai/artifact/Bu9TzFzkfrSGSHBBuX5fVr",
-      "date": "2026-12-04",
-      "area": "look",
-      "kind": "page",
-      "about": "Tile faces and suit styles compared against today's tiles.",
-      "repo": "docs/design/tile-options/"
-    },
-    {
-      "title": "Debt to the Moon: UI chrome options",
-      "slug": "2dc05927-0c7d-4081-aa53-4ff2d1976452",
-      "url": "https://claude.ai/artifact/6egAVYkegPAGGivDVoLnEu",
-      "date": "2026-12-04",
-      "area": "look",
-      "kind": "page",
-      "about": "Flat, framed and notched panel chrome, each shown on the menu, play, market and settings screens next to today's.",
-      "repo": "docs/design/chrome-options/"
     },
     {
       "title": "Debt to the Moon: type system options, round 2",
@@ -418,45 +487,6 @@
       "kind": "page",
       "about": "Options for the run-lost screen.",
       "outcome": "Narrowed to Fail State Final."
-    },
-    {
-      "title": "Bundle experiment: inlined art",
-      "slug": "9fff86ae-4ef9-4b0c-926a-32f7a6035d5f",
-      "url": "https://claude.ai/artifact/LkvQFV2AVSz2AJUrBpnJ9t",
-      "date": "2026-12-04",
-      "area": "tech",
-      "kind": "page",
-      "about": "Startup timing with the art split out of the main script (assetsInlineLimit: 0), measured on fast and slow connections.",
-      "outcome": "Reverted: the script got smaller, but preloading about 290 separate art files made the menu slower on slow connections."
-    },
-    {
-      "title": "Outline and shadow fixes: prototype before and after",
-      "slug": "f19dbf8e-cd0d-44c8-ae7f-89b6c7e01165",
-      "url": "https://claude.ai/artifact/WqUdQaABPyihpMHK4GtdEU",
-      "date": "2026-12-04",
-      "area": "tech",
-      "kind": "page",
-      "about": "Cheaper outlines for seals and the selected tile, prototyped and measured against the current build.",
-      "outcome": "Not shipped: the gain was small once the shimmer fix landed, and the selected-tile outline looked different."
-    },
-    {
-      "title": "CSS effects: before and after",
-      "slug": "6bb1d2e9-fae3-493f-96f5-f2b1b24f4141",
-      "url": "https://claude.ai/artifact/EJKTkzTyb9xnj45b9FZgVE",
-      "date": "2026-12-04",
-      "area": "tech",
-      "kind": "page",
-      "about": "Each flagged CSS effect measured on its own for browser CPU.",
-      "outcome": "Only the Gilt and Moonlit shimmer mattered; stepping it at 10 fps about halved CPU on a full screen of editioned tiles (commit 979daf3)."
-    },
-    {
-      "title": "Perf pass 1 – before and after",
-      "slug": "ea49a8fd-7717-4074-b5ae-53fd4e0af09a",
-      "url": "https://claude.ai/artifact/VvzNgHXaVdNnDk76dKDJLh",
-      "date": "2026-12-04",
-      "area": "tech",
-      "kind": "page",
-      "about": "First performance pass, with before and after measurements."
     }
   ]
 }
