@@ -58,7 +58,8 @@
       "date": "2026-12-09",
       "area": "game",
       "kind": "design",
-      "about": "High-fidelity mock-ups on real game screens of how wagers will work, one row per decision: where you take a before-round bet, how Glim offers an in-round bet, how the held draw looks, how a live bet shows, settling up, the Toss, and how much Glim says about the odds, with a pick for each row."
+      "about": "High-fidelity mock-ups on real game screens of how wagers will work, one row per decision: where you take a before-round bet, how Glim offers an in-round bet, how the held draw looks, how a live bet shows, settling up, the Toss, and how much Glim says about the odds, with a pick for each row. A second page, Animation, loops three or four motion options for each chosen row.",
+      "outcome": "Picked 1C (a box before the deal, opening hand face down), 2A (centre box), 3A (tile backs), 4A (a slip in the Skip row), 5B (Glim's moment first), 6B (the Toss centre stage) and 7A (Short / Fair / Long). Animation options for those picks are on the canvas's second page; none picked yet."
     },
     {
       "title": "Wagers on your own play",
