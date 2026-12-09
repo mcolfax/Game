@@ -7,7 +7,7 @@
 let cache: WeakMap<Element, DOMRect> | null = null;
 
 /** Everything a Tally aims effects at. */
-const AIMED = '[data-lcell], [data-lcell] .tile, [data-trinket], [data-hand-tile], #chips, #mult, #gold, #score, #cmTotal, .cm, .loom, .pscale, .purse, .boss .bg, .hour-card';
+const AIMED = '[data-lcell], [data-lcell] .tile, [data-trinket], [data-hand-tile], #chips, #mult, #gold, #score, #cmTotal, #ledgerGain, .cm, .loom, .pscale, .purse, .boss .bg, .hour-card';
 
 /** Start reusing positions. Call after the Tally's first render, before any effect plays. */
 export function holdRects(): void {

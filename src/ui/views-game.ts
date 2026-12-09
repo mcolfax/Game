@@ -151,12 +151,22 @@ export function projectionHtml(r: RunState, res?: { chips: number; mult: number;
     total = `<div class="cm-total proj ${pays ? 'pays' : ''}" id="cmTotal"><small>${previewing ? 'if placed here' : 'this Loom scores'}</small>${fmt(p.total)}<small class="need">${pays ? 'pays the round ✓' : `${Math.round((100 * p.total) / Math.max(1, need))}% of the ${fmt(need)} still owed`}</small></div>`;
   } else {
     // At rest the box only hints: a finished Tally's score has already gone into the scale's running total.
-    // (the compact stage writes the score as an equation on the plates' row, so there it reads "= 0" instead)
-    total = `<div class="cm-total" id="cmTotal"><small class="cm-hint">${live ? 'complete a line to see its score' : ''}</small><span class="cm-rest">0</span></div>`;
+    total = `<div class="cm-total" id="cmTotal"><small class="cm-hint">${live ? 'complete a line to see its score' : ''}</small></div>`;
   }
   return `<div class="cm-wrap" id="cmWrap"><div class="cm ${p && p.lines.length && live ? 'is-proj' : ''}">
       <div class="chips" id="chips">${chips}</div><span class="x">×</span><div class="mult" id="mult">${mult}</div>
     </div>${total}</div>`;
+}
+
+/** The compact stage has no room for a total beside the plates, so what the Loom would score is written on the scale,
+ *  above what is owed: "+N", green once it pays the round. Empty until a line is complete; a Tally rolls its total here. */
+export function scaleGainHtml(r: RunState, res?: { total: number; lines: unknown[] }, previewing = false): string {
+  const live = r.phase === 'play' && !S.ui.animating;
+  const p = res ?? (live ? projectTally(r) : null);
+  if (!p || !p.lines.length) return '<div class="ledger-gain" id="ledgerGain"></div>';
+  const pays = p.total >= Math.max(0, r.target - r.score);
+  const tip = `${previewing ? 'Placed here, the Loom would score' : 'Tally now and the Loom scores'} ${fmt(p.total)}${pays ? ', enough to pay the round' : ''}.`;
+  return `<div class="ledger-gain ${pays ? 'pays' : ''}" id="ledgerGain" title="${tip}">+${fmt(p.total)}</div>`;
 }
 
 /** Pixel sprites for what a round gives you: a tally stick per Tally, a flame per Burn. Spent ones stay as hollow sockets / ash. */
@@ -179,14 +189,15 @@ function leftPanel(r: RunState): string {
   const spent = S.ui.justSpent;
   S.ui.justSpent = ''; // the hop plays once, on the first draw after the spend
   const f = Math.min(1, r.score / Math.max(1, r.target));
+  const proj = r.phase === 'play' && !S.ui.animating ? projectTally(r) : undefined; // scored once for the plates and the scale
   return `<aside class="panel left ${r.hour === 2 ? 'boss-hour' : ''}">
     ${hourCard(r)}
     <div class="ledger" title="Pay the round's debt before your Tallies run out. The scale levels as you pay.">
       ${(() => { const sc = scaleHtml(f, r.score >= r.target, r.score >= r.target * 1.6); return sc ? `<span class="ledger-scale">${sc}</span>` : `<span class="ledger-moon">${moonPhaseSvg(f, { size: 54, mood: moonMood(r) })}</span>`; })()}
       <div class="ledger-nums" style="--len:${fmt(Math.max(r.score, r.target)).length * 2 + 3}"><label>Owed this round</label>
-        <div class="ledger-line"><b id="score" class="score">${fmt(r.score)}</b><span class="of">/</span><b class="target">${fmt(r.target)}</b></div></div>
+        <div class="ledger-line"><b id="score" class="score">${fmt(r.score)}</b><span class="of">/</span><b class="target">${fmt(r.target)}</b></div>${scaleGainHtml(r, proj)}</div>
     </div>
-    ${projectionHtml(r)}
+    ${projectionHtml(r, proj)}
     <div class="counters ledger-rows">
       <div title="Tallies left: each one scores the Loom"><label>Tallies</label><span class="pips">${pips(r.talliesLeft, r.talliesMax ?? r.talliesLeft, 'tally', spent === 't')}</span><b class="c-tally">${r.talliesLeft}</b></div>
       <div title="Burns left: swap out tiles from your hand"><label>Burns</label><span class="pips">${pips(r.burnsLeft, r.burnsMax ?? r.burnsLeft, 'burn', spent === 'b')}</span><b class="c-burn">${r.burnsLeft}</b></div>

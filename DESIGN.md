@@ -47,6 +47,12 @@ For each of the 8 lines, in order (rows, columns, diagonals):
 **Final = Chips × Mult.** Because lines pool together, filling more lines grows the score roughly with the
 square of the number of lines. The center cell is in 4 lines and corners in 3, so position matters a lot.
 
+Once a line is complete, the left panel shows what the Loom would score if you Tallied now, and hovering a cell
+with a tile picked shows it for that placement. In the compact layout (most windows and full screen on a laptop) the
+Chips and Mult plates take the whole row and that score is written on the scale as "+N", above what is owed, green
+once it pays the round; a Tally rolls its total out there before counting it in. Larger layouts write it under the
+plates.
+
 ### Patterns (3 tiles)
 
 | Pattern | Rule | Base | Per level |

@@ -1923,12 +1923,9 @@ html.stage-small .panel.left .fortune-tray { padding: 4px; gap: 3px; }
 html.stage-small .panel.left .fortune { min-height: 30px; }
 html.stage-small .hour-card { padding: 6px 10px; gap: 1px; }
 html.stage-small .panel.left .skip-btn { margin-top: 0; padding: 3px 6px; }
-/* The idle "complete a line" hint is the first thing to go when the compact stage is short on height. */
-html.stage-small .cm-total .cm-hint { display: none; }
 html.stage-small .counters.ledger-rows > div { padding-top: 1px; padding-bottom: 1px; }
 /* The Reckoning's round rule is already written out in the right-hand panel, so the stage's left panel skips the copy (it would make the panel scroll). */
 html.staged .hour-card.is-reck .boss p { display: none; }
-html.stage-small .cm-total { min-height: 1.6em; }
 html.stage-small .screen.end, html.stage-small .screen.menu-screen, html.stage-small .screen.title { padding-top: 12px; padding-bottom: 12px; }
 /* The market fits by scrolling inside itself if it must; the page never scrolls. */
 /* The side column (Collector notes included) never grows past the screen: its notes scroll inside themselves. */
@@ -1938,7 +1935,6 @@ html.staged .screen.shop .market { min-height: 0; overflow-y: auto; scrollbar-wi
 html.stage-small .market h1 { font-size: 1.6rem; }
 html.stage-small .market .sub { display: none; }
 html.stage-small .panel.left .ledger label { display: none; }
-html.stage-small .panel.left .cm-total { min-height: 0; }
 html.stage-small .counters.ledger-rows > div { padding: 2px 4px; }
 html.stage-small .counters.ledger-rows > .money-row { padding: 2px 0 0; margin-top: 0; }
 html.stage-small .hour-card { padding: 8px 10px; }
@@ -2161,8 +2157,6 @@ html.staged .screen.end .unlocks h3::after { content: 'Unlocked'; font-size: 0.7
 /* The Collector's hour on the stage: its card is taller, so the rest of the left panel gives room and nothing scrolls. */
 html.staged .panel.left.boss-hour .ledger-moon svg, html.staged .panel.left.boss-hour .ledger-moon img { width: 52px; height: 52px; }
 html.staged .panel.left.boss-hour .boss p { font-size: 0.84rem; line-height: 1.25; }
-html.stage-small .panel.left.boss-hour .cm-total:not(:has(> small:not(:empty) + *)) { min-height: 0; }
-html.stage-small .panel.left.boss-hour .cm-total > small:only-child { display: none; }
 html.stage-small .panel.left.boss-hour .hour-card { padding: 6px 10px; }
 html.stage-small .panel.left.boss-hour .hour-name { font-size: 1.15rem; }
 html.stage-small .panel.left.boss-hour .boss p { font-size: 0.78rem; }
@@ -2351,7 +2345,6 @@ html.staged .screen.shop .market { padding: 6px 8px 10px; box-sizing: border-box
 html.stage-small .panel.left .fortune-tray { padding: 6px; gap: 4px; }
 html.stage-small .panel.left .fortune { min-height: 36px; }
 html.stage-small .panel.left .fortune .fn { display: none; }
-html.stage-small .panel.left .cm-total:not(.pays) .need { display: none; }
 
 /* ---- Roomy stage (layout at least 1200 x 790): wider side panels, so the bigger text still fits in the columns ---- */
 html.roomy .screen.play { grid-template-columns: minmax(270px, 316px) 1fr minmax(260px, 306px); gap: 12px; padding: 12px 16px; }
@@ -2616,15 +2609,10 @@ html.stage-small .panel.left .ledger { display: flex; flex-direction: row; justi
 html:not([data-motion="full"]) .pscale.broke .ps-arm { display: none; }
 html:not([data-motion="full"]) .pscale.strain { animation: none; }
 
-/* A big Tally total must not push the left panel into scrolling: its pop-in scales past the panel edge, and in the compact stage
-   the bigger type was taller than the row that holds it. */
+/* A big Tally total must not push the left panel into scrolling: its pop-in scales past the panel edge. */
 .panel.left { overflow-x: clip; }
-html.stage-small .cm-total.big, html.stage-small .cm-total.huge { font-size: 1.25rem; line-height: 1.15; }
-/* Compact stage: shave the left panel so a full Loom's score preview (label, number, verdict) never makes it scroll. */
+/* Compact stage: shave the left panel so it never has to scroll. */
 html.stage-small .panel.left .fortune { min-height: 30px; }
-html.stage-small .panel.left .cm-wrap { gap: 2px; }
-html.stage-small .panel.left .cm-total.proj { line-height: 1.05; }
-html.stage-small .panel.left .cm-total.proj small { line-height: 1.1; }
 html.stage-small .panel.left .hour-card { padding-top: 6px; padding-bottom: 6px; }
 
 /* The debt box: the scale fills it and the figures sit on a dark floor in front, so the numbers stay readable
@@ -2689,18 +2677,22 @@ html.stage-small .hour-card .boss p { display: -webkit-box; -webkit-box-orient: 
 /* Dither wipe between the Night Market and the Loom (src/ui/scene-fx.ts): a low-res canvas scaled up with hard edges. */
 .wipe { position: fixed; inset: 0; width: 100%; height: 100%; z-index: 9000; image-rendering: pixelated; pointer-events: auto; }
 
-/* Compact stage (most windowed desktops, small screens): the score sits on the plates' row as an equation,
-   [chips] × [mult] = total, instead of on a row of its own. The total's slot is exactly one plate wide past its '=',
-   so the row is balanced across the panel, and it keeps that size whatever it shows (0 at rest, a preview, a Tally
-   rolling out): placing tiles or tallying never moves the plates or changes the left panel's height.
-   The 45px is the × (12px) with its two 5px gaps, the row's 6px gap, and the '=' (12px) with its 5px gap. */
-html.stage-small .panel.left .cm-wrap { display: grid; grid-template-columns: minmax(0, 1fr) calc((100% - 45px) / 3 + 17px); align-items: center; gap: 6px; }
-html.stage-small .panel.left .cm-total,
-html.stage-small .panel.left .cm-total.proj,
-html.stage-small .panel.left .cm-total.big,
-html.stage-small .panel.left .cm-total.huge { position: relative; min-height: 0; min-width: 0; height: 2.2rem; padding-left: 17px; display: flex; align-items: center; justify-content: center; justify-content: safe center; gap: 0; font-size: 1.1rem; line-height: 1; text-align: center; white-space: nowrap; }
-html.stage-small .panel.left .cm-total::before { content: '='; position: absolute; left: 0; width: 12px; text-align: center; font-size: 0.95rem; color: #9b94b9; }
-html.stage-small .panel.left .cm-total small { display: none; }
+/* Compact stage (most windowed desktops, small screens): the left panel has no height to spare, so the plates' row holds
+   only [chips] × [mult], centred across the panel, and what the Loom would score is written on the scale instead, as
+   "+N" above what is owed (green once it pays the round). It is empty at rest, and a Tally rolls its total there.
+   To give the plates room, Purse and Tithe take one line each, and the height that frees goes above and below the
+   plates' row. The '+N' line sits over the scale, inside the debt box: placing tiles never changes the panel's height. */
+html.stage-small .panel.left .cm-wrap { display: grid; grid-template-columns: minmax(0, 1fr); margin-block: auto; }
+html.stage-small .panel.left .cm-total { display: none; }
 html.stage-small .panel.left .cm .chips, html.stage-small .panel.left .cm .mult { white-space: nowrap; overflow: hidden; min-width: 0; }
-.cm-rest { display: none; }
-html.stage-small .panel.left .cm-rest { display: inline; color: var(--muted); }
+html.stage-small .counters.ledger-rows > .money-row > div { flex-direction: row; justify-content: center; align-items: baseline; gap: 8px; }
+.ledger-gain { display: none; }
+html.stage-small .panel.left .ledger-gain {
+  display: block; align-self: stretch; overflow: hidden; font-family: var(--mono); font-size: 0.95rem; font-weight: 700; line-height: 1;
+  white-space: nowrap; text-align: center; color: var(--gold2); text-shadow: 0 1px 0 #06040e, 0 0 6px #0e0c1d;
+}
+html.stage-small .panel.left .ledger-gain:empty { display: none; }
+html.stage-small .panel.left .ledger-gain.pays { color: #7be0b0; }
+html.stage-small .panel.left .ledger-gain.show { animation: pop-in 0.4s; }
+html.stage-small .panel.left .ledger-gain.big { color: #ffd27a; text-shadow: 0 1px 0 #06040e, 0 0 10px #e8b04a; }
+html.stage-small .panel.left .ledger-gain.huge { color: #fff1c9; text-shadow: 0 1px 0 #06040e, 0 0 10px #ff9a3c, 0 0 18px #e0475c; }

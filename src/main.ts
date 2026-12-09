@@ -38,7 +38,7 @@ import { COLOR_ORDER } from './ui/colorblind';
 import { applyA11y, markRarity } from './ui/a11y';
 import { SPIRIT_BY_ID } from './game/spirits';
 import { S, saveSettings, type CollectionTab, type RecordsTab, type Screen } from './ui/store';
-import { playView, shopView, endView, modalHtml, projectionHtml, merchantBubble } from './ui/views-game';
+import { playView, shopView, endView, modalHtml, projectionHtml, scaleGainHtml, merchantBubble } from './ui/views-game';
 import { menuView, setupView, trainingView, collectionView, recordsView, challengesView } from './ui/views-menu';
 import { coachHtml, tutAdvance, tutEvent, tutNext, tutHighlight, startLesson } from './ui/tutorial';
 import { tipContent } from './ui/components';
@@ -547,6 +547,8 @@ function setProjection(cell: number, tileId?: number) {
   if (cell < 0 || !tile || r.grid[cell] !== null || (id === undefined)) {
     previewCell = -1;
     wrap.outerHTML = projectionHtml(r);
+    const gain = $('#ledgerGain');
+    if (gain) gain.outerHTML = scaleGainHtml(r);
     return;
   }
   previewCell = picked;
@@ -555,6 +557,8 @@ function setProjection(cell: number, tileId?: number) {
   const res = projectTally(r);
   r.grid[cell] = null;
   wrap.outerHTML = projectionHtml(r, res, true);
+  const onScale = $('#ledgerGain');
+  if (onScale) onScale.outerHTML = scaleGainHtml(r, res, true);
   const gain = res.total - before;
   const tag = document.createElement('span');
   tag.className = `cell-proj ${gain > 0 ? 'up' : ''}`;
@@ -1076,13 +1080,14 @@ async function doTally() {
     if (ev.tone === 'xmult') await sleep(160 / sp);
   }
   document.querySelectorAll('.lit').forEach((e) => e.classList.remove('lit'));
-  const totalEl = $('#cmTotal');
+  // The compact stage writes the total on the scale, as what it adds ("+N"); the larger layouts, under the plates.
+  const onScale = document.documentElement.classList.contains('stage-small');
+  const totalEl = onScale ? $('#ledgerGain') : $('#cmTotal');
   const ratio = res.total / Math.max(1, r.target - r.score);
   // Chips and Mult collide, and the total rolls out of the join on digit reels.
   if (res.events.length) { await collidePlates(); sfx.collide(); }
   if (totalEl) {
-    // (in the compact stage the total sits on the plates' row and the stylesheet already puts the '=' before it)
-    rollText(totalEl, document.documentElement.classList.contains('stage-small') ? '' : '= ', res.total, 450 / sp);
+    rollText(totalEl, onScale ? '+' : '= ', res.total, 450 / sp);
     totalEl.classList.toggle('big', ratio >= 1);
     totalEl.classList.toggle('huge', ratio >= 3);
     bump(totalEl, 'show');
@@ -1112,7 +1117,7 @@ async function doTally() {
     coinBurst($('#score'), ratio >= 3 ? 24 : 14);
     sfx.paid();
   }
-  const coinMs = res.gold ? coinsToPurse($('#cmTotal'), $('#gold'), r.gold, res.gold) : 0;
+  const coinMs = res.gold ? coinsToPurse(totalEl, $('#gold'), r.gold, res.gold) : 0;
   await sleep(Math.max((paid ? 900 : 450) / sp, coinMs));
   duckMusic(false);
   releaseRects();
