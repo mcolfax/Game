@@ -2696,3 +2696,6 @@ html.stage-small .panel.left .ledger-gain.pays { color: #7be0b0; }
 html.stage-small .panel.left .ledger-gain.show { animation: pop-in 0.4s; }
 html.stage-small .panel.left .ledger-gain.big { color: #ffd27a; text-shadow: 0 1px 0 #06040e, 0 0 10px #e8b04a; }
 html.stage-small .panel.left .ledger-gain.huge { color: #fff1c9; text-shadow: 0 1px 0 #06040e, 0 0 10px #ff9a3c, 0 0 18px #e0475c; }
+/* A Tally's total, still on show after it while you play on, fades when its time is up. */
+.just-scored { transition: opacity 0.4s; }
+.just-scored.gone { opacity: 0; }
