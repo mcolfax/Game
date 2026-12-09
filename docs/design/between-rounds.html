@@ -1,0 +1,283 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Between rounds: how far the debt has come</title>
+<meta name="claude:search" content="A pick board for the progress display on a pixel-art roguelike's between-round 'Settled' sheet (today a moon over 24 tiny dots after ordinary rounds, and an eight-moons track after a Collector that is hidden on smaller screens): six designs (eight moons, a phase ring around the moon, a payment schedule on the receipt, the moon's path, a big countdown, a Collector trail), each after a round, after a Collector and in the compact layout, with a replay of the moment it fills. Dark indigo and gold.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,600;9..144,800&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: the game's own pitch board: wry, exact, short.
+   IDEA: the between-round sheet is where a player feels progress; judge each option on that sheet, after an ordinary
+   round, after a Collector, and on the compact screen where today's track is hidden.
+   PICTURE: the sheet drawn as it is (eyebrow, heading, the top of the receipt), the option in place, and a replay of
+   the beat where the new progress lands.
+   COLOUR and TYPE: the game's tokens; Fraunces + JetBrains Mono. */
+:root{color-scheme:dark;--bg:#0e0c1d;--bg2:#17142c;--panel:#1f1a39;--panel2:#282247;--line:#3b3466;--ink:#efe6d2;--muted:#9b94b9;--gold:#e8b04a;--gold2:#ffd98a;--k:#06040e;--danger:#e5533a;--jade:#4cc7a0;--paper:#f4ecd8}
+:root[data-theme=light],:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Fraunces,Georgia,serif;overflow-x:clip}
+.band{padding:clamp(28px,4vw,52px) max(5vw,16px)}
+.wrap{max-width:1280px;margin:0 auto}
+h1{font-size:clamp(34px,5vw,52px);line-height:1.05;margin:0 0 12px;font-weight:800;text-wrap:balance}
+h2{font-size:clamp(24px,3vw,32px);line-height:1.1;margin:0 0 6px}
+h3{font-size:20px;line-height:1.2;margin:0}
+p{margin:0 0 10px}
+.lede{font-size:18px;max-width:72ch}
+.muted{color:var(--muted)}
+header.band{background:linear-gradient(#0b0a1f,#141238 70%,var(--bg));border-bottom:2px solid var(--line)}
+.n{background:var(--panel);border:2px solid var(--k);box-shadow:inset 2px 2px 0 #ffffff10,inset -2px -2px 0 #0004,0 4px 0 var(--k)}
+.btn{font:700 14px/1 'JetBrains Mono',monospace;min-height:44px;padding:0 16px;background:var(--gold);color:#1a1530;border:2px solid var(--k);box-shadow:0 4px 0 #8a5a12;cursor:pointer}
+.btn:active{transform:translateY(4px);box-shadow:none}
+.ghost{min-height:44px;padding:0 14px;font:700 13px 'JetBrains Mono',monospace;background:none;color:var(--gold2);border:2px solid var(--line);cursor:pointer}
+button:focus-visible,textarea:focus-visible{outline:3px solid var(--gold2);outline-offset:3px}
+.sec{border-top:2px solid var(--line)}
+.opts{display:grid;gap:22px}
+.opt{padding:18px;display:grid;gap:14px}
+.opt.picked{outline:3px solid var(--gold);outline-offset:-3px}
+.opt-head{display:flex;justify-content:space-between;gap:14px;align-items:start;flex-wrap:wrap}
+.opt-head .about{max-width:78ch}
+.opt h3 span{font:700 13px 'JetBrains Mono',monospace;color:var(--gold2);margin-right:6px}
+.opt h3 em{font:700 11px 'JetBrains Mono',monospace;font-style:normal;color:var(--jade);border:2px solid var(--jade);padding:1px 6px;margin-left:8px;vertical-align:2px;white-space:nowrap}
+.opt .about p{font-size:15px;color:var(--muted);margin:6px 0 0}
+.opt .about p b{color:var(--ink);font-weight:600}
+.acts{display:flex;gap:8px;flex:none}
+.pick{min-height:44px;padding:0 16px;font:600 15px Fraunces;background:var(--panel2);color:var(--ink);border:2px solid var(--line);cursor:pointer}
+.pick[aria-pressed=true]{background:var(--gold);color:#2a1a02;border-color:var(--k)}
+.states{display:flex;gap:16px;flex-wrap:wrap;align-items:flex-start}
+.cap{font:700 11px 'JetBrains Mono',monospace;color:var(--muted);text-transform:uppercase;letter-spacing:.1em;margin-bottom:5px}
+.cap.bad{color:var(--danger)}
+
+/* ---------- the Settled sheet, drawn ---------- */
+.sheet{width:380px;max-width:100%;background:#211c3d;border:2px solid #5a4fa0;box-shadow:0 0 0 2px var(--k),0 10px 30px #0008;padding:14px 18px 0;display:flex;flex-direction:column;align-items:center;gap:6px;overflow:hidden;position:relative}
+.sheet.cmp{width:300px;padding:9px 12px 0;gap:4px}
+.eyebrow{font:700 10.5px 'JetBrains Mono',monospace;color:var(--jade);letter-spacing:.14em;text-transform:uppercase}
+.cmp .eyebrow{font-size:9px}
+.who{display:flex;align-items:center;gap:8px}
+.who img{width:38px;height:38px;image-rendering:pixelated}
+.cmp .who img{width:28px;height:28px}
+.sent{font:800 10px 'JetBrains Mono',monospace;color:#bff5df;background:#2f9b77;border-radius:7px;padding:2px 6px;transform:rotate(-8deg);letter-spacing:.06em}
+.hd{font:800 24px/1.1 Fraunces;color:var(--gold2);text-align:center}
+.cmp .hd{font-size:18px}
+.rc{width:88%;background:var(--paper);color:#3a335c;border-radius:2px 2px 0 0;padding:8px 12px 6px;font:500 12px 'JetBrains Mono',monospace;margin-top:4px;-webkit-mask:linear-gradient(#000 55%,transparent);mask:linear-gradient(#000 55%,transparent);height:62px}
+.cmp .rc{height:44px;font-size:10px;padding:6px 9px}
+.rc .r{display:flex;justify-content:space-between}
+.rc .r:first-child{border-bottom:1.5px dashed #6b6288;padding-bottom:4px;margin-bottom:4px;font-weight:700;letter-spacing:.06em;color:#1e1838}
+.rc b{color:#1d6b4f}
+.sheet .gap{height:2px}
+.fold{font:600 11px 'JetBrains Mono',monospace;color:var(--muted);text-align:center}
+
+/* moon svg */
+.mn svg{display:block;width:100%;height:100%}
+.big{width:84px;height:84px;filter:drop-shadow(0 0 16px #e8b04a55)}
+.cmp .big{width:58px;height:58px}
+
+/* today */
+.dots{display:flex;gap:6px;justify-content:center;flex-wrap:wrap}
+.dots .g{display:flex;gap:2px}
+.dots i{width:7px;height:7px;border-radius:50%;background:#2c2650;border:1px solid #4a4180}
+.dots i.k{width:9px;height:9px;margin-top:-1px}
+.dots i.on{background:var(--gold);border-color:var(--gold2)}
+.mltext{font-size:13px;color:var(--muted)}
+.mltext b{font:700 13px 'JetBrains Mono',monospace;color:var(--gold2)}
+.cmp .mltext{font-size:11px}.cmp .mltext b{font-size:11px}
+.track8{width:100%}
+.track8 .tc{display:flex;justify-content:space-between;font:700 9.5px 'JetBrains Mono',monospace;color:var(--muted);text-transform:uppercase;letter-spacing:.08em;margin-bottom:4px}
+.track8 ol{list-style:none;display:grid;grid-template-columns:repeat(8,1fr);gap:5px;margin:0;padding:0}
+.track8 li{aspect-ratio:1}
+.hidden-note{width:100%;border:2px dashed var(--danger);color:var(--danger);font:700 10px 'JetBrains Mono',monospace;text-align:center;padding:5px;opacity:.85}
+
+/* A: eight moons */
+.m8{display:flex;gap:8px;align-items:center;justify-content:center}
+.m8 .mn{width:24px;height:24px}
+.m8 .mn.t{width:34px;height:34px;filter:drop-shadow(0 0 6px #e8b04a99)}
+.cmp .m8{gap:5px}.cmp .m8 .mn{width:18px;height:18px}.cmp .m8 .mn.t{width:26px;height:26px}
+.m8 .mn.fin{outline:1.5px dashed #e5533aaa;outline-offset:2px;border-radius:50%}
+.cnt{font:500 12px 'JetBrains Mono',monospace;color:var(--muted);text-align:center}
+.cnt b{color:var(--gold2)}
+.cmp .cnt{font-size:10px}
+
+/* B: phase ring */
+.ring{position:relative;width:128px;height:128px}
+.cmp .ring{width:92px;height:92px}
+.ring svg.r{position:absolute;inset:0;width:100%;height:100%}
+.ring .big{position:absolute;inset:22px;width:auto;height:auto}
+.cmp .ring .big{inset:16px}
+
+/* C: payment schedule on the receipt */
+.rc.sch{height:auto;-webkit-mask:none;mask:none;padding-bottom:10px}
+.rc .lbl{font:700 9.5px 'JetBrains Mono',monospace;color:#6b6288;letter-spacing:.08em;text-transform:uppercase;margin:2px 0 4px}
+.cmp .rc .lbl{font-size:8px}
+.boxes{display:grid;grid-template-columns:repeat(8,1fr);gap:3px}
+.boxes>span{height:26px;border:1.5px solid #b9ae92;border-radius:2px;display:flex;flex-direction:column;align-items:center;justify-content:center;font:700 9px 'JetBrains Mono',monospace;color:#9a9078;gap:2px}
+.boxes>span.p{border-color:#2f9b77;background:#dff1e6}
+.boxes>span.p em{font:800 7.5px/1 'JetBrains Mono',monospace;font-style:normal;color:#e9fff4;background:#2f9b77;border-radius:5px;padding:2px 3px;transform:rotate(-12deg)}
+.boxes>span.t{border:2px solid #b47a12;color:#7a5208;background:#fbf1d6}
+.boxes .pp{display:flex;gap:2px}.boxes .pp i{width:4px;height:4px;border-radius:50%;background:#d6ccb2}.boxes .pp i.d{background:#b47a12}
+.cmp .boxes{gap:2px}.cmp .boxes>span{height:20px;font-size:7.5px}.cmp .boxes>span.p em{font-size:6px;padding:1px 2px}.cmp .boxes .pp i{width:3px;height:3px}
+
+/* D: path */
+.path{position:relative;width:100%;height:70px}
+.cmp .path{height:50px}
+.path svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
+.path .star{position:absolute;transform:translate(-50%,-50%);font-size:11px;line-height:1}
+.path .mv{position:absolute;transform:translate(-50%,-50%);width:34px;height:34px;filter:drop-shadow(0 0 8px #e8b04aaa)}
+.cmp .path .mv{width:24px;height:24px}
+
+/* E: countdown */
+.cd{display:flex;align-items:center;gap:14px;justify-content:center}
+.cd .num{font:800 64px/1 Fraunces;color:var(--gold2);text-shadow:0 3px 0 #8a5a12}
+.cmp .cd .num{font-size:44px}
+.cd .w{font:600 15px/1.25 Fraunces;color:var(--ink)}
+.cd .w small{display:block;font:500 11px 'JetBrains Mono',monospace;color:var(--muted);margin-top:3px}
+.cmp .cd .w{font-size:12px}.cmp .cd .w small{font-size:9px}
+.seg{display:grid;grid-template-columns:repeat(8,1fr);gap:3px;width:100%}
+.seg i{height:7px;background:#2c2650;border:1px solid #4a4180;position:relative;overflow:hidden}
+.seg i.on{background:var(--gold);border-color:var(--gold2)}
+.seg i b{position:absolute;inset:0;background:var(--gold2);transform-origin:left}
+.cmp .seg i{height:5px}
+
+/* F: Collector trail */
+.trail{display:flex;align-items:center;width:100%}
+.trail .c{width:30px;height:30px;border-radius:50%;background:#14102a;border:1.5px solid var(--line);display:grid;place-items:center;position:relative;flex:none;color:#5b5291;font:700 12px 'JetBrains Mono',monospace}
+.trail .c img{width:26px;height:26px;image-rendering:pixelated;border-radius:50%}
+.trail .c.p img{filter:grayscale(.85) brightness(.7)}
+.trail .c.p::after{content:'✓';position:absolute;right:-4px;bottom:-4px;width:13px;height:13px;border-radius:50%;background:var(--jade);color:#06231a;font:800 9px/13px 'JetBrains Mono',monospace;text-align:center}
+.trail .c.t{width:40px;height:40px;border:2px solid var(--gold);box-shadow:0 0 12px #e8b04a66}
+.trail .c.t img{width:36px;height:36px}
+.trail .c.fin{border-color:var(--danger)}
+.trail .ln{height:2px;flex:1;background:var(--line);position:relative}
+.trail .ln.p{background:var(--jade)}
+.trail .ln .part{position:absolute;left:0;top:0;bottom:0;background:var(--gold)}
+.cmp .trail .c{width:21px;height:21px;font-size:9px}.cmp .trail .c img{width:18px;height:18px}.cmp .trail .c.t{width:28px;height:28px}.cmp .trail .c.t img{width:25px;height:25px}
+.cmp .trail .c.p::after{width:10px;height:10px;font-size:7px;line-height:10px;right:-3px;bottom:-3px}
+
+/* the beat: the new piece lands */
+.new{animation:pop .7s cubic-bezier(.3,1.6,.5,1) both;animation-delay:.25s}
+@keyframes pop{0%{transform:scale(.3);opacity:.2;filter:brightness(2.2)}60%{filter:brightness(1.6)}100%{transform:none;opacity:1}}
+.grow{animation:grow .8s ease-out both;animation-delay:.25s}
+@keyframes grow{from{transform:scaleX(0)}}
+.glide{animation:glide 1s cubic-bezier(.4,.1,.3,1) both;animation-delay:.2s}
+@keyframes glide{from{left:var(--from-x);top:var(--from-y)}}
+.flip{animation:flip .6s ease-in-out both;animation-delay:.35s;display:inline-block}
+@keyframes flip{0%{transform:rotateX(0)}50%{transform:rotateX(90deg)}100%{transform:rotateX(0)}}
+@media (prefers-reduced-motion:reduce){.new,.grow,.glide,.flip{animation:none}}
+
+.edge{font-size:13.5px;color:var(--muted);border-left:3px solid var(--line);padding-left:10px;margin:0}
+.edge b{color:var(--ink);font-weight:600}
+.picks textarea{width:100%;min-height:80px;background:var(--bg2);color:var(--ink);border:2px solid var(--line);font:15px Fraunces;padding:10px}
+.copyrow{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:6px;flex-wrap:wrap}
+footer{color:var(--muted);font-size:14px}
+</style>
+</head>
+<body>
+<header class="band"><div class="wrap">
+  <h1>Between rounds</h1>
+  <p class="lede">The Settled sheet between rounds is where you should feel the debt shrinking. Today it does that two different ways. After Dusk and Midnight it’s a moon over <b>24 tiny dots</b>, hard to read at a glance. After a Collector it’s a row of <b>eight moons</b>, but on the compact screen (a 13-inch Mac in full screen, a Steam Deck) that row is <b>hidden</b> to save room, so the biggest moment of a night shows no progress at all.</p>
+  <p class="muted">Each option below is one display used on both sheets, so a night reads the same way after every round. Each is shown after Midnight on Night 4, after that night’s Collector, and on the compact sheet. <b>Replay</b> plays the moment the new progress lands.</p>
+  <div style="margin-top:18px"><div class="states" id="today"></div></div>
+</div></header>
+
+<section class="band"><div class="wrap">
+  <h2>Six ways to show how far you’ve come</h2>
+  <p class="muted" style="max-width:72ch;margin-bottom:20px">Every option fits the compact sheet, so the track never has to be hidden.</p>
+  <div class="opts" id="opts"></div>
+</div></section>
+
+<section class="band sec picks"><div class="wrap">
+  <h2>Your pick</h2>
+  <div class="copyrow"><div id="summary" class="muted">Nothing picked yet.</div><button class="btn" id="copy">Copy picks</button></div>
+  <p class="muted" style="margin:14px 0 6px">Anything to change? (e.g. “A, but keep the big moon above it”)</p>
+  <textarea id="note" aria-label="Notes on your pick"></textarea>
+</div></section>
+
+<footer class="band sec"><div class="wrap">Debt to the Moon · between-round progress options · Collectors shown are examples; the run picks one each night, so the ones ahead stay unknown.</div></footer>
+
+<script>
+const ART={tax_man:'UklGRlQDAABXRUJQVlA4TEgDAAAv/8A/ELegOJKk5HDn5W+H/NODONgGAFgmtj1p6v/3kW0jSYqOmdm+J+/zD+5/Nf+BII4AAhABgAFEMMQY44QUBNOw+SHYmB+8G/wPIPMxgwkzaNdWz3Dra+5HiosXmYGWbdtuWslPWOkCipTpf1vvOJIIlXw/WCui/xNw//j/4/+P/z9xTA8vz9LuRm0P74G0u+xKQKN2m6/q5fBOHYAp7IEElFcp7NSzuoaTenloDbRqNm9OQDmVgFa9qpN6A35UgMc1aqU26qRmC6CagLLqoi7Aj7oCI3BWo3O4rVVPaqW26qTO6gI0agLKqhuwAGf1svm8edtVbdRT2ANRq5ZPCaiBTp3VBTirl0Ozy6GtGuWTms1qeTWpl6fPAMqvc/ga30AGkM1hGdWqV/VyeKe2h3dqdto8AhFAAsqns5pd1U49q2M4q+vhqiMwAI2aAUzqApRRjdqqnTqHK3B76hUwzFp1BHqgvEmbH5OARh2BNby9/LJ7Vhs1AY9Jm8uOBPRApw5A2r2vBhJwO3QNZ3U8fAHWzdtuwI9aA9vSoQMwqT2QgPJjBHqgUye1CdPufbM6qSPQbb4e3u0GiFZgW9yqTTiGk7oArVp+NGqrVmEXTuoIDEAVZq3aqZdDry/bqqfNlXpSe2Dc3APfQA3Mahmi2qinzd9Aqw7AFPZAdFX3XV9+W6OOYQ9U6tfmRp3UHig78gTsi2ugUVt1AEZgAFQ7Nbq+dKfWQL+7VRu1Br42t+qkpvD+8r//8hTWwLa8Uv+ENdADYziEZ7ULH9epWR8OYRNW6kmt1NPmP0ClTmoC7m/191+cgBrYdzq0UvtwAMZwAJrDe2AAeqBTW/UL+AN8AVWY5d9AVAMpvL/t3395CqPnrcJWHQ5X/Tq8Ck+7a6BRU3h/+7//8uysTk85AkPYh93h2XN2uwkbNQFlSwImdVYX4HH5uHkA+rc8AOVLAkZgASZ1fdklnN/mCDRqAu5vvRzIV+Av9eelb8Dy8lkNJOD+9suE9wtQ9uU3YAXKJcPs562vQFmUJyDK1823h68PvQHroZkPH4EsL1/yBETTS45P3z9tqyagfMkTML5s//Q+Zac2ajmTp3+k97/V338f/3/8//H/x/g=',fog:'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',ox:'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',ash:'UklGRvoDAABXRUJQVlA4TO0DAAAv/8A/ELegOJKk5AR3nryc/LMiAoJR0EaScnz3/AJI1ft38lEQAECRbZ5qfms8/1FnqU0ghSRzgjkW7OMS55d/RxWI2QqSSGNkfG9N/WWNrG7JvU1KHAKAgA0cDBAcSXKknPd3ePj/W/eqehbPjsRVRvQfEtu2gST56cVMLgGCtJ2b+b/9+Lr5z81/bv7zbzebZvVtsNonOVjtk2yBug79GIBZknvgAXhM8gK8Ai9AkjwAd0m2wCzJPMlg9V8A7oEX0WupZytjiRbAYE3/fP9eW761DgNPSfQGj0m8tQQGa/rn5/GeSz2KBusBuCSprX4KwBkY79Uzl9ZpsO6BNmv653v3nkUjEfn5q16H9Uv0TGW89ySq5y7dl/VckvQHvt8r1PlWzBmMyCC6E+2T6OzVLwGYJdEzVL/GauceqLkk8b34ksTPX7Mkg9Un2Sepe2m7pTltR/vy1ewl6pcArJLo3olyD9Q/aUPjAtgCD8DAJUmBqC8CsAV0zaTrJj07HbfmaueSRGNTq+0Mpv8BsAC0T+oVdA+13dM9VT1nqdkneUyiF6gtf89+ByJdZ9XeU5Jx+y16BR+bon1cL7BPMu6e0z9fd49FZy0/c3mvpt5L8c9da49VkuQBMJao3QKY/vla66yrucnKey9A+17LPTDwACga07aUxvecRC2ticZQP5PRx7gkUU/zqHOU0u75mevBqn7G0s9f7f+PMf3zPfzEvCtBdEii85LmSmvkr3AVq1XdR/38Va/p+h/+XUkLq3kSzaPOZW39eQnMSi2AbbOK5y6svLcE+hcAO+AkOgJXNRDtgFWSJaBWzQK4eq+SaAlozWrL59XXZyXS2NcitaZ/Prd3lWuRv8vJKkl2QNt8tgRWSdZJdoDGqHnzlq+JxmvitvLxqDX983n77c7q1CSti8axT7JOYvIsOlr5mK9qYOXr4uswWOr5vr1Oomuw6Z/P129PzdL8td0lSdpj1fcv1/XycbbXRL26B9f37DsArJKcgBEzlmid5AiYHIk0nnE18r11n6Sug4/Z51fXd94C8Ouyweo/6JykuanXXG0/aZ+rxvXtxvqU0r991STvAfQFPt7Snqo3GD9TtccxIs5mmZ4u8rOW33sdaL/C9M/nsXTfxM9K9TqqzfPrto+rWZL4Mx1jifz+i/9my7TP5/5uWvt+a73uqnO5T+L3T45AXTutU32B+tzFA1B/s22652s8f1Q/M3mw0hq09dDxZy4A9Zms8UrNrOr/O+tbJAmlZlZXeSulNQHw1PHV66m2ZzqTpO0brX2BL1iH0TLPRpRKkwA2pcbnuT/w/dXl4/M6gfPj6+Y/N/+5+c9/2gQA',ferryman:'UklGRloCAABXRUJQVlA4TE0CAAAv/8A/ELfAOJKkNnjvY+BFkS6pepDSYBsAQBK6G/QAt/ZcL+1UG8lW8j/uUgBDbP33QRuE5DL/EeeSAOqngD3c/xNwR0wThz/IcB5Ia71kQ9g9szpw0sH118fNt0xGVf2nEpsUjrYsBgmSJMltQ5gaSDh5Cvj/WzcW9I0Ijo6qiP5PwPrt/+89RjXnBdABb2oAuS4A1Ys6qK8qQI4LYFAv1bPaA60aQE6LzYN62VyrB1AEkMMCGNQf6qCeq8VZHdRtByCADgggf5UBqJ4fHqpHtWjVBjgAAay78fmvDOAAdMD40wEOQADr7nz+KwOYgWXzafOoBrDu1hywqJN6fnhSFzWvBTADd+CsXh4+AcWkBpDTbsCiXtQrcKsW5amazwKYgTtQXIHb5itQW9QOCCCXqRYX9Qa8bwa4Amf1BsxAHgtgBu7ACbgC7z+1uKgnYFE7IIAcpvprbsC2GzCqeWxSi0W9qFfgBLTqC3ACaku1A3JYGYDqHXhTO2AGRrWvvqmjWsxAAOtufP4rA7DaA5PaAbWjOlcDWHfn818ZQPH4DJyASQ1g3a3PfQGM6g24b74By+ZXNYCcNgPLwzw8qnntBtwfvgHL5hOQ1zqg/y1zWhmbm+qhGpvX3fr8tz2Ao9oAAay7Ow+Uee8FyH0dkPtGtVVzXwfkvlc19/VA7mvVvNcBR/VzvwbIe6P6qn7ud1Q/7+uABsh7qrnvBch9VvNeqzZAvgtAdVJb9agC5LgADsCkjmoPtGoDBJDjGuD4cJ4r46evu/n579v/X4wHAA==',weaver:'UklGRpQFAABXRUJQVlA4TIcFAAAv/8A/EL+gKJKkZsPd60gW0IA9rIMOtW0kKceYP+Xf4Pevl4JIUht6cYAV7CITkpn5DwAkIhGyMItIE+EiiGUpBUhRKUKNElOoAAIR+vS9v2qINdM+5dx23zBQkCRJkSRNc3UPw8L/v5rjkVm9gp0HZhH9d4NAbtjcjwqpLIOQZTvdv//29b///Mc534Y0j/l2Fb0DH6E34AI007yljuk5dFKPKsAFqH/gS6jxqj6qc5aM9U7NPPo1lHG1qzeg8Q48h+Yq30pdgC9qxrqfT99Dz6UW9aQ+ljoAuf6am9RrpnrtlH68qnWMX9TGo/qiPgMZ511oD7wB+1AzzU0yzq9q3Tu5Vx/VJ2DcVPuTObn5nD6pntRmmpfcqzt1UTNeOQfvwAW4V99LZa6uY/0Qqucp/ToDzTQX+QbkGusMbNUNcFRPar4h67CMX85D+lDMQ1f1fDSOajPd/vn12LJn+qCe1AOwAbZq8+EMvKqZa9PHZsra6txV5vCnkOqibtVmuv3z67Dlequ/rsocuwn167J6Dvrrs5dQ82MpdQHugDnAz2+7Qq0Uylx5VJtpqy5qHed6fVb3Ys5AvQZb1PS/mW7//Pz59hm4lKrj9lIq66xjKPdXjuoFKHospVSfQzUHYKvON74Bi5q2fEM/NrmXWufT7LHU66wLkOuzPXAG+j3bzN+Zo1U3wLzjS6kHNRnfT8k83Mi91MzHOT/36oO6De2BRa33bjJv79Q5yBuQ8SrWWqWyj5KxvQD1WYqXrjLHZl2VsT0DjRf1Vd0Ac4/63kTumzwBaXoZ1hkYo997TX8+ncMMZe9mDyS55pxvpK2OV107vXeVjyxq1mEZ78zV9bmLOldnvm5sQvOPRa3PWD939ajmfkvm2veuxs5jZ+2VfZmcy6NaU5+5mHOc1KSOTf9eRfOj8aL2+7B176X2K9dWubeSPZianToH+LnvWGatlTm4keup/IZK4wLUZB81e6j1+itzdp6tbH7X9N8w9zgAb0D2Su+A+h5F7qk2noA6v9Z7KXm/Km11zzXHkdRnzecd30qlbQ80duo7kOcp6xf066z0q/l9BjKHZ6/1DmimRc2zWvW3WOcbOd6sg+7V/j7IGWgcgOyVpn9FXRbK/uwpdFQ3QN7TzBfk/c2s5XZqfoPl9s/Pedbyi5q5NeeiPhtxUou7lqHmzxI6h47qq/op3qXugJN6r27V7LHk2HOPVzVz8O2fn6PHkrY3oB5vXYPl2qiOY+657IEDUN+5yDqrzt05Z42MbT/3p795BhPg9s/Pcc7qDPTj8KCmrc7DWYflG+r5qPdPiu8olEr/a9PY3k9+i22O8Q6M5cA8eznmU35nZad+6qMMaQ/kC/p11DpT/ub8Imuqmvyuej0fY/6+ASd1D+QjqulD1mEXYFHH/c/9l/6cZN9nfpF3pWvW2/JMZtZRn/JjVxnrutc6Po5G5tg6HhtgfrFTc81V92K26joyrqoZ0/7ZjfQtv71a0/dxjOy7zin6NU6jX1M1xv9/JWN9VLM+Gotl+pZ9lPVrrDoW84w6bhmn/rjreGROzPiOk+epMo+O0c/ddSzmGVlj1bXYeIxybzXJtdG68WQc15HzNg85quP0a6Rxat9Ux6n9qcc+xxiLXT+fjvdT+jEan8u6PzPGHTA+jrnFWJzHGHvB9ej7um7Mtc/zDdWx3Dfu4/VRve445gE/d+21LkeP8ePmccznOUd//2TdIz+Wvn/j9d6cY6xWGvdxLK7j8zfu/x0wZxk7a7kLjfnTZzzOaZtr9Mdc58t1j6z3c33NNX4XY95Rx/d6/ZLr9XPWzfM85Dqxud7ZyOvtocxP1sd0njNeN12v5poD/N5+Zbwum8+si+94vXX75/f8SNpu/Pz29b///Dc3AAA=',glutton:'UklGRpgFAABXRUJQVlA4TIsFAAAv/8A/ELegJACABI12lL8kmjvRdzCOJKnN3Y/8EyMDD0/vraQokqTmiAYwgn8Vp4F/zpn5j7XL+6b0GbohrysDqP6WtQ9woLCgsGjabKXlA3VHI39FUY0gtc/HCAcRAAQUJANFSZIkNRYgabh0cuz+/7f2RFU10iAz+h2ZEf2HxLaNJMl+ZlHtTgHBUenaef/99fm///iPbXzchOMZsU9fb8J8Hx7/+B18vQdfJF3BPympZWe7aTxIepfEp4xTfEg6gjvbk+2r7Ysk247xZHtTYtN0ktQ07yUdbTfT2ATj40HS1vZk+ySpz9/rLtp209e0TrYPkpppTOJD0rukvaRme5FEf+e2mb9vyma6SPqyvZfUTI9/3Kc8i7ZZnhWSOVezrb+NcS5G0+MfdyjegmdJ8QrUwRV+hok52BhEbDtJyuPtOWRcc32f6SzpJIk92XGHD0nsrTLfYrwVeO7i9zylaaXuvaSxB/ZY4xVy24ukyfZTyvbMOA7fxt/svxCTbZ7HPP6x7BViXEJOthsCX4fM94A1Wf3sZaa1xHGAZa+Q91sYE0+S/tjmPlxDcoU+k23n/g7qN3Bre7whnqUkJtv07wm8lHhOGfdkg94sONMB5pr5jnEP9vGPZa9AP3M+gn1X6uAMZayVsTn3ZTyHHb/LFLLpiPsv4w17STG+bOe5VZyD8TuKN5BzGtwzoq59Z5uaWe9Rb9PH+musof4nee/1aPutzNh0CTmrzcCmK9d7kBSbxgGW1W/NcyjmT/Q356TfuskcjjE03jeerdT1cs/GG7YlxjUU8623mzH/PpNgrtYXtyfbYw+1XsqX7Ri3WYC929uCPhhzCO5HKZH11M9B/wKvtscZZn4NyXj7kpJ3Jdwu76qd1e4l9f8J934MYHkzF/m5Ce9R4rwk5yL6/MbaKT975TxW3cT4T4072830+MfPt7HnWrtfJZ+ffLLdtDXT0XbuN/ZranNY8f7leydJ3KtYI03jCu+S8nmLa4nx91RNA/swu5Cz+SnwBMameP9eJO0lUXMtTjPmswczzpDMS6Rk7jTrxYb8DLmzTXCesvZ9RbxPtXlN5n3jDPV5qXzuij2ZrzJZd51CfoaUJGqjbWe7bnq1Pb5QM8U+yGeuP23XwbmJ4L7mlOzvMi4zVjctec025sCciDlT/q0F66SZqYtNf35+S1ttr6jrRVL8vgMM3aS/GUttO35Kn2lKGddrksT3inu43J/8/PWxj5//zVUOzmHFfn4OSV9RE31Vj8dBzQUG7wQ+S4q/v2Ie9i5pfOEgKbfxvWP/NA1PthuaBkkq7EXK2dlKyKNt+jfWTzCW5/evjC28S6ovwBgZx1jiyfYK3Nh+AWv7Eeuw7aZlJelZUrwfjMv89mocYJkLMIdqpiRmgjOEpE9XKZvmmpa1JMZbvg/PaOK718YYjrb7wB4qaySaGGcZP28D6o7vbpIkvudk+13SOMCyFqghN7GGeg7Je9R2JebfdVE7v61gTcd3jP//yjjAsu5fyhGbeD7K+mstaSVpLSnvxSTxOORKEsHvrNmb5Tnr2MCyzmCI/Jk0sdZiDbVKads1PfEzeTaT11tjD/UF4r4ofcd4yzjcB/ZcGW/5DlzhaHtMYPn/gyHPvSQpjsFJHA4Z91h4LsseS/wOeb01JrDsHmyt/mJMZsxkb7Y2exH/j5b4Hkdq2Nl+lzRWsLxZzFPKJG7elPkMdt5rGQ+4LzVY3ZTr6tfHPchtj3/cJ9POdt1UyLu6GMfoWp/l8Y/7bCrkVGXmWvPfnTdusMy57P6nqIu8YyX+3ZnjE5IU/95axuG8J9NfczHPivur4wH38XfIvkuK71tIcrKUnLt+B+PfXj0GcN+fEuxDmX2/OX0c4PfZh34/P+Dx6/N///Hf3BAA',moon_herself:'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'};
+const GRIN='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';
+const ORDER=['tax_man','fog','ox','ferryman','ash','weaver','glutton','moon_herself'];
+const NAMES={tax_man:'The Tax Man',fog:'The Fog',ox:'The Ox',ash:'The Ash Widow',ferryman:'The Ferryman',weaver:'The Weaver',glutton:'The Glutton',moon_herself:'The Moon Herself'};
+const ROMAN=['I','II','III','IV','V','VI','VII','VIII'];
+// s.paid: rounds paid after this sheet (0..24); s.boss: the Collector's sheet.
+const STATES=[
+  {k:'After Midnight · Night 4',night:4,hour:1,paid:11},
+  {k:'After the Collector · Night 4',night:4,hour:2,paid:12,boss:true},
+  {k:'Compact · after the Collector',night:4,hour:2,paid:12,boss:true,cmp:true},
+];
+let uid=0;
+const img=id=>`<img src="data:image/webp;base64,${ART[id]}" alt="">`;
+function lit(f){if(f<=0)return'';if(f>=.999)return'M50 10A40 40 0 1 1 50 90A40 40 0 1 1 50 10Z';const rx=Math.abs(1-2*f)*40;return`M50 10A40 40 0 0 1 50 90A${rx.toFixed(2)} 40 0 0 ${f<.5?0:1} 50 10Z`}
+function moon(f,{face=false,dim=false}={}){const id='m'+(uid++);return`<svg viewBox="0 0 100 100" aria-hidden="true"><defs><clipPath id="${id}"><path d="${lit(f)}"/></clipPath></defs><circle cx="50" cy="50" r="40" fill="#14102a" stroke="#4a4180" stroke-width="5"/>${face?`<image href="data:image/webp;base64,${GRIN}" x="9" y="9" width="82" height="82" opacity=".16"/>`:''}${f>0?(face?`<g clip-path="url(#${id})"><image href="data:image/webp;base64,${GRIN}" x="9" y="9" width="82" height="82"/></g>`:`<path d="${lit(f)}" fill="#e8b04a"/>`):''}</svg>`}
+const nightF=(s,n)=>{const r=s.paid-(n-1)*3;return Math.max(0,Math.min(3,r))/3};
+const left=s=>8-Math.floor(s.paid/3);
+
+function sheet(s,mid,opt={}){
+  const id=ORDER[s.night-1];
+  const head=s.boss?`<div class="eyebrow">Night ${s.night} of 8 · Collector paid</div><div class="who">${img(id)}<span class="sent">SENT HOME</span></div><div class="hd">${NAMES[id]}</div>${s.cmp?'':'<div class="fold">“I pole back to the far bank…”</div>'}`:`<div class="hd">Midnight Settled</div>`;
+  const rc=opt.rc?opt.rc(s):`<div class="rc"><div class="r"><span>NIGHT MARKET</span><span>No. 04${s.hour+1}00</span></div><div class="r"><span>Debt paid</span><b>1,800 of 1,800</b></div></div>`;
+  return`<div><div class="cap ${opt.bad?'bad':''}">${s.k}${opt.bad?' · today: hidden':''}</div><div class="sheet ${s.cmp?'cmp':''}">${s.boss?head+mid:mid+head}${rc}</div></div>`;
+}
+
+// ---- today
+function today(s){
+  if(!s.boss){const g=ROMAN.map((_,n)=>`<span class="g">${[0,1,2].map(h=>{const i=n*3+h+1;return`<i class="${h===2?'k ':''}${i<=s.paid?'on':''}"></i>`}).join('')}</span>`).join('');
+    return`<div class="mn big">${moon(s.paid/24,{face:true})}</div><div class="mltext"><b>${s.paid} of 24</b> rounds repaid to the Moon</div><div class="dots">${g}</div>`}
+  if(s.cmp)return`<div class="hidden-note">the eight-night track is hidden here</div>`;
+  return`<div class="track8"><div class="tc"><span>The eight nights</span><span>${s.night} paid</span></div><ol>${ROMAN.map((_,i)=>`<li class="mn">${moon(i<s.night?1:0)}</li>`).join('')}</ol></div>`;
+}
+document.getElementById('today').innerHTML=STATES.map(s=>{const o={bad:s.cmp};return sheet({...s,k:'Today · '+s.k},today(s),o)}).join('');
+
+const OPTS=[
+{id:'A',t:'Eight moons, both sheets',sug:true,
+ d:'One <b>row of eight moons</b> on every Settled sheet. A paid night is a full moon; tonight’s moon <b>fills a third with each round</b> (crescent after Dusk, half after Midnight, full when the Collector goes home); nights ahead are dark. The new third <b>pops in</b> as the sheet opens. One line underneath: “Night 4 · 4 nights to go”. Replaces both the 24 dots and the separate Collector track, and it is short enough to stay on the compact sheet. The big moon above it goes, since the row says the same thing.',
+ edge:'<b>Night 8:</b> the last moon has a red dashed ring until it fills. <b>Reckoning:</b> a ninth red moon appears after the eighth. <b>Endless:</b> the row shows the current eight nights, and the line says “Night 11 · endless”.',
+ mid:s=>`<div class="m8">${ROMAN.map((_,i)=>{const n=i+1,f=nightF(s,n),t=n===s.night;return`<span class="mn ${t?'t new':''} ${n===8?'fin':''}">${moon(f,{face:t})}</span>`}).join('')}</div><div class="cnt">${s.boss?`Night <b>${s.night}</b> paid in full`:`Night <b>${s.night}</b> · Midnight paid`} · ${left(s)} ${left(s)===1?'night':'nights'} to go</div>`},
+{id:'B',t:'Phase ring',
+ d:'Keep <b>the big moon</b> (it fills as the debt is paid, which players already know) and wrap it in <b>a ring of 24 ticks</b>: eight arcs of three, the Collector’s tick in each a little longer. Paid ticks are gold, and the new one <b>lights up</b> as the sheet opens. The night’s arc is outlined so you can find “tonight” on the ring. One picture instead of a moon plus a line of dots, and it shrinks well.',
+ edge:'<b>Reckoning:</b> the ring turns red and its three ticks are the three Reckoning rounds. <b>Endless:</b> the ring resets each eight nights with a small “×2” under the moon.',
+ mid:s=>{const R=58,cx=64,cy=64;let t='';for(let i=0;i<24;i++){const night=Math.floor(i/3),h=i%3;const a0=-Math.PI/2+(i/24)*Math.PI*2+0.07+(h===0?0.06:0),a1=-Math.PI/2+((i+1)/24)*Math.PI*2-0.07-(h===2?0.06:0);const r=h===2?R:R-2,w=h===2?7:5;const on=i<s.paid,isNew=i===s.paid-1;const p=`M${cx+r*Math.cos(a0)} ${cy+r*Math.sin(a0)}A${r} ${r} 0 0 1 ${cx+r*Math.cos(a1)} ${cy+r*Math.sin(a1)}`;t+=`<path d="${p}" stroke="${on?(isNew?'#ffd98a':'#e8b04a'):'#2c2650'}" stroke-width="${w}" fill="none" ${isNew?'class="new" style="transform-origin:64px 64px"':''}/>`;}
+  const n0=-Math.PI/2+((s.night-1)/8)*Math.PI*2+0.02,n1=-Math.PI/2+(s.night/8)*Math.PI*2-0.02,rr=R+7;t+=`<path d="M${cx+rr*Math.cos(n0)} ${cy+rr*Math.sin(n0)}A${rr} ${rr} 0 0 1 ${cx+rr*Math.cos(n1)} ${cy+rr*Math.sin(n1)}" stroke="#ffd98a" stroke-width="1.5" fill="none" opacity=".7"/>`;
+  return`<div class="ring"><svg class="r" viewBox="0 0 128 128">${t}</svg><div class="mn big">${moon(s.paid/24,{face:true})}</div></div><div class="cnt"><b>${s.paid} of 24</b> rounds repaid</div>`}},
+{id:'C',t:'Payment schedule on the receipt',
+ d:'Put the progress <b>on the receipt itself</b>, as a payment schedule printed under the header: eight boxes, I to VIII. Paid nights carry the small green <b>PAID</b> stamp; tonight’s box shows its rounds as three dots, and after the Collector it gets its stamp <b>at the same moment as the receipt’s big stamp</b>. No extra element above the heading, so the sheet gets shorter, and it fits the compact sheet without change.',
+ edge:'<b>Reckoning:</b> the schedule gets a ninth box, “Moon”, in red. <b>Endless:</b> “Page 2 · IX to XVI”.',
+ mid:()=>'',
+ rc:s=>`<div class="rc sch"><div class="r"><span>NIGHT MARKET</span><span>No. 04${s.hour+1}00</span></div><div class="lbl">Schedule of payments</div><div class="boxes">${ROMAN.map((r,i)=>{const n=i+1;if(n<s.night||(n===s.night&&s.boss))return`<span class="p ${n===s.night?'new':''}"><em>PAID</em></span>`;if(n===s.night)return`<span class="t">${r}<span class="pp">${[0,1,2].map(h=>`<i class="${h<=s.hour?'d':''} ${h===s.hour?'new':''}"></i>`).join('')}</span></span>`;return`<span>${r}</span>`}).join('')}</div><div class="r" style="border:0;margin-top:6px;font-weight:500;letter-spacing:0;padding:0;color:#3a335c"><span>Debt paid</span><b>1,800 of 1,800</b></div></div>`},
+{id:'D',t:'The Moon’s path',
+ d:'A shallow <b>arc of eight stars</b> across the top of the sheet, from the first night to the last. The moon <b>glides along it</b> as the sheet opens: a third of the way to the next star after each round, and onto the next star when the Collector goes home. The trail behind it is gold. It turns progress into a small journey and gives the sheet a bit of scenery.',
+ edge:'<b>Night 8:</b> the last star is a red ✦. <b>Reckoning:</b> the moon sinks below the horizon past the last star and turns red. <b>Endless:</b> the arc starts again with “×2”.',
+ mid:s=>{const H=60;const pts=ROMAN.map((_,i)=>[4+i*(92/7),H-8-Math.sin(Math.PI*(i/7))*40]);const at=p=>{const k=Math.min(7,p/3),i=Math.floor(k),f=k-i;const a=pts[i],b=pts[Math.min(7,i+1)];return[a[0]+(b[0]-a[0])*f,a[1]+(b[1]-a[1])*f]};const cur=at(s.paid-1),prev=at(s.paid-2);const path=pts.map((p,i)=>(i?'L':'M')+p[0]+' '+p[1]).join('');
+  const done=[...pts.filter((_,i)=>i*3<=s.paid-1),cur].map((p,i)=>(i?'L':'M')+p[0]+' '+p[1]).join('');
+  return`<div class="path"><svg viewBox="0 0 100 ${H}" preserveAspectRatio="none" aria-hidden="true"><path d="${path}" fill="none" stroke="#3b3466" stroke-width="1" stroke-dasharray="1.5 2" vector-effect="non-scaling-stroke"/><path d="${done}" fill="none" stroke="#e8b04a" stroke-width="2" vector-effect="non-scaling-stroke"/></svg>${pts.map((p,i)=>`<span class="star" style="left:${p[0]}%;top:${p[1]/H*100}%;color:${i===7?'#e5533a':i*3<s.paid?'#ffd98a':'#5b5291'};font-size:${i===7?14:11}px">${i===7?'✦':'✧'}</span>`).join('')}<span class="mv mn glide" style="left:${cur[0]}%;top:${cur[1]/H*100}%;--from-x:${prev[0]}%;--from-y:${prev[1]/H*100}%">${moon(1,{face:true})}</span></div><div class="cnt">${left(s)} ${left(s)===1?'night':'nights'} to go</div>`}},
+{id:'E',t:'Countdown',
+ d:'Say it plainly: a <b>big number of nights still owed</b>, with a thin bar of eight segments under it. Each round fills a third of tonight’s segment; when the Collector goes home the number <b>flips down</b> (5 → 4). The most direct option and the easiest to read from across the room; it leans on the debt rather than the moon.',
+ edge:'<b>Night 8:</b> “1 night owed” in red. <b>Reckoning:</b> the number becomes “The Reckoning” in red. <b>Endless:</b> it counts up instead: “Night 11 survived”.',
+ mid:s=>{const owed=left(s);return`<div class="cd"><span class="num"><span class="${s.boss?'flip':''}">${owed}</span></span><span class="w">${owed===1?'night':'nights'} still owed<small>${s.boss?`Night ${s.night} paid in full`:`Night ${s.night} · Midnight paid`}</small></span></div><div class="seg">${ROMAN.map((_,i)=>{const n=i+1,f=nightF(s,n);return f>=1&&!(n===s.night&&s.boss)?'<i class="on"></i>':(n===s.night?`<i><b class="grow" style="transform:scaleX(${f})"></b></i>`:'<i></i>')}).join('')}</div>`}},
+{id:'F',t:'Collector trail',
+ d:'A <b>trail of the Collectors</b>: the ones you have sent home are greyed with a green tick, tonight’s is ringed in gold, the nights ahead are “?” (they are chosen as you go). After each round <b>the line to tonight’s Collector fills a third</b>; after the Collector, their portrait gets its tick. It makes the run read as a cast of characters you are working through, and on the Collector’s sheet it sits right under their “Sent home” portrait.',
+ edge:'<b>Night 8:</b> the last stop is ringed in red. <b>Reckoning:</b> a ninth stop, the Moon. <b>Endless:</b> the trail scrolls to show the last seven and tonight.',
+ mid:s=>{let h='';ORDER.forEach((id,i)=>{const n=i+1;if(i){const lf=n<s.night?1:n===s.night?nightF(s,n)*.999:0;h+=`<span class="ln ${n<s.night?'p':''}">${n===s.night?`<span class="part grow" style="width:${(s.boss?1:nightF(s,n))*100}%;${s.boss?'background:var(--jade)':''}"></span>`:''}</span>`}const cls=n<s.night||(n===s.night&&s.boss)?'p':n===s.night?'t':'';h+=`<span class="c ${cls} ${n===s.night?'new':''} ${n===8?'fin':''}">${n<=s.night?img(id):'?'}</span>`});return`<div class="trail">${h}</div><div class="cnt">${left(s)} ${left(s)===1?'Collector':'Collectors'} to go</div>`}},
+];
+
+const KEY='dttm-between-rounds-picks';
+let st={};try{st=JSON.parse(localStorage.getItem(KEY)||'{}')}catch(e){}
+function save(){try{localStorage.setItem(KEY,JSON.stringify(st))}catch(e){}}
+function optHtml(o){return`<article class="opt n ${st.pick===o.id?'picked':''}" data-o="${o.id}"><div class="opt-head"><div class="about"><h3><span>${o.id}</span>${o.t}${o.sug?'<em>suggested</em>':''}</h3><p>${o.d}</p></div><div class="acts"><button class="ghost" data-replay="${o.id}">Replay</button><button class="pick" data-p="${o.id}" aria-pressed="${st.pick===o.id}">${st.pick===o.id?'Picked':'Pick '+o.id}</button></div></div><div class="states">${STATES.map(s=>sheet(s,o.mid(s),{rc:o.rc})).join('')}</div><p class="edge">${o.edge}</p></article>`}
+function render(){
+  document.getElementById('opts').innerHTML=OPTS.map(optHtml).join('');
+  const o=OPTS.find(o=>o.id===st.pick);
+  document.getElementById('summary').textContent=o?`Picked ${o.id}: ${o.t}`:'Nothing picked yet.';
+}
+document.addEventListener('click',e=>{
+  const r=e.target.closest('[data-replay]');
+  if(r){const el=document.querySelector(`[data-o="${r.dataset.replay}"]`);const o=OPTS.find(o=>o.id===r.dataset.replay);el.outerHTML=optHtml(o);return}
+  const b=e.target.closest('[data-p]');if(b){st.pick=st.pick===b.dataset.p?null:b.dataset.p;save();render();}
+});
+const note=document.getElementById('note');note.value=st.note||'';note.addEventListener('input',()=>{st.note=note.value;save()});
+document.getElementById('copy').addEventListener('click',async()=>{const o=OPTS.find(o=>o.id===st.pick);const txt=`Between-rounds progress pick\nThe display: ${o?`${o.id}: ${o.t}`:'(none)'}${st.note?`\nNotes: ${st.note}`:''}`;try{await navigator.clipboard.writeText(txt);document.getElementById('copy').textContent='Copied'}catch(e){document.getElementById('copy').textContent='Copy failed'}setTimeout(()=>document.getElementById('copy').textContent='Copy picks',1500)});
+render();
+</script>
+</body>
+</html>

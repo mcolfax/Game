@@ -52,6 +52,16 @@
   ],
   "artifacts": [
     {
+      "title": "Between rounds: how far the debt has come",
+      "slug": "413023b8-4b3c-42c4-8fb7-abbbe0942540",
+      "url": "https://claude.ai/artifact/93tBcyY7MbmqL4SHeaH5GT",
+      "date": "2026-12-09",
+      "area": "look",
+      "kind": "page",
+      "about": "Six designs for the progress display on the between-round Settled sheet (eight moons, a phase ring, a payment schedule on the receipt, the moon's path, a countdown, a Collector trail), each after a round, after a Collector and on the compact sheet where today's track is hidden.",
+      "repo": "docs/design/between-rounds.html"
+    },
+    {
       "title": "Eight nights: the night counter",
       "slug": "85f049f6-9e26-46cf-a1d4-f2d88c3c10a0",
       "url": "https://claude.ai/artifact/HYHFQvwZpFDU4X23u2VpmV",
@@ -59,7 +69,8 @@
       "area": "look",
       "kind": "page",
       "about": "Six redesigns of the nights-paid and nights-left display in the round card (eight moons, a Collector trail, a PAID ledger, a sky arc, candles, a string of 24 lanterns), each at Night 1, 4 and 8 and in the compact layout.",
-      "repo": "docs/design/night-counter.html"
+      "repo": "docs/design/night-counter.html",
+      "outcome": "Dropped: the round card's night counter stays as it is; the between-round sheet was the target (see \"Between rounds\")."
     },
     {
       "title": "The way home: top-left button",
