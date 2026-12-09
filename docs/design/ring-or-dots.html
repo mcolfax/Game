@@ -1,0 +1,223 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Ring or dots: the payout sheet</title>
+<meta name="claude:search" content="A side-by-side comparison for a pixel-art roguelike's between-round payout sheet: the new ring of eight arcs around the moon versus the original moon over 24 round dots, redrawn as circles with three fill animations to choose from (fill and pulse, pop, coin drop), each after a round and after a Collector, at full size and compact, with replay. Dark indigo and gold.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,600;9..144,800&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: the game's own pitch board: wry, exact, short.
+   IDEA: a straight comparison, in motion: the ring as built against the dots the sheet had, now round and animated.
+   PICTURE: the payout sheet drawn twice, side by side, playing its opening beat (coins in, the moon fills, the new
+   progress lands); the receipt below is cut off since it is the same in both.
+   COLOUR and TYPE: the game's tokens; Fraunces + JetBrains Mono. */
+:root{color-scheme:dark;--bg:#0e0c1d;--bg2:#17142c;--panel:#1f1a39;--panel2:#282247;--line:#3b3466;--ink:#efe6d2;--muted:#9b94b9;--gold:#e8b04a;--gold2:#ffd98a;--k:#06040e;--danger:#e5533a;--jade:#4cc7a0;--paper:#f4ecd8}
+:root[data-theme=light],:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Fraunces,Georgia,serif;overflow-x:clip}
+.band{padding:clamp(24px,3.5vw,44px) max(5vw,16px)}
+.wrap{max-width:1240px;margin:0 auto}
+h1{font-size:clamp(32px,5vw,50px);line-height:1.05;margin:0 0 12px;font-weight:800;text-wrap:balance}
+h2{font-size:clamp(22px,3vw,30px);line-height:1.1;margin:0 0 6px}
+p{margin:0 0 10px}
+.lede{font-size:18px;max-width:72ch}
+.muted{color:var(--muted)}
+header.band{background:linear-gradient(#0b0a1f,#141238 70%,var(--bg));border-bottom:2px solid var(--line)}
+.btn{font:700 14px/1 'JetBrains Mono',monospace;min-height:44px;padding:0 18px;background:var(--gold);color:#1a1530;border:2px solid var(--k);box-shadow:0 4px 0 #8a5a12;cursor:pointer}
+.btn:active{transform:translateY(4px);box-shadow:none}
+button:focus-visible,textarea:focus-visible{outline:3px solid var(--gold2);outline-offset:3px}
+.seg{display:inline-flex;border:2px solid var(--line)}
+.seg button{min-height:44px;padding:0 14px;font:600 14px Fraunces;background:var(--panel2);color:var(--ink);border:0;cursor:pointer}
+.seg button+button{border-left:2px solid var(--line)}
+.seg button[aria-pressed=true]{background:var(--gold);color:#2a1a02}
+.controls{display:flex;gap:14px;flex-wrap:wrap;align-items:center;margin-top:16px}
+.controls .lbl{font:700 11px 'JetBrains Mono',monospace;color:var(--muted);text-transform:uppercase;letter-spacing:.1em;margin-right:6px}
+.sec{border-top:2px solid var(--line)}
+.cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,480px),1fr));gap:20px}
+.col{background:var(--panel);border:2px solid var(--k);box-shadow:inset 2px 2px 0 #ffffff10,0 4px 0 var(--k);padding:16px}
+.col.picked{outline:3px solid var(--gold);outline-offset:-3px}
+.col-head{display:flex;justify-content:space-between;align-items:start;gap:10px;margin-bottom:10px}
+.col h3{font-size:21px;margin:0}
+.col h3 span{font:700 13px 'JetBrains Mono',monospace;color:var(--gold2);margin-right:6px}
+.col .about{font-size:14.5px;color:var(--muted);margin:4px 0 0}
+.pick{min-height:44px;padding:0 16px;font:600 15px Fraunces;background:var(--panel2);color:var(--ink);border:2px solid var(--line);cursor:pointer;flex:none}
+.pick[aria-pressed=true]{background:var(--gold);color:#2a1a02;border-color:var(--k)}
+.pair{display:flex;gap:14px;flex-wrap:wrap;justify-content:center}
+.cap{font:700 11px 'JetBrains Mono',monospace;color:var(--muted);text-transform:uppercase;letter-spacing:.1em;margin-bottom:5px}
+
+/* ---------- the payout sheet, drawn ---------- */
+.sheet{width:420px;max-width:100%;background:#211c3d;border:2px solid #5a4fa0;box-shadow:0 0 0 2px var(--k),0 10px 30px #0008;padding:16px 18px 0;display:flex;flex-direction:column;align-items:center;gap:6px;overflow:hidden;position:relative}
+.small .sheet{width:270px;padding:10px 12px 0;gap:4px}
+.eyebrow{font:700 10px 'JetBrains Mono',monospace;color:#8fd9b0;letter-spacing:.16em;text-transform:uppercase}
+.small .eyebrow{font-size:8.5px}
+.head{display:flex;align-items:center;justify-content:center;gap:46px;position:relative}
+.small .head{gap:40px}
+.pic{position:relative;width:64px;height:64px;border:1px solid #4cc7a077;border-radius:10px;background:#1c2a32;display:grid;place-items:center}
+.small .pic{width:52px;height:52px}
+.pic img{width:56px;height:56px;image-rendering:pixelated;filter:grayscale(.7) brightness(.78)}
+.small .pic img{width:44px;height:44px}
+.stamp{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%) rotate(-12deg);font:800 15px 'Fraunces';letter-spacing:.1em;color:#8fe6c3;border:3px solid #4cc7a0;padding:1px 8px;background:#0e2a22cc;white-space:nowrap;border-radius:5px}
+.small .stamp{font-size:12px;padding:0 6px}
+.hd{font:800 23px/1.1 Fraunces;color:var(--gold2);text-align:center}
+.small .hd{font-size:18px}
+.say{font:italic 14px/1.3 Fraunces;color:var(--ink);text-align:center;margin:0}
+.small .say{font-size:12px}
+.rc{width:88%;background:var(--paper);color:#3a335c;padding:8px 12px 6px;font:500 12px 'JetBrains Mono',monospace;margin-top:6px;-webkit-mask:linear-gradient(#000 50%,transparent);mask:linear-gradient(#000 50%,transparent);height:64px}
+.small .rc{height:46px;font-size:10px;padding:6px 9px}
+.rc .r{display:flex;justify-content:space-between}
+.rc .r:first-child{border-bottom:1.5px dashed #6b6288;padding-bottom:4px;margin-bottom:4px;font-weight:700;letter-spacing:.06em;color:#1e1838}
+.rc b{color:#1d6b4f}
+
+/* the moon */
+.mn svg{display:block;width:100%;height:100%;overflow:visible}
+.ledger{display:flex;flex-direction:column;align-items:center;gap:6px}
+.moonbox{position:relative;width:92px;height:92px;filter:drop-shadow(0 0 18px #e8b04a44);transition:filter .6s}
+.small .moonbox{width:66px;height:66px}
+.moonbox.glow{filter:drop-shadow(0 0 30px #ffd98acc)}
+.moonbox.pulse{animation:mpulse .7s ease-out}
+@keyframes mpulse{40%{transform:scale(1.08)}}
+.mltext{font-size:13.5px;color:var(--muted)}
+.mltext b{font:700 13.5px 'JetBrains Mono',monospace;color:var(--gold2)}
+.small .mltext,.small .mltext b{font-size:11px}
+
+/* ring (as built) */
+.ringbox{position:relative;width:124px;height:124px}
+.small .ringbox{width:96px;height:96px}
+.head .ringbox{width:72px;height:72px}
+.ringbox>svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
+.ringbox path{fill:none;stroke-width:6}
+.ringbox .tr{stroke:#2f2858}.ringbox .tr.last{stroke:#4a2240}
+.ringbox .pd{stroke:var(--gold)}
+.ringbox .nw{stroke:var(--gold2);stroke-dasharray:1;stroke-dashoffset:1}
+.ringbox.go .nw{stroke-dashoffset:0;transition:stroke-dashoffset .9s cubic-bezier(.2,.7,.3,1);filter:drop-shadow(0 0 4px #ffd98a)}
+.ringbox .moonbox{position:absolute;inset:14.5%;width:auto;height:auto}
+
+/* dots, now round */
+.dots{display:flex;gap:7px;justify-content:center;flex-wrap:wrap;align-items:center}
+.small .dots{gap:5px}
+.dots .g{display:flex;gap:3px;align-items:center}
+.small .dots .g{gap:2px}
+.dots i{position:relative;width:8px;height:8px;border-radius:50%;background:#2c2650;border:1px solid #4a4180;overflow:visible;flex:none}
+.dots i.k{width:11px;height:11px}
+.small .dots i{width:6px;height:6px}.small .dots i.k{width:8px;height:8px}
+.dots i.on{background:var(--gold);border-color:var(--gold2)}
+.dots i .fl{position:absolute;inset:0;border-radius:50%;background:var(--gold2);transform:scale(0);opacity:0}
+.dots i .rg{position:absolute;inset:-1px;border-radius:50%;border:1.5px solid var(--gold2);opacity:0}
+.dots i .cn{position:absolute;left:50%;top:50%;width:7px;height:7px;margin:-3.5px 0 0 -3.5px;border-radius:50%;background:radial-gradient(circle at 35% 35%,#fff3c9,#e8b04a 60%,#b47a12);opacity:0}
+/* 1: fill and pulse: the dot fills from the middle out, then one ring of light spreads from it */
+.anim-fill .go .dots i.new .fl{animation:fillin .45s cubic-bezier(.3,1.3,.5,1) forwards}
+.anim-fill .go .dots i.new .rg{animation:ring .7s ease-out .4s forwards}
+@keyframes fillin{from{transform:scale(0);opacity:1}to{transform:scale(1);opacity:1}}
+@keyframes ring{0%{transform:scale(1);opacity:.9}100%{transform:scale(3.2);opacity:0}}
+/* 2: pop: today's bounce, made bigger and with a glow */
+.anim-pop .go .dots i.new .fl{animation:pop .6s cubic-bezier(.3,1.6,.5,1) forwards}
+@keyframes pop{0%{transform:scale(.3);opacity:1}60%{transform:scale(2);opacity:1;box-shadow:0 0 10px #ffd98a}100%{transform:scale(1);opacity:1;box-shadow:0 0 6px #ffd98a}}
+/* 3: coin drop: a coin falls from the moon into the dot, which then fills with a small bounce */
+.anim-coin .go .dots i.new .cn{animation:drop .55s cubic-bezier(.5,0,.8,.6) forwards}
+.anim-coin .go .dots i.new .fl{animation:fillin .35s cubic-bezier(.3,1.6,.5,1) .55s forwards}
+.anim-coin .go .dots i.new{animation:bump .35s ease-out .55s}
+@keyframes drop{0%{transform:translate(var(--cx),var(--cy)) scale(1.4);opacity:0}15%{opacity:1}100%{transform:none;opacity:0}}
+@keyframes bump{50%{transform:translateY(2px) scale(1.25,.8)}}
+/* the rest of tonight's dots ripple once after the new one lands, left to right */
+.go .dots i.on.tn{animation:ripple .5s ease-out both;animation-delay:calc(1.1s + var(--j) * 70ms)}
+@keyframes ripple{50%{filter:brightness(1.7);transform:scale(1.3)}}
+@media (prefers-reduced-motion:reduce){.go *{animation:none!important;transition:none!important}.dots i.new .fl{transform:none;opacity:1}}
+
+.notes{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:12px;margin-top:12px}
+.notes div{font-size:14px;color:var(--muted);border-left:3px solid var(--line);padding-left:10px}
+.notes b{color:var(--ink);font-weight:600}
+.picks textarea{width:100%;min-height:80px;background:var(--bg2);color:var(--ink);border:2px solid var(--line);font:15px Fraunces;padding:10px}
+.copyrow{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:6px;flex-wrap:wrap}
+footer{color:var(--muted);font-size:14px}
+</style>
+</head>
+<body class="anim-fill">
+<header class="band"><div class="wrap">
+  <h1>Ring or dots</h1>
+  <p class="lede">The payout sheet between rounds, two ways. On the left, <b>the ring</b> as it is built on the branch now. On the right, the sheet <b>as it was</b>: the moon over “11 of 24 rounds repaid” and a row of round markers, but with the markers drawn as <b>circles</b> (the game’s pixel style squares off every corner, so today they show as squares) and a <b>small animation</b> when the new one fills.</p>
+  <p class="muted">Both play the sheet’s opening beat: the moon sweeps to its new phase, then the new progress lands. Pick an animation for the dots, switch the size, and press Replay.</p>
+  <div class="controls">
+    <button class="btn" id="replay">Replay</button>
+    <span><span class="lbl">Dots animation</span><span class="seg" id="anim"><button data-a="fill" aria-pressed="true">Fill and pulse</button><button data-a="pop" aria-pressed="false">Pop</button><button data-a="coin" aria-pressed="false">Coin drop</button></span></span>
+    <span><span class="lbl">Size</span><span class="seg" id="size"><button data-s="full" aria-pressed="true">Full screen</button><button data-s="small" aria-pressed="false">Compact</button></span></span>
+  </div>
+</div></header>
+
+<section class="band"><div class="wrap">
+  <div class="cols" id="cols"></div>
+  <div class="notes">
+    <div><b>Fill and pulse:</b> the new dot fills from its middle outward, then one ring of light spreads from it. The rest of tonight’s dots flicker once, left to right.</div>
+    <div><b>Pop:</b> today’s bounce, made bigger and given a glow, so it can be seen at this size.</div>
+    <div><b>Coin drop:</b> a coin falls from the moon into the new dot, which squashes and fills. Ties into the coins that already fly into the moon.</div>
+    <div><b>After a Collector, dots:</b> today the Collector’s sheet shows a separate row of eight moons, hidden on the compact screen. Here it gets the same dots and line as every other round instead, under the parting words, with the moon left off since the portrait is already there.</div>
+  </div>
+</div></section>
+
+<section class="band sec picks"><div class="wrap">
+  <h2>Your pick</h2>
+  <div class="copyrow"><div id="summary" class="muted">Nothing picked yet.</div><button class="btn" id="copy">Copy picks</button></div>
+  <p class="muted" style="margin:14px 0 6px">Anything to change?</p>
+  <textarea id="note" aria-label="Notes on your pick"></textarea>
+</div></section>
+<footer class="band sec"><div class="wrap">Debt to the Moon · payout sheet comparison · shown after Midnight and after the Collector on Night 4.</div></footer>
+
+<script>
+const MOON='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', FERRY='UklGRloCAABXRUJQVlA4TE0CAAAv/8A/ELfAOJKkNnjvY+BFkS6pepDSYBsAQBK6G/QAt/ZcL+1UG8lW8j/uUgBDbP33QRuE5DL/EeeSAOqngD3c/xNwR0wThz/IcB5Ia71kQ9g9szpw0sH118fNt0xGVf2nEpsUjrYsBgmSJMltQ5gaSDh5Cvj/WzcW9I0Ijo6qiP5PwPrt/+89RjXnBdABb2oAuS4A1Ys6qK8qQI4LYFAv1bPaA60aQE6LzYN62VyrB1AEkMMCGNQf6qCeq8VZHdRtByCADgggf5UBqJ4fHqpHtWjVBjgAAay78fmvDOAAdMD40wEOQADr7nz+KwOYgWXzafOoBrDu1hywqJN6fnhSFzWvBTADd+CsXh4+AcWkBpDTbsCiXtQrcKsW5amazwKYgTtQXIHb5itQW9QOCCCXqRYX9Qa8bwa4Amf1BsxAHgtgBu7ACbgC7z+1uKgnYFE7IIAcpvprbsC2GzCqeWxSi0W9qFfgBLTqC3ACaku1A3JYGYDqHXhTO2AGRrWvvqmjWsxAAOtufP4rA7DaA5PaAbWjOlcDWHfn818ZQPH4DJyASQ1g3a3PfQGM6g24b74By+ZXNYCcNgPLwzw8qnntBtwfvgHL5hOQ1zqg/y1zWhmbm+qhGpvX3fr8tz2Ao9oAAay7Ow+Uee8FyH0dkPtGtVVzXwfkvlc19/VA7mvVvNcBR/VzvwbIe6P6qn7ud1Q/7+uABsh7qrnvBch9VvNeqzZAvgtAdVJb9agC5LgADsCkjmoPtGoDBJDjGuD4cJ4r46evu/n579v/X4wHAA==';
+const NIGHTS=8, TOTAL=24;
+const S=[{k:'After Midnight · Night 4',paid:11,boss:false},{k:'After the Collector · Night 4',paid:12,boss:true}];
+let uid=0;
+function lit(f){if(f<=0.001)return'M50 50Z';if(f>=.999)return'M50 10A40 40 0 1 1 50 90A40 40 0 1 1 50 10Z';const rx=Math.abs(1-2*f)*40;return`M50 10A40 40 0 0 1 50 90A${rx.toFixed(2)} 40 0 0 ${f<.5?0:1} 50 10Z`}
+function moon(f){const id='c'+(uid++);const im=`<image href="data:image/webp;base64,${MOON}" x="9" y="9" width="82" height="82"/>`;return`<div class="moonbox mn" data-from="${f-1/24}" data-to="${f}"><svg viewBox="0 0 100 100" aria-hidden="true"><defs><clipPath id="${id}"><path class="clip" d="${lit(f-1/24)}"/></clipPath></defs><circle cx="50" cy="50" r="40" fill="#14102a"/><g opacity=".16">${im}</g><g clip-path="url(#${id})">${im}</g></svg></div>`}
+function arc(R,t0,t1){const p=t=>{const a=-Math.PI/2+t*2*Math.PI;return`${(64+R*Math.cos(a)).toFixed(2)} ${(64+R*Math.sin(a)).toFixed(2)}`};return`M${p(t0)}A${R} ${R} 0 ${t1-t0>.5?1:0} 1 ${p(t1)}`}
+function ring(paid,withMoon=true){const G=.022;let v='';for(let n=0;n<NIGHTS;n++){const t0=n/8+G,t1=(n+1)/8-G,at=k=>t0+(t1-t0)*(k/3);const done=Math.max(0,Math.min(3,paid-n*3)),isNew=done>0&&paid-n*3<=3,old=isNew?done-1:done;v+=`<path class="tr ${n===7?'last':''}" d="${arc(58,t0,t1)}"/>`+(old>0?`<path class="pd" d="${arc(58,t0,at(old))}"/>`:'')+(isNew?`<path class="nw" pathLength="1" d="${arc(58,at(old),at(done))}"/>`:'')}return`<div class="ringbox"><svg viewBox="0 0 128 128" aria-hidden="true">${v}</svg>${moon(paid/24)}</div>`}
+function dots(paid){const night=Math.ceil(paid/3);let h='';for(let n=0;n<NIGHTS;n++){h+='<span class="g">';for(let k=0;k<3;k++){const i=n*3+k+1;const on=i<paid,nw=i===paid;h+=`<i class="${k===2?'k ':''}${on?'on ':''}${nw?'new ':''}${n+1===night&&on?'tn':''}" style="--j:${k}"><span class="fl"></span><span class="rg"></span><span class="cn"></span></i>`}h+='</span>'}return`<div class="dots">${h}</div>`}
+function sheet(s,kind){
+  const rc=`<div class="rc"><div class="r"><span>NIGHT MARKET</span><span>No. 04${s.boss?3:2}00</span></div><div class="r"><span>Debt paid</span><b>1,800 of 1,800</b></div></div>`;
+  if(!s.boss){const top=kind==='ring'?ring(s.paid):`<div class="ledger">${moon(s.paid/24)}<div class="mltext"><b>${s.paid} of 24</b> rounds repaid to the Moon</div>${dots(s.paid)}</div>`;return`<div class="sheet">${top}<div class="hd">Midnight Settled</div>${rc}</div>`}
+  const pic=`<div class="pic"><img src="data:image/webp;base64,${FERRY}" alt=""><span class="stamp">SENT HOME</span></div>`;
+  const head=kind==='ring'?`<div class="head">${pic}${ring(s.paid)}</div>`:`<div class="head">${pic}</div>`;
+  const under=kind==='ring'?'':`<div class="ledger" style="gap:4px;margin-top:2px"><div class="mltext"><b>${s.paid} of 24</b> rounds repaid to the Moon</div>${dots(s.paid)}</div>`;
+  return`<div class="sheet"><div class="eyebrow">Night 4 of 8 · Collector paid</div>${head}<div class="hd">The Ferryman</div><p class="say">“Cross free, then. Just this once.”</p>${under}${rc}</div>`;
+}
+const KEY='dttm-ring-or-dots-picks';
+let st={size:'full',anim:'fill'};try{Object.assign(st,JSON.parse(localStorage.getItem(KEY)||'{}'))}catch(e){}
+function save(){try{localStorage.setItem(KEY,JSON.stringify(st))}catch(e){}}
+const COLS=[
+ {id:'ring',t:'The ring',d:'Built on the branch: eight arcs around the moon, one per Night. Tonight’s arc fills a third per round; on the Collector’s sheet it stands beside the portrait.'},
+ {id:'dots',t:'The dots, round',d:'The sheet as it was, with the 24 round markers drawn as circles (the Collector’s marker a little bigger) and the new one animated. The Collector’s sheet gets the same dots instead of its hidden row of moons.'},
+];
+function render(){
+  document.body.className='anim-'+st.anim;
+  document.getElementById('cols').innerHTML=COLS.map(c=>`<article class="col ${st.pick===c.id?'picked':''} ${st.size==='small'?'small':''}"><div class="col-head"><div><h3><span>${c.id==='ring'?'A':'B'}</span>${c.t}</h3><p class="about">${c.d}</p></div><button class="pick" data-p="${c.id}" aria-pressed="${st.pick===c.id}">${st.pick===c.id?'Picked':'Pick'}</button></div><div class="pair">${S.map(s=>`<div><div class="cap">${s.k}</div>${sheet(s,c.id)}</div>`).join('')}</div></article>`).join('');
+  for(const [id,key] of [['anim','a'],['size','s']])document.querySelectorAll(`#${id} button`).forEach(b=>b.setAttribute('aria-pressed',String(b.dataset[key]===st[id])));
+  const c=COLS.find(c=>c.id===st.pick);
+  document.getElementById('summary').textContent=c?`Picked: ${c.t}${c.id==='dots'?` with “${{fill:'Fill and pulse',pop:'Pop',coin:'Coin drop'}[st.anim]}”`:''}`:'Nothing picked yet.';
+  play();
+}
+// The opening beat: after a short wait the moon sweeps to its new phase, then the new progress lands.
+function play(){
+  const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
+  document.querySelectorAll('.sheet').forEach(sh=>{
+    sh.querySelectorAll('.dots i.new .cn').forEach(c=>{c.style.setProperty('--cx','0px');c.style.setProperty('--cy','-46px')});
+    const box=sh.querySelector('.moonbox');const clip=box?.querySelector('.clip');
+    const land=()=>{sh.querySelectorAll('.ringbox,.dots').forEach(e=>e.parentElement.classList.add('go'));sh.classList.add('go');box?.classList.add('pulse')};
+    if(!box||reduce){if(clip)clip.setAttribute('d',lit(+box.dataset.to));land();return}
+    const from=+box.dataset.from,to=+box.dataset.to,t0=performance.now()+650,dur=900;let landed=false;
+    const step=now=>{const k=Math.min(1,Math.max(0,(now-t0)/dur));const e=1-Math.pow(1-k,3);clip.setAttribute('d',lit(from+(to-from)*e));if(k>0)box.classList.add('glow');if(k>0&&!landed){landed=true;land()}if(k<1)requestAnimationFrame(step)};
+    requestAnimationFrame(step);
+  });
+}
+document.addEventListener('click',e=>{
+  if(e.target.closest('#replay')){render();return}
+  const a=e.target.closest('#anim button');if(a){st.anim=a.dataset.a;save();render();return}
+  const z=e.target.closest('#size button');if(z){st.size=z.dataset.s;save();render();return}
+  const p=e.target.closest('[data-p]');if(p){st.pick=st.pick===p.dataset.p?null:p.dataset.p;save();render()}
+});
+const note=document.getElementById('note');note.value=st.note||'';note.addEventListener('input',()=>{st.note=note.value;save()});
+document.getElementById('copy').addEventListener('click',async()=>{const c=COLS.find(c=>c.id===st.pick);const txt=`Payout sheet pick\n${c?c.t+(c.id==='dots'?` (animation: ${{fill:'Fill and pulse',pop:'Pop',coin:'Coin drop'}[st.anim]})`:''):'(none)'}${st.note?`\nNotes: ${st.note}`:''}`;try{await navigator.clipboard.writeText(txt);document.getElementById('copy').textContent='Copied'}catch(e){document.getElementById('copy').textContent='Copy failed'}setTimeout(()=>document.getElementById('copy').textContent='Copy picks',1500)});
+render();
+</script>
+</body>
+</html>
