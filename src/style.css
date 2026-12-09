@@ -303,12 +303,6 @@ html.staged .screen.dawn {
 .rw-say { margin: 6px auto 8px; max-width: 36ch; font-style: italic; font-size: 1.05rem; line-height: 1.35; }
 .rw-lift { margin: 0 auto 12px; max-width: 44ch; font-size: .88rem; color: var(--muted); line-height: 1.4; }
 .rw-lift b { color: var(--gold2); }
-.rw-track .cap { display: flex; justify-content: space-between; font-family: var(--mono); font-size: .62rem; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); margin-bottom: 5px; }
-.rw-moons { list-style: none; display: grid; grid-template-columns: repeat(8, 1fr); gap: 5px; padding: 0; margin: 0; }
-.rw-moons svg { width: 100%; height: auto; display: block; }
-.rw-moons .dk { fill: #17142c; stroke: var(--line); stroke-width: 4; }
-.rw-moons .lit { fill: #f0d79a; }
-.rw-rule { border: 0; border-top: 1px solid var(--line); margin: 14px 0; }
 .tally { list-style: none; margin: 0 0 6px; padding: 0; display: grid; gap: 7px; text-align: left; }
 /* The payout is a market receipt: ivory paper, ink type, lines that print one at a time in three stepped frames,
    the totals ruled off, and a stamp that lands when the last line is out. Zigzag tear along the bottom edge. */
@@ -345,7 +339,6 @@ html.staged .screen.dawn {
 html.staged .sheet.rw-collector { --rw-pic: clamp(88px, calc(var(--sh) * .16), 168px); }
 html.staged .sheet.rw-collector .rw-say, html.staged .sheet.rw-collector .rw-lift { margin-bottom: 6px; }
 html.stage-small .sheet.rw-collector h2 { font-size: 1.35rem; margin: 2px 0; }
-html.stage-small .rw-track, html.stage-small .rw-rule { display: none; }
 @media (max-width: 400px) { .sheet.rw-collector { --rw-pic: 132px; } }
 
 /* ---------- play layout ---------- */
@@ -921,21 +914,26 @@ html:not([data-motion="full"]) .tile.ed-lacquer::after, html:not([data-motion="f
 .moon-phase.is-full .mp-rim { stroke: #ffe3a1; }
 .brand-phase { display: inline-flex; width: 30px; height: 30px; flex-shrink: 0; filter: drop-shadow(0 0 6px #e8b04a55); }
 .brand-phase svg { width: 100%; height: 100%; }
-.moon-ledger { display: grid; justify-items: center; gap: 6px; margin: -4px 0 10px; }
-.moon-ledger .ml-moon { width: 92px; height: 92px; filter: drop-shadow(0 0 18px #e8b04a44); transition: filter 0.6s; }
+/* The Moon inside a ring of eight arcs, one per Night (views-game.ts moonLedger). */
+.moon-ledger { position: relative; width: 124px; height: 124px; margin: -2px auto 8px; flex: none; }
+.ml-ring { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
+.ml-ring path { fill: none; stroke-width: 6; }
+.ml-track { stroke: #2f2858; }
+.ml-track.last { stroke: #4a2240; }
+.ml-paid { stroke: var(--gold); }
+.ml-new { stroke: var(--gold2); stroke-dasharray: 1; stroke-dashoffset: 1; }
+.moon-ledger.filling .ml-new { stroke-dashoffset: 0; transition: stroke-dashoffset 0.9s cubic-bezier(.2,.7,.3,1); filter: drop-shadow(0 0 4px #ffd98a); }
+.moon-ledger.lit .ml-new { stroke-dashoffset: 0; }
+.moon-ledger .ml-moon { position: absolute; inset: 14.5%; width: auto; height: auto; filter: drop-shadow(0 0 18px #e8b04a44); transition: filter 0.6s; }
 .moon-ledger.filling .ml-moon, .moon-ledger.lit .ml-moon { filter: drop-shadow(0 0 30px #ffd98acc); }
 .moon-ledger.lit .ml-moon { animation: moon-pulse 0.7s ease-out; }
 @keyframes moon-pulse { 40% { transform: scale(1.08); } }
-.ml-text { font-size: 0.85rem; color: var(--muted); }
-.ml-text b { color: var(--gold2); font-family: var(--mono); }
-.ml-track { display: flex; flex-wrap: wrap; justify-content: center; gap: 6px; }
-.ml-night { display: inline-flex; gap: 2px; }
-.ml-night i { width: 7px; height: 7px; border-radius: 50%; background: #2c2650; border: 1px solid #4a4180; }
-.ml-night i.boss { width: 9px; height: 9px; margin-top: -1px; }
-.ml-night i.on { background: var(--gold); border-color: var(--gold2); }
-.ml-night i.new { background: var(--bg2); }
-.moon-ledger.lit .ml-night i.new { background: var(--gold2); animation: dot-pop 0.6s cubic-bezier(.3,1.6,.5,1); box-shadow: 0 0 8px var(--gold2); }
-@keyframes dot-pop { 0% { transform: scale(0.3); } 60% { transform: scale(1.8); } 100% { transform: scale(1); } }
+html.stage-small .moon-ledger { width: 96px; height: 96px; margin-bottom: 4px; }
+/* On a Collector's sheet the ring stands beside their portrait, at the same size, so it adds no height. */
+.sheet.rw-collector .rw-head { display: flex; justify-content: center; align-items: center; gap: 88px; margin-bottom: 8px; }
+.sheet.rw-collector .rw-head .rw-pic { margin: 0; }
+.sheet.rw-collector .rw-head .moon-ledger { width: 104px; height: 104px; margin: 0; }
+html.stage-small .sheet.rw-collector .rw-head .moon-ledger { width: 72px; height: 72px; }
 .moon-art.end-phase { width: 140px; height: 140px; }
 .side-card { padding: 10px 12px; border-radius: 12px; background: var(--bg2); border: 1px solid var(--line); text-align: left; }
 .side-card h4 { margin: 0 0 6px; font-size: 0.95rem; display: flex; justify-content: space-between; align-items: baseline; }

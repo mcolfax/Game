@@ -59,7 +59,8 @@
       "area": "look",
       "kind": "page",
       "about": "Four simpler versions of the progress ring around the moon on the between-round Settled sheet (eight arcs, one smooth ring, eight beads, nights on the ring with rounds in the moon), next to the original 24-tick ring.",
-      "repo": "docs/design/ring-simpler.html"
+      "repo": "docs/design/ring-simpler.html",
+      "outcome": "Shipped 1 (eight arcs) without the text line: the ring replaces the 24 dots after each round and the eight-moon track on the Collector sheet, where it stands beside the portrait (views-game.ts moonLedger)."
     },
     {
       "title": "Between rounds: how far the debt has come",
@@ -69,7 +70,8 @@
       "area": "look",
       "kind": "page",
       "about": "Six designs for the progress display on the between-round Settled sheet (eight moons, a phase ring, a payment schedule on the receipt, the moon's path, a countdown, a Collector trail), each after a round, after a Collector and on the compact sheet where today's track is hidden.",
-      "repo": "docs/design/between-rounds.html"
+      "repo": "docs/design/between-rounds.html",
+      "outcome": "B (phase ring) chosen, then simplified on \"The ring, simpler\", which shipped option 1."
     },
     {
       "title": "Eight nights: the night counter",

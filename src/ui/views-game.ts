@@ -372,17 +372,27 @@ function handBar(r: RunState): string {
   </footer>`;
 }
 
-/** The Moon lighting up as the run's debt is repaid: one sliver per round, full at the last dawn. */
+/** The Moon lighting up as the run's debt is repaid, inside a ring of eight arcs, one per Night. A Night's arc fills
+ *  a third with each round; the third just paid is drawn in as the Moon fills (juice.ts playMoonLedger). */
 function moonLedger(r: RunState): string {
   const { paid, total } = moonProgress(r);
-  const nights = Array.from({ length: NIGHTS }, (_, n) => `<span class="ml-night">${[0, 1, 2].map((h) => {
-    const i = n * 3 + h + 1;
-    return `<i class="${i < paid ? 'on' : i === paid ? 'on new' : ''} ${h === 2 ? 'boss' : ''}"></i>`;
-  }).join('')}</span>`).join('');
-  return `<div class="moon-ledger" data-from="${(paid - 1) / total}" data-to="${paid / total}">
+  const R = 58, W = 6, GAP = 0.022; // radius and stroke in the 128-unit box; half the gap between Nights, in turns
+  const arc = (t0: number, t1: number) => {
+    const p = (t: number) => { const a = -Math.PI / 2 + t * 2 * Math.PI; return `${(64 + R * Math.cos(a)).toFixed(2)} ${(64 + R * Math.sin(a)).toFixed(2)}`; };
+    return `M${p(t0)}A${R} ${R} 0 ${t1 - t0 > 0.5 ? 1 : 0} 1 ${p(t1)}`;
+  };
+  const arcs = Array.from({ length: NIGHTS }, (_, n) => {
+    const t0 = n / NIGHTS + GAP, t1 = (n + 1) / NIGHTS - GAP, at = (k: number) => t0 + (t1 - t0) * (k / 3);
+    const done = Math.max(0, Math.min(3, paid - n * 3)); // rounds of this Night paid, the newest included
+    const isNew = done > 0 && paid - n * 3 <= 3; // the newest round paid is in this Night
+    const old = isNew ? done - 1 : done;
+    return `<path class="ml-track ${n === NIGHTS - 1 ? 'last' : ''}" d="${arc(t0, t1)}"/>`
+      + (old > 0 ? `<path class="ml-paid" d="${arc(t0, at(old))}"/>` : '')
+      + (isNew ? `<path class="ml-new" pathLength="1" d="${arc(at(old), at(done))}"/>` : '');
+  }).join('');
+  return `<div class="moon-ledger" data-from="${(paid - 1) / total}" data-to="${paid / total}" role="img" aria-label="Night ${Math.min(NIGHTS, r.night)} of ${NIGHTS}: ${paid} of ${total} rounds repaid to the Moon">
+    <svg class="ml-ring" viewBox="0 0 128 128" aria-hidden="true" style="--w:${W}">${arcs}</svg>
     ${moonPhaseSvg((paid - 1) / total, { cls: 'ml-moon', face: paid >= total, mood: moonMood(r) })}
-    <div class="ml-text"><b>${paid} of ${total}</b> rounds repaid to the Moon</div>
-    <div class="ml-track">${nights}</div>
   </div>`;
 }
 
@@ -423,15 +433,12 @@ function rewardOverlay(r: RunState): string {
   const short = !!rw.tithe && after < rw.tithe;
   const ticket = `${String(r.night).padStart(2, '0')}${r.hour + 1}${String(r.stats.tallies % 100).padStart(2, '0')}`;
   const exit = boss ? collectorExit(boss.id, `${r.seedText}|${r.night}`) : null;
-  const moons = boss ? `<ol class="rw-moons" aria-label="Night ${r.night} of ${NIGHTS} paid">${Array.from({ length: NIGHTS }, (_, i) => `<li class="${i < r.night ? 'on' : ''}"><svg viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="40" class="dk"/>${i < r.night ? `<path d="${moonPath(1)}" class="lit"/>` : ''}</svg></li>`).join('')}</ol>` : '';
   return `<div class="overlay"><div class="sheet reward ${boss ? 'rw-collector' : ''} ${done ? 'rw-done' : ''}" data-key="${key}" data-el="${Math.round(elapsed)}" style="--el:${Math.round(elapsed)}ms">
     ${boss ? `<div class="rw-eyebrow">Night ${r.night} of ${NIGHTS} · Collector paid</div>
-      <div class="rw-pic">${collectorPic(boss.id, `<span class="rw-glyph">${g(boss.glyph)}</span>`, 'lg')}<span class="rw-stamp" style="--at:350ms">SENT HOME</span></div>
+      <div class="rw-head"><div class="rw-pic">${collectorPic(boss.id, `<span class="rw-glyph">${g(boss.glyph)}</span>`, 'lg')}<span class="rw-stamp" style="--at:350ms">SENT HOME</span></div>${moonLedger(r)}</div>
       <h2>${boss.name}</h2>
       <p class="rw-say">“${exit!.say}”</p>
-      <p class="rw-lift"><b>Their rule, lifted:</b> ${exit!.lifted}</p>
-      <div class="rw-track"><div class="cap"><span>The eight nights</span><span>${r.night} paid</span></div>${moons}</div>
-      <hr class="rw-rule">`
+      <p class="rw-lift"><b>Their rule, lifted:</b> ${exit!.lifted}</p>`
       : reck ? `${moonBubble(r)}<h2>${RECKONING_NAMES[r.hour]} Settled</h2>`
       : `${r.tutorial ? '' : moonLedger(r)}<h2>${HOUR_NAMES[r.hour]} Settled</h2>`}
     <div class="receipt" style="--stamp:${stampAt}ms">
