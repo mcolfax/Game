@@ -52,6 +52,16 @@
   ],
   "artifacts": [
     {
+      "title": "The ring, simpler",
+      "slug": "51c9f2ff-5db0-44db-9a78-c2c77d5b0faa",
+      "url": "https://claude.ai/artifact/B6nBVmWJ4c4izYGhyh349X",
+      "date": "2026-12-09",
+      "area": "look",
+      "kind": "page",
+      "about": "Four simpler versions of the progress ring around the moon on the between-round Settled sheet (eight arcs, one smooth ring, eight beads, nights on the ring with rounds in the moon), next to the original 24-tick ring.",
+      "repo": "docs/design/ring-simpler.html"
+    },
+    {
       "title": "Between rounds: how far the debt has come",
       "slug": "413023b8-4b3c-42c4-8fb7-abbbe0942540",
       "url": "https://claude.ai/artifact/93tBcyY7MbmqL4SHeaH5GT",
