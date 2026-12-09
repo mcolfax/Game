@@ -52,6 +52,16 @@
   ],
   "artifacts": [
     {
+      "title": "Eight nights: the night counter",
+      "slug": "85f049f6-9e26-46cf-a1d4-f2d88c3c10a0",
+      "url": "https://claude.ai/artifact/HYHFQvwZpFDU4X23u2VpmV",
+      "date": "2026-12-09",
+      "area": "look",
+      "kind": "page",
+      "about": "Six redesigns of the nights-paid and nights-left display in the round card (eight moons, a Collector trail, a PAID ledger, a sky arc, candles, a string of 24 lanterns), each at Night 1, 4 and 8 and in the compact layout.",
+      "repo": "docs/design/night-counter.html"
+    },
+    {
       "title": "The way home: top-left button",
       "slug": "d4e6abc9-7425-458d-893e-0725e45e0591",
       "url": "https://claude.ai/artifact/THpKu1GQXfRBU1s44vEurp",
@@ -91,7 +101,7 @@
       "date": "2026-12-06",
       "area": "game",
       "kind": "page",
-      "about": "The playable game, hosted as an artifact. docs/diagnostics.md refers to it by this slug."
+      "about": "The playable game, hosted as an artifact and republished at every release (npm run hosted; a scheduled task checks every 6 hours). Opens on a phone. docs/diagnostics.md refers to it by this slug."
     },
     {
       "title": "Motion maybes",
