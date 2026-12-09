@@ -1,10 +1,11 @@
 // The score preview on phones. Once a line is complete, the left panel shows what the Loom would score if you Tallied
 // now, and dragging a tile over an empty cell shows it for that placement. The compact stage (a phone held sideways, most
-// windows) writes it on the scale as "+N"; a phone held upright has no stage and writes it under the plates. The Steam
+// windows) writes it on the scale as "+N"; a phone held upright, or a big screen, writes it under the plates. The Steam
 // Deck is the control: the compact stage with room to spare.
 //
 // The rows are dealt on purpose. Three tiles in a row only score if they make a pattern, and a random hand often makes
 // none: then every layout shows 0 × 0 and nothing on the scale, which was once taken for the preview missing on phones.
+// Where the layout has room for a hint under the plates, it says which it is: no line yet, or a line with no pattern.
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import type { CDPSession, Page } from 'playwright';
 import { serve, type Served } from './helpers';
@@ -15,6 +16,7 @@ const VIEWPORTS: VP[] = [
   { name: 'small phone landscape 667x375', w: 667, h: 375, phone: true, shows: 'scale' },
   { name: 'phone portrait 390x844', w: 390, h: 844, phone: true, shows: 'plates' },
   { name: 'steam-deck 1280x800', w: 1280, h: 800, shows: 'scale' },
+  { name: 'full-hd 1920x1080', w: 1920, h: 1080, shows: 'plates' },
 ];
 
 type HandTile = { id: number; suit: string; rank: number; enh: string; edition: string; seal?: unknown; spirit?: unknown };
@@ -52,6 +54,7 @@ function panel(page: Page) {
       const c = box?.getBoundingClientRect();
       return !c || (b.left >= c.left - 1 && b.right <= c.right + 1 && b.top >= c.top - 1 && b.bottom <= c.bottom + 1);
     };
+    const hint = document.querySelector<HTMLElement>('#cmTotal .cm-hint');
     const gain = document.querySelector<HTMLElement>('#ledgerGain');
     const total = document.querySelector<HTMLElement>('#cmTotal.proj');
     let shows = 'nowhere';
@@ -65,7 +68,7 @@ function panel(page: Page) {
     return {
       cls: document.documentElement.className,
       chips: num(document.querySelector('#chips')?.textContent), mult: num(document.querySelector('#mult')?.textContent),
-      shows, value,
+      shows, value, hint: seen(hint) ? hint.textContent : '',
     };
   });
 }
@@ -90,8 +93,7 @@ describe.each(VIEWPORTS)('score preview at $name', (vp) => {
     await settled(page);
     const cls = await page.evaluate(() => document.documentElement.className);
     // The layout under test: landscape phones are on the compact stage, without the Deck's extra room.
-    if (vp.shows === 'scale') expect(cls).toContain('stage-small');
-    else expect(cls).not.toContain('staged');
+    expect(cls.includes('stage-small'), cls).toBe(vp.shows === 'scale');
     if (vp.phone && vp.shows === 'scale') expect(cls).not.toContain('roomy');
 
     const place = async (ids: number[], cells: number[]) => {
@@ -103,16 +105,21 @@ describe.each(VIEWPORTS)('score preview at $name', (vp) => {
       await page.mouse.move(1, 1);
     };
 
-    // A complete row with no pattern scores nothing, in every layout: no preview to show.
+    // Only the layouts that write the score under the plates have room for a hint there; the compact stage has none.
+    const hint = (text: string) => (vp.shows === 'plates' ? text : '');
+    expect(await panel(page), 'an empty Loom').toMatchObject({ chips: 0, mult: 0, shows: 'nowhere', hint: hint('complete a line to see its score') });
+
+    // A complete row with no pattern scores nothing, in every layout: no preview to show, and the hint must not ask
+    // for a line that is already there.
     await place(await deal(page, [['coin', 2], ['coin', 7], ['moon', 4]]), [0, 1, 2]);
-    expect(await panel(page), 'a row with no pattern').toMatchObject({ chips: 0, mult: 0, shows: 'nowhere' });
+    expect(await panel(page), 'a row with no pattern').toMatchObject({ chips: 0, mult: 0, shows: 'nowhere', hint: hint('no complete line makes a pattern') });
 
     // A Triad in the middle row: the preview shows its score, Chips × Mult, where this layout writes it.
     await place(await deal(page, [['coin', 5], ['moon', 5], ['knot', 5]]), [3, 4, 5]);
     const rest = await panel(page);
     expect(rest.chips, 'Chips on the plate').toBeGreaterThan(0);
     expect(rest.mult, 'Mult on the plate').toBeGreaterThan(0);
-    expect(rest, 'a Triad in the middle row').toMatchObject({ shows: vp.shows, value: rest.chips * rest.mult });
+    expect(rest, 'a Triad in the middle row').toMatchObject({ shows: vp.shows, value: rest.chips * rest.mult, hint: '' });
 
     // Dragging a 5 over the corner below the row (completing a column and a diagonal) previews that placement, and
     // letting go there scores exactly what was previewed.

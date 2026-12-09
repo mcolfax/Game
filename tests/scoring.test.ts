@@ -92,6 +92,26 @@ describe('scoring', () => {
     expect(res.mult).toBe(5);
   });
 
+  it('counts the complete lines it reads, scoring or not, for the preview hint', () => {
+    const run = newRun('TEST');
+    // Top row has no pattern (two suits, no pair, not consecutive); the middle row is a Triad; no column or diagonal is full.
+    fillGrid(run, [
+      tile(1, 'coin', 2), tile(2, 'coin', 7), tile(3, 'moon', 4),
+      tile(4, 'coin', 5), tile(5, 'moon', 5), tile(6, 'knot', 5),
+      null, null, null,
+    ] as Tile[]);
+    const res = scoreTally(run);
+    expect(res.lines.map((l) => l.pattern)).toEqual(['triad']);
+    expect(res.read).toBe(2);
+    // With only the patternless row, a line is complete but nothing scores: that is what the hint tells apart.
+    fillGrid(run, [tile(1, 'coin', 2), tile(2, 'coin', 7), tile(3, 'moon', 4), null, null, null, null, null, null] as Tile[]);
+    expect(scoreTally(run)).toMatchObject({ lines: [], read: 1, total: 0 });
+    // A line the Collector blanks is not read at all (The Crooked Mirror: rows do not score).
+    run.hour = 2;
+    run.bossId = 'crooked';
+    expect(scoreTally(run)).toMatchObject({ lines: [], read: 0 });
+  });
+
   it('a full hour can be played and won', () => {
     const run = newRun('TEST');
     run.target = 1;

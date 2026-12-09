@@ -139,7 +139,7 @@ function skipButton(r: RunState): string {
 const esc2 = (s: string) => s.replace(/"/g, '&quot;');
 
 /** Live Chips × Mult for the Loom as it stands, before you Tally (like Balatro's hand preview). */
-export function projectionHtml(r: RunState, res?: { chips: number; mult: number; total: number; lines: unknown[] }, previewing = false): string {
+export function projectionHtml(r: RunState, res?: { chips: number; mult: number; total: number; lines: unknown[]; read: number }, previewing = false): string {
   const live = r.phase === 'play' && !S.ui.animating;
   const p = res ?? (live ? projectTally(r) : null);
   const need = Math.max(0, r.target - r.score);
@@ -150,8 +150,10 @@ export function projectionHtml(r: RunState, res?: { chips: number; mult: number;
     const pays = p.total >= need;
     total = `<div class="cm-total proj ${pays ? 'pays' : ''}" id="cmTotal"><small>${previewing ? 'if placed here' : 'this Loom scores'}</small>${fmt(p.total)}<small class="need">${pays ? 'pays the round ✓' : `${Math.round((100 * p.total) / Math.max(1, need))}% of the ${fmt(need)} still owed`}</small></div>`;
   } else {
-    // At rest the box only hints: a finished Tally's score has already gone into the scale's running total.
-    total = `<div class="cm-total" id="cmTotal"><small class="cm-hint">${live ? 'complete a line to see its score' : ''}</small></div>`;
+    // At rest the box only hints: a finished Tally's score has already gone into the scale's running total. A complete
+    // line with no pattern scores nothing, so then the hint says that instead of asking for a line that is already there.
+    const hint = !live ? '' : p?.read ? 'no complete line makes a pattern' : 'complete a line to see its score';
+    total = `<div class="cm-total" id="cmTotal"><small class="cm-hint">${hint}</small></div>`;
   }
   return `<div class="cm-wrap" id="cmWrap"><div class="cm ${p && p.lines.length && live ? 'is-proj' : ''}">
       <div class="chips" id="chips">${chips}</div><span class="x">×</span><div class="mult" id="mult">${mult}</div>

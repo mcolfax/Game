@@ -51,7 +51,8 @@ Once a line is complete, the left panel shows what the Loom would score if you T
 with a tile picked shows it for that placement. In the compact layout (most windows and full screen on a laptop) the
 Chips and Mult plates take the whole row and that score is written on the scale as "+N", above what is owed, green
 once it pays the round; a Tally rolls its total out there before counting it in. Larger layouts write it under the
-plates.
+plates, and until something scores they hint there: "complete a line to see its score", or, once a line is complete
+but none makes a pattern, "no complete line makes a pattern".
 
 ### Patterns (3 tiles)
 
