@@ -52,6 +52,16 @@
   ],
   "artifacts": [
     {
+      "title": "Wagers on the far side",
+      "slug": "425dabb9-90b5-42e8-a281-14702e26aadf",
+      "url": "https://claude.ai/artifact/9CKU2UoUyhanqC8R9FhjBL",
+      "date": "2026-12-09",
+      "area": "game",
+      "kind": "page",
+      "about": "Ten gambling and wager ideas hosted by a proposed new character, Pokko the tanuki bookie (Blind Line, Three Cups, a pot, Raise the Debt, Last Call, Double Down, Tithe Toss, a tab, Marker tiles, a gambler's kit), with six playable tables sharing one purse and tab, and votes to copy back.",
+      "repo": "docs/design/wager-ideas.html"
+    },
+    {
       "title": "Ring or dots: the payout sheet",
       "slug": "9b2fbd53-4c1a-454f-ac2d-a3efb7c80b59",
       "url": "https://claude.ai/artifact/LATdX2AgimTQCefgD2nGq6",
