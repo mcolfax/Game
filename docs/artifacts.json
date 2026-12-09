@@ -52,6 +52,17 @@
   ],
   "artifacts": [
     {
+      "title": "The way home: top-left button",
+      "slug": "d4e6abc9-7425-458d-893e-0725e45e0591",
+      "url": "https://claude.ai/artifact/THpKu1GQXfRBU1s44vEurp",
+      "date": "2026-12-09",
+      "area": "look",
+      "kind": "page",
+      "about": "Five designs for the top-left way back to the menu, which vanished in the compact layout, shown in full-screen and compact top bars, plus whether it opens the pause menu or the main menu.",
+      "repo": "docs/design/home-button.html",
+      "outcome": "Shipped E with X: a ☰ button with the other icons opens the pause menu (also Esc and controller Start); the moon and title are a fixed-size label."
+    },
+    {
       "title": "When Wilbur talks",
       "slug": "ee131138-4cb7-4338-8cc0-43dfd846bd3b",
       "url": "https://claude.ai/artifact/WQ7Pkp26gvkxqHmJ3if6oU",

@@ -535,7 +535,7 @@ html.stage-small .rw-track, html.stage-small .rw-rule { display: none; }
 .tile.enh-gilded { filter: drop-shadow(0 0 var(--u) #e8b04a88); }
 
 .tile.in-hand { --ts: clamp(58px, 8.5vh, 84px); cursor: pointer; }
-.tile.in-hand.fresh { animation: deal 0.3s backwards; animation-delay: calc(var(--i) * 40ms); }
+.tile.in-hand.fresh { animation: deal 0.3s backwards; animation-delay: calc(var(--deal-wait, 0ms) + var(--i) * 40ms); }
 .tile.in-hand:hover { transform: translateY(-6px); }
 .tile.in-hand.sel { transform: translateY(calc(var(--u) * -6)); filter: drop-shadow(var(--u) 0 0 var(--gold2)) drop-shadow(calc(var(--u) * -1) 0 0 var(--gold2)) drop-shadow(0 var(--u) 0 var(--gold2)) drop-shadow(0 calc(var(--u) * -1) 0 var(--gold2)); }
 .tile.dragging { opacity: 0.4; }
@@ -756,8 +756,10 @@ html.staged .sheet.help { width: min(920px, 92%); }
   --rar-legendary: #ff7ad9;
 }
 .muted { color: var(--muted); font-size: 0.85rem; }
-button.brand { background: none; border: none; cursor: pointer; padding: 0; color: var(--ink); }
-button.brand:hover .brand-moon { text-shadow: 0 0 12px var(--gold); }
+/* The moon and title are a label; the way to the menus is the ☰ button with the other icons. The moon is a fixed size,
+   so it stays the same whether or not the title fits. */
+.brand { display: inline-flex; align-items: center; gap: 6px; color: var(--ink); flex-shrink: 0; }
+.brand .brand-moon { font-size: 24px; line-height: 1; }
 
 /* ---------- spirit tiles ---------- */
 .tile.spirit.rar-common { --rc: var(--rar-common); }
@@ -917,7 +919,7 @@ html:not([data-motion="full"]) .tile.ed-lacquer::after, html:not([data-motion="f
 .moon-phase .mp-dark { fill: #14112a; }
 .moon-phase .mp-rim { fill: none; stroke: #e8b04a55; stroke-width: 1.5; }
 .moon-phase.is-full .mp-rim { stroke: #ffe3a1; }
-.brand-phase { display: inline-flex; width: 1.6em; height: 1.6em; vertical-align: middle; margin-right: 4px; filter: drop-shadow(0 0 6px #e8b04a55); }
+.brand-phase { display: inline-flex; width: 30px; height: 30px; flex-shrink: 0; filter: drop-shadow(0 0 6px #e8b04a55); }
 .brand-phase svg { width: 100%; height: 100%; }
 .moon-ledger { display: grid; justify-items: center; gap: 6px; margin: -4px 0 10px; }
 .moon-ledger .ml-moon { width: 92px; height: 92px; filter: drop-shadow(0 0 18px #e8b04a44); transition: filter 0.6s; }
@@ -1156,6 +1158,7 @@ body:has(#app .overlay) #toast-root { visibility: hidden; }
 .cm-total.big { font-size: 1.7rem; color: #ffd27a; text-shadow: 0 0 14px #e8b04a; }
 .cm-total.huge { font-size: 2.1rem; color: #fff1c9; text-shadow: 0 0 18px #ff9a3c, 0 0 30px #e0475c; }
 .icon-btn.off { opacity: 0.45; }
+.icon-btn.menu-btn { font-size: 1.05rem; }
 .toggles { display: flex; gap: 6px; justify-content: center; flex-wrap: wrap; margin-top: 14px; }
 @media (prefers-reduced-motion: reduce) {
   .tut-hl, .tile.spirit.in-hand .sg { animation: none; }
@@ -1302,8 +1305,7 @@ body:has(#app .overlay) #toast-root { visibility: hidden; }
     gap: 8px; padding: 8px max(10px, env(safe-area-inset-right, 0px)) 0 max(10px, env(safe-area-inset-left, 0px));
   }
   .topbar { gap: 6px; flex-wrap: nowrap; }
-  .brand { font-size: 0; }
-  .brand .brand-moon { font-size: 1.5rem; }
+  .brand .brand-title { display: none; }
   .settings { gap: 4px; }
   .icon-btn { width: 30px; height: 30px; font-size: 0.78rem; }
   .rack { flex: 1; min-width: 0; justify-content: center; gap: 4px; }
@@ -2469,8 +2471,7 @@ html.stage-small .market-right .fortune.empty::after { content: 'Fortune'; margi
 /* The top bar sits above the market so a Spirit's (or Trinket's) details box is never hidden behind it. */
 .topbar { position: relative; z-index: 60; }
 @media (max-width: 1100px) {
-  .topbar:has(.sp-rack) .brand { font-size: 0; }
-  .topbar:has(.sp-rack) .brand .brand-moon { font-size: 1.5rem; }
+  .topbar:has(.sp-rack) .brand .brand-title { display: none; }
 }
 
 /* ---------- the Reckoning: the Moon's duel ---------- */
