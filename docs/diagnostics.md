@@ -15,7 +15,7 @@ without a player having to describe them. Code: `src/ui/diag.ts` (collector), `s
 | `longtask` | main thread blocked 250 ms or more |
 | `flicker` | layout visibly jumped (`detail.shift`, `detail.nodes` = the elements that moved) |
 | `render-storm` | the whole screen was rebuilt more than 30 times in a second (the usual cause of flicker here) |
-| `unclean-exit` | the previous session never closed: probable crash. `detail.wasHidden` true means it vanished in the background (phones do this), so it is probably not a crash. `detail.prevCrumbs` / `prevCtx` say what was happening |
+| `unclean-exit` | the previous session never closed: probable crash. `detail.wasHidden` true means it vanished in the background (phones do this), so it is probably not a crash. `detail.prevCrumbs` / `prevCtx` say what was happening. In the desktop app the page never hears that it is closing, so the app notes each clean quit itself (`last-clean-exit` in its data folder, written at Tauri's exit event, Cmd-Q included) and the game checks it before reporting; an update restart marks the session as closing. Records from v0.13.6 and earlier include every quit and update restart, so most of those are not crashes |
 
 Every record carries: `ctx` (screen, window, run seed/night/round/phase/boss, fx setting, and `bg`: what draws each
 pixel backdrop, `gpu: <graphics card>` or `js: <why the GPU path was not used>`), `crumbs` (the last 30 clicks

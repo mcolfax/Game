@@ -14,7 +14,8 @@
 //   slow-frames          a stretch of play running well under 30 fps (stutter)
 //   longtask             the main thread was blocked for a long time
 //   flicker              the layout visibly jumped (layout-shift), or the screen was rebuilt in a storm
-//   unclean-exit         the previous session ended without saying goodbye (probable crash or kill)
+//   unclean-exit         the previous session ended without saying goodbye (probable crash or kill). The desktop app
+//                        quits without the page hearing of it, so there the app itself notes a clean quit (lastCleanExit)
 //
 // Docs for reading the records: docs/diagnostics.md.
 
@@ -53,6 +54,12 @@ export interface DiagOptions {
   context: () => Record<string, unknown>;
   /** Where records go besides the local ring. May be called before the store exists: it should say whether it took the record. */
   send?: (rec: DiagRecord) => boolean | Promise<boolean>;
+  /**
+   * When the app last quit cleanly (ms since 1970), for a shell that closes without the page hearing of it: the
+   * desktop app quits (Cmd-Q, closing the window, the in-game Quit) without the page's `pagehide`, so every quit
+   * would look like a crash. A session that ended before that time is not reported.
+   */
+  lastCleanExit?: () => Promise<number | null | undefined>;
   /** Tests inject a clock / storage; the game uses the real ones. */
   storage?: Pick<Storage, 'getItem' | 'setItem' | 'removeItem'> | null;
 }
@@ -194,13 +201,14 @@ let session = '';
 let envInfo: Record<string, unknown> = {};
 const crumbs = new Ring<string>(30);
 const ring = new Ring<DiagRecord>(RING_MAX);
-const limiter = new Limiter();
+let limiter = new Limiter();
 const pending: DiagRecord[] = [];   // not yet accepted by the remote store
 let renderRate = new RateWatch(30, 1000);
 let lastFps = 0;
 let reentry = false;
 let visible = true;
 let lastHeartbeat = 0;
+let closingUntil = 0; // see markClosing
 
 const now = () => (typeof performance !== 'undefined' ? performance.now() : Date.now());
 
@@ -406,9 +414,13 @@ function checkPreviousSession(): void {
       const prev = JSON.parse(raw) as SessionMark;
       if (!prev.clean) {
         // If the page was in the background when it vanished, that's most likely the system reclaiming it (phones do this), not a crash.
-        record('unclean-exit', prev.hidden ? 'previous session vanished while in the background' : 'previous session ended without closing', {
+        const report = () => record('unclean-exit', prev.hidden ? 'previous session vanished while in the background' : 'previous session ended without closing', {
           detail: { prevSession: prev.id, prevVersion: prev.version, lastBeatAgoS: Math.round((Date.now() - prev.hb) / 1000), ranS: Math.round((prev.hb - prev.at) / 1000), wasHidden: prev.hidden, prevCtx: prev.ctx, prevCrumbs: prev.crumbs.slice(-12) },
         });
+        // The app quit cleanly after that session's last heartbeat: it was closed, not lost.
+        const asked = opts?.lastCleanExit?.();
+        if (asked) asked.then((t) => { if (!(typeof t === 'number' && t >= prev.hb)) report(); }, report);
+        else report();
       }
     }
   } catch { /* unreadable mark: ignore */ }
@@ -420,10 +432,19 @@ function writeMark(clean: boolean): void {
   try {
     let ctx: Record<string, unknown> = {};
     try { ctx = opts.context(); } catch { /* ignore */ }
-    const m: SessionMark = { id: session, at: Date.now() - Math.round(now() - started), hb: Date.now(), version: opts.version, clean, hidden: !visible, ctx, crumbs: crumbs.all().slice(-15) };
+    const m: SessionMark = { id: session, at: Date.now() - Math.round(now() - started), hb: Date.now(), version: opts.version, clean: clean || Date.now() < closingUntil, hidden: !visible, ctx, crumbs: crumbs.all().slice(-15) };
     store?.setItem(KEY_SESSION, JSON.stringify(m));
     lastHeartbeat = Date.now();
   } catch { /* ignore */ }
+}
+
+/**
+ * The game is about to close itself (an update restarting it, or the Windows installer closing it), so the session
+ * counts as ended cleanly if it stops in the next 30 s. If it is still running after that, the heartbeat takes it back.
+ */
+export function markClosing(): void {
+  closingUntil = Date.now() + 30_000;
+  writeMark(true);
 }
 
 function watchLifecycle(): void {
@@ -439,5 +460,5 @@ function watchLifecycle(): void {
 
 /** Forget everything (tests only). */
 export function _resetDiagForTests(): void {
-  opts = null; store = null; ring.set([]); crumbs.set([]); pending.length = 0; renderRate = new RateWatch(30, 1000);
+  opts = null; store = null; ring.set([]); crumbs.set([]); pending.length = 0; renderRate = new RateWatch(30, 1000); closingUntil = 0; limiter = new Limiter();
 }

@@ -47,11 +47,67 @@ pub fn fast_media_startup() {
   }
 }
 
+/// Clean quits, for the game's crash reports.
+///
+/// The game counts a session that ends without saying goodbye as a crash (src/ui/diag.ts). In the desktop app the
+/// page never hears that it is closing: Cmd-Q, closing the window and the in-game Quit all end the app without the
+/// page's `pagehide`, so every quit was reported as a crash. Every clean quit ends here, at `RunEvent::Exit` (on a
+/// Mac even Cmd-Q, through applicationWillTerminate), so the app notes the time in a file, and on the next launch
+/// the game asks for it before reporting anything. A crash or a forced kill never gets here.
+mod clean_exit {
+  use std::path::{Path, PathBuf};
+  use std::time::{SystemTime, UNIX_EPOCH};
+  use tauri::Manager;
+
+  fn path<R: tauri::Runtime>(app: &tauri::AppHandle<R>) -> Option<PathBuf> {
+    app.path().app_data_dir().ok().map(|d| d.join("last-clean-exit"))
+  }
+
+  pub fn write(file: &Path, ms: u128) -> std::io::Result<()> {
+    if let Some(dir) = file.parent() {
+      std::fs::create_dir_all(dir)?;
+    }
+    std::fs::write(file, ms.to_string())
+  }
+
+  pub fn read(file: &Path) -> Option<u64> {
+    std::fs::read_to_string(file).ok()?.trim().parse().ok()
+  }
+
+  /// Called as the app exits cleanly.
+  pub fn note<R: tauri::Runtime>(app: &tauri::AppHandle<R>) {
+    let Some(file) = path(app) else { return };
+    let ms = SystemTime::now().duration_since(UNIX_EPOCH).map(|d| d.as_millis()).unwrap_or(0);
+    let _ = write(&file, ms);
+  }
+
+  /// When the app last quit cleanly, in milliseconds since 1970 (the clock the page's `Date.now()` reads), if ever.
+  #[tauri::command]
+  pub fn last_clean_exit(app: tauri::AppHandle) -> Option<u64> {
+    read(&path(&app)?)
+  }
+
+  #[cfg(test)]
+  mod tests {
+    #[test]
+    fn writes_and_reads_the_time() {
+      let file = std::env::temp_dir().join(format!("dttm-clean-exit-{}", std::process::id())).join("last-clean-exit");
+      assert_eq!(super::read(&file), None);
+      super::write(&file, 1_765_241_263_123).unwrap();
+      assert_eq!(super::read(&file), Some(1_765_241_263_123));
+      super::write(&file, 1_765_241_999_000).unwrap();
+      assert_eq!(super::read(&file), Some(1_765_241_999_000));
+      let _ = std::fs::remove_dir_all(file.parent().unwrap());
+    }
+  }
+}
+
 #[cfg_attr(mobile, tauri::mobile_entry_point)]
 pub fn run() {
   tauri::Builder::default()
     .plugin(tauri_plugin_updater::Builder::new().build())
     .plugin(tauri_plugin_process::init())
+    .invoke_handler(tauri::generate_handler![clean_exit::last_clean_exit])
     .setup(|app| {
       if cfg!(debug_assertions) {
         app.handle().plugin(
@@ -62,6 +118,11 @@ pub fn run() {
       }
       Ok(())
     })
-    .run(tauri::generate_context!())
-    .expect("error while building tauri application");
+    .build(tauri::generate_context!())
+    .expect("error while building tauri application")
+    .run(|app, event| {
+      if let tauri::RunEvent::Exit = event {
+        clean_exit::note(app);
+      }
+    });
 }

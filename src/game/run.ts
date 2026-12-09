@@ -80,7 +80,8 @@ export const hourName = (run: Pick<RunState, 'reckoning' | 'hour'>, hour = run.h
 // Tuned with `npm run balance` (see docs/balance-report.md).
 export const TARGET_BASE = [2000, 5000, 10000, 16000, 26000, 42000, 66000, 110000];
 export const HOUR_MULT = [1, 1.4, 2];
-export const TITHES = [4, 6, 8, 11, 14, 17, 21, 25];
+// Nights 4-8 were 11, 14, 17, 21, 25 until v0.13.8: late Nights left almost nothing to spend after the tithe.
+export const TITHES = [4, 6, 8, 10, 11, 12, 14, 16];
 export const HOUR_PAY = [3, 4, 6];
 export const BASE_HAND = 5;
 export const BASE_TALLIES = 3;
