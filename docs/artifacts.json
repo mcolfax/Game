@@ -447,6 +447,15 @@
       "area": "tech",
       "kind": "page",
       "about": "First performance pass, with before and after measurements."
+    },
+    {
+      "title": "Debt to the Moon: upright phone preview",
+      "slug": "2d579533-1a02-4401-a260-ffa09ee7151a",
+      "url": "https://claude.ai/artifact/6bkAZp7yodifD3JZYSgvYR",
+      "date": "2026-12-09",
+      "area": "game",
+      "kind": "page",
+      "about": "A playable build of branch ccr-f6b4e74d-86h9lk for trying the upright phone layout on a real phone: the round on one screen, the market's stock first, and the Sideways or upright card."
     }
   ]
 }
