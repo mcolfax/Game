@@ -71,6 +71,8 @@ initDiag({
     // No playtest store: the desktop app (Mac, Windows, Steam Deck) reports to the developer's own database unless the player opted out.
     return inApp && S.ui.reports ? sendRemote(rec) : true;
   },
+  // The desktop app quits without the page hearing of it; the app notes each clean quit itself (src-tauri/src/lib.rs).
+  lastCleanExit: inApp ? () => import('@tauri-apps/api/core').then((m) => m.invoke<number | null>('last_clean_exit')) : undefined,
   context: () => ({
     screen: S.screen, modal: S.ui.modal, fx: S.ui.fx, music: S.ui.music, muted: S.ui.muted, animating: S.ui.animating,
     bg: backdropDiag(), // what draws the backdrops: the graphics card (which), or the processor (and why)
