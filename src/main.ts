@@ -6,7 +6,7 @@ import { pickGag } from './ui/merchant-gags';
 import './fonts.css';
 import { fitText, initStage, refitStage } from './ui/stage';
 import { initFitNumbers } from './ui/fit-numbers';
-import { fitPopovers } from './ui/popfit';
+import { fitPopovers, liftPopovers } from './ui/popfit';
 import { initUpdater, checkAtLaunch, applyAtLaunch, isBootUpdating } from './ui/updater';
 import { inApp, isFullscreen, setFullscreen, quitApp } from './ui/native';
 import './style.css';
@@ -57,7 +57,7 @@ import { runBoot, hideBoot, runStudio } from './ui/boot';
 import { startLoomBackground } from './ui/loom-bg';
 import { makeRenderer, sceneFor, COLLECTOR_SCENES, MARKET_SWIRL } from './ui/loom-scenes';
 import { makeGlBackground } from './ui/loom-gl';
-import { startMarketTextFit, fit as fitMarketText } from './ui/fit';
+import { startMarketTextFit, fit as fitMarketText, fitBubble } from './ui/fit';
 import { sendRemote } from './ui/diag-remote';
 import { initDiag, crumb, noteRender, diagReport } from './ui/diag';
 import { initPlaytest, sendDiag, loadDiagSummary, runContext, GAME_VERSION, isPlaytestOwner, loadInbox, noteRunStart, sendFeedback, sendRunSummary, submitDaily, loadDailyBoard, hasBoard } from './ui/playtest';
@@ -352,6 +352,7 @@ function render() {
     app.querySelectorAll(':scope > .ware-pop, :scope > .fortune-panel').forEach((el) => el.remove()); // (popfit lifts these out of the page)
     morphChildren(app, next.content);
     fitMarketText(); // the in-place update resets the fitted font sizes without adding or removing nodes, so the observer misses it
+    fitBubble();
   } else {
     // Every other change: patch the page into its new state rather than rebuilding it, keeping each element that comes
     // out exactly the same (see patchChildren). A rebuild re-parsed, re-styled and re-laid-out the whole screen on every
@@ -392,6 +393,9 @@ function render() {
     if (r.phase === 'reward') playMoonLedger(`${r.seedText}|${r.night}|${r.hour}`);
   }
   padAfterRender();
+  // The open description boxes come out of the page before the text fit measures it: a long one hanging below its
+  // shelf is not the market overflowing, and must not make the whole screen's text step down (it then stayed down).
+  liftPopovers();
   fitText();
   fitPopovers();
   placeRevealFx();

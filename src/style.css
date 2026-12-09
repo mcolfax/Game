@@ -95,7 +95,8 @@ b { font-weight: 700; }
 .moon-art { image-rendering: pixelated; width: 150px; height: 150px; filter: drop-shadow(0 0 40px rgba(255, 217, 138, 0.45)); animation: float 6s ease-in-out infinite; }
 .title h1 { font-size: clamp(2.4rem, 7vw, 4.2rem); margin: 8px 0 4px; font-weight: 800; letter-spacing: -0.02em; line-height: 1; }
 .title h1 span { color: var(--gold); font-style: italic; }
-.tag { color: var(--gold2); font-style: italic; margin: 8px 0 14px; }
+/* The title's tagline only: the description boxes' trait chips are also .tag, and took this margin and italic (a tall chip row, and an edition tag stretched to fill it). */
+.title .tag { color: var(--gold2); font-style: italic; margin: 8px 0 14px; }
 .blurb { color: var(--muted); line-height: 1.55; }
 .title-actions { display: flex; flex-direction: column; align-items: center; gap: 12px; margin-top: 22px; }
 .seed-row { display: flex; gap: 8px; flex-wrap: wrap; justify-content: center; }
@@ -2532,8 +2533,13 @@ html.staged .stall-group .ware-slot { flex: 0 1 150px; }
 
 /* ---------- Wilbur Fizzlebottom, the Night Market's failed inventor ---------- */
 /* He sits in the title row, between the title and the purse, so he costs the market no height. */
-.market-head > .merchant-bubble { flex: 1 1 0; min-width: 0; align-self: center; }
-.merchant-bubble { display: flex; align-items: center; gap: 10px; box-sizing: border-box; min-height: 60px; max-height: 80px; overflow: auto; padding: 4px 12px 4px 5px; text-align: left;
+/* What he says never changes the row's height (a longer line pushed every shelf down a few pixels, and moved them away
+   from an open description box). His slot takes the height of the row, set by the title and the purse, or his
+   portrait's at least; size containment keeps his words out of that sum. The bubble grows inside the slot up to its
+   full height, and a line longer still is set a little smaller to fit (fitBubble in fit.ts), scrolling only past that. */
+.market-head > .merchant-slot { flex: 1 1 0; min-width: 0; align-self: stretch; contain: size; min-height: 62px; display: flex; align-items: center; }
+.merchant-slot > .merchant-bubble { flex: 1 1 auto; min-width: 0; max-height: 100%; }
+.merchant-bubble { display: flex; align-items: center; align-items: safe center; gap: 10px; box-sizing: border-box; min-height: 60px; overflow: auto; padding: 4px 12px 4px 5px; text-align: left;
   background: var(--panel); border: 1px solid var(--gold); border-radius: 12px; scrollbar-width: thin; scrollbar-color: var(--line) transparent; }
 .merchant-bubble .merchant-pic { flex: none; width: 52px; height: 52px; padding: 0; border: 0; border-radius: 9px; background: #1a1230; cursor: pointer; overflow: hidden; }
 .merchant-bubble .merchant-pic:hover { box-shadow: 0 0 0 2px var(--gold2); }
@@ -2542,7 +2548,7 @@ html.staged .stall-group .ware-slot { flex: 0 1 150px; }
 .merchant-bubble .merchant-face.fallback { display: grid; place-items: center; font-size: 1.5rem; color: var(--gold); }
 .merchant-bubble .who { font-family: var(--mono); font-size: .56rem; letter-spacing: .12em; text-transform: uppercase; color: var(--gold); }
 .merchant-bubble p { margin: 1px 0 0; font-family: var(--display); font-style: italic; font-size: .74rem; line-height: 1.18; }
-@media (max-width: 700px) { .market-head > .merchant-bubble { flex: 1 1 100%; order: 3; max-height: none; } }
+@media (max-width: 700px) { .market-head > .merchant-slot { flex: 1 1 100%; order: 3; contain: none; } .merchant-slot > .merchant-bubble { max-height: none; } }
 /* He has more to say: an arrow after the line, and a soft ring on his portrait that sits still for anyone who asked for less motion. */
 .merchant-bubble .more-cue { color: var(--gold2); font-style: normal; }
 .merchant-bubble.more .merchant-pic { box-shadow: 0 0 0 2px var(--gold); }
@@ -2661,7 +2667,8 @@ html.stage-small .panel.left .ledger .score { font-size: clamp(16px, calc(92cqw 
   .mkt-notes .boss-warn small { font-size: .7rem; line-height: 1.25; }
   .mkt-notes .boss-warn .bw-head { flex-wrap: nowrap; }
   .mkt-notes .boss-warn .collector-art.ca-md { width: 28px; height: 28px; flex: none; }
-  html.stage-small .merchant-bubble { min-height: 0; max-height: 44px; padding: 1px 8px 1px 4px; gap: 6px; }
+  html.stage-small .market-head > .merchant-slot { min-height: 42px; }
+  html.stage-small .merchant-bubble { min-height: 0; padding: 1px 8px 1px 4px; gap: 6px; }
   html.stage-small .merchant-bubble .merchant-pic { width: 38px; height: 38px; }
   html.stage-small .merchant-bubble .who { display: none; }
   html.stage-small .merchant-bubble p { margin: 0; font-size: .62rem; line-height: 1.1; }
