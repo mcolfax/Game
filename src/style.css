@@ -1438,6 +1438,7 @@ body:has(#app .overlay) #toast-root { visibility: hidden; }
 /* ---- Night Market, Balatro-style: compact cards with price tags; details open on tap. */
 .mkt { display: grid; grid-template-columns: 210px minmax(0, 1fr); gap: 16px; align-items: start; }
 .mkt-side { display: flex; flex-direction: column; gap: 10px; position: sticky; top: 10px; }
+.mkt-go { display: contents; } /* (a bar of its own only on upright phones, at the end of the stylesheet) */
 .mkt-next { display: flex; flex-direction: column; align-items: center; gap: 2px; padding: 16px 12px; font-size: 1.1rem; }
 .mkt-next small { font-family: var(--mono); font-size: 0.72rem; opacity: 0.8; font-weight: 500; }
 .mkt-reroll { display: flex; justify-content: space-between; align-items: center; padding: 12px 14px; background: #1c3a2c; border-color: #3fa577; color: #d9f5e6; }
@@ -1905,14 +1906,19 @@ html.turn-phone #turn-phone {
   background: radial-gradient(ellipse at 50% 35%, #2a2350, #0e0c1d 70%); text-align: center; color: var(--ink);
 }
 html.turn-phone body { overflow: hidden; }
-.turn-inner { display: flex; flex-direction: column; align-items: center; gap: 12px; max-width: 300px; }
-.turn-inner h2 { margin: 6px 0 0; color: var(--gold2); font-size: 1.4rem; }
-.turn-inner p { margin: 0; color: var(--muted); }
-.turn-inner small { color: var(--muted); opacity: 0.7; font-size: 0.75rem; }
-.turn-icon { width: 46px; height: 76px; border: 3px solid var(--gold2); border-radius: 9px; position: relative; animation: turn-phone 2.4s ease-in-out infinite; }
-.turn-icon i { position: absolute; left: 50%; bottom: 5px; width: 10px; height: 3px; margin-left: -5px; border-radius: 2px; background: var(--gold2); }
-@keyframes turn-phone { 0%, 25% { transform: rotate(0); } 55%, 85% { transform: rotate(-90deg); } 100% { transform: rotate(0); } }
-@media (prefers-reduced-motion: reduce) { .turn-icon { animation: none; transform: rotate(-90deg); } }
+.turn-inner { display: flex; flex-direction: column; align-items: center; gap: 14px; width: min(320px, 100%); }
+.turn-inner h2 { margin: 0; color: var(--gold2); font-size: 1.4rem; }
+.turn-inner > small { color: var(--muted); opacity: 0.7; font-size: 0.75rem; }
+/* Two equal choices, each saying what it is good for. */
+.turn-choices { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; width: 100%; }
+.turn-choice { align-items: center; justify-content: flex-start; gap: 6px; padding: 16px 8px 14px; text-align: center; }
+.turn-choice b { color: var(--gold2); font-size: 1.05rem; }
+.turn-choice small { color: var(--muted); font-size: 0.78rem; line-height: 1.3; }
+.turn-icon { display: grid; place-items: end center; width: 26px; height: 42px; margin: 2px 0 6px; padding-bottom: 3px; box-sizing: border-box; border: 3px solid var(--gold2); border-radius: 6px; }
+.turn-icon.side { rotate: -90deg; }
+.turn-icon i { width: 6px; height: 2px; border-radius: 1px; background: var(--gold2); }
+.turn-hint { margin: 0; color: var(--gold2); font-weight: 600; }
+.turn-hint:empty { display: none; }
 
 .quit-btn { margin-top: 14px; min-width: 120px; }
 
@@ -2713,3 +2719,86 @@ html.stage-small .panel.left .cm-wrap { grid-template-columns: minmax(0, 1.35fr)
 html.stage-small .panel.left .cm-total { min-width: 0; }
 html.stage-small .panel.left .cm .chips, html.stage-small .panel.left .cm .mult { white-space: nowrap; overflow: hidden; min-width: 0; }
 html.stage-small .panel.left .cm-total:has(> .cm-hint)::before { visibility: hidden; }
+
+/* ======================= Phones held upright (and other narrow windows) =======================
+   The round fits on one screen, top to bottom: the top bar, a compact status strip, the Loom, Patterns and Bag, and
+   the hand. The Loom's cells are sized from the screen's height: stage.ts (fitUpright) measures everything else in the
+   column as --fit-chrome, and 100svh is the height with the browser's bars showing, so the Loom does not grow and
+   shrink as they slide away. Below 44px cells the page scrolls instead. Tonight and the run's details follow below.
+   Every row keeps one height whatever it shows, so placing a tile or tallying never resizes the Loom. */
+@media (max-width: 640px) {
+  :root { --cs: min(20vw, 84px, max(44px, (100vh - var(--fit-chrome, 0px)) / 3)); }
+  @supports (height: 100svh) { :root { --cs: min(20vw, 84px, max(44px, (100svh - var(--fit-chrome, 0px)) / 3)); } }
+
+  .screen.play {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.55fr);
+    grid-template-areas: 'top top' 'left left' 'board board' 'pat bag' 'hand hand' 'tn tn' 'ri ri';
+    gap: 6px;
+  }
+  .sp-slot { height: 42px; }
+  .loom { grid-template-rows: 16px repeat(3, var(--cs)); padding: 5px 6px 7px; }
+  .handbar { padding-top: 6px; padding-bottom: calc(6px + env(safe-area-inset-bottom, 0px)); gap: 6px; }
+  .hand { padding-top: 6px; }
+  .handbar .btn { height: 36px; }
+  /* The right panel's parts take their own places: Patterns and Bag just above the hand, the rest below it. */
+  .screen.play > .panel.right { display: contents; }
+  .panel.right > .side-btn { grid-area: pat; flex-direction: row; align-items: center; justify-content: center; gap: 8px; height: 38px; padding: 0 10px; min-width: 0; }
+  .panel.right > .side-btn.bag-btn { grid-area: bag; justify-content: space-between; gap: 6px; }
+  .panel.right > .side-btn kbd { display: none; }
+  .panel.right > .side-btn .sb-head { align-items: center; gap: 6px; }
+  .panel.right > .side-btn .sb-head b { font-size: 0.92rem; }
+  .panel.right .bag-num { font-size: 0.95rem; }
+  .panel.right .bag-num small { display: inline; font-size: 0.7rem; }
+  .panel.right .bag-suits { flex-wrap: nowrap; gap: 3px; min-width: 0; overflow: hidden; }
+  .panel.right .bs { padding: 1px 4px 1px 3px; gap: 2px; font-size: 0.74rem; }
+  .panel.right .bs svg { width: 12px; height: 12px; }
+  .screen.play > .panel.right > .tonight { grid-area: tn; }
+  .screen.play > .panel.right > .run-info { grid-area: ri; margin-bottom: 12px; }
+
+  /* Status strip: the round and its debt, then Chips × Mult, then what is left to spend. */
+  .panel.left {
+    grid-template-columns: minmax(0, 1fr) auto;
+    grid-template-areas: 'hour ledger' 'cm cm' 'counters fortunes';
+    grid-template-rows: auto 34px 32px;
+    gap: 6px 8px; padding: 8px;
+  }
+  .panel.left .hour-card {
+    display: grid; grid-template-columns: minmax(0, 1fr) auto; grid-template-areas: 'name top' 'boss boss';
+    align-items: center; gap: 3px 8px; padding: 6px 10px;
+  }
+  .panel.left .hour-card .hc-top { grid-area: top; gap: 6px; }
+  .panel.left .hour-card .hour-name { grid-area: name; min-width: 0; }
+  .panel.left .hour-card .boss-next, .panel.left .hour-card .boss { grid-area: boss; min-width: 0; }
+  .panel.left .hour-card .boss-next { font-size: 0.74rem; }
+  .panel.left .hour-card .boss-next > span { min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .panel.left .ledger { display: flex; flex-direction: column; justify-content: center; gap: 2px; margin: 0; padding: 0; min-width: 92px; }
+  .panel.left .ledger .pscale { --u: 1px; }
+  .panel.left .ledger-line { flex-wrap: nowrap; white-space: nowrap; justify-content: center; }
+  /* Before anything is played, Skip sits where Chips × Mult will be (there is nothing to project yet). */
+  .panel.left > .skip-btn { grid-area: cm; height: 100%; margin: 0; padding: 0 8px; z-index: 1; }
+  .panel.left:has(> .skip-btn) > .cm-wrap { visibility: hidden; }
+  .panel.left .cm-wrap { height: 34px; }
+  .panel.left .cm-total, .panel.left .cm-total.proj, .panel.left .cm-total.big, .panel.left .cm-total.huge { max-height: 34px; overflow: hidden; line-height: 1.1; }
+  .panel.left .counters, .panel.left .fortune-tray { height: 32px; box-sizing: border-box; }
+  .panel.left .fortune-tray { padding: 2px 4px; }
+  .panel.left .fortune { flex: none; width: 34px; min-width: 34px; max-width: 34px; min-height: 26px; height: 26px; }
+  .panel.left .hour-card .hour-name { font-size: 1rem; }
+
+  /* Night Market: what is for sale comes first; Reroll and moving on wait in a bar pinned to the bottom. */
+  .screen.shop { padding-bottom: 0; }
+  .mkt { display: flex; flex-direction: column; align-items: stretch; gap: 8px; }
+  .mkt-side { display: contents; }
+  .mkt-notes { order: 1; }
+  .mkt-main { order: 2; }
+  .mkt-minor { order: 3; }
+  .mkt-go {
+    order: 4; position: sticky; bottom: 0; z-index: 30; display: flex; gap: 8px; align-items: stretch;
+    margin-top: 4px; padding: 8px 10px calc(8px + env(safe-area-inset-bottom, 0px));
+    background: var(--fill, #1f1a39);
+    box-shadow: 0 -2px 0 #5a50a0, -2px 0 0 #5a50a0, 2px 0 0 #5a50a0, 0 -4px 0 var(--ol, #06040e), 0 -12px 24px #000a;
+  }
+  .mkt-go .mkt-reroll { order: -1; flex: 0 0 auto; gap: 8px; padding: 8px 12px; }
+  .mkt-go .mkt-next { flex: 1 1 auto; min-width: 0; padding: 6px 10px; font-size: 1rem; }
+  /* A shelf with one or two wares gives each the whole width, not a third of it (a lone card's name was cut short). */
+  .stall-group .ware-row { grid-template-columns: repeat(var(--n, 3), minmax(0, 1fr)); }
+}

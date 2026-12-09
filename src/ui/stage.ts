@@ -3,8 +3,8 @@
 // Held sideways (any desktop window, a Steam Deck, a tablet or phone in landscape) the game is laid out on a
 // stage that matches the window's shape and is scaled to fill it exactly, so nothing ever needs a page
 // scroll. Big screens use a 1440×900 stage; small ones (a phone on its side) a compact 1024×640 one, so
-// text stays readable. Phones held upright are asked to turn sideways, unless the player chose upright
-// play in the main menu; upright play (and tall tablets) use the responsive layout instead.
+// text stays readable. Phones held upright are asked which way the player wants to hold them, until they choose
+// upright play (there or in the main menu); upright play (and tall tablets) use the responsive layout instead.
 import { S, saveSettings } from './store';
 import { canFullscreen, inApp, setFullscreen } from './native';
 
@@ -155,21 +155,71 @@ export function fitText(): void {
   shrinks[kind] = shrink;
 }
 
-/** The "turn your phone" card shown over the game when a phone is held upright. */
+/**
+ * Phones held upright (and other narrow windows): the Loom is sized so the whole round, from the top bar down to the
+ * hand, fits the screen and no row of it hides behind the pinned hand bar. The stylesheet works the cells out from the
+ * screen's height; this measures everything else in the column (--fit-chrome). Every other row keeps one height while
+ * a round is played, so this settles in one pass and the Loom does not change size under the player's finger.
+ */
+export function fitUpright(): void {
+  const root = document.documentElement;
+  const play = document.querySelector<HTMLElement>('#app > .screen.play');
+  if (root.classList.contains('staged') || !matchMedia('(max-width: 640px)').matches) {
+    root.style.removeProperty('--fit-chrome');
+    return;
+  }
+  const board = play?.querySelector<HTMLElement>('.board');
+  const cell = board?.querySelector<HTMLElement>('.loom .cell');
+  const hand = play?.querySelector<HTMLElement>('.handbar');
+  if (!play || !board || !cell || !hand) return;
+  // Where the hand bar's bottom edge would be if it were not pinned: it follows the row with Patterns and Bag.
+  let above = board.getBoundingClientRect().bottom;
+  for (const b of play.querySelectorAll<HTMLElement>('.panel.right > .side-btn')) above = Math.max(above, b.getBoundingClientRect().bottom);
+  const css = getComputedStyle(play);
+  const bottom = above + window.scrollY + (parseFloat(css.rowGap) || 0) + hand.offsetHeight + (parseFloat(css.paddingBottom) || 0);
+  const chrome = `${Math.ceil(bottom - 3 * cell.getBoundingClientRect().height)}px`;
+  if (root.style.getPropertyValue('--fit-chrome') !== chrome) root.style.setProperty('--fit-chrome', chrome);
+}
+
+/**
+ * Full screen and held sideways, like a native game. Android can do both from a page (after a tap); an iPhone can do
+ * neither, so false means the player has to turn the phone themselves.
+ */
+async function holdSideways(): Promise<boolean> {
+  if (inApp || !canFullscreen()) return false;
+  await setFullscreen(true);
+  const o = screen.orientation as ScreenOrientation & { lock?: (o: string) => Promise<void> };
+  if (!o?.lock) return false;
+  return o.lock('landscape').then(() => true, () => false);
+}
+
+/**
+ * The card shown over the game while a phone is held upright, until the player picks a way to hold it. Neither way is
+ * the "right" one: sideways shows the whole table at once, upright gives bigger tiles and plays with one hand.
+ */
 function turnCard(onChange: () => void): void {
   const el = document.createElement('div');
   el.id = 'turn-phone';
   el.innerHTML = `<div class="turn-inner">
-    <div class="turn-icon" aria-hidden="true"><i></i></div>
-    <h2>Turn your phone sideways</h2>
-    <p>Debt to the Moon plays best held landscape.</p>
-    <button class="mini" data-turn="upright">Play upright instead</button>
+    <h2>Sideways or upright?</h2>
+    <div class="turn-choices">
+      <button class="side-btn turn-choice" data-turn="sideways"><span class="turn-icon side" aria-hidden="true"><i></i></span><b>Sideways</b><small>The whole table at once</small></button>
+      <button class="side-btn turn-choice" data-turn="upright"><span class="turn-icon" aria-hidden="true"><i></i></span><b>Upright</b><small>Bigger tiles, one hand</small></button>
+    </div>
+    <p class="turn-hint" role="status"></p>
     <small>You can change this later in the main menu.</small>
   </div>`;
-  el.querySelector('[data-turn]')!.addEventListener('click', () => {
+  el.querySelector('[data-turn="upright"]')!.addEventListener('click', () => {
     S.ui.portrait = true;
     saveSettings();
     onChange();
+  });
+  // Turning the phone hides the card by itself (see fitStage). If it is still upright a moment later (the page could
+  // not turn it, or said it did and nothing happened), ask the player to turn it.
+  el.querySelector('[data-turn="sideways"]')!.addEventListener('click', () => {
+    void holdSideways().then((held) => setTimeout(() => {
+      if (document.documentElement.classList.contains('turn-phone')) el.querySelector('.turn-hint')!.textContent = 'Now turn your phone on its side.';
+    }, held ? 800 : 0));
   });
   document.body.appendChild(el);
 }
@@ -183,16 +233,15 @@ export function initStage(app: HTMLElement, onChange: () => void = () => undefin
   window.addEventListener('resize', later);
   screen.orientation?.addEventListener?.('change', later);
 
-  // Phones (Android): the first tap goes fullscreen and holds landscape, like a native game.
-  // iPhones can't do either from a web page, so they rely on the turn card above.
+  // Phones (Android) already held sideways: the first tap goes fullscreen and holds landscape, like a native game.
+  // iPhones can't do either from a web page. A tap on the turn card is left to the card: this runs before its buttons'
+  // clicks, so it used to lock the screen sideways even when the tap was "Play upright".
   if (!inApp) {
-    const first = () => {
+    const first = (e: PointerEvent) => {
       if (!isPhone() || S.ui.portrait || !canFullscreen()) return;
+      if (e.target instanceof Element && e.target.closest('#turn-phone')) return;
       window.removeEventListener('pointerup', first, true);
-      void setFullscreen(true).then(() => {
-        const o = screen.orientation as ScreenOrientation & { lock?: (o: string) => Promise<void> };
-        return o?.lock?.('landscape');
-      }).catch(() => undefined);
+      void holdSideways();
     };
     window.addEventListener('pointerup', first, true);
   }

@@ -4,7 +4,7 @@ import { motion } from './ui/motion';
 import { dueBeat } from './ui/merchant-story';
 import { pickGag } from './ui/merchant-gags';
 import './fonts.css';
-import { fitText, initStage, refitStage } from './ui/stage';
+import { fitText, fitUpright, initStage, refitStage } from './ui/stage';
 import { initFitNumbers } from './ui/fit-numbers';
 import { fitPopovers } from './ui/popfit';
 import { initUpdater, checkAtLaunch, applyAtLaunch, isBootUpdating } from './ui/updater';
@@ -393,6 +393,7 @@ function render() {
   }
   padAfterRender();
   fitText();
+  fitUpright();
   fitPopovers();
   placeRevealFx();
   markRarity(app);

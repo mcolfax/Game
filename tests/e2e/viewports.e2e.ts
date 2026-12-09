@@ -19,8 +19,11 @@ const VIEWPORTS: VP[] = [
   { name: 'phone landscape 844x390', w: 844, h: 390, touch: true, phone: true },
   { name: 'small phone landscape 667x375', w: 667, h: 375, touch: true, phone: true },
   { name: 'tablet portrait 768x1024', w: 768, h: 1024, touch: true },
-  { name: 'phone portrait 390x844', w: 390, h: 844, touch: true, phone: true },
+  // Phones held upright, at the height a page really gets in Safari with its bars showing (not the whole screen).
+  { name: 'phone portrait 390x664', w: 390, h: 664, touch: true, phone: true },
+  { name: 'small phone portrait 375x553', w: 375, h: 553, touch: true, phone: true },
 ];
+const isUpright = (vp: VP) => !!vp.phone && vp.h > vp.w;
 
 let server: PreviewServer;
 let browser: Browser;
@@ -94,14 +97,56 @@ async function audit(page: Page, vp: VP, where: string): Promise<string[]> {
   return found.map((f) => `${where}: ${f}`);
 }
 
-async function boot(page: Page): Promise<void> {
+/**
+ * A phone held upright: the round fits the screen (the Loom never behind the pinned hand bar, Patterns and Bag in view
+ * where there is room), and in the market what is for sale comes before Begin Night, which stays pinned to the bottom.
+ */
+async function uprightAudit(page: Page, where: string, kind: 'loom' | 'market'): Promise<string[]> {
+  const found = await page.evaluate((kind) => {
+    const out: string[] = [];
+    window.scrollTo(0, 0);
+    if (document.documentElement.scrollWidth > innerWidth + 1) out.push(`page scrolls sideways (${document.documentElement.scrollWidth} in ${innerWidth})`);
+    const box = (s: string) => document.querySelector(s)?.getBoundingClientRect();
+    if (kind === 'loom') {
+      const hand = box('.handbar')!;
+      const cells = Array.from(document.querySelectorAll('.loom .cell')).map((c) => c.getBoundingClientRect());
+      const lowest = Math.max(...cells.map((r) => r.bottom));
+      if (lowest > hand.top + 1) out.push(`the Loom's bottom row is behind the hand bar (${Math.round(lowest)} > ${Math.round(hand.top)})`);
+      const smallest = Math.min(...cells.map((r) => r.height));
+      if (smallest < 43.5) out.push(`Loom cells are ${Math.round(smallest)}px, under 44`);
+      // (On the smallest phones the page scrolls a little to reach them; the Loom still comes first.)
+      if (innerHeight >= 600) {
+        for (const b of document.querySelectorAll<HTMLElement>('.panel.right > .side-btn')) {
+          const r = b.getBoundingClientRect();
+          if (r.top < 0 || r.bottom > hand.top + 1) out.push(`"${b.querySelector('b')?.textContent}" is not in view above the hand bar`);
+        }
+      }
+    } else {
+      const next = box('.mkt-next')!;
+      if (next.top < 0 || next.bottom > innerHeight + 1) out.push(`"${document.querySelector('.mkt-next')!.textContent!.trim().slice(0, 20)}" is not pinned on screen`);
+      const ware = box('.screen.shop [data-act="ware"]');
+      if (ware && ware.top >= next.top) out.push('nothing for sale shows above the button that leaves the market');
+      window.scrollTo(0, document.documentElement.scrollHeight);
+      const end = box('.mkt-next')!, minor = box('.mkt-minor')!;
+      if (end.top < minor.bottom - 1) out.push('at the end of the market, the leave button does not come after Erase and Bag');
+      window.scrollTo(0, 0);
+    }
+    return out;
+  }, kind);
+  return found.map((f) => `${where} (upright): ${f}`);
+}
+
+/** Boots to the title menu; returns the choices the turn card offered (none unless it showed). */
+async function boot(page: Page): Promise<string[]> {
   await page.goto(`${url}/?e2e`);
   await page.keyboard.press('Space'); // skips the studio card
-  // A phone held upright is asked to turn sideways; a player can choose to play upright, so do that.
+  // A phone held upright asks which way to hold it; choose upright.
   const turn = await page.waitForSelector('#turn-phone [data-turn="upright"]', { timeout: 3000 }).catch(() => null);
+  const choices = turn ? await page.$$eval('#turn-phone [data-turn]', (els) => els.map((e) => e.getAttribute('data-turn') ?? '')) : [];
   await turn?.click();
   await page.waitForSelector('[data-act="settings"]', { timeout: 60_000 });
   if (await page.$('[data-act="skip-welcome"]')) await page.click('[data-act="skip-welcome"]');
+  return choices;
 }
 
 const settle = (page: Page) => page.waitForTimeout(500);
@@ -120,7 +165,9 @@ describe.each(VIEWPORTS)('screens fit at $name', (vp) => {
     const shot = process.env.E2E_SHOTS;
     const snap = async (name: string) => { if (shot) await page.screenshot({ path: `${shot}/${vp.name.split(' ')[0]}-${vp.w}x${vp.h}-${name}.png` }); };
 
-    await boot(page);
+    const choices = await boot(page);
+    // Held upright, the phone is asked which way to hold it, with both ways offered.
+    if (isUpright(vp) && choices.join() !== 'sideways,upright') problems.push(`turn card offered [${choices.join(', ')}], not sideways and upright`);
     await check('title menu'); await snap('menu');
 
     // Menu pages, each reached from the title and left with the Menu button.
@@ -149,6 +196,18 @@ describe.each(VIEWPORTS)('screens fit at $name', (vp) => {
     await page.click('[data-act="start"]');
     await page.waitForSelector('.handbar');
     await check('loom'); await snap('loom');
+    if (isUpright(vp)) {
+      problems.push(...(await uprightAudit(page, 'loom', 'loom')));
+      // Placing a tile swaps Skip for Chips × Mult in the status strip; the Loom must not change size under the player's finger.
+      const cellSize = () => page.$eval('.loom .cell', (c) => Math.round(c.getBoundingClientRect().height));
+      const before = await cellSize();
+      await page.locator('.tile.in-hand').first().click();
+      await page.locator('.loom .cell').nth(4).click();
+      await settle(page);
+      const after = await cellSize();
+      if (after !== before) problems.push(`loom (upright): placing a tile resized the Loom's cells (${before}px to ${after}px)`);
+      problems.push(...(await uprightAudit(page, 'loom after placing a tile', 'loom')));
+    }
     // (Holding Spirits earns achievement pop-ups that cover the top bar on a phone; they are not what is tested here.)
     await page.addStyleTag({ content: '#toast-root, #coach-root { display: none !important; }' });
     // Fill every Spirit slot (the most a run can reach: 5 + both Shelf Charters). Their details must stay on screen,
@@ -178,6 +237,7 @@ describe.each(VIEWPORTS)('screens fit at $name', (vp) => {
     });
     await page.waitForSelector('.screen.shop');
     await check('market'); await snap('market');
+    if (isUpright(vp)) problems.push(...(await uprightAudit(page, 'market', 'market')));
     // Open each Spirit in the top bar in turn: one details box at a time, wholly on screen, with Upgrade and Sell.
     for (let i = 0; i < nSpirits; i++) {
       await page.locator('.sp-slot[data-act="spirit-slot"]').nth(i).click({ force: true });
