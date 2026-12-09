@@ -17,6 +17,45 @@ export interface PixelBg {
   sleep(): void;
 }
 
+/** What draws each backdrop and why, by its class name: shown in Settings > Display and sent with diagnostics, so a
+ *  device can be checked without developer tools (the desktop app has none). */
+export interface BackdropState { renderer: 'gpu' | 'js'; gpu?: string; why?: string }
+const states = new Map<string, BackdropState>();
+
+const clip = (s: string, n: number) => (s.length > n ? `${s.slice(0, n - 1)}…` : s);
+
+/** A graphics card's name as people know it, from what the browser reports: "AMD Custom GPU 0405" for
+ *  "AMD Custom GPU 0405 (radeonsi, vangogh, LLVM …)", "NVIDIA GeForce RTX 3070" for "ANGLE (NVIDIA, NVIDIA GeForce
+ *  RTX 3070 (0x00002484) Direct3D11 vs_5_0 ps_5_0, D3D11)", "Apple M1 Pro" for "ANGLE (Apple, ANGLE Metal Renderer:
+ *  Apple M1 Pro, Unspecified Version)". */
+export function gpuName(raw = ''): string {
+  let t = raw.trim();
+  const angle = /^ANGLE \((.*)\)$/.exec(t); // ANGLE (vendor, device, driver)
+  if (angle) t = angle[1].split(', ')[1] ?? angle[1];
+  t = t.replace(/^ANGLE \w+ Renderer: /, '');
+  const api = /^(?:Vulkan|OpenGL(?: ES)?) [\d.]+ \((.*)\)$/.exec(t); // "Vulkan 1.3.246 (AMD Radeon RX 6800 (RADV NAVI21) (0x73BF))"
+  if (api) t = api[1];
+  for (let i = 0; i < 3; i++) t = t.replace(/\s*\([^()]*\)/g, ''); // ids and driver details, nested ones too
+  t = t.replace(/\s+(Direct3D\d*|D3D\d*|OpenGL|Vulkan|Metal)\b.*$/i, '').trim();
+  return clip(t || raw.trim() || 'unnamed', 40);
+}
+
+/** One line for Settings > Display: the round's backdrop, and the market's where it differs. Kept to one short line. */
+export function backdropStatus(): string {
+  const say = (s: BackdropState) => (s.renderer === 'gpu' ? `graphics card (${gpuName(s.gpu)})` : `processor (${clip(s.why || 'no WebGL', 40)})`);
+  const loom = states.get('loom-bg'), market = states.get('market-swirl');
+  if (!loom && !market) return 'Not started yet.';
+  const main = `Drawn on the ${say((loom ?? market)!)}`;
+  return loom && market && market.renderer !== loom.renderer ? `${main}; the market's on the ${say(market)}.` : `${main}.`;
+}
+
+/** The same in full, for diagnostics records: per backdrop, 'gpu: <card>' or 'js: <why> [<card>]'. */
+export function backdropDiag(): Record<string, string> {
+  const out: Record<string, string> = {};
+  states.forEach((s, k) => { out[k] = s.renderer === 'gpu' ? `gpu: ${s.gpu ?? ''}` : `js: ${s.why ?? ''}${s.gpu ? ` [${s.gpu}]` : ''}`; });
+  return out;
+}
+
 /** The GPU canvas matches the window's device pixels (so its own nearest-neighbour upscale is the one you see), up to this. */
 const MAX_SIDE = 2560;
 /** Browser tests run on a software GPU, which the game otherwise leaves alone (see loom-gl.ts): they set this to use it. */
@@ -33,9 +72,11 @@ export function createPixelBg(className: string, makeJs: (scene: Scene, W: numbe
   let el = make();
   document.body.prepend(el);
 
-  let gl: GlBackground | null = null;
-  try { gl = makeGlBackground(el, { allowSoftware: SOFTWARE_GL_OK }); } catch { gl = null; }
+  let gl: GlBackground | null = null, refused = '';
+  let refusedGpu: string | undefined;
+  try { gl = makeGlBackground(el, { allowSoftware: SOFTWARE_GL_OK, refused: (why, gpu) => { refused = why; refusedGpu = gpu; } }); } catch (e) { gl = null; refused = e instanceof Error ? e.message : String(e); }
   el.dataset.renderer = gl ? 'gpu' : 'js';
+  states.set(className, gl ? { renderer: 'gpu', gpu: gl.gpu } : { renderer: 'js', why: refused, gpu: refusedGpu });
 
   // The plain-JS renderer, set up on first use.
   let ctx: CanvasRenderingContext2D | null = null;
@@ -52,6 +93,7 @@ export function createPixelBg(className: string, makeJs: (scene: Scene, W: numbe
       el = fresh;
       if (why) crumb(`${className}: drawing in JS (${why})`);
     }
+    if (why) states.set(className, { renderer: 'js', why, gpu: gl?.gpu });
     gl = null;
     ctx = el.getContext('2d');
   };

@@ -61,10 +61,77 @@ describe('diagnostics helpers', () => {
   });
 });
 
-import { toRow } from '../src/ui/diag-remote';
+import { toRow, sendRemote } from '../src/ui/diag-remote';
 describe('desktop sender', () => {
   it('maps a record onto the diagnostics table columns', () => {
     const rec = { kind: 'error', fp: 'error-abc', version: 'v1', session: 's1', n: 2, at: 123, env: { app: 'desktop' }, msg: 'm', t: 1, ctx: {}, crumbs: [] } as never;
     expect(toRow(rec)).toMatchObject({ kind: 'error', fp: 'error-abc', version: 'v1', app: 'desktop', session: 's1', n: 2, at_ms: 123 });
+  });
+
+  it('sends only what identifies a record when the table refuses its size', async () => {
+    const rec = {
+      kind: 'error', fp: 'error-abc', version: 'v1', session: 's1', n: 2, at: 123, t: 1, msg: 'm', stack: 'at f',
+      env: { app: 'desktop' }, ctx: { screen: 'play' }, crumbs: ['1s click'], detail: { nums: [1, 2, 3] },
+    } as never;
+    const bodies: { rec: Record<string, unknown> }[] = [];
+    const answers = [
+      new Response(JSON.stringify({ code: '23514', message: 'violates check constraint "diagnostics_rec_check"' }), { status: 400 }),
+      new Response(null, { status: 201 }),
+    ];
+    const real = globalThis.fetch;
+    globalThis.fetch = (async (_u: unknown, init: RequestInit) => { bodies.push(JSON.parse(String(init.body))); return answers.shift()!; }) as typeof fetch;
+    try {
+      expect(await sendRemote(rec)).toBe(true);
+    } finally { globalThis.fetch = real; }
+    expect(bodies).toHaveLength(2);
+    expect(bodies[0].rec).toMatchObject({ ctx: { screen: 'play' }, crumbs: ['1s click'] });
+    expect(bodies[1].rec).toEqual({ kind: 'error', msg: 'm', stack: 'at f', fp: 'error-abc', n: 2, t: 1, at: 123, session: 's1', version: 'v1', ctx: {}, crumbs: [], env: { app: 'desktop' }, clipped: true });
+  });
+
+  it('does not resend after other refusals', async () => {
+    let calls = 0;
+    const real = globalThis.fetch;
+    globalThis.fetch = (async () => { calls++; return new Response(JSON.stringify({ code: '23505' }), { status: 409 }); }) as typeof fetch;
+    try {
+      expect(await sendRemote({ kind: 'error', fp: 'f', version: 'v', session: 's', n: 1, at: 1, t: 1, msg: 'm', env: {}, ctx: {}, crumbs: [] })).toBe(true);
+    } finally { globalThis.fetch = real; }
+    expect(calls).toBe(1);
+  });
+});
+
+import { fitRecord, RECORD_MAX_BYTES, type DiagRecord } from '../src/ui/diag';
+describe('records too big to send', () => {
+  const bytes = (x: unknown) => new TextEncoder().encode(JSON.stringify(x)).length;
+  const base: DiagRecord = {
+    kind: 'flicker', msg: 'layout jumped', fp: 'flicker-x', n: 1, t: 5, at: 9, session: 's1', version: 'v1',
+    ctx: { screen: 'play', run: { seed: 42 } }, crumbs: ['1s click'], env: { app: 'desktop', fps: 60 },
+  };
+
+  it('leaves a normal record alone', () => {
+    const rec = { ...base, ctx: { ...base.ctx }, crumbs: [...base.crumbs], env: { ...base.env } };
+    expect(fitRecord(rec)).toBe(rec);
+  });
+
+  it('clips the detail, context and crumbs to fit, keeping what identifies it', () => {
+    const rec = {
+      ...base, detail: { shifts: Array.from({ length: 2000 }, (_, i) => `div#tile-${i}.card.held`) },
+      ctx: { ...base.ctx, big: 'é'.repeat(9000) }, crumbs: Array.from({ length: 30 }, (_, i) => `${i}s ${'x'.repeat(78)}`),
+      env: { ...base.env, ua: 'u'.repeat(5000) },
+    };
+    expect(bytes(rec)).toBeGreaterThan(RECORD_MAX_BYTES);
+    const fit = fitRecord(rec);
+    expect(bytes(fit)).toBeLessThanOrEqual(RECORD_MAX_BYTES);
+    expect(fit).toMatchObject({ clipped: true, kind: 'flicker', fp: 'flicker-x', n: 1, session: 's1', msg: 'layout jumped' });
+    expect(fit.crumbs).toEqual(rec.crumbs.slice(-10));
+    expect(fit.env.app).toBe('desktop'); // the table's `app` column
+    expect(String(fit.detail?.clipped)).toMatch(/^\{"shifts":\["div#tile-0/);
+    expect(String(fit.ctx.clipped)).toMatch(/^\{"screen":"play","run":\{"seed":42\}/);
+  });
+
+  it('falls back to the essentials when clipping is not enough', () => {
+    const rec = { ...base, stack: 'at f (a.js:1:2)', detail: { a: 'x'.repeat(5000) } };
+    const fit = fitRecord(rec, 1000);
+    expect(bytes(fit)).toBeLessThanOrEqual(1000);
+    expect(fit).toEqual({ kind: 'flicker', msg: 'layout jumped', stack: 'at f (a.js:1:2)', fp: 'flicker-x', n: 1, t: 5, at: 9, session: 's1', version: 'v1', ctx: {}, crumbs: [], env: { app: 'desktop' }, clipped: true });
   });
 });

@@ -52,6 +52,7 @@ import { holdRects, releaseRects, rectOf } from './ui/rects';
 import { prepareTallyFx, hopLine, hitStop, collidePlates, rollText, fireTier, setFire, endFire, coinsToPurse, setPlate, FIRE_TIERS } from './ui/tally-fx';
 import { initGamepad, padAfterRender } from './ui/gamepad';
 import { startMarketSwirl } from './ui/swirl';
+import { backdropDiag } from './ui/pixel-bg';
 import { runBoot, hideBoot, runStudio } from './ui/boot';
 import { startLoomBackground } from './ui/loom-bg';
 import { makeRenderer, sceneFor, COLLECTOR_SCENES, MARKET_SWIRL } from './ui/loom-scenes';
@@ -72,6 +73,7 @@ initDiag({
   },
   context: () => ({
     screen: S.screen, modal: S.ui.modal, fx: S.ui.fx, music: S.ui.music, muted: S.ui.muted, animating: S.ui.animating,
+    bg: backdropDiag(), // what draws the backdrops: the graphics card (which), or the processor (and why)
     ...(S.run && !S.run.tutorial ? { run: runContext(S.run), hand: S.run.hand.length, bag: S.run.bag.length } : {}),
     ...(S.run?.tutorial ? { tutorial: S.tut?.lessonId } : {}),
   }),
@@ -280,6 +282,7 @@ function setOption(key: string, val: string): void {
 
 /** The last screen drawn, without its windows (see render()). */
 let lastBase = '';
+let lastBubble = ''; // Wilbur's speech bubble as it is in `lastBase` (patchMerchantBubble keeps the two in step)
 
 function render() {
   if (!booted) return;
@@ -332,6 +335,7 @@ function render() {
   });
   // The Moon drawings number their clip paths afresh on every draw; that alone is not a change.
   const baseKey = next.innerHTML.replace(/\bmp\d+c\b/g, 'mpc');
+  const bubbleKey = next.content.querySelector('.merchant-bubble')?.outerHTML ?? '';
   holes.forEach((putBack) => putBack());
   const oldOverlays = Array.from(app.querySelectorAll('.overlay'));
   const oldTrays = Array.from(app.querySelectorAll('.fortune-tray')).filter((el) => !el.closest('.overlay'));
@@ -360,6 +364,7 @@ function render() {
   }
   lastScreenKind = S.screen === 'game' && r ? `game:${r.phase}` : S.screen;
   lastBase = baseKey;
+  lastBubble = bubbleKey;
   app.querySelectorAll('.overlay > .sheet').forEach((el) => {
     const top = openSheets.get(sheetKey(el));
     if (top === undefined) return;
@@ -974,7 +979,15 @@ function patchMerchantBubble(): void {
   if (!old || !S.ui.merchant) { render(); return; }
   const t = document.createElement('template');
   t.innerHTML = merchantBubble();
-  old.replaceWith(t.content.firstElementChild!);
+  const bubble = t.content.firstElementChild!;
+  // The screen is now drawn with the new bubble; note that, or the next render would take the bubble for a change
+  // still to make and redraw the whole page, replacing an open window (a pack mid-reveal) instead of updating it.
+  if (lastBubble && lastBase.includes(lastBubble)) {
+    const now = bubble.outerHTML;
+    lastBase = lastBase.replace(lastBubble, () => now);
+    lastBubble = now;
+  }
+  old.replaceWith(bubble);
   padAfterRender();
 }
 function wilburChats(): void {

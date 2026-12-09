@@ -67,6 +67,17 @@ async function stillBackdrop(page: Page): Promise<string> {
   return (await page.screenshot()).toString('base64');
 }
 
+/** The line under Settings > Display that says what draws the backgrounds (the desktop app has no developer tools). */
+async function settingsLine(page: Page): Promise<string> {
+  return page.evaluate(async () => {
+    const d = (window as unknown as { __dttm: { S: { ui: { modal: string | null; settingsTab: string } }; render: () => void } }).__dttm;
+    d.S.ui.modal = 'settings'; d.S.ui.settingsTab = 'display'; d.render();
+    const text = document.querySelector('[data-gfx-diag]')?.textContent ?? '';
+    d.S.ui.modal = null; d.render();
+    return text;
+  });
+}
+
 describe('pixel backdrops', () => {
   it('every scene, at every size, moment and hour of dawn, looks the same drawn on the GPU as drawn in JS', async () => {
     const page = await playPage({ init: GPU });
@@ -117,6 +128,7 @@ describe('pixel backdrops', () => {
     await page.waitForTimeout(400);
     expect(await renderers(page, 'loom-bg')).toEqual(['gpu']);
     expect(await renderers(page, 'market-swirl')).toEqual(['gpu']);
+    expect(await settingsLine(page)).toMatch(/^Drawn on the graphics card \(.+\)\.$/);
     expect(await backdropColours(page)).toBeGreaterThan(4);
     // A backdrop that is not on screen lets go of its full-window GPU buffers.
     expect(await page.$eval('canvas.market-swirl', (c) => [(c as HTMLCanvasElement).width, (c as HTMLCanvasElement).height])).toEqual([1, 1]);
@@ -132,6 +144,7 @@ describe('pixel backdrops', () => {
     const page = await playPage({ init: NO_WEBGL });
     await page.waitForTimeout(400);
     expect(await renderers(page, 'loom-bg')).toEqual(['js']);
+    expect(await settingsLine(page)).toBe('Drawn on the processor (no WebGL, or only a slow one).');
     expect(await backdropColours(page)).toBeGreaterThan(4);
     const market = await marketPage(srv, { init: NO_WEBGL });
     await market.waitForTimeout(400);
@@ -149,6 +162,7 @@ describe('pixel backdrops', () => {
     await page.waitForTimeout(400);
     // Run headed on a real GPU, this would (rightly) draw on the GPU instead.
     expect(await renderers(page, 'loom-bg')).toEqual([/swiftshader|llvmpipe|software/i.test(renderer) ? 'js' : 'gpu']);
+    if (/swiftshader|llvmpipe|software/i.test(renderer)) expect(await settingsLine(page)).toBe('Drawn on the processor (software WebGL).');
     expect(await backdropColours(page)).toBeGreaterThan(4);
   });
 
@@ -181,6 +195,8 @@ describe('pixel backdrops', () => {
     await page.waitForFunction(() => document.querySelector<HTMLCanvasElement>('canvas.loom-bg')?.dataset.renderer === 'js');
     await page.waitForTimeout(400);
     expect(await renderers(page, 'loom-bg')).toEqual(['js']); // swapped for a plain canvas, not added beside it
+    // Settings says so, with the reason; the market's backdrop is still on the GPU.
+    expect(await settingsLine(page)).toMatch(/^Drawn on the processor \(context lost\); the market's on the graphics card \(.+\)\.$/);
     expect(await backdropColours(page)).toBeGreaterThan(4);
     const faults = await page.evaluate(() => JSON.parse(localStorage.getItem('dttm_diag_v1') ?? '[]') as unknown[]);
     expect(faults).toEqual([]);

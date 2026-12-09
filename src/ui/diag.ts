@@ -43,6 +43,8 @@ export interface DiagRecord {
   /** The last things that happened before this (newest last). */
   crumbs: string[];
   env: Record<string, unknown>;
+  /** Set when the record was too big to send whole and was shrunk to fit (see fitRecord). */
+  clipped?: boolean;
 }
 
 export interface DiagOptions {
@@ -67,6 +69,37 @@ export function fingerprint(kind: string, msg: string, stack = ''): string {
   let h = 5381;
   for (let i = 0; i < s.length; i++) h = ((h << 5) + h + s.charCodeAt(i)) | 0;
   return `${kind}-${(h >>> 0).toString(36)}`;
+}
+
+/**
+ * The biggest record, as JSON bytes, that gets sent. The desktop store refuses a record over 24,000 bytes (a check on
+ * the `diagnostics` table), and a refused record is dropped, not retried; jsonb takes a little more room than the text.
+ * Real records are under 2 KB.
+ */
+export const RECORD_MAX_BYTES = 16_000;
+
+const jsonBytes = (x: unknown): number => new TextEncoder().encode(JSON.stringify(x) ?? '').length;
+/** The value as is if its JSON is short enough, else that JSON clipped to `n` characters. */
+const squeeze = (x: Record<string, unknown>, n: number): Record<string, unknown> => {
+  const j = JSON.stringify(x) ?? '';
+  return j.length > n ? { clipped: clip(j, n) } : x;
+};
+
+/**
+ * Shrinks a record too big to send, so that it arrives rather than being refused and lost: the newest crumbs only,
+ * then the detail, context and environment clipped, and as a last resort only what identifies the problem.
+ */
+export function fitRecord(rec: DiagRecord, max = RECORD_MAX_BYTES): DiagRecord {
+  if (jsonBytes(rec) <= max) return rec;
+  const app = rec.env?.app;
+  const r: DiagRecord = {
+    ...rec, clipped: true, crumbs: rec.crumbs.slice(-10),
+    ...(rec.detail ? { detail: squeeze(rec.detail, 3000) } : {}),
+    ctx: squeeze(rec.ctx, 3000), env: { ...squeeze(rec.env, 1500), app },
+  };
+  if (jsonBytes(r) <= max) return r;
+  const { kind, msg, stack, fp, n, t, at, session, version } = rec;
+  return { kind, msg, ...(stack ? { stack } : {}), fp, n, t, at, session, version, ctx: {}, crumbs: [], env: { app }, clipped: true };
 }
 
 /** Keeps the last `max` entries. */
@@ -193,11 +226,11 @@ export function record(kind: DiagKind, msg: string, extra: { stack?: string; det
     if (!n) return;
     let ctx: Record<string, unknown> = {};
     try { ctx = opts.context(); } catch { ctx = { contextFailed: true }; }
-    const rec: DiagRecord = {
+    const rec = fitRecord({
       kind, msg: clip(msg, 300), ...(stack ? { stack } : {}), ...(extra.detail ? { detail: extra.detail } : {}),
       fp, n, t: Math.round(now() - started), at: Date.now(), session, version: opts.version,
       ctx, crumbs: crumbs.all(), env: { ...envInfo, fps: lastFps || undefined, mem: memoryMb() },
-    };
+    });
     ring.push(rec);
     persistRing();
     deliver(rec);

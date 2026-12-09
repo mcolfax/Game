@@ -1,5 +1,6 @@
 import { SATCHELS, SATCHEL_BY_ID, DEBTS } from '../game/satchels';
 import { audioDiag } from './audio';
+import { backdropStatus } from './pixel-bg';
 import { canFullscreen, inApp, isHandheld } from './native';
 import { isPhone } from './stage';
 import { touchUI } from './input';
@@ -535,7 +536,8 @@ export function settingsModal(): string {
       ${!isPhone() ? setRow('Sharp pixels', 'On: the game scales in whole steps so pixel art stays crisp. Off: fills the window exactly.', 'crisp', onOff, b(S.ui.crisp)) : ''}
       ${!touchUI() ? setRow('Keyboard hints', 'Shows key badges and shortcut lines. Only offered when a keyboard is in use.', 'kbdHints', onOff, b(S.ui.kbdHints)) : ''}
       ${setRow('High contrast', 'Brighter text and stronger borders.', 'contrast', onOff, b(S.ui.contrast))}
-      ${isPhone() ? setRow('Upright play', 'Hold the phone upright.', 'portrait', onOff, b(S.ui.portrait)) : ''}`,
+      ${isPhone() ? setRow('Upright play', 'Hold the phone upright.', 'portrait', onOff, b(S.ui.portrait)) : ''}
+      <div class="set-row"><div class="set-text"><b>Backgrounds</b><small class="muted" data-gfx-diag>${backdropStatus()}</small></div></div>`,
     access: `${setRow('Motion', 'Full: shake, flash and sparks. Reduced: soft fades only. Off: nothing moves.', 'fx', [['full', 'Full'], ['gentle', 'Reduced'], ['off', 'Off']], S.ui.fx)}
       ${setRow('Screen shake', 'A small jolt on big moments (Full motion only).', 'shake', onOff, b(S.ui.shake))}
       ${setRow('Colour vision', 'Palettes for red–green or blue–yellow colour blindness.', 'colorMode', modes, S.ui.colorMode)}
