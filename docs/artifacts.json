@@ -114,7 +114,7 @@
       "kind": "page",
       "about": "Five designs for the top-left way back to the menu, which vanished in the compact layout, shown in full-screen and compact top bars, plus whether it opens the pause menu or the main menu.",
       "repo": "docs/design/home-button.html",
-      "outcome": "Shipped E with X: a ☰ button with the other icons opens the pause menu (also Esc and controller Start); the moon and title are a fixed-size label."
+      "outcome": "Shipped E with X: a ☰ button with the other icons opens the pause menu (also Esc and controller Start); the moon and title stayed as a fixed-size label at first, then were dropped from the top bar once the ☰ button was in, so the racks start at the left edge (DESIGN.md, The Moon ledger)."
     },
     {
       "title": "When Wilbur talks",

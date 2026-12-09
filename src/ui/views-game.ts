@@ -76,10 +76,10 @@ export function moonMood(r: RunState | null): MoonMood {
   return r.night <= 2 ? 'smug' : r.night <= 4 ? 'greedy' : r.night <= 6 ? 'impatient' : 'furious';
 }
 
+/** The racks on the left, the icons (☰ menu last) on the right. No title mark: the window and the menus carry the name,
+ *  and the round's place in the run is in the left panel and on each reward screen. */
 export function topbar(r: RunState | null, inShop: boolean): string {
-  const mp = r && !r.tutorial ? moonProgress(r) : null;
   return `<header class="topbar">
-    <div class="brand" title="${mp ? `Debt to the Moon: ${mp.paid} of ${mp.total} rounds repaid` : 'Debt to the Moon'}">${mp ? `<span class="brand-phase">${moonPhaseSvg(mp.paid / mp.total, { mood: moonMood(r) })}</span>` : '<span class="brand-moon">☾</span>'}<span class="brand-title">Debt to the Moon</span></div>
     ${r ? rackHtml(r, inShop) : ''}
     ${r ? spiritRackHtml(r, inShop) : ''}
     <div class="settings">
@@ -125,12 +125,15 @@ function hourCard(r: RunState): string {
   ${skipButton(r)}`;
 }
 
-/** Skip Dusk or Midnight for a Tag (only before anything has been done this round). */
+/** Skip Dusk or Midnight for a Tag (only before anything has been done this round). Once the round is under way
+ *  the offer closes but its row stays, greyed out, so the panel below it never jumps up on the first tile. */
 function skipButton(r: RunState): string {
-  if (!canSkip(r)) return '';
-  const t = TAG_BY_ID[r.skipTag!];
+  const t = r.skipTag && r.hour < 2 && !r.tutorial ? TAG_BY_ID[r.skipTag] : undefined;
+  if (!t) return '';
+  const label = `<span>Skip ${HOUR_NAMES[r.hour]} for</span> <b>${artIcon('tag', t.id, g(t.glyph))} ${t.name}</b>`;
+  if (!canSkip(r)) return `<div class="skip-btn closed" aria-disabled="true" data-tip="tag:${t.id}" title="Too late to skip: a round can only be skipped before you place a tile, Burn or use a Fortune in it.">${label}</div>`;
   return `<button class="skip-btn" data-act="skip-round" data-tip="tag:${t.id}" title="Skip ${HOUR_NAMES[r.hour]}: no pay and no market after it, but take the Tag.">
-    <span>Skip ${HOUR_NAMES[r.hour]} for</span> <b>${artIcon('tag', t.id, g(t.glyph))} ${t.name}</b></button>`;
+    ${label}</button>`;
 }
 
 const esc2 = (s: string) => s.replace(/"/g, '&quot;');
@@ -148,7 +151,8 @@ export function projectionHtml(r: RunState, res?: { chips: number; mult: number;
     total = `<div class="cm-total proj ${pays ? 'pays' : ''}" id="cmTotal"><small>${previewing ? 'if placed here' : 'this Loom scores'}</small>${fmt(p.total)}<small class="need">${pays ? 'pays the round ✓' : `${Math.round((100 * p.total) / Math.max(1, need))}% of the ${fmt(need)} still owed`}</small></div>`;
   } else {
     // At rest the box only hints: a finished Tally's score has already gone into the scale's running total.
-    total = `<div class="cm-total" id="cmTotal"><small class="cm-hint">${live ? 'complete a line to see its score' : ''}</small></div>`;
+    // (the compact stage writes the score as an equation on the plates' row, so there it reads "= 0" instead)
+    total = `<div class="cm-total" id="cmTotal"><small class="cm-hint">${live ? 'complete a line to see its score' : ''}</small><span class="cm-rest">0</span></div>`;
   }
   return `<div class="cm-wrap" id="cmWrap"><div class="cm ${p && p.lines.length && live ? 'is-proj' : ''}">
       <div class="chips" id="chips">${chips}</div><span class="x">×</span><div class="mult" id="mult">${mult}</div>

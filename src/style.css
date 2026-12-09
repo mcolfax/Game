@@ -353,10 +353,9 @@ html.stage-small .sheet.rw-collector h2 { font-size: 1.35rem; margin: 2px 0; }
 }
 .screen.shop { grid-template-columns: minmax(0, 1fr); grid-template-areas: 'top' 'market'; grid-template-rows: auto 1fr; }
 
+/* The racks sit on the left and the icons (☰ menu last) on the right; there is no title mark. */
 .topbar { grid-area: top; display: flex; align-items: center; gap: 16px; justify-content: space-between; flex-wrap: wrap; }
-.brand { font-weight: 800; font-size: 1.2rem; letter-spacing: 0.02em; white-space: nowrap; }
-.brand-moon { color: var(--gold); }
-.settings { display: flex; gap: 8px; }
+.settings { display: flex; gap: 8px; margin-left: auto; }
 
 .rack { display: flex; gap: 8px; align-items: center; }
 .rack-count { font-family: var(--mono); color: var(--muted); font-size: 0.75rem; margin-left: 4px; }
@@ -726,7 +725,6 @@ html.staged .sheet.help { width: min(920px, 92%); }
   .loom { grid-template-columns: 34px repeat(3, var(--cs)) 64px; grid-template-rows: 46px repeat(3, var(--cs)); gap: 6px; padding: 12px; }
   .handbar { grid-template-columns: 1fr 1fr; }
   .hand { grid-column: 1 / -1; grid-row: 1; flex-wrap: wrap; }
-  .brand { font-size: 1rem; }
   .trinket { width: 48px; height: 48px; }
   .trinket .tg { font-size: 22px; }
 }
@@ -749,10 +747,6 @@ html.staged .sheet.help { width: min(920px, 92%); }
   --rar-legendary: #ff7ad9;
 }
 .muted { color: var(--muted); font-size: 0.85rem; }
-/* The moon and title are a label; the way to the menus is the ☰ button with the other icons. The moon is a fixed size,
-   so it stays the same whether or not the title fits. */
-.brand { display: inline-flex; align-items: center; gap: 6px; color: var(--ink); flex-shrink: 0; }
-.brand .brand-moon { font-size: 24px; line-height: 1; }
 
 /* ---------- spirit tiles ---------- */
 .tile.spirit.rar-common { --rc: var(--rar-common); }
@@ -912,8 +906,6 @@ html:not([data-motion="full"]) .tile.ed-lacquer::after, html:not([data-motion="f
 .moon-phase .mp-dark { fill: #14112a; }
 .moon-phase .mp-rim { fill: none; stroke: #e8b04a55; stroke-width: 1.5; }
 .moon-phase.is-full .mp-rim { stroke: #ffe3a1; }
-.brand-phase { display: inline-flex; width: 30px; height: 30px; flex-shrink: 0; filter: drop-shadow(0 0 6px #e8b04a55); }
-.brand-phase svg { width: 100%; height: 100%; }
 /* The Moon over one dot per round (views-game.ts moonLedger). juice.ts playMoonLedger adds .go when the sheet first
    opens (the newest dot fills, a ring of light spreads from it, tonight's other dots flicker left to right) and
    .settled when it is rebuilt or motion is reduced (the end state, no animation). */
@@ -1316,7 +1308,6 @@ body:has(#app .overlay) #toast-root { visibility: hidden; }
     gap: 8px; padding: 8px max(10px, env(safe-area-inset-right, 0px)) 0 max(10px, env(safe-area-inset-left, 0px));
   }
   .topbar { gap: 6px; flex-wrap: nowrap; }
-  .brand .brand-title { display: none; }
   .settings { gap: 4px; }
   .icon-btn { width: 30px; height: 30px; font-size: 0.78rem; }
   .rack { flex: 1; min-width: 0; justify-content: center; gap: 4px; }
@@ -1431,6 +1422,8 @@ body:has(#app .overlay) #toast-root { visibility: hidden; }
 .skip-btn { display: flex; align-items: center; justify-content: center; gap: 6px; width: 100%; margin-top: -4px; padding: 5px 8px; border-radius: 9px; border: 1px dashed #e8b04a66; background: transparent; color: var(--gold2); font: inherit; font-size: 0.8rem; cursor: pointer; }
 .skip-btn span { color: var(--muted); }
 .skip-btn:hover { background: #2a2414; border-style: solid; }
+/* The round is under way: the offer is closed, but the row keeps its place so nothing below it moves. */
+.skip-btn.closed { opacity: 0.4; cursor: default; filter: grayscale(0.6); }
 .tag-chip { display: inline-grid; place-items: center; width: 22px; height: 22px; border-radius: 6px; background: #1f2a3a; border: 1px solid #7fb2ff; color: #cfe3ff; font-size: 0.8rem; cursor: help; }
 .market-tags { display: inline-flex; align-items: center; gap: 6px; }
 .ch-skip { fill: var(--panel); stroke: var(--muted); stroke-width: 2; stroke-dasharray: 2 2; }
@@ -2351,7 +2344,7 @@ html[data-contrast] :focus-visible { outline: 3px solid #fff; outline-offset: 2p
 /* Everything else that was rounded: corners are square (the cut-corner look comes from the outlines above).
    Exceptions are things that are round by nature: the moon, lanterns, and Spirit art. */
 *, *::before, *::after { border-radius: 0 !important; }
-.brand-moon, .brand-moon *, .ml-night i, .ml-night i > span, .lantern, .lantern *, .moon-face, .moon-face *, .rw-pic .collector-pic, .toggle-dot { border-radius: 50% !important; }
+.ml-night i, .ml-night i > span, .lantern, .lantern *, .moon-face, .moon-face *, .rw-pic .collector-pic, .toggle-dot { border-radius: 50% !important; }
 /* Room for outlines that are drawn outside their box (the market scrolls, so it would clip them). */
 html.staged .screen.shop .market { padding: 6px 8px 10px; box-sizing: border-box; max-width: 1116px; }
 /* The notched outlines and bevels add a few pixels; the compact stage gives them back so the left column still fits. */
@@ -2481,9 +2474,6 @@ html.stage-small .market-right .fortune.empty::after { content: 'Fortune'; margi
 }
 /* The top bar sits above the market so a Spirit's (or Trinket's) details box is never hidden behind it. */
 .topbar { position: relative; z-index: 60; }
-@media (max-width: 1100px) {
-  .topbar:has(.sp-rack) .brand .brand-title { display: none; }
-}
 
 /* ---------- the Reckoning: the Moon's duel ---------- */
 .reck-bubble { position: relative; display: flex; align-items: center; gap: 10px; background: var(--panel); border: 1px solid var(--gold); border-radius: 12px; padding: 8px 12px; margin: 8px 0; text-align: left; }
@@ -2700,16 +2690,17 @@ html.stage-small .hour-card .boss p { display: -webkit-box; -webkit-box-orient: 
 .wipe { position: fixed; inset: 0; width: 100%; height: 100%; z-index: 9000; image-rendering: pixelated; pointer-events: auto; }
 
 /* Compact stage (most windowed desktops, small screens): the score sits on the plates' row as an equation,
-   [chips] × [mult] = total, instead of on a row of its own. The box keeps one size whatever it shows (empty, a
-   preview, a Tally rolling out), so placing tiles or tallying never changes the left panel's height. */
-html.stage-small .panel.left .cm-wrap { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 6px; }
+   [chips] × [mult] = total, instead of on a row of its own. The total's slot is exactly one plate wide past its '=',
+   so the row is balanced across the panel, and it keeps that size whatever it shows (0 at rest, a preview, a Tally
+   rolling out): placing tiles or tallying never moves the plates or changes the left panel's height.
+   The 45px is the × (12px) with its two 5px gaps, the row's 6px gap, and the '=' (12px) with its 5px gap. */
+html.stage-small .panel.left .cm-wrap { display: grid; grid-template-columns: minmax(0, 1fr) calc((100% - 45px) / 3 + 17px); align-items: center; gap: 6px; }
 html.stage-small .panel.left .cm-total,
 html.stage-small .panel.left .cm-total.proj,
 html.stage-small .panel.left .cm-total.big,
-html.stage-small .panel.left .cm-total.huge { min-height: 0; height: 2.2rem; min-width: 5.6em; display: flex; align-items: center; justify-content: flex-start; gap: 5px; font-size: 1.1rem; line-height: 1; text-align: left; white-space: nowrap; }
-html.stage-small .panel.left .cm-total::before { content: '='; font-size: 0.95rem; color: #9b94b9; }
+html.stage-small .panel.left .cm-total.huge { position: relative; min-height: 0; min-width: 0; height: 2.2rem; padding-left: 17px; display: flex; align-items: center; justify-content: center; justify-content: safe center; gap: 0; font-size: 1.1rem; line-height: 1; text-align: center; white-space: nowrap; }
+html.stage-small .panel.left .cm-total::before { content: '='; position: absolute; left: 0; width: 12px; text-align: center; font-size: 0.95rem; color: #9b94b9; }
 html.stage-small .panel.left .cm-total small { display: none; }
-html.stage-small .panel.left .cm-wrap { grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr); }
-html.stage-small .panel.left .cm-total { min-width: 0; }
 html.stage-small .panel.left .cm .chips, html.stage-small .panel.left .cm .mult { white-space: nowrap; overflow: hidden; min-width: 0; }
-html.stage-small .panel.left .cm-total:has(> .cm-hint)::before { visibility: hidden; }
+.cm-rest { display: none; }
+html.stage-small .panel.left .cm-rest { display: inline; color: var(--muted); }

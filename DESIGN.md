@@ -302,7 +302,7 @@ Why they matter: Charters give gold a long-term use. Saving $10 for a permanent 
 
 ## Skip Tags (v0.9)
 
-Before doing anything in Dusk or Midnight, you can **skip** it. You give up that round's pay and the market after it, and take the round's **Tag** instead. The Tag on offer is shown on the round card and comes from the seed, so it never changes what gets drawn. Collector rounds can't be skipped.
+Before doing anything in Dusk or Midnight, you can **skip** it. You give up that round's pay and the market after it, and take the round's **Tag** instead. The Tag on offer is shown on the round card and comes from the seed, so it never changes what gets drawn. Collector rounds can't be skipped. Once you place a tile, Burn or use a Fortune, the offer closes: its button stays in place, greyed out, for the rest of the round, so the left panel never shifts.
 
 | Tag | Effect |
 |---|---|
@@ -340,7 +340,7 @@ Challenges are fixed-rule runs, like Balatro's challenge decks. Each one bends o
 
 ## The Moon ledger (v0.7)
 
-The run's 24 rounds are the debt owed to the Moon. On each reward screen a waxing Moon and a 24-dot track show how much has been repaid: coins fly from the round's score into the Moon, its lit phase grows, and the new dot pops. The Moon is full only after the last Collector. The title mark in the top bar always shows the current phase, and a lost run shows how far the Moon got.
+The run's 24 rounds are the debt owed to the Moon. On each reward screen a waxing Moon and a 24-dot track show how much has been repaid: coins fly from the round's score into the Moon, its lit phase grows, and the new dot pops. The Moon is full only after the last Collector, and a lost run shows how far the Moon got. (The top bar no longer carries a title mark with the phase: the ☰ menu button replaced it as the way out, and the round's place in the run is in the left panel.)
 
 ## The Reckoning (v0.10)
 
