@@ -146,7 +146,8 @@
       "area": "look",
       "kind": "page",
       "about": "Today's compact left panel beside three ways to lay out the Chips × Mult row (preview under the plates, on the scale, or in a plate of its own), each with the Skip offer folded into the round card and one-line Purse and Tithe to free height.",
-      "repo": "docs/design/left-panel-options/"
+      "repo": "docs/design/left-panel-options/",
+      "outcome": "Shipped B (commit 1927604), with the Skip offer kept as its own button rather than folded into the round card: the plates take the row, \"+N\" sits on the scale, Purse and Tithe take one line each."
     },
     {
       "title": "Debt to the Moon: upright phone preview",
