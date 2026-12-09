@@ -33,7 +33,7 @@ is already released is skipped. Pushing a tag such as `v0.9.1` works too. In abo
 Windows and Linux builds are on the releases page, and installed games pick them up on their next launch.
 The version number must go up each time, or installed copies won't see the release as newer.
 
-The workflow publishes Windows and Linux without waiting for the Mac build, and fills any missing platform entries into `latest.json` before publishing, so the update list always names all three. The live release is **v0.13.5** (2026-12-08), with 16 files; a release counts as live only when it is published, not a draft.
+The workflow publishes Windows and Linux without waiting for the Mac build, and fills any missing platform entries into `latest.json` before publishing, so the update list always names all three. The live release is **v0.13.7** (2026-12-09), with 16 files; a release counts as live only when it is published, not a draft.
 
 ## One-time setup for releases
 

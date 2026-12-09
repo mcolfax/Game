@@ -198,7 +198,11 @@ describe('pixel backdrops', () => {
     // Settings says so, with the reason; the market's backdrop is still on the GPU.
     expect(await settingsLine(page)).toMatch(/^Drawn on the processor \(context lost\); the market's on the graphics card \(.+\)\.$/);
     expect(await backdropColours(page)).toBeGreaterThan(4);
-    const faults = await page.evaluate(() => JSON.parse(localStorage.getItem('dttm_diag_v1') ?? '[]') as unknown[]);
+    // Losing the GPU must not throw, log an error or flicker. Speed records don't count here: this test forces WebGL in
+    // software (which the game itself turns down for being slow), and on a slow machine, like CI's, compiling the
+    // shaders that way blocks the start-up for a moment, before the GPU is lost.
+    const faults = await page.evaluate(() => (JSON.parse(localStorage.getItem('dttm_diag_v1') ?? '[]') as { kind: string; msg: string }[])
+      .filter((r) => !['longtask', 'stall', 'slow-frames'].includes(r.kind)));
     expect(faults).toEqual([]);
   });
 });

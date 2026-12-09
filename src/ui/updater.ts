@@ -7,6 +7,7 @@
 //    downloads while the player keeps playing, then a banner offers "Restart now" (runs are saved, so Later is safe).
 import { inApp } from './native';
 import { setBootStatus } from './boot';
+import { markClosing } from './diag';
 
 const LAUNCH_CHECK_MS = 3000;             // the launch check is quick: it only delays the first screen this long if the network is slow
 const CHECK_TIMEOUT_MS = 8000;            // background checks may take longer
@@ -53,6 +54,7 @@ function paint(): void {
 
 async function restart(): Promise<void> {
   const { relaunch } = await import('@tauri-apps/plugin-process');
+  markClosing(); // (or the next launch would report this restart as a crash)
   await relaunch();
 }
 
@@ -61,6 +63,8 @@ async function install(update: { downloadAndInstall: (cb: (ev: any) => void) => 
   let total = 0, got = 0, last = -1;
   await update.downloadAndInstall((ev) => {
     if (ev.event === 'Started') total = ev.data.contentLength ?? 0;
+    // Downloaded: the Windows installer runs next and closes the game itself.
+    else if (ev.event === 'Finished') markClosing();
     else if (ev.event === 'Progress') {
       got += ev.data.chunkLength;
       const p = total ? Math.min(99, Math.floor((got / total) * 100)) : 0;
