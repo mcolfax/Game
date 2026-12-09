@@ -342,12 +342,16 @@ function boardHtml(r: RunState): string {
   </main>`;
 }
 
-// Only newly drawn tiles play the deal animation.
+// Only newly drawn tiles play the deal animation. Each round reshuffles the whole bag, so the record starts again
+// with every round: a tile seen in an earlier round deals in like the rest instead of already being there.
 const dealt = new Set<number>();
+let dealtRound = '';
 
 function handBar(r: RunState): string {
   const boss = activeBoss(r);
   const busy = S.ui.animating || r.phase !== 'play';
+  const round = `${r.seedText}|${r.night}|${r.hour}|${r.reckoning ? 1 : 0}`;
+  if (round !== dealtRound) { dealtRound = round; dealt.clear(); }
   const tiles = r.hand.map((t, i) => {
     const sel = S.ui.selected.includes(t.id) ? 'sel' : '';
     const held = t.spirit && SPIRIT_BY_ID[t.spirit.id].onHeld ? 'held-power' : '';

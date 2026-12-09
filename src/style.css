@@ -535,7 +535,7 @@ html.stage-small .rw-track, html.stage-small .rw-rule { display: none; }
 .tile.enh-gilded { filter: drop-shadow(0 0 var(--u) #e8b04a88); }
 
 .tile.in-hand { --ts: clamp(58px, 8.5vh, 84px); cursor: pointer; }
-.tile.in-hand.fresh { animation: deal 0.3s backwards; animation-delay: calc(var(--i) * 40ms); }
+.tile.in-hand.fresh { animation: deal 0.3s backwards; animation-delay: calc(var(--deal-wait, 0ms) + var(--i) * 40ms); }
 .tile.in-hand:hover { transform: translateY(-6px); }
 .tile.in-hand.sel { transform: translateY(calc(var(--u) * -6)); filter: drop-shadow(var(--u) 0 0 var(--gold2)) drop-shadow(calc(var(--u) * -1) 0 0 var(--gold2)) drop-shadow(0 var(--u) 0 var(--gold2)) drop-shadow(0 calc(var(--u) * -1) 0 var(--gold2)); }
 .tile.dragging { opacity: 0.4; }

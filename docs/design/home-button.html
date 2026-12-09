@@ -1,0 +1,153 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The way home: top-left button</title>
+<meta name="claude:search" content="A pick board for the top-left button in a pixel-art roguelike's top bar, which vanished in full screen on a 13-inch Mac: five designs (moon medallion, moon and Menu pill, pause button with a moon badge, a framed wordmark that folds, a menu button in the right-hand icons), each shown in a full-screen and a compact top bar, plus whether it opens the pause menu or goes straight to the main menu. Dark indigo and gold.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,600;9..144,800&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: the game's own design pitch board: wry, exact, short.
+   IDEA: one small button, judged where it lives: in the real top bar, at full-screen width and at the compact width
+   where today's button disappears.
+   PICTURE: the game's top bar drawn as it is (trinket slots, the round icon buttons) with each option in place.
+   COLOUR and TYPE: the game's tokens (indigo panels, gold, ivory ink); Fraunces + JetBrains Mono.
+   LAYOUT: title band with the bug, one card per option (two bars each), then what the button opens, then picks. */
+:root{color-scheme:dark;--bg:#0e0c1d;--bg2:#17142c;--panel:#1f1a39;--panel2:#282247;--line:#3b3466;--ink:#efe6d2;--muted:#9b94b9;--gold:#e8b04a;--gold2:#ffd98a;--k:#06040e;--danger:#e5533a}
+:root[data-theme=light],:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Fraunces,Georgia,serif;overflow-x:clip}
+.band{padding:clamp(28px,4vw,52px) max(5vw,16px)}
+.wrap{max-width:1180px;margin:0 auto}
+h1{font-size:clamp(34px,5vw,52px);line-height:1.05;margin:0 0 12px;font-weight:800;text-wrap:balance}
+h2{font-size:clamp(24px,3vw,32px);line-height:1.1;margin:0 0 6px}
+h3{font-size:19px;line-height:1.2;margin:0}
+p{margin:0 0 10px}
+.lede{font-size:18px;max-width:68ch}
+.muted{color:var(--muted)}
+header.band{background:linear-gradient(#0b0a1f,#141238 70%,var(--bg));border-bottom:2px solid var(--line)}
+.n{background:var(--panel);border:2px solid var(--k);box-shadow:inset 2px 2px 0 #ffffff10,inset -2px -2px 0 #0004,0 4px 0 var(--k)}
+.btn{font:700 14px/1 'JetBrains Mono',monospace;min-height:44px;padding:0 16px;background:var(--gold);color:#1a1530;border:2px solid var(--k);box-shadow:0 4px 0 #8a5a12;cursor:pointer}
+.btn:active{transform:translateY(4px);box-shadow:none}
+button:focus-visible{outline:3px solid var(--gold2);outline-offset:3px}
+.sec{border-top:2px solid var(--line)}
+.ctx{max-width:72ch;color:var(--muted);margin-bottom:18px}
+.opts{display:grid;gap:18px}
+.opt{padding:16px;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.6fr);gap:18px;align-items:start}
+@media(max-width:820px){.opt{grid-template-columns:1fr}}
+.opt.picked{outline:3px solid var(--gold);outline-offset:-3px}
+.opt h3 span{font:700 13px 'JetBrains Mono',monospace;color:var(--gold2);margin-right:6px}
+.opt h3 em{font:700 11px 'JetBrains Mono',monospace;font-style:normal;color:#4cc7a0;border:2px solid #4cc7a0;padding:1px 6px;margin-left:8px;vertical-align:2px;white-space:nowrap}
+.opt .about p{font-size:15px;color:var(--muted);margin:8px 0 12px}
+.pick{min-height:44px;padding:0 14px;font:600 15px Fraunces;background:var(--panel2);color:var(--ink);border:2px solid var(--line);cursor:pointer}
+.pick[aria-pressed=true]{background:var(--gold);color:#2a1a02;border-color:var(--k)}
+.bars{display:flex;flex-direction:column;gap:10px}
+.cap{font:700 11px 'JetBrains Mono',monospace;color:var(--muted);text-transform:uppercase;letter-spacing:.1em;margin-bottom:4px}
+/* the game's top bar, drawn */
+.bar{display:flex;align-items:center;gap:10px;padding:8px 10px;background:#120f24;border:2px solid var(--k);height:56px;overflow:hidden}
+.bar.compact{max-width:430px;gap:6px;padding:6px 8px;height:50px}
+.rack{display:flex;gap:5px;flex:1;justify-content:center}
+.slot{width:36px;height:36px;border:2px dashed var(--line);border-radius:6px;flex:none}
+.compact .slot{width:30px;height:30px}
+.compact .slot:nth-child(n+5){display:none}
+.icons{display:flex;gap:6px;flex:none}
+.ib{width:34px;height:34px;border-radius:50%;border:1px solid var(--line);background:var(--panel);display:grid;place-items:center;font:500 13px 'JetBrains Mono',monospace;color:var(--ink);flex:none}
+.compact .ib{width:28px;height:28px;font-size:11px}
+.moon{position:relative;width:30px;height:30px;flex:none}
+.moon svg{width:100%;height:100%;display:block}
+.compact .moon{width:26px;height:26px}
+/* the options */
+.wm{display:flex;align-items:center;gap:8px;font:800 19px Fraunces;color:var(--ink);white-space:nowrap;flex:none}
+.wm.gone{opacity:.25}
+.wm.gone .x{font:700 11px 'JetBrains Mono',monospace;color:var(--danger);border:2px solid var(--danger);padding:0 5px}
+.medal{width:44px;height:44px;border-radius:50%;border:2px solid var(--gold);background:radial-gradient(#2a2247,#17142c);display:grid;place-items:center;flex:none;box-shadow:0 0 0 2px var(--k),0 0 10px #e8b04a44}
+.compact .medal{width:38px;height:38px}
+.medal .moon{width:32px;height:32px}
+.compact .medal .moon{width:28px;height:28px}
+.pill{display:flex;align-items:center;gap:7px;height:40px;padding:0 14px 0 6px;border-radius:20px;border:2px solid var(--gold);background:var(--panel2);font:700 14px 'JetBrains Mono',monospace;color:var(--gold2);flex:none;box-shadow:0 0 0 2px var(--k)}
+.compact .pill{height:34px;font-size:12px;padding:0 11px 0 4px}
+.pause{width:40px;height:40px;border-radius:10px;border:2px solid var(--gold);background:var(--panel2);display:grid;place-items:center;flex:none;box-shadow:0 0 0 2px var(--k)}
+.pause i{display:flex;gap:4px}.pause i::before,.pause i::after{content:'';width:5px;height:16px;background:var(--gold2)}
+.compact .pause{width:34px;height:34px}
+.badge{display:flex;align-items:center;gap:6px;font:700 12px 'JetBrains Mono',monospace;color:var(--muted);flex:none}
+.frame{display:flex;align-items:center;gap:8px;height:42px;padding:0 14px 0 6px;border-radius:21px;border:2px solid var(--line);background:#1a1531;font:800 18px Fraunces;color:var(--ink);white-space:nowrap;flex:none}
+.compact .frame{width:38px;height:38px;padding:0;justify-content:center;border-color:var(--gold);font-size:0}
+.ib.menu{border:2px solid var(--gold);color:var(--gold2);font-size:16px}
+.title-plain{display:flex;align-items:center;gap:7px;font:800 17px Fraunces;color:var(--ink);white-space:nowrap;flex:none}
+.compact .title-plain span{display:none}
+.hot{outline:2px dashed #4cc7a0;outline-offset:3px}
+/* section 2 */
+.grid2{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,340px),1fr));gap:18px}
+.card{padding:16px;display:flex;flex-direction:column;gap:10px}
+.card.picked{outline:3px solid var(--gold);outline-offset:-3px}
+.card p{font-size:15px;color:var(--muted);margin:0;flex:1}
+.sheet{background:var(--panel);border:2px solid var(--line);border-radius:12px;padding:12px;display:flex;flex-direction:column;gap:6px;align-items:stretch;max-width:260px}
+.sheet b{font-size:17px;text-align:center}
+.sheet span{font:600 13px Fraunces;text-align:center;padding:5px;border:1px solid var(--line);border-radius:7px;background:var(--panel2)}
+.sheet span.p{background:var(--gold);color:#2a1a02;border-color:var(--k)}
+.picks ul{margin:6px 0 0;padding-left:20px}
+.copyrow{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:6px;flex-wrap:wrap}
+footer{color:var(--muted);font-size:14px}
+</style>
+</head>
+<body>
+<header class="band"><div class="wrap">
+  <h1>The way home</h1>
+  <p class="lede">The “☾ Debt to the Moon” button in the top-left corner is the only way back to the main menu without a keyboard. On a 13-inch Mac in full screen (and a Steam Deck) the game uses its compact layout, and there the button shrinks to nothing: the text is hidden, and the moon beside it is sized from that text, so it goes too.</p>
+  <p class="muted">Each option below is one button that looks the same at every size, so it can never vanish. Each is shown in the top bar twice: full screen on a big display, and the compact layout where today’s button disappears. A dashed outline marks the button.</p>
+  <div class="bars" style="max-width:760px;margin-top:16px">
+    <div><div class="cap">Today, full screen on a big display</div><div class="bar"><div class="wm"><span class="moon"><svg viewBox="0 0 100 100" aria-hidden="true"><defs><clipPath id="mpc"><path d="M50 10A40 40 0 0 1 50 90A10.00 40 0 0 0 50 10Z"/></clipPath></defs><circle cx="50" cy="50" r="40" fill="#14102a" stroke="#3b3466" stroke-width="3"/><image href="data:image/webp;base64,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" x="9" y="9" width="82" height="82" opacity=".16"/><g clip-path="url(#mpc)"><image href="data:image/webp;base64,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" x="9" y="9" width="82" height="82"/></g></svg></span>Debt to the Moon</div><div class="rack"><i class="slot"></i><i class="slot"></i><i class="slot"></i><i class="slot"></i><i class="slot"></i></div><div class="icons"><span class="ib">1×</span><span class="ib">♪</span><span class="ib">♫</span><span class="ib">?</span></div></div></div>
+    <div><div class="cap">Today, compact (13-inch Mac full screen, Steam Deck)</div><div class="bar compact"><div class="wm gone"><span class="x">gone</span></div><div class="rack"><i class="slot"></i><i class="slot"></i><i class="slot"></i><i class="slot"></i><i class="slot"></i></div><div class="icons"><span class="ib">1×</span><span class="ib">♪</span><span class="ib">♫</span><span class="ib">?</span></div></div></div>
+  </div>
+</div></header>
+
+<section class="band sec"><div class="wrap">
+  <h2>1. The button</h2>
+  <p class="ctx">The moon in today’s button shows how much of the debt is repaid (it fills in as you pay off nights). The options keep it where they can.</p>
+  <div class="opts" id="looks"></div>
+</div></section>
+
+<section class="band sec"><div class="wrap">
+  <h2>2. What it opens</h2>
+  <p class="ctx">Today the button goes straight to the main menu. The game also has a pause menu, but only the Escape key opens it, so with a mouse alone, a touch screen or a controller there is no way to reach it.</p>
+  <div class="grid2" id="opens"></div>
+</div></section>
+
+<section class="band sec picks"><div class="wrap">
+  <div class="copyrow"><h2>Your picks</h2><button class="btn" id="copy">Copy picks</button></div>
+  <ul id="summary"></ul>
+</div></section>
+<footer class="band"><div class="wrap">The bars are drawn to the game’s own sizes and colours; the five dashed squares stand in for the trinket rack.</div></footer>
+
+<script>
+const MOON=document.querySelector('.moon').innerHTML;
+const SLOTS='<i class="slot"></i>'.repeat(5),ICONS='<span class="ib">1×</span><span class="ib">♪</span><span class="ib">♫</span><span class="ib">?</span>';
+const m=()=>`<span class="moon">${MOON}</span>`;
+const LOOKS=[
+ {id:'medal',k:'A',t:'Moon medallion',d:'A round gold-rimmed button holding the moon. No words, the same size everywhere; it sits with the game’s other round buttons. The hover tip says what it does.',bar:c=>`<span class="medal hot">${m()}</span><div class="rack">${SLOTS}</div><div class="icons">${ICONS}</div>`},
+ {id:'pill',k:'B',t:'Moon and “Menu”',rec:1,d:'The moon with the word Menu beside it, in a gold-edged pill. Says exactly what it is, keeps the repayment moon, and is short enough to fit at every size.',bar:c=>`<span class="pill hot">${m()}Menu</span><div class="rack">${SLOTS}</div><div class="icons">${ICONS}</div>`},
+ {id:'pause',k:'C',t:'Pause button, moon beside it',d:'A square pause button (❚❚) in the corner, the way most games do it. The moon moves next to it as a small badge that only shows progress (3/8).',bar:c=>`<span class="pause hot"><i></i></span><span class="badge">${m()}${c?'':'3/8'}</span><div class="rack">${SLOTS}</div><div class="icons">${ICONS}</div>`},
+ {id:'fold',k:'D',t:'Framed title that folds',d:'Today’s “Debt to the Moon”, but framed as a button. Where there is room it shows the full title; in the compact layout it folds down to the moon in a gold ring, so it never disappears. It does change shape between sizes.',bar:c=>`<span class="frame hot">${m()}Debt to the Moon</span><div class="rack">${SLOTS}</div><div class="icons">${ICONS}</div>`},
+ {id:'right',k:'E',t:'Menu button with the other icons',d:'A ☰ button joins the row of round buttons on the right, where settings-like controls already live. The top-left keeps the moon and title as a plain label (the title hides in the compact layout).',bar:c=>`<span class="title-plain">${m()}<span>Debt to the Moon</span></span><div class="rack">${SLOTS}</div><div class="icons">${ICONS}<span class="ib menu hot">☰</span></div>`},
+];
+const OPENS=[
+ {id:'pause',k:'X',t:'The pause menu',rec:1,d:'The run stops and the pause menu opens: Resume, Rules, Settings, Patterns, Your Bag, Main menu (your run is saved), and Quit in the desktop app. One click more to leave, but nothing is left by accident, and mouse, touch and controller players get the pause menu at last.',sheet:['Paused','Resume','Rules','Settings','Patterns','Your Bag','Main menu','Quit game']},
+ {id:'menu',k:'Y',t:'Straight to the main menu',d:'As today: one click and you are at the main menu (the run is saved). Fastest, but the pause menu stays keyboard-only.',sheet:['Main menu','Continue','New run','Daily','Collection','Records']},
+];
+const KEY='dttm-home-button-picks';let P={look:null,open:null};try{P=Object.assign(P,JSON.parse(localStorage.getItem(KEY)||'{}'))}catch{}
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(P))}catch{}};
+const $=s=>document.querySelector(s);
+function draw(){
+ $('#looks').innerHTML=LOOKS.map(o=>`<article class="opt n ${P.look===o.id?'picked':''}"><div class="about"><h3><span>${o.k}</span>${o.t}${o.rec?'<em>suggested</em>':''}</h3><p>${o.d}</p><button class="pick" data-g="look" data-v="${o.id}" aria-pressed="${P.look===o.id}">${P.look===o.id?'Picked':'Pick '+o.k}</button></div>
+  <div class="bars"><div><div class="cap">Full screen, big display</div><div class="bar">${o.bar(false)}</div></div><div><div class="cap">Compact: 13-inch Mac, Steam Deck</div><div class="bar compact">${o.bar(true)}</div></div></div></article>`).join('');
+ $('#opens').innerHTML=OPENS.map(o=>`<article class="card n ${P.open===o.id?'picked':''}"><h3><span style="font:700 13px 'JetBrains Mono',monospace;color:var(--gold2);margin-right:6px">${o.k}</span>${o.t}${o.rec?' <em style="font:700 11px JetBrains Mono,monospace;font-style:normal;color:#4cc7a0;border:2px solid #4cc7a0;padding:1px 6px;margin-left:6px">suggested</em>':''}</h3><div class="sheet"><b>${o.sheet[0]}</b>${o.sheet.slice(1).map((s,i)=>`<span class="${i===0?'p':''}">${s}</span>`).join('')}</div><p>${o.d}</p><button class="pick" data-g="open" data-v="${o.id}" aria-pressed="${P.open===o.id}">${P.open===o.id?'Picked':'Pick '+o.k}</button></article>`).join('');
+ const l=LOOKS.find(o=>o.id===P.look),o=OPENS.find(o=>o.id===P.open);
+ $('#summary').innerHTML=`<li>The button: ${l?`<b>${l.k}: ${l.t}</b>`:'<span class="muted">not picked</span>'}</li><li>What it opens: ${o?`<b>${o.k}: ${o.t}</b>`:'<span class="muted">not picked</span>'}</li>`;
+}
+document.addEventListener('click',e=>{const b=e.target.closest('.pick');if(!b)return;const g=b.dataset.g;P[g]=P[g]===b.dataset.v?null:b.dataset.v;save();const y=scrollY;draw();scrollTo(0,y)});
+$('#copy').onclick=async e=>{const l=LOOKS.find(o=>o.id===P.look),o=OPENS.find(o=>o.id===P.open);const t=`Top-left button picks\nThe button: ${l?l.k+': '+l.t:'(not picked)'}\nWhat it opens: ${o?o.k+': '+o.t:'(not picked)'}`;try{await navigator.clipboard.writeText(t);e.target.textContent='Copied'}catch{e.target.textContent='Copy failed'}setTimeout(()=>e.target.textContent='Copy picks',1500)};
+draw();
+</script>
+</body>
+</html>
