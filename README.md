@@ -96,6 +96,7 @@ npm run dev        # http://localhost:5173
 | `npx tsx scripts/challenge-probe.ts` | Bot win rate for each challenge against a plain Debt 1 run |
 | `npx tsx scripts/boss-probe.ts [ids]` | How much each Collector's rule cuts a typical round's score |
 | `npm run build:single` | Build one self-contained HTML file (fonts, music and art inlined) |
+| `npm run hosted` | Build the hosted claude.ai page from the commit that released the current version (see CLAUDE.md, "Hosted build") |
 | `npm run desktop` | Run the Tauri desktop wrapper (needs Rust) |
 | `npm run balance` | Full-run bot across every satchel and Debt; writes `docs/balance-report.md` (`-- --only plain --debts 1,6` for quick experiments) |
 | `npm run artifacts` | Rebuild the index of every claude.ai artifact made for the game ([docs/artifacts.md](docs/artifacts.md)) from `docs/artifacts.json` |

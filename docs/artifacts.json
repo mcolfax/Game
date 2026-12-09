@@ -80,7 +80,7 @@
       "date": "2026-12-06",
       "area": "game",
       "kind": "page",
-      "about": "The playable game, hosted as an artifact. docs/diagnostics.md refers to it by this slug."
+      "about": "The playable game, hosted as an artifact and republished at every release (npm run hosted; a scheduled task checks every 6 hours). Opens on a phone. docs/diagnostics.md refers to it by this slug."
     },
     {
       "title": "Motion maybes",

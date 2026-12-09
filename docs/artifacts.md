@@ -44,7 +44,7 @@ Every claude.ai artifact made for the game: 34 artifacts in 8 areas, 3 to 8 Dec 
 
 | Date | Artifact | Kind | Notes |
 |---|---|---|---|
-| 6 Dec | [Debt to the Moon](https://claude.ai/artifact/8bPvAK45zFzT8uAoJ4EhBr) | Page | The playable game, hosted as an artifact. docs/diagnostics.md refers to it by this slug. |
+| 6 Dec | [Debt to the Moon](https://claude.ai/artifact/8bPvAK45zFzT8uAoJ4EhBr) | Page | The playable game, hosted as an artifact and republished at every release (npm run hosted; a scheduled task checks every 6 hours). Opens on a phone. docs/diagnostics.md refers to it by this slug. |
 
 ## Type, tiles and chrome
 

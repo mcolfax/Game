@@ -29,3 +29,21 @@ registry change unless its title or purpose changed.
 
 A PostToolUse hook (`.claude/hooks/artifacts-reminder.mjs`) reminds you after any artifact publish whose slug
 is not in the registry yet. Artifacts for other projects do not belong here; ignore the reminder for those.
+
+## Hosted build
+
+The artifact whose slug is `build` in `docs/artifacts.json` is the playable game on claude.ai, the link the developer
+opens on their phone. It always shows the latest release. A release is a version bump in `package.json` that has
+been merged to `main` (`npm run release`).
+
+- `npm run hosted` builds `dist-single/debt-to-the-moon.html` from the commit that released the version in
+  `package.json`, even if `main` has moved on since then. The page's head is stamped
+  `<meta name="dttm:version" content="v1.2.3 · abc1234">`.
+- To republish it, get `base_version` from `get_artifact` on the build slug. Then call `publish_files` with that slug,
+  `files: [{as: "index.html", path: "<repo>/dist-single/debt-to-the-moon.html"}]` and `label: "v1.2.3"`. Always
+  republish to the same slug; never make a new artifact for a release. The page's database (playtest records,
+  Daily Moon) carries over by itself. The registry needs no change.
+- A scheduled Claude Code task, "Keep the hosted game on the latest release", runs every 6 hours. It reads the first
+  two lines of the live page (`read_artifact` with `limit: 2`) and compares its `dttm:version` with `package.json` on
+  `main`. If they differ, it builds and republishes the page, and if they match it does nothing. A session that sees
+  a release merge can republish straight away the same way.

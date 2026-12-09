@@ -1,7 +1,10 @@
 // Bundle the Vite build into one self-contained HTML file (fonts and music as data URIs), for the
 // hosted playtest page and anywhere else a single file is easiest. Run after `vite build`.
 // Usage: node scripts/single-file.mjs [out.html]
+// The head carries <meta name="dttm:version" content="v1.2.3 · abc1234">, read from package.json and git in the current
+// folder: the scheduled check that keeps the hosted page on the latest release compares it with package.json.
 import { readFileSync, readdirSync, writeFileSync, mkdirSync } from 'node:fs';
+import { execFileSync } from 'node:child_process';
 import { dirname, join } from 'node:path';
 
 const assets = 'dist/assets';
@@ -25,11 +28,20 @@ const js = readFileSync(jsFile, 'utf8')
     JSON.stringify(`data:${MIME[ext]};base64,${readFileSync(join(assets, name)).toString('base64')}`))
   .replace(/<\/script/g, '<\\/script');
 
-const html = `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><title>Debt to the Moon</title>
+const { version } = JSON.parse(readFileSync('package.json', 'utf8'));
+const commit = (() => {
+  try { return execFileSync('git', ['rev-parse', '--short', 'HEAD'], { encoding: 'utf8', stdio: ['ignore', 'pipe', 'ignore'] }).trim(); } catch { return 'dev'; }
+})();
+const stamp = `v${version} · ${commit}`;
+const search = 'Debt to the Moon, a pixel-art night-market roguelike you play in the browser, on a phone or a computer. '
+  + 'Place tiles on a 3×3 Loom, score every row, column and diagonal as Chips × Mult, shop the Night Market between rounds '
+  + 'and pay the Moon her debt before dawn. A Balatro-like tile game in deep indigo with lacquered tiles.';
+
+const html = `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="dttm:version" content="${stamp}"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><title>Debt to the Moon</title><meta name="claude:search" content="${search}">
 <style>:root{color-scheme:dark} html,body{background:#0e0c1d}
 ${css}</style></head><body><div id="app"></div><script type="module">${js}</script></body></html>`;
 
 const out = process.argv[2] ?? 'dist-single/debt-to-the-moon.html';
 mkdirSync(dirname(out), { recursive: true });
 writeFileSync(out, html);
-console.log(`${out} (${(html.length / 1024).toFixed(0)} KB)`);
+console.log(`${out} (${(html.length / 1024).toFixed(0)} KB, ${stamp})`);
