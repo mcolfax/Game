@@ -914,26 +914,39 @@ html:not([data-motion="full"]) .tile.ed-lacquer::after, html:not([data-motion="f
 .moon-phase.is-full .mp-rim { stroke: #ffe3a1; }
 .brand-phase { display: inline-flex; width: 30px; height: 30px; flex-shrink: 0; filter: drop-shadow(0 0 6px #e8b04a55); }
 .brand-phase svg { width: 100%; height: 100%; }
-/* The Moon inside a ring of eight arcs, one per Night (views-game.ts moonLedger). */
-.moon-ledger { position: relative; width: 124px; height: 124px; margin: -2px auto 8px; flex: none; }
-.ml-ring { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
-.ml-ring path { fill: none; stroke-width: 6; }
-.ml-track { stroke: #2f2858; }
-.ml-track.last { stroke: #4a2240; }
-.ml-paid { stroke: var(--gold); }
-.ml-new { stroke: var(--gold2); stroke-dasharray: 1; stroke-dashoffset: 1; }
-.moon-ledger.filling .ml-new { stroke-dashoffset: 0; transition: stroke-dashoffset 0.9s cubic-bezier(.2,.7,.3,1); filter: drop-shadow(0 0 4px #ffd98a); }
-.moon-ledger.lit .ml-new { stroke-dashoffset: 0; }
-.moon-ledger .ml-moon { position: absolute; inset: 14.5%; width: auto; height: auto; filter: drop-shadow(0 0 18px #e8b04a44); transition: filter 0.6s; }
+/* The Moon over one dot per round (views-game.ts moonLedger). juice.ts playMoonLedger adds .go when the sheet first
+   opens (the newest dot fills, a ring of light spreads from it, tonight's other dots flicker left to right) and
+   .settled when it is rebuilt or motion is reduced (the end state, no animation). */
+.moon-ledger { display: grid; justify-items: center; gap: 6px; margin: -4px 0 10px; }
+.moon-ledger.no-moon { margin: 2px 0 8px; gap: 5px; }
+.moon-ledger .ml-moon { width: 92px; height: 92px; filter: drop-shadow(0 0 18px #e8b04a44); transition: filter 0.6s; }
 .moon-ledger.filling .ml-moon, .moon-ledger.lit .ml-moon { filter: drop-shadow(0 0 30px #ffd98acc); }
-.moon-ledger.lit .ml-moon { animation: moon-pulse 0.7s ease-out; }
+.moon-ledger.go .ml-moon { animation: moon-pulse 0.7s ease-out 0.9s; }
 @keyframes moon-pulse { 40% { transform: scale(1.08); } }
-html.stage-small .moon-ledger { width: 96px; height: 96px; margin-bottom: 4px; }
-/* On a Collector's sheet the ring stands beside their portrait, at the same size, so it adds no height. */
-.sheet.rw-collector .rw-head { display: flex; justify-content: center; align-items: center; gap: 88px; margin-bottom: 8px; }
-.sheet.rw-collector .rw-head .rw-pic { margin: 0; }
-.sheet.rw-collector .rw-head .moon-ledger { width: 104px; height: 104px; margin: 0; }
-html.stage-small .sheet.rw-collector .rw-head .moon-ledger { width: 72px; height: 72px; }
+.ml-text { font-size: 0.85rem; color: var(--muted); }
+.ml-text b { color: var(--gold2); font-family: var(--mono); }
+.ml-track { display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: 7px; }
+.ml-night { display: inline-flex; align-items: center; gap: 3px; }
+.ml-night i { position: relative; width: 8px; height: 8px; background: #2c2650; border: 1px solid #4a4180; }
+.ml-night i.boss { width: 11px; height: 11px; }
+.ml-night i.on { background: var(--gold); border-color: var(--gold2); }
+.ml-night i .fl, .ml-night i .rg { position: absolute; inset: -1px; pointer-events: none; }
+.ml-night i .fl { background: var(--gold2); transform: scale(0); }
+.ml-night i .rg { border: 1.5px solid var(--gold2); opacity: 0; }
+.moon-ledger.settled .ml-night i.new .fl { transform: none; }
+.moon-ledger.go .ml-night i.new .fl { animation: ml-fill 0.45s cubic-bezier(.3,1.3,.5,1) forwards; }
+.moon-ledger.go .ml-night i.new .rg { animation: ml-ring 0.7s ease-out 0.4s forwards; }
+.moon-ledger.go .ml-night i.tn { animation: ml-ripple 0.5s ease-out both; animation-delay: calc(0.9s + var(--j) * 70ms); }
+@keyframes ml-fill { from { transform: scale(0); } to { transform: none; } }
+@keyframes ml-ring { 0% { transform: scale(1); opacity: 0.9; } 100% { transform: scale(3.2); opacity: 0; } }
+@keyframes ml-ripple { 50% { filter: brightness(1.7); transform: scale(1.3); } }
+html.stage-small .moon-ledger .ml-moon { width: 72px; height: 72px; }
+html.stage-small .ml-track { gap: 5px; }
+html.stage-small .ml-night { gap: 2px; }
+/* On a Collector's compact sheet the eyebrow already gives the Night, so the dots go without their line of text. */
+html.stage-small .moon-ledger.no-moon { margin: 0 0 4px; }
+html.stage-small .moon-ledger.no-moon .ml-text { display: none; }
+html.stage-small .sheet.rw-collector .rw-pic .collector-art.ca-lg { width: 56px; height: 56px; }
 .moon-art.end-phase { width: 140px; height: 140px; }
 .side-card { padding: 10px 12px; border-radius: 12px; background: var(--bg2); border: 1px solid var(--line); text-align: left; }
 .side-card h4 { margin: 0 0 6px; font-size: 0.95rem; display: flex; justify-content: space-between; align-items: baseline; }
@@ -2338,7 +2351,7 @@ html[data-contrast] :focus-visible { outline: 3px solid #fff; outline-offset: 2p
 /* Everything else that was rounded: corners are square (the cut-corner look comes from the outlines above).
    Exceptions are things that are round by nature: the moon, lanterns, and Spirit art. */
 *, *::before, *::after { border-radius: 0 !important; }
-.brand-moon, .brand-moon *, .lantern, .lantern *, .moon-face, .moon-face *, .rw-pic .collector-pic, .toggle-dot { border-radius: 50% !important; }
+.brand-moon, .brand-moon *, .ml-night i, .ml-night i > span, .lantern, .lantern *, .moon-face, .moon-face *, .rw-pic .collector-pic, .toggle-dot { border-radius: 50% !important; }
 /* Room for outlines that are drawn outside their box (the market scrolls, so it would clip them). */
 html.staged .screen.shop .market { padding: 6px 8px 10px; box-sizing: border-box; max-width: 1116px; }
 /* The notched outlines and bevels add a few pixels; the compact stage gives them back so the left column still fits. */

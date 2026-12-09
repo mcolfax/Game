@@ -222,19 +222,21 @@ export function fortuneCast(fx: FortuneFx) {
 }
 
 /**
- * The Moon's ledger on the reward screen: coins stream from the paid score into the Moon, then the
- * lit part sweeps from the old phase to the new one and the newest round's dot lights up.
- * Plays once per round (keyed by the run's position).
+ * The Moon's ledger on the reward screen: coins stream from the paid score into the Moon, then the lit part sweeps
+ * from the old phase to the new one while the newest round's dot fills (.go starts the dots' CSS animation).
+ * Plays once per round (keyed by the run's position); a rebuild or reduced motion shows the end state (.settled).
+ * A Collector's sheet has no Moon in its ledger: the dots play on their own after the same wait.
  */
 let lastLedgerKey = '';
 export function playMoonLedger(key: string) {
   const box = document.querySelector<HTMLElement>('.moon-ledger');
-  const clip = box?.querySelector<SVGPathElement>('.mp-clip');
-  if (!box || !clip) return;
+  if (!box) return;
+  const clip = box.querySelector<SVGPathElement>('.mp-clip');
   const from = Number(box.dataset.from), to = Number(box.dataset.to);
-  const finish = () => { clip.setAttribute('d', moonPath(to)); box.classList.add('lit'); };
-  if (key === lastLedgerKey || reducedMotion()) { finish(); return; }
+  const finish = () => { clip?.setAttribute('d', moonPath(to)); box.classList.add('lit'); };
+  if (key === lastLedgerKey || reducedMotion()) { box.classList.add('settled'); finish(); return; }
   lastLedgerKey = key;
+  if (!clip) { setTimeout(() => box.classList.add('go', 'lit'), 650); return; }
   const moon = box.querySelector('.ml-moon');
   const src = document.querySelector('#score') ?? document.querySelector('.ledger');
   if (moon && src) {
@@ -259,7 +261,7 @@ export function playMoonLedger(key: string) {
     const k = Math.min(1, Math.max(0, (now - t0) / dur));
     const e = 1 - Math.pow(1 - k, 3);
     clip.setAttribute('d', moonPath(from + (to - from) * e));
-    if (k === 0) box.classList.add('filling');
+    if (k > 0 && !box.classList.contains('go')) box.classList.add('filling', 'go');
     if (k < 1) requestAnimationFrame(step);
     else finish();
   };

@@ -59,7 +59,8 @@
       "area": "look",
       "kind": "page",
       "about": "The ring of eight arcs as built, side by side with the original moon over 24 round dots redrawn as circles, with three fill animations (fill and pulse, pop, coin drop), after a round and after a Collector, full size and compact.",
-      "repo": "docs/design/ring-or-dots.html"
+      "repo": "docs/design/ring-or-dots.html",
+      "outcome": "Shipped B with \"Fill and pulse\": round dots under the moon after every round, and on the Collector's sheet without the moon (views-game.ts moonLedger, juice.ts playMoonLedger)."
     },
     {
       "title": "The ring, simpler",
@@ -70,7 +71,7 @@
       "kind": "page",
       "about": "Four simpler versions of the progress ring around the moon on the between-round Settled sheet (eight arcs, one smooth ring, eight beads, nights on the ring with rounds in the moon), next to the original 24-tick ring.",
       "repo": "docs/design/ring-simpler.html",
-      "outcome": "Shipped 1 (eight arcs) without the text line: the ring replaces the 24 dots after each round and the eight-moon track on the Collector sheet, where it stands beside the portrait (views-game.ts moonLedger)."
+      "outcome": "Option 1 (eight arcs) was built, then replaced by the round dots chosen on \"Ring or dots\"."
     },
     {
       "title": "Between rounds: how far the debt has come",
