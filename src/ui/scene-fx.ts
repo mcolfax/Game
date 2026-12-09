@@ -32,6 +32,7 @@ export async function ditherWipe(change: () => void, slow = false): Promise<void
     if (m === 'gentle') {
       cv.style.background = INDIGO;
       await cv.animate([{ opacity: 0 }, { opacity: 1 }], { duration: slow ? 280 : 140, fill: 'forwards' }).finished;
+      holdDeal(slow ? 320 : 160);
       change();
       await cv.animate([{ opacity: 1 }, { opacity: 0 }], { duration: slow ? 320 : 160, fill: 'forwards' }).finished;
       return;
@@ -47,13 +48,21 @@ export async function ditherWipe(change: () => void, slow = false): Promise<void
     };
     const STEPS = slow ? 9 : 6, f = beat(slow ? FRAME : FRAME * 0.75);
     for (let s = 1; s <= STEPS; s++) { draw(s / STEPS, true); await wait(f); }
+    holdDeal((slow ? f * 3 : f) + STEPS * f);
     change();
     await wait(slow ? f * 3 : f);
     for (let s = 1; s <= STEPS; s++) { draw(s / STEPS, false); await wait(f); }
   } finally {
     cv.remove();
     wiping = false;
+    // Cleared only once the deal has played out: changing a running animation's delay would skip it to the end.
+    setTimeout(() => { if (!wiping) document.documentElement.style.removeProperty('--deal-wait'); }, 1500);
   }
+}
+
+/** A hand drawn while the screen is covered deals in once it is uncovered, not out of sight (see .tile.in-hand.fresh). */
+function holdDeal(ms: number): void {
+  document.documentElement.style.setProperty('--deal-wait', `${Math.round(ms)}ms`);
 }
 
 /** The tiles on the Loom, in reading order, with their row and column. */
