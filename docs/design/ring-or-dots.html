@@ -137,9 +137,10 @@ footer{color:var(--muted);font-size:14px}
 <header class="band"><div class="wrap">
   <h1>Ring or dots</h1>
   <p class="lede">The payout sheet between rounds, two ways. On the left, <b>the ring</b> as it is built on the branch now. On the right, the sheet <b>as it was</b>: the moon over “11 of 24 rounds repaid” and a row of round markers, but with the markers drawn as <b>circles</b> (the game’s pixel style squares off every corner, so today they show as squares) and a <b>small animation</b> when the new one fills.</p>
-  <p class="muted">Both play the sheet’s opening beat: the moon sweeps to its new phase, then the new progress lands. Pick an animation for the dots, switch the size, and press Replay.</p>
+  <p class="muted">Both play the sheet’s opening beat: the moon sweeps to its new phase, then the new progress lands. It loops every few seconds; pick an animation for the dots and switch the size to compare.</p>
   <div class="controls">
     <button class="btn" id="replay">Replay</button>
+    <span><span class="lbl">Loop</span><span class="seg" id="loop"><button data-l="on" aria-pressed="true">On</button><button data-l="off" aria-pressed="false">Off</button></span></span>
     <span><span class="lbl">Dots animation</span><span class="seg" id="anim"><button data-a="fill" aria-pressed="true">Fill and pulse</button><button data-a="pop" aria-pressed="false">Pop</button><button data-a="coin" aria-pressed="false">Coin drop</button></span></span>
     <span><span class="lbl">Size</span><span class="seg" id="size"><button data-s="full" aria-pressed="true">Full screen</button><button data-s="small" aria-pressed="false">Compact</button></span></span>
   </div>
@@ -182,7 +183,7 @@ function sheet(s,kind){
   return`<div class="sheet"><div class="eyebrow">Night 4 of 8 · Collector paid</div>${head}<div class="hd">The Ferryman</div><p class="say">“Cross free, then. Just this once.”</p>${under}${rc}</div>`;
 }
 const KEY='dttm-ring-or-dots-picks';
-let st={size:'full',anim:'fill'};try{Object.assign(st,JSON.parse(localStorage.getItem(KEY)||'{}'))}catch(e){}
+let st={size:'full',anim:'fill',loop:'on'};try{Object.assign(st,JSON.parse(localStorage.getItem(KEY)||'{}'))}catch(e){}
 function save(){try{localStorage.setItem(KEY,JSON.stringify(st))}catch(e){}}
 const COLS=[
  {id:'ring',t:'The ring',d:'Built on the branch: eight arcs around the moon, one per Night. Tonight’s arc fills a third per round; on the Collector’s sheet it stands beside the portrait.'},
@@ -191,7 +192,7 @@ const COLS=[
 function render(){
   document.body.className='anim-'+st.anim;
   document.getElementById('cols').innerHTML=COLS.map(c=>`<article class="col ${st.pick===c.id?'picked':''} ${st.size==='small'?'small':''}"><div class="col-head"><div><h3><span>${c.id==='ring'?'A':'B'}</span>${c.t}</h3><p class="about">${c.d}</p></div><button class="pick" data-p="${c.id}" aria-pressed="${st.pick===c.id}">${st.pick===c.id?'Picked':'Pick'}</button></div><div class="pair">${S.map(s=>`<div><div class="cap">${s.k}</div>${sheet(s,c.id)}</div>`).join('')}</div></article>`).join('');
-  for(const [id,key] of [['anim','a'],['size','s']])document.querySelectorAll(`#${id} button`).forEach(b=>b.setAttribute('aria-pressed',String(b.dataset[key]===st[id])));
+  for(const [id,key] of [['anim','a'],['size','s'],['loop','l']])document.querySelectorAll(`#${id} button`).forEach(b=>b.setAttribute('aria-pressed',String(b.dataset[key]===st[id])));
   const c=COLS.find(c=>c.id===st.pick);
   document.getElementById('summary').textContent=c?`Picked: ${c.t}${c.id==='dots'?` with “${{fill:'Fill and pulse',pop:'Pop',coin:'Coin drop'}[st.anim]}”`:''}`:'Nothing picked yet.';
   play();
@@ -212,12 +213,16 @@ function play(){
 document.addEventListener('click',e=>{
   if(e.target.closest('#replay')){render();return}
   const a=e.target.closest('#anim button');if(a){st.anim=a.dataset.a;save();render();return}
+  const l=e.target.closest('#loop button');if(l){st.loop=l.dataset.l;save();render();return}
   const z=e.target.closest('#size button');if(z){st.size=z.dataset.s;save();render();return}
   const p=e.target.closest('[data-p]');if(p){st.pick=st.pick===p.dataset.p?null:p.dataset.p;save();render()}
 });
 const note=document.getElementById('note');note.value=st.note||'';note.addEventListener('input',()=>{st.note=note.value;save()});
 document.getElementById('copy').addEventListener('click',async()=>{const c=COLS.find(c=>c.id===st.pick);const txt=`Payout sheet pick\n${c?c.t+(c.id==='dots'?` (animation: ${{fill:'Fill and pulse',pop:'Pop',coin:'Coin drop'}[st.anim]})`:''):'(none)'}${st.note?`\nNotes: ${st.note}`:''}`;try{await navigator.clipboard.writeText(txt);document.getElementById('copy').textContent='Copied'}catch(e){document.getElementById('copy').textContent='Copy failed'}setTimeout(()=>document.getElementById('copy').textContent='Copy picks',1500)});
 render();
+// Loop: replay the beat every few seconds. Rebuilds only the sheets, so the page does not jump.
+function replaySheets(){document.querySelectorAll('.col').forEach((col,ci)=>{const c=COLS[ci];col.querySelector('.pair').innerHTML=S.map(s=>`<div><div class="cap">${s.k}</div>${sheet(s,c.id)}</div>`).join('')});play()}
+setInterval(()=>{if(st.loop==='on'&&!document.hidden&&!matchMedia('(prefers-reduced-motion: reduce)').matches)replaySheets()},4200);
 </script>
 </body>
 </html>
