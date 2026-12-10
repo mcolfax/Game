@@ -1,8 +1,8 @@
 // Over the Line by the balance bot: how often a round's line is reached, Night by Night, and what the wager does to whole
 // runs. Passes over the same seeds:
-// - "scan": Over the Line posted in every Dusk and Midnight from Night 2 with a line out of reach, so the bot plays every
-//   Tally of every round; each round's running score then says, for any line, whether it would have been reached and
-//   how many Tallies (each $1 off the receipt) chasing it would have cost;
+// - "scan": the game as it is with no wagers, but each paid Dusk and Midnight from Night 2 is played again on a copy from
+//   its paying Tally with every Tally left played; its running score then says, for any line, whether it would have been
+//   reached and how many Tallies (each $1 off the receipt) chasing it would have cost;
 // - "off": Glim's offers off, the game as it was (and every Tally recorded, for the Hot Hand numbers);
 // - "posted": Glim's offers as the seed posts them, the bot taking every Over the Line (and keeping going to the line)
 //   and passing every other wager: what it does to a run.
@@ -25,34 +25,28 @@ for (const debt of debts) {
   const seeds = Array.from({ length: N }, (_, i) => [`OP${debt}-${i}`, i + 1] as const);
 
   if (passes.includes('scan')) {
-    // Each round's Tallies, in order, from runs where every round posts Over the Line with a line out of reach.
-    const rounds: Array<{ night: number; target: number; cum: number[] }> = [];
-    for (const [seed, bot] of seeds) {
-      const rec = playRun(seed, satchel, debt, bot, undefined, undefined, false, { over: true, overEvery: true, overX: 1000, tallies: true });
-      let cur: { key: string; night: number; target: number; cum: number[] } | null = null;
-      for (const t of rec.tallies ?? []) {
-        const key = `${t.night}|${t.hour}`;
-        if (!cur || cur.key !== key) { cur = { key, night: t.night, target: t.target, cum: [] }; rounds.push(cur); }
-        cur.cum.push((cur.cum[cur.cum.length - 1] ?? 0) + t.total);
-      }
-    }
-    console.log(`Line scan: reached (what taking it is worth on average, chasing to the end: $${ODDS_PAY.fair} a win, $${WAGER_STAKE} a loss, $1 a Tally spent chasing). Rounds the bot lost outright left out.`);
-    console.log(`night  rounds  ${XS.map((x) => `${x}× the debt`.padEnd(16)).join('')}  middle score`);
+    // Each paid round, played again on a copy from its paying Tally with every Tally left played (the real run plays on
+    // as if with no wagers, so its purse, shop and later Nights are the game's own).
+    const rounds: NonNullable<RunRecord['lineScan']> = [];
+    for (const [seed, bot] of seeds) rounds.push(...(playRun(seed, satchel, debt, bot, undefined, undefined, false, { overScan: true }).lineScan ?? []));
+    const odd = rounds.filter((r) => !r.same).length;
+    console.log(`Line scan: reached (what taking it is worth on average, chasing to the end: $${ODDS_PAY.fair} a win, $${WAGER_STAKE} a loss, $1 a Tally spent chasing).` +
+      ` Paid rounds only.${odd ? ` (${odd} of ${rounds.length} copies scored their paying Tally differently.)` : ''}`);
+    console.log(`night  rounds  ${XS.map((x) => `${x}× the debt`.padEnd(16)).join('')}  middle score, all Tallies played`);
     for (let n = 2; n <= 8; n++) {
-      const rs = rounds.filter((r) => r.night === n && r.cum[r.cum.length - 1] >= r.target);
+      const rs = rounds.filter((r) => r.night === n && r.cum.length);
       if (!rs.length) continue;
       const cols = XS.map((x) => {
         let won = 0, chased = 0;
         for (const r of rs) {
-          const paid = r.cum.findIndex((c) => c >= r.target);
           const at = r.cum.findIndex((c) => c >= x * r.target);
           if (at >= 0) won++;
-          chased += (at >= 0 ? at : r.cum.length - 1) - paid;
+          chased += at >= 0 ? at : r.cum.length - 1;
         }
         const ev = (won * ODDS_PAY.fair - (rs.length - won) * WAGER_STAKE - chased) / rs.length;
         return `${pct(won, rs.length).padStart(4)} (${(ev >= 0 ? '+' : '') + ev.toFixed(1)})`.padEnd(16);
       });
-      const ratios = rs.map((r) => r.cum[r.cum.length - 1] / r.target).sort((a, b) => a - b);
+      const ratios = rs.map((r) => r.cum[r.cum.length - 1] / r.target).sort((x, y) => x - y);
       console.log(`${String(n).padStart(5)}  ${String(rs.length).padStart(6)}  ${cols.join('')}  ${ratios[Math.floor(ratios.length / 2)].toFixed(2)}× the debt`);
     }
   }

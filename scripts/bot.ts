@@ -1,7 +1,7 @@
 // A heuristic bot that plays whole runs (placement, burns, shopping, upgrades) for balance testing.
 // It is deliberately "decent, not optimal": a median human should do at least as well.
 import {
-  newRun, place, landingCell, activeBoss, burn, applyTally, collectReward, buy, checkBuy, leaveShop, openCells, reroll, buyCharter, charterCost,
+  newRun, copyRun, place, landingCell, activeBoss, burn, applyTally, collectReward, buy, checkBuy, leaveShop, openCells, reroll, buyCharter, charterCost,
   upgradeSpirit, spirits, titheFor, spiritUpgradeCost, MAX_SPIRIT_LEVEL, trinketSlots,
   beginReckoning, useFortune, pickPack, checkPick, closePack, fortuneSlots, spiritSlots, fortuneTargets,
 } from '../src/game/run';
@@ -42,6 +42,9 @@ export interface RunRecord {
   /** Every Tally of a Dusk or Midnight from Night 2 (playRun's `tallies` mode): lines scored, its total, and the round
    *  as it stood after it (for the Hot Hand probe and Over the Line's line scan). */
   tallies?: Array<{ night: number; hour: number; lines: number; total: number; paid: boolean; left: number; hand: number; target: number }>;
+  /** playRun's `overScan` mode: for each paid Dusk and Midnight, the round's score after its paying Tally and after
+   *  each Tally played past it; `same` is false if the copy's paying Tally did not score what the real one did. */
+  lineScan?: Array<{ night: number; hour: number; target: number; cum: number[]; same: boolean }>;
 }
 
 /** Score the grid without leaving side effects on the run. */
@@ -273,9 +276,12 @@ function shop(run: RunState, r: Rng, favPatterns: PatternId[], rec: RunRecord) {
 
 /** Glim's offers for the wager probes. `wind`: take every Second Wind (scripts/wind-probe.ts: the worst case). `over`:
  *  take every Over the Line and always keep going to the line; `overEvery` posts it in every round Glim posts in, past
- *  the Night it starts on and whatever the seed would post (scripts/over-probe.ts). `tallies`: record every Tally.
+ *  the Night it starts on and whatever the seed would post (scripts/over-probe.ts). `overScan`: the run plays as if
+ *  with no wagers, but each Dusk and Midnight from Night 2 that is paid is played again on a copy from its paying
+ *  Tally, with Over the Line riding on a line out of reach, so every Tally left is played (rec.lineScan: the round's
+ *  score after each). `tallies`: record every Tally.
  *  Every other wager is passed. `true` is `{ wind: true }`. */
-export interface BotBets { wind?: boolean; over?: boolean; overEvery?: boolean; overX?: number; tallies?: boolean }
+export interface BotBets { wind?: boolean; over?: boolean; overEvery?: boolean; overX?: number; overScan?: boolean; tallies?: boolean }
 
 /** `forceBoss`: every night before the last brings this Collector (scripts/collector-probe.ts). `bets`: Glim's offers
  *  are on, and the bot answers them as BotBets says; off, the run has no wagers at all. */
@@ -305,7 +311,19 @@ export function playRun(seed: string, satchelId: string, debt: number, botSeed =
       continue;
     }
     if (run.phase === 'play') {
+      const scan = b.overScan && run.hour < 2 && run.night > 1 && !run.reckoning ? copyRun(run) : null;
       const res = playTally(run);
+      if (scan && (run.phase as RunState['phase']) === 'reward') {
+        // The round is paid: play it again on the copy from this Tally, held open by a line no Tally can reach.
+        scan.wager = { cur: { id: 'overTheLine', night: scan.night, hour: scan.hour, state: 'taken', base: scan.target, need: Infinity }, tithe: {} };
+        const cum: number[] = [];
+        for (let g = 0; g < 30 && scan.phase === 'play'; g++) {
+          if (wagerOnOffer(scan)) { takeWager(scan); continue; }
+          playTally(scan);
+          cum.push(scan.score);
+        }
+        (rec.lineScan ??= []).push({ night: run.night, hour: run.hour, target: run.target, cum, same: cum[0] === run.score });
+      }
       if (b.tallies && run.hour < 2 && run.night > 1 && !run.reckoning) {
         (rec.tallies ??= []).push({ night: run.night, hour: run.hour, lines: res.lines.length, total: res.total, paid: run.score >= run.target, left: run.talliesLeft, hand: run.hand.length, target: run.target });
       }
