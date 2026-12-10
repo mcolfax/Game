@@ -13,6 +13,8 @@ export interface ScoreResult {
   total: number;
   gold: number;
   lines: LineResult[];
+  /** Complete lines the Tally read, scoring or not (a line the Collector blanks is not read). */
+  read: number;
   shattered: number[]; // tile ids of glass tiles that broke
 }
 
@@ -125,10 +127,12 @@ export function scoreTally(run: RunState): ScoreResult {
   const seenPatterns = new Set<PatternId>();
   const flatAll = !!(boss?.flatLevels || challengeOf(run)?.flatLevels);
   const eaten = boss?.eatsTopPattern ? topPattern(run) : null;
+  let read = 0;
   for (const line of LINES) {
     if (boss?.lineDisabled?.(line, run)) continue;
     const tiles = line.cells.map((c) => run.grid[c]);
     if (tiles.some((t) => t === null)) continue;
+    read++;
     const ev = evaluateLine(tiles as Tile[], tileFaces);
     if (!ev) continue;
     if (boss?.uniquePatterns) {
@@ -202,7 +206,7 @@ export function scoreTally(run: RunState): ScoreResult {
 
   const total = Math.floor(ctx.chips * Math.max(ctx.mult, ctx.lines.length ? 1 : 0));
   if (boss?.miser) ctx.gold = 0;
-  return { events, chips: ctx.chips, mult: ctx.mult, total, gold: ctx.gold, lines: ctx.lines, shattered };
+  return { events, chips: ctx.chips, mult: ctx.mult, total, gold: ctx.gold, lines: ctx.lines, read, shattered };
 }
 
 /** The pattern with the highest level (the first in pattern order on a tie), if any is above 1. */

@@ -11,5 +11,6 @@ dist-e2e-diag
 dist-e2e-close
 dist-e2e-backgrounds
 dist-e2e-patch
+dist-e2e-preview
 dist-e2e-steady
 __pycache__/
