@@ -15,4 +15,5 @@ dist-e2e-toss
 dist-e2e-wager
 dist-e2e-glim
 dist-e2e-moon
+dist-e2e-collector
 __pycache__/

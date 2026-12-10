@@ -21,6 +21,7 @@ import {
   canTally, canPlace, landingCell, rollShop, makeSpiritTile, startHour, titheFor,
 } from './game/run';
 import { reckKey, reckLine, roundOpenKey, tallyKey, type ReckKey } from './ui/reckoning-talk';
+import { collectorSaysFor } from './ui/collector-lines';
 import { FORTUNE_BY_ID, FORTUNES } from './game/fortunes';
 import { TRINKET_BY_ID } from './game/trinkets';
 import { scoreTally, projectTally, fmt, type ScoreResult } from './game/scoring';
@@ -1233,6 +1234,8 @@ async function doTally() {
   if (riding && (bet === 'won' || bet === 'lost')) wagerSettled(r, bet);
   const tollPaid = goldBefore + res.gold - r.gold;
   const after = r as RunState;
+  // The Collector's parting line is chosen now, while the round's last Tally and margin are known, and saved with the run.
+  if (after.phase === 'reward' && r.hour === 2 && !after.reckoning) collectorSaysFor(r, r.bossId);
   if (after.reckoning) {
     if (after.phase === 'reward') moonSay(r, r.hour === 0 ? 'paid1' : r.hour === 1 ? 'paid2' : 'win');
     else if (after.phase === 'gameover') moonSay(r, 'lose');

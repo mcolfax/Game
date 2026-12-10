@@ -1,5 +1,5 @@
 // More exit lines for each Collector, said on the "Collector paid" sheet. Merged with the original line in collector-lines.ts,
-// which picks one per run, night and Collector. Each stays in that Collector's voice and, where it fits, nods to their rule.
+// which deals them from saved shuffle bags. Each stays in that Collector's voice and, where it fits, nods to their rule.
 
 export const COLLECTOR_EXIT_MORE: Record<string, string[]> = {
   tax_man: [
@@ -10,6 +10,9 @@ export const COLLECTOR_EXIT_MORE: Record<string, string[]> = {
     `I came for the center. I leave with a receipt. It is a poor trade.`,
     `A clean return. I did not know they came in your size.`,
     `Pay what you owe and the cell reopens. I did not say it would be pleasant.`,
+    `I audited every line. They all add up. I hate it when they add up.`,
+    `Form Nine, the center cell, returned to the taxpayer. Sign here. And here. Go.`,
+    `You may keep the change. That is a figure of speech. I keep the change.`,
   ],
   fog: [
     `The mist thins. You were never as lost as you looked.`,
@@ -19,6 +22,9 @@ export const COLLECTOR_EXIT_MORE: Record<string, string[]> = {
     `Fog goes where it is not wanted. Which is everywhere. Goodnight.`,
     `Look at them all, bright as coins. I never could stand the glare.`,
     `Until the next mist, little debtor.`,
+    `I drift off. You stay. That is how it always goes with clear-headed people.`,
+    `You read your tiles by touch and guesswork. Your guesses were annoyingly good.`,
+    `Your hand is yours to see again. Look at it. I never got to.`,
   ],
   ox: [
     `Hrmph. A Tally restored. Do not look so pleased.`,
@@ -28,6 +34,9 @@ export const COLLECTOR_EXIT_MORE: Record<string, string[]> = {
     `I have lowered my head and you have not flinched. Strange.`,
     `Take your Tally back. It was only on loan, like everything here.`,
     `Moo. I mean: well done. It is the same sound.`,
+    `I pull, you pull. You pull harder. Fine. The field is yours.`,
+    `Short a Tally and long on stubbornness. We are more alike than I would like.`,
+    `I shall chew on this for a while. I chew on everything for a while.`,
   ],
   weaver: [
     `My threads unpick themselves. I take no pride in it.`,
@@ -37,6 +46,9 @@ export const COLLECTOR_EXIT_MORE: Record<string, string[]> = {
     `The loom is yours, with all its slants. Do not tangle.`,
     `I cut, you mended. A fair night's work for a needle.`,
     `Pull the thread and the whole web falls. You pulled it. Go.`,
+    `Straight lines only, and you wove a whole cloth. Tidy. Too tidy.`,
+    `I snipped your diagonals and you sewed with what was left. A seamstress's spite.`,
+    `Mind the slants on your way out. They are sharp now that they work again.`,
   ],
   glutton: [
     `I am still hungry. You taste of defeat. Not bad.`,
@@ -46,6 +58,9 @@ export const COLLECTOR_EXIT_MORE: Record<string, string[]> = {
     `A feast denied. I shall dine on grudges instead.`,
     `Not a crumb. How terribly rude of you.`,
     `Leave me. I shall find a pie.`,
+    `A small hand and a big appetite. Yours, not mine. Mine is bigger.`,
+    `I ate two of your tiles and you did not even miss them. Unkind.`,
+    `Off you go, full of yourself. I shall go and be full of something else.`,
   ],
   thief: [
     `You kept it. Nothing in my pockets but lint and regret.`,
@@ -55,6 +70,9 @@ export const COLLECTOR_EXIT_MORE: Record<string, string[]> = {
     `Fine. Keep your shiny thing. I know where you sleep.`,
     `A clean getaway, for you. A disgraceful exit, for me.`,
     `Everything returned. I feel ill.`,
+    `I had my fingers on it. I had it. And then I did not. The story of my night.`,
+    `Your trinket stayed in your pocket. My pride stayed on the floor.`,
+    `Next time I shall steal something smaller. Like your confidence.`,
   ],
   crooked: [
     `The glass clears. You look better in it than I expected.`,
@@ -64,6 +82,9 @@ export const COLLECTOR_EXIT_MORE: Record<string, string[]> = {
     `Rows, restored. Take them. I only ever wanted a reflection.`,
     `You saw through me. It is the only thing mirrors cannot bear.`,
     `Goodbye. I will be the one in the corner, looking sideways.`,
+    `Columns and diagonals, and not one row. You read me sideways, and right.`,
+    `I showed you a crooked Loom. You straightened it out of spite.`,
+    `Look at yourself. No, in the real glass. You look like someone who won.`,
   ],
   ash: [
     `My ashes cool. Your Burns return. Burn gently.`,
@@ -73,6 +94,9 @@ export const COLLECTOR_EXIT_MORE: Record<string, string[]> = {
     `All that grey, and you came out gold. Go on.`,
     `I will keep a candle for the tiles you did not burn.`,
     `A widow's blessing, then: may nothing you love turn to dust. Soon.`,
+    `Not a single Burn, and not a single tear. You are colder than I am.`,
+    `I keep the ashes of every round. Yours will not fit in the urn.`,
+    `Go, while the embers are still warm. They are never warm for long.`,
   ],
   hollow_monk: [
     `Your Spirits wake and chatter. I shall return to my quiet.`,
@@ -82,6 +106,9 @@ export const COLLECTOR_EXIT_MORE: Record<string, string[]> = {
     `Peace to your Spirits. Peace to you. Peace, in fact, to everything, especially me.`,
     `A bow. Nothing more. It is the whole of my language.`,
     `Hush, now. They are already stirring.`,
+    `Without your Spirits, you were only you. It was enough. Hm.`,
+    `The silence suited you. Do not tell your Spirits I said so.`,
+    `I have nothing to say. That is the highest praise of my order.`,
   ],
   ink_thief: [
     `Your Seals and Editions return. I leave an ink stain as my apology.`,
@@ -91,6 +118,9 @@ export const COLLECTOR_EXIT_MORE: Record<string, string[]> = {
     `Fresh ink, fresh start. Not mine. Never mine.`,
     `You wrote your own ending. How inconsiderate.`,
     `I leave with an empty pen and a very full grudge.`,
+    `Plain tiles, plain sums, plain defeat. Mine.`,
+    `I drank your ink and you wrote anyway. In what, I wonder.`,
+    `Your Seals and shines are back. I shall go and smudge something smaller.`,
   ],
   gate: [
     `The gate swings wide. Go through it. Do not look back, and do not slam it.`,
@@ -100,6 +130,9 @@ export const COLLECTOR_EXIT_MORE: Record<string, string[]> = {
     `The hinges sigh. They are as relieved as I am, which is not very.`,
     `Pass, then. I am only the keeper. The lock was always yours.`,
     `Go on. I shall close the gate behind you. Politely.`,
+    `You went round the gate, not through it. Clever. Rude, but clever.`,
+    `Rows and diagonals. You found every other way in. That is what gates fear.`,
+    `The latch lifts. Mind the step. It is the only thing I still guard.`,
   ],
   sleeper: [
     `Mmm? Done already? Your patterns wake at last. As do I. Unwillingly.`,
@@ -109,6 +142,9 @@ export const COLLECTOR_EXIT_MORE: Record<string, string[]> = {
     `You woke the Sleeper. Rarest of accomplishments, and the least rewarded.`,
     `Zzz. I mean: well done. Zzz.`,
     `Goodnight. And good morning. I never know which.`,
+    `Mm. Level one, and you still woke me up. Rude.`,
+    `I dreamt you lost. Dreams are wrong more often than you would think.`,
+    `Tell your patterns they may stand up. Quietly.`,
   ],
   spider: [
     `My web, undone. Every other line is yours again. Feel free to roam.`,
@@ -118,6 +154,9 @@ export const COLLECTOR_EXIT_MORE: Record<string, string[]> = {
     `I shall spin again. Not tonight. I am tired of waiting.`,
     `Take your lines and leave my kitchen. Wipe your feet.`,
     `Good hunting, little weaver. Better than mine.`,
+    `Four threads, all through the middle, and you walked every one. Spry.`,
+    `I spun a web of four and you danced on all of them.`,
+    `Out of my parlour, then. The flies are watching.`,
   ],
   tide: [
     `The water goes out. Your hand stays. Remember who gave it back.`,
@@ -127,6 +166,9 @@ export const COLLECTOR_EXIT_MORE: Record<string, string[]> = {
     `I shall wash against another shore tomorrow. Hold on to what you have.`,
     `Take your tiles and your tide mark. You earned both.`,
     `Salt on your lips. Hold it. It means you crossed.`,
+    `I took your hand every Tally, and you held a new one every time.`,
+    `The water goes out. The sand remembers you. So do I.`,
+    `Go on, while the beach is dry.`,
   ],
   ferryman: [
     `Your coins stay in your pocket. I shall row home empty. Again.`,
@@ -136,6 +178,9 @@ export const COLLECTOR_EXIT_MORE: Record<string, string[]> = {
     `The oar goes down. The toll is lifted. Say nothing of it.`,
     `Cross free, cross fast, and leave my boat alone.`,
     `We shall meet at the water again. Bring coins, that time.`,
+    `You paid my fare without burning yourself to the bone. Prudent passenger.`,
+    `The far bank is yours. I shall row back alone, as I prefer.`,
+    `Keep your coins dry. The river is kinder to those who do.`,
   ],
   wanderer: [
     `Your hand returns to its size, your Burn to its place. I travel on.`,
@@ -145,6 +190,9 @@ export const COLLECTOR_EXIT_MORE: Record<string, string[]> = {
     `I leave the empty places behind. You did well to fill them.`,
     `The road is long. Yours looks shorter. I envy that.`,
     `Safe travels, little debtor. Mine are never safe.`,
+    `Lighter pack, longer road, and you walked it. I nod to you, traveler.`,
+    `I leave no tracks. You leave a paid debt. Each to their own.`,
+    `The road bends here. You go left. I go everywhere else.`,
   ],
   toll_keeper: [
     `Waived! The first free passage in my career. I may weep. Where is my ledger?`,
@@ -154,6 +202,9 @@ export const COLLECTOR_EXIT_MORE: Record<string, string[]> = {
     `Pass. And stamp your own ticket. I am not feeling well.`,
     `No coins, no chains. I have never said this. I may never again.`,
     `Seven rules broken, one customer happy. I shall file it under mistakes.`,
+    `Every toll paid, and still ahead. I shall raise the toll. I am not allowed. I will ask.`,
+    `Your receipt, debtor. Stamped. Do not lose it. I do not reissue.`,
+    `The barrier lifts. It creaks. It is not used to lifting for anybody.`,
   ],
   parrot: [
     `Pretty patterns! Pretty patterns! Again! Again! Oh, no: free. Go.`,
@@ -163,6 +214,9 @@ export const COLLECTOR_EXIT_MORE: Record<string, string[]> = {
     `Pieces of eight! Pieces of eight! Pieces of... a gold star. Take it.`,
     `Polly wants a cracker. Polly wants to be rid of you. Polly is flying away.`,
     `Goodbye! Goodbye! Goodbye! Goodbye. I mean it. Goodbye.`,
+    `Squawk! No repeats! No repeats! You did not need any! Squawk!`,
+    `Pretty bird. Pretty debtor. Pretty paid. Awk.`,
+    `Polly goes home. Polly sulks. Polly repeats this. Polly repeats this.`,
   ],
   miser: [
     `Your gold flows again. I shall go and count my own. Twice. Thrice.`,
@@ -172,15 +226,21 @@ export const COLLECTOR_EXIT_MORE: Record<string, string[]> = {
     `Do spend wisely. Or do not. You are unlikely to ask my advice.`,
     `A rich night for you, and a poor one for me. Mostly the second.`,
     `I shall keep an eye on your pockets. Out of affection.`,
+    `Not a coin from the scoring, and still you paid. Where did you hide it?`,
+    `I watched your purse all night. It did not move. Neither did I.`,
+    `Go. Spend it. I cannot bear to watch.`,
   ],
   hawker: [
-    `Ladies and gentlemen: she has done it! Half Looms, half Tallies, all applause.`,
+    `Ladies and gentlemen: this debtor has done it! Half Looms, half Tallies, all applause.`,
     `Step away, step away: the showman's tent is closing. Go. And thank you.`,
     `A bargain for the ages. And the ages say: you were good.`,
     `The full Loom is a fine rule. A better one is leaving when the crowd cheers.`,
     `I could sell you your own win. You do not need to buy it.`,
     `Hurry, hurry! The next show starts at dusk, and you are not on the bill.`,
     `I will see you at the end of the street. Bring friends. Bring coins.`,
+    `Roll up, roll up: the debtor who filled every cell! Admission: one Collector's dignity.`,
+    `Nine cells, no gaps, no refunds. You played my game better than I sell it.`,
+    `The barker bows. The crowd disperses. The crowd was me.`,
   ],
   juggler: [
     `Hands up! A full set: the Tallies, the tiles, the toll. All returned.`,
@@ -190,6 +250,9 @@ export const COLLECTOR_EXIT_MORE: Record<string, string[]> = {
     `One catch, two throws, three Tallies. And a bow. I bow. You bow.`,
     `I am retiring tonight. No, I am not. I am merely tired.`,
     `A fine handful. Do keep it balanced.`,
+    `Too many tiles, too few Tallies, and not one dropped. Show-off.`,
+    `I tossed you everything at once. You caught it with style. Disgraceful.`,
+    `Take a bow. Take two. I have plenty, and I am done with them.`,
   ],
   funhouse: [
     `The mirrors settle. Left is left. Right is right. How depressing.`,
@@ -199,6 +262,9 @@ export const COLLECTOR_EXIT_MORE: Record<string, string[]> = {
     `The Funhouse closes. The lamps go dim. Come again, if you dare.`,
     `Everything reversed, and you did not blink. I blink for both of us.`,
     `Goodnight! Or tonight, good! I am never certain which way I go.`,
+    `Upside down, inside out, and paid the right way up. Ha! Haaa. Hm.`,
+    `You found your way through the mirrors without bumping your nose once.`,
+    `Exit through the gift shop. There is no gift shop. Exit through the exit.`,
   ],
   masked_guest: [
     `The masks fall. Your Spirits know themselves again. Splendid party.`,
@@ -208,6 +274,9 @@ export const COLLECTOR_EXIT_MORE: Record<string, string[]> = {
     `I came as a stranger, and I leave as one. Perfect.`,
     `Your Spirits show their faces. Do not tell them what mine looks like.`,
     `The ball is over. Remember me kindly. Or do not remember me at all.`,
+    `A masquerade, and you danced with every hidden face. Charming.`,
+    `You guessed who was under every mask. Please do not guess mine.`,
+    `Thank you for a lovely evening. I shall not be taking my mask off on the way out.`,
   ],
   star_eater: [
     `Your best pattern shines again. I shall nibble elsewhere.`,
@@ -217,6 +286,9 @@ export const COLLECTOR_EXIT_MORE: Record<string, string[]> = {
     `Your top pattern stands again. Do not let it get fat.`,
     `You made more stars than I could eat. I surrender, burping.`,
     `Goodnight. May you shine at the right angle.`,
+    `I ate your brightest star and you lit the sky with the rest.`,
+    `Crumbs of light on my chin. Wipe them off? No. Souvenirs.`,
+    `You have plenty of stars left. Mind I do not come back for dessert.`,
   ],
   corners: [
     `Open the corner. Mind the draught. It has not been aired.`,
@@ -226,6 +298,9 @@ export const COLLECTOR_EXIT_MORE: Record<string, string[]> = {
     `Go on. Reach into the corner I closed. You earned the key.`,
     `A tidy Loom. A tidy mind. Take the keys and the corner.`,
     `The Warden bows. The Warden also bars the door behind you. Good night.`,
+    `Eight cells against my one. The Warden concedes the arithmetic.`,
+    `I guard corners. You guarded everything else. A fair watch.`,
+    `Lock up behind you. Or do not. I hold no keys tonight.`,
   ],
   moon_herself: [
     `Dawn is yours, little debtor. The night was only ever mine to lend.`,
@@ -235,6 +310,9 @@ export const COLLECTOR_EXIT_MORE: Record<string, string[]> = {
     `There is no debt like the debt of a good night's play. Go, and be unburdened.`,
     `I shall wax and wane and think of you. Rarely. Fondly.`,
     `Sleep well. I will take the long watch.`,
+    `The lines rested and you found others. You always find others.`,
+    `My last night, paid. I shall go and be the sky for a while.`,
+    `Go on into the morning. I will be pale and pretending not to watch.`,
   ],
   eclipse: [
     `The dark parts like a curtain. Step through. The center is yours.`,
@@ -244,6 +322,9 @@ export const COLLECTOR_EXIT_MORE: Record<string, string[]> = {
     `The long dark ends. I am not sorry. I am only tired.`,
     `You found the center without being shown. Remarkable, and a little rude.`,
     `Rise, then, in the light I kept from you. It is as bright as ever.`,
+    `No center, no colors, and you found the dawn anyway.`,
+    `I swallowed the light. You coughed it back up. Undignified. Effective.`,
+    `Totality ends. It always ends. I had hoped not tonight.`,
   ],
   blood_moon: [
     `The red fades and the silver returns. Be glad. I am not.`,
@@ -253,5 +334,240 @@ export const COLLECTOR_EXIT_MORE: Record<string, string[]> = {
     `The temper passes. It always does. Do not mistake it for forgiveness.`,
     `You beat a Blood Moon. Most only get burned. Take the morning.`,
     `Let the sky go grey again. I shall rest, and glower at the dark.`,
+    `Stripped to level one and short a trinket, and still you came through the red.`,
+    `The red night closes. You are pale, but standing.`,
+    `My fury spent itself on you and found nothing to break.`,
+  ],
+};
+
+// Said, more often than not, when the Collector was paid with the round's last Tally.
+export const COLLECTOR_EXIT_CLOSE: Record<string, string[]> = {
+  tax_man: [
+    `Paid on the very last line of the form. I had my red pen uncapped.`,
+    `Correct to the penny, and not a penny more. I shall check your sums all night.`,
+  ],
+  fog: [
+    `You found the way out with your last step. I nearly had you, in the grey.`,
+    `So close to the edge, and you never once could see it. Well felt.`,
+  ],
+  ox: [
+    `Down to your last Tally, and you still would not budge. Hrmph.`,
+    `A narrow furrow. Straight, though. I will give you straight.`,
+  ],
+  weaver: [
+    `Your last stitch held. Only just. I could see the thread fray.`,
+    `By a single thread. I would have snipped it, had I been quicker.`,
+  ],
+  glutton: [
+    `You fed me just enough. Not a morsel more. I am peckish and annoyed.`,
+    `Scraped the plate on your last Tally. I respect a clean plate.`,
+  ],
+  thief: [
+    `You made it with nothing to spare. I could have pinched that last coin.`,
+    `Paid on the last Tally. I was already measuring your pockets.`,
+  ],
+  crooked: [
+    `A hairline crack of a win. Mirrors notice hairlines.`,
+    `On your last Tally, with no rows. I watched it twice. Once backwards.`,
+  ],
+  ash: [
+    `You crossed on your last breath. I know that breath. I hear it often.`,
+    `A narrow escape through the smoke. Mind your sleeves.`,
+  ],
+  hollow_monk: [
+    `Barely. The bell had almost rung. I had my hand on the rope.`,
+    `Paid with the last breath of the round. A very quiet breath. Good.`,
+  ],
+  ink_thief: [
+    `Signed on the very last line. The ink was still wet when you won.`,
+    `A near thing. I had the blotter ready.`,
+  ],
+  gate: [
+    `Through the gap with your last Tally. I felt the draught.`,
+    `You slipped past as the gate swung shut. I heard the click behind you.`,
+  ],
+  sleeper: [
+    `Did you win? Barely? Good. Barely is the quietest way.`,
+    `Last Tally, half asleep, and you scraped it. I could have slept through that.`,
+  ],
+  spider: [
+    `Caught by a single thread, and then not caught at all. Nimble.`,
+    `Your last Tally hung by silk. Silk is stronger than it looks. Unfortunately.`,
+  ],
+  tide: [
+    `You made shore on the last wave. Salt in your hair, I expect.`,
+    `One more wash and you were mine. You ran out of chances at exactly the right time.`,
+  ],
+  ferryman: [
+    `You reached the bank with the boat half sunk. Still counts. Annoyingly.`,
+    `Your last Tally touched shore just as the current turned. Well rowed.`,
+  ],
+  wanderer: [
+    `You reached the inn as the door was closing. I have done that. Many times.`,
+    `Footsore and short of breath, but arrived. That is all travel ever is.`,
+  ],
+  toll_keeper: [
+    `Through on your last Tally, with your last two coins. I counted them. Lovingly.`,
+    `A squeaker! I nearly charged you twice. I nearly did.`,
+  ],
+  parrot: [
+    `Close! Close! Squawk! Too close! Polly's feathers stood up!`,
+    `Last Tally! Last Tally! Awk! Lucky! Lucky! Lucky!`,
+  ],
+  miser: [
+    `Paid to the last copper. I could hear it scrape the bottom.`,
+    `So close. So close to owing me. I almost had a coin to polish.`,
+  ],
+  hawker: [
+    `A last-second finish! The crowd is on its feet! The crowd is still me, but on its feet!`,
+    `By a whisker! Folks, I could not have staged it better. I tried.`,
+  ],
+  juggler: [
+    `You caught the last one an inch from the floor. My heart is in my mouth.`,
+    `One Tally fewer, and you used the very last one. Timing is everything.`,
+  ],
+  funhouse: [
+    `You stumbled out of the maze as the lights went off. Lucky, lucky.`,
+    `A hair's width! The floor was tilting! I tilted it! You stayed up!`,
+  ],
+  masked_guest: [
+    `You found the last masked face just as the music stopped. Exquisite timing.`,
+    `A close dance. Your foot was on my toe the whole last Tally.`,
+  ],
+  star_eater: [
+    `You scraped by without your best star. The others pulled hard.`,
+    `On your last Tally, short a star. You twinkled just enough.`,
+  ],
+  corners: [
+    `You squeezed through the last gap with your last Tally. Close quarters.`,
+    `Cornered, and you got out anyway. That is not supposed to happen.`,
+  ],
+  moon_herself: [
+    `Paid with the last thread you had. I felt it pull taut.`,
+    `So close, at the very end. I nearly kept you. I nearly wanted to.`,
+  ],
+  eclipse: [
+    `You stepped out of the shadow on your very last Tally. The corona applauds.`,
+    `A sliver of light was all you had. You made it last.`,
+  ],
+  blood_moon: [
+    `You climbed out of the red with nothing left in your hands. Brave, or lucky. Both.`,
+    `By a drop. A single drop. The Blood Moon notices drops.`,
+  ],
+};
+
+// Said, more often than not, when the Collector was paid twice over or more.
+export const COLLECTOR_EXIT_CRUSHED: Record<string, string[]> = {
+  tax_man: [
+    `You overpaid. Twice over. I am obliged to say thank you. I am not obliged to mean it.`,
+    `That is not a payment, that is a donation. I have no form for donations.`,
+  ],
+  fog: [
+    `You blew through me like a gale. I have never felt so thin.`,
+    `Hidden suits, and you still scored double. What do you need eyes for?`,
+  ],
+  ox: [
+    `I took a Tally and you never even noticed. Nothing could hurt me more.`,
+    `Twice what I asked, with fewer Tallies. I need to lie down in a field.`,
+  ],
+  weaver: [
+    `Without a single diagonal, and you tore through me. I shall need a bigger needle.`,
+    `Double the debt, woven square. I am unravelling. Do not watch.`,
+  ],
+  glutton: [
+    `You served me double and I still could not finish you. Indigestion, I think.`,
+    `A banquet of a Tally. I am stuffed. I am also defeated. Mostly stuffed.`,
+  ],
+  thief: [
+    `You won so hard I forgot what I came to steal.`,
+    `Robbed blind. By you. Of a win. That is not how this works.`,
+  ],
+  crooked: [
+    `Twice the debt without a row? The glass cracked from embarrassment.`,
+    `You did not just beat the mirror. You walked through it.`,
+  ],
+  ash: [
+    `No fire, and still you burned the debt to nothing. Twice over.`,
+    `You left me only ash, and I am the Ash Widow. That is saying something.`,
+  ],
+  hollow_monk: [
+    `In silence, you roared. The others in the monastery will hear of this.`,
+    `Twice the offering. I have no bowl large enough. I shall meditate on that.`,
+  ],
+  ink_thief: [
+    `No gilt, no lacquer, no seals, and still twice the sum. I am rethinking plain.`,
+    `You wrote me off in bold. I can still read it from here.`,
+  ],
+  gate: [
+    `You did not open the gate. You took it off its hinges.`,
+    `Double the toll, through a wall with no columns. I shall need a new fence.`,
+  ],
+  sleeper: [
+    `That was loud. That was double. I am awake now, and I resent it deeply.`,
+    `Level one, twice the sum. I shall have nightmares, and they will be about you.`,
+  ],
+  spider: [
+    `You tore through the web like wet paper. Double the toll.`,
+    `Four lines, and you made them sing twice over. I shall spin something thicker.`,
+  ],
+  tide: [
+    `You rode every wave and came in on the biggest. Twice the debt, swept away.`,
+    `A flood of a Tally. I am the tide. I did not know I could be out-tided.`,
+  ],
+  ferryman: [
+    `You did not need my boat. You swam it, twice the width.`,
+    `Double the crossing, and not a coin in my hand. The river laughs at me.`,
+  ],
+  wanderer: [
+    `You covered twice the ground I gave you. I feel lazy, and I wander for a living.`,
+    `Such a long stride. Where are you going in such a hurry? Dawn, I suppose.`,
+  ],
+  toll_keeper: [
+    `Twice what you owed, and every toll paid. I have never been so well funded and so sad.`,
+    `You barrelled through my booth. I shall need a form for that.`,
+  ],
+  parrot: [
+    `Double! Double! Double! I am repeating myself. I am allowed. You are not.`,
+    `Squawk! Big number! Big number! Polly is impressed! Polly will deny it!`,
+  ],
+  miser: [
+    `Twice the debt, without a single gold from scoring. You are a better miser than I am.`,
+    `Such an excess. Such a waste. Such a beautiful, beautiful waste.`,
+  ],
+  hawker: [
+    `Step right up and see the debt demolished: twice over, nine cells deep! Unbelievable!`,
+    `You blew the roof off the tent. I shall have to sell tickets to the hole.`,
+  ],
+  juggler: [
+    `You juggled the whole debt twice. I am going to need a smaller act.`,
+    `Double the catch. The crowd wants an encore. I am not giving one.`,
+  ],
+  funhouse: [
+    `Twice round the funhouse and laughing. That is my job.`,
+    `The mirrors are cracking up. Literally. You scored too hard.`,
+  ],
+  masked_guest: [
+    `You unmasked the whole ball and had time to spare. How gauche. How marvelous.`,
+    `Twice the debt, with everyone in disguise. I must throw harder parties.`,
+  ],
+  star_eater: [
+    `I swallowed your best and you paid me double. My stomach hurts.`,
+    `So many stars, so much light, so little left for me. Twice over, too.`,
+  ],
+  corners: [
+    `One corner sealed, and you filled the room twice over. I need a bigger cell.`,
+    `Double the debt from eight cells. The ninth is sulking.`,
+  ],
+  moon_herself: [
+    `You paid the Moon herself twice over. I did not know I could be overpaid.`,
+    `Such a weave. I shall keep it, the way I keep the tides.`,
+  ],
+  eclipse: [
+    `Darkness, and you blazed. Twice the debt. I am squinting.`,
+    `You did not wait for the eclipse to pass. You pushed it.`,
+  ],
+  blood_moon: [
+    `Twice the debt, at level one. My rage has nowhere left to go.`,
+    `You beat the Blood Moon so hard the red ran off the sky.`,
   ],
 };

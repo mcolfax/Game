@@ -1,8 +1,9 @@
 // What each Collector says when you send them home, and what they no longer hold over you.
 // Shown on the "Collector paid" sheet after every night, and on the final win for the last Night's Collector.
+// Lines are dealt from saved shuffle bags, and a Collector paid on the last Tally or twice over often says so.
 
-import { seedFromString } from '../game/rng';
-import { COLLECTOR_EXIT_MORE } from './collector-exit-more';
+import type { RunState } from '../game/types';
+import { COLLECTOR_EXIT_MORE, COLLECTOR_EXIT_CLOSE, COLLECTOR_EXIT_CRUSHED } from './collector-exit-more';
 
 export interface CollectorExit { say: string; lifted: string }
 
@@ -43,13 +44,89 @@ const FALLBACK: CollectorExit = { say: 'Paid. Go.', lifted: 'Their rule no longe
 /** Every line a Collector may say on being sent home: the original first, then the rest. */
 export const collectorSayPool = (id: string): string[] => [(COLLECTOR_EXIT[id] ?? FALLBACK).say, ...(COLLECTOR_EXIT_MORE[id] ?? [])];
 
+/** How the Collector was paid: with the round's last Tally ('close'), twice over or more ('crushed'), or neither. */
+export type CollectorMood = 'close' | 'crushed' | '';
+
+export function collectorMood(r: { score: number; target: number; talliesLeft: number }): CollectorMood {
+  if (r.score >= r.target * 2) return 'crushed';
+  return r.talliesLeft <= 0 ? 'close' : '';
+}
+
+/** The lines kept for one way of being paid. Empty for no mood, or a Collector with none. */
+export const collectorMoodPool = (id: string, mood: CollectorMood): string[] =>
+  (mood === 'close' ? COLLECTOR_EXIT_CLOSE[id] : mood === 'crushed' ? COLLECTOR_EXIT_CRUSHED[id] : undefined) ?? [];
+
+/** The Collector's original line and the rule they no longer hold over you. */
+export const collectorExit = (id: string): CollectorExit => COLLECTOR_EXIT[id] ?? FALLBACK;
+
+// ---------- the shuffle bag ----------
+// As everyone's lines do: every line in a pool plays once before any repeats, a new bag never opens on the line played
+// last, and the bags are saved, so a Collector met again in a later run says something new.
+
+type Bag = { rest: number[]; last: number };
+const BAGS_KEY = 'dttm.collectortalk';
+let bags: Record<string, Bag> | null = null;
+
+const poolFor = (key: string): string[] => {
+  const [id, mood = ''] = key.split(':');
+  return mood ? collectorMoodPool(id, mood as CollectorMood) : COLLECTOR_EXIT[id] ? collectorSayPool(id) : [];
+};
+
+function loadBags(): Record<string, Bag> {
+  if (bags) return bags;
+  bags = {};
+  try {
+    const raw = JSON.parse(localStorage.getItem(BAGS_KEY) ?? '{}') as Record<string, Bag>;
+    for (const [key, b] of Object.entries(raw)) {
+      const size = poolFor(key).length;
+      // Ignore a saved bag that no longer matches its pool (lines were added or removed).
+      if (size && Array.isArray(b?.rest) && b.rest.every((i) => Number.isInteger(i) && i >= 0 && i < size)
+        && Number.isInteger(b.last) && b.last < size) bags[key] = { rest: [...b.rest], last: b.last };
+    }
+  } catch { /* no storage, or nothing saved */ }
+  return bags;
+}
+function saveBags(): void {
+  try { localStorage.setItem(BAGS_KEY, JSON.stringify(bags)); } catch { /* ignore */ }
+}
+
+/** Test hook: forget the in-memory bags so they are reloaded from storage. */
+export function _forgetCollectorBags(): void { bags = null; }
+
+function deal(key: string, pool: string[], rnd: () => number): string {
+  const all = loadBags();
+  const bag = all[key] ?? (all[key] = { rest: [], last: -1 });
+  if (!bag.rest.length) {
+    const order = pool.map((_, i) => i);
+    for (let i = order.length - 1; i > 0; i--) { const j = Math.floor(rnd() * (i + 1)); [order[i], order[j]] = [order[j], order[i]]; }
+    const n = order.length;
+    if (n > 1 && order[n - 1] === bag.last) [order[n - 1], order[0]] = [order[0], order[n - 1]]; // pop() takes from the end
+    bag.rest = order;
+  }
+  bag.last = bag.rest.pop()!;
+  saveBags();
+  return pool[bag.last];
+}
+
 /**
- * What a Collector says on being sent home. `key` (the run's seed and the night) picks the line, so it is stable while the
- * sheet is rebuilt and after a reload, and different from one run or night to the next. With no key it is the original line.
+ * One parting line for a Collector. Paid on the last Tally or twice over, they say so more often than not (from that
+ * mood's own lines); otherwise, or the rest of the time, the line comes from their general pool.
  */
-export function collectorExit(id: string, key = ''): CollectorExit {
-  const base = COLLECTOR_EXIT[id] ?? FALLBACK;
-  if (!key) return base;
-  const pool = collectorSayPool(id);
-  return { ...base, say: pool[seedFromString(`${key}|${id}`) % pool.length] };
+export function collectorLine(id: string, mood: CollectorMood = '', rnd: () => number = Math.random): string {
+  if (!COLLECTOR_EXIT[id]) return FALLBACK.say;
+  const moodPool = collectorMoodPool(id, mood);
+  if (moodPool.length && rnd() < 0.6) return deal(`${id}:${mood}`, moodPool, rnd);
+  return deal(id, collectorSayPool(id), rnd);
+}
+
+/**
+ * What the Collector of this night says on being sent home. Chosen once, as the round is paid, and kept on the run
+ * (run.collectorSays), so the sheet shows the same line while it is rebuilt, after a reload and on the final win screen.
+ */
+export function collectorSaysFor(r: Pick<RunState, 'night' | 'score' | 'target' | 'talliesLeft' | 'collectorSays'>, id: string, rnd: () => number = Math.random): string {
+  const kept = r.collectorSays;
+  if (kept && kept.night === r.night && kept.id === id) return kept.say;
+  const say = collectorLine(id, collectorMood(r), rnd);
+  r.collectorSays = { night: r.night, id, say };
+  return say;
 }
