@@ -59,7 +59,8 @@
       "area": "look",
       "kind": "page",
       "about": "The trait chips in description boxes upright as live in v0.13.13, slanted again on a branch with the even row kept, and v0.13.12's slanted chips with their tall, uneven row: real screenshots of a Spirit for sale, a small window, an owned Spirit and a tile in hand.",
-      "repo": "docs/design/chip-slant/"
+      "repo": "docs/design/chip-slant/",
+      "outcome": "Shipped the branch in v0.13.14 (commit 27ac4b1): slanted chips on an even row, kept upright for players on the Plain font (commit fd98f2f)."
     },
     {
       "title": "Wagers on your own play",
