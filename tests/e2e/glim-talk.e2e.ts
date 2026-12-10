@@ -8,6 +8,7 @@ import { wagerKind } from '../../src/game/wagers';
 import { tossFace } from '../../src/game/toss';
 import { GLIM_POOLS } from '../../src/ui/glim-talk';
 import { GLIM_BEATS } from '../../src/ui/glim-lines';
+import { MERCHANT_LINES } from '../../src/ui/merchant-talk';
 
 let s: Served;
 beforeAll(async () => { s = await serve('dist-e2e-glim'); }, 120_000);
@@ -105,13 +106,15 @@ describe("Glim's talk", () => {
     await page.screenshot({ path: process.env.SHOTS ? `${process.env.SHOTS}/card.png` : undefined });
   }, 120_000);
 
-  it('says a line from the Toss pools as the coin is offered and as it lands', async () => {
+  it('says a line from the Toss pools as the coin is offered and as it lands, and Wilbur has a word once it closes', async () => {
     const page = await open();
     let seed = '';
     for (let i = 0; !seed; i++) if (tossFace(`E2EGT${i}`, 3) === 'tails') seed = `E2EGT${i}`;
     await page.evaluate((seedText) => {
       const d = (window as unknown as { __dttm: Dttm }).__dttm;
       const r = d.S.run;
+      // Wilbur between story beats, so his greeting is a plain one with nothing more to tell
+      d.S.profile.wilbur = { visits: 5, spent: 0, told: 2, lastBeat: 5 };
       Object.assign(r, { seedText, night: 3, hour: 2, phase: 'shop', gold: 20, toss: { nights: [3], calls: {} } });
       r.shop = d.rollShop(r);
       d.render();
@@ -129,5 +132,9 @@ describe("Glim's talk", () => {
     expect(await d(page, 'd.S.profile.glim.flips')).toBe(1);
     await page.waitForTimeout(400);
     await page.screenshot({ path: process.env.SHOTS ? `${process.env.SHOTS}/toss-tails.png` : undefined });
+    await page.keyboard.press('Enter');
+    await page.waitForSelector('.toss-overlay', { state: 'detached' });
+    expect(MERCHANT_LINES.tossTails).toContain(await page.locator('.merchant-bubble .say p').innerText());
+    await page.screenshot({ path: process.env.SHOTS ? `${process.env.SHOTS}/wilbur-tails.png` : undefined });
   }, 120_000);
 });

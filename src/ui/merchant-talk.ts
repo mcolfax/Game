@@ -13,7 +13,8 @@
 
 import {
   BUY_CHARTER, BUY_RARE, BUY_STREAK, CHAT_TIERS, COLLECTOR_LINES, GREET_AFTER_LOSS, GREET_AFTER_WIN, GREET_DAILY, GREET_FIRST,
-  GREET_FRIEND, GREET_REGULAR, PACK_PICK, PACK_SKIP, SATCHEL_LINES,
+  GREET_FRIEND, GREET_REGULAR, GREET_WAGER_LOST, GREET_WAGER_WON, PACK_PICK, PACK_SKIP, SATCHEL_LINES, TOSS_HEADS, TOSS_PASS,
+  TOSS_TAILS,
 } from './merchant-lines';
 import { MERCHANT_LINES_MORE } from './merchant-lines-more';
 import { relationship, type Mood } from './merchant-story';
@@ -28,7 +29,8 @@ export type MerchantKey =
   | 'reroll' | 'rerollDear' | 'broke' | 'full' | 'packPick' | 'packSkip'
   | 'sell' | 'erase' | 'browse'
   | 'chatDone' | 'buyLegend' | 'spentOut' | 'soldOut' | 'buyback' | 'lostLegend' | 'leaveEmpty'
-  | 'chat0' | 'chat1' | 'chat2' | 'chat3' | 'chat4';
+  | 'chat0' | 'chat1' | 'chat2' | 'chat3' | 'chat4'
+  | 'greetWagerWon' | 'greetWagerLost' | 'tossHeads' | 'tossTails' | 'tossPass';
 export type PoolId = MerchantKey | `boss:${string}` | `sat:${string}`;
 
 export interface MerchantSay { say: string; mood: MerchantMood }
@@ -41,6 +43,7 @@ const MOOD: Record<MerchantKey, MerchantMood> = {
   sell: 'wry', erase: 'wry', browse: 'open',
   chatDone: 'open', buyLegend: 'glad', spentOut: 'glad', soldOut: 'glad', buyback: 'wry', lostLegend: 'sour', leaveEmpty: 'wry',
   chat0: 'wry', chat1: 'wry', chat2: 'wry', chat3: 'wry', chat4: 'glad',
+  greetWagerWon: 'glad', greetWagerLost: 'wry', tossHeads: 'glad', tossTails: 'sour', tossPass: 'glad',
 };
 
 /** {n} is the night, {gold} the purse, {cost} what the thing costs. */
@@ -257,6 +260,7 @@ const BASE_MERCHANT_LINES: Record<MerchantKey, string[]> = {
   greetRegular: GREET_REGULAR, greetFriend: GREET_FRIEND, greetFirst: GREET_FIRST, greetAfterLoss: GREET_AFTER_LOSS, greetAfterWin: GREET_AFTER_WIN,
   greetDaily: GREET_DAILY, buyRare: BUY_RARE, buyCharter: BUY_CHARTER, buyStreak: BUY_STREAK, packPick: PACK_PICK, packSkip: PACK_SKIP,
   chat0: CHAT_TIERS[0], chat1: CHAT_TIERS[1], chat2: CHAT_TIERS[2], chat3: CHAT_TIERS[3], chat4: CHAT_TIERS[4],
+  greetWagerWon: GREET_WAGER_WON, greetWagerLost: GREET_WAGER_LOST, tossHeads: TOSS_HEADS, tossTails: TOSS_TAILS, tossPass: TOSS_PASS,
 };
 
 export const MERCHANT_LINES: Record<MerchantKey, string[]> = Object.fromEntries(
@@ -345,9 +349,11 @@ export interface GreetCtx {
   daily?: boolean;
   /** How the run before this one ended, when there was one. */
   lastRun?: 'won' | 'lost';
+  /** How a wager of Glim's went in the round just played, when there was one (for the player). */
+  wager?: 'won' | 'lost';
 }
 
-/** Which pool a plain greeting comes from. Special occasions (a new run, a Collector next, a fat or empty purse) often win; otherwise how well he knows you. */
+/** Which pool a plain greeting comes from. Special occasions (a new run, Glim's wager just settled, a Collector next, a fat or empty purse) often win; otherwise how well he knows you. */
 export function greetKey(c: GreetCtx, rnd: () => number = Math.random): PoolId {
   const roll = rnd();
   if (c.night === 1 && c.hour === 0) {
@@ -356,6 +362,7 @@ export function greetKey(c: GreetCtx, rnd: () => number = Math.random): PoolId {
     if (c.satchelId && hasPool(`sat:${c.satchelId}`) && roll < 0.8) return `sat:${c.satchelId}`;
     return 'greetFirst';
   }
+  if (c.wager && roll < 0.5) return c.wager === 'won' ? 'greetWagerWon' : 'greetWagerLost';
   if (c.hour === 2) return c.bossId && hasPool(`boss:${c.bossId}`) && roll < 0.75 ? `boss:${c.bossId}` : 'greetBoss';
   if (c.gold >= 25 && roll < 0.6) return 'greetRich';
   if (c.gold <= 2 && roll < 0.6) return 'greetBroke';

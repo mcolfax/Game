@@ -944,8 +944,8 @@ function merchantSay(key: PoolId, keep: { bought?: number } = {}): void {
 }
 
 // When he talks (docs/design/wilbur-rules.html): one line when you arrive, kept for the whole market. A new line has
-// to be earned (a big purchase, the first sale, the first dear reroll, a skipped pack, a poke, or one of the rare
-// moments); everything else only makes him pull a face for a moment.
+// to be earned (a big purchase, the first sale, the first dear reroll, a skipped pack, a poke, Glim's Toss closing, or
+// one of the rare moments); everything else only makes him pull a face for a moment.
 
 /** True the first time `what` happens in this market. */
 function wilburOnce(what: string): boolean {
@@ -987,8 +987,13 @@ function wilburArrives(r: RunState): void {
     S.ui.merchant = { say: gag.stage.say, mood: gag.stage.mood, bought: 0, queue: gag.stage.then ? [gag.stage.then] : [] };
   } else {
     const last = S.profile.history[0];
-    if (r.hour === 2) S.ui.merchant = { say: '', mood: 'open', bought: 0, queue: [], once: ['collector'] }; // the greeting is about the Collector
-    merchantSay(greetKey({ night: r.night, hour: r.hour, gold: r.gold, visits: w.visits, bossId: r.bossId, satchelId: r.satchelId, daily: !!r.daily, lastRun: last ? (last.won ? 'won' : 'lost') : undefined }), { bought: 0 });
+    // The round just played (the market opens with the next round's hour): a wager of Glim's in it that was settled.
+    const c = r.wager?.cur;
+    const wager = c && c.night === r.night && c.hour === r.hour - 1 && (c.state === 'won' || c.state === 'lost') ? c.state : undefined;
+    const key = greetKey({ night: r.night, hour: r.hour, gold: r.gold, visits: w.visits, bossId: r.bossId, satchelId: r.satchelId, daily: !!r.daily, lastRun: last ? (last.won ? 'won' : 'lost') : undefined, wager });
+    // A greeting about the Collector uses up his line about the Collector (otherwise it comes when a ware is opened).
+    if (key === 'greetBoss' || key.startsWith('boss:')) S.ui.merchant = { say: '', mood: 'open', bought: 0, queue: [], once: ['collector'] };
+    merchantSay(key, { bought: 0 });
   }
   saveProfile(S.profile);
 }
@@ -1021,6 +1026,14 @@ function wilburChats(): void {
   if (chats >= 4) { wilburFace('wry'); return; }
   merchantSay(chats < 3 ? chatKey(S.profile.wilbur.told) : 'chatDone');
   if (S.ui.merchant) S.ui.merchant.chats = chats + 1;
+}
+
+/** Glim's Toss has just closed: a word about it, unless he is partway through a story or a gag (then only a face). */
+function wilburOnToss(key: 'tossHeads' | 'tossTails' | 'tossPass'): void {
+  const m = S.ui.merchant;
+  if (!m) return;
+  if (m.queue.length) { wilburFace(key === 'tossTails' ? 'sour' : 'glad'); return; }
+  merchantSay(key);
 }
 
 /** A sale: a line for the first one in a market, a wry face after that. */
@@ -1471,9 +1484,9 @@ function act(name: string, el: HTMLElement, e: Event) {
       render();
       break;
     }
-    case 'toss-pass': if (r && passToss(r)) { sfx.select(); render(); } break;
+    case 'toss-pass': if (r && passToss(r)) { sfx.select(); wilburOnToss('tossPass'); render(); } break;
     case 'toss-skip': skipToss(); render(); break;
-    case 'toss-done': if (!tossFlying()) { closeToss(); sfx.select(); render(); } break;
+    case 'toss-done': if (!tossFlying()) { const call = r?.toss?.calls[r.night]; closeToss(); sfx.select(); if (call === 'heads' || call === 'tails') wilburOnToss(call === 'heads' ? 'tossHeads' : 'tossTails'); render(); } break;
     // ---- Glim's wagers (game/wagers.ts, ui/wager.ts)
     case 'wager-take': if (r && takeWager(r)) { S.profile.glim.taken++; saveProfile(S.profile); sfx.buy(); answerWager(r, true, render); render(); } break;
     case 'wager-pass': if (r && passWager(r)) { S.ui.glim.last = { seed: r.seedText, state: 'passed' }; sfx.select(); answerWager(r, false, render); render(); } break;
