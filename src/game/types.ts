@@ -357,10 +357,18 @@ export interface RunState {
 }
 
 /** Glim's wagers so far (see wagers.ts). */
-export type WagerId = 'oneAndDone' | 'coldHands';
+export type WagerId = 'oneAndDone' | 'coldHands' | 'callYourShot';
 
-/** A wager Glim posted for one round, and where it stands. `was` and `now` are tonight's tithe either side of a loss. */
-export interface WagerPost { id: WagerId; night: number; hour: number; state: 'offer' | 'taken' | 'passed' | 'won' | 'lost'; was?: number; now?: number }
+/**
+ * A wager Glim posted for one round, and where it stands. A wager offered during the round is 'waiting' until its moment
+ * comes. `need` and `base` are the numbers an in-round bet was made on (Call Your Shot: the Tally it needs, and what the
+ * Loom showed). `was` and `now` are tonight's tithe either side of a loss.
+ */
+export interface WagerPost {
+  id: WagerId; night: number; hour: number;
+  state: 'waiting' | 'offer' | 'taken' | 'passed' | 'won' | 'lost';
+  need?: number; base?: number; was?: number; now?: number;
+}
 
 /** How a Toss was answered: the coin's face, or 'pass' for "Not tonight". */
 export type TossCall = 'heads' | 'tails' | 'pass';

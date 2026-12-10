@@ -24,7 +24,7 @@ import { artImg, artIcon, artUrl, collectorPic } from './art';
 import { revealState, revealVars, revealBitsHtml } from './pack-reveal';
 import { tossOverlay, tossShowing, tossTitheMark } from './toss';
 import { WAGER_STAKE, wagerOnOffer } from '../game/wagers';
-import { burnLoses, handHeld, handTurn, heldCaption, lostLineLabel, tileBackHtml, wagerBoxShowing, wagerCard, wagerCardGhost, wagerCardShowing, wagerOverlay, wagerLineLabel, wagerSlip, wagerTitheMark } from './wager';
+import { burnLoses, handHeld, handOverDim, handTurn, heldCaption, lostLineLabel, tileBackHtml, wagerBoxShowing, wagerCard, wagerCardGhost, wagerCardShowing, wagerOverlay, wagerLineLabel, wagerSlip, wagerTitheMark } from './wager';
 import { TAG_BY_ID } from '../game/tags';
 import { tileHtml, trinketInfoHtml, trinketSlotHtml, spiritInfoHtml, ENH_INFO, SUIT_NAME, tileName, g, fortuneInfoHtml } from './components';
 import { moonArt, moonPath, moonPhaseSvg, scaleHtml, type MoonMood } from './icons';
@@ -392,7 +392,7 @@ function handBar(r: RunState): string {
   const canBurn = !busy && r.burnsLeft > 0 && S.ui.selected.length > 0;
   const open = openCells(r).length;
   const fOpen = S.ui.fortune >= 0 ? FORTUNE_BY_ID[r.fortunes[S.ui.fortune]] : undefined;
-  return `<footer class="handbar ${wagerBoxShowing(r) ? 'wg-held' : ''}">
+  return `<footer class="handbar ${handOverDim(r) ? 'wg-held' : ''}">
     ${(() => {
       // With Cold Hands riding, a Burn loses the bet: the button says so (ui/wager.ts).
       const bet = r.burnsLeft > 0 ? burnLoses(r) : null;

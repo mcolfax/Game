@@ -81,9 +81,9 @@ The starting bag has 27 tiles: Coins, Moons and Knots numbered 1–9. Echo needs
   tempts you to spend.
 
 ### Glim's wagers
-Glim, the Moon's actuary, keeps the book on wagers (portraits in `src/assets/art/glim/`). In the game so far: two side
-bets on a round, **One and Done** and **Cold Hands**, and the **Toss** before the Collector. Settings › Game › Glim's
-wagers turns all of Glim's offers off. The design is the "Wagers: how it all works" canvas (see `docs/artifacts.md`).
+Glim, the Moon's actuary, keeps the book on wagers (portraits in `src/assets/art/glim/`). In the game so far: three side
+bets on a round, **One and Done** and **Cold Hands** (offered before the deal) and **Call Your Shot** (offered during the
+round), and the **Toss** before the Collector. Settings › Game › Glim's wagers turns all of Glim's offers off. The design is the "Wagers: how it all works" canvas (see `docs/artifacts.md`).
 
 #### One and Done
 Rules in `src/game/wagers.ts`, screen in `src/ui/wager.ts`. Before the deal, Glim bets you cannot clear the round with your
@@ -94,10 +94,11 @@ These rules hold for every wager of Glim's, and later ones will keep them:
 - Glim posts at most one wager a round, on Dusk and Midnight from Night 2. None on the Collector's round, and none in
   tutorials, practice fights or the Reckoning. The kind comes from the seed on its own stream, so a wager never changes the
   bag, the shop or the Collector, and reloading never changes it.
-- Never the same kind twice running. With two kinds, the seed picks Dusk's and Midnight gets the other, whether Dusk's
-  was taken or passed (the Collector posts none, so the next Dusk is free again).
-- A kind that cannot be lost in a round is not posted in it: Cold Hands needs a Burn to spend. In a round with no Burns
-  Dusk posts One and Done and Midnight then posts nothing.
+- Never the same kind twice running: Midnight never posts Dusk's kind, whether Dusk's was taken, passed or never offered
+  (the Collector posts none, so the next Dusk is free again).
+- A kind that cannot be lost in a round is not posted in it: Cold Hands needs a Burn to spend.
+- A wager offered during the round waits for its moment, and is only offered if it comes. Skipping the round, or never
+  reaching the moment, passes it by.
 - The offer holds the round until it is answered, Take or Pass (Enter or Esc, a controller's A or B). There is no timer.
   The opening hand waits face down under it, so a "before the deal" wager is made blind; nothing you have seen is hidden,
   and the bag stays open. Placing, Burning, Tallying, Fortunes and Skip all wait for the answer.
@@ -118,6 +119,21 @@ On screen (the canvas picks):
 - Each kind says when it is lost in its terms (hover the slip): "if the first Tally falls short", "the moment you Burn".
 - Every moment is timed from its start, so a re-render carries on from where it was; Game speed quickens it; Reduced
   motion fades in place; Off shows each end state at once.
+
+#### Call Your Shot
+Glim's first wager offered during the round. When the fifth tile lands on the Loom (or a later one, once a line scores),
+with a Tally left, the round unpaid and room left to build, Glim bets you cannot make your next Tally score half as much
+again as the Loom shows now: at least 1.5 × the projection in the left panel, rounded up. Win: +$6 (Fair odds) with the
+round's pay. Lose: tonight's tithe goes up $3 the moment the next Tally falls short. It is judged on that Tally's own
+score, not the round's. Offered at most once a round, and never on a full Loom (the ninth tile Tallies at once, so
+nothing could be built past what it shows). Glim's lines: "You called it. I do hate it when they call it." and "Big talk.
+Small Tally."
+
+On screen (2A with 2A·B): the box comes up over the Loom with the hand face up, and the left panel's score (the scale and
+Chips × Mult) is spotlit under the dim. The Loom's score swells, the box unrolls, and the score flies into the bet as
+"×1.5", turning into the number to beat on the way, which glows (about 1.3s from the swell). Take and Pass wait until the
+box is open (0.9s), so an Enter meant for a Tally does not take the bet. Reduced motion fades the box in with no flight.
+The slip reads "Call Your Shot · 9,000+"; the rest (slip, MISSED stamp, Glim's card, receipt line) is as for One and Done.
 
 #### Cold Hands
 Before the deal, Glim bets you cannot clear the round without Burning. Win: +$3 (Short odds) with the round's pay, however
