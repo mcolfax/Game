@@ -31,7 +31,7 @@ import { practiceTarget, beginPractice } from './game/practice';
 import { flipToss, passToss, tossStakes } from './game/toss';
 import { closeToss, skipToss, startToss, tossFlying } from './ui/toss';
 import { passWager, takeWager, wagerNow, wagerOnOffer } from './game/wagers';
-import { answerWager, leaveWagerCard, resetWager, wagerBoxShowing, wagerCardShowing, wagerSettled } from './ui/wager';
+import { answerWager, leaveWagerCard, placeWagerFx, resetWager, wagerBoxShowing, wagerCardShowing, wagerOffered, wagerSettled } from './ui/wager';
 import { saveProfile, saveRun, loadRun, clearRun, recordRunEnd, markSeen, noteProgress, defaultProfile, checkProfileUnlocks, type UnlockNote } from './game/profile';
 import { lockedContent, isUnlocked, KIND_LABEL } from './game/unlocks';
 import { sfx, setMuted, preloadMusic, startMusic, ensureAudio, stopMusic, setMood, duckMusic, musicState, soundTest } from './ui/audio';
@@ -402,6 +402,7 @@ function render() {
   fitText();
   fitPopovers();
   placeRevealFx();
+  placeWagerFx();
   markRarity(app);
   playTally();
   renderCoach();
@@ -718,10 +719,12 @@ function placeAt(cell: number, tileId?: number) {
   if (id === undefined) { flashHint(); return; }
   const handIdx = r.hand.findIndex((t) => t.id === id);
   const before = r.grid.map((t) => (t ? { id: t.id, suit: t.suit, enh: t.enh, seal: t.seal } : null));
+  const waiting = wagerNow(r)?.state === 'waiting';
   if (!place(r, handIdx, cell)) {
     sfx.error();
     return;
   }
+  if (waiting && wagerOnOffer(r)) wagerOffered(r, render); // Call Your Shot: Glim's box comes up as this tile lands
   cell = landingCell(r, cell);
   S.ui.selected = S.ui.selected.filter((s) => s !== id && r.hand.some((t) => t.id === s));
   tutEvent('place');

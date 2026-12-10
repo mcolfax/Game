@@ -13,7 +13,7 @@ import { CHARTER_BY_ID, charterPool } from './charters';
 import { TAGS, TAG_BY_ID } from './tags';
 import { CHALLENGE_BY_ID, challengeOf } from './challenges';
 import { rollToss } from './toss';
-import { WAGER_BY_ID, postWager, settleWager, settleWagerOnBurn, wagerNow, wagerOnOffer, wagerPay, wagerTaken, wagerTithe } from './wagers';
+import { WAGER_BY_ID, postWager, settleWager, settleWagerOnBurn, wagerMoment, wagerNow, wagerOnOffer, wagerPay, wagerTaken, wagerTithe } from './wagers';
 
 export const RUN_VERSION = 3;
 
@@ -371,6 +371,7 @@ export function place(run: RunState, handIdx: number, cell: number): boolean {
     if (msg) run.log.push(msg);
   }
   drawUp(run);
+  wagerMoment(run); // Call Your Shot is offered when the fifth tile lands (wagers.ts)
   return true;
 }
 
@@ -455,7 +456,7 @@ export function applyTally(run: RunState, res: ScoreResult): void {
     run.target = Math.round((run.target * (1 + compound)) / 1000) * 1000;
     run.log.push(`The Vig compounds: the debt is now ${run.target}`);
   }
-  settleWager(run);
+  settleWager(run, res.total);
   if (run.score >= run.target) {
     run.reward = computeReward(run);
     run.phase = 'reward';
