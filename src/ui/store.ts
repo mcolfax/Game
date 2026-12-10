@@ -42,7 +42,7 @@ export const S = {
     marks: false,
     /** Keyboard hints (key badges, shortcut lines). Only offered where a keyboard exists (see input.ts). */
     kbdHints: true,
-    /** Glim's wagers (for now, the Toss before the Collector). Off: Glim never makes an offer. */
+    /** Glim's wagers (One and Done before a round, the Toss before the Collector). Off: Glim never makes an offer. */
     wagers: true,
     /** Controller: swap the X and Y buttons (Tally / Burn), for a pad whose layout arrives reversed. */
     swapXY: false,

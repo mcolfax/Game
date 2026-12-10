@@ -1,4 +1,4 @@
-import type { Edition, Enh, PatternId, Reward, RunState, ShopItem, Suit, Tile, TrinketDef, TrinketInst, BossDef, PackKind, PackOption, Seal } from './types';
+import type { Edition, Enh, PatternId, Reward, RewardLine, RunState, ShopItem, Suit, Tile, TrinketDef, TrinketInst, BossDef, PackKind, PackOption, Seal } from './types';
 import type { ScoreResult } from './scoring';
 import { makeRng, seedFromString, shuffle, pick, int, chance, weighted } from './rng';
 import { PATTERNS, PATTERN_ORDER, REAL_SUITS } from './patterns';
@@ -13,6 +13,7 @@ import { CHARTER_BY_ID, charterPool } from './charters';
 import { TAGS, TAG_BY_ID } from './tags';
 import { CHALLENGE_BY_ID, challengeOf } from './challenges';
 import { rollToss } from './toss';
+import { WAGER_BY_ID, postWager, settleWager, wagerNow, wagerOnOffer, wagerPay, wagerTaken, wagerTithe } from './wagers';
 
 export const RUN_VERSION = 3;
 
@@ -249,10 +250,10 @@ export function targetFor(run: RunState, night: number, hour: number): number {
   return Math.round(raw / step) * step;
 }
 
-/** A Night's tithe before Glim's Toss. */
+/** A Night's tithe before Glim's Toss, with any lost wagers' stakes on it. */
 export function baseTithe(run: RunState, night: number): number {
   const base = night <= NIGHTS ? TITHES[night - 1] : TITHES[NIGHTS - 1] + 5 * (night - NIGHTS);
-  return Math.round(base * run.mods.titheMult) + run.mods.titheAdd;
+  return Math.round(base * run.mods.titheMult) + run.mods.titheAdd + wagerTithe(run, night);
 }
 
 /** A Night's tithe: waived if Glim's Toss came up heads that Night, doubled if tails (see toss.ts). */
@@ -299,11 +300,13 @@ export function startHour(run: RunState): void {
   if (run.reckoning) run.bossId = RECKONING_IDS[run.hour];
   run.skipTag = run.hour < 2 && !run.reckoning ? tags[seedFromString(`${run.seedText}|tag|${run.night}|${run.hour}`) % tags.length].id : null;
   drawUp(run);
+  // Glim may post a wager (wagers.ts). Like the Tag, it comes from the seed, so the deal above is the same either way.
+  postWager(run);
 }
 
 /** Skip Dusk or Midnight before doing anything in it: no pay and no market, but a Tag. */
 export function canSkip(run: RunState): boolean {
-  return run.phase === 'play' && run.hour < 2 && run.roundFresh && !!run.skipTag && !run.tutorial;
+  return run.phase === 'play' && run.hour < 2 && run.roundFresh && !!run.skipTag && !run.tutorial && !wagerOnOffer(run) && !wagerTaken(run);
 }
 
 export function skipRound(run: RunState): string | false {
@@ -349,7 +352,7 @@ export function landingCell(run: RunState, cell: number): number {
 /** Whether a tile can be placed by picking `cell` (it lands in landingCell). */
 export function canPlace(run: RunState, handIdx: number, cell: number): boolean {
   const at = landingCell(run, cell);
-  return run.phase === 'play' && handIdx >= 0 && handIdx < run.hand.length && run.grid[at] === null && !isSealed(run, at);
+  return run.phase === 'play' && !wagerOnOffer(run) && handIdx >= 0 && handIdx < run.hand.length && run.grid[at] === null && !isSealed(run, at);
 }
 
 export function place(run: RunState, handIdx: number, cell: number): boolean {
@@ -372,7 +375,7 @@ export function place(run: RunState, handIdx: number, cell: number): boolean {
 }
 
 export function burn(run: RunState, handIdxs: number[]): boolean {
-  if (run.phase !== 'play' || run.burnsLeft <= 0 || handIdxs.length === 0) return false;
+  if (run.phase !== 'play' || wagerOnOffer(run) || run.burnsLeft <= 0 || handIdxs.length === 0) return false;
   const set = new Set(handIdxs);
   const burned = run.hand.filter((_, i) => set.has(i));
   run.hand = run.hand.filter((_, i) => !set.has(i));
@@ -406,7 +409,7 @@ export function burn(run: RunState, handIdxs: number[]): boolean {
 
 /** The Loom can be scored: something is placed (and, against the Hawker, it is full or the hand is empty). */
 export function canTally(run: RunState): boolean {
-  if (run.phase !== 'play' || !run.grid.some((g) => g !== null)) return false;
+  if (run.phase !== 'play' || wagerOnOffer(run) || !run.grid.some((g) => g !== null)) return false;
   return !activeBoss(run)?.fullLoom || gridFull(run) || run.hand.length === 0;
 }
 
@@ -451,6 +454,7 @@ export function applyTally(run: RunState, res: ScoreResult): void {
     run.target = Math.round((run.target * (1 + compound)) / 1000) * 1000;
     run.log.push(`The Vig compounds: the debt is now ${run.target}`);
   }
+  settleWager(run);
   if (run.score >= run.target) {
     run.reward = computeReward(run);
     run.phase = 'reward';
@@ -502,7 +506,7 @@ function logTally(run: RunState, res: ScoreResult): void {
 }
 
 export function computeReward(run: RunState): Reward {
-  const lines = [{ label: `${hourName(run)} ${run.reckoning ? 'settled' : 'cleared'}`, amount: HOUR_PAY[run.hour] + run.mods.payAdd }];
+  const lines: RewardLine[] = [{ label: `${hourName(run)} ${run.reckoning ? 'settled' : 'cleared'}`, amount: HOUR_PAY[run.hour] + run.mods.payAdd }];
   if (run.talliesLeft > 0) lines.push({ label: `Unused Tallies ×${run.talliesLeft}`, amount: run.talliesLeft });
   const cap = interestCap(run);
   const interest = activeBoss(run)?.miser ? 0 : Math.min(cap, Math.floor(run.gold / 5));
@@ -518,8 +522,12 @@ export function computeReward(run: RunState): Reward {
     const g = def.onHourEnd?.(run, t) ?? 0;
     if (g) lines.push({ label: def.name, amount: g });
   }
+  const bet = wagerNow(run);
+  if (bet?.state === 'won') lines.push({ label: WAGER_BY_ID[bet.id].name, amount: wagerPay(WAGER_BY_ID[bet.id]), wager: true });
   const total = lines.reduce((a, l) => a + l.amount, 0);
-  return { lines, total, tithe: run.hour === 2 && !run.reckoning ? titheFor(run, run.night) : 0 };
+  const reward: Reward = { lines, total, tithe: run.hour === 2 && !run.reckoning ? titheFor(run, run.night) : 0 };
+  if (bet?.state === 'won' || bet?.state === 'lost') reward.wager = { ...bet };
+  return reward;
 }
 
 /** Collect the reward, pay any tithe, and move to the market (or end the run). */
@@ -991,6 +999,7 @@ export function checkFortune(run: RunState, idx: number, tileIds: number[]): For
   const f = FORTUNE_BY_ID[run.fortunes[idx]];
   if (!f) return { ok: false, label: '' };
   if (run.phase !== 'play' && run.phase !== 'shop') return { ok: false, label: 'Not now' };
+  if (wagerOnOffer(run)) return { ok: false, label: 'Answer Glim first' };
   if (f.playOnly && run.phase !== 'play') return { ok: false, label: 'Use while playing' };
   if (f.target) {
     if (run.phase === 'shop' && !run.pack?.dealt.length) return { ok: false, label: 'Use while playing' };

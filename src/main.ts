@@ -17,7 +17,7 @@ import {
   newRun, place, burn, applyTally, collectReward, buy, sell, reroll, leaveShop, eraseTile, moveTrinket,
   sellSpirit, upgradeSpirit, itemCost, continueEndless, beginReckoning, gridFull, activeBoss,
   useFortune, sellFortune, pickPack, closePack, buyCharter, skipRound,
-  canTally, canPlace, landingCell, rollShop, makeSpiritTile,
+  canTally, canPlace, landingCell, rollShop, makeSpiritTile, startHour,
 } from './game/run';
 import { reckLine, roundOpenKey, tallyKey, type ReckKey } from './ui/reckoning-talk';
 import { FORTUNE_BY_ID, FORTUNES } from './game/fortunes';
@@ -30,6 +30,8 @@ import { evaluateAchievements, type AchDef } from './game/achievements';
 import { practiceTarget, beginPractice } from './game/practice';
 import { flipToss, passToss, tossStakes } from './game/toss';
 import { closeToss, skipToss, startToss, tossFlying } from './ui/toss';
+import { passWager, takeWager, wagerNow, wagerOnOffer } from './game/wagers';
+import { answerWager, leaveWagerCard, resetWager, wagerBoxShowing, wagerCardShowing, wagerSettled } from './ui/wager';
 import { saveProfile, saveRun, loadRun, clearRun, recordRunEnd, markSeen, noteProgress, defaultProfile, checkProfileUnlocks, type UnlockNote } from './game/profile';
 import { lockedContent, isUnlocked, KIND_LABEL } from './game/unlocks';
 import { sfx, setMuted, preloadMusic, startMusic, ensureAudio, stopMusic, setMood, duckMusic, musicState, soundTest } from './ui/audio';
@@ -295,6 +297,8 @@ function render() {
   syncMood();
   const r = S.run;
   if (S.screen === 'game' && r) {
+    r.wagersOff = !S.ui.wagers;
+    if (r.wagersOff && wagerOnOffer(r)) passWager(r);
     syncRun(r);
     if (S.tut && r.tutorial && tutAdvance()) { announceUnlocks(checkProfileUnlocks(S.profile)); announceAchievements(evaluateAchievements({ p: S.profile })); saveProfile(S.profile); sfx.win(); }
   }
@@ -675,6 +679,7 @@ function doUseFortune(idx: number) {
 }
 
 function startRun(seed?: string, daily?: string, challenge?: string) {
+  resetWager();
   const text = (seed ?? S.ui.seedInput).trim().toUpperCase() || randomSeedText();
   S.ui.seedInput = '';
   clearRun();
@@ -1128,7 +1133,10 @@ async function doTally() {
   document.documentElement.classList.remove('tallying');
   const owed = Math.max(1, r.target - r.score);
   const goldBefore = r.gold;
+  const riding = wagerNow(r)?.state === 'taken';
   applyTally(r, res);
+  const bet = wagerNow(r)?.state;
+  if (riding && (bet === 'won' || bet === 'lost')) wagerSettled(r, bet);
   const tollPaid = goldBefore + res.gold - r.gold;
   const after = r as RunState;
   if (after.reckoning) {
@@ -1383,6 +1391,10 @@ function act(name: string, el: HTMLElement, e: Event) {
     case 'toss-pass': if (r && passToss(r)) { sfx.select(); render(); } break;
     case 'toss-skip': skipToss(); render(); break;
     case 'toss-done': if (!tossFlying()) { closeToss(); sfx.select(); render(); } break;
+    // ---- Glim's wagers (game/wagers.ts, ui/wager.ts)
+    case 'wager-take': if (r && takeWager(r)) { sfx.buy(); answerWager(r, true, render); render(); } break;
+    case 'wager-pass': if (r && passWager(r)) { sfx.select(); answerWager(r, false, render); render(); } break;
+    case 'wager-receipt': if (r && wagerCardShowing(r)) { leaveWagerCard(r); sfx.print(0); render(); } break;
     case 'pack-skip': if (r) { S.ui.packOpt = -1; closePack(r); merchantSay('packSkip'); resetFortuneUi(); tutEvent('pack'); render(); } break;
     case 'leave': {
       if (!r || wipeBusy() || leaving) break;
@@ -1584,6 +1596,13 @@ window.addEventListener('keydown', (e) => {
     btn?.click();
     return;
   }
+  // Glim's wagers: Enter takes the offer and Esc passes; on Glim's card when the round pays, either goes to the receipt.
+  if ((e.key === 'Enter' || e.key === 'Escape') && !S.ui.modal && S.screen === 'game' && S.run && (wagerBoxShowing(S.run) || wagerCardShowing(S.run))) {
+    e.preventDefault();
+    const btn = $<HTMLButtonElement>('[data-act="wager-receipt"]') ?? $<HTMLButtonElement>(e.key === 'Enter' ? '[data-act="wager-take"]' : '[data-act="wager-pass"]');
+    if (btn && !btn.disabled) btn.click();
+    return;
+  }
   // Desktop app: Esc with nothing open leaves fullscreen (then the window closes like any other); F11 toggles it.
   // A controller's B button sends a synthetic Escape, which must not do this.
   if (e.key === 'Escape' && e.isTrusted && inApp && S.ui.fullscreen) { void setFullscreen(false).then(syncFullscreen); return; }
@@ -1599,7 +1618,7 @@ window.addEventListener('keydown', (e) => {
   if ((e.key === 'ArrowDown' || e.key === 'ArrowUp') && !S.ui.modal && document.querySelector('.dawn-list')) { e.preventDefault(); moveMenuFocus(e.key === 'ArrowDown' ? 1 : -1); return; }
   if (S.screen !== 'game' || !r || S.ui.modal) return;
   if (r.phase === 'reward' && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); $<HTMLElement>('[data-act="collect"]')?.click(); return; }
-  if (r.phase !== 'play') return;
+  if (r.phase !== 'play' || wagerBoxShowing(r)) return;
   const k = e.key.toUpperCase();
   if (/^[1-9]$/.test(k)) { const t = r.hand[Number(k) - 1]; if (t) selectTile(t.id); return; }
   const cell = 'QWEASDZXC'.indexOf(k);
@@ -1626,7 +1645,7 @@ if (!S.profile.onboarded) S.ui.modal = 'welcome';
 // Hook for automated play-testing from the browser console / Playwright: always in dev, and in any build opened
 // with ?e2e (the viewport suite in tests/e2e drives the production build this way).
 if (import.meta.env.DEV || new URLSearchParams(location.search).has('e2e')) {
-  (window as unknown as Record<string, unknown>).__dttm = { S, render, diagReport, musicState, newRun, rollShop, BOSS_BY_ID, makeSpiritTile, SPIRIT_BY_ID, FORTUNES,
+  (window as unknown as Record<string, unknown>).__dttm = { S, render, diagReport, musicState, newRun, startHour, rollShop, BOSS_BY_ID, makeSpiritTile, SPIRIT_BY_ID, FORTUNES,
     // tests/e2e/backgrounds.e2e.ts: each backdrop scene drawn by the JS and the GPU renderer, side by side
     bg: { makeRenderer, makeGlBackground, sceneFor, COLLECTOR_SCENES, MARKET_SWIRL },
     // tests/e2e/patch.e2e.ts: real screens patched into one another must come out exactly as freshly built

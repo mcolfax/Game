@@ -80,9 +80,44 @@ The starting bag has 27 tiles: Coins, Moons and Knots numbered 1–9. Echo needs
 - This is the CloverPit tension: interest rewards saving, the tithe punishes broke builds, and the market
   tempts you to spend.
 
-### Glim's Toss
-Glim, the Moon's actuary, keeps the book on wagers (portraits in `src/assets/art/glim/`). One wager is in the game so far,
-the **Toss** (rules in `src/game/toss.ts`, screen in `src/ui/toss.ts`). On about one Night in four, at most twice a run, and
+### Glim's wagers
+Glim, the Moon's actuary, keeps the book on wagers (portraits in `src/assets/art/glim/`). Two are in the game so far:
+**One and Done**, a side bet on a round, and the **Toss** before the Collector. Settings › Game › Glim's wagers turns all
+of Glim's offers off. The design is the "Wagers: how it all works" canvas (see `docs/artifacts.md`).
+
+#### One and Done
+Rules in `src/game/wagers.ts`, screen in `src/ui/wager.ts`. Before the deal, Glim bets you cannot clear the round with your
+first Tally. Win: +$9 (Long odds) with the round's pay. Lose: tonight's tithe at dawn goes up $3, the moment the first
+Tally falls short (Glim's Toss then doubles or waives it with the rest of the tithe).
+
+These rules hold for every wager of Glim's, and later ones will keep them:
+- Glim posts at most one wager a round, on Dusk and Midnight from Night 2. None on the Collector's round, and none in
+  tutorials, practice fights or the Reckoning. The kind comes from the seed on its own stream, so a wager never changes the
+  bag, the shop or the Collector, and reloading never changes it.
+- Never the same kind twice running. With One and Done the only kind so far, it is posted on every Dusk from Night 2 (and
+  on a Midnight whose Dusk posted none).
+- The offer holds the round until it is answered, Take or Pass (Enter or Esc, a controller's A or B). There is no timer.
+  The opening hand waits face down under it, so a "before the deal" wager is made blind; nothing you have seen is hidden,
+  and the bag stays open. Placing, Burning, Tallying, Fortunes and Skip all wait for the answer.
+- Odds words are set by the payout: Short $3, Fair $6, Long $9. A lost wager's stake is $3 on tonight's tithe.
+- Taking a wager gives up the round's Skip: its slip takes the Skip row.
+
+On screen (the canvas picks):
+- The offer (1C·B): a gold box rises over the Loom from the face-down hand, with the bet, what a win pays and what a loss
+  costs (tonight's tithe before and after). It sinks back on an answer, and the hand turns over left to right, each tile
+  lifting, turning edge-on and dropping (3A·B).
+- The slip (4A·B): a taken wager prints into the Skip row as a paper slip (hover or hold it for the terms). A miss stamps
+  it MISSED and greys it, and it stays for the round; tonight's tithe ticks up in red on the left and in Tonight. A win
+  puts a green tick on its corner.
+- Settling up (5B·C with A's face swap): when the round pays, Glim's card comes before the receipt. Glim waits, expectant,
+  then sours (a win, with a shake: +$9) or brightens (a loss: tithe $6 → $9). "To the receipt" shrinks the card away and
+  Glim's face stamps the wager's line on the receipt: +$9 counted in Earned, or a red "Tithe +$3" that is not.
+- The odds word (7A·A) holds still.
+- Every moment is timed from its start, so a re-render carries on from where it was; Game speed quickens it; Reduced
+  motion fades in place; Off shows each end state at once.
+
+#### The Toss
+Rules in `src/game/toss.ts`, screen in `src/ui/toss.ts`. On about one Night in four, at most twice a run, and
 never on Night 1 or the last Night (nor in tutorials, practice fights, Endless or the Reckoning), Glim waits in the Night
 Market before the Collector with a two-sided coin: heads is the Moon, tails is Glim. One flip at even odds: heads waives
 tonight's tithe, tails doubles it. "Not tonight" turns it down. The offer shows tonight's tithe both ways and the purse.
@@ -93,8 +128,7 @@ tonight's tithe, tails doubles it. "Not tonight" turns it down. The offer shows 
 - The flip: the coin goes up turning over five times and lands with a bounce, Glim's face changes (sour on heads, glad on
   tails) and the tithe card stamps WAIVED or DOUBLED. A click, a tap, Enter or a controller's A skips it; Game speed
   quickens it; Reduced motion fades it in place; Off shows the result at once.
-- Settings › Game › Glim's wagers turns the offers off.
-- The design is the "Wagers: how it all works" canvas (see `docs/artifacts.md`): UX pick 6B, animation 6B·A.
+- Canvas picks: UX 6B, animation 6B·A.
 
 ### Night Market (shop)
 Wilbur Fizzlebottom keeps the stall: a pompous, impeccably dressed gentleman inventor whose every invention has failed, the grandest being a homemade rocket that reached the Moon and crashed. The Moon keeps the wreck as collateral and he sells it off as "ancient trinkets". He greets you on arrival, reacts to what you buy, sell, erase and reroll, grumbles when you cannot pay, and chats if you poke his portrait (lines in `src/ui/merchant-talk.ts`, art in `src/assets/art/merchant/`). He goes quiet in the Reckoning, where the Moon speaks instead.

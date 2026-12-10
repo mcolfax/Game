@@ -221,12 +221,16 @@ export interface ShopItem {
 export interface RewardLine {
   label: string;
   amount: number;
+  /** The pay for a won wager of Glim's (the receipt stamps it with Glim's face). */
+  wager?: boolean;
 }
 
 export interface Reward {
   lines: RewardLine[];
   total: number;
   tithe: number;
+  /** The round's wager, when one was taken and has been decided (won: its pay is in `lines`; lost: on the tithe). */
+  wager?: WagerPost;
 }
 
 /** Run-wide modifiers from the chosen satchel and debt level. */
@@ -345,7 +349,18 @@ export interface RunState {
   challenge?: string;
   /** Glim's Toss (see toss.ts): the Nights it turned up on, and how each was answered. Absent until the first one. */
   toss?: { nights: number[]; calls: Record<number, TossCall> };
+  /** Glim's wagers (see wagers.ts): this round's post (or the last round's, until the next round starts), and what
+   *  lost wagers have added to each Night's tithe. Absent until the first post. */
+  wager?: { cur: WagerPost | null; tithe: Record<number, number> };
+  /** The player turned Glim's offers off in Settings: no wagers are posted. */
+  wagersOff?: boolean;
 }
+
+/** Glim's wagers so far (see wagers.ts). */
+export type WagerId = 'oneAndDone';
+
+/** A wager Glim posted for one round, and where it stands. `was` and `now` are tonight's tithe either side of a loss. */
+export interface WagerPost { id: WagerId; night: number; hour: number; state: 'offer' | 'taken' | 'passed' | 'won' | 'lost'; was?: number; now?: number }
 
 /** How a Toss was answered: the coin's face, or 'pass' for "Not tonight". */
 export type TossCall = 'heads' | 'tails' | 'pass';
