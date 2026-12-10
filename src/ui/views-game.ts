@@ -138,6 +138,12 @@ function skipButton(r: RunState): string {
 
 const esc2 = (s: string) => s.replace(/"/g, '&quot;');
 
+/** The last Tally's total while it is still on show: the round goes on, the Loom is empty again, no tile placed yet. */
+function justScored(r: RunState): number | null {
+  const s = S.ui.scored;
+  return s && r.phase === 'play' && !S.ui.animating && performance.now() < s.until && !r.grid.some(Boolean) ? s.total : null;
+}
+
 /** Live Chips × Mult for the Loom as it stands, before you Tally (like Balatro's hand preview). */
 export function projectionHtml(r: RunState, res?: { chips: number; mult: number; total: number; lines: unknown[] }, previewing = false): string {
   const live = r.phase === 'play' && !S.ui.animating;
@@ -149,6 +155,8 @@ export function projectionHtml(r: RunState, res?: { chips: number; mult: number;
   if (p && p.lines.length) {
     const pays = p.total >= need;
     total = `<div class="cm-total proj ${pays ? 'pays' : ''}" id="cmTotal"><small>${previewing ? 'if placed here' : 'this Loom scores'}</small>${fmt(p.total)}<small class="need">${pays ? 'pays the round ✓' : `${Math.round((100 * p.total) / Math.max(1, need))}% of the ${fmt(need)} still owed`}</small></div>`;
+  } else if (justScored(r) !== null) {
+    total = `<div class="cm-total just-scored" id="cmTotal"><small>the last Tally scored</small>${fmt(justScored(r)!)}</div>`;
   } else {
     // At rest the box only hints: a finished Tally's score has already gone into the scale's running total.
     total = `<div class="cm-total" id="cmTotal"><small class="cm-hint">${live ? 'complete a line to see its score' : ''}</small></div>`;
@@ -163,7 +171,10 @@ export function projectionHtml(r: RunState, res?: { chips: number; mult: number;
 export function scaleGainHtml(r: RunState, res?: { total: number; lines: unknown[] }, previewing = false): string {
   const live = r.phase === 'play' && !S.ui.animating;
   const p = res ?? (live ? projectTally(r) : null);
-  if (!p || !p.lines.length) return '<div class="ledger-gain" id="ledgerGain"></div>';
+  if (!p || !p.lines.length) {
+    const last = justScored(r);
+    return last === null ? '<div class="ledger-gain" id="ledgerGain"></div>' : `<div class="ledger-gain just-scored" id="ledgerGain" title="Your last Tally scored ${fmt(last)}.">+${fmt(last)}</div>`;
+  }
   const pays = p.total >= Math.max(0, r.target - r.score);
   const tip = `${previewing ? 'Placed here, the Loom would score' : 'Tally now and the Loom scores'} ${fmt(p.total)}${pays ? ', enough to pay the round' : ''}.`;
   return `<div class="ledger-gain ${pays ? 'pays' : ''}" id="ledgerGain" title="${tip}">+${fmt(p.total)}</div>`;

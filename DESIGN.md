@@ -53,6 +53,10 @@ Chips and Mult plates take the whole row and that score is written on the scale 
 once it pays the round; a Tally rolls its total out there before counting it in. Larger layouts write it under the
 plates.
 
+A Tally's total stays up for 2.5 seconds once it lands (2 at the faster speeds) so it can be read. If the Tally ends
+the round, the payout sheet or the end of the run waits for it, and a click or a key skips the wait. If the round goes
+on, you can play at once and the total stays on show for that time, until you place a tile.
+
 ### Patterns (3 tiles)
 
 | Pattern | Rule | Base | Per level |

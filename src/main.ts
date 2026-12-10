@@ -105,6 +105,28 @@ function mk(id: string): HTMLElement {
 
 const $ = <T extends Element = HTMLElement>(sel: string) => document.querySelector(sel) as T | null;
 const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));
+/** A pause to read something, which a click or a key cuts short. */
+function readPause(ms: number): Promise<void> {
+  if (ms <= 0) return Promise.resolve();
+  return new Promise((done) => {
+    const end = () => { clearTimeout(t); removeEventListener('pointerdown', end, true); removeEventListener('keydown', end, true); done(); };
+    const t = setTimeout(end, ms);
+    addEventListener('pointerdown', end, true);
+    addEventListener('keydown', end, true);
+  });
+}
+/** How long a Tally's total stays up once it has landed: 2.5s at normal speed, never under 2s at the faster ones. */
+const readMs = (sp: number) => Math.max(2000, 2500 / sp);
+/** After a Tally that leaves the round going, its total stays on show until `until` (or until a tile is placed). */
+function keepScored(total: number, until: number): void {
+  const mark = { total, until };
+  S.ui.scored = mark;
+  setTimeout(() => {
+    if (S.ui.scored !== mark) return;
+    S.ui.scored = null;
+    document.querySelectorAll('.just-scored').forEach((e) => e.classList.add('gone'));
+  }, Math.max(0, until - performance.now()));
+}
 
 // ---------------------------------------------------------------- toasts & hints
 
@@ -689,6 +711,7 @@ function startRun(seed?: string, daily?: string, challenge?: string) {
   S.unlockedNow = [];
   S.ui.selected = [];
   S.ui.lastTotal = null;
+  S.ui.scored = null;
   S.ui.modal = null;
   resetFortuneUi();
   S.screen = 'game';
@@ -1096,6 +1119,7 @@ async function doTally() {
     totalEl.classList.toggle('huge', ratio >= 3);
     bump(totalEl, 'show');
   }
+  const landed = performance.now() + 450 / sp; // when the reels have settled on the total
   sfx.total();
   if (ratio >= 1) shake(ratio >= 3 ? 9 : 5);
   await sleep(350 / sp);
@@ -1137,6 +1161,12 @@ async function doTally() {
     else if (after.phase === 'gameover') moonSay(r, 'lose');
     else moonSay(r, tallyKey({ ratio: res.total / owed, hour: r.hour, talliesLeft: r.talliesLeft }));
   }
+  // The total stays up long enough to read. If the round is over (paid, or out of Tallies), the payout sheet or the
+  // end of the run waits for it; a click or a key cuts the wait short. If the round goes on, you can play at once and
+  // the total stays on show a while longer (at least 1.5s after the redraw), until you place a tile.
+  const readUntil = landed + readMs(sp);
+  if (after.phase !== 'play') await readPause(readUntil - performance.now());
+  else keepScored(res.total, Math.max(readUntil, performance.now() + 1500));
   tutEvent('tally');
   // The run is over: the Loom acts it out before the end screen (the sound starts with it).
   const ending = (r.phase as RunState['phase']) === 'gameover' ? 'loss' : (r.phase as RunState['phase']) === 'victory' ? 'win' : null;
