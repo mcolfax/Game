@@ -183,7 +183,11 @@ settled at once (that is what the price is): the tithe ticks up in red, the slip
 MISSED stamp, and when the round pays there is no card from Glim, only the red "Tithe +$3" line on the receipt.
 
 Balance: `npx tsx scripts/wind-probe.ts [runs] [satchel] [debts]` plays the same seeds with Glim's offers off, and on
-with the bot taking every Second Wind (and passing every other wager), the worst case the ideas page asked for.
+with the bot taking every Second Wind (and passing every other wager), the worst case the ideas page asked for. At its
+first run (200 runs a Debt, Plain Satchel) it barely moved anything: wins 31.5% → 32.0% at Debt 1, 5.5% → 5.5% at Debt 3,
+1.0% → 1.0% at Debt 6, with 0.03 to 0.06 Second Winds taken a run. Most of the bot's runs end at the Collector, where no
+wager is posted (Debt 1: 39 of 67 losses; Debt 3: 76 of 96), and Second Wind is posted in about one Dusk or Midnight in
+five, so it is rarely there when a run is lost.
 
 #### The Toss
 Rules in `src/game/toss.ts`, screen in `src/ui/toss.ts`. On about one Night in four, at most twice a run, and
