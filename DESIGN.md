@@ -2,7 +2,7 @@
 
 > *A night-market roguelike of tiles, lines and lunar debt.*
 
-**Status:** this document describes the live release, **v0.9.29** (2026-12-05). Counts below are checked against the code: 62 trinkets, 80 Spirit Tiles, 21 Fortunes, 24 Charters, 10 Skip Tags, 6 Challenges, 28 Collectors (25 regular and 3 finales), 37 achievements. For how the game *looks*, see [docs/design-language.md](docs/design-language.md).
+**Status:** this document describes the live release, **v0.13.15** (2026-12-10). Counts below are checked against the code: 62 trinkets, 81 Spirit Tiles, 21 Fortunes, 24 Charters, 10 Skip Tags, 6 Challenges, 31 Collectors (25 regular, 3 finales and the Moon's 3 Reckoning rounds), 41 achievements. For how the game *looks*, see [docs/design-language.md](docs/design-language.md).
 
 ## Pitch
 
@@ -82,7 +82,7 @@ The starting bag has 27 tiles: Coins, Moons and Knots numbered 1–9. Echo needs
 
 ### Economy and the Tithe
 - Round payouts: $3 / $4 / $6, plus $1 per unused Tally, plus interest of $1 per $5 held (max $5).
-- **Tithe** due after each Collector: $4, 6, 8, 11, 14, 17, 21, 25. If you can't pay, the run ends.
+- **Tithe** due after each Collector: $4, 6, 8, 10, 11, 12, 14, 16 (Endless adds $5 a Night after that). If you can't pay, the run ends.
 - This is the CloverPit tension: interest rewards saving, the tithe punishes broke builds, and the market
   tempts you to spend.
 
@@ -113,7 +113,7 @@ abilities do nothing), The Ink Thief (enhancements, Editions and Seals do nothin
 The Sleeper (every pattern scores at level 1) and The Toll Keeper (pay $2 each Tally). Tonight's Collector is shown from Dusk on, so you can plan for it.
 Later versions add The Spider (only lines through the center), The Tide (hand washed after each Tally), The Ferryman ($2 per Burn) and The Wanderer (−1 hand, −1 Burn).
 
-**v0.9.x Collectors:** **The Funhouse** mirrors the Loom (each tile lands in the opposite cell, top to bottom and left to right; the highlight shows where it will land; debt ×0.95) and **The Masked Guest** makes Spirit Tiles look like plain tiles in your hand until you place them (debt ×0.95). That makes 25 regular Collectors and 3 finales.
+**v0.9.x Collectors:** **The Funhouse** turns the Loom 180° (since v0.12.4): every pattern reads backwards, a row left to right scores right to left and the top row is at the bottom, and tiles land where you click (debt ×0.95) and **The Masked Guest** makes Spirit Tiles look like plain tiles in your hand until you place them (debt ×0.95). That makes 25 regular Collectors and 3 finales.
 
 **v0.9 Collectors** each bend a different habit:
 - **The Parrot:** each pattern scores only once per Tally; repeated patterns score nothing (the Loom shows them as dead lines). Punishes a Loom of three Pairs. Debt ×0.6.
@@ -350,7 +350,7 @@ Challenges are fixed-rule runs, like Balatro's challenge decks. Each one bends o
 
 ## Achievements (v0.7)
 
-37 achievements in five groups: **Progress** (first Tally, surviving Nights, wins on Debt 3, 6 and 8, Endless, 5 satchels, 7 Daily Moons, all Training lessons, a Challenge win, all six Challenges, skipping 3 rounds in a run), **Scoring** (10k / 100k / 1M Tallies, all 8 lines, Echoes, Overpaid, paying a Collector on the first or last Tally), **Building** (5 spirits, a legendary, level 3 spirits, full trinket rack, level 5 patterns, 10 Fortunes, all 4 seals, $50, 5 Charters, small and large bags), **Collectors** (meet every Collector, beat all three finales) and **Collection** (see every Spirit Tile). They are checked after every Tally and at run end, stored in the profile, and shown in the Collection's Achievements tab. Each maps one-to-one to a future Steam achievement.
+41 achievements: 37 in five groups, plus four secret ones for beating the Moon (see [The Reckoning](#the-reckoning-v010)). The five groups: **Progress** (first Tally, surviving Nights, wins on Debt 3, 6 and 8, Endless, 5 satchels, 7 Daily Moons, all Training lessons, a Challenge win, all six Challenges, skipping 3 rounds in a run), **Scoring** (10k / 100k / 1M Tallies, all 8 lines, Echoes, Overpaid, paying a Collector on the first or last Tally), **Building** (5 spirits, a legendary, level 3 spirits, full trinket rack, level 5 patterns, 10 Fortunes, all 4 seals, $50, 5 Charters, small and large bags), **Collectors** (meet every Collector, beat all three finales) and **Collection** (see every Spirit Tile). They are checked after every Tally and at run end, stored in the profile, and shown in the Collection's Achievements tab. Each maps one-to-one to a future Steam achievement.
 
 ## The Moon ledger (v0.7)
 
