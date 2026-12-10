@@ -1,6 +1,6 @@
 import { describe, it, expect } from 'vitest';
-import { applyTally, baseTithe, canPlace, canSkip, canTally, burn, collectReward, computeReward, gridFull, leaveShop, newRun, place, skipRound, startHour, titheFor, BASE_BURNS, NIGHTS } from '../src/game/run';
-import { ODDS_PAY, SHOT_TILES, SHOT_X, WAGERS, WAGER_BY_ID, WAGER_STAKE, passWager, postWager, takeWager, wagerKind, wagerNow, wagerOnOffer, wagerRoundOk, wagerTaken } from '../src/game/wagers';
+import { applyTally, baseTithe, canPlace, canSkip, canTally, burn, collectReward, computeReward, gridFull, leaveShop, newRun, place, skipRound, startHour, titheFor, BASE_BURNS, HOUR_PAY, NIGHTS } from '../src/game/run';
+import { ODDS_PAY, RIDE_X, SHOT_TILES, SHOT_X, WAGERS, WAGER_BY_ID, WAGER_STAKE, passWager, postWager, takeWager, wagerKind, wagerNow, wagerOnOffer, wagerRoundOk, wagerTaken } from '../src/game/wagers';
 import { projectTally } from '../src/game/scoring';
 import { flipToss, tossFace, tossRolls } from '../src/game/toss';
 import type { RunState, WagerId } from '../src/game/types';
@@ -58,7 +58,7 @@ describe("Glim's wagers: the rules every kind keeps", () => {
       for (const take of [false, true]) {
         const r = run(seedFor(kind, 3, 0), 3, 0);
         expect(wagerNow(r)?.id).toBe(kind);
-        if (take) takeWager(r); else passWager(r); // (Call Your Shot is still waiting: neither does anything)
+        if (take) takeWager(r); else passWager(r); // (an in-round kind is still waiting: neither does anything)
         r.hour = 1; startHour(r);
         expect(KINDS).toContain(wagerNow(r)?.id);
         expect(wagerNow(r)?.id).not.toBe(kind);
@@ -86,11 +86,12 @@ describe("Glim's wagers: the rules every kind keeps", () => {
   });
 
   it('taking it gives up the Skip; passing keeps it', () => {
-    const a = run('W4', 2, 0);
+    const seed = seedFor('oneAndDone', 2, 0, 'W4');
+    const a = run(seed, 2, 0);
     takeWager(a);
     expect(wagerTaken(a)).toBe(true);
     expect(canSkip(a)).toBe(false);
-    const b = run('W4', 2, 0);
+    const b = run(seed, 2, 0);
     passWager(b);
     expect(wagerTaken(b)).toBe(false);
     expect(canSkip(b)).toBe(true);
@@ -111,7 +112,7 @@ describe("Glim's wagers: the rules every kind keeps", () => {
         expect(wagerNow(r)?.id).not.toBe(dusk);
       }
     }
-    expect(WAGERS.length).toBe(3);
+    expect(WAGERS.length).toBe(4);
     for (const k of KINDS) expect(seen[k]).toBeGreaterThan((30 * (NIGHTS - 1)) / KINDS.length * 0.6);
   });
 
@@ -228,7 +229,7 @@ describe("Glim's wagers: One and Done", () => {
   });
 
   it('is posted again the same way after the market (leaving the shop starts the round)', () => {
-    const r = run('W8', 2, 2);
+    const r = run(seedFor('oneAndDone', 3, 0, 'W8'), 2, 2);
     r.reward = computeReward(r); r.phase = 'reward'; collectReward(r);
     expect(r.night).toBe(3);
     expect(r.phase).toBe('shop');
@@ -297,10 +298,12 @@ describe("Glim's wagers: Cold Hands", () => {
       const dusk = wagerNow(r)?.id;
       expect(KINDS).toContain(dusk);
       expect(dusk).not.toBe('coldHands');
-      // and Midnight posts the one kind left
+      // and Midnight posts one of the kinds left
       passWager(r);
       r.hour = 1; startHour(r);
-      expect(wagerNow(r)?.id).toBe(KINDS.find((k) => k !== 'coldHands' && k !== dusk));
+      expect(KINDS).toContain(wagerNow(r)?.id);
+      expect(wagerNow(r)?.id).not.toBe('coldHands');
+      expect(wagerNow(r)?.id).not.toBe(dusk);
     }
   });
 });
@@ -417,5 +420,141 @@ describe("Glim's wagers: Call Your Shot", () => {
     place(r, 0, 1);
     applyTally(r, tally(1));
     expect(wagerNow(r)?.state).toBe('waiting');
+  });
+});
+
+/** A Let It Ride round, played up to Glim's offer: one tile placed and a Tally that pays the round exactly. */
+const rideOffered = (tag: string, hour = 0): RunState => {
+  const r = run(seedFor('letItRide', 2, hour, tag), 2, hour);
+  expect(wagerNow(r)?.state).toBe('waiting');
+  place(r, 0, 4);
+  applyTally(r, tally(r.target));
+  return r;
+};
+
+describe("Glim's wagers: Let It Ride", () => {
+  it('waits for the Tally that pays the round: no offer as the round starts, or on a Tally that falls short', () => {
+    const r = run(seedFor('letItRide', 2, 0, 'R1'), 2, 0);
+    expect(wagerNow(r)?.state).toBe('waiting');
+    expect(wagerOnOffer(r)).toBe(false);
+    expect(canSkip(r)).toBe(true);
+    expect(takeWager(r)).toBe(false);
+    place(r, 0, 4);
+    applyTally(r, tally(1));
+    expect(r.phase).toBe('play');
+    expect(wagerNow(r)?.state).toBe('waiting');
+    // the Tally that pays it: the round is held open, on the round's own numbers
+    place(r, 0, 4);
+    applyTally(r, tally(r.target));
+    expect(r.score).toBeGreaterThanOrEqual(r.target);
+    expect(r.phase).toBe('play');
+    expect(wagerOnOffer(r)).toBe(true);
+    const c = wagerNow(r)!;
+    expect(c.base).toBe(r.target);
+    expect(c.need).toBe(Math.ceil(r.target * RIDE_X));
+    expect(RIDE_X).toBe(0.5);
+    expect(c.pay).toBe(HOUR_PAY[0] + r.mods.payAdd);
+    expect(c.stake).toBe(c.pay);
+    expect(WAGER_BY_ID.letItRide.odds).toBe('short');
+  });
+
+  it('holds the paid round while it is offered: no placing, Burning or Tallying, and no pay yet', () => {
+    const r = rideOffered('R2');
+    expect(canPlace(r, 0, 0)).toBe(false);
+    expect(burn(r, [0])).toBe(false);
+    expect(canTally(r)).toBe(false);
+    expect(canSkip(r)).toBe(false);
+    expect(r.reward ?? null).toBeNull();
+  });
+
+  it('passed, the round pays at once as usual, with no wager line and the tithe untouched', () => {
+    const r = rideOffered('R3');
+    const left = r.talliesLeft;
+    expect(passWager(r)).toBe(true);
+    expect(r.phase).toBe('reward');
+    expect(r.reward!.lines[0]).toEqual({ label: 'Dusk cleared', amount: HOUR_PAY[0] + r.mods.payAdd });
+    expect(r.reward!.lines.find((l) => l.label.startsWith('Unused'))?.amount).toBe(left);
+    expect(r.reward!.lines.some((l) => l.wager)).toBe(false);
+    expect(r.reward!.wager).toBeUndefined();
+    expect(titheFor(r, 2)).toBe(6);
+  });
+
+  it('taken, the round plays on: a Tally that scores half the debt on its own wins, and pays the round\'s pay again', () => {
+    const r = rideOffered('R4');
+    const left = r.talliesLeft;
+    expect(takeWager(r)).toBe(true);
+    expect(r.phase).toBe('play');
+    expect(canPlace(r, 0, 4)).toBe(true);
+    const c = wagerNow(r)!;
+    place(r, 0, 4);
+    applyTally(r, tally(c.need!));
+    expect(c.state).toBe('won');
+    expect(r.phase).toBe('reward');
+    const pay = HOUR_PAY[0] + r.mods.payAdd;
+    expect(r.reward!.lines[0]).toEqual({ label: 'Dusk cleared', amount: pay });
+    expect(r.reward!.lines.find((l) => l.wager)).toEqual({ label: 'Let It Ride', amount: pay, wager: true });
+    // the Tally played was the one to spare: its $1 is gone
+    expect(r.talliesLeft).toBe(left - 1);
+    expect(r.reward!.wager?.state).toBe('won');
+    expect(baseTithe(r, 2)).toBe(6);
+  });
+
+  it('at Midnight the stakes are Midnight\'s pay', () => {
+    const r = rideOffered('R5', 1);
+    const c = wagerNow(r)!;
+    expect(c.pay).toBe(HOUR_PAY[1] + r.mods.payAdd);
+    takeWager(r);
+    place(r, 0, 4);
+    applyTally(r, tally(c.need!));
+    expect(r.reward!.lines.find((l) => l.wager)?.amount).toBe(HOUR_PAY[1] + r.mods.payAdd);
+  });
+
+  it('loses on a Tally short of Glim\'s number: the round still pays, and tonight\'s tithe goes up by the round\'s pay', () => {
+    const r = rideOffered('R6');
+    takeWager(r);
+    const c = wagerNow(r)!;
+    const before = titheFor(r, 2);
+    place(r, 0, 4);
+    applyTally(r, tally(c.need! - 1));
+    expect(c.state).toBe('lost');
+    expect(r.phase).toBe('reward');
+    const pay = HOUR_PAY[0] + r.mods.payAdd;
+    expect(r.reward!.lines[0]).toEqual({ label: 'Dusk cleared', amount: pay });
+    expect(r.reward!.lines.some((l) => l.wager)).toBe(false);
+    expect(r.reward!.wager?.state).toBe('lost');
+    expect(titheFor(r, 2)).toBe(before + pay);
+    expect(c.was).toBe(before);
+    expect(c.now).toBe(before + pay);
+  });
+
+  it('a Burn while riding changes nothing: only the Tally decides it', () => {
+    const r = rideOffered('R7');
+    takeWager(r);
+    expect(burn(r, [0])).toBe(true);
+    expect(wagerNow(r)?.state).toBe('taken');
+    expect(r.phase).toBe('play');
+  });
+
+  it('is not offered with no Tally to spare, or no tiles in hand: the round just pays', () => {
+    const r = run(seedFor('letItRide', 2, 0, 'R8'), 2, 0);
+    r.talliesLeft = 1;
+    place(r, 0, 4);
+    applyTally(r, tally(r.target));
+    expect(r.phase).toBe('reward');
+    expect(wagerNow(r)?.state).toBe('waiting');
+    expect(r.reward!.lines.some((l) => l.wager)).toBe(false);
+    const e = run(seedFor('letItRide', 2, 0, 'R9'), 2, 0);
+    e.score = e.target;
+    e.hand = [];
+    expect(WAGER_BY_ID.letItRide.moment!(e)).toBeNull();
+  });
+
+  it('survives a save with the offer up: reopened, the round is still held, and a pass pays it', () => {
+    const r = rideOffered('R10');
+    const back = JSON.parse(JSON.stringify(r)) as RunState;
+    expect(back.phase).toBe('play');
+    expect(wagerOnOffer(back)).toBe(true);
+    expect(passWager(back)).toBe(true);
+    expect(back.phase).toBe('reward');
   });
 });

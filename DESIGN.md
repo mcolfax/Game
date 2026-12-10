@@ -81,9 +81,9 @@ The starting bag has 27 tiles: Coins, Moons and Knots numbered 1–9. Echo needs
   tempts you to spend.
 
 ### Glim's wagers
-Glim, the Moon's actuary, keeps the book on wagers (portraits in `src/assets/art/glim/`). In the game so far: three side
-bets on a round, **One and Done** and **Cold Hands** (offered before the deal) and **Call Your Shot** (offered during the
-round), and the **Toss** before the Collector. Settings › Game › Glim's wagers turns all of Glim's offers off. The design is the "Wagers: how it all works" canvas (see `docs/artifacts.md`).
+Glim, the Moon's actuary, keeps the book on wagers (portraits in `src/assets/art/glim/`). In the game so far: four side
+bets on a round, **One and Done** and **Cold Hands** (offered before the deal), **Call Your Shot** (offered during the
+round) and **Let It Ride** (offered on the Tally that pays the round), and the **Toss** before the Collector. Settings › Game › Glim's wagers turns all of Glim's offers off. The design is the "Wagers: how it all works" canvas (see `docs/artifacts.md`).
 
 #### One and Done
 Rules in `src/game/wagers.ts`, screen in `src/ui/wager.ts`. Before the deal, Glim bets you cannot clear the round with your
@@ -100,9 +100,11 @@ These rules hold for every wager of Glim's, and later ones will keep them:
 - A wager offered during the round waits for its moment, and is only offered if it comes. Skipping the round, or never
   reaching the moment, passes it by.
 - The offer holds the round until it is answered, Take or Pass (Enter or Esc, a controller's A or B). There is no timer.
+  (Let It Ride's holds a paid round open: the receipt waits for the answer.)
   The opening hand waits face down under it, so a "before the deal" wager is made blind; nothing you have seen is hidden,
   and the bag stays open. Placing, Burning, Tallying, Fortunes and Skip all wait for the answer.
-- Odds words are set by the payout: Short $3, Fair $6, Long $9. A lost wager's stake is $3 on tonight's tithe.
+- Odds words are set by the payout: Short $3, Fair $6, Long $9. A lost wager's stake is $3 on tonight's tithe. Let It
+  Ride stakes the round's pay instead, on both sides ($3 at Dusk, $4 at Midnight), and is Short.
 - Taking a wager gives up the round's Skip: its slip takes the Skip row.
 
 On screen (the canvas picks):
@@ -142,6 +144,22 @@ nothing more. It keeps every rule above and shows the same way (offer, slip, car
 while it rides, the Burn button's second line reads "loses wager" in red, and its hover says the tithe goes up $3. The
 Burn that loses it stamps the slip MISSED and ticks the tithe up at once, as One and Done's short Tally does. Glim's lines:
 "Not one Burn. Cold hands, cold coin. Take it." and "One Burn was all it took. I felt it from here."
+
+#### Let It Ride
+Offered on the Tally that pays the round, if a Tally is left over and the hand has tiles. The round is held open before
+the receipt, and Glim bets you cannot play the Tally to spare and score half the debt with it on its own: at least ½ ×
+the round's debt, rounded up (a debt of 4,500 asks for 2,250). Taking it plays on, and uses that Tally, so its $1 is gone
+from the receipt. Win: the round's pay again (Dusk $3, Midnight $4, with any bonus to the round's pay), on the receipt as
+"Let It Ride". Lose: tonight's tithe goes up by the same amount the moment that Tally falls short, and the round still pays
+as usual. Passing pays the round at once. A Burn while riding changes nothing: only the Tally decides it. Turning Glim's
+offers off with the box up passes it. Glim's lines: "Double or nothing, and you chose double. How tiresome." and "You were
+paid. You could have stopped. They never stop."
+
+On screen: as Call Your Shot's (2A·B), labelled "Glim · the round is paid". The debt on the scale is spotlit and flies
+into the bet as "×½", turning into Glim's number; the win term adds "the round's pay again". Taken, the slip reads
+"Let It Ride · 2,250+"; the scale stays paid (no second PAID stamp, and it breaks only if this Tally takes the round past
+1.6× for the first time); and the projection under Chips × Mult measures against Glim's number ("makes Glim's number ✓",
+or "22% of Glim's 2,250") in place of the debt. Its Tally ends the round either way, with Glim's card, then the receipt.
 
 #### The Toss
 Rules in `src/game/toss.ts`, screen in `src/ui/toss.ts`. On about one Night in four, at most twice a run, and

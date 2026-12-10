@@ -31,7 +31,7 @@ import { practiceTarget, beginPractice } from './game/practice';
 import { flipToss, passToss, tossStakes } from './game/toss';
 import { closeToss, skipToss, startToss, tossFlying } from './ui/toss';
 import { passWager, takeWager, wagerNow, wagerOnOffer } from './game/wagers';
-import { answerWager, leaveWagerCard, placeWagerFx, resetWager, wagerBoxShowing, wagerCardShowing, wagerOffered, wagerSettled } from './ui/wager';
+import { answerWager, betTarget, leaveWagerCard, placeWagerFx, resetWager, wagerBoxShowing, wagerCardShowing, wagerOffered, wagerSettled } from './ui/wager';
 import { saveProfile, saveRun, loadRun, clearRun, recordRunEnd, markSeen, noteProgress, defaultProfile, checkProfileUnlocks, type UnlockNote } from './game/profile';
 import { lockedContent, isUnlocked, KIND_LABEL } from './game/unlocks';
 import { sfx, setMuted, preloadMusic, startMusic, ensureAudio, stopMusic, setMood, duckMusic, musicState, soundTest } from './ui/audio';
@@ -1065,7 +1065,9 @@ async function doTally() {
   tallyFx.trinkets.clear();
   tallyFx.ablaze = false;
   tallyFx.specials = 0;
-  tallyFx.need = Math.max(1, r.target - r.score);
+  // (riding Let It Ride the round is already paid: the Tally is measured against Glim's number instead)
+  const ref = betTarget(r) ?? Math.max(1, r.target - r.score);
+  tallyFx.need = ref;
   tallyFx.running = 0;
   duckMusic(true);
   if (!res.events.length) {
@@ -1096,7 +1098,7 @@ async function doTally() {
   // The compact stage writes the total on the scale, as what it adds ("+N"); the larger layouts, under the plates.
   const onScale = document.documentElement.classList.contains('stage-small');
   const totalEl = onScale ? $('#ledgerGain') : $('#cmTotal');
-  const ratio = res.total / Math.max(1, r.target - r.score);
+  const ratio = res.total / ref;
   // Chips and Mult collide, and the total rolls out of the join on digit reels.
   if (res.events.length) { await collidePlates(); sfx.collide(); }
   if (totalEl) {
@@ -1110,13 +1112,16 @@ async function doTally() {
   await sleep(350 / sp);
   // A longer count-up for bigger Tallies builds anticipation.
   // Paying far more than the round needs (1.6x or more) overloads the scale: it trembles harder as the count climbs, strains, then breaks.
-  const over = r.score + res.total >= r.target * 1.6;
+  // (Riding Let It Ride, the round was paid by the Tally before: the scale stays paid, and breaks only if this one
+  // takes it past 1.6x for the first time.)
+  const already = r.score >= r.target;
+  const over = r.score < r.target * 1.6 && r.score + res.total >= r.target * 1.6;
   await countUp($<HTMLElement>('#score'), r.score, r.score + res.total, Math.min(1400, 600 + 250 * Math.log2(1 + ratio)) / sp, (v) => {
-    scaleSet(v / Math.max(1, r.target));
+    if (!already) scaleSet(v / Math.max(1, r.target));
     if (over) scaleStrain(Math.max(0, Math.min(1, (v / Math.max(1, r.target) - 0.9) / 1.1)));
   });
-  const paid = r.score + res.total >= r.target;
-  scaleSet((r.score + res.total) / Math.max(1, r.target), paid && !over);
+  const paid = !already && r.score + res.total >= r.target;
+  if (!already) scaleSet((r.score + res.total) / Math.max(1, r.target), paid && !over);
   if (over) {
     scaleStrain(1.5);
     await sleep(900 / sp);
@@ -1139,9 +1144,12 @@ async function doTally() {
   const owed = Math.max(1, r.target - r.score);
   const goldBefore = r.gold;
   const riding = wagerNow(r)?.state === 'taken';
+  const waiting = wagerNow(r)?.state === 'waiting';
   applyTally(r, res);
   const bet = wagerNow(r)?.state;
   if (riding && (bet === 'won' || bet === 'lost')) wagerSettled(r, bet);
+  const offered = waiting && wagerOnOffer(r); // Let It Ride: Glim holds the paid round open
+  if (offered) wagerOffered(r, render);
   const tollPaid = goldBefore + res.gold - r.gold;
   const after = r as RunState;
   if (after.reckoning) {
@@ -1161,7 +1169,7 @@ async function doTally() {
   const phase = r.phase as RunState['phase'];
   if (phase === 'reward') sfx.win();
   else if (phase === 'gameover' && !ending) sfx.lose();
-  else if (phase === 'play') sfx.dawn((r.talliesMax ?? r.talliesLeft) - r.talliesLeft - 1);
+  else if (phase === 'play' && !offered) sfx.dawn((r.talliesMax ?? r.talliesLeft) - r.talliesLeft - 1);
 }
 
 // ---------------------------------------------------------------- actions
@@ -1398,7 +1406,7 @@ function act(name: string, el: HTMLElement, e: Event) {
     case 'toss-done': if (!tossFlying()) { closeToss(); sfx.select(); render(); } break;
     // ---- Glim's wagers (game/wagers.ts, ui/wager.ts)
     case 'wager-take': if (r && takeWager(r)) { sfx.buy(); answerWager(r, true, render); render(); } break;
-    case 'wager-pass': if (r && passWager(r)) { sfx.select(); answerWager(r, false, render); render(); } break;
+    case 'wager-pass': if (r && passWager(r)) { sfx.select(); answerWager(r, false, render); render(); if (r.phase === 'reward') sfx.win(); } break;
     case 'wager-receipt': if (r && wagerCardShowing(r)) { leaveWagerCard(r); sfx.print(0); render(); } break;
     case 'pack-skip': if (r) { S.ui.packOpt = -1; closePack(r); merchantSay('packSkip'); resetFortuneUi(); tutEvent('pack'); render(); } break;
     case 'leave': {

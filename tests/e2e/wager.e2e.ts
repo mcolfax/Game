@@ -281,3 +281,116 @@ describe("Glim's wagers: Call Your Shot", () => {
     expect(await page.locator('.wg-slip').count()).toBe(0);
   }, 120_000);
 });
+
+/** Night 2's Dusk with Let It Ride posted: a line of three like tiles on the Loom, the round one short of paid, and a
+ *  Tally that pays it. Glim's box comes up in place of the receipt. */
+async function rideOffer(settings: Record<string, unknown> = {}): Promise<Page> {
+  const page = await dusk(settings, 'letItRide');
+  await rowOfLikes(page);
+  expect(await state(page)).toBe('waiting');
+  await page.evaluate(() => { const d = (window as unknown as { __dttm: Dttm }).__dttm; d.S.run.score = d.S.run.target - 1; d.render(); });
+  await page.keyboard.press('Space');
+  await settle(page);
+  return page;
+}
+
+/** Turn the hand into like tiles and lay three of them in the Loom's top row: a line that scores. */
+async function rowOfLikes(page: Page) {
+  await page.evaluate(() => {
+    const d = (window as unknown as { __dttm: Dttm }).__dttm;
+    const r = d.S.run;
+    const t = r.hand[0];
+    r.hand = r.hand.map((x: Record<string, unknown>) => ({ ...x, suit: t.suit, rank: 5, enh: 'none', edition: 'base', seal: undefined, spirit: undefined }));
+    d.render();
+  });
+  for (const cell of ['q', 'w', 'e']) {
+    await page.keyboard.press('1');
+    await page.keyboard.press(cell);
+  }
+}
+
+/** Riding Let It Ride: set Glim's number, place a tile and Tally. */
+async function ride(page: Page, need: number) {
+  await page.evaluate((n) => { (window as unknown as { __dttm: Dttm }).__dttm.S.run.wager.cur.need = n; }, need);
+  await page.keyboard.press('1');
+  await page.keyboard.press('s');
+  await page.keyboard.press('Space');
+  await settle(page);
+}
+
+const phase = (page: Page) => page.evaluate(() => (window as unknown as { __dttm: Dttm }).__dttm.S.run.phase as string);
+
+describe("Glim's wagers: Let It Ride", () => {
+  it('comes up on the Tally that pays the round, made from the debt: the round is held, Take waits for the box, and the round plays on', async () => {
+    const page = await rideOffer();
+    expect(await state(page)).toBe('offer');
+    expect(await phase(page)).toBe('play');
+    await page.waitForSelector('.wager-overlay.wg-mid-ov.wg-placed');
+    expect(await page.locator('.sheet.reward').count()).toBe(0);
+    expect(await page.locator('.wager h2').innerText()).toBe('Let It Ride');
+    expect(await page.locator('.wager .wg-lbl').innerText()).toMatch(/the round is paid/i);
+    const nums = await page.evaluate(() => (window as unknown as { __dttm: Dttm }).__dttm.S.run.wager.cur as { need: number; base: number; pay: number });
+    const target = await page.evaluate(() => (window as unknown as { __dttm: Dttm }).__dttm.S.run.target as number);
+    expect(nums.base).toBe(target);
+    expect(nums.need).toBe(Math.ceil(target / 2));
+    expect(nums.pay).toBe(3);
+    expect((await page.locator('.wg-bet .wg-need').textContent())?.replace(/,/g, '')).toBe(String(nums.need));
+    expect((await page.locator('.wg-tok-a').textContent())?.replace(/,/g, '')).toBe(`${target}×½`);
+    expect((await page.locator('.wg-tok-b').textContent())?.replace(/,/g, '')).toBe(String(nums.need));
+    expect(await page.locator('.wg-term .v.win').innerText()).toContain('$3');
+    expect(await page.locator('.wg-odds').innerText()).toMatch(/short/i);
+    expect(await page.locator('.wg-term .v.lose').innerText()).toContain('$6 → $9');
+    expect(await page.locator('[data-act="wager-take"]').isDisabled()).toBe(true);
+    await page.keyboard.press('Enter');
+    expect(await state(page)).toBe('offer');
+    await page.waitForSelector('[data-act="wager-take"]:not([disabled])', { timeout: 5000 });
+    await page.keyboard.press('Enter');
+    expect(await state(page)).toBe('taken');
+    expect(await phase(page)).toBe('play');
+    await page.waitForSelector('.wager-overlay', { state: 'detached' });
+    expect((await page.locator('.wg-slip .wg-st').innerText()).replace(/,/g, '')).toMatch(new RegExp(`let it ride · ${nums.need}\\+`, 'i'));
+    // the Loom's projection now measures against Glim's number, not the debt
+    await rowOfLikes(page);
+    expect(await page.locator('#cmTotal .need').textContent()).toMatch(/Glim’s/);
+  }, 120_000);
+
+  it('Esc passes, and the round pays at once with no wager line', async () => {
+    const page = await rideOffer();
+    await page.waitForSelector('[data-act="wager-pass"]:not([disabled])', { timeout: 5000 });
+    await page.keyboard.press('Escape');
+    expect(await state(page)).toBe('passed');
+    expect(await phase(page)).toBe('reward');
+    await page.waitForSelector('.sheet.reward');
+    expect(await page.locator('.wager-overlay').count()).toBe(0);
+    expect(await page.locator('.tally .tr.wg-line').count()).toBe(0);
+  }, 120_000);
+
+  it('a Tally that makes Glim\'s number pays the round\'s $3 again; one short of it puts $3 on the tithe, and the round still pays', async () => {
+    const win = await rideOffer();
+    await win.waitForSelector('[data-act="wager-take"]:not([disabled])', { timeout: 5000 });
+    await win.click('[data-act="wager-take"]');
+    await win.waitForSelector('.wager-overlay', { state: 'detached' });
+    await ride(win, 0);
+    expect(await state(win)).toBe('won');
+    await win.waitForSelector('.wg-card.wg-won');
+    expect(await win.locator('.wg-card .wg-big').innerText()).toBe('+$3');
+    await win.keyboard.press('Enter');
+    await win.waitForSelector('.sheet.reward');
+    expect(await win.locator('.tally .tr.wg-line span').textContent()).toBe('Let It Ride');
+    expect(await win.locator('.tally .tr.wg-line b').getAttribute('data-to')).toBe('3');
+
+    const lose = await rideOffer();
+    await lose.waitForSelector('[data-act="wager-take"]:not([disabled])', { timeout: 5000 });
+    await lose.click('[data-act="wager-take"]');
+    await lose.waitForSelector('.wager-overlay', { state: 'detached' });
+    await ride(lose, 1e12);
+    expect(await state(lose)).toBe('lost');
+    expect(await phase(lose)).toBe('reward');
+    await lose.waitForSelector('.wg-card.wg-lost');
+    expect(await lose.locator('.wg-card .wg-big').innerText()).toContain('$6 → $9');
+    await lose.keyboard.press('Enter');
+    await lose.waitForSelector('.sheet.reward');
+    expect(await lose.locator('.tally .tr.wg-lost span').textContent()).toBe('Let It Ride');
+    expect(await lose.locator('.tally .tr.wg-lost b').getAttribute('data-to')).toBe('3');
+  }, 120_000);
+});

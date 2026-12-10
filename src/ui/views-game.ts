@@ -23,8 +23,8 @@ import { charterChips, tagChips, charterInfoHtml, spiritTileInfo } from './compo
 import { artImg, artIcon, artUrl, collectorPic } from './art';
 import { revealState, revealVars, revealBitsHtml } from './pack-reveal';
 import { tossOverlay, tossShowing, tossTitheMark } from './toss';
-import { WAGER_STAKE, wagerOnOffer } from '../game/wagers';
-import { burnLoses, handHeld, handOverDim, handTurn, heldCaption, lostLineLabel, tileBackHtml, wagerBoxShowing, wagerCard, wagerCardGhost, wagerCardShowing, wagerOverlay, wagerLineLabel, wagerSlip, wagerTitheMark } from './wager';
+import { WAGER_STAKE, wagerOnOffer, wagerStake } from '../game/wagers';
+import { betTarget, burnLoses, handHeld, handOverDim, handTurn, heldCaption, lostLineLabel, tileBackHtml, wagerBoxShowing, wagerCard, wagerCardGhost, wagerCardShowing, wagerOverlay, wagerLineLabel, wagerSlip, wagerTitheMark } from './wager';
 import { TAG_BY_ID } from '../game/tags';
 import { tileHtml, trinketInfoHtml, trinketSlotHtml, spiritInfoHtml, ENH_INFO, SUIT_NAME, tileName, g, fortuneInfoHtml } from './components';
 import { moonArt, moonPath, moonPhaseSvg, scaleHtml, type MoonMood } from './icons';
@@ -147,13 +147,17 @@ const esc2 = (s: string) => s.replace(/"/g, '&quot;');
 export function projectionHtml(r: RunState, res?: { chips: number; mult: number; total: number; lines: unknown[] }, previewing = false): string {
   const live = r.phase === 'play' && !S.ui.animating;
   const p = res ?? (live ? projectTally(r) : null);
-  const need = Math.max(0, r.target - r.score);
+  // Riding Let It Ride, the round is already paid: what counts is the number Glim called.
+  const bet = betTarget(r);
+  const need = bet ?? Math.max(0, r.target - r.score);
   const chips = p && p.lines.length ? fmt(p.chips) : '0';
   const mult = p && p.lines.length ? fmt(p.mult) : '0';
   let total = '';
   if (p && p.lines.length) {
     const pays = p.total >= need;
-    total = `<div class="cm-total proj ${pays ? 'pays' : ''}" id="cmTotal"><small>${previewing ? 'if placed here' : 'this Loom scores'}</small>${fmt(p.total)}<small class="need">${pays ? 'pays the round ✓' : `${Math.round((100 * p.total) / Math.max(1, need))}% of the ${fmt(need)} still owed`}</small></div>`;
+    const say = bet != null ? (pays ? 'makes Glim’s number ✓' : `${Math.round((100 * p.total) / Math.max(1, need))}% of Glim’s ${fmt(need)}`)
+      : pays ? 'pays the round ✓' : `${Math.round((100 * p.total) / Math.max(1, need))}% of the ${fmt(need)} still owed`;
+    total = `<div class="cm-total proj ${pays ? 'pays' : ''}" id="cmTotal"><small>${previewing ? 'if placed here' : 'this Loom scores'}</small>${fmt(p.total)}<small class="need">${say}</small></div>`;
   } else {
     // At rest the box only hints: a finished Tally's score has already gone into the scale's running total.
     total = `<div class="cm-total" id="cmTotal"><small class="cm-hint">${live ? 'complete a line to see its score' : ''}</small></div>`;
@@ -169,8 +173,9 @@ export function scaleGainHtml(r: RunState, res?: { total: number; lines: unknown
   const live = r.phase === 'play' && !S.ui.animating;
   const p = res ?? (live ? projectTally(r) : null);
   if (!p || !p.lines.length) return '<div class="ledger-gain" id="ledgerGain"></div>';
-  const pays = p.total >= Math.max(0, r.target - r.score);
-  const tip = `${previewing ? 'Placed here, the Loom would score' : 'Tally now and the Loom scores'} ${fmt(p.total)}${pays ? ', enough to pay the round' : ''}.`;
+  const bet = betTarget(r);
+  const pays = p.total >= (bet ?? Math.max(0, r.target - r.score));
+  const tip = `${previewing ? 'Placed here, the Loom would score' : 'Tally now and the Loom scores'} ${fmt(p.total)}${pays ? (bet != null ? ', enough to make Glim’s number' : ', enough to pay the round') : bet != null ? ` of the ${fmt(bet)} Glim called` : ''}.`;
   return `<div class="ledger-gain ${pays ? 'pays' : ''}" id="ledgerGain" title="${tip}">+${fmt(p.total)}</div>`;
 }
 
@@ -450,7 +455,7 @@ function rewardOverlay(r: RunState): string {
   for (const l of rw.lines) rows.push(l.wager ? tallyRow('wg-line', wagerLineLabel(l.label), l.amount, '+$', next()) : tallyRow('', l.label, l.amount, '+$', next()));
   rows.push(tallyRow('tot', 'Earned', rw.total, '+$', next()));
   rows.push(tallyRow('rc-purse', 'In your purse', after, '$', next()));
-  if (rw.wager?.state === 'lost') rows.push(tallyRow('wg-line wg-lost', lostLineLabel(rw.wager), WAGER_STAKE, 'Tithe +$', next()));
+  if (rw.wager?.state === 'lost') rows.push(tallyRow('wg-line wg-lost', lostLineLabel(rw.wager), wagerStake(rw.wager), 'Tithe +$', next()));
   const call = r.hour === 2 && !reck ? r.toss?.calls[r.night] : undefined; // Glim's Toss, tonight
   if (rw.tithe) {
     rows.push(tallyRow('tithe', call === 'tails' ? "The Moon's tithe, doubled" : "The Moon's tithe", rw.tithe, '−$', next()));

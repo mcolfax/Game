@@ -458,8 +458,8 @@ export function applyTally(run: RunState, res: ScoreResult): void {
   }
   settleWager(run, res.total);
   if (run.score >= run.target) {
-    run.reward = computeReward(run);
-    run.phase = 'reward';
+    // Let It Ride: Glim's offer on the paying Tally holds the round open until it is answered (wagers.ts).
+    if (!wagerMoment(run, 'pay')) payRound(run);
   } else if (run.talliesLeft <= 0 || run.hand.length === 0) {
     // Out of Tallies, or out of tiles (a bag shattered down to nothing): the round is lost.
     run.phase = 'gameover';
@@ -507,6 +507,12 @@ function logTally(run: RunState, res: ScoreResult): void {
   }
 }
 
+/** The round is paid: its receipt is drawn up and the round ends. */
+export function payRound(run: RunState): void {
+  run.reward = computeReward(run);
+  run.phase = 'reward';
+}
+
 export function computeReward(run: RunState): Reward {
   const lines: RewardLine[] = [{ label: `${hourName(run)} ${run.reckoning ? 'settled' : 'cleared'}`, amount: HOUR_PAY[run.hour] + run.mods.payAdd }];
   if (run.talliesLeft > 0) lines.push({ label: `Unused Tallies ×${run.talliesLeft}`, amount: run.talliesLeft });
@@ -525,7 +531,7 @@ export function computeReward(run: RunState): Reward {
     if (g) lines.push({ label: def.name, amount: g });
   }
   const bet = wagerNow(run);
-  if (bet?.state === 'won') lines.push({ label: WAGER_BY_ID[bet.id].name, amount: wagerPay(WAGER_BY_ID[bet.id]), wager: true });
+  if (bet?.state === 'won') lines.push({ label: WAGER_BY_ID[bet.id].name, amount: wagerPay(WAGER_BY_ID[bet.id], bet), wager: true });
   const total = lines.reduce((a, l) => a + l.amount, 0);
   const reward: Reward = { lines, total, tithe: run.hour === 2 && !run.reckoning ? titheFor(run, run.night) : 0 };
   if (bet?.state === 'won' || bet?.state === 'lost') reward.wager = { ...bet };

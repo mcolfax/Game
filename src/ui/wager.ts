@@ -2,9 +2,10 @@
 //
 // 1. The offer (1C·B): before the deal, a gold box rises over the Loom from the opening hand, which waits below it
 //    face down. Take it (Enter) or Pass (Esc). The box sinks back and the hand turns over left to right (3A·B).
-//    In the round (2A·B, Call Your Shot): the Loom's score is spotlit and swells, the box unrolls over the Loom, and the
-//    score flies into the bet, turning into the number to beat on the way. Take is held until the box is open, so an
-//    Enter meant for a Tally does not take the bet.
+//    In the round (2A·B): the number the bet is made from is spotlit and swells, the box unrolls over the Loom, and the
+//    number flies into the bet, turning into the number to beat on the way: the Loom's score ×1.5 (Call Your Shot), or
+//    the debt ×½ (Let It Ride, on the Tally that pays the round). Take is held until the box is open, so an Enter meant
+//    for a Tally does not take the bet.
 // 2. The slip (4A·B): a taken wager prints into the Skip row as a paper slip. A miss stamps it MISSED and greys it,
 //    and tonight's tithe ticks up in red on the left and in Tonight. A win puts a green tick on it. While a wager that
 //    a Burn loses is riding (Cold Hands), the Burn button's second line reads "loses wager" in red (burnLoses).
@@ -16,7 +17,7 @@
 // asks how far through its moment it is when drawn and CSS carries on from there (--el, a negative delay). --k scales
 // it all with the Game speed setting. Reduced motion fades in place; Off shows each end state at once.
 import type { RunState, WagerPost } from '../game/types';
-import { ODDS_WORD, SHOT_X, WAGER_BY_ID, WAGER_STAKE, wagerBet, wagerNow, wagerOnOffer, wagerPay, wagerSlipWords } from '../game/wagers';
+import { ODDS_WORD, WAGER_BY_ID, wagerBet, wagerNow, wagerOnOffer, wagerPay, wagerSlipWords, wagerStake } from '../game/wagers';
 import { titheFor } from '../game/run';
 import { fmt } from '../game/scoring';
 import { stageScale } from './stage';
@@ -78,6 +79,20 @@ export function answerWager(r: RunState, took: boolean, rerender: () => void) {
 export function wagerOffered(r: RunState, rerender: () => void) {
   rise = { key: keyOf(r), t0: performance.now() };
   if (motion() !== 'off') later(MID_OPEN + 10, rerender); // the box is open: Take can be pressed
+}
+
+/** For each in-round wager: the number its bet is made from (where it sits in the left panel), and what turns it into
+ *  the number to beat. */
+const MAKES: Partial<Record<WagerPost['id'], { from: 'gain' | 'debt'; plus: boolean; x: string }>> = {
+  callYourShot: { from: 'gain', plus: true, x: '×1.5' },
+  letItRide: { from: 'debt', plus: false, x: '×½' },
+};
+
+/** A bet riding on the Tally to come once the round is already paid (Let It Ride): its number, which the left panel's
+ *  projection is measured against in place of the debt. Null otherwise. */
+export function betTarget(r: RunState): number | null {
+  const c = wagerNow(r);
+  return c && c.state === 'taken' && c.need != null && r.score >= r.target ? c.need : null;
 }
 
 /** Is the in-round box still opening? Take waits for it (an Enter meant for a Tally must not take the bet). */
@@ -174,20 +189,23 @@ export function wagerOverlay(r: RunState): string {
   const tithe = titheFor(r, r.night);
   const kbd = (key2: string) => `<kbd>${key2}</kbd>`;
   const hold = leaving || (mid && opening(r));
-  // In the round, the Loom's score is spotlit (the dim is the spot's shadow) and a token carries it into the bet.
-  const fx = mid ? `<div class="wg-spot" aria-hidden="true"></div>${leaving ? '' : `<div class="wg-tok" aria-hidden="true"><span class="wg-tok-a">+${fmt(c.base ?? 0)}<i>×${SHOT_X}</i></span><span class="wg-tok-b">${fmt(c.need ?? 0)}</span></div>`}` : '';
+  // In the round, the left panel's numbers are spotlit (the dim is the spot's shadow) and a token carries the number the
+  // bet is made from into it.
+  const mk = MAKES[c.id];
+  const fx = mid ? `<div class="wg-spot" aria-hidden="true"></div>${leaving || !mk ? '' : `<div class="wg-tok" data-from="${mk.from}" aria-hidden="true"><span class="wg-tok-a">${mk.plus ? '+' : ''}${fmt(c.base ?? 0)}<i>${mk.x}</i></span><span class="wg-tok-b">${fmt(c.need ?? 0)}</span></div>`}` : '';
+  const stake = wagerStake(c);
   return `<div class="overlay wager-overlay wg-offer-ov ${mid ? 'wg-mid-ov' : ''} ${leaving ? 'wg-leaving' : ''}" style="--k:${k()};--el:${-Math.round(el)}ms">${fx}<div class="sheet wager wg-offer ${mid ? 'wg-mid' : ''} ${leaving ? 'wg-sink' : mid ? 'wg-unroll' : 'wg-rise'}" role="dialog" aria-modal="true" aria-labelledby="wg-title" aria-describedby="wg-bet">
     <div class="wg-head">
       <div class="wg-por">${glimImg('open', 'wg-p', 'Glim, the Moon’s actuary')}</div>
       <div class="wg-words">
-        <div class="wg-lbl">${mid ? 'Glim · a wager' : 'Glim · before the deal'}</div>
+        <div class="wg-lbl">${def.at === 'pay' ? 'Glim · the round is paid' : mid ? 'Glim · a wager' : 'Glim · before the deal'}</div>
         <h2 id="wg-title">${def.name}</h2>
         <p class="wg-bet" id="wg-bet">${wagerBet(def, c.hour, c)}${mid ? '' : ' Your hand turns over when you answer.'}</p>
       </div>
     </div>
     <div class="wg-terms">
-      <div class="wg-term"><span class="k">If you win</span><span class="v win">${money(wagerPay(def))} ${oddsBadge(def.odds)}</span></div>
-      <div class="wg-term"><span class="k">If you lose</span><span class="v lose">Tithe at dawn +${money(WAGER_STAKE)} <small>(${money(tithe)} → ${money(tithe + WAGER_STAKE)})</small></span></div>
+      <div class="wg-term"><span class="k">If you win</span><span class="v win">${money(wagerPay(def, c))} ${oddsBadge(def.odds)}${def.at === 'pay' ? ' <small>the round’s pay again</small>' : ''}</span></div>
+      <div class="wg-term"><span class="k">If you lose</span><span class="v lose">Tithe at dawn +${money(stake)} <small>(${money(tithe)} → ${money(tithe + stake)})</small></span></div>
     </div>
     <div class="wg-btns">
       <button class="btn primary" data-act="wager-take" ${hold ? 'disabled' : ''}>Take it ${S.ui.kbdHints ? kbd('Enter') : ''}</button>
@@ -208,7 +226,7 @@ export function wagerSlip(r: RunState): string {
   const what = c.state === 'won' ? 'won' : c.state === 'lost' ? 'missed: tonight’s tithe went up $3' : 'riding';
   return `<div class="wg-slip wg-${c.state} ${printing ? 'wg-printing' : ''} ${stamping ? 'wg-stamping' : ''}" data-tip="wager:${c.id}:${c.hour}:${c.state}" tabindex="-1"
       role="status" aria-label="Glim’s wager, ${def.name}: ${what}" style="--k:${k()};--el:${-Math.round(el)}ms">
-    <span class="wg-paper">${glimImg('open', 'wg-ico')}<span class="wg-st">${def.name} · ${wagerSlipWords(def, c)}</span><b>+${money(wagerPay(def))}</b>${c.state === 'won' ? '<i class="wg-tick" aria-hidden="true">✓</i>' : ''}</span>
+    <span class="wg-paper">${glimImg('open', 'wg-ico')}<span class="wg-st">${def.name} · ${wagerSlipWords(def, c)}</span><b>+${money(wagerPay(def, c))}</b>${c.state === 'won' ? '<i class="wg-tick" aria-hidden="true">✓</i>' : ''}</span>
     ${c.state === 'lost' ? '<span class="wg-missed" aria-hidden="true">Missed</span>' : ''}
   </div>`;
 }
@@ -219,11 +237,10 @@ export function wagerTitheMark(r: RunState): { cls: string; style: string; note:
   if (!c) return { cls: '', style: '', note: '' };
   const key = keyOf(r);
   const fresh = !!miss && miss.key === key && motion() !== 'off' && since(miss.t0) < (STAMP_MS + POP_MS + 100) * k();
-  const n = r.wager!.tithe[r.night] / WAGER_STAKE;
   return {
     cls: `wg-raised ${fresh ? 'wg-pop' : ''}`,
     style: fresh ? `--k:${k()};--el:${-Math.round(since(miss!.t0))}ms` : '',
-    note: `. Glim’s wager${n > 1 ? 's' : ''} lost tonight: +$${r.wager!.tithe[r.night]}`,
+    note: `. Lost to Glim tonight: +$${r.wager!.tithe[r.night]}`,
   };
 }
 
@@ -243,7 +260,7 @@ export function wagerCard(r: RunState): string {
     <div class="wg-por big">${glimImg('open', 'wg-p wg-p1', '')}${glimImg(won ? 'sour' : 'glad', 'wg-p wg-p2', won ? 'Glim, soured' : 'Glim, pleased')}</div>
     <div class="wg-words">
       <div class="wg-lbl" id="wg-card-title">${def.name} · ${won ? 'you won' : 'you lost'}</div>
-      ${won ? `<div class="wg-big win">+${money(wagerPay(def))}</div>` : `<div class="wg-big lose">Tithe ${money(w.was ?? 0)} → ${money(w.now ?? 0)}</div>`}
+      ${won ? `<div class="wg-big win">+${money(wagerPay(def, w))}</div>` : `<div class="wg-big lose">Tithe ${money(w.was ?? 0)} → ${money(w.now ?? 0)}</div>`}
       <p class="wg-say">“${won ? def.sayWin : def.sayLose}”</p>
       <div class="wg-btns"><button class="btn primary" data-act="wager-receipt">To the receipt ${S.ui.kbdHints ? '<kbd>Enter</kbd>' : ''}</button></div>
     </div>
@@ -280,9 +297,9 @@ export function wagerInfoHtml(id: string, hour: number, state: string, run?: Run
   if (!def) return null;
   const c = run?.wager?.cur?.id === id ? run.wager.cur : null;
   const now = state === 'won' ? '<p class="small"><b>Won.</b> It pays with the round.</p>'
-    : state === 'lost' ? `<p class="small"><b>Missed.</b> Tonight’s tithe went up $${WAGER_STAKE}.</p>`
+    : state === 'lost' ? `<p class="small"><b>Missed.</b> Tonight’s tithe went up $${wagerStake(c)}.</p>`
     : '<p class="small">Riding on this round.</p>';
-  return `<div class="info"><b>${def.name}</b> <small>Glim’s wager · ${ODDS_WORD[def.odds]} odds</small><p>${wagerBet(def, hour, c)} Win: +$${wagerPay(def)} with the round’s pay. Lose: tonight’s tithe +$${WAGER_STAKE}, ${def.loseWhen}.</p>${now}</div>`;
+  return `<div class="info"><b>${def.name}</b> <small>Glim’s wager · ${ODDS_WORD[def.odds]} odds</small><p>${wagerBet(def, hour, c)} Win: +$${wagerPay(def, c)} with the round’s pay. Lose: tonight’s tithe +$${wagerStake(c)}, ${def.loseWhen}.</p>${now}</div>`;
 }
 
 /** While a wager that a Burn loses is riding (Cold Hands), the Burn button says so: its name, or null. */
@@ -314,10 +331,13 @@ export function placeWagerFx(): void {
   const tok = ov.querySelector<HTMLElement>('.wg-tok');
   const to = ov.querySelector('.wg-need');
   if (!tok || !to) return;
-  // From: the "+N" on the scale (compact stage), or the number in "this Loom scores N"; else the middle of the spot.
+  // From: the debt on the scale (Let It Ride); or the Loom's score, "+N" on the scale (compact stage) or the number in
+  // "this Loom scores N"; else the middle of the spot.
   let from: DOMRect | null = null;
+  const debt = document.querySelector('.panel.left .ledger .target');
+  if (tok.dataset.from === 'debt' && shown(debt)) from = debt.getBoundingClientRect();
   const gain = document.getElementById('ledgerGain');
-  if (shown(gain) && gain.textContent?.trim()) from = gain.getBoundingClientRect();
+  if (!from && shown(gain) && gain.textContent?.trim()) from = gain.getBoundingClientRect();
   const total = document.getElementById('cmTotal');
   if (!from && shown(total)) {
     const txt = [...total.childNodes].find((n) => n.nodeType === Node.TEXT_NODE && n.textContent?.trim());
