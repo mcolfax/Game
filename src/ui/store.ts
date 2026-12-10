@@ -42,6 +42,8 @@ export const S = {
     marks: false,
     /** Keyboard hints (key badges, shortcut lines). Only offered where a keyboard exists (see input.ts). */
     kbdHints: true,
+    /** Glim's wagers (for now, the Toss before the Collector). Off: Glim never makes an offer. */
+    wagers: true,
     /** Controller: swap the X and Y buttons (Tally / Burn), for a pad whose layout arrives reversed. */
     swapXY: false,
     /** Inspecting tiles: hover or press-and-hold, or tap once to read and again to use. */
@@ -119,6 +121,7 @@ try {
   if (s.font === 'normal' || s.font === 'plain') S.ui.font = s.font;
   if (typeof s.marks === 'boolean') S.ui.marks = s.marks;
   if (typeof s.kbdHints === 'boolean') S.ui.kbdHints = s.kbdHints;
+  if (typeof s.wagers === 'boolean') S.ui.wagers = s.wagers;
   if (typeof s.swapXY === 'boolean') S.ui.swapXY = s.swapXY;
   if (typeof s.reports === 'boolean') S.ui.reports = s.reports;
   if (s.inspect === 'hover' || s.inspect === 'tap') S.ui.inspect = s.inspect;
@@ -126,5 +129,5 @@ try {
 } catch { /* storage unavailable */ }
 
 export function saveSettings() {
-  try { localStorage.setItem(SETTINGS_KEY, JSON.stringify({ speed: S.ui.speed, muted: S.ui.muted, music: S.ui.music, shake: S.ui.shake, fx: S.ui.fx, colorMode: S.ui.colorMode, portrait: S.ui.portrait, textSize: S.ui.textSize, contrast: S.ui.contrast, crisp: S.ui.crisp, font: S.ui.font, marks: S.ui.marks, kbdHints: S.ui.kbdHints, swapXY: S.ui.swapXY, inspect: S.ui.inspect, reports: S.ui.reports })); } catch { /* ignore */ }
+  try { localStorage.setItem(SETTINGS_KEY, JSON.stringify({ speed: S.ui.speed, muted: S.ui.muted, music: S.ui.music, shake: S.ui.shake, fx: S.ui.fx, colorMode: S.ui.colorMode, portrait: S.ui.portrait, textSize: S.ui.textSize, contrast: S.ui.contrast, crisp: S.ui.crisp, font: S.ui.font, marks: S.ui.marks, kbdHints: S.ui.kbdHints, wagers: S.ui.wagers, swapXY: S.ui.swapXY, inspect: S.ui.inspect, reports: S.ui.reports })); } catch { /* ignore */ }
 }

@@ -343,7 +343,12 @@ export interface RunState {
   marketTags: string[];
   /** Challenge run id (see challenges.ts), if this is one. */
   challenge?: string;
+  /** Glim's Toss (see toss.ts): the Nights it turned up on, and how each was answered. Absent until the first one. */
+  toss?: { nights: number[]; calls: Record<number, TossCall> };
 }
+
+/** How a Toss was answered: the coin's face, or 'pass' for "Not tonight". */
+export type TossCall = 'heads' | 'tails' | 'pass';
 
 /** One hour of the run as it was played, for the end-of-run chart. */
 export interface HourLog { night: number; hour: number; target: number; score: number; tallies: number[]; bossId?: string; paid: boolean; skipped?: boolean }

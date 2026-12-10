@@ -28,6 +28,8 @@ import { randomSeedText } from './game/rng';
 import { dailyKey, dailySeed, dailyLocked } from './game/daily';
 import { evaluateAchievements, type AchDef } from './game/achievements';
 import { practiceTarget, beginPractice } from './game/practice';
+import { flipToss, passToss, tossStakes } from './game/toss';
+import { closeToss, skipToss, startToss, tossFlying } from './ui/toss';
 import { saveProfile, saveRun, loadRun, clearRun, recordRunEnd, markSeen, noteProgress, defaultProfile, checkProfileUnlocks, type UnlockNote } from './game/profile';
 import { lockedContent, isUnlocked, KIND_LABEL } from './game/unlocks';
 import { sfx, setMuted, preloadMusic, startMusic, ensureAudio, stopMusic, setMood, duckMusic, musicState, soundTest } from './ui/audio';
@@ -270,6 +272,7 @@ function setOption(key: string, val: string): void {
     case 'crisp': S.ui.crisp = val === 'on'; refitStage(); break;
     case 'marks': S.ui.marks = val === 'on'; break;
     case 'kbdHints': S.ui.kbdHints = val === 'on'; break;
+    case 'wagers': S.ui.wagers = val === 'on'; break;
     case 'reports': S.ui.reports = val === 'on'; break;
     case 'swapXY': S.ui.swapXY = val === 'on'; break;
     case 'inspect': if (val === 'hover' || val === 'tap') { S.ui.inspect = val; inspected = ''; hideTip(); } break;
@@ -1367,6 +1370,19 @@ function act(name: string, el: HTMLElement, e: Event) {
       break;
     }
     case 'pack-skip-anim': skipReveal(); render(); break;
+    // ---- Glim's Toss (game/toss.ts, ui/toss.ts)
+    case 'toss-flip': {
+      if (!r || tossFlying()) break;
+      const stakes = tossStakes(r);
+      const face = flipToss(r);
+      if (!face) break;
+      startToss(r, face, stakes, render);
+      render();
+      break;
+    }
+    case 'toss-pass': if (r && passToss(r)) { sfx.select(); render(); } break;
+    case 'toss-skip': skipToss(); render(); break;
+    case 'toss-done': if (!tossFlying()) { closeToss(); sfx.select(); render(); } break;
     case 'pack-skip': if (r) { S.ui.packOpt = -1; closePack(r); merchantSay('packSkip'); resetFortuneUi(); tutEvent('pack'); render(); } break;
     case 'leave': {
       if (!r || wipeBusy() || leaving) break;
@@ -1558,6 +1574,14 @@ window.addEventListener('keydown', (e) => {
     S.ui.selected = [];
     sfx.select();
     render();
+    return;
+  }
+  // Glim's Toss: Enter flips (or skips the flip, or goes back to the market), Esc says "Not tonight" (or the same).
+  if ((e.key === 'Enter' || e.key === 'Escape') && !S.ui.modal && S.screen === 'game' && S.run?.phase === 'shop' && document.querySelector('#app .toss-overlay')) {
+    e.preventDefault();
+    // (The offer's buttons stay in the page, disabled, under the result: look for the result's button first.)
+    const btn = tossFlying() ? $<HTMLElement>('[data-act="toss-skip"]') : $<HTMLElement>('[data-act="toss-done"]') ?? $<HTMLElement>(e.key === 'Enter' ? '[data-act="toss-flip"]' : '[data-act="toss-pass"]');
+    btn?.click();
     return;
   }
   // Desktop app: Esc with nothing open leaves fullscreen (then the window closes like any other); F11 toggles it.

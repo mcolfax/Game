@@ -22,6 +22,7 @@ import { CHARTER_BY_ID } from '../game/charters';
 import { charterChips, tagChips, charterInfoHtml, spiritTileInfo } from './components';
 import { artImg, artIcon, artUrl, collectorPic } from './art';
 import { revealState, revealVars, revealBitsHtml } from './pack-reveal';
+import { tossOverlay, tossShowing, tossTitheMark } from './toss';
 import { TAG_BY_ID } from '../game/tags';
 import { tileHtml, trinketInfoHtml, trinketSlotHtml, spiritInfoHtml, ENH_INFO, SUIT_NAME, tileName, g, fortuneInfoHtml } from './components';
 import { moonArt, moonPath, moonPhaseSvg, scaleHtml, type MoonMood } from './icons';
@@ -185,6 +186,10 @@ function pips(left: number, max: number, kind: 'tally' | 'burn', just: boolean, 
   return `<span class="pip-row" role="img" aria-label="${label}">${marks}${left <= 0 ? '<em class="pip-none">none left</em>' : ''}</span>`;
 }
 
+/** Tonight's tithe after Glim's Toss: a class for its colour, and a few words for its title. */
+const tossClass = (r: RunState): string => { const c = r.toss?.calls[r.night]; return c === 'heads' || c === 'tails' ? `toss-${c}` : ''; };
+const tossNote = (r: RunState): string => { const c = r.toss?.calls[r.night]; return c === 'heads' ? ". Glim's Toss came up heads: waived tonight" : c === 'tails' ? ". Glim's Toss came up tails: doubled tonight" : ''; };
+
 function leftPanel(r: RunState): string {
   const spent = S.ui.justSpent;
   S.ui.justSpent = ''; // the hop plays once, on the first draw after the spend
@@ -203,7 +208,7 @@ function leftPanel(r: RunState): string {
       <div title="Burns left: swap out tiles from your hand"><label>Burns</label><span class="pips">${pips(r.burnsLeft, r.burnsMax ?? r.burnsLeft, 'burn', spent === 'b')}</span><b class="c-burn">${r.burnsLeft}</b></div>
       <div class="money-row">
         <div title="Your gold"><label>Purse</label><b class="c-gold" id="gold">$${r.gold}</b></div>
-        <div class="tithe-cell ${r.gold < titheFor(r, r.night) ? 'short' : ''}" title="Paid to the Moon at dawn, after the Collector's round${r.gold < titheFor(r, r.night) ? '. Your purse cannot cover it yet.' : ''}"><label>Tithe</label><b>$${titheFor(r, r.night)}</b></div>
+        <div class="tithe-cell ${r.gold < titheFor(r, r.night) ? 'short' : ''} ${tossClass(r)}" title="Paid to the Moon at dawn, after the Collector's round${tossNote(r)}${r.gold < titheFor(r, r.night) ? '. Your purse cannot cover it yet.' : ''}"><label>Tithe</label><b>$${titheFor(r, r.night)}</b></div>
       </div>
     </div>
     ${fortuneTray(r)}
@@ -276,7 +281,7 @@ function tonightCard(r: RunState): string {
     <h4>Tonight <small>Night ${r.night}</small></h4>
     <ol class="tn-rounds">${rows}</ol>
     ${r.tutorial ? '' : `<p class="tn-boss-desc">${boss.desc}</p>
-    <div class="tn-tithe"><span>Tithe at dawn</span><b>$${titheFor(r, r.night)}</b></div>`}
+    <div class="tn-tithe ${tossClass(r)}" ${tossNote(r) ? `title="${tossNote(r).slice(2)}"` : ''}><span>Tithe at dawn</span><b>$${titheFor(r, r.night)}</b></div>`}
   </section>`;
 }
 
@@ -431,10 +436,11 @@ function rewardOverlay(r: RunState): string {
   for (const l of rw.lines) rows.push(tallyRow('', l.label, l.amount, '+$', next()));
   rows.push(tallyRow('tot', 'Earned', rw.total, '+$', next()));
   rows.push(tallyRow('rc-purse', 'In your purse', after, '$', next()));
+  const call = r.hour === 2 && !reck ? r.toss?.calls[r.night] : undefined; // Glim's Toss, tonight
   if (rw.tithe) {
-    rows.push(tallyRow('tithe', "The Moon's tithe", rw.tithe, '−$', next()));
+    rows.push(tallyRow('tithe', call === 'tails' ? "The Moon's tithe, doubled" : "The Moon's tithe", rw.tithe, '−$', next()));
     rows.push(after < rw.tithe ? tallyRow('short', 'You cannot cover it', rw.tithe - after, '$', next(), ' short') : tallyRow('left', 'You will have left', after - rw.tithe, '$', next()));
-  }
+  } else if (call === 'heads') rows.push(tallyRow('tithe waived', "The Moon's tithe, waived", 0, '−$', next()));
   // The receipt's stamp lands after the last line has printed.
   const stampAt = at + 120;
   at += 300;
@@ -456,7 +462,7 @@ function rewardOverlay(r: RunState): string {
       <ul class="tally">${rows.join('')}</ul>
       <div class="rc-stamp ${short ? 'short' : ''}" aria-hidden="true">${short ? 'Short' : 'Paid'}</div>
     </div>
-    <button class="btn primary big" data-act="collect">${reck && r.hour === 2 ? 'Collect Your Dawn' : rw.tithe ? (after < rw.tithe ? 'Face the Moon' : 'Pay the Tithe') : 'To the Night Market'}</button>
+    <button class="btn primary big" data-act="collect">${reck && r.hour === 2 ? 'Collect Your Dawn' : rw.tithe ? (after < rw.tithe ? 'Face the Moon' : 'Pay the Tithe') : call === 'heads' ? 'Greet the Dawn' : 'To the Night Market'}</button>
   </div></div>`;
 }
 
@@ -733,7 +739,7 @@ export function shopView(r: RunState): string {
             <button class="btn" data-act="bag">Bag (${r.bag.length})</button>
           </div>
           <div class="mkt-notes">
-            ${r.reckoning ? '' : `<div><span>Tithe at dawn</span><b>$${titheFor(r, r.night)}</b></div>`}
+            ${r.reckoning ? '' : (() => { const m = tossTitheMark(r); return `<div class="mkt-tithe ${m.cls}"><span>Tithe at dawn</span><b style="${m.style}">${m.icon}$${titheFor(r, r.night)}</b></div>`; })()}
             ${boss ? `<div class="boss-warn"><span class="bw-head">${collectorPic(boss.id, g(boss.glyph))}<span class="bw-name">${boss.name}</span></span><small>${boss.desc}</small></div>` : ''}
             ${r.marketTags.length ? `<div class="market-tags"><span>Tags in play</span>${tagChips(r.marketTags)}</div>` : ''}
           </div>
@@ -747,7 +753,7 @@ export function shopView(r: RunState): string {
         </div>
       </div>
     </div>
-    ${r.pack ? packOverlay(r) : ''}
+    ${r.pack ? packOverlay(r) : tossShowing(r) ? tossOverlay(r) : ''}
   </div>`;
 }
 

@@ -76,9 +76,25 @@ The starting bag has 27 tiles: Coins, Moons and Knots numbered 1–9. Echo needs
 
 ### Economy and the Tithe
 - Round payouts: $3 / $4 / $6, plus $1 per unused Tally, plus interest of $1 per $5 held (max $5).
-- **Tithe** due after each Collector: $4, 6, 8, 11, 14, 17, 21, 25. If you can't pay, the run ends.
+- **Tithe** due after each Collector: $4, 6, 8, 10, 11, 12, 14, 16 (lowered from Night 4 on in v0.13.8). If you can't pay, the run ends.
 - This is the CloverPit tension: interest rewards saving, the tithe punishes broke builds, and the market
   tempts you to spend.
+
+### Glim's Toss
+Glim, the Moon's actuary, keeps the book on wagers (portraits in `src/assets/art/glim/`). One wager is in the game so far,
+the **Toss** (rules in `src/game/toss.ts`, screen in `src/ui/toss.ts`). On about one Night in four, at most twice a run, and
+never on Night 1 or the last Night (nor in tutorials, practice fights, Endless or the Reckoning), Glim waits in the Night
+Market before the Collector with a two-sided coin: heads is the Moon, tails is Glim. One flip at even odds: heads waives
+tonight's tithe, tails doubles it. "Not tonight" turns it down. The offer shows tonight's tithe both ways and the purse.
+
+- Whether Glim turns up and how the coin lands both come from the seed, each on its own stream: a Toss never changes the
+  shop, the bag or the Collector, and reloading never changes the coin. The tithe changes in `titheFor()`, so every
+  "Tithe at dawn" follows the call (in the result's colour, with the coin's face beside it in the market).
+- The flip: the coin goes up turning over five times and lands with a bounce, Glim's face changes (sour on heads, glad on
+  tails) and the tithe card stamps WAIVED or DOUBLED. A click, a tap, Enter or a controller's A skips it; Game speed
+  quickens it; Reduced motion fades it in place; Off shows the result at once.
+- Settings › Game › Glim's wagers turns the offers off.
+- The design is the "Wagers: how it all works" canvas (see `docs/artifacts.md`): UX pick 6B, animation 6B·A.
 
 ### Night Market (shop)
 Wilbur Fizzlebottom keeps the stall: a pompous, impeccably dressed gentleman inventor whose every invention has failed, the grandest being a homemade rocket that reached the Moon and crashed. The Moon keeps the wreck as collateral and he sells it off as "ancient trinkets". He greets you on arrival, reacts to what you buy, sell, erase and reroll, grumbles when you cannot pay, and chats if you poke his portrait (lines in `src/ui/merchant-talk.ts`, art in `src/assets/art/merchant/`). He goes quiet in the Reckoning, where the Moon speaks instead.

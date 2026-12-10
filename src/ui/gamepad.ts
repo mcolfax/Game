@@ -12,8 +12,8 @@
 import { S } from './store';
 import { sfx } from './audio';
 
-// (The pack reveal's skip layer covers the whole window while it plays; it is not a button to land the highlight on.)
-const FOCUSABLE = '[data-act]:not([disabled]):not(.overlay):not([data-act="close-bg"]):not(.pk-skipper)';
+// (The pack reveal's and the Toss's skip layers cover the whole window while they play; they are not buttons to land the highlight on.)
+const FOCUSABLE = '[data-act]:not([disabled]):not(.overlay):not([data-act="close-bg"]):not(.pk-skipper):not(.ts-skipper)';
 const STICK = 0.5;
 const REPEAT_DELAY = 320;
 const REPEAT_RATE = 110;
@@ -175,8 +175,8 @@ function watchA(down: boolean, now: number): void {
 
 function press(): void {
   const el = current();
-  // While a booster pack is opening, A skips the show (a click anywhere does, for the mouse).
-  const skip = document.querySelector<HTMLElement>('.pk-skipper');
+  // While a booster pack is opening or Glim's coin is in the air, A skips the show (a click anywhere does, for the mouse).
+  const skip = document.querySelector<HTMLElement>('.pk-skipper, .ts-skipper');
   if (skip && visible(skip)) { skip.click(); return; }
   // A market card that is already picked: A again goes straight to its Buy / Open button instead of closing the details.
   if (el?.classList.contains('ware') && el.closest('.ware-slot.open')) {

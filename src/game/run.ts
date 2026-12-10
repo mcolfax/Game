@@ -12,6 +12,7 @@ import { SEAL_IDS, SEALS } from './seals';
 import { CHARTER_BY_ID, charterPool } from './charters';
 import { TAGS, TAG_BY_ID } from './tags';
 import { CHALLENGE_BY_ID, challengeOf } from './challenges';
+import { rollToss } from './toss';
 
 export const RUN_VERSION = 3;
 
@@ -248,9 +249,17 @@ export function targetFor(run: RunState, night: number, hour: number): number {
   return Math.round(raw / step) * step;
 }
 
-export function titheFor(run: RunState, night: number): number {
+/** A Night's tithe before Glim's Toss. */
+export function baseTithe(run: RunState, night: number): number {
   const base = night <= NIGHTS ? TITHES[night - 1] : TITHES[NIGHTS - 1] + 5 * (night - NIGHTS);
   return Math.round(base * run.mods.titheMult) + run.mods.titheAdd;
+}
+
+/** A Night's tithe: waived if Glim's Toss came up heads that Night, doubled if tails (see toss.ts). */
+export function titheFor(run: RunState, night: number): number {
+  const t = baseTithe(run, night);
+  const call = run.toss?.calls[night];
+  return call === 'heads' ? 0 : call === 'tails' ? 2 * t : t;
 }
 
 export function price(run: RunState, base: number): number {
@@ -519,10 +528,11 @@ export function collectReward(run: RunState): void {
   if (run.reward.lines.some((l) => l.label.startsWith('Ledger Tag'))) run.tags = run.tags.filter((t) => t !== 'interest');
   run.gold += run.reward.total;
   run.stats.goldEarned += run.reward.total;
-  if (run.reward.tithe > 0) {
+  // Dawn after the Collector, even when Glim's Toss waived the tithe.
+  if (run.hour === 2 && !run.reckoning) {
     if (run.gold < run.reward.tithe) {
       run.phase = 'gameover';
-      run.gameOverReason = `You could not pay the Moon's tithe of $${run.reward.tithe}.`;
+      run.gameOverReason = `You could not pay the Moon's tithe of $${run.reward.tithe}${run.toss?.calls[run.night] === 'tails' ? ", doubled by Glim's Toss" : ''}.`;
       run.stats.death = `You had $${run.gold} after the round's pay, $${run.reward.tithe - run.gold} short of the tithe. Each night's tithe grows, so keep some gold back in the Night Market.`;
       return;
     }
@@ -594,6 +604,8 @@ function openShop(run: RunState) {
   }
   run.eraserUsed = false;
   run.shop = rollShop(run);
+  // Before the Collector, Glim may turn up with the Toss (its own seed stream, so the shop above is unchanged).
+  rollToss(run);
   if (run.marketTags.includes('coupon')) {
     for (const kind of ['trinket', 'spirit'] as const) {
       const it = run.shop.find((s) => s.kind === kind);
