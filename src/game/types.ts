@@ -350,20 +350,22 @@ export interface RunState {
   /** Glim's Toss (see toss.ts): the Nights it turned up on, and how each was answered. Absent until the first one. */
   toss?: { nights: number[]; calls: Record<number, TossCall> };
   /** Glim's wagers (see wagers.ts): this round's post (or the last round's, until the next round starts), and what
-   *  lost wagers have added to each Night's tithe. Absent until the first post. */
-  wager?: { cur: WagerPost | null; tithe: Record<number, number> };
+   *  lost wagers have added to each Night's tithe, and how many Second Winds have been taken this run (each costs more).
+   *  Absent until the first post. */
+  wager?: { cur: WagerPost | null; tithe: Record<number, number>; winds?: number };
   /** The player turned Glim's offers off in Settings: no wagers are posted. */
   wagersOff?: boolean;
 }
 
 /** Glim's wagers so far (see wagers.ts). */
-export type WagerId = 'oneAndDone' | 'coldHands' | 'callYourShot' | 'letItRide';
+export type WagerId = 'oneAndDone' | 'coldHands' | 'callYourShot' | 'letItRide' | 'secondWind';
 
 /**
  * A wager Glim posted for one round, and where it stands. A wager offered during the round is 'waiting' until its moment
  * comes. `need` and `base` are the numbers an in-round bet was made on (Call Your Shot: the Tally it needs, and what the
  * Loom showed; Let It Ride: half the debt, and the debt). `pay` and `stake` are set when a bet's win and loss are not the
- * usual ones (Let It Ride: the round's pay, both ways). `was` and `now` are tonight's tithe either side of a loss.
+ * usual ones (Let It Ride: the round's pay, both ways; Second Wind: no pay, and its price). `was` and `now` are tonight's
+ * tithe either side of a loss (or, for Second Wind, of taking it).
  */
 export interface WagerPost {
   id: WagerId; night: number; hour: number;

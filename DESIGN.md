@@ -83,7 +83,9 @@ The starting bag has 27 tiles: Coins, Moons and Knots numbered 1–9. Echo needs
 ### Glim's wagers
 Glim, the Moon's actuary, keeps the book on wagers (portraits in `src/assets/art/glim/`). In the game so far: four side
 bets on a round, **One and Done** and **Cold Hands** (offered before the deal), **Call Your Shot** (offered during the
-round) and **Let It Ride** (offered on the Tally that pays the round), and the **Toss** before the Collector. Settings › Game › Glim's wagers turns all of Glim's offers off. The design is the "Wagers: how it all works" canvas (see `docs/artifacts.md`).
+round) and **Let It Ride** (offered on the Tally that pays the round); **Second Wind**, posted the same way but a Tally
+bought on credit rather than a bet (offered on the last Tally when it leaves the round unpaid); and the **Toss** before
+the Collector. Settings › Game › Glim's wagers turns all of Glim's offers off. The design is the "Wagers: how it all works" canvas (see `docs/artifacts.md`).
 
 #### One and Done
 Rules in `src/game/wagers.ts`, screen in `src/ui/wager.ts`. Before the deal, Glim bets you cannot clear the round with your
@@ -96,11 +98,12 @@ These rules hold for every wager of Glim's, and later ones will keep them:
   bag, the shop or the Collector, and reloading never changes it.
 - Never the same kind twice running: Midnight never posts Dusk's kind, whether Dusk's was taken, passed or never offered
   (the Collector posts none, so the next Dusk is free again).
-- A kind that cannot be lost in a round is not posted in it: Cold Hands needs a Burn to spend.
+- A kind that cannot be lost in a round is not posted in it: Cold Hands needs a Burn to spend. Second Wind is not
+  posted once its price ladder is used up.
 - A wager offered during the round waits for its moment, and is only offered if it comes. Skipping the round, or never
   reaching the moment, passes it by.
 - The offer holds the round until it is answered, Take or Pass (Enter or Esc, a controller's A or B). There is no timer.
-  (Let It Ride's holds a paid round open: the receipt waits for the answer.)
+  (Let It Ride's holds a paid round open: the receipt waits for the answer. Second Wind's holds a lost round open.)
   The opening hand waits face down under it, so a "before the deal" wager is made blind; nothing you have seen is hidden,
   and the bag stays open. Placing, Burning, Tallying, Fortunes and Skip all wait for the answer.
 - Odds words are set by the payout: Short $3, Fair $6, Long $9. A lost wager's stake is $3 on tonight's tithe. Let It
@@ -160,6 +163,27 @@ into the bet as "×½", turning into Glim's number; the win term adds "the round
 "Let It Ride · 2,250+"; the scale stays paid (no second PAID stamp, and it breaks only if this Tally takes the round past
 1.6× for the first time); and the projection under Chips × Mult measures against Glim's number ("makes Glim's number ✓",
 or "22% of Glim's 2,250") in place of the debt. Its Tally ends the round either way, with Glim's card, then the receipt.
+
+#### Second Wind
+Not a bet but a Tally bought on credit, posted in the rhythm like the others, so it is a safety net the player knows is
+coming rather than one they always have: while it waits, a "+1" from Glim sits beside the Tallies (hover it for the
+terms). When the last Tally leaves the round unpaid, with tiles still in hand (not when the bag has run dry), the round
+is held open and Glim offers one more Tally. Take it: the price goes on tonight's tithe at once, and the round plays on
+with one Tally; if that falls short too, the run ends. Lose the round (Pass): the round is lost, as it would have been.
+One a round. The price climbs with each one taken in the run and never resets: $3, $5, $8, $12, $17; past the fifth,
+Glim stops posting it. Like every wager, never on the Collector's round, and Glim's Toss doubles or waives its price
+with the rest of the tithe. Turning Glim's offers off with its box up leaves the box up (passing it would end the run
+behind the menu).
+
+On screen: 2A·B's in-round box (the left panel spotlit, the box unrolling) with no number flying in, labelled "Glim · out
+of Tallies". The terms read "If you take it: One more Tally" and "It costs: Tithe at dawn +$3 ($6 → $9)", with the price
+ladder under them ("The price climbs": the ones taken this run struck through, this one ringed). "Lose the round" stands
+in place of Pass, and both buttons wait for the box to open (0.9s), so a stray Enter or Esc does nothing. Taken, it is
+settled at once (that is what the price is): the tithe ticks up in red, the slip reads "Second Wind · Tithe +$3" with no
+MISSED stamp, and when the round pays there is no card from Glim, only the red "Tithe +$3" line on the receipt.
+
+Balance: `npx tsx scripts/wind-probe.ts [runs] [satchel] [debts]` plays the same seeds with Glim's offers off, and on
+with the bot taking every Second Wind (and passing every other wager), the worst case the ideas page asked for.
 
 #### The Toss
 Rules in `src/game/toss.ts`, screen in `src/ui/toss.ts`. On about one Night in four, at most twice a run, and

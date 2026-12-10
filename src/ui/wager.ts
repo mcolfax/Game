@@ -5,7 +5,9 @@
 //    In the round (2A·B): the number the bet is made from is spotlit and swells, the box unrolls over the Loom, and the
 //    number flies into the bet, turning into the number to beat on the way: the Loom's score ×1.5 (Call Your Shot), or
 //    the debt ×½ (Let It Ride, on the Tally that pays the round). Take is held until the box is open, so an Enter meant
-//    for a Tally does not take the bet.
+//    for a Tally does not take the bet. Second Wind's box comes on the last Tally when it leaves the round unpaid: one
+//    more Tally for a price on the tithe, with the run's price ladder under it, and "Lose the round" in place of Pass.
+//    While it waits, a "+1" from Glim sits beside the Tallies, so the player knows the safety net is there.
 // 2. The slip (4A·B): a taken wager prints into the Skip row as a paper slip. A miss stamps it MISSED and greys it,
 //    and tonight's tithe ticks up in red on the left and in Tonight. A win puts a green tick on it. While a wager that
 //    a Burn loses is riding (Cold Hands), the Burn button's second line reads "loses wager" in red (burnLoses).
@@ -17,7 +19,7 @@
 // asks how far through its moment it is when drawn and CSS carries on from there (--el, a negative delay). --k scales
 // it all with the Game speed setting. Reduced motion fades in place; Off shows each end state at once.
 import type { RunState, WagerPost } from '../game/types';
-import { ODDS_WORD, WAGER_BY_ID, wagerBet, wagerNow, wagerOnOffer, wagerPay, wagerSlipWords, wagerStake } from '../game/wagers';
+import { ODDS_WORD, WAGER_BY_ID, WIND_PRICES, wagerBet, wagerNow, wagerOnOffer, wagerPay, wagerSlipWords, wagerStake, windPrice } from '../game/wagers';
 import { titheFor } from '../game/run';
 import { fmt } from '../game/scoring';
 import { stageScale } from './stage';
@@ -112,10 +114,11 @@ export function wagerBoxShowing(r: RunState): boolean {
   return !!answer && answer.key === keyOf(r) && motion() !== 'off' && since(answer.t0) < SINK_MS * k();
 }
 
-/** Glim's card is up in place of the receipt (the round paid and a wager was decided in it). */
+/** Glim's card is up in place of the receipt (the round paid and a wager was decided in it). A bought kind (Second
+ *  Wind) has no card: Glim had his moment when it was offered, and the receipt shows its price. */
 export function wagerCardShowing(r: RunState): boolean {
   const w = r.phase === 'reward' ? r.reward?.wager : undefined;
-  if (!w) return false;
+  if (!w || WAGER_BY_ID[w.id].bought) return false;
   return !(card && card.key === keyOf(r) && card.left > 0);
 }
 
@@ -194,22 +197,30 @@ export function wagerOverlay(r: RunState): string {
   const mk = MAKES[c.id];
   const fx = mid ? `<div class="wg-spot" aria-hidden="true"></div>${leaving || !mk ? '' : `<div class="wg-tok" data-from="${mk.from}" aria-hidden="true"><span class="wg-tok-a">${mk.plus ? '+' : ''}${fmt(c.base ?? 0)}<i>${mk.x}</i></span><span class="wg-tok-b">${fmt(c.need ?? 0)}</span></div>`}` : '';
   const stake = wagerStake(c);
+  const terms = def.bought
+    ? `<div class="wg-term"><span class="k">If you take it</span><span class="v win">One more Tally</span></div>
+      <div class="wg-term"><span class="k">It costs</span><span class="v lose">Tithe at dawn +${money(stake)} <small>(${money(tithe)} → ${money(tithe + stake)})</small></span></div>`
+    : `<div class="wg-term"><span class="k">If you win</span><span class="v win">${money(wagerPay(def, c))} ${oddsBadge(def.odds)}${def.at === 'pay' ? ' <small>the round’s pay again</small>' : ''}</span></div>
+      <div class="wg-term"><span class="k">If you lose</span><span class="v lose">Tithe at dawn +${money(stake)} <small>(${money(tithe)} → ${money(tithe + stake)})</small></span></div>`;
+  // Second Wind's price climbs each time it is taken in a run: the ladder, with the ones taken struck through.
+  const used = r.wager?.winds ?? 0;
+  const ladder = def.bought ? `<div class="wg-ladder"><span class="k">The price climbs</span>${WIND_PRICES.map((p, i) => `<span class="${i < used ? 'used' : i === used ? 'now' : ''}">${money(p)}</span>`).join('')}</div>` : '';
+  const label = def.at === 'short' ? 'Glim · out of Tallies' : def.at === 'pay' ? 'Glim · the round is paid' : mid ? 'Glim · a wager' : 'Glim · before the deal';
   return `<div class="overlay wager-overlay wg-offer-ov ${mid ? 'wg-mid-ov' : ''} ${leaving ? 'wg-leaving' : ''}" style="--k:${k()};--el:${-Math.round(el)}ms">${fx}<div class="sheet wager wg-offer ${mid ? 'wg-mid' : ''} ${leaving ? 'wg-sink' : mid ? 'wg-unroll' : 'wg-rise'}" role="dialog" aria-modal="true" aria-labelledby="wg-title" aria-describedby="wg-bet">
     <div class="wg-head">
       <div class="wg-por">${glimImg('open', 'wg-p', 'Glim, the Moon’s actuary')}</div>
       <div class="wg-words">
-        <div class="wg-lbl">${def.at === 'pay' ? 'Glim · the round is paid' : mid ? 'Glim · a wager' : 'Glim · before the deal'}</div>
+        <div class="wg-lbl">${label}</div>
         <h2 id="wg-title">${def.name}</h2>
         <p class="wg-bet" id="wg-bet">${wagerBet(def, c.hour, c)}${mid ? '' : ' Your hand turns over when you answer.'}</p>
       </div>
     </div>
     <div class="wg-terms">
-      <div class="wg-term"><span class="k">If you win</span><span class="v win">${money(wagerPay(def, c))} ${oddsBadge(def.odds)}${def.at === 'pay' ? ' <small>the round’s pay again</small>' : ''}</span></div>
-      <div class="wg-term"><span class="k">If you lose</span><span class="v lose">Tithe at dawn +${money(stake)} <small>(${money(tithe)} → ${money(tithe + stake)})</small></span></div>
-    </div>
+      ${terms}
+    </div>${ladder}
     <div class="wg-btns">
       <button class="btn primary" data-act="wager-take" ${hold ? 'disabled' : ''}>Take it ${S.ui.kbdHints ? kbd('Enter') : ''}</button>
-      <button class="btn" data-act="wager-pass" ${hold ? 'disabled' : ''}>Pass ${S.ui.kbdHints ? kbd('Esc') : ''}</button>
+      <button class="btn" data-act="wager-pass" ${hold ? 'disabled' : ''}>${def.at === 'short' ? 'Lose the round' : 'Pass'} ${S.ui.kbdHints ? kbd('Esc') : ''}</button>
     </div>
   </div></div>`;
 }
@@ -221,13 +232,16 @@ export function wagerSlip(r: RunState): string {
   const def = WAGER_BY_ID[c.id];
   const key = keyOf(r);
   const printing = !!answer && answer.key === key && answer.took && motion() !== 'off' && since(answer.t0) < (PRINT_AT + PRINT_MS + 100) * k();
-  const stamping = c.state === 'lost' && !!miss && miss.key === key && motion() !== 'off' && since(miss.t0) < (STAMP_MS + 200) * k();
+  // (a bought kind, Second Wind, is settled 'lost' the moment it is taken: that is its price, not a miss)
+  const missed = c.state === 'lost' && !def.bought;
+  const stamping = missed && !!miss && miss.key === key && motion() !== 'off' && since(miss.t0) < (STAMP_MS + 200) * k();
   const el = printing ? since(answer!.t0) : stamping ? since(miss!.t0) : 0;
-  const what = c.state === 'won' ? 'won' : c.state === 'lost' ? 'missed: tonight’s tithe went up $3' : 'riding';
-  return `<div class="wg-slip wg-${c.state} ${printing ? 'wg-printing' : ''} ${stamping ? 'wg-stamping' : ''}" data-tip="wager:${c.id}:${c.hour}:${c.state}" tabindex="-1"
-      role="status" aria-label="Glim’s wager, ${def.name}: ${what}" style="--k:${k()};--el:${-Math.round(el)}ms">
-    <span class="wg-paper">${glimImg('open', 'wg-ico')}<span class="wg-st">${def.name} · ${wagerSlipWords(def, c)}</span><b>+${money(wagerPay(def, c))}</b>${c.state === 'won' ? '<i class="wg-tick" aria-hidden="true">✓</i>' : ''}</span>
-    ${c.state === 'lost' ? '<span class="wg-missed" aria-hidden="true">Missed</span>' : ''}
+  const what = def.bought ? `one more Tally, tonight’s tithe went up $${wagerStake(c)}` : c.state === 'won' ? 'won' : missed ? `missed: tonight’s tithe went up $${wagerStake(c)}` : 'riding';
+  const amount = def.bought ? `<b class="wg-cost">Tithe +${money(wagerStake(c))}</b>` : `<b>+${money(wagerPay(def, c))}</b>`;
+  return `<div class="wg-slip ${def.bought ? 'wg-bought' : `wg-${c.state}`} ${printing ? 'wg-printing' : ''} ${stamping ? 'wg-stamping' : ''}" data-tip="wager:${c.id}:${c.hour}:${c.state}" tabindex="-1"
+      role="status" aria-label="Glim’s ${def.bought ? '' : 'wager, '}${def.name}: ${what}" style="--k:${k()};--el:${-Math.round(el)}ms">
+    <span class="wg-paper">${glimImg('open', 'wg-ico')}<span class="wg-st">${def.bought ? def.name : `${def.name} · ${wagerSlipWords(def, c)}`}</span>${amount}${c.state === 'won' ? '<i class="wg-tick" aria-hidden="true">✓</i>' : ''}</span>
+    ${missed ? '<span class="wg-missed" aria-hidden="true">Missed</span>' : ''}
   </div>`;
 }
 
@@ -296,10 +310,28 @@ export function wagerInfoHtml(id: string, hour: number, state: string, run?: Run
   const def = WAGER_BY_ID[id as keyof typeof WAGER_BY_ID];
   if (!def) return null;
   const c = run?.wager?.cur?.id === id ? run.wager.cur : null;
+  if (def.bought) {
+    // Second Wind: a Tally on credit, at the run's next price (or the price it was taken at).
+    const price = c?.stake ?? (run ? windPrice(run) : null) ?? WIND_PRICES[0];
+    const now = state === 'lost' ? `<p class="small"><b>Taken.</b> One more Tally; tonight’s tithe went up $${price}.</p>`
+      : `<p class="small">Posted this round: if your last Tally leaves ${HOUR_WORD[hour] ?? 'the round'} unpaid, Glim offers one more.</p>`;
+    return `<div class="info"><b>${def.name}</b> <small>Glim · a Tally on credit</small><p>When your last Tally leaves the round unpaid, Glim offers one more, for $${price} on tonight’s tithe. If it falls short too, the run ends. Each one taken this run costs more: ${WIND_PRICES.map((p) => `$${p}`).join(', ')}.</p>${now}</div>`;
+  }
   const now = state === 'won' ? '<p class="small"><b>Won.</b> It pays with the round.</p>'
     : state === 'lost' ? `<p class="small"><b>Missed.</b> Tonight’s tithe went up $${wagerStake(c)}.</p>`
     : '<p class="small">Riding on this round.</p>';
   return `<div class="info"><b>${def.name}</b> <small>Glim’s wager · ${ODDS_WORD[def.odds]} odds</small><p>${wagerBet(def, hour, c)} Win: +$${wagerPay(def, c)} with the round’s pay. Lose: tonight’s tithe +$${wagerStake(c)}, ${def.loseWhen}.</p>${now}</div>`;
+}
+
+const HOUR_WORD = ['Dusk', 'Midnight'];
+
+/** While Second Wind is posted and waiting, beside the Tallies: a "+1" from Glim, so the player knows one more Tally
+ *  can be had if the last one falls short (hover for the terms). Empty otherwise. */
+export function windMark(r: RunState): string {
+  const c = wagerNow(r);
+  if (r.phase !== 'play' || !c || c.state !== 'waiting' || !WAGER_BY_ID[c.id].bought) return '';
+  const price = windPrice(r);
+  return `<span class="wg-wind" data-tip="wager:${c.id}:${c.hour}:waiting" tabindex="-1" role="note" aria-label="Second Wind: if your last Tally falls short, Glim offers one more for $${price} on tonight’s tithe">${glimImg('open', 'wg-ico')}+1</span>`;
 }
 
 /** While a wager that a Burn loses is riding (Cold Hands), the Burn button says so: its name, or null. */

@@ -461,17 +461,22 @@ export function applyTally(run: RunState, res: ScoreResult): void {
     // Let It Ride: Glim's offer on the paying Tally holds the round open until it is answered (wagers.ts).
     if (!wagerMoment(run, 'pay')) payRound(run);
   } else if (run.talliesLeft <= 0 || run.hand.length === 0) {
-    // Out of Tallies, or out of tiles (a bag shattered down to nothing): the round is lost.
-    run.phase = 'gameover';
-    run.gameOverReason = run.reckoning ? 'The Moon collected in person.' : run.hour === 2 ? 'The Collector left unpaid. The Moon remembers.' : `${HOUR_NAMES[run.hour]} passed and your ledger came up short.`;
-    run.stats.death = deathCause(run);
-    if (run.talliesLeft > 0) {
-      run.gameOverReason = 'Your bag ran out of tiles.';
-      run.stats.death = `No tiles were left to draw with ${plural(run.talliesLeft, 'Tally', 'Tallies')} to go. ${run.stats.death}`;
-    }
+    // Second Wind: Glim's offer on the Tally that loses the round holds it open until it is answered (wagers.ts).
+    if (!wagerMoment(run, 'short')) loseRound(run);
   }
   const h = run.stats.hours[run.stats.hours.length - 1];
   if (h) h.paid = run.score >= run.target;
+}
+
+/** The round is lost (out of Tallies, or out of tiles: a bag shattered down to nothing), and with it the run. */
+export function loseRound(run: RunState): void {
+  run.phase = 'gameover';
+  run.gameOverReason = run.reckoning ? 'The Moon collected in person.' : run.hour === 2 ? 'The Collector left unpaid. The Moon remembers.' : `${HOUR_NAMES[run.hour]} passed and your ledger came up short.`;
+  run.stats.death = deathCause(run);
+  if (run.talliesLeft > 0) {
+    run.gameOverReason = 'Your bag ran out of tiles.';
+    run.stats.death = `No tiles were left to draw with ${plural(run.talliesLeft, 'Tally', 'Tallies')} to go. ${run.stats.death}`;
+  }
 }
 
 /** One-off feats that achievements look for. Called before the Tally is applied. */

@@ -10,6 +10,7 @@ import { scoreTally, projectTally } from '../src/game/scoring';
 import { SPIRIT_BY_ID } from '../src/game/spirits';
 import { TRINKET_BY_ID } from '../src/game/trinkets';
 import { makeRng, next, type Rng } from '../src/game/rng';
+import { passWager, takeWager, wagerNow, wagerOnOffer } from '../src/game/wagers';
 import type { PatternId, RunState, Tile } from '../src/game/types';
 
 export interface RunRecord {
@@ -33,6 +34,8 @@ export interface RunRecord {
   gold: number[];
   /** Set when the run went on into the Reckoning: rounds paid (0-3) and the ratio reached in the last one. */
   reck?: { paid: number; won: boolean; ratio: number[] };
+  /** Second Winds taken (playRun's `wind` mode). */
+  winds?: number;
 }
 
 /** Score the grid without leaving side effects on the run. */
@@ -151,6 +154,7 @@ export function playTally(run: RunState) {
   useFortunes(run);
   maybeBurn(run);
   for (;;) {
+    if (wagerOnOffer(run)) passWager(run); // an offer on a placed tile (Call Your Shot) holds play: the bot passes it
     const m = bestMove(run);
     if (!m) break;
     place(run, m[0], landingCell(run, m[1]));
@@ -261,10 +265,11 @@ function shop(run: RunState, r: Rng, favPatterns: PatternId[], rec: RunRecord) {
 
 // ---------------------------------------------------------------- full run
 
-/** `forceBoss`: every night before the last brings this Collector (scripts/collector-probe.ts). */
-export function playRun(seed: string, satchelId: string, debt: number, botSeed = 1, challenge?: string, forceBoss?: string, reckon = false): RunRecord {
+/** `forceBoss`: every night before the last brings this Collector (scripts/collector-probe.ts). `wind`: Glim's offers
+ *  are on, and the bot takes every Second Wind and passes every other wager (scripts/wind-probe.ts: the worst case). */
+export function playRun(seed: string, satchelId: string, debt: number, botSeed = 1, challenge?: string, forceBoss?: string, reckon = false, wind = false): RunRecord {
   const run = newRun({ seedText: seed, satchelId, debt, challenge });
-  run.wagersOff = true; // the balance runs measure the game without Glim's side bets
+  run.wagersOff = !wind; // the balance runs measure the game without Glim's side bets
   const r = makeRng(botSeed);
   const patternCount: Partial<Record<PatternId, number>> = {};
   const rec: RunRecord = {
@@ -274,6 +279,10 @@ export function playRun(seed: string, satchelId: string, debt: number, botSeed =
   let guard = 0;
   while (guard++ < 2000) {
     if (forceBoss && run.hour < 2 && run.night < 8) run.bossId = forceBoss;
+    if (wagerOnOffer(run)) {
+      if (wagerNow(run)!.id === 'secondWind') { takeWager(run); rec.winds = (rec.winds ?? 0) + 1; } else passWager(run);
+      continue;
+    }
     if (run.phase === 'play') {
       const res = playTally(run);
       for (const l of res.lines) patternCount[l.pattern] = (patternCount[l.pattern] ?? 0) + 1;

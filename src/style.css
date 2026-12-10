@@ -3109,3 +3109,19 @@ html[data-motion="gentle"] .wager.wg-mid.wg-unroll { animation-name: wg-fade-in;
 html[data-motion="gentle"] .wager.wg-mid.wg-sink { animation-name: wg-fade-out; }
 html[data-motion="gentle"] .wg-tok { display: none; }
 html.stage-small .wg-tok > span { font-size: 0.95rem; }
+/* Second Wind: its price ladder under the terms (the ones taken this run struck through, the one on offer ringed), the
+   "+1" from Glim beside the Tallies while it waits, and its slip, which is a receipt for the price rather than a bet. */
+.wager .wg-ladder { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; font-family: var(--mono); font-size: 0.8rem; color: #c9c2e0; }
+.wager .wg-ladder .k { font-size: 0.62rem; letter-spacing: 0.14em; text-transform: uppercase; color: #9b94b9; margin-right: 2px; }
+.wager .wg-ladder span:not(.k) { padding: 1px 5px; }
+.wager .wg-ladder .used { color: #6f688e; text-decoration: line-through; }
+.wager .wg-ladder .now { color: #ff8a70; font-weight: 700; box-shadow: inset 0 0 0 2px currentColor; }
+.wg-wind {
+  display: inline-flex; align-items: center; gap: 3px; margin-left: 4px; padding: 0 6px 0 2px; height: 22px; box-sizing: border-box;
+  font-family: var(--mono); font-size: 0.75rem; font-weight: 700; color: #e8b04a; outline: none; cursor: help;
+  box-shadow: inset 0 0 0 2px #e8b04a; background: repeating-linear-gradient(135deg, #e8b04a14 0 4px, transparent 4px 8px);
+}
+.wg-wind .wg-ico { width: 18px; height: 18px; image-rendering: pixelated; }
+html.stage-small .wg-wind { height: 18px; font-size: 0.65rem; margin-left: 2px; }
+html.stage-small .wg-wind .wg-ico { width: 14px; height: 14px; }
+.wg-paper b.wg-cost { color: #b3301c; }
