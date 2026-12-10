@@ -2268,6 +2268,8 @@ html[data-motion="off"] *, html[data-motion="off"] *::before, html[data-motion="
 /* Plain font: one very legible face (Atkinson Hyperlegible, bundled) for everything, numerals included. */
 html[data-font="plain"] { --display: 'Atkinson Hyperlegible', system-ui, sans-serif; --mono: 'Atkinson Hyperlegible', system-ui, sans-serif; }
 html[data-font="plain"] body { letter-spacing: 0.01em; }
+/* The description chips' slant is a skewed upright face (no italic is bundled), hard on small capitals: upright for anyone who chose to read easily. */
+html[data-font="plain"] span.tag { font-style: normal; }
 
 /* High contrast (colours come from a11y.ts): stronger outlines on panels and controls, no see-through backgrounds. */
 html[data-contrast] .panel, html[data-contrast] .sheet, html[data-contrast] .btn, html[data-contrast] .mini, html[data-contrast] .tab { border-color: var(--line); }
