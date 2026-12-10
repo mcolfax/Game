@@ -20,7 +20,7 @@ import {
   useFortune, sellFortune, pickPack, closePack, buyCharter, skipRound,
   canTally, canPlace, landingCell, rollShop, makeSpiritTile, startHour, titheFor,
 } from './game/run';
-import { reckLine, roundOpenKey, tallyKey, type ReckKey } from './ui/reckoning-talk';
+import { reckKey, reckLine, roundOpenKey, tallyKey, type ReckKey } from './ui/reckoning-talk';
 import { FORTUNE_BY_ID, FORTUNES } from './game/fortunes';
 import { TRINKET_BY_ID } from './game/trinkets';
 import { scoreTally, projectTally, fmt, type ScoreResult } from './game/scoring';
@@ -931,7 +931,8 @@ async function countUp(el: HTMLElement | null, from: number, to: number, ms: num
 /** The Moon speaks in the Reckoning: the line is kept on the run so the screen can be rebuilt without it changing. */
 function moonSay(r: RunState, key: ReckKey): void {
   if (!r.reckoning) return;
-  r.moonSays = reckLine(key, { sat: SATCHEL_BY_ID[r.satchelId]?.name, n: S.profile.wins, short: fmt(Math.max(0, r.target - r.score)) });
+  const lost = S.profile.reckoningLosses ?? 0;
+  r.moonSays = reckLine(reckKey(key, { beaten: S.profile.reckoningWon, lost }), { sat: SATCHEL_BY_ID[r.satchelId]?.name, n: S.profile.wins, short: fmt(Math.max(0, r.target - r.score)), lost });
 }
 
 /** Wilbur speaks in the Night Market. The line is kept in S.ui so the market can be rebuilt without it changing. */

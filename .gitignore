@@ -14,4 +14,5 @@ dist-e2e-patch
 dist-e2e-toss
 dist-e2e-wager
 dist-e2e-glim
+dist-e2e-moon
 __pycache__/

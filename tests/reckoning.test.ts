@@ -2,7 +2,7 @@ import { describe, it, expect } from 'vitest';
 import { newRun, startHour, applyTally, computeReward, collectReward, leaveShop, beginReckoning, canReckon, activeBoss, targetFor, canTally, NIGHTS } from '../src/game/run';
 import { defaultProfile, recordRunEnd } from '../src/game/profile';
 import { BOSSES, BOSS_BY_ID, BOSS_TIPS, RECKONING_IDS } from '../src/game/bosses';
-import { RECK_LINES, reckLine, tallyKey } from '../src/ui/reckoning-talk';
+import { RECK_LINES, reckKey, reckLine, tallyKey, _forgetReckBags, type ReckKey } from '../src/ui/reckoning-talk';
 import type { ScoreResult } from '../src/game/scoring';
 
 const fakeTally = (total: number) => ({ total, chips: total, mult: 1, gold: 0, lines: [], shattered: [], events: [] }) as unknown as ScoreResult;
@@ -118,7 +118,7 @@ describe('the Reckoning', () => {
 
   it('the Moon has plenty to say and fills in her blanks', () => {
     for (const [k, pool] of Object.entries(RECK_LINES)) {
-      expect(pool.length, k).toBeGreaterThanOrEqual(4);
+      expect(pool.length, k).toBeGreaterThanOrEqual(6);
       expect(new Set(pool).size, k).toBe(pool.length);
     }
     for (const k of Object.keys(RECK_LINES) as Array<keyof typeof RECK_LINES>) {
@@ -128,6 +128,37 @@ describe('the Reckoning', () => {
     expect(tallyKey({ ratio: 0.1, hour: 1, talliesLeft: 2 })).toBe('compound');
     expect(tallyKey({ ratio: 0.1, hour: 0, talliesLeft: 2 })).toBe('weak');
     expect(tallyKey({ ratio: 0.1, hour: 0, talliesLeft: 1 })).toBe('last');
+  });
+
+  it('plays every line in a pool once before any repeats, and never the same line twice in a row', () => {
+    _forgetReckBags();
+    for (const k of Object.keys(RECK_LINES) as ReckKey[]) {
+      const n = RECK_LINES[k].length;
+      let prev = '';
+      for (let round = 0; round < 3; round++) {
+        const seen = new Set<string>();
+        for (let i = 0; i < n; i++) {
+          const line = reckLine(k, { sat: 'Plain Satchel', n: 2, short: '1,000', lost: 2 });
+          expect(line, k).not.toBe(prev);
+          seen.add(line);
+          prev = line;
+        }
+        expect(seen.size, k).toBe(n);
+      }
+    }
+  });
+
+  it('remembers past Reckonings: a rematch after beating her, and how often she has collected', () => {
+    expect(reckKey('open', { beaten: true, lost: 3 })).toBe('openRematch');
+    expect(reckKey('open', { beaten: false, lost: 2 }, () => 0)).toBe('openAgain');
+    expect(reckKey('open', { beaten: false, lost: 2 }, () => 0.9)).toBe('open');
+    expect(reckKey('open', { beaten: false, lost: 0 }, () => 0)).toBe('open');
+    expect(reckKey('win', { beaten: true, lost: 0 })).toBe('winAgain');
+    expect(reckKey('win', { beaten: false, lost: 4 })).toBe('win');
+    expect(reckKey('big', { beaten: true, lost: 4 })).toBe('big');
+    const said = Array.from({ length: RECK_LINES.openAgain.length }, () => reckLine('openAgain', { lost: 2 }));
+    expect(said.some((l) => l.includes('twice'))).toBe(true);
+    expect(said.every((l) => !l.includes('{'))).toBe(true);
   });
 });
 
