@@ -24,7 +24,7 @@ import { artImg, artIcon, artUrl, collectorPic } from './art';
 import { revealState, revealVars, revealBitsHtml } from './pack-reveal';
 import { tossOverlay, tossShowing, tossTitheMark } from './toss';
 import { WAGER_STAKE, wagerOnOffer, wagerStake } from '../game/wagers';
-import { betTarget, windMark, burnLoses, handHeld, handOverDim, handTurn, heldCaption, lostLineLabel, tileBackHtml, wagerBoxShowing, wagerCard, wagerCardGhost, wagerCardShowing, wagerOverlay, wagerLineLabel, wagerSlip, wagerTitheMark } from './wager';
+import { betTarget, lineTarget, windMark, burnLoses, handHeld, handOverDim, handTurn, heldCaption, lostLineLabel, tileBackHtml, wagerBoxShowing, wagerCard, wagerCardGhost, wagerCardShowing, wagerOverlay, wagerLineLabel, wagerSlip, wagerTitheMark } from './wager';
 import { TAG_BY_ID } from '../game/tags';
 import { tileHtml, trinketInfoHtml, trinketSlotHtml, spiritInfoHtml, ENH_INFO, SUIT_NAME, tileName, g, fortuneInfoHtml } from './components';
 import { moonArt, moonPath, moonPhaseSvg, scaleHtml, type MoonMood } from './icons';
@@ -147,15 +147,18 @@ const esc2 = (s: string) => s.replace(/"/g, '&quot;');
 export function projectionHtml(r: RunState, res?: { chips: number; mult: number; total: number; lines: unknown[] }, previewing = false): string {
   const live = r.phase === 'play' && !S.ui.animating;
   const p = res ?? (live ? projectTally(r) : null);
-  // Riding Let It Ride, the round is already paid: what counts is the number Glim called.
+  // Riding Let It Ride or Over the Line, the round is already paid: what counts is the number Glim called, or what is
+  // left to Glim's line.
   const bet = betTarget(r);
+  const toLine = lineTarget(r) != null;
   const need = bet ?? Math.max(0, r.target - r.score);
   const chips = p && p.lines.length ? fmt(p.chips) : '0';
   const mult = p && p.lines.length ? fmt(p.mult) : '0';
   let total = '';
   if (p && p.lines.length) {
     const pays = p.total >= need;
-    const say = bet != null ? (pays ? 'makes Glim’s number ✓' : `${Math.round((100 * p.total) / Math.max(1, need))}% of Glim’s ${fmt(need)}`)
+    const say = bet != null && toLine ? (pays ? 'reaches Glim’s line ✓' : `${Math.round((100 * p.total) / Math.max(1, need))}% of the ${fmt(need)} to Glim’s line`)
+      : bet != null ? (pays ? 'makes Glim’s number ✓' : `${Math.round((100 * p.total) / Math.max(1, need))}% of Glim’s ${fmt(need)}`)
       : pays ? 'pays the round ✓' : `${Math.round((100 * p.total) / Math.max(1, need))}% of the ${fmt(need)} still owed`;
     total = `<div class="cm-total proj ${pays ? 'pays' : ''}" id="cmTotal"><small>${previewing ? 'if placed here' : 'this Loom scores'}</small>${fmt(p.total)}<small class="need">${say}</small></div>`;
   } else {
@@ -175,7 +178,8 @@ export function scaleGainHtml(r: RunState, res?: { total: number; lines: unknown
   if (!p || !p.lines.length) return '<div class="ledger-gain" id="ledgerGain"></div>';
   const bet = betTarget(r);
   const pays = p.total >= (bet ?? Math.max(0, r.target - r.score));
-  const tip = `${previewing ? 'Placed here, the Loom would score' : 'Tally now and the Loom scores'} ${fmt(p.total)}${pays ? (bet != null ? ', enough to make Glim’s number' : ', enough to pay the round') : bet != null ? ` of the ${fmt(bet)} Glim called` : ''}.`;
+  const toLine = lineTarget(r) != null;
+  const tip = `${previewing ? 'Placed here, the Loom would score' : 'Tally now and the Loom scores'} ${fmt(p.total)}${pays ? (bet != null ? (toLine ? ', enough to reach Glim’s line' : ', enough to make Glim’s number') : ', enough to pay the round') : bet != null ? (toLine ? ` of the ${fmt(bet)} to Glim’s line` : ` of the ${fmt(bet)} Glim called`) : ''}.`;
   return `<div class="ledger-gain ${pays ? 'pays' : ''}" id="ledgerGain" title="${tip}">+${fmt(p.total)}</div>`;
 }
 
@@ -203,13 +207,14 @@ function leftPanel(r: RunState): string {
   const spent = S.ui.justSpent;
   S.ui.justSpent = ''; // the hop plays once, on the first draw after the spend
   const f = Math.min(1, r.score / Math.max(1, r.target));
+  const line = lineTarget(r); // Over the Line riding on a paid round: the numbers read against Glim's line
   const proj = r.phase === 'play' && !S.ui.animating ? projectTally(r) : undefined; // scored once for the plates and the scale
   return `<aside class="panel left ${r.hour === 2 ? 'boss-hour' : ''}">
     ${hourCard(r)}
     <div class="ledger" title="Pay the round's debt before your Tallies run out. The scale levels as you pay.">
       ${(() => { const sc = scaleHtml(f, r.score >= r.target, r.score >= r.target * 1.6); return sc ? `<span class="ledger-scale">${sc}</span>` : `<span class="ledger-moon">${moonPhaseSvg(f, { size: 54, mood: moonMood(r) })}</span>`; })()}
-      <div class="ledger-nums" style="--len:${fmt(Math.max(r.score, r.target)).length * 2 + 3}"><label>Owed this round</label>
-        <div class="ledger-line"><b id="score" class="score">${fmt(r.score)}</b><span class="of">/</span><b class="target">${fmt(r.target)}</b></div>${scaleGainHtml(r, proj)}</div>
+      <div class="ledger-nums" style="--len:${fmt(Math.max(r.score, line ?? r.target)).length * 2 + 3}"><label ${line != null ? 'class="wg-line-lbl" title="The debt is paid. Over the Line: reach Glim’s line, or stop"' : ''}>${line != null ? 'Glim’s line' : 'Owed this round'}</label>
+        <div class="ledger-line"><b id="score" class="score">${fmt(r.score)}</b><span class="of">/</span><b class="target ${line != null ? 'wg-line' : ''}">${fmt(line ?? r.target)}</b></div>${scaleGainHtml(r, proj)}</div>
     </div>
     ${projectionHtml(r, proj)}
     <div class="counters ledger-rows">

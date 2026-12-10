@@ -13,7 +13,7 @@ import { CHARTER_BY_ID, charterPool } from './charters';
 import { TAGS, TAG_BY_ID } from './tags';
 import { CHALLENGE_BY_ID, challengeOf } from './challenges';
 import { rollToss } from './toss';
-import { WAGER_BY_ID, postWager, settleWager, settleWagerOnBurn, wagerMoment, wagerNow, wagerOnOffer, wagerPay, wagerTaken, wagerTithe } from './wagers';
+import { WAGER_BY_ID, postWager, settleWager, settleWagerOnBurn, wagerAsk, wagerMoment, wagerNow, wagerOnOffer, wagerPay, wagerTaken, wagerTithe } from './wagers';
 
 export const RUN_VERSION = 3;
 
@@ -458,8 +458,9 @@ export function applyTally(run: RunState, res: ScoreResult): void {
   }
   settleWager(run, res.total);
   if (run.score >= run.target) {
-    // Let It Ride: Glim's offer on the paying Tally holds the round open until it is answered (wagers.ts).
-    if (!wagerMoment(run, 'pay')) payRound(run);
+    // Over the Line, riding short of its line: Glim holds the paid round and asks, keep going or stop. Let It Ride:
+    // Glim's offer on the paying Tally holds the round open until it is answered (wagers.ts).
+    if (!wagerAsk(run) && !wagerMoment(run, 'pay')) payRound(run);
   } else if (run.talliesLeft <= 0 || run.hand.length === 0) {
     // Second Wind: Glim's offer on the Tally that loses the round holds it open until it is answered (wagers.ts).
     if (!wagerMoment(run, 'short')) loseRound(run);

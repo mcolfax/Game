@@ -3125,3 +3125,7 @@ html.stage-small .wg-tok > span { font-size: 0.95rem; }
 html.stage-small .wg-wind { height: 18px; font-size: 0.65rem; margin-left: 2px; }
 html.stage-small .wg-wind .wg-ico { width: 14px; height: 14px; }
 .wg-paper b.wg-cost { color: #b3301c; }
+
+/* Over the Line riding on a paid round: the scale's numbers read against Glim's line, in Glim's gold. */
+.panel.left .ledger .target.wg-line { color: #f0c24a; }
+.panel.left .ledger .ledger-nums label.wg-line-lbl { color: #f0c24a; }

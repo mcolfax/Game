@@ -1,6 +1,6 @@
 import { describe, it, expect } from 'vitest';
 import { applyTally, baseTithe, canPlace, canSkip, canTally, burn, collectReward, computeReward, gridFull, leaveShop, newRun, place, skipRound, startHour, titheFor, BASE_BURNS, HOUR_PAY, NIGHTS } from '../src/game/run';
-import { ODDS_PAY, RIDE_X, SHOT_TILES, SHOT_X, WAGERS, WAGER_BY_ID, WAGER_STAKE, WIND_PRICES, passWager, postWager, takeWager, wagerKind, wagerNow, wagerOnOffer, wagerRoundOk, wagerTaken, windPrice } from '../src/game/wagers';
+import { ODDS_PAY, OVER_NIGHT, OVER_X, RIDE_X, SHOT_TILES, SHOT_X, WAGERS, WAGER_BY_ID, WAGER_STAKE, WIND_PRICES, passWager, postWager, takeWager, wagerAsking, wagerKind, wagerNow, wagerOnOffer, wagerRoundOk, wagerTaken, windPrice } from '../src/game/wagers';
 import { projectTally } from '../src/game/scoring';
 import { flipToss, tossFace, tossRolls } from '../src/game/toss';
 import type { RunState, WagerId } from '../src/game/types';
@@ -21,7 +21,8 @@ const tally = (total: number): ScoreResult => ({ events: [], chips: total, mult:
 const seedFor = (kind: WagerId, night = 2, hour = 0, tag = 'K', also: (seed: string) => boolean = () => true): string => {
   for (let i = 0; i < 10000; i++) {
     const seed = `${tag}${i}`;
-    if (wagerKind(seed, night, hour, null) === kind && also(seed)) return seed;
+    // (judged as postWager does for a round on this Night, where a kind that cannot be posted is left out of the draw)
+    if (wagerKind(seed, night, hour, null, { night, burnsLeft: BASE_BURNS } as RunState) === kind && also(seed)) return seed;
   }
   throw new Error(`no seed posts ${kind}`);
 };
@@ -56,7 +57,7 @@ describe("Glim's wagers: the rules every kind keeps", () => {
   it('never posts the same kind twice running: Midnight posts another kind, whether Dusk\'s was taken, passed or never offered', () => {
     for (const kind of KINDS) {
       for (const take of [false, true]) {
-        const r = run(seedFor(kind, 3, 0), 3, 0);
+        const r = run(seedFor(kind, OVER_NIGHT, 0), OVER_NIGHT, 0); // (from the Night every kind can be posted on)
         expect(wagerNow(r)?.id).toBe(kind);
         if (take) takeWager(r); else passWager(r); // (an in-round kind is still waiting: neither does anything)
         r.hour = 1; startHour(r);
@@ -112,8 +113,10 @@ describe("Glim's wagers: the rules every kind keeps", () => {
         expect(wagerNow(r)?.id).not.toBe(dusk);
       }
     }
-    expect(WAGERS.length).toBe(5);
-    for (const k of KINDS) expect(seen[k]).toBeGreaterThan((30 * (NIGHTS - 1)) / KINDS.length * 0.6);
+    expect(WAGERS.length).toBe(6);
+    // (Over the Line is posted from Night OVER_NIGHT only, so it has fewer Nights to turn up on)
+    const nights = (k: string) => (k === 'overTheLine' ? NIGHTS - OVER_NIGHT + 1 : NIGHTS - 1);
+    for (const k of KINDS) expect(seen[k]).toBeGreaterThan((30 * nights(k)) / KINDS.length * 0.6);
   });
 
   it('postWager on a round outside the rhythm clears the last post', () => {
@@ -679,5 +682,158 @@ describe("Glim's wagers: Second Wind", () => {
     expect(takeWager(back)).toBe(true);
     expect(back.talliesLeft).toBe(1);
     expect(titheFor(back, 2)).toBe(9);
+  });
+});
+
+/** A round on Night `night` where Glim posts Over the Line before the deal (its offer up). */
+const overOffered = (tag: string, night = OVER_NIGHT, hour = 0): RunState => {
+  const r = run(seedFor('overTheLine', night, hour, tag), night, hour);
+  expect(wagerNow(r)?.id).toBe('overTheLine');
+  expect(wagerOnOffer(r)).toBe(true);
+  return r;
+};
+/** Over the Line taken, then a Tally that pays the debt exactly, short of the line: Glim is asking. */
+const overAsked = (tag: string): RunState => {
+  const r = overOffered(tag);
+  takeWager(r);
+  place(r, 0, 4);
+  applyTally(r, tally(r.target));
+  return r;
+};
+
+describe("Glim's wagers: Over the Line", () => {
+  it('is posted before the deal from Night OVER_NIGHT, on the round\'s numbers: the line is half again over the debt', () => {
+    const r = overOffered('O1');
+    const c = wagerNow(r)!;
+    expect(c.state).toBe('offer');
+    expect(c.base).toBe(r.target);
+    expect(c.need).toBe(Math.ceil(r.target * OVER_X));
+    expect(OVER_X).toBe(1.5);
+    expect(WAGER_BY_ID.overTheLine.odds).toBe('fair');
+    expect(WAGER_BY_ID.overTheLine.when).toBe('before');
+  });
+
+  it('is never posted before Night OVER_NIGHT, when a round\'s line is easy to reach', () => {
+    expect(OVER_NIGHT).toBeGreaterThan(2);
+    for (let i = 0; i < 60; i++) {
+      for (let n = 2; n < OVER_NIGHT; n++) {
+        for (const h of [0, 1]) expect(wagerNow(run(`O2-${i}`, n, h))?.id).not.toBe('overTheLine');
+      }
+    }
+    expect(WAGER_BY_ID.overTheLine.ok!(run('O2', OVER_NIGHT - 1, 0))).toBe(false);
+    expect(WAGER_BY_ID.overTheLine.ok!(run('O2', OVER_NIGHT, 0))).toBe(true);
+  });
+
+  it('passed, the round plays as usual: paying the debt ends it', () => {
+    const r = overOffered('O3');
+    passWager(r);
+    place(r, 0, 4);
+    applyTally(r, tally(r.target));
+    expect(r.phase).toBe('reward');
+    expect(r.reward!.wager).toBeUndefined();
+  });
+
+  it('taken, a Tally that pays the debt short of the line holds the round: Glim asks, and play waits for the answer', () => {
+    const r = overAsked('O4');
+    expect(r.score).toBe(r.target);
+    expect(r.phase).toBe('play');
+    expect(r.reward ?? null).toBeNull();
+    expect(wagerNow(r)!.state).toBe('taken');
+    expect(wagerTaken(r)).toBe(true);
+    expect(wagerAsking(r)).toBe(true);
+    expect(wagerOnOffer(r)).toBe(true);
+    expect(canPlace(r, 0, 4)).toBe(false);
+    expect(canTally(r)).toBe(false);
+    expect(burn(r, [0])).toBe(false);
+    expect(canSkip(r)).toBe(false);
+  });
+
+  it('Keep going: the round plays on, and a Tally that reaches the line wins $6 (Fair) with the round\'s pay', () => {
+    const r = overAsked('O5');
+    const left = r.talliesLeft;
+    expect(left).toBeGreaterThan(0);
+    expect(takeWager(r)).toBe(true); // "Keep going"
+    expect(wagerAsking(r)).toBe(false);
+    expect(r.phase).toBe('play');
+    expect(canPlace(r, 0, 4)).toBe(true);
+    const c = wagerNow(r)!;
+    place(r, 0, 4);
+    applyTally(r, tally(c.need! - r.score));
+    expect(c.state).toBe('won');
+    expect(r.phase).toBe('reward');
+    expect(r.reward!.lines.find((l) => l.wager)).toEqual({ label: 'Over the Line', amount: ODDS_PAY.fair, wager: true });
+    expect(r.reward!.lines.find((l) => l.label.startsWith('Unused'))?.amount).toBe(left - 1); // the Tally played to reach it
+    expect(titheFor(r, OVER_NIGHT)).toBe(10);
+  });
+
+  it('Stop here: the wager is lost, tonight\'s tithe goes up $3, and the round pays at once with $1 for each Tally left', () => {
+    const r = overAsked('O6');
+    const left = r.talliesLeft;
+    expect(passWager(r)).toBe(true); // "Stop here"
+    expect(r.phase).toBe('reward');
+    expect(wagerNow(r)!.state).toBe('lost');
+    expect(r.reward!.wager?.state).toBe('lost');
+    expect(r.reward!.lines.some((l) => l.wager)).toBe(false);
+    expect(r.reward!.lines.find((l) => l.label.startsWith('Unused'))?.amount).toBe(left);
+    expect(titheFor(r, OVER_NIGHT)).toBe(10 + WAGER_STAKE);
+    expect(wagerNow(r)!.was).toBe(10);
+    expect(wagerNow(r)!.now).toBe(10 + WAGER_STAKE);
+  });
+
+  it('a Tally that pays the debt and reaches the line at once wins without asking', () => {
+    const r = overOffered('O7');
+    takeWager(r);
+    place(r, 0, 4);
+    applyTally(r, tally(wagerNow(r)!.need!));
+    expect(wagerNow(r)!.state).toBe('won');
+    expect(r.phase).toBe('reward');
+  });
+
+  it('kept going, Glim asks again after each Tally still short; the last Tally short of the line loses it, and the round still pays', () => {
+    const r = overAsked('O8');
+    let asks = 1;
+    while (wagerAsking(r)) {
+      takeWager(r);
+      place(r, 0, 4);
+      applyTally(r, tally(1));
+      if (wagerAsking(r)) asks++;
+    }
+    expect(asks).toBe((r.talliesMax ?? 3) - 1);
+    expect(r.talliesLeft).toBe(0);
+    expect(wagerNow(r)!.state).toBe('lost');
+    expect(r.phase).toBe('reward');
+    expect(r.reward!.lines.some((l) => l.label.startsWith('Unused'))).toBe(false);
+    expect(titheFor(r, OVER_NIGHT)).toBe(10 + WAGER_STAKE);
+  });
+
+  it('is lost if the tiles run out on a paid round short of the line, and is not decided on an unpaid round with Tallies left', () => {
+    const r = overOffered('O9');
+    takeWager(r);
+    const c = wagerNow(r)!;
+    const judge = WAGER_BY_ID.overTheLine.judge;
+    r.score = r.target;
+    r.hand = [];
+    expect(judge(r, 0, c)).toBe('lost');
+    const s = overOffered('O9');
+    takeWager(s);
+    s.score = 1;
+    expect(judge(s, 1, wagerNow(s)!)).toBeNull();
+  });
+
+  it('a Burn while it rides changes nothing', () => {
+    const r = overOffered('O10');
+    takeWager(r);
+    expect(burn(r, [0])).toBe(true);
+    expect(wagerNow(r)!.state).toBe('taken');
+  });
+
+  it('survives a save with Glim asking: reopened, the round is still held, and Stop here pays it', () => {
+    const r = overAsked('O11');
+    const back = JSON.parse(JSON.stringify(r)) as RunState;
+    expect(back.phase).toBe('play');
+    expect(wagerAsking(back)).toBe(true);
+    expect(passWager(back)).toBe(true);
+    expect(back.phase).toBe('reward');
+    expect(titheFor(back, OVER_NIGHT)).toBe(10 + WAGER_STAKE);
   });
 });

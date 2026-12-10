@@ -358,19 +358,20 @@ export interface RunState {
 }
 
 /** Glim's wagers so far (see wagers.ts). */
-export type WagerId = 'oneAndDone' | 'coldHands' | 'callYourShot' | 'letItRide' | 'secondWind';
+export type WagerId = 'oneAndDone' | 'coldHands' | 'callYourShot' | 'letItRide' | 'secondWind' | 'overTheLine';
 
 /**
  * A wager Glim posted for one round, and where it stands. A wager offered during the round is 'waiting' until its moment
- * comes. `need` and `base` are the numbers an in-round bet was made on (Call Your Shot: the Tally it needs, and what the
- * Loom showed; Let It Ride: half the debt, and the debt). `pay` and `stake` are set when a bet's win and loss are not the
+ * comes. `need` and `base` are the numbers a bet was made on (Call Your Shot: the Tally it needs, and what the Loom
+ * showed; Let It Ride: half the debt, and the debt; Over the Line: the round's line, and the debt). `pay` and `stake` are set when a bet's win and loss are not the
  * usual ones (Let It Ride: the round's pay, both ways; Second Wind: no pay, and its price). `was` and `now` are tonight's
- * tithe either side of a loss (or, for Second Wind, of taking it).
+ * tithe either side of a loss (or, for Second Wind, of taking it). `ask` is set while a taken Over the Line holds a paid
+ * round short of its line: Glim asks whether to keep going or stop, and play waits for the answer.
  */
 export interface WagerPost {
   id: WagerId; night: number; hour: number;
   state: 'waiting' | 'offer' | 'taken' | 'passed' | 'won' | 'lost';
-  need?: number; base?: number; pay?: number; stake?: number; was?: number; now?: number;
+  need?: number; base?: number; pay?: number; stake?: number; was?: number; now?: number; ask?: boolean;
 }
 
 /** How a Toss was answered: the coin's face, or 'pass' for "Not tonight". */

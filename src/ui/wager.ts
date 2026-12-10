@@ -8,6 +8,9 @@
 //    for a Tally does not take the bet. Second Wind's box comes on the last Tally when it leaves the round unpaid: one
 //    more Tally for a price on the tithe, with the run's price ladder under it, and "Lose the round" in place of Pass.
 //    While it waits, a "+1" from Glim sits beside the Tallies, so the player knows the safety net is there.
+//    Over the Line, taken before the deal, brings the in-round box back on each Tally that leaves the round paid but
+//    short of Glim's line: Keep going (Enter) or Stop here (Esc). While it rides on a paid round, the left panel's
+//    numbers read against the line instead of the debt.
 // 2. The slip (4A·B): a taken wager prints into the Skip row as a paper slip. A miss stamps it MISSED and greys it,
 //    and tonight's tithe ticks up in red on the left and in Tonight. A win puts a green tick on it. While a wager that
 //    a Burn loses is riding (Cold Hands), the Burn button's second line reads "loses wager" in red (burnLoses).
@@ -49,7 +52,7 @@ const k = () => 1 / Math.max(1, S.ui.speed || 1);
 const motion = () => S.ui.fx;
 
 let rise: { key: string; t0: number } | null = null;
-let answer: { key: string; t0: number; took: boolean; n: number } | null = null; // n: hand tiles that turn over
+let answer: { key: string; t0: number; took: boolean; n: number; ask: boolean } | null = null; // n: hand tiles that turn over; ask: it was Glim's keep-going ask
 let miss: { key: string; t0: number } | null = null;
 let card: { key: string; t0: number; left: number } | null = null;
 let timers: number[] = [];
@@ -69,13 +72,18 @@ const later = (ms: number, fn: () => void) => timers.push(window.setTimeout(fn, 
 /** The player answered Glim's offer (the run already holds the answer): the box sinks and, before the deal, the hand turns over. */
 export function answerWager(r: RunState, took: boolean, rerender: () => void) {
   const c = wagerNow(r);
-  const n = c && WAGER_BY_ID[c.id].when === 'before' ? r.hand.length : 0;
-  answer = { key: keyOf(r), t0: performance.now(), took, n };
+  const ask = isAsk(r, c);
+  const n = c && WAGER_BY_ID[c.id].when === 'before' && !ask ? r.hand.length : 0;
+  answer = { key: keyOf(r), t0: performance.now(), took, n, ask };
   if (motion() === 'off') return;
   later(SINK_MS + 20, rerender); // the box is gone: draw the round without it
   if (motion() === 'full') for (let i = 0; i < n; i++) later(TURN_AT + i * TURN_GAP + 200, () => sfx.draw(i));
-  if (took) later(PRINT_AT + 60, () => sfx.print(0));
+  if (took && !ask) later(PRINT_AT + 60, () => sfx.print(0));
 }
+
+/** Is this Glim's ask on a paid round (Over the Line: keep going or stop), up or just answered "Keep going"? Over the
+ *  Line's own offer comes before the deal, with nothing scored. */
+const isAsk = (r: RunState, c: WagerPost | null | undefined): boolean => !!c && !!WAGER_BY_ID[c.id].chase && r.score >= r.target;
 
 /** A wager offered during the round has just come up (a tile was placed): its moment starts now. */
 export function wagerOffered(r: RunState, rerender: () => void) {
@@ -90,11 +98,19 @@ const MAKES: Partial<Record<WagerPost['id'], { from: 'gain' | 'debt'; plus: bool
   letItRide: { from: 'debt', plus: false, x: '×½' },
 };
 
-/** A bet riding on the Tally to come once the round is already paid (Let It Ride): its number, which the left panel's
- *  projection is measured against in place of the debt. Null otherwise. */
+/** A bet riding on the Tally to come once the round is already paid: what that Tally must score, which the left panel's
+ *  projection is measured against in place of the debt (Let It Ride: Glim's number; Over the Line: what is left to the
+ *  line). Null otherwise. */
 export function betTarget(r: RunState): number | null {
   const c = wagerNow(r);
-  return c && c.state === 'taken' && c.need != null && r.score >= r.target ? c.need : null;
+  if (!c || c.state !== 'taken' || c.need == null || r.score < r.target) return null;
+  return WAGER_BY_ID[c.id].chase ? Math.max(0, c.need - r.score) : c.need;
+}
+
+/** Over the Line riding on a paid round: its line, which the scale's numbers read against in place of the debt. */
+export function lineTarget(r: RunState): number | null {
+  const c = wagerNow(r);
+  return c && c.state === 'taken' && WAGER_BY_ID[c.id].chase && c.need != null && r.score >= r.target ? c.need : null;
 }
 
 /** Is the in-round box still opening? Take waits for it (an Enter meant for a Tally must not take the bet). */
@@ -153,14 +169,14 @@ export function tileBackHtml(i: number, fresh: boolean): string {
 
 /** The hand is held face down under Glim's offer (before the deal). */
 export function handHeld(r: RunState): boolean {
-  return r.phase === 'play' && wagerOnOffer(r) && WAGER_BY_ID[wagerNow(r)!.id].when === 'before';
+  return r.phase === 'play' && wagerOnOffer(r) && WAGER_BY_ID[wagerNow(r)!.id].when === 'before' && !wagerNow(r)!.ask;
 }
 
 /** The hand sits above the dim: held face down under the offer before the deal, or turning over as the box sinks. */
 export function handOverDim(r: RunState): boolean {
   if (!wagerBoxShowing(r)) return false;
   const c = r.wager?.cur;
-  return !!c && WAGER_BY_ID[c.id].when === 'before';
+  return !!c && WAGER_BY_ID[c.id].when === 'before' && !isAsk(r, c);
 }
 
 /** Classes and style for a hand tile while the hand turns over after the answer (empty once it has). */
@@ -185,7 +201,8 @@ export function wagerOverlay(r: RunState): string {
   const c = leaving ? (r.wager?.cur ?? null) : wagerNow(r);
   if (!c) return '';
   const def = WAGER_BY_ID[c.id];
-  const mid = def.when === 'during';
+  const ask = isAsk(r, c); // Over the Line on a paid round: keep going, or stop
+  const mid = def.when === 'during' || ask;
   // (an in-round offer's moment starts in wagerOffered; one found already up, as in a reopened save, shows open at once)
   if (!rise || rise.key !== key) rise = { key, t0: performance.now() - (mid ? MID_MS * k() : 0) };
   const el = leaving ? since(answer!.t0) : Math.min(since(rise.t0), (mid ? MID_MS : RISE_MS) * k() + 50);
@@ -197,7 +214,10 @@ export function wagerOverlay(r: RunState): string {
   const mk = MAKES[c.id];
   const fx = mid ? `<div class="wg-spot" aria-hidden="true"></div>${leaving || !mk ? '' : `<div class="wg-tok" data-from="${mk.from}" aria-hidden="true"><span class="wg-tok-a">${mk.plus ? '+' : ''}${fmt(c.base ?? 0)}<i>${mk.x}</i></span><span class="wg-tok-b">${fmt(c.need ?? 0)}</span></div>`}` : '';
   const stake = wagerStake(c);
-  const terms = def.bought
+  const terms = ask
+    ? `<div class="wg-term"><span class="k">Keep going</span><span class="v win">Reach ${fmt(c.need ?? 0)}: ${money(wagerPay(def, c))} ${oddsBadge(def.odds)}</span></div>
+      <div class="wg-term"><span class="k">Stop here</span><span class="v lose">Tithe at dawn +${money(stake)} <small>(${money(tithe)} → ${money(tithe + stake)})</small></span></div>`
+    : def.bought
     ? `<div class="wg-term"><span class="k">If you take it</span><span class="v win">One more Tally</span></div>
       <div class="wg-term"><span class="k">It costs</span><span class="v lose">Tithe at dawn +${money(stake)} <small>(${money(tithe)} → ${money(tithe + stake)})</small></span></div>`
     : `<div class="wg-term"><span class="k">If you win</span><span class="v win">${money(wagerPay(def, c))} ${oddsBadge(def.odds)}${def.at === 'pay' ? ' <small>the round’s pay again</small>' : ''}</span></div>
@@ -205,22 +225,26 @@ export function wagerOverlay(r: RunState): string {
   // Second Wind's price climbs each time it is taken in a run: the ladder, with the ones taken struck through.
   const used = r.wager?.winds ?? 0;
   const ladder = def.bought ? `<div class="wg-ladder"><span class="k">The price climbs</span>${WIND_PRICES.map((p, i) => `<span class="${i < used ? 'used' : i === used ? 'now' : ''}">${money(p)}</span>`).join('')}</div>` : '';
-  const label = def.at === 'short' ? 'Glim · out of Tallies' : def.at === 'pay' ? 'Glim · the round is paid' : mid ? 'Glim · a wager' : 'Glim · before the deal';
-  return `<div class="overlay wager-overlay wg-offer-ov ${mid ? 'wg-mid-ov' : ''} ${leaving ? 'wg-leaving' : ''}" style="--k:${k()};--el:${-Math.round(el)}ms">${fx}<div class="sheet wager wg-offer ${mid ? 'wg-mid' : ''} ${leaving ? 'wg-sink' : mid ? 'wg-unroll' : 'wg-rise'}" role="dialog" aria-modal="true" aria-labelledby="wg-title" aria-describedby="wg-bet">
+  const label = ask ? 'Glim · the debt is paid' : def.at === 'short' ? 'Glim · out of Tallies' : def.at === 'pay' ? 'Glim · the round is paid' : mid ? 'Glim · a wager' : 'Glim · before the deal';
+  const left = r.talliesLeft;
+  const bet = ask
+    ? `The debt is paid. Glim’s line is <b class="wg-need">${fmt(c.need ?? 0)}</b>, ${fmt(Math.max(0, (c.need ?? 0) - r.score))} to go, with ${left} ${left === 1 ? 'Tally' : 'Tallies'} left. Each one you play is $1 less on the receipt.`
+    : `${wagerBet(def, c.hour, c)}${mid ? '' : ' Your hand turns over when you answer.'}`;
+  return `<div class="overlay wager-overlay wg-offer-ov ${mid ? 'wg-mid-ov' : ''} ${leaving ? 'wg-leaving' : ''}" style="--k:${k()};--el:${-Math.round(el)}ms">${fx}<div class="sheet wager wg-offer ${mid ? 'wg-mid' : ''} ${ask ? 'wg-ask' : ''} ${leaving ? 'wg-sink' : mid ? 'wg-unroll' : 'wg-rise'}" role="dialog" aria-modal="true" aria-labelledby="wg-title" aria-describedby="wg-bet">
     <div class="wg-head">
       <div class="wg-por">${glimImg('open', 'wg-p', 'Glim, the Moon’s actuary')}</div>
       <div class="wg-words">
         <div class="wg-lbl">${label}</div>
         <h2 id="wg-title">${def.name}</h2>
-        <p class="wg-bet" id="wg-bet">${wagerBet(def, c.hour, c)}${mid ? '' : ' Your hand turns over when you answer.'}</p>
+        <p class="wg-bet" id="wg-bet">${bet}</p>
       </div>
     </div>
     <div class="wg-terms">
       ${terms}
     </div>${ladder}
     <div class="wg-btns">
-      <button class="btn primary" data-act="wager-take" ${hold ? 'disabled' : ''}>Take it ${S.ui.kbdHints ? kbd('Enter') : ''}</button>
-      <button class="btn" data-act="wager-pass" ${hold ? 'disabled' : ''}>${def.at === 'short' ? 'Lose the round' : 'Pass'} ${S.ui.kbdHints ? kbd('Esc') : ''}</button>
+      <button class="btn primary" data-act="wager-take" ${hold ? 'disabled' : ''}>${ask ? 'Keep going' : 'Take it'} ${S.ui.kbdHints ? kbd('Enter') : ''}</button>
+      <button class="btn" data-act="wager-pass" ${hold ? 'disabled' : ''}>${ask ? 'Stop here' : def.at === 'short' ? 'Lose the round' : 'Pass'} ${S.ui.kbdHints ? kbd('Esc') : ''}</button>
     </div>
   </div></div>`;
 }
@@ -231,7 +255,7 @@ export function wagerSlip(r: RunState): string {
   if (!c || (c.state !== 'taken' && c.state !== 'won' && c.state !== 'lost')) return '';
   const def = WAGER_BY_ID[c.id];
   const key = keyOf(r);
-  const printing = !!answer && answer.key === key && answer.took && motion() !== 'off' && since(answer.t0) < (PRINT_AT + PRINT_MS + 100) * k();
+  const printing = !!answer && answer.key === key && answer.took && !answer.ask && motion() !== 'off' && since(answer.t0) < (PRINT_AT + PRINT_MS + 100) * k();
   // (a bought kind, Second Wind, is settled 'lost' the moment it is taken: that is its price, not a miss)
   const missed = c.state === 'lost' && !def.bought;
   const stamping = missed && !!miss && miss.key === key && motion() !== 'off' && since(miss.t0) < (STAMP_MS + 200) * k();

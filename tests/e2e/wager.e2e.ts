@@ -2,12 +2,12 @@
 // down, Enter takes it and Esc passes; a taken wager prints its slip in the Skip row; a miss stamps it and raises the
 // tithe; a win shows Glim's card before the receipt, whose line pays $9. Cold Hands: while it rides the Burn button
 // says a Burn loses it, and a Burn stamps the slip at once; a round cleared without one pays $3. The Wagers setting
-// turns offers off.
+// turns offers off. Later kinds (Call Your Shot, Let It Ride, Second Wind, Over the Line) each have their own block.
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import type { Page } from 'playwright';
 import { serve, type Served } from './helpers';
-import { wagerKind } from '../../src/game/wagers';
-import type { WagerId } from '../../src/game/types';
+import { OVER_NIGHT, wagerKind } from '../../src/game/wagers';
+import type { RunState, WagerId } from '../../src/game/types';
 
 let s: Served;
 beforeAll(async () => { s = await serve('dist-e2e-wager'); }, 120_000);
@@ -16,13 +16,13 @@ afterAll(async () => { await s?.close(); });
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 type Dttm = { S: { run: any; ui: { animating: boolean } }; render: () => void; startHour: (r: unknown) => void };
 
-/** A seed whose Night 2 Dusk posts `kind`. */
-function seedFor(kind: WagerId): string {
-  for (let i = 0; ; i++) if (wagerKind(`E2EWAGER${i}`, 2, 0, null) === kind) return `E2EWAGER${i}`;
+/** A seed whose Dusk on Night `night` posts `kind` (drawn as postWager draws it, from the kinds that Night allows). */
+function seedFor(kind: WagerId, night = 2): string {
+  for (let i = 0; ; i++) if (wagerKind(`E2EWAGER${i}`, night, 0, null, { night, burnsLeft: 2 } as RunState) === kind) return `E2EWAGER${i}`;
 }
 
-/** A run at Night 2's Dusk, where Glim posts `kind` (One and Done unless asked). */
-async function dusk(settings: Record<string, unknown> = {}, kind: WagerId = 'oneAndDone'): Promise<Page> {
+/** A run at Night 2's Dusk (or Night `night`'s), where Glim posts `kind` (One and Done unless asked). */
+async function dusk(settings: Record<string, unknown> = {}, kind: WagerId = 'oneAndDone', night = 2): Promise<Page> {
   const ctx = await s.browser.newContext({ viewport: { width: 1280, height: 800 }, deviceScaleFactor: 1 });
   const page = await ctx.newPage();
   await page.addInitScript(`localStorage.setItem('dttm.settings', ${JSON.stringify(JSON.stringify({ music: false, muted: true, ...settings }))});`);
@@ -34,13 +34,13 @@ async function dusk(settings: Record<string, unknown> = {}, kind: WagerId = 'one
   await page.click('[data-act="start"]');
   await page.waitForSelector('.handbar');
   await page.addStyleTag({ content: '#toast-root, #coach-root { display: none !important; }' });
-  await page.evaluate((seedText) => {
+  await page.evaluate(([seedText, night]) => {
     const d = (window as unknown as { __dttm: Dttm }).__dttm;
     const r = d.S.run;
-    Object.assign(r, { seedText, night: 2, hour: 0, gold: 9 });
+    Object.assign(r, { seedText, night, hour: 0, gold: 9 });
     d.startHour(r);
     d.render();
-  }, seedFor(kind));
+  }, [seedFor(kind, night), night] as const);
   return page;
 }
 
@@ -456,4 +456,90 @@ describe("Glim's wagers: Second Wind", () => {
     expect(await phase(page)).toBe('gameover');
     await page.waitForSelector('h1:has-text("The Moon Collects")', { timeout: 10_000 });
   }, 120_000);
+});
+
+/** Over the Line taken at Night OVER_NIGHT's Dusk, and a row laid on the Loom; then the round's numbers set so the Tally
+ *  pays the debt short of the line, and Tallied: Glim asks. */
+async function overAsk(settings: Record<string, unknown> = {}): Promise<Page> {
+  const page = await dusk(settings, 'overTheLine', OVER_NIGHT);
+  await page.waitForSelector('[data-act="wager-take"]:not([disabled])');
+  await page.keyboard.press('Enter');
+  await page.waitForFunction(() => !document.querySelector('.wager-overlay'));
+  await rowOfLikes(page);
+  await page.evaluate(() => {
+    const d = (window as unknown as { __dttm: Dttm }).__dttm;
+    const r = d.S.run;
+    r.target = 1_000_000; r.wager.cur.base = r.target; r.wager.cur.need = 1_500_000; r.score = r.target - 1;
+    d.render();
+  });
+  await page.keyboard.press('Space');
+  await settle(page);
+  return page;
+}
+
+describe("Glim's wagers: Over the Line", () => {
+  it('is offered before the deal on the round\'s line; taken, its slip names the line', async () => {
+    const page = await dusk({}, 'overTheLine', OVER_NIGHT);
+    expect(await state(page)).toBe('offer');
+    expect(await page.locator('.wager h2').innerText()).toBe('Over the Line');
+    const line = await page.evaluate(() => (window as unknown as { __dttm: Dttm }).__dttm.S.run.wager.cur.need as number);
+    expect(await page.locator('.wager .wg-need').innerText()).toBe(line.toLocaleString('en-US'));
+    expect(await page.locator('.wg-back').count()).toBeGreaterThan(0); // made blind, like every "before the deal" wager
+    await page.keyboard.press('Enter');
+    await page.waitForSelector('.wg-slip.wg-taken');
+    expect(await page.locator('.wg-slip .wg-st').innerText()).toContain('Over the Line');
+  });
+
+  it('a Tally that pays the debt short of the line holds the round: Glim asks, Keep going plays on, and the scale reads against the line', async () => {
+    const page = await overAsk();
+    expect(await phase(page)).toBe('play');
+    await page.waitForSelector('.wager-overlay.wg-mid-ov');
+    expect(await page.locator('.sheet.reward').count()).toBe(0);
+    expect(await page.locator('.wager .wg-lbl').innerText()).toMatch(/the debt is paid/i);
+    expect(await page.locator('[data-act="wager-take"]').innerText()).toMatch(/keep going/i);
+    expect(await page.locator('[data-act="wager-pass"]').innerText()).toMatch(/stop here/i);
+    expect(await page.locator('.wg-back').count()).toBe(0); // the hand stays face up
+    await page.waitForSelector('[data-act="wager-take"]:not([disabled])', { timeout: 5000 });
+    await page.keyboard.press('Enter');
+    await page.waitForFunction(() => !document.querySelector('.wager-overlay'));
+    expect(await phase(page)).toBe('play');
+    expect(await state(page)).toBe('taken');
+    expect(await page.locator('.panel.left .ledger .target.wg-line').innerText()).toBe('1,500,000');
+    // reach the line: the card, then the receipt pays $6 with the round
+    await page.evaluate(() => { const d = (window as unknown as { __dttm: Dttm }).__dttm; d.S.run.score = 1_499_999; d.render(); });
+    await page.keyboard.press('1');
+    await page.keyboard.press('s');
+    await page.keyboard.press('Space');
+    await settle(page);
+    expect(await state(page)).toBe('won');
+    await page.waitForSelector('.wg-card');
+    await page.keyboard.press('Enter');
+    await page.waitForSelector('.tally .tr.wg-line', { timeout: 10_000 });
+    expect(await page.locator('.tally .tr.wg-line span').textContent()).toBe('Over the Line');
+    expect(await page.locator('.tally .tr.wg-line b').getAttribute('data-to')).toBe('6');
+  });
+
+  it('Esc ("Stop here") loses the wager: tithe +$3, and the round pays at once with its unused Tallies', async () => {
+    const page = await overAsk();
+    const left = await page.evaluate(() => (window as unknown as { __dttm: Dttm }).__dttm.S.run.talliesLeft as number);
+    expect(left).toBeGreaterThan(0);
+    await page.waitForSelector('[data-act="wager-pass"]:not([disabled])', { timeout: 5000 });
+    await page.keyboard.press('Escape');
+    expect(await phase(page)).toBe('reward');
+    expect(await state(page)).toBe('lost');
+    await page.waitForSelector('.wg-card.wg-lost');
+    await page.keyboard.press('Enter');
+    await page.waitForSelector('.tally .tr.wg-lost', { timeout: 10_000 });
+    expect(await page.locator('.tally .tr.wg-lost span').textContent()).toBe('Over the Line');
+    expect(await page.locator('.tally .tr.wg-lost b').getAttribute('data-to')).toBe('3');
+    expect(await page.evaluate(() => (window as unknown as { __dttm: Dttm }).__dttm.S.run.reward.lines.find((l: { label: string }) => l.label.startsWith('Unused'))?.amount)).toBe(left);
+  });
+
+  it('turning Glim\'s offers off with the ask up leaves it up (it is a wager already taken)', async () => {
+    const page = await overAsk();
+    await page.evaluate(() => { const d = (window as unknown as { __dttm: Dttm & { S: { ui: { wagers: boolean } } } }).__dttm; d.S.ui.wagers = false; d.render(); });
+    expect(await phase(page)).toBe('play');
+    expect(await state(page)).toBe('taken');
+    expect(await page.locator('.wager-overlay').count()).toBe(1);
+  });
 });

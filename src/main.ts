@@ -30,7 +30,7 @@ import { evaluateAchievements, type AchDef } from './game/achievements';
 import { practiceTarget, beginPractice } from './game/practice';
 import { flipToss, passToss, tossStakes } from './game/toss';
 import { closeToss, skipToss, startToss, tossFlying } from './ui/toss';
-import { WAGER_BY_ID, passWager, takeWager, wagerNow, wagerOnOffer } from './game/wagers';
+import { WAGER_BY_ID, passWager, takeWager, wagerAsking, wagerNow, wagerOnOffer } from './game/wagers';
 import { answerWager, betTarget, leaveWagerCard, placeWagerFx, resetWager, wagerBoxShowing, wagerCardShowing, wagerOffered, wagerSettled } from './ui/wager';
 import { saveProfile, saveRun, loadRun, clearRun, recordRunEnd, markSeen, noteProgress, defaultProfile, checkProfileUnlocks, type UnlockNote } from './game/profile';
 import { lockedContent, isUnlocked, KIND_LABEL } from './game/unlocks';
@@ -298,8 +298,9 @@ function render() {
   const r = S.run;
   if (S.screen === 'game' && r) {
     r.wagersOff = !S.ui.wagers;
-    // (turning offers off passes one that is up, except Second Wind's: passing that would end the run behind the menu)
-    if (r.wagersOff && wagerOnOffer(r) && WAGER_BY_ID[wagerNow(r)!.id].at !== 'short') passWager(r);
+    // (turning offers off passes one that is up, except Second Wind's, which would end the run behind the menu, and
+    // Over the Line's ask on a paid round, which is a wager already taken: passing that would lose it)
+    if (r.wagersOff && wagerOnOffer(r) && !wagerAsking(r) && WAGER_BY_ID[wagerNow(r)!.id].at !== 'short') passWager(r);
     syncRun(r);
     if (S.tut && r.tutorial && tutAdvance()) { announceUnlocks(checkProfileUnlocks(S.profile)); announceAchievements(evaluateAchievements({ p: S.profile })); saveProfile(S.profile); sfx.win(); }
   }
@@ -1149,7 +1150,8 @@ async function doTally() {
   applyTally(r, res);
   const bet = wagerNow(r)?.state;
   if (riding && (bet === 'won' || bet === 'lost')) wagerSettled(r, bet);
-  const offered = waiting && wagerOnOffer(r); // Let It Ride: Glim holds the paid round open
+  // Let It Ride: Glim holds the paid round open with an offer. Over the Line, riding: Glim holds it and asks, keep going?
+  const offered = (waiting || riding) && wagerOnOffer(r);
   if (offered) wagerOffered(r, render);
   const tollPaid = goldBefore + res.gold - r.gold;
   const after = r as RunState;
@@ -1406,15 +1408,18 @@ function act(name: string, el: HTMLElement, e: Event) {
     case 'toss-skip': skipToss(); render(); break;
     case 'toss-done': if (!tossFlying()) { closeToss(); sfx.select(); render(); } break;
     // ---- Glim's wagers (game/wagers.ts, ui/wager.ts)
-    case 'wager-take': if (r && takeWager(r)) {
-      sfx.buy(); answerWager(r, true, render);
+    case 'wager-take': if (r && wagerOnOffer(r)) {
+      const asked = wagerAsking(r); // Over the Line on a paid round: this is "Keep going"
+      takeWager(r);
+      if (asked) sfx.select(); else sfx.buy();
+      answerWager(r, true, render);
       if (wagerNow(r)?.state === 'lost') wagerSettled(r, 'lost'); // Second Wind: its price ticks the tithe up now
       render();
     } break;
     case 'wager-pass': if (r && passWager(r)) {
       sfx.select(); answerWager(r, false, render); render();
       const ph = r.phase as RunState['phase'];
-      if (ph === 'reward') sfx.win(); // Let It Ride: the round pays
+      if (ph === 'reward') sfx.win(); // Let It Ride, or Over the Line's "Stop here": the round pays
       else if (ph === 'gameover') sfx.lose(); // Second Wind: the round is lost
     } break;
     case 'wager-receipt': if (r && wagerCardShowing(r)) { leaveWagerCard(r); sfx.print(0); render(); } break;

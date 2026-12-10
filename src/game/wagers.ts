@@ -3,7 +3,9 @@
 // Tally scores half as much again as the Loom shows), offered during the round when the fifth tile lands; and Let It Ride
 // (play the Tally you have to spare: it must score half the debt), offered on the Tally that pays the round. And
 // Second Wind, which is not a bet at all but a Tally bought on credit: when the last Tally leaves the round unpaid,
-// Glim offers one more, for a price on tonight's tithe that climbs each time it is taken in a run.
+// Glim offers one more, for a price on tonight's tithe that climbs each time it is taken in a run. Over the Line (finish
+// the round at half again over its debt), taken before the deal, changes how the round ends: paying the debt no longer
+// ends it while the line is short, and after each Tally that leaves it there Glim asks: keep going, or stop and lose.
 //
 // The rules every wager keeps (the wager canvas, "true whatever you pick"):
 // - Glim posts at most one wager a round, on Dusk and Midnight from Night 2. None on the Collector's round, and none
@@ -15,7 +17,8 @@
 //   tile is placed or, for `at: 'pay'`, on the Tally that pays the round), and is only offered if the moment comes;
 //   skipping the round, or never reaching it, passes it by. An offer on the paying Tally holds the round open: Pass and
 //   the round pays at once, Take and it is played on. Second Wind's, on the Tally that loses the round (`at: 'short'`),
-//   holds it open the same way: Pass and the round is lost.
+//   holds it open the same way: Pass and the round is lost. A taken Over the Line holds a paid round open short of its
+//   line (`chase`, `ask`): Keep going and play on, Stop here and the wager is lost and the round pays.
 // - The offer stops play until it is answered: Take or Pass. No timer. Before the deal, the opening hand is dealt face
 //   down under it and turns over when the player answers, so a "before the deal" wager is made blind.
 // - Nothing the player has seen is hidden, and the bag stays open.
@@ -61,6 +64,12 @@ export interface WagerDef {
   judge: (run: RunState, tally: number, post: WagerPost) => 'won' | 'lost' | null;
   /** A Burn loses it on the spot. */
   lostOnBurn?: boolean;
+  /** A "before" wager made on numbers (Over the Line: the line and the debt): set when it is posted, so the offer shows
+   *  them and they hold for the round. */
+  numbers?: (run: RunState) => Pick<WagerPost, 'need' | 'base'>;
+  /** Paying the debt does not end the round while this is riding: Glim asks after each Tally that leaves the round paid
+   *  but undecided, keep going or stop (Over the Line). */
+  chase?: boolean;
   /** Whether it can be posted in this round (it must be possible to lose). Default: always. */
   ok?: (run: RunState) => boolean;
   /** When a loss lands, in a few words, for descriptions: "the moment you Burn". */
@@ -69,6 +78,12 @@ export interface WagerDef {
   sayWin: string;
   sayLose: string;
 }
+
+/** Over the Line: the round's line, as a multiple of its debt; and the first Night it is posted on. */
+export const OVER_X = 1.5;
+export const OVER_NIGHT = 4;
+/** The line in words, for the bet: "half again over its 2,600 debt". */
+const OVER_WORDS: Record<number, string> = { 1.5: 'half again over', 2: 'twice', 2.5: 'two and a half times', 3: 'three times' };
 
 export const WAGERS: readonly WagerDef[] = [
   {
@@ -143,6 +158,19 @@ export const WAGERS: readonly WagerDef[] = [
     sayWin: '',
     sayLose: 'Breathe. It goes on the tithe, and the tithe comes at dawn.',
   },
+  {
+    id: 'overTheLine', name: 'Over the Line', when: 'before', chase: true, odds: 'fair', slip: '{need}+',
+    bet: `Finish {round} at <b class="wg-need">{need}</b> or more, ${OVER_WORDS[OVER_X] ?? `${OVER_X}×`} its {base} debt. Paying the debt won’t end the round: keep going, or stop and lose.`,
+    numbers: (run) => ({ base: run.target, need: Math.ceil(run.target * OVER_X) }),
+    // Won the moment the round's score reaches the line. Lost when the Tallies (or the tiles) run out short of it, or
+    // when the player stops (stopWager, by Passing Glim's ask).
+    judge: (run, _tally, post) => (run.score >= (post.need ?? Infinity) ? 'won' : run.talliesLeft <= 0 || !run.hand.length ? 'lost' : null),
+    // Not on the early Nights, when a round's line is easy to reach.
+    ok: (run) => run.night >= OVER_NIGHT,
+    loseWhen: 'if you stop short of the line or your Tallies run out',
+    sayWin: 'Over the line. I drew it there so you would not reach it.',
+    sayLose: 'Paid, but short of my line. That part is mine.',
+  },
 ];
 
 /** Second Wind's price on tonight's tithe, by how many have been taken this run. Past the last, Glim stops offering it. */
@@ -207,7 +235,7 @@ export function postWager(run: RunState): void {
   w.cur = null;
   if (!wagerRoundOk(run)) return;
   const id = wagerKind(run.seedText, run.night, run.hour, prev, run);
-  if (id) w.cur = { id, night: run.night, hour: run.hour, state: WAGER_BY_ID[id].when === 'before' ? 'offer' : 'waiting' };
+  if (id) w.cur = { id, night: run.night, hour: run.hour, state: WAGER_BY_ID[id].when === 'before' ? 'offer' : 'waiting', ...WAGER_BY_ID[id].numbers?.(run) };
 }
 
 /**
@@ -232,9 +260,27 @@ export function wagerNow(run: RunState): WagerPost | null {
   return c && c.night === run.night && c.hour === run.hour && !run.reckoning ? c : null;
 }
 
-/** Glim's offer is up and waiting for an answer: play holds until it is answered. */
+/** Glim's offer is up and waiting for an answer (or, with Over the Line riding on a paid round, Glim is asking: keep
+ *  going or stop): play holds until it is answered. */
 export function wagerOnOffer(run: RunState): boolean {
-  return run.phase === 'play' && wagerNow(run)?.state === 'offer';
+  const c = wagerNow(run);
+  return run.phase === 'play' && !!c && (c.state === 'offer' || (c.state === 'taken' && !!c.ask));
+}
+
+/** Over the Line is riding and the round is paid, short of the line: Glim is asking whether to keep going or stop. */
+export function wagerAsking(run: RunState): boolean {
+  return wagerOnOffer(run) && !!wagerNow(run)!.ask;
+}
+
+/**
+ * After a Tally that leaves the round paid (applyTally, once the wager has been judged): if a wager that chases is still
+ * riding, the round is held while Glim asks, keep going or stop. Returns true if it is.
+ */
+export function wagerAsk(run: RunState): boolean {
+  const c = wagerNow(run);
+  if (!c || c.state !== 'taken' || !WAGER_BY_ID[c.id].chase || run.score < run.target) return false;
+  c.ask = true;
+  return true;
 }
 
 /** The player took this round's wager (still riding, or already won or lost). */
@@ -247,6 +293,8 @@ export function wagerTaken(run: RunState): boolean {
 export function takeWager(run: RunState): boolean {
   if (!wagerOnOffer(run)) return false;
   const c = wagerNow(run)!;
+  // Glim asked (Over the Line, on a paid round short of the line): Take is "Keep going", and the round plays on.
+  if (c.ask) { delete c.ask; return true; }
   const def = WAGER_BY_ID[c.id];
   c.state = 'taken';
   // A bought kind is paid for now: its price goes on tonight's tithe, and the player gets what it buys.
@@ -255,10 +303,17 @@ export function takeWager(run: RunState): boolean {
 }
 
 /** Pass on Glim's wager: the round plays as usual, Skip included. Passed on the paying Tally, the round pays now;
- *  passed on the Tally that lost it (Second Wind), it is lost now. */
+ *  passed on the Tally that lost it (Second Wind), it is lost now. Passed when Glim asks (Over the Line), it is "Stop
+ *  here": the wager is lost and the round pays now. */
 export function passWager(run: RunState): boolean {
   if (!wagerOnOffer(run)) return false;
   const c = wagerNow(run)!;
+  if (c.ask) {
+    delete c.ask;
+    decide(run, c, 'lost');
+    payRound(run);
+    return true;
+  }
   c.state = 'passed';
   const at = WAGER_BY_ID[c.id].at;
   if (at === 'pay' && run.score >= run.target) payRound(run);
