@@ -66,7 +66,7 @@ tile placement where one tile can count toward up to four scoring lines at once.
 - **Version label** on the title screen (also attached to playtest feedback), e.g. `v0.9.0 · 2026-12-02 · abc1234`.
 - **Desktop and controller groundwork:** a Tauri wrapper (`npm run desktop`), bundled fonts, and full gamepad support.
 
-**v0.9.x: the live release is v0.9.29 (2026-12-05).** Since v0.9.0 the game has been shipping as a desktop app and has had a full look pass:
+**v0.9.x (up to v0.9.29, 2026-12-05):** since v0.9.0 the game has been shipping as a desktop app and has had a full look pass:
 - **Pixel look:** tiles are pixel sprites with pixel suits, the UI chrome is "Notched" (flat fills, a 2 px outline with cut corners, hard drop edges, buttons with a lip that presses down), item art is pixel art, and the stage scales in whole steps (the **Sharp pixels** setting, on by default). The pixel one-line logo heads the title screen. See [docs/design-language.md](docs/design-language.md).
 - **Settings window:** one sheet with three tabs (Sound & play, Display, Accessibility), reachable from the main menu and the pause menu.
 - **Accessibility:** Motion (Full / Reduced / Off), colour-vision modes (red–green, blue–yellow), High contrast, a Plain font (Atkinson Hyperlegible), rarity marks on every rarity-coloured card, and "Tap first" inspecting.
@@ -76,6 +76,18 @@ tile placement where one tile can count toward up to four scoring lines at once.
 - **Steam Deck and controller:** X and Y swap on controllers with a non-standard layout, the D-pad walks settings rows, the Night Market uses the extra room on a 1280×800 screen, and item descriptions show only while an item is held (touch) or selected with A.
 - **Touch and phones:** forgiving taps on tiles, tap or click a special tile to read it (it stays open until you click elsewhere), and a viewport test suite (`npm run test:e2e`) that drives the game at phone, tablet, desktop and Steam Deck sizes.
 - **Desktop app:** installers for Mac, Windows and Linux on the releases page; installed copies check for an update on launch and show download progress. See [docs/desktop.md](docs/desktop.md).
+
+**v0.10 to v0.13 add** (the live release is **v0.13.15**, 2026-12-10):
+- **The Reckoning (v0.10):** every win adds interest to the Moon's ledger, plus a stamp the first time a Satchel wins. Once the ledger is full, a Night 8 win can lead to a three-round duel with the Moon herself (The Principal, The Vig and The Penalty), each round with its own animated Loom and the Moon talking throughout. Beating her unlocks **The Usurer**, a legendary Spirit Tile (81 in all), four secret achievements (41 in all) and a PAID IN FULL stamp on Records.
+- **Practice seeds:** type `@FOG`, `@MOON`, `@RECKONING` and so on as the seed to jump straight to a fight. Nothing is recorded.
+- **The debt box (v0.11):** a pixel scale behind the score levels as you pay the round, and breaks if you overpay by far. Chips and Mult sit on two plates, and Spirit Tiles show their level on a plate.
+- **Wilbur Fizzlebottom (v0.12)** keeps the Night Market's stall: a failed inventor whose homemade rocket crashed on the Moon. He reacts to what you buy, sell and reroll, chats when you poke his portrait, and tells his story across runs. 200 new Moon and Wilbur lines, and exit lines for every Collector.
+- **The Funhouse** now turns the Loom 180°: every pattern reads backwards, and tiles land where you click.
+- **Tally effects and sound (v0.13):** tiles drop onto the Loom with weight; a scoring line's tiles hop as the thread crosses them; ×Mult hits flash with a hit-stop; the Chips and Mult plates collide and the total rolls out on digit reels; a pixel fire burns in the plates in four tiers; gold arcs into the purse. The payout prints as a market receipt stamped PAID with a register's ca-ching. Burned tiles burn away and new ones come out of the Bag, rerolls flip like a departures board, dawn creeps in as Tallies run out, and dither wipes join the market and the Loom. Collector rounds open with an alarm, and a run's end plays out on the Loom. A full set of sound effects goes with all of it.
+- **Compact layout** (most windows, Mac full screen, phones held sideways): nothing scrolls, and text steps down per screen until everything fits. What the Loom would score is written on the scale as "+N" (a grey "+0" when the complete lines make no pattern), a Tally's total stays up long enough to read, and opening a description moves nothing. A ☰ button opens the pause menu.
+- **Lower tithes for Nights 4 to 8:** $10, 11, 12, 14 and 16, down from $11, 14, 17, 21 and 25.
+- **Settings:** Swap X / Y buttons for controllers, and a Keyboard hints setting, offered when a keyboard is in use.
+- **Under the hood:** backdrops draw on the GPU, redraws patch the page in place, and the desktop app reports diagnostics to a private store (with an opt-out) without counting quits and update restarts as crashes.
 
 The full design doc is in **[DESIGN.md](DESIGN.md)**.
 
@@ -91,7 +103,7 @@ npm run dev        # http://localhost:5173
 | `npm run dev` | Dev server with hot reload |
 | `npm run build` | Type-check and build static files to `dist/` |
 | `npm test` | Unit tests for patterns, scoring, unlocks, Fortunes, packs, seals, accessibility and colour-blind palettes |
-| `npm run test:e2e` | Viewport suite: drives the built game at phone, tablet, desktop and Steam Deck sizes |
+| `npm run test:e2e` | Browser tests: build the game and drive it in Chromium at phone, tablet, desktop and Steam Deck sizes, with touch, a controller, flicker and in-place redraw checks, backgrounds, diagnostics and the score preview |
 | `npm run sim` | Quick placement-only simulator (greedy bot vs. target curve) |
 | `npx tsx scripts/challenge-probe.ts` | Bot win rate for each challenge against a plain Debt 1 run |
 | `npx tsx scripts/boss-probe.ts [ids]` | How much each Collector's rule cuts a typical round's score |
