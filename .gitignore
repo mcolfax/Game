@@ -13,4 +13,5 @@ dist-e2e-backgrounds
 dist-e2e-patch
 dist-e2e-toss
 dist-e2e-wager
+dist-e2e-glim
 __pycache__/

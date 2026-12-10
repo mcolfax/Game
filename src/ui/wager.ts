@@ -118,6 +118,8 @@ const glimImg = (mood: string, cls: string, alt = '') => {
   return u ? `<img class="${cls}" src="${u}" alt="${alt}" draggable="false">` : '';
 };
 const money = (n: number) => `$${n}`;
+/** (components.ts has one too, but it imports this file.) */
+const esc = (s: string) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/"/g, '&quot;');
 const oddsBadge = (odds: keyof typeof ODDS_WORD) => `<span class="wg-odds wg-odds-${odds}">${ODDS_WORD[odds]}</span>`;
 
 /** The pixel crescent on a face-down tile (16 x 16 art pixels, gold on the tile's indigo back). */
@@ -160,6 +162,19 @@ export function heldCaption(): string {
   return '<span class="wg-cap" aria-hidden="true">Your opening hand · face down</span>';
 }
 
+/** Glim's portrait on the offer, which can be poked for a chat, and his line (ui/glim-talk.ts; main.ts picks it). */
+function glimSays(r: RunState, leaving: boolean): { por: string; say: string } {
+  const o = S.ui.glim.offer?.key === keyOf(r) ? S.ui.glim.offer : null;
+  const mood = o ? (o.flash ?? o.mood) : 'open';
+  const more = !!o && S.ui.glim.queue.length > 0;
+  const img = glimImg(mood, 'wg-p', '');
+  const por = leaving
+    ? `<div class="wg-por" aria-hidden="true">${img}</div>`
+    : `<button class="wg-por wg-poke ${more ? 'more' : ''}" data-act="glim" aria-label="${more ? 'Hear more from Glim' : 'Chat with Glim'}" title="${more ? 'He has more to say' : 'Poke Glim'}">${img}</button>`;
+  const say = o ? `<p class="wg-pitch" role="status">“${esc(o.say)}”${more ? ' <span class="more-cue" aria-hidden="true">▸</span>' : ''}</p>` : '';
+  return { por, say };
+}
+
 /** Glim's offer: over the Loom, before the deal. */
 export function wagerOverlay(r: RunState): string {
   const key = keyOf(r);
@@ -174,15 +189,17 @@ export function wagerOverlay(r: RunState): string {
   const tithe = titheFor(r, r.night);
   const kbd = (key2: string) => `<kbd>${key2}</kbd>`;
   const hold = leaving || (mid && opening(r));
+  const glim = glimSays(r, leaving);
   // In the round, the Loom's score is spotlit (the dim is the spot's shadow) and a token carries it into the bet.
   const fx = mid ? `<div class="wg-spot" aria-hidden="true"></div>${leaving ? '' : `<div class="wg-tok" aria-hidden="true"><span class="wg-tok-a">+${fmt(c.base ?? 0)}<i>×${SHOT_X}</i></span><span class="wg-tok-b">${fmt(c.need ?? 0)}</span></div>`}` : '';
   return `<div class="overlay wager-overlay wg-offer-ov ${mid ? 'wg-mid-ov' : ''} ${leaving ? 'wg-leaving' : ''}" style="--k:${k()};--el:${-Math.round(el)}ms">${fx}<div class="sheet wager wg-offer ${mid ? 'wg-mid' : ''} ${leaving ? 'wg-sink' : mid ? 'wg-unroll' : 'wg-rise'}" role="dialog" aria-modal="true" aria-labelledby="wg-title" aria-describedby="wg-bet">
     <div class="wg-head">
-      <div class="wg-por">${glimImg('open', 'wg-p', 'Glim, the Moon’s bookie')}</div>
+      ${glim.por}
       <div class="wg-words">
         <div class="wg-lbl">${mid ? 'Glim · a wager' : 'Glim · before the deal'}</div>
         <h2 id="wg-title">${def.name}</h2>
         <p class="wg-bet" id="wg-bet">${wagerBet(def, c.hour, c)}${mid ? '' : ' Your hand turns over when you answer.'}</p>
+        ${glim.say}
       </div>
     </div>
     <div class="wg-terms">
@@ -244,7 +261,7 @@ export function wagerCard(r: RunState): string {
     <div class="wg-words">
       <div class="wg-lbl" id="wg-card-title">${def.name} · ${won ? 'you won' : 'you lost'}</div>
       ${won ? `<div class="wg-big win">+${money(wagerPay(def))}</div>` : `<div class="wg-big lose">Tithe ${money(w.was ?? 0)} → ${money(w.now ?? 0)}</div>`}
-      <p class="wg-say">“${won ? def.sayWin : def.sayLose}”</p>
+      <p class="wg-say">“${esc(S.ui.glim.card?.key === key ? S.ui.glim.card.say : won ? def.sayWin : def.sayLose)}”</p>
       <div class="wg-btns"><button class="btn primary" data-act="wager-receipt">To the receipt ${S.ui.kbdHints ? '<kbd>Enter</kbd>' : ''}</button></div>
     </div>
   </div></div>`;

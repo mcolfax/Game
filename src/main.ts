@@ -3,6 +3,7 @@ import { pickMerchantLine, greetKey, buyKey, chatKey, hasPool, type PoolId } fro
 import { motion } from './ui/motion';
 import { dueBeat } from './ui/merchant-story';
 import { pickGag } from './ui/merchant-gags';
+import { chatPool, dueGlimBeat, fillGlim, pickGlimLine, pitchKey, resultKey } from './ui/glim-talk';
 import './fonts.css';
 import { fitText, initStage, refitStage } from './ui/stage';
 import { initFitNumbers } from './ui/fit-numbers';
@@ -17,7 +18,7 @@ import {
   newRun, place, burn, applyTally, collectReward, buy, sell, reroll, leaveShop, eraseTile, moveTrinket,
   sellSpirit, upgradeSpirit, itemCost, continueEndless, beginReckoning, gridFull, activeBoss,
   useFortune, sellFortune, pickPack, closePack, buyCharter, skipRound,
-  canTally, canPlace, landingCell, rollShop, makeSpiritTile, startHour,
+  canTally, canPlace, landingCell, rollShop, makeSpiritTile, startHour, titheFor,
 } from './game/run';
 import { reckLine, roundOpenKey, tallyKey, type ReckKey } from './ui/reckoning-talk';
 import { FORTUNE_BY_ID, FORTUNES } from './game/fortunes';
@@ -29,7 +30,7 @@ import { dailyKey, dailySeed, dailyLocked } from './game/daily';
 import { evaluateAchievements, type AchDef } from './game/achievements';
 import { practiceTarget, beginPractice } from './game/practice';
 import { flipToss, passToss, tossStakes } from './game/toss';
-import { closeToss, skipToss, startToss, tossFlying } from './ui/toss';
+import { closeToss, skipToss, startToss, tossFlying, tossShowing } from './ui/toss';
 import { passWager, takeWager, wagerNow, wagerOnOffer } from './game/wagers';
 import { answerWager, leaveWagerCard, placeWagerFx, resetWager, wagerBoxShowing, wagerCardShowing, wagerOffered, wagerSettled } from './ui/wager';
 import { saveProfile, saveRun, loadRun, clearRun, recordRunEnd, markSeen, noteProgress, defaultProfile, checkProfileUnlocks, type UnlockNote } from './game/profile';
@@ -306,6 +307,7 @@ function render() {
   if (S.screen === 'game' && r && r.phase === 'shop' && !r.reckoning && !r.tutorial) {
     if (!S.ui.merchant) wilburArrives(r);
   } else S.ui.merchant = null;
+  if (S.screen === 'game' && r && !r.tutorial) glimTalks(r);
   let html = '';
   switch (S.screen) {
     case 'menu': html = menuView(); break;
@@ -1047,6 +1049,79 @@ function wilburPaid(gold: number): void {
   saveProfile(S.profile);
 }
 
+// ---------------------------------------------------------------- Glim's lines (ui/glim-talk.ts)
+// The same rules as Wilbur's: one line per moment, kept for it; pokes bring the rest of a story beat, then three plain
+// chats a Night, then one to say he is busy, then only a look. His story is counted in offers (profile.glim).
+
+const glimRound = (r: RunState) => `${r.seedText}|${r.night}|${r.hour}|${r.reckoning ? 1 : 0}`;
+const glimNight = (r: RunState) => `${r.seedText}|${r.night}`;
+const glimCtx = (r: RunState) => ({ night: r.night, gold: r.gold, tithe: titheFor(r, r.night), beaten: S.profile.glim.won });
+
+/** On each render: a line for any moment of his that has just begun (an offer, his card, the Toss). */
+function glimTalks(r: RunState): void {
+  const g = S.ui.glim;
+  if (wagerOnOffer(r) && g.offer?.key !== glimRound(r)) glimOffers(r);
+  const w = r.phase === 'reward' ? r.reward?.wager : undefined;
+  if (w && (w.state === 'won' || w.state === 'lost') && wagerCardShowing(r) && g.card?.key !== glimRound(r)) {
+    const { say, mood } = pickGlimLine(resultKey(w.state, w.id), glimCtx(r));
+    g.card = { key: glimRound(r), say, mood };
+    S.profile.glim[w.state === 'won' ? 'won' : 'lost']++;
+    g.last = { seed: r.seedText, state: w.state };
+    saveProfile(S.profile);
+  }
+  if (tossShowing(r) && g.toss?.key !== glimNight(r)) g.toss = { key: glimNight(r), offer: pickGlimLine('tossOffer', glimCtx(r)).say };
+}
+
+/** A wager is offered: the rest of a story beat if one is under way, the next beat if one is due, else an opener. */
+function glimOffers(r: RunState): void {
+  const g = S.ui.glim, p = S.profile.glim;
+  const key = glimRound(r);
+  p.seen++;
+  const queued = g.queue.shift();
+  const due = queued ? null : dueGlimBeat({ seen: p.seen, taken: p.taken, beaten: p.won, flips: p.flips, wins: S.profile.wins, reckoningWon: S.profile.reckoningWon, told: p.told, since: p.seen - p.lastBeat });
+  if (queued) g.offer = { key, ...queued };
+  else if (due) {
+    p.told = due.told; p.lastBeat = p.seen;
+    const fill = (l: { mood: 'open' | 'glad' | 'wry' | 'sour'; say: string }) => ({ mood: l.mood, say: fillGlim(l.say, glimCtx(r)) });
+    const [first, ...rest] = due.beat.lines.map(fill);
+    g.offer = { key, ...first };
+    g.queue = rest;
+  } else {
+    const c = wagerNow(r)!;
+    const last = S.profile.history[0];
+    const pool = pitchKey({
+      kind: c.id, night: r.night, hour: r.hour, gold: r.gold,
+      // Glim posts from Night 2's first round: that one is his first offer of the run.
+      first: r.night === 2 && r.hour === 0,
+      lastRun: last ? (last.won ? 'won' : 'lost') : undefined,
+      last: g.last?.seed === r.seedText ? g.last.state : undefined,
+    });
+    g.offer = { key, ...pickGlimLine(pool, glimCtx(r)) };
+  }
+  saveProfile(S.profile);
+}
+
+let glimFaceTimer = 0;
+/** Poking his portrait on an offer: the next story line, else plain chat (three a Night), else only a look. */
+function glimChats(): void {
+  const r = S.run, o = S.ui.glim.offer;
+  if (!r || !o) return;
+  o.flash = undefined;
+  const next = S.ui.glim.queue.shift();
+  if (next) { Object.assign(o, next); return; }
+  const c = S.ui.glim.chats;
+  if (c.key !== glimNight(r)) { c.key = glimNight(r); c.n = 0; }
+  const pool = chatPool(c.n);
+  if (!pool) {
+    o.flash = 'wry';
+    clearTimeout(glimFaceTimer);
+    glimFaceTimer = window.setTimeout(() => { if (S.ui.glim.offer === o && o.flash) { o.flash = undefined; if (S.run && wagerOnOffer(S.run)) render(); } }, 1500);
+    return;
+  }
+  c.n++;
+  Object.assign(o, pickGlimLine(pool, glimCtx(r)));
+}
+
 async function doTally() {
   const r = S.run;
   if (!r || S.ui.animating || r.phase !== 'play') return;
@@ -1389,6 +1464,9 @@ function act(name: string, el: HTMLElement, e: Event) {
       const stakes = tossStakes(r);
       const face = flipToss(r);
       if (!face) break;
+      S.profile.glim.flips++;
+      saveProfile(S.profile);
+      if (S.ui.glim.toss) S.ui.glim.toss.result = pickGlimLine(face === 'heads' ? 'tossHeads' : 'tossTails', glimCtx(r)).say;
       startToss(r, face, stakes, render);
       render();
       break;
@@ -1397,8 +1475,9 @@ function act(name: string, el: HTMLElement, e: Event) {
     case 'toss-skip': skipToss(); render(); break;
     case 'toss-done': if (!tossFlying()) { closeToss(); sfx.select(); render(); } break;
     // ---- Glim's wagers (game/wagers.ts, ui/wager.ts)
-    case 'wager-take': if (r && takeWager(r)) { sfx.buy(); answerWager(r, true, render); render(); } break;
-    case 'wager-pass': if (r && passWager(r)) { sfx.select(); answerWager(r, false, render); render(); } break;
+    case 'wager-take': if (r && takeWager(r)) { S.profile.glim.taken++; saveProfile(S.profile); sfx.buy(); answerWager(r, true, render); render(); } break;
+    case 'wager-pass': if (r && passWager(r)) { S.ui.glim.last = { seed: r.seedText, state: 'passed' }; sfx.select(); answerWager(r, false, render); render(); } break;
+    case 'glim': glimChats(); sfx.select(); render(); break;
     case 'wager-receipt': if (r && wagerCardShowing(r)) { leaveWagerCard(r); sfx.print(0); render(); } break;
     case 'pack-skip': if (r) { S.ui.packOpt = -1; closePack(r); merchantSay('packSkip'); resetFortuneUi(); tutEvent('pack'); render(); } break;
     case 'leave': {
@@ -1603,6 +1682,7 @@ window.addEventListener('keydown', (e) => {
   }
   // Glim's wagers: Enter takes the offer and Esc passes; on Glim's card when the round pays, either goes to the receipt.
   if ((e.key === 'Enter' || e.key === 'Escape') && !S.ui.modal && S.screen === 'game' && S.run && (wagerBoxShowing(S.run) || wagerCardShowing(S.run))) {
+    if (e.key === 'Enter' && document.activeElement?.matches('.wg-poke')) return; // Enter on his focused portrait pokes him
     e.preventDefault();
     const btn = $<HTMLButtonElement>('[data-act="wager-receipt"]') ?? $<HTMLButtonElement>(e.key === 'Enter' ? '[data-act="wager-take"]' : '[data-act="wager-pass"]');
     if (btn && !btn.disabled) btn.click();

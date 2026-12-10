@@ -93,6 +93,28 @@ stuffed in its silver collar. Each mood has a gag: wide pinprick stare (open), e
 reels while he scratches a ticket (wry), three gold moons for pupils, a jackpot line (glad), and tearing up a losing
 ticket (sour). The Recraft prompts are in `art/wager/glim-prompts.md`.
 
+#### What Glim says
+Lines in `src/ui/glim-lines.ts`, rules in `src/ui/glim-talk.ts`, progress in `profile.glim`. He talks like a gambler on
+tilt: twitchy, superstitious, sure the next one is the one, and always talking himself into one more. His rules are
+Wilbur's:
+- **Shuffle bags.** Every line in a pool plays once before any repeats, a new bag never opens on the line played last,
+  and the bags are saved (`dttm.glimtalk`), so relaunching does not bring the same lines back.
+- **One line per moment**, kept while it lasts: an opener under the bet on each offer, a line on his card when the round
+  pays (sour when you win, glad when you lose; half the time about that kind of wager, led by the line quoted with each
+  wager below), and a line on each side of the Toss (the offer, then heads or tails; one short line, as the caption does
+  not wrap).
+- **Openers know the situation**: his first offer of a run (and whether the last run was won or lost), what you did with
+  his last offer this run (passed, won, lost), the Collector next, a heavy or empty purse, a late Night, the kind of wager.
+- **Pokes.** His portrait on the offer can be poked (click, tap, or Enter when focused). The rest of a story beat comes
+  first (an arrow says there is more), then three plain chats a Night, then one line to say he is busy, then only a look.
+- **His story** carries across runs: thirteen beats, paced by offers made (at least four between beats) and gated on
+  what each is about: wagers taken, coins flipped, wagers you have won against him, runs won and the Reckoning. The
+  introductions, his years as the Moon's actuary, his tab with her, his "system", the bet he lost on Wilbur's rocket, the
+  coin he had minted, his list of everyone who has beaten him, quitting, the side bet he has with the Moon on you, his
+  nerves, and, once the Reckoning is won, his tab wiped, his first week out of debt and the honest book he keeps now. The
+  first line of a beat opens an offer and pokes bring the rest; whatever is left opens his next offers. The side bet and
+  the nerves are passed over if the Moon has already been beaten.
+
 #### One and Done
 Rules in `src/game/wagers.ts`, screen in `src/ui/wager.ts`. Before the deal, Glim bets you cannot clear the round with your
 first Tally. Win: +$9 (Long odds) with the round's pay. Lose: tonight's tithe at dawn goes up $3, the moment the first
