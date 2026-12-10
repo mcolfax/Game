@@ -52,6 +52,17 @@
   ],
   "artifacts": [
     {
+      "title": "Chip slant: before and after",
+      "slug": "a5a8c5b5-ecef-40c5-9992-d546519c86a3",
+      "url": "https://claude.ai/artifact/MTU33hsGQ6V4WB4L5gbp7k",
+      "date": "2026-12-10",
+      "area": "look",
+      "kind": "page",
+      "about": "The trait chips in description boxes upright as live in v0.13.13, slanted again on a branch with the even row kept, and v0.13.12's slanted chips with their tall, uneven row: real screenshots of a Spirit for sale, a small window, an owned Spirit and a tile in hand.",
+      "repo": "docs/design/chip-slant/",
+      "outcome": "Shipped the branch in v0.13.14 (commit 27ac4b1): slanted chips on an even row, kept upright for players on the Plain font (commit fd98f2f)."
+    },
+    {
       "title": "Wagers on your own play",
       "slug": "c7c6c412-abbb-46b3-b571-01d021896648",
       "url": "https://claude.ai/artifact/RfpLmUvw7w6JcaeWhPti2s",

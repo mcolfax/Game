@@ -79,6 +79,8 @@ export const S = {
     /** Reset-progress asks again in place (no browser confirm dialog, which embeds can block). */
     confirmReset: false,
     lastTotal: null as number | null,
+    /** The last Tally's total while it is still on show after the Tally (see keepScored in main.ts). */
+    scored: null as { total: number; until: number } | null,
     /** Which counter was just spent ('t' Tally, 'b' Burn): its sprite hops once on the next draw. */
     justSpent: '' as '' | 't' | 'b',
     setup: { satchelId: 'plain', debt: 1 },

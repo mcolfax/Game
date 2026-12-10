@@ -55,6 +55,10 @@ before counting it in. Larger layouts write it under the
 plates, and until something scores they hint there: "complete a line to see its score", or, once a line is complete
 but none makes a pattern, "no complete line makes a pattern".
 
+A Tally's total stays up for 2.5 seconds once it lands (2 at the faster speeds) so it can be read. If the Tally ends
+the round, the payout sheet or the end of the run waits for it, and a click or a key skips the wait. If the round goes
+on, you can play at once and the total stays on show for that time, until you place a tile.
+
 ### Patterns (3 tiles)
 
 | Pattern | Rule | Base | Per level |
@@ -84,6 +88,8 @@ The starting bag has 27 tiles: Coins, Moons and Knots numbered 1–9. Echo needs
 
 ### Night Market (shop)
 Wilbur Fizzlebottom keeps the stall: a pompous, impeccably dressed gentleman inventor whose every invention has failed, the grandest being a homemade rocket that reached the Moon and crashed. The Moon keeps the wreck as collateral and he sells it off as "ancient trinkets". He greets you on arrival, reacts to what you buy, sell, erase and reroll, grumbles when you cannot pay, and chats if you poke his portrait (lines in `src/ui/merchant-talk.ts`, art in `src/assets/art/merchant/`). He goes quiet in the Reckoning, where the Moon speaks instead.
+
+Nothing that talks or explains moves the market. Wilbur's bubble takes the height of the title row and never changes it, so a long line is set up to a fifth smaller to fit (`fitBubble` in `src/ui/fit.ts`) instead of pushing the shelves down (the Title screen's rule for talking elements). A description box (a ware's, trinket's, Spirit's or Fortune's) is lifted out of the page before the stage's text fit measures it, so a long one never makes the screen's text step down, and is placed against its item at rest (`src/ui/popfit.ts`). `tests/e2e/steady.e2e.ts` checks both at four window sizes.
 
 His story unfolds across runs (thirteen beats in `src/ui/merchant-story.ts`, progress in `profile.wilbur`): the stall, the crash and the Moon's lease, his failed inventions, the cat Admiral Biscuit and his sister Philippa, the Mark Five he is secretly building, the Moon's offer, and, once the Reckoning is won, his decision to stay. Beats are paced by markets visited, gold spent at his stall and wins. The first line of a beat shows on arrival and poking his portrait brings the rest (an arrow on the bubble says there is more). What he has told unlocks deeper chat, and his greetings warm from stranger to regular to friend. He also has a line for each Collector and Satchel, and reacts to a lost or won last run, the Daily Moon, rare wares, Charters, pack picks and shopping sprees.
 
