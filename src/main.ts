@@ -753,7 +753,9 @@ function doBurn() {
   const goldBefore = r.gold;
   const ghosts = captureBurn(idxs.map((i) => r.hand[i].id)); // copies to burn away once the hand is redrawn
   const kept = captureHand();
+  const riding = wagerNow(r)?.state === 'taken';
   if (!burn(r, idxs)) { sfx.error(); return; }
+  if (riding && wagerNow(r)?.state === 'lost') wagerSettled(r, 'lost'); // Cold Hands: the slip is stamped, the tithe ticks up
   S.ui.selected = [];
   tutEvent('burn');
   sfx.burn();

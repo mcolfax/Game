@@ -24,7 +24,7 @@ import { artImg, artIcon, artUrl, collectorPic } from './art';
 import { revealState, revealVars, revealBitsHtml } from './pack-reveal';
 import { tossOverlay, tossShowing, tossTitheMark } from './toss';
 import { WAGER_STAKE, wagerOnOffer } from '../game/wagers';
-import { handHeld, handTurn, heldCaption, lostLineLabel, tileBackHtml, wagerBoxShowing, wagerCard, wagerCardGhost, wagerCardShowing, wagerOverlay, wagerLineLabel, wagerSlip, wagerTitheMark } from './wager';
+import { burnLoses, handHeld, handTurn, heldCaption, lostLineLabel, tileBackHtml, wagerBoxShowing, wagerCard, wagerCardGhost, wagerCardShowing, wagerOverlay, wagerLineLabel, wagerSlip, wagerTitheMark } from './wager';
 import { TAG_BY_ID } from '../game/tags';
 import { tileHtml, trinketInfoHtml, trinketSlotHtml, spiritInfoHtml, ENH_INFO, SUIT_NAME, tileName, g, fortuneInfoHtml } from './components';
 import { moonArt, moonPath, moonPhaseSvg, scaleHtml, type MoonMood } from './icons';
@@ -393,7 +393,13 @@ function handBar(r: RunState): string {
   const open = openCells(r).length;
   const fOpen = S.ui.fortune >= 0 ? FORTUNE_BY_ID[r.fortunes[S.ui.fortune]] : undefined;
   return `<footer class="handbar ${wagerBoxShowing(r) ? 'wg-held' : ''}">
-    <button class="btn burn ${r.burnsLeft <= 0 ? 'spent' : ''}" data-act="burn" ${canBurn ? '' : 'disabled'} title="${r.burnsLeft <= 0 ? 'No Burns left this round' : 'Discard selected tiles and redraw (B)'}">${r.burnsLeft <= 0 ? 'Burn<small>none left</small>' : `Burn<small>${S.ui.selected.length ? `${S.ui.selected.length} selected` : 'select tiles'}</small>`}</button>
+    ${(() => {
+      // With Cold Hands riding, a Burn loses the bet: the button says so (ui/wager.ts).
+      const bet = r.burnsLeft > 0 ? burnLoses(r) : null;
+      const title = r.burnsLeft <= 0 ? 'No Burns left this round' : bet ? `Burning loses ${bet}: tonight's tithe goes up $${WAGER_STAKE} (B)` : 'Discard selected tiles and redraw (B)';
+      const small = r.burnsLeft <= 0 ? 'none left' : bet ? 'loses wager' : S.ui.selected.length ? `${S.ui.selected.length} selected` : 'select tiles';
+      return `<button class="btn burn ${r.burnsLeft <= 0 ? 'spent' : ''} ${bet ? 'wg-burn-bet' : ''}" data-act="burn" ${canBurn ? '' : 'disabled'} title="${title}">Burn<small>${small}</small></button>`;
+    })()}
     <div class="hand" style="--n:${r.hand.length}">${tiles}</div>
     <button class="btn primary tally-btn" data-act="tally" ${!busy && placed ? '' : 'disabled'} title="Score the Loom now (Space)">Tally<small>${open ? `${open} open` : 'full'}</small></button>
     <div class="hand-hint">${fOpen?.target ? `${fOpen.name}: select ${fOpen.target.min === fOpen.target.max ? fOpen.target.min : `up to ${fOpen.target.max}`} tile${fOpen.target.max > 1 ? 's' : ''}, then Use` : S.ui.selected.length ? `${touchUI() ? 'Tap' : 'Click'} an empty cell to place your last-picked tile` : `Hand ${r.hand.length}/${handSize(r)} · ${touchUI() ? `drag a tile to a cell, or tap tile then cell · ${S.ui.inspect === 'tap' ? 'tap a tile once to read it' : 'hold a tile to inspect'}` : `pick a tile, then a cell · ${S.ui.inspect === 'tap' ? 'tap a tile once to read it' : 'hover or hold a tile to inspect'}`}`}</div>

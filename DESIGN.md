@@ -81,9 +81,9 @@ The starting bag has 27 tiles: Coins, Moons and Knots numbered 1–9. Echo needs
   tempts you to spend.
 
 ### Glim's wagers
-Glim, the Moon's actuary, keeps the book on wagers (portraits in `src/assets/art/glim/`). Two are in the game so far:
-**One and Done**, a side bet on a round, and the **Toss** before the Collector. Settings › Game › Glim's wagers turns all
-of Glim's offers off. The design is the "Wagers: how it all works" canvas (see `docs/artifacts.md`).
+Glim, the Moon's actuary, keeps the book on wagers (portraits in `src/assets/art/glim/`). In the game so far: two side
+bets on a round, **One and Done** and **Cold Hands**, and the **Toss** before the Collector. Settings › Game › Glim's
+wagers turns all of Glim's offers off. The design is the "Wagers: how it all works" canvas (see `docs/artifacts.md`).
 
 #### One and Done
 Rules in `src/game/wagers.ts`, screen in `src/ui/wager.ts`. Before the deal, Glim bets you cannot clear the round with your
@@ -94,8 +94,10 @@ These rules hold for every wager of Glim's, and later ones will keep them:
 - Glim posts at most one wager a round, on Dusk and Midnight from Night 2. None on the Collector's round, and none in
   tutorials, practice fights or the Reckoning. The kind comes from the seed on its own stream, so a wager never changes the
   bag, the shop or the Collector, and reloading never changes it.
-- Never the same kind twice running. With One and Done the only kind so far, it is posted on every Dusk from Night 2 (and
-  on a Midnight whose Dusk posted none).
+- Never the same kind twice running. With two kinds, the seed picks Dusk's and Midnight gets the other, whether Dusk's
+  was taken or passed (the Collector posts none, so the next Dusk is free again).
+- A kind that cannot be lost in a round is not posted in it: Cold Hands needs a Burn to spend. In a round with no Burns
+  Dusk posts One and Done and Midnight then posts nothing.
 - The offer holds the round until it is answered, Take or Pass (Enter or Esc, a controller's A or B). There is no timer.
   The opening hand waits face down under it, so a "before the deal" wager is made blind; nothing you have seen is hidden,
   and the bag stays open. Placing, Burning, Tallying, Fortunes and Skip all wait for the answer.
@@ -113,8 +115,17 @@ On screen (the canvas picks):
   then sours (a win, with a shake: +$9) or brightens (a loss: tithe $6 → $9). "To the receipt" shrinks the card away and
   Glim's face stamps the wager's line on the receipt: +$9 counted in Earned, or a red "Tithe +$3" that is not.
 - The odds word (7A·A) holds still.
+- Each kind says when it is lost in its terms (hover the slip): "if the first Tally falls short", "the moment you Burn".
 - Every moment is timed from its start, so a re-render carries on from where it was; Game speed quickens it; Reduced
   motion fades in place; Off shows each end state at once.
+
+#### Cold Hands
+Before the deal, Glim bets you cannot clear the round without Burning. Win: +$3 (Short odds) with the round's pay, however
+many Tallies it takes. Lose: tonight's tithe goes up $3 the moment you Burn; the round plays on and later Burns cost
+nothing more. It keeps every rule above and shows the same way (offer, slip, card, receipt line), with one addition:
+while it rides, the Burn button's second line reads "loses wager" in red, and its hover says the tithe goes up $3. The
+Burn that loses it stamps the slip MISSED and ticks the tithe up at once, as One and Done's short Tally does. Glim's lines:
+"Not one Burn. Cold hands, cold coin. Take it." and "One Burn was all it took. I felt it from here."
 
 #### The Toss
 Rules in `src/game/toss.ts`, screen in `src/ui/toss.ts`. On about one Night in four, at most twice a run, and

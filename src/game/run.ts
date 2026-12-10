@@ -13,7 +13,7 @@ import { CHARTER_BY_ID, charterPool } from './charters';
 import { TAGS, TAG_BY_ID } from './tags';
 import { CHALLENGE_BY_ID, challengeOf } from './challenges';
 import { rollToss } from './toss';
-import { WAGER_BY_ID, postWager, settleWager, wagerNow, wagerOnOffer, wagerPay, wagerTaken, wagerTithe } from './wagers';
+import { WAGER_BY_ID, postWager, settleWager, settleWagerOnBurn, wagerNow, wagerOnOffer, wagerPay, wagerTaken, wagerTithe } from './wagers';
 
 export const RUN_VERSION = 3;
 
@@ -382,6 +382,7 @@ export function burn(run: RunState, handIdxs: number[]): boolean {
   run.discard.push(...burned);
   run.burnsLeft--;
   run.roundFresh = false;
+  settleWagerOnBurn(run); // Cold Hands is lost the moment you Burn (wagers.ts)
   const toll = activeBoss(run)?.burnToll ?? 0;
   if (toll) {
     const paid = Math.min(toll, Math.max(0, run.gold));

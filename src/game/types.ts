@@ -357,7 +357,7 @@ export interface RunState {
 }
 
 /** Glim's wagers so far (see wagers.ts). */
-export type WagerId = 'oneAndDone';
+export type WagerId = 'oneAndDone' | 'coldHands';
 
 /** A wager Glim posted for one round, and where it stands. `was` and `now` are tonight's tithe either side of a loss. */
 export interface WagerPost { id: WagerId; night: number; hour: number; state: 'offer' | 'taken' | 'passed' | 'won' | 'lost'; was?: number; now?: number }

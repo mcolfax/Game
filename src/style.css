@@ -2976,6 +2976,8 @@ html .overlay.wager-overlay.wg-card-ov, html.staged .overlay.wager-overlay.wg-ca
   100% { opacity: 1; transform: scale(1) rotate(-6deg); }
 }
 @keyframes wg-grey { from { filter: none; } to { filter: grayscale(1) brightness(0.72); } }
+/* Cold Hands riding: the Burn button's second line says a Burn loses the bet. */
+.handbar .btn.burn.wg-burn-bet small { color: #ff8a70; white-space: nowrap; }
 /* Tonight's tithe after a lost wager: red, and it ticks up just after the stamp. */
 .tithe-cell.wg-raised:not(.short) b, .tn-tithe.wg-raised b { color: #ff8a70 !important; }
 .tithe-cell.wg-pop b, .tn-tithe.wg-pop b { display: inline-block; animation: wg-tick calc(var(--k, 1) * 300ms) cubic-bezier(0, .55, .45, 1) calc(var(--k, 1) * 380ms + var(--el, 0ms)); }

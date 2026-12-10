@@ -3,7 +3,8 @@
 // 1. The offer (1C·B): before the deal, a gold box rises over the Loom from the opening hand, which waits below it
 //    face down. Take it (Enter) or Pass (Esc). The box sinks back and the hand turns over left to right (3A·B).
 // 2. The slip (4A·B): a taken wager prints into the Skip row as a paper slip. A miss stamps it MISSED and greys it,
-//    and tonight's tithe ticks up in red on the left and in Tonight. A win puts a green tick on it.
+//    and tonight's tithe ticks up in red on the left and in Tonight. A win puts a green tick on it. While a wager that
+//    a Burn loses is riding (Cold Hands), the Burn button's second line reads "loses wager" in red (burnLoses).
 // 3. Settling up (5B·C, with A's face swap): when the round pays, Glim's card comes first (expectant, then sour on a
 //    win or glad on a loss); "To the receipt" shrinks it away and Glim's face stamps the wager's line on the receipt.
 // 4. The odds word (7A·A): Short, Fair or Long, set by the payout. It does not move.
@@ -64,7 +65,7 @@ export function answerWager(r: RunState, took: boolean, rerender: () => void) {
   if (took) later(PRINT_AT + 60, () => sfx.print(0));
 }
 
-/** A Tally just settled this round's wager. A loss stamps the slip and ticks the tithe up. */
+/** A Tally (or, for Cold Hands, a Burn) just settled this round’s wager. A loss stamps the slip and ticks the tithe up. */
 export function wagerSettled(r: RunState, outcome: 'won' | 'lost' | null) {
   if (outcome !== 'lost') return;
   miss = { key: keyOf(r), t0: performance.now() };
@@ -250,5 +251,11 @@ export function wagerInfoHtml(id: string, hour: number, state: string): string |
   const now = state === 'won' ? '<p class="small"><b>Won.</b> It pays with the round.</p>'
     : state === 'lost' ? `<p class="small"><b>Missed.</b> Tonight’s tithe went up $${WAGER_STAKE}.</p>`
     : '<p class="small">Riding on this round.</p>';
-  return `<div class="info"><b>${def.name}</b> <small>Glim’s wager · ${ODDS_WORD[def.odds]} odds</small><p>${wagerBet(def, hour)} Win: +$${wagerPay(def)} with the round’s pay. Lose: tonight’s tithe +$${WAGER_STAKE}.</p>${now}</div>`;
+  return `<div class="info"><b>${def.name}</b> <small>Glim’s wager · ${ODDS_WORD[def.odds]} odds</small><p>${wagerBet(def, hour)} Win: +$${wagerPay(def)} with the round’s pay. Lose: tonight’s tithe +$${WAGER_STAKE}, ${def.loseWhen}.</p>${now}</div>`;
+}
+
+/** While a wager that a Burn loses is riding (Cold Hands), the Burn button says so: its name, or null. */
+export function burnLoses(r: RunState): string | null {
+  const c = wagerNow(r);
+  return c && c.state === 'taken' && WAGER_BY_ID[c.id].lostOnBurn ? WAGER_BY_ID[c.id].name : null;
 }

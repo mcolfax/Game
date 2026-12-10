@@ -1,11 +1,13 @@
-// Glim's wagers: side bets on a round, offered by Glim, the Moon's actuary. The first is One and Done.
+// Glim's wagers: side bets on a round, offered by Glim, the Moon's actuary. So far: One and Done (clear the round with
+// your first Tally) and Cold Hands (clear it without Burning), both taken before the deal.
 //
 // The rules every wager keeps (the wager canvas, "true whatever you pick"):
 // - Glim posts at most one wager a round, on Dusk and Midnight from Night 2. None on the Collector's round, and none
 //   in a tutorial, a practice fight or the Reckoning. The kind comes from the seed, on its own stream, so a wager
 //   never shifts the bag, the shop or the Collector, and reloading never changes it.
 // - Never the same kind twice running: a round straight after one that posted a kind cannot post that kind again.
-//   With One and Done the only kind so far, that puts it on every Dusk from Night 2 (and on Midnight when Dusk had none).
+//   With two kinds, Dusk posts one of them and Midnight the other. A kind that cannot be lost in a round (Cold Hands
+//   with no Burns to spend) is not posted in it.
 // - The offer stops play until it is answered: Take or Pass. No timer. The opening hand is dealt face down under it
 //   and turns over when the player answers, so a "before the deal" wager is made blind.
 // - Nothing the player has seen is hidden, and the bag stays open.
@@ -36,6 +38,12 @@ export interface WagerDef {
   bet: string;
   /** Called after each Tally of a round the wager was taken in (the score already added): won, lost, or not yet decided. */
   judge: (run: RunState) => 'won' | 'lost' | null;
+  /** A Burn loses it on the spot. */
+  lostOnBurn?: boolean;
+  /** Whether it can be posted in this round (it must be possible to lose). Default: always. */
+  ok?: (run: RunState) => boolean;
+  /** When a loss lands, in a few words, for descriptions: "the moment you Burn". */
+  loseWhen: string;
   /** Glim's line when the player wins, and when the player loses. */
   sayWin: string;
   sayLose: string;
@@ -47,8 +55,20 @@ export const WAGERS: readonly WagerDef[] = [
     bet: 'Clear {round} with your <b>first Tally</b>.',
     // A "before" wager is taken before any Tally, so the first call is the round's first Tally.
     judge: (run) => (run.score >= run.target ? 'won' : 'lost'),
+    loseWhen: 'if the first Tally falls short',
     sayWin: 'One Tally. Hmph. It goes on your receipt, and I will remember it.',
     sayLose: 'Close. Not close enough.',
+  },
+  {
+    id: 'coldHands', name: 'Cold Hands', when: 'before', odds: 'short', slip: 'No Burns',
+    bet: 'Clear {round} <b>without Burning</b>.',
+    // Still riding after a Tally means no Burn yet: it is won when the round is paid, and waits otherwise.
+    judge: (run) => (run.score >= run.target ? 'won' : null),
+    lostOnBurn: true,
+    ok: (run) => run.burnsLeft > 0,
+    loseWhen: 'the moment you Burn',
+    sayWin: 'Not one Burn. Cold hands, cold coin. Take it.',
+    sayLose: 'One Burn was all it took. I felt it from here.',
   },
 ];
 
@@ -69,9 +89,9 @@ export function wagerRoundOk(run: RunState): boolean {
   return run.hour < 2 && run.night > 1 && !run.reckoning && !run.tutorial && !run.practice && !run.wagersOff;
 }
 
-/** Which kind the seed posts this round, out of those allowed (or null when none is). */
-export function wagerKind(seedText: string, night: number, hour: number, prev: WagerId | null): WagerId | null {
-  const kinds = WAGERS.filter((w) => w.when === 'before' && w.id !== prev);
+/** Which kind the seed posts this round, out of those allowed (or null when none is). `run` rules out kinds that cannot be lost in it. */
+export function wagerKind(seedText: string, night: number, hour: number, prev: WagerId | null, run?: RunState): WagerId | null {
+  const kinds = WAGERS.filter((w) => w.when === 'before' && w.id !== prev && (!run || !w.ok || w.ok(run)));
   if (!kinds.length) return null;
   return kinds[int(makeRng(seedFromString(`${seedText}|wager|${night}|${hour}`)), kinds.length)].id;
 }
@@ -84,7 +104,7 @@ export function postWager(run: RunState): void {
   const prev = w.cur?.id ?? null;
   w.cur = null;
   if (!wagerRoundOk(run)) return;
-  const id = wagerKind(run.seedText, run.night, run.hour, prev);
+  const id = wagerKind(run.seedText, run.night, run.hour, prev, run);
   if (id) w.cur = { id, night: run.night, hour: run.hour, state: 'offer' };
 }
 
@@ -133,11 +153,24 @@ export function settleWager(run: RunState): 'won' | 'lost' | null {
   if (!c || c.state !== 'taken') return null;
   const v = WAGER_BY_ID[c.id].judge(run);
   if (!v) return null;
+  decide(run, c, v);
+  return v;
+}
+
+/** After a Burn (burn(), once it has gone through): a wager that a Burn loses is lost now. Returns true if one was. */
+export function settleWagerOnBurn(run: RunState): boolean {
+  const c = wagerNow(run);
+  if (!c || c.state !== 'taken' || !WAGER_BY_ID[c.id].lostOnBurn) return false;
+  decide(run, c, 'lost');
+  return true;
+}
+
+/** Settle a wager: a loss goes on tonight's tithe at once. */
+function decide(run: RunState, c: WagerPost, v: 'won' | 'lost') {
   c.state = v;
   if (v === 'lost') {
     c.was = titheFor(run, run.night);
     run.wager!.tithe[run.night] = wagerTithe(run, run.night) + WAGER_STAKE;
     c.now = titheFor(run, run.night);
   }
-  return v;
 }

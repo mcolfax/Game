@@ -1,9 +1,13 @@
-// Glim's wagers in the real build: One and Done before Dusk. The offer holds the round with the hand face down,
-// Enter takes it and Esc passes; a taken wager prints its slip in the Skip row; a miss stamps it and raises the
-// tithe; a win shows Glim's card before the receipt, whose line pays $9. The Wagers setting turns offers off.
+// Glim's wagers in the real build, at Night 2's Dusk. One and Done: the offer holds the round with the hand face
+// down, Enter takes it and Esc passes; a taken wager prints its slip in the Skip row; a miss stamps it and raises the
+// tithe; a win shows Glim's card before the receipt, whose line pays $9. Cold Hands: while it rides the Burn button
+// says a Burn loses it, and a Burn stamps the slip at once; a round cleared without one pays $3. The Wagers setting
+// turns offers off.
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import type { Page } from 'playwright';
 import { serve, type Served } from './helpers';
+import { wagerKind } from '../../src/game/wagers';
+import type { WagerId } from '../../src/game/types';
 
 let s: Served;
 beforeAll(async () => { s = await serve('dist-e2e-wager'); }, 120_000);
@@ -12,8 +16,13 @@ afterAll(async () => { await s?.close(); });
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 type Dttm = { S: { run: any; ui: { animating: boolean } }; render: () => void; startHour: (r: unknown) => void };
 
-/** A run at Night 2's Dusk, where Glim posts One and Done. */
-async function dusk(settings: Record<string, unknown> = {}): Promise<Page> {
+/** A seed whose Night 2 Dusk posts `kind`. */
+function seedFor(kind: WagerId): string {
+  for (let i = 0; ; i++) if (wagerKind(`E2EWAGER${i}`, 2, 0, null) === kind) return `E2EWAGER${i}`;
+}
+
+/** A run at Night 2's Dusk, where Glim posts `kind` (One and Done unless asked). */
+async function dusk(settings: Record<string, unknown> = {}, kind: WagerId = 'oneAndDone'): Promise<Page> {
   const ctx = await s.browser.newContext({ viewport: { width: 1280, height: 800 }, deviceScaleFactor: 1 });
   const page = await ctx.newPage();
   await page.addInitScript(`localStorage.setItem('dttm.settings', ${JSON.stringify(JSON.stringify({ music: false, muted: true, ...settings }))});`);
@@ -25,13 +34,13 @@ async function dusk(settings: Record<string, unknown> = {}): Promise<Page> {
   await page.click('[data-act="start"]');
   await page.waitForSelector('.handbar');
   await page.addStyleTag({ content: '#toast-root, #coach-root { display: none !important; }' });
-  await page.evaluate(() => {
+  await page.evaluate((seedText) => {
     const d = (window as unknown as { __dttm: Dttm }).__dttm;
     const r = d.S.run;
-    Object.assign(r, { seedText: 'E2EWAGER', night: 2, hour: 0, gold: 9 });
+    Object.assign(r, { seedText, night: 2, hour: 0, gold: 9 });
     d.startHour(r);
     d.render();
-  });
+  }, seedFor(kind));
   return page;
 }
 
@@ -44,8 +53,10 @@ async function tally(page: Page, target: number) {
   await page.keyboard.press('s');
   await page.evaluate((t) => { const d = (window as unknown as { __dttm: Dttm }).__dttm; d.S.run.target = t; d.render(); }, target);
   await page.keyboard.press('Space');
-  await page.waitForFunction(() => !(window as unknown as { __dttm: Dttm }).__dttm.S.ui.animating, null, { timeout: 20_000 });
+  await settle(page);
 }
+
+const settle = (page: Page) => page.waitForFunction(() => !(window as unknown as { __dttm: Dttm }).__dttm.S.ui.animating, null, { timeout: 20_000 });
 
 describe("Glim's wagers: One and Done", () => {
   it('holds the round with the hand face down until it is answered; Enter takes it and the slip takes the Skip row', async () => {
@@ -145,3 +156,49 @@ describe("Glim's wagers: One and Done", () => {
   }, 120_000);
 });
 
+describe("Glim's wagers: Cold Hands", () => {
+  it('while it rides, the Burn button says a Burn loses it; a Burn stamps the slip MISSED and puts $3 on the tithe at once', async () => {
+    const page = await dusk({}, 'coldHands');
+    await page.waitForSelector('.wager-overlay .wg-offer');
+    expect(await page.locator('.wager h2').innerText()).toBe('Cold Hands');
+    expect(await page.locator('.wg-term .v.win').innerText()).toContain('$3');
+    expect(await page.locator('.wg-odds').innerText()).toMatch(/short/i);
+    expect(await page.locator('.wg-term .v.lose').innerText()).toContain('$6 → $9');
+    await page.keyboard.press('Enter');
+    await page.waitForSelector('.wager-overlay', { state: 'detached' });
+    expect(await page.locator('.wg-slip .wg-st').innerText()).toMatch(/cold hands/i);
+    expect(await page.locator('.btn.burn small').innerText()).toMatch(/loses wager/i);
+    expect(await page.locator('.btn.burn.wg-burn-bet').count()).toBe(1);
+    expect(await page.locator('.btn.burn').getAttribute('title')).toContain('tithe goes up $3');
+    await page.keyboard.press('1');
+    await page.keyboard.press('b');
+    expect(await state(page)).toBe('lost');
+    await settle(page);
+    await page.waitForSelector('.wg-slip.wg-lost .wg-missed');
+    expect(await page.locator('.tithe-cell b').innerText()).toBe('$9');
+    expect(await page.locator('.tithe-cell.wg-raised').count()).toBe(1);
+    expect(await page.locator('.btn.burn.wg-burn-bet').count()).toBe(0); // lost already: Burn as you like
+    // clearing the round shows Glim's card (a loss), then the receipt
+    await tally(page, 0);
+    await page.waitForSelector('.wg-card.wg-lost');
+    expect(await page.locator('.wg-card .wg-big').innerText()).toContain('$6 → $9');
+  }, 120_000);
+
+  it('a round cleared without a Burn wins, however many Tallies it takes, and the receipt pays $3', async () => {
+    const page = await dusk({}, 'coldHands');
+    await page.waitForSelector('.wager-overlay');
+    await page.keyboard.press('Enter');
+    await page.waitForSelector('.wager-overlay', { state: 'detached' });
+    await tally(page, 1e9);
+    expect(await state(page)).toBe('taken');
+    expect(await page.locator('.wg-slip .wg-missed').count()).toBe(0);
+    await tally(page, 0);
+    expect(await state(page)).toBe('won');
+    await page.waitForSelector('.wg-card.wg-won');
+    expect(await page.locator('.wg-card .wg-big').innerText()).toBe('+$3');
+    await page.keyboard.press('Enter');
+    await page.waitForSelector('.sheet.reward');
+    expect(await page.locator('.tally .tr.wg-line span').textContent()).toBe('Cold Hands');
+    expect(await page.locator('.tally .tr.wg-line b').getAttribute('data-to')).toBe('3');
+  }, 120_000);
+});
