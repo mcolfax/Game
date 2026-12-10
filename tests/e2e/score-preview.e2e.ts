@@ -4,8 +4,9 @@
 // Deck is the control: the compact stage with room to spare.
 //
 // The rows are dealt on purpose. Three tiles in a row only score if they make a pattern, and a random hand often makes
-// none: then every layout shows 0 × 0 and nothing on the scale, which was once taken for the preview missing on phones.
-// Where the layout has room for a hint under the plates, it says which it is: no line yet, or a line with no pattern.
+// none: then the Loom scores nothing and the plates read 0 × 0, which was once taken for the preview missing on phones.
+// So each layout says which it is, no line yet or a line with no pattern: the compact stage with a grey "+0" on the scale
+// (nothing at all until a line is complete), and the layouts with room under the plates with a hint there.
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import type { CDPSession, Page } from 'playwright';
 import { serve, type Served } from './helpers';
@@ -59,7 +60,8 @@ function panel(page: Page) {
     const total = document.querySelector<HTMLElement>('#cmTotal.proj');
     let shows = 'nowhere';
     let value = 0;
-    if (seen(gain, document.querySelector('.panel.left .ledger'))) { shows = 'scale'; value = num(gain.textContent); }
+    let text = '';
+    if (seen(gain, document.querySelector('.panel.left .ledger'))) { shows = 'scale'; value = num(gain.textContent); text = gain.textContent ?? ''; }
     else if (seen(total)) {
       shows = 'plates';
       // (the total is the box's own text; its small print around it says what it is and how much is still owed)
@@ -68,7 +70,7 @@ function panel(page: Page) {
     return {
       cls: document.documentElement.className,
       chips: num(document.querySelector('#chips')?.textContent), mult: num(document.querySelector('#mult')?.textContent),
-      shows, value, hint: seen(hint) ? hint.textContent : '',
+      shows, value, text, hint: seen(hint) ? hint.textContent : '',
     };
   });
 }
@@ -109,10 +111,12 @@ describe.each(VIEWPORTS)('score preview at $name', (vp) => {
     const hint = (text: string) => (vp.shows === 'plates' ? text : '');
     expect(await panel(page), 'an empty Loom').toMatchObject({ chips: 0, mult: 0, shows: 'nowhere', hint: hint('complete a line to see its score') });
 
-    // A complete row with no pattern scores nothing, in every layout: no preview to show, and the hint must not ask
-    // for a line that is already there.
+    // A complete row with no pattern scores nothing, in every layout. The compact stage writes that on the scale as "+0";
+    // the others say it under the plates, instead of asking for a line that is already there.
     await place(await deal(page, [['coin', 2], ['coin', 7], ['moon', 4]]), [0, 1, 2]);
-    expect(await panel(page), 'a row with no pattern').toMatchObject({ chips: 0, mult: 0, shows: 'nowhere', hint: hint('no complete line makes a pattern') });
+    expect(await panel(page), 'a row with no pattern').toMatchObject(vp.shows === 'scale'
+      ? { chips: 0, mult: 0, shows: 'scale', value: 0, text: '+0', hint: '' }
+      : { chips: 0, mult: 0, shows: 'nowhere', hint: 'no complete line makes a pattern' });
 
     // A Triad in the middle row: the preview shows its score, Chips × Mult, where this layout writes it.
     await place(await deal(page, [['coin', 5], ['moon', 5], ['knot', 5]]), [3, 4, 5]);

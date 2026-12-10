@@ -1088,6 +1088,7 @@ async function doTally() {
   if (res.events.length) { await collidePlates(); sfx.collide(); }
   if (totalEl) {
     rollText(totalEl, onScale ? '+' : '= ', res.total, 450 / sp);
+    if (onScale) totalEl.classList.toggle('nil', !res.total); // a Tally that adds nothing rolls the same grey "+0" the scale showed
     totalEl.classList.toggle('big', ratio >= 1);
     totalEl.classList.toggle('huge', ratio >= 3);
     bump(totalEl, 'show');

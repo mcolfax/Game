@@ -161,13 +161,16 @@ export function projectionHtml(r: RunState, res?: { chips: number; mult: number;
 }
 
 /** The compact stage has no room for a total beside the plates, so what the Loom would score is written on the scale,
- *  above what is owed: "+N", green once it pays the round. Empty until a line is complete; a Tally rolls its total here. */
-export function scaleGainHtml(r: RunState, res?: { total: number; lines: unknown[] }, previewing = false): string {
+ *  above what is owed: "+N", green once it pays the round. Empty until a line is complete, and a grey "+0" while the
+ *  complete lines make no pattern; a Tally rolls its total here. */
+export function scaleGainHtml(r: RunState, res?: { total: number; lines: unknown[]; read: number }, previewing = false): string {
   const live = r.phase === 'play' && !S.ui.animating;
   const p = res ?? (live ? projectTally(r) : null);
-  if (!p || !p.lines.length) return '<div class="ledger-gain" id="ledgerGain"></div>';
+  if (!p?.read) return '<div class="ledger-gain" id="ledgerGain"></div>';
+  const when = previewing ? 'Placed here, the Loom would score' : 'Tally now and the Loom scores';
+  if (!p.lines.length) return `<div class="ledger-gain nil" id="ledgerGain" title="${when} nothing: no complete line makes a pattern.">+0</div>`;
   const pays = p.total >= Math.max(0, r.target - r.score);
-  const tip = `${previewing ? 'Placed here, the Loom would score' : 'Tally now and the Loom scores'} ${fmt(p.total)}${pays ? ', enough to pay the round' : ''}.`;
+  const tip = `${when} ${fmt(p.total)}${pays ? ', enough to pay the round' : ''}.`;
   return `<div class="ledger-gain ${pays ? 'pays' : ''}" id="ledgerGain" title="${tip}">+${fmt(p.total)}</div>`;
 }
 

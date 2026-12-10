@@ -2679,7 +2679,8 @@ html.stage-small .hour-card .boss p { display: -webkit-box; -webkit-box-orient: 
 
 /* Compact stage (most windowed desktops, small screens): the left panel has no height to spare, so the plates' row holds
    only [chips] × [mult], centred across the panel, and what the Loom would score is written on the scale instead, as
-   "+N" above what is owed (green once it pays the round). It is empty at rest, and a Tally rolls its total there.
+   "+N" above what is owed (green once it pays the round). It is empty until a line is complete, a grey "+0" while the
+   complete lines make no pattern, and a Tally rolls its total there.
    To give the plates room, Purse and Tithe take one line each, and the height that frees goes above and below the
    plates' row. The '+N' line sits over the scale, inside the debt box: placing tiles never changes the panel's height. */
 html.stage-small .panel.left .cm-wrap { display: grid; grid-template-columns: minmax(0, 1fr); margin-block: auto; }
@@ -2693,6 +2694,7 @@ html.stage-small .panel.left .ledger-gain {
 }
 html.stage-small .panel.left .ledger-gain:empty { display: none; }
 html.stage-small .panel.left .ledger-gain.pays { color: #7be0b0; }
+html.stage-small .panel.left .ledger-gain.nil { color: var(--muted); }
 html.stage-small .panel.left .ledger-gain.show { animation: pop-in 0.4s; }
 html.stage-small .panel.left .ledger-gain.big { color: #ffd27a; text-shadow: 0 1px 0 #06040e, 0 0 10px #e8b04a; }
 html.stage-small .panel.left .ledger-gain.huge { color: #fff1c9; text-shadow: 0 1px 0 #06040e, 0 0 10px #ff9a3c, 0 0 18px #e0475c; }
