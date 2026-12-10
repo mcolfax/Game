@@ -85,6 +85,13 @@ Glim, the Moon's actuary, keeps the book on wagers (portraits in `src/assets/art
 bets on a round, **One and Done** and **Cold Hands**, and the **Toss** before the Collector. Settings › Game › Glim's
 wagers turns all of Glim's offers off. The design is the "Wagers: how it all works" canvas (see `docs/artifacts.md`).
 
+He is drawn as a gambler on tilt: he sets the Moon's odds and bets his wages back to her every night. A cracked green
+visor with a pencil and a slip in the band, the left antenna bent like a slot machine's lever with a red knob, a moon on
+the right one, three bloodshot eyes with sleepless rings, one gold tooth, and a casino-red jacket with betting slips
+stuffed in its silver collar. Each mood has a gag: wide pinprick stare (open), eyes rolling three ways like spinning
+reels while he scratches a ticket (wry), three gold moons for pupils, a jackpot line (glad), and tearing up a losing
+ticket (sour). The Recraft prompts are in `art/wager/glim-prompts.md`.
+
 #### One and Done
 Rules in `src/game/wagers.ts`, screen in `src/ui/wager.ts`. Before the deal, Glim bets you cannot clear the round with your
 first Tally. Win: +$9 (Long odds) with the round's pay. Lose: tonight's tithe at dawn goes up $3, the moment the first
