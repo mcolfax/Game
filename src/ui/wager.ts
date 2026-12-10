@@ -148,7 +148,7 @@ export function wagerOverlay(r: RunState): string {
   const kbd = (key2: string) => `<kbd>${key2}</kbd>`;
   return `<div class="overlay wager-overlay wg-offer-ov ${leaving ? 'wg-leaving' : ''}" style="--k:${k()};--el:${-Math.round(el)}ms"><div class="sheet wager wg-offer ${leaving ? 'wg-sink' : 'wg-rise'}" role="dialog" aria-modal="true" aria-labelledby="wg-title" aria-describedby="wg-bet">
     <div class="wg-head">
-      <div class="wg-por">${glimImg('open', 'wg-p', 'Glim, the Moon’s actuary')}</div>
+      <div class="wg-por">${glimImg('open', 'wg-p', 'Glim, the Moon’s bookie')}</div>
       <div class="wg-words">
         <div class="wg-lbl">Glim · before the deal</div>
         <h2 id="wg-title">${def.name}</h2>

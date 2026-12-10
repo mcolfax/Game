@@ -13,7 +13,7 @@ Images here replace an item's symbol in the game. One file per item, named by it
     art/achievement/<ACH_ID>.webp
     art/challenge/<challenge id>.webp
     art/satchel/, art/moon/, art/logo/
-    art/glim/<mood>.webp              Glim, the Moon's actuary: open, wry, sour, glad
+    art/glim/<mood>.webp              Glim, the Moon's bookie: open, wry, sour, glad
     art/coin/heads.png, tails.png     Glim's Toss coin (drawn by art/tools/coin_art.py)
 
 Style (v0.9.29): pixel art, dark pixel outline, soft cel shading, warm limited palette. The generator prompt is the

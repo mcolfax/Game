@@ -81,7 +81,7 @@ The starting bag has 27 tiles: Coins, Moons and Knots numbered 1–9. Echo needs
   tempts you to spend.
 
 ### Glim's wagers
-Glim, the Moon's actuary, keeps the book on wagers (portraits in `src/assets/art/glim/`). In the game so far: two side
+Glim, the Moon's bookie, keeps the book on wagers (portraits in `src/assets/art/glim/`). In the game so far: two side
 bets on a round, **One and Done** and **Cold Hands**, and the **Toss** before the Collector. Settings › Game › Glim's
 wagers turns all of Glim's offers off. The design is the "Wagers: how it all works" canvas (see `docs/artifacts.md`).
 
@@ -132,7 +132,8 @@ many Tallies it takes. Lose: tonight's tithe goes up $3 the moment you Burn; the
 nothing more. It keeps every rule above and shows the same way (offer, slip, card, receipt line), with one addition:
 while it rides, the Burn button's second line reads "loses wager" in red, and its hover says the tithe goes up $3. The
 Burn that loses it stamps the slip MISSED and ticks the tithe up at once, as One and Done's short Tally does. Glim's lines:
-"Not one Burn. Cold hands, cold coin. Take it." and "One Burn was all it took. I felt it from here."
+"Not one Burn? Your hands are colder than my luck. Take it." and "A Burn! My antenna twitched. It always twitches
+first."
 
 #### The Toss
 Rules in `src/game/toss.ts`, screen in `src/ui/toss.ts`. On about one Night in four, at most twice a run, and

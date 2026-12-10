@@ -1,4 +1,4 @@
-// Glim's wagers: side bets on a round, offered by Glim, the Moon's actuary. So far: One and Done (clear the round with
+// Glim's wagers: side bets on a round, offered by Glim, the Moon's bookie. So far: One and Done (clear the round with
 // your first Tally) and Cold Hands (clear it without Burning), both taken before the deal.
 //
 // The rules every wager keeps (the wager canvas, "true whatever you pick"):
@@ -56,8 +56,8 @@ export const WAGERS: readonly WagerDef[] = [
     // A "before" wager is taken before any Tally, so the first call is the round's first Tally.
     judge: (run) => (run.score >= run.target ? 'won' : 'lost'),
     loseWhen: 'if the first Tally falls short',
-    sayWin: 'One Tally. Hmph. It goes on your receipt, and I will remember it.',
-    sayLose: 'Close. Not close enough.',
+    sayWin: 'One Tally. Fine. Fine! I’ll win it back. I always win it back.',
+    sayLose: 'Short! Short! Oh, I needed that one.',
   },
   {
     id: 'coldHands', name: 'Cold Hands', when: 'before', odds: 'short', slip: 'No Burns',
@@ -67,8 +67,8 @@ export const WAGERS: readonly WagerDef[] = [
     lostOnBurn: true,
     ok: (run) => run.burnsLeft > 0,
     loseWhen: 'the moment you Burn',
-    sayWin: 'Not one Burn. Cold hands, cold coin. Take it.',
-    sayLose: 'One Burn was all it took. I felt it from here.',
+    sayWin: 'Not one Burn? Your hands are colder than my luck. Take it.',
+    sayLose: 'A Burn! My antenna twitched. It always twitches first.',
   },
 ];
 

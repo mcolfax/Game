@@ -1,4 +1,4 @@
-// Glim's Toss: double or nothing on tonight's tithe. Now and then Glim, the Moon's actuary, turns up in the Night
+// Glim's Toss: double or nothing on tonight's tithe. Now and then Glim, the Moon's bookie, turns up in the Night
 // Market before the Collector with a two-sided coin. One flip, even odds: heads (the Moon) waives tonight's tithe,
 // tails (Glim) doubles it. The player can always say "Not tonight".
 //

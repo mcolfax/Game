@@ -108,14 +108,14 @@ export function tossOverlay(r: RunState): string {
       <div class="ts-term"><span class="k">${coinImg('tails', 'ts-ico')}Tails · Glim</span><span class="v lose">Tithe doubled <small>(${money(now)} → ${money(ifTails)})</small></span></div>
     </div>`;
   const after = heads ? ifHeads : ifTails;
-  const said = heads ? 'Hmph. Heads.' : 'Tails. Pay up, twice.';
+  const said = heads ? 'Heads?! Best of three?' : 'Tails! Tails! Pay up!';
   // While the coin is in the air the whole window is one big skip button; its answer is announced once it lands.
   return `<div class="overlay toss-overlay"><div class="sheet toss ${state} ts-${face}" role="dialog" aria-modal="true" aria-labelledby="ts-title"
       style="--k:${k()};--el:${-Math.round(el)}ms;--turn:${heads ? 1800 : 1980}deg">
     <div class="ts-top">
       <figure class="ts-glim">
-        <div class="ts-por">${glimImg('wry', 'ts-p1', 'Glim, the Moon’s actuary')}${flip ? glimImg(heads ? 'sour' : 'glad', 'ts-p2', heads ? 'Glim, soured' : 'Glim, pleased') : ''}</div>
-        <figcaption class="ts-say"><span class="q1">“Call it in the air.”</span>${flip ? `<span class="q2">“${said}”</span>` : ''}</figcaption>
+        <div class="ts-por">${glimImg('wry', 'ts-p1', 'Glim, the Moon’s bookie')}${flip ? glimImg(heads ? 'sour' : 'glad', 'ts-p2', heads ? 'Glim, soured' : 'Glim, pleased') : ''}</div>
+        <figcaption class="ts-say"><span class="q1">“Go on. Just one flip.”</span>${flip ? `<span class="q2">“${said}”</span>` : ''}</figcaption>
       </figure>
       <div class="ts-stage" aria-hidden="true">
         <div class="ts-glow"></div>
