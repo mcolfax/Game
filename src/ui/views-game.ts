@@ -5,7 +5,7 @@ import {
   activeBoss, isSealed, openCells, handSize, titheFor, targetFor, sellPrice, canSell, trinketSlots, spirits, spiritSlots,
   checkBuy, price, spiritSellPrice, spiritUpgradeCost, MAX_SPIRIT_LEVEL, HOUR_NAMES, RECKONING_NAMES, hourName, canReckon, NIGHTS, ERASER_COST,
   checkFortune, checkPick, fortuneSlots, itemCost, interestCap, PACKS, FORTUNE_SELL, checkCharter, canSkip, charterCost,
-  canTally,
+  canTally, SCALE_BREAK,
 } from '../game/run';
 import { FORTUNE_BY_ID } from '../game/fortunes';
 import { SEALS, SEAL_IDS } from '../game/seals';
@@ -23,8 +23,8 @@ import { charterChips, tagChips, charterInfoHtml, spiritTileInfo } from './compo
 import { artImg, artIcon, artUrl, collectorPic } from './art';
 import { revealState, revealVars, revealBitsHtml } from './pack-reveal';
 import { tossOverlay, tossShowing, tossTitheMark } from './toss';
-import { WAGER_STAKE, wagerOnOffer } from '../game/wagers';
-import { burnLoses, handHeld, handOverDim, handTurn, heldCaption, lostLineLabel, tileBackHtml, wagerBoxShowing, wagerCard, wagerCardGhost, wagerCardShowing, wagerOverlay, wagerLineLabel, wagerSlip, wagerTitheMark } from './wager';
+import { WAGER_STAKE, wagerOnOffer, wagerStake } from '../game/wagers';
+import { betTarget, lineTarget, windMark, burnLoses, handHeld, handOverDim, handPeeked, handTurn, heldCaption, lostLineLabel, pocketedSlot, stakeReceipt, stakedItem, tileBackHtml, wagerBoxShowing, wagerCard, wagerCardGhost, wagerCardShowing, wagerOverlay, wagerLineLabel, wagerSlip, wagerTitheMark } from './wager';
 import { TAG_BY_ID } from '../game/tags';
 import { tileHtml, trinketInfoHtml, trinketSlotHtml, spiritInfoHtml, ENH_INFO, SUIT_NAME, tileName, g, fortuneInfoHtml } from './components';
 import { moonArt, moonPath, moonPhaseSvg, scaleHtml, type MoonMood } from './icons';
@@ -42,6 +42,7 @@ function rackHtml(r: RunState, inShop: boolean): string {
   const boss = activeBoss(r);
   const slots: string[] = [];
   const n = Math.max(trinketSlots(r), r.trinkets.length);
+  const staked = stakedItem(r)?.uid;
   for (let i = 0; i < n; i++) {
     const t = r.trinkets[i];
     if (!t) { slots.push(`<div class="trinket empty"></div>`); continue; }
@@ -53,8 +54,10 @@ function rackHtml(r: RunState, inShop: boolean): string {
         <button class="mini" data-act="move" data-uid="${t.uid}" data-dir="1" ${i === r.trinkets.length - 1 ? 'disabled' : ''} title="Move right">▶</button>
         ${inShop ? `<button class="mini sell" data-act="sell" data-uid="${t.uid}" ${canSell(r, t.uid) ? '' : 'disabled'}>Sell $${sellPrice(t)}</button>` : ''}
       </div>`;
-    slots.push(trinketSlotHtml(t, { disabled, open: S.ui.openTrinket === t.uid, body }));
+    const slot = trinketSlotHtml(t, { disabled, open: S.ui.openTrinket === t.uid, body });
+    slots.push(t.uid === staked ? slot.replace('<div class="trinket ', '<div class="trinket wg-staked ') : slot);
   }
+  placePocketed(r, 'trinket', slots, '<div class="trinket empty"></div>');
   return `<div class="rack" aria-label="Trinkets">${slots.join('')}<div class="rack-count">${r.trinkets.length}/${trinketSlots(r)}</div></div>`;
 }
 
@@ -155,13 +158,20 @@ function justScored(r: RunState): number | null {
 export function projectionHtml(r: RunState, res?: { chips: number; mult: number; total: number; lines: unknown[]; read: number }, previewing = false): string {
   const live = r.phase === 'play' && !S.ui.animating;
   const p = res ?? (live ? projectTally(r) : null);
-  const need = Math.max(0, r.target - r.score);
+  // Riding Let It Ride or Over the Line, the round is already paid: what counts is the number Glim called, or what is
+  // left to Glim's line.
+  const bet = betTarget(r);
+  const toLine = lineTarget(r) != null;
+  const need = bet ?? Math.max(0, r.target - r.score);
   const chips = p && p.lines.length ? fmt(p.chips) : '0';
   const mult = p && p.lines.length ? fmt(p.mult) : '0';
   let total = '';
   if (p && p.lines.length) {
     const pays = p.total >= need;
-    total = `<div class="cm-total proj ${pays ? 'pays' : ''}" id="cmTotal"><small>${previewing ? 'if placed here' : 'this Loom scores'}</small>${fmt(p.total)}<small class="need">${pays ? 'pays the round ✓' : `${Math.round((100 * p.total) / Math.max(1, need))}% of the ${fmt(need)} still owed`}</small></div>`;
+    const say = bet != null && toLine ? (pays ? 'reaches Glim’s line ✓' : `${Math.round((100 * p.total) / Math.max(1, need))}% of the ${fmt(need)} to Glim’s line`)
+      : bet != null ? (pays ? 'makes Glim’s number ✓' : `${Math.round((100 * p.total) / Math.max(1, need))}% of Glim’s ${fmt(need)}`)
+      : pays ? 'pays the round ✓' : `${Math.round((100 * p.total) / Math.max(1, need))}% of the ${fmt(need)} still owed`;
+    total = `<div class="cm-total proj ${pays ? 'pays' : ''}" id="cmTotal"><small>${previewing ? 'if placed here' : 'this Loom scores'}</small>${fmt(p.total)}<small class="need">${say}</small></div>`;
   } else if (justScored(r) !== null) {
     total = `<div class="cm-total just-scored" id="cmTotal"><small>the last Tally scored</small>${fmt(justScored(r)!)}</div>`;
   } else {
@@ -187,8 +197,10 @@ export function scaleGainHtml(r: RunState, res?: { total: number; lines: unknown
     const last = justScored(r);
     return last === null ? '<div class="ledger-gain" id="ledgerGain"></div>' : `<div class="ledger-gain just-scored ${last ? '' : 'nil'}" id="ledgerGain" title="Your last Tally scored ${fmt(last)}.">+${fmt(last)}</div>`;
   }
-  const pays = p.total >= Math.max(0, r.target - r.score);
-  const tip = `${when} ${fmt(p.total)}${pays ? ', enough to pay the round' : ''}.`;
+  const bet = betTarget(r);
+  const pays = p.total >= (bet ?? Math.max(0, r.target - r.score));
+  const toLine = lineTarget(r) != null;
+  const tip = `${when} ${fmt(p.total)}${pays ? (bet != null ? (toLine ? ', enough to reach Glim’s line' : ', enough to make Glim’s number') : ', enough to pay the round') : bet != null ? (toLine ? ` of the ${fmt(bet)} to Glim’s line` : ` of the ${fmt(bet)} Glim called`) : ''}.`;
   return `<div class="ledger-gain ${pays ? 'pays' : ''}" id="ledgerGain" title="${tip}">+${fmt(p.total)}</div>`;
 }
 
@@ -216,17 +228,18 @@ function leftPanel(r: RunState): string {
   const spent = S.ui.justSpent;
   S.ui.justSpent = ''; // the hop plays once, on the first draw after the spend
   const f = Math.min(1, r.score / Math.max(1, r.target));
+  const line = lineTarget(r); // Over the Line riding on a paid round: the numbers read against Glim's line
   const proj = r.phase === 'play' && !S.ui.animating ? projectTally(r) : undefined; // scored once for the plates and the scale
   return `<aside class="panel left ${r.hour === 2 ? 'boss-hour' : ''}">
     ${hourCard(r)}
     <div class="ledger" title="Pay the round's debt before your Tallies run out. The scale levels as you pay.">
-      ${(() => { const sc = scaleHtml(f, r.score >= r.target, r.score >= r.target * 1.6); return sc ? `<span class="ledger-scale">${sc}</span>` : `<span class="ledger-moon">${moonPhaseSvg(f, { size: 54, mood: moonMood(r) })}</span>`; })()}
-      <div class="ledger-nums" style="--len:${fmt(Math.max(r.score, r.target)).length * 2 + 3}"><label>Owed this round</label>
-        <div class="ledger-line"><b id="score" class="score">${fmt(r.score)}</b><span class="of">/</span><b class="target">${fmt(r.target)}</b></div>${scaleGainHtml(r, proj)}</div>
+      ${(() => { const sc = scaleHtml(f, r.score >= r.target, r.score >= r.target * SCALE_BREAK); return sc ? `<span class="ledger-scale">${sc}</span>` : `<span class="ledger-moon">${moonPhaseSvg(f, { size: 54, mood: moonMood(r) })}</span>`; })()}
+      <div class="ledger-nums" style="--len:${fmt(Math.max(r.score, line ?? r.target)).length * 2 + 3}"><label ${line != null ? 'class="wg-line-lbl" title="The debt is paid. Over the Line: reach Glim’s line, or stop"' : ''}>${line != null ? 'Glim’s line' : 'Owed this round'}</label>
+        <div class="ledger-line"><b id="score" class="score">${fmt(r.score)}</b><span class="of">/</span><b class="target ${line != null ? 'wg-line' : ''}">${fmt(line ?? r.target)}</b></div>${scaleGainHtml(r, proj)}</div>
     </div>
     ${projectionHtml(r, proj)}
     <div class="counters ledger-rows">
-      <div title="Tallies left: each one scores the Loom"><label>Tallies</label><span class="pips">${pips(r.talliesLeft, r.talliesMax ?? r.talliesLeft, 'tally', spent === 't')}</span><b class="c-tally">${r.talliesLeft}</b></div>
+      <div title="Tallies left: each one scores the Loom"><label>Tallies</label><span class="pips">${pips(r.talliesLeft, r.talliesMax ?? r.talliesLeft, 'tally', spent === 't')}${windMark(r)}</span><b class="c-tally">${r.talliesLeft}</b></div>
       <div title="Burns left: swap out tiles from your hand"><label>Burns</label><span class="pips">${pips(r.burnsLeft, r.burnsMax ?? r.burnsLeft, 'burn', spent === 'b')}</span><b class="c-burn">${r.burnsLeft}</b></div>
       <div class="money-row">
         <div title="Your gold"><label>Purse</label><b class="c-gold" id="gold">$${r.gold}</b></div>
@@ -405,7 +418,7 @@ function handBar(r: RunState): string {
     const turn = handTurn(r, i);
     const html = tileHtml(t, { hidden: boss?.hideSuits, masked: boss?.maskSpirits, cls: `in-hand ${sel} ${held} ${fresh} ${turn.cls}`, attrs: `data-act="hand" data-id="${t.id}" data-hand-tile="${t.id}" draggable="false" data-i="${i}" style="--i:${i};${turn.style}"` });
     return turn.lid ? html.replace(/<\/div>\s*$/, `${turn.lid}</div>`) : html;
-  }).join('');
+  }).join('') + (handPeeked(r) ? heldCaption(true) : '');
   const placed = canTally(r);
   const canBurn = !busy && r.burnsLeft > 0 && S.ui.selected.length > 0;
   const open = openCells(r).length;
@@ -452,6 +465,11 @@ function tallyRow(cls: string, label: string, value: number, pre: string, at: nu
   return `<li class="tr ${cls}" style="--at:${at}ms"><span>${label}</span><i></i><b class="num" data-to="${value}" data-pre="${pre}" data-post="${post}" data-at="${at}">${pre}${fmt(value)}${post}</b></li>`;
 }
 
+/** A line of the tally in words, not a sum (a stake wager's: what a win made of the item, or that Glim keeps it). */
+function wordsRow(cls: string, label: string, words: string, at: number): string {
+  return `<li class="tr ${cls}" style="--at:${at}ms"><span>${label}</span><i></i><b class="wg-words-v">${words}</b></li>`;
+}
+
 function rewardOverlay(r: RunState): string {
   const rw = r.reward!;
   const reck = !!r.reckoning;
@@ -466,9 +484,12 @@ function rewardOverlay(r: RunState): string {
   const next = () => { const t = at; at += TALLY_STEP; return t; };
   rows.push(tallyRow('rc-debt', 'Debt paid', r.score, '', next(), ` of ${fmt(r.target)}`));
   for (const l of rw.lines) rows.push(l.wager ? tallyRow('wg-line', wagerLineLabel(l.label), l.amount, '+$', next()) : tallyRow('', l.label, l.amount, '+$', next()));
+  const stake = stakeReceipt(rw.wager); // a stake wager pays or costs its item, in words
+  if (stake?.won) rows.push(wordsRow('wg-line', stake.label, stake.text, next()));
   rows.push(tallyRow('tot', 'Earned', rw.total, '+$', next()));
   rows.push(tallyRow('rc-purse', 'In your purse', after, '$', next()));
-  if (rw.wager?.state === 'lost') rows.push(tallyRow('wg-line wg-lost', lostLineLabel(rw.wager), WAGER_STAKE, 'Tithe +$', next()));
+  if (stake && !stake.won) rows.push(wordsRow('wg-line wg-lost wg-wide', stake.label, stake.text, next()));
+  else if (rw.wager?.state === 'lost') rows.push(tallyRow('wg-line wg-lost', lostLineLabel(rw.wager), wagerStake(rw.wager), 'Tithe +$', next()));
   const call = r.hour === 2 && !reck ? r.toss?.calls[r.night] : undefined; // Glim's Toss, tonight
   if (rw.tithe) {
     rows.push(tallyRow('tithe', call === 'tails' ? "The Moon's tithe, doubled" : "The Moon's tithe", rw.tithe, '−$', next()));
@@ -718,6 +739,17 @@ function packOverlay(r: RunState): string {
   </div></div>`;
 }
 
+/** A stake Glim has just won (ui/wager.ts): its item, greyed, back in its old slot until Glim's card closes, taking the
+ *  place of an empty slot so the rack keeps its length. */
+function placePocketed(r: RunState, kind: 'spirit' | 'trinket', slots: string[], empty: string): void {
+  const p = pocketedSlot(r);
+  if (!p || p.kind !== kind) return;
+  const at = p.slot >= 0 && p.slot <= slots.length ? p.slot : slots.length;
+  slots.splice(at, 0, p.html);
+  const e = slots.lastIndexOf(empty);
+  if (e > at) slots.splice(e, 1);
+}
+
 /** Your Spirit Tiles, in the top bar beside the Trinket rack so they show on every screen. Only the slots you
  *  have unlocked are drawn (5, plus one per Shelf Charter). Hover for details; in the market, tap to upgrade or sell. */
 function spiritRackHtml(r: RunState, inShop: boolean): string {
@@ -736,9 +768,10 @@ function spiritRackHtml(r: RunState, inShop: boolean): string {
         ${lvl < MAX_SPIRIT_LEVEL ? `<button class="btn ${r.gold >= upCost ? 'primary' : ''}" data-act="upgrade" data-id="${t.id}" ${r.gold >= upCost ? '' : 'disabled'}>Upgrade to Lv ${lvl + 1} · $${upCost}</button>` : '<button class="btn" disabled>Max level</button>'}
         <button class="btn" data-act="sell-spirit" data-id="${t.id}">Sell $${spiritSellPrice(t)}</button>
       </div></div>` : '';
-    slots.push(`<div class="sp-slot rar-${d.rarity} ${open ? 'open' : ''}" ${inShop ? `data-act="spirit-slot" role="button" tabindex="0"` : ''} data-id="${t.id}" title="${esc2(d.name)}">
+    slots.push(`<div class="sp-slot rar-${d.rarity} ${open ? 'open' : ''} ${t.id === stakedItem(r)?.tile ? 'wg-staked' : ''}" ${inShop ? `data-act="spirit-slot" role="button" tabindex="0"` : ''} data-id="${t.id}" title="${esc2(d.name)}">
       ${tileHtml(t, { cls: 'sp-tile' })}<span class="slot-lv">Lv ${lvl}</span>${pop}</div>`);
   }
+  placePocketed(r, 'spirit', slots, '<div class="sp-slot empty"></div>');
   return `<div class="sp-rack" aria-label="Spirit Tiles">${slots.join('')}<div class="rack-count">${sp.length}/${spiritSlots(r)}</div></div>`;
 }
 
@@ -873,7 +906,7 @@ function dailyEndHtml(r: RunState): string {
 
 function unlockedNowHtml(): string {
   return S.unlockedNow.length ? `<div class="unlocks"><h3>Unlocked for every future run</h3><div class="unlock-cards">${S.unlockedNow.map((u) => `<div class="unlock-card k-${u.kind}">
-          <span class="u-glyph">${u.kind === 'debt' ? g(u.glyph) : artIcon(u.kind, u.id, g(u.glyph))}</span><small>${u.kind === 'debt' ? 'Debt level' : KIND_LABEL[u.kind]}</small><b>${u.name}</b><p>${u.cond}</p></div>`).join('')}</div></div>` : '';
+          <span class="u-glyph">${u.kind === 'debt' ? g(u.glyph) : u.kind === 'kit' ? artIcon('glim', 'glad', g(u.glyph)) : artIcon(u.kind, u.id, g(u.glyph))}</span><small>${u.kind === 'debt' ? 'Debt level' : KIND_LABEL[u.kind]}</small><b>${u.name}</b><p>${u.cond}</p></div>`).join('')}</div></div>` : '';
 }
 
 function paidMoons(): string {

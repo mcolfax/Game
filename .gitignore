@@ -20,3 +20,4 @@ dist-e2e-preview
 dist-e2e-steady
 dist-e2e-daily
 __pycache__/
+vite.config.*.timestamp-*.mjs

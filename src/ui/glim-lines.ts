@@ -49,10 +49,46 @@ export const PITCH_KIND: Record<WagerId, string[]> = {
   ],
   callYourShot: [
     'That’s a nice Loom. I bet it’s not that nice.',
-    'Half again on your next Tally? Big words. I love big words.',
+    'Double what the Loom shows? Big words. I love big words.',
     'You’ve got a look. A big-Tally look. I’m betting against the look.',
     'Call your shot. I’ll call mine. Mine’s no.',
     'See that number glowing? It glows when it’s a good bet. For me.',
+  ],
+  letItRide: [
+    'Paid already? Ride it. One more Tally. What could go wrong? Everything! That’s the fun.',
+    'Let it ride. I let everything ride. My rent rode off years ago.',
+    'You’ve got a spare Tally. Spares are for spending. On me.',
+    'Three-quarters of the debt in one go. Easy. Easy for me to say.',
+  ],
+  secondWind: [
+    'Out of Tallies? I’ve got one. Slightly used. On credit. My credit. Your tithe.',
+    'One more go. I always say one more go. I mean it every time.',
+    'Don’t walk away now. Nobody walks away now. I never have.',
+    'A Tally on the slate. The slate’s very long. You’re on it now.',
+  ],
+  overTheLine: [
+    'Paying the debt is for beginners. Go past my line. Way past.',
+    'Three times the debt. I drew the line myself. Crooked, but it’s a line.',
+    'You don’t stop when it’s paid. You stop when I say. I never say.',
+    'Over the line or under the table. Your choice! Mostly mine.',
+  ],
+  topThat: [
+    'Big Tally! Huge! You’ll never top it. Nobody tops their best.',
+    'That was your peak. I can tell. I know a peak. I’ve fallen off several.',
+    'Beat that? With what? Your hand looks tired. Your hand looks done.',
+    'Lightning, same place, twice? I’ve bet against it all my life. I’m mostly right.',
+  ],
+  spiritsDue: [
+    'Not money this time. Something better. Something with a face.',
+    'Your Spirit’s been loafing. I’ve been counting. Due, I’d call it.',
+    'A level up, or a new friend for my collar. I’ve got room in my collar.',
+    'I like that one. I’ve always liked that one. Bet it?',
+  ],
+  tradeUp: [
+    'A trade! Your little trinket for my shiny one. One Tally. One!',
+    'I’ve had my eye on that trinket. All three eyes.',
+    'Rare for common. Best deal I’ve ever offered. I offer it a lot.',
+    'Clear it in one and it’s a straight swap. Don’t, and it’s a crooked one.',
   ],
 };
 
@@ -207,12 +243,24 @@ export const RESULT_LOST = [
 export const RESULT_WON_KIND: Record<WagerId, string[]> = {
   oneAndDone: ['One Tally?! Nobody does it in one. You did it in one!', 'One swing. One! I’m framing that slip. As a warning.'],
   coldHands: ['Cold hands, warm purse. Yours. Mine’s freezing.', 'Not a single Burn. Do you even blink?'],
-  callYourShot: ['You called it and hit it. I need to sit down. I am sitting down.', 'Half again and then some. My visor’s sweating.'],
+  callYourShot: ['You called it and hit it. I need to sit down. I am sitting down.', 'Double and then some. My visor’s sweating.'],
+  letItRide: ['You let it ride and it rode. Who does that? You do that.', 'Paid twice in one round. That’s not allowed. Is it allowed?'],
+  secondWind: ['That Tally was on credit. You still owe me the credit.', 'Saved by my own Tally. I’m my own worst enemy.'],
+  overTheLine: ['Over my line! I drew it too low. I always draw them too low.', 'Three times the debt. I’d frame it if I could afford a frame.'],
+  topThat: ['Topped it! You had more in you. Why didn’t you say?', 'Bigger than your biggest. My system did not account for that.'],
+  spiritsDue: ['A level up, fair and square. Mostly square.', 'Look at it, all puffed up. Don’t let it near my odds.'],
+  tradeUp: ['My lovely rare. Gone to a beginner. Look after it!', 'One Tally! I polished that rare for myself.'],
 };
 export const RESULT_LOST_KIND: Record<WagerId, string[]> = {
   oneAndDone: ['Not in one! I called it. I called something!', 'Two Tallies at least. I’ll take it. I’ll take anything.'],
   coldHands: ['There it is! The Burn. I could set my clock by it. If I had a clock.', 'Burned! I saw your thumb twitch before you did.'],
   callYourShot: ['All that build-up! Lovely build-up. Short Tally.', 'The number glowed for me. I told you it glowed for me.'],
+  letItRide: ['Rode it right into a ditch! Lovely ditch.', 'Should’ve stopped. Nobody stops. That’s why I eat.'],
+  secondWind: ['Second wind, same breath. Short again!', 'I sold you a Tally and you dropped it.'],
+  overTheLine: ['Short of my line! The line wins. The line always wins.', 'Should’ve stopped at paid. Paid is boring. Boring is safe.'],
+  topThat: ['Your best was behind you. I said so. I said it twice.', 'Nearly! Nearly is my favourite number.'],
+  spiritsDue: ['It just sat there. Like me at a payout. Mine now.', 'Idle hands, idle tiles. I’ll find it work.'],
+  tradeUp: ['Not in one! The trinket stays with me. I’ll keep it shiny.', 'A trade’s a trade. I got the good half.'],
 };
 
 // ---------------------------------------------------------------- the Toss (24 characters at most)

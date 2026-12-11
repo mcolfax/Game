@@ -6,7 +6,7 @@
 // when the leaderboard server is reachable its clock corrects a device whose clock is wrong (`setClockSkew`).
 import type { RunState } from './types';
 import { NIGHTS } from './run';
-import { UNLOCKS } from './unlocks';
+import { UNLOCKS, lockedIds } from './unlocks';
 
 export interface DailyResult {
   won: boolean;
@@ -50,7 +50,7 @@ export const dailySeed = (key: string) => `DAILY-${key}`;
 
 /** Everything a fresh profile has locked: the same for every player. */
 export function dailyLocked(): string[] {
-  return UNLOCKS.filter((u) => u.kind !== 'satchel').map((u) => u.id);
+  return UNLOCKS.filter((u) => u.kind !== 'satchel').flatMap(lockedIds);
 }
 
 export function dailyResult(run: RunState): Omit<DailyResult, 'attempts'> {

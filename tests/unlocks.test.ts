@@ -16,6 +16,7 @@ const win = (p: ReturnType<typeof defaultProfile>, satchelId: string, debt = 1) 
 describe('unlocks', () => {
   it('every entry points at real content', () => {
     for (const u of UNLOCKS) {
+      if (u.kind === 'kit') continue; // Glim's kit holds several items (tests/kit.test.ts)
       const table = u.kind === 'satchel' ? SATCHEL_BY_ID : u.kind === 'spirit' ? SPIRIT_BY_ID : TRINKET_BY_ID;
       expect(table[u.id], `${u.kind}:${u.id}`).toBeDefined();
       expect(unlockName(u)).toBeTruthy();

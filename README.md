@@ -89,10 +89,16 @@ tile placement where one tile can count toward up to four scoring lines at once.
 - **Settings:** Swap X / Y buttons for controllers, and a Keyboard hints setting, offered when a keyboard is in use.
 - **Under the hood:** backdrops draw on the GPU, redraws patch the page in place, and the desktop app reports diagnostics to a private store (with an opt-out) without counting quits and update restarts as crashes.
 
-**v0.14 adds** (the live release is **v0.14.0**, 2026-12-11):
+**v0.14 adds:**
 - **Glim's wagers:** Glim, the Moon's bookie, takes bets. On about one Night in four his **Toss** in the Night Market before the Collector flips for tonight's tithe: heads waives it, tails doubles it. Three side bets ride on a round: **One and Done** (clear it with your first Tally) and **Cold Hands** (clear it without Burning) are offered before the deal, and **Call Your Shot** (your next Tally scores 1.5× what the Loom shows) during it. A won bet pays $3 to $9 with the round; a lost one adds $3 to tonight's tithe. Settings › Game › Glim's wagers turns them all off.
 - **Glim, redrawn** as a gambler on tilt in four moods, with 146 new quips, a portrait you can poke and a 13-beat story across runs. Wilbur's portraits are redrawn as chunky pixel art to match the Moon and Glim.
 - **More lines for everyone:** 158 more for Wilbur (with a word about Glim's wagers and the Toss), 177 more for the Moon (she remembers past Reckonings), and 196 more parting lines for the Collectors (who notice when they were paid on the last Tally or twice over). Lines cycle through saved shuffle bags, so every line in a pool plays before any repeats.
+
+**v0.15 adds** (the live release is **v0.15.0**, 2026-12-11):
+- **Six more of Glim's wagers:** **Let It Ride** (on the Tally that pays the round, play the spare Tally for three-quarters of the debt), **Second Wind** (a Tally bought on credit when the last one leaves the round unpaid), **Over the Line** (from Night 4, finish the round at three times its debt) and **Top That** (beat the big Tally you just played).
+- **Stake wagers:** **Spirit's Due** puts up a Spirit Tile, and a win levels it up as if a twin had merged in. **Trade Up** puts up a trinket on clearing the round with your first Tally, and a win swaps it for a better one. Lose either and Glim pockets the item.
+- **Glim's kit:** seven wager items unlock the first time you win a wager: Notched Stick, Hand Warmer, Peeking Glass, The Slip Runner, Marked Coin, and the Charters Glim's Book and Glim's Favour.
+- **Glim is rarer:** he turns up on about half the Nights and never posts the same kind twice running. Call Your Shot now asks for 2× what the Loom shows, and One and Done pays $6.
 
 The full design doc is in **[DESIGN.md](DESIGN.md)**.
 

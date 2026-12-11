@@ -1,12 +1,14 @@
-// Permanent unlocks: satchels, Spirit Tiles and trinkets earned by winning runs and hitting milestones.
+// Permanent unlocks: satchels, Spirit Tiles and trinkets earned by winning runs and hitting milestones, and Glim's kit
+// (the wager items, kit.ts), which opens all at once the first time the player wins one of Glim's wagers.
 // Once unlocked, an entry stays unlocked forever (stored in profile.unlocks).
 import type { Profile } from './profile';
 import type { RunState } from './types';
 import { SATCHEL_BY_ID } from './satchels';
 import { SPIRIT_BY_ID } from './spirits';
 import { TRINKET_BY_ID } from './trinkets';
+import { KIT_ITEMS, KIT_UNLOCK, isKit } from './kit';
 
-export type UnlockKind = 'satchel' | 'spirit' | 'trinket';
+export type UnlockKind = 'satchel' | 'spirit' | 'trinket' | 'kit';
 
 export interface UnlockCtx {
   p: Profile;
@@ -119,24 +121,39 @@ export const UNLOCKS: UnlockDef[] = [
     check: (c) => runStat(c, (r) => r.stats.fortunesUsed >= 8),
   },
   { kind: 'trinket', id: 'hourglass', ...winsWith('ascetic', "Ascetic's Bowl") },
+
+  // ---------------------------------------------------------------- Glim's kit
+  {
+    kind: 'kit', id: KIT_UNLOCK, cond: 'Win one of Glim’s wagers',
+    check: (c) => runStat(c, (r) => (r.wager?.won ?? 0) >= 1),
+  },
 ];
 
 export const unlockKey = (u: { kind: UnlockKind; id: string }) => `${u.kind}:${u.id}`;
 const LOCKABLE = new Set(UNLOCKS.map(unlockKey));
 
-/** Content with no entry in the registry is available from the start. */
+const KIT_KEY = `kit:${KIT_UNLOCK}`;
+
+/** Content with no entry in the registry is available from the start. A kit item (a trinket or Spirit Tile of Glim's
+ *  kit) is unlocked with the kit. */
 export function isUnlocked(p: Profile, kind: UnlockKind, id: string): boolean {
+  if (kind !== 'satchel' && isKit(id)) return p.unlocks.includes(KIT_KEY);
   const key = `${kind}:${id}`;
   return !LOCKABLE.has(key) || p.unlocks.includes(key);
 }
 
+/** The unlock an item waits on (a kit item: the kit's). */
 export function unlockFor(kind: UnlockKind, id: string): UnlockDef | undefined {
+  if (kind !== 'satchel' && isKit(id)) return UNLOCKS.find((u) => u.kind === 'kit');
   return UNLOCKS.find((u) => u.kind === kind && u.id === id);
 }
 
-/** Spirit and trinket ids a new run must leave out of its pools. */
+/** The item ids an unlock holds back from a run's pools: its own, or for the kit, every kit item. */
+export const lockedIds = (u: UnlockDef): string[] => (u.kind === 'kit' ? [...KIT_ITEMS] : [u.id]);
+
+/** Spirit, trinket and kit item ids a new run must leave out of its pools. */
 export function lockedContent(p: Profile): string[] {
-  return UNLOCKS.filter((u) => u.kind !== 'satchel' && !p.unlocks.includes(unlockKey(u))).map((u) => u.id);
+  return UNLOCKS.filter((u) => u.kind !== 'satchel' && !p.unlocks.includes(unlockKey(u))).flatMap(lockedIds);
 }
 
 /** Check every locked entry; newly earned ones are recorded and returned. */
@@ -154,15 +171,17 @@ export function evaluateUnlocks(c: UnlockCtx): UnlockDef[] {
 }
 
 export function unlockName(u: { kind: UnlockKind; id: string }): string {
+  if (u.kind === 'kit') return 'Glim’s kit';
   if (u.kind === 'satchel') return SATCHEL_BY_ID[u.id].name;
   if (u.kind === 'spirit') return SPIRIT_BY_ID[u.id].name;
   return TRINKET_BY_ID[u.id].name;
 }
 
 export function unlockGlyph(u: { kind: UnlockKind; id: string }): string {
+  if (u.kind === 'kit') return '✎';
   if (u.kind === 'satchel') return SATCHEL_BY_ID[u.id].glyph;
   if (u.kind === 'spirit') return SPIRIT_BY_ID[u.id].glyph;
   return TRINKET_BY_ID[u.id].glyph;
 }
 
-export const KIND_LABEL: Record<UnlockKind, string> = { satchel: 'Satchel', spirit: 'Spirit Tile', trinket: 'Trinket' };
+export const KIND_LABEL: Record<UnlockKind, string> = { satchel: 'Satchel', spirit: 'Spirit Tile', trinket: 'Trinket', kit: 'Wager items' };

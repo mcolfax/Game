@@ -127,6 +127,8 @@ export interface TrinketDef {
   onRoundEnd?(run: RunState, t: TrinketInst): number;
   /** After a Burn (tiles already discarded). Returns gold earned, if any. */
   onBurn?(run: RunState, t: TrinketInst, burned: Tile[]): number | void;
+  /** When one of Glim's wagers is decided (not a bought one, like Second Wind). */
+  onWager?(run: RunState, t: TrinketInst, v: 'won' | 'lost'): void;
   /** Raises the interest cap. */
   interestCap?: number;
   liveDesc?(t: TrinketInst, run: RunState): string;
@@ -269,6 +271,10 @@ export interface RunMods {
   nightFortune: number;
   /** Added to every round's pay. */
   payAdd: number;
+  /** Glim's Book: Glim posts a wager every Night from Night 2, not on about half of them. */
+  glimNightly: number;
+  /** Glim's Favour: won wagers pay this many times what they would. */
+  wagerPayMult: number;
 }
 
 export interface RunState {
@@ -352,24 +358,36 @@ export interface RunState {
   /** Glim's Toss (see toss.ts): the Nights it turned up on, and how each was answered. Absent until the first one. */
   toss?: { nights: number[]; calls: Record<number, TossCall> };
   /** Glim's wagers (see wagers.ts): this round's post (or the last round's, until the next round starts), and what
-   *  lost wagers have added to each Night's tithe. Absent until the first post. */
-  wager?: { cur: WagerPost | null; tithe: Record<number, number> };
+   *  lost wagers have added to each Night's tithe, and how many Second Winds have been taken this run (each costs more).
+   *  Absent until the first post. */
+  wager?: { cur: WagerPost | null; tithe: Record<number, number>; winds?: number; last?: WagerId; won?: number };
   /** The player turned Glim's offers off in Settings: no wagers are posted. */
   wagersOff?: boolean;
 }
 
 /** Glim's wagers so far (see wagers.ts). */
-export type WagerId = 'oneAndDone' | 'coldHands' | 'callYourShot';
+export type WagerId = 'oneAndDone' | 'coldHands' | 'callYourShot' | 'letItRide' | 'secondWind' | 'overTheLine' | 'topThat' | 'spiritsDue' | 'tradeUp';
 
 /**
  * A wager Glim posted for one round, and where it stands. A wager offered during the round is 'waiting' until its moment
- * comes. `need` and `base` are the numbers an in-round bet was made on (Call Your Shot: the Tally it needs, and what the
- * Loom showed). `was` and `now` are tonight's tithe either side of a loss.
+ * comes. `need` and `base` are the numbers a bet was made on (Call Your Shot: the Tally it needs, and what the Loom
+ * showed; Let It Ride: half the debt, and the debt; Over the Line: the round's line, and the debt; Top That: the big Tally's score, both). `pay` and `stake` are set when a bet's win and loss are not the
+ * usual ones (Let It Ride: the round's pay, both ways; Second Wind: no pay, and its price). `was` and `now` are tonight's
+ * tithe either side of a loss (or, for Second Wind, of taking it). `ask` is set while a taken Over the Line holds a paid
+ * round short of its line: Glim asks whether to keep going or stop, and play waits for the answer.
  */
 export interface WagerPost {
   id: WagerId; night: number; hour: number;
   state: 'waiting' | 'offer' | 'taken' | 'passed' | 'won' | 'lost';
-  need?: number; base?: number; was?: number; now?: number;
+  need?: number; base?: number; pay?: number; stake?: number; was?: number; now?: number; ask?: boolean;
+  /** Marked with a Marked Coin: it pays double if won. */
+  marked?: boolean;
+  /** A stake wager (Spirit's Due, Trade Up): the item on the line, named by Glim when it is posted. `item` is its id
+   *  (the Spirit's or the trinket's, kept so the slip, the card and the receipt can name it once it is gone), `tile` the
+   *  staked Spirit Tile, `uid` the staked trinket, `lv` the Spirit's level when staked, `prize` the rare Trade Up pays.
+   *  `gone`: lost, and Glim has taken it (when the round was paid); `slot`: where it sat in the top bar (its place among
+   *  your Spirit Tiles, or in the trinket rack), so the screen can show it there until Glim's card closes. */
+  item?: string; tile?: number; uid?: number; lv?: number; prize?: string; gone?: boolean; slot?: number;
 }
 
 /** How a Toss was answered: the coin's face, or 'pass' for "Not tonight". */
