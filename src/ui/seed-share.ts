@@ -30,7 +30,7 @@ export function seedHintHtml(p: Profile, text: string): string {
   const s = fit.share;
   const what = [SATCHEL_BY_ID[s.satchelId]?.name, `Debt ${s.debt}`, s.challenge ? `${CHALLENGE_BY_ID[s.challenge]?.name} challenge` : ''].filter(Boolean).join(' · ');
   if (!fit.setupOk) return `<span class="warn">Shared run: ${esc(what)}. It needs ${esc(fit.missing.join(' and '))}, which you have not unlocked yet, so seed <b>${esc(s.seed)}</b> plays with your own picks and will not match.</span>`;
-  if (fit.extraLocked) return `<span class="ok">Shared run: ${esc(what)}.</span> The sharer had ${fit.extraLocked} Spirit Tile${fit.extraLocked === 1 ? '' : 's'} or trinket${fit.extraLocked === 1 ? '' : 's'} you have not unlocked yet, so the market may differ.`;
+  if (fit.extraLocked) return `<span class="ok">Shared run: ${esc(what)}.</span> The sharer could find ${fit.extraLocked} item${fit.extraLocked === 1 ? '' : 's'} you have not unlocked yet, so the market may differ.`;
   return `<span class="ok">Shared run: ${esc(what)}. You will play exactly the same run.</span>`;
 }
 

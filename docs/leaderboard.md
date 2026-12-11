@@ -61,12 +61,12 @@ delete from daily_players where player = '…';
 ## Shared seeds
 
 Code: `src/game/share.ts`, `src/ui/seed-share.ts`. A seed alone does not decide a run: the Satchel, the Debt, a
-Challenge and which unlockable Spirit Tiles and trinkets can turn up all change what it deals (with a bare seed, a new
+Challenge and which unlockable Spirit Tiles, trinkets and kit items can turn up all change what it deals (with a bare seed, a new
 player's and a veteran's first market differ in about 6 seeds out of 7). A **share code** carries all of them:
 
 ```
 K7P2QXM-AABAUN
-└seed─┘ format, Satchel, Debt, Challenge, open unlockables (5 per letter), 2 check letters
+└seed─┘ format, Satchel, Debt, Challenge, open unlocks (5 per letter), 2 check letters
 ```
 
 - **Copy:** Run details on every end screen (Seed code · Copy), the pause menu (Copy seed code) and Records › Recent
@@ -77,8 +77,11 @@ K7P2QXM-AABAUN
   is told the market may differ; one missing the code's Satchel, Debt or Challenges is told so, and the seed plays with
   their own picks. Retry replays a run from its code, so it stays the same run after new unlocks.
 - A bare seed still works as before (the Satchel and Debt picked on the screen, the player's own collection).
-- The orders behind the letters are part of the format: add new Satchels, Challenges and unlockables at the end of
-  their lists. An unlockable newer than a code is read as locked.
+- The orders behind the letters are part of the format: add new Satchels, Challenges and unlocks at the end of
+  their lists. An unlock newer than a code is read as locked. One bit stands for one unlock, so Glim's kit (one
+  unlock, seven items) is one bit.
+- A code does not carry the Settings: with Glim's offers turned off, the kit items stay out of the market, so a run
+  shared by a player with them on can deal a different market (the same goes for the Daily Moon).
 
 ## Tests
 

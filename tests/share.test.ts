@@ -1,11 +1,17 @@
 import { describe, it, expect } from 'vitest';
 import { newRun, rollShop } from '../src/game/run';
-import { decodeShare, encodeShare, fitShare, isUpcomingDailySeed, LOCKABLE, runShare, runShareCode, type SharedRun } from '../src/game/share';
+import { decodeShare, encodeShare, fitShare, isUpcomingDailySeed, LOCKABLE, runShare, runShareCode, SHARE_GATES, type SharedRun } from '../src/game/share';
+import { KIT_ITEMS } from '../src/game/kit';
 import { SATCHELS } from '../src/game/satchels';
 import { CHALLENGES } from '../src/game/challenges';
 import { dailyLocked } from '../src/game/daily';
 
 const fresh = dailyLocked(); // everything lockable still locked, as on a new profile
+/** The items of the unlocks picked by index (a code records whole unlocks), in LOCKABLE order. */
+const shutBy = (pick: (i: number) => boolean) => {
+  const ids = new Set(SHARE_GATES.filter((_, i) => pick(i)).flat());
+  return LOCKABLE.filter((id) => ids.has(id));
+};
 const own = (locked: string[], extra: Partial<Parameters<typeof fitShare>[1]> = {}) =>
   ({ locked, satchelOpen: () => true, maxDebt: 8, challengesOpen: true, ...extra });
 
@@ -22,7 +28,7 @@ describe('share codes', () => {
       const s: SharedRun = {
         seed: 'K7P2QXM', satchelId: sat.id, debt: (i % 8) + 1,
         challenge: i % 3 === 0 ? CHALLENGES[i % CHALLENGES.length].id : undefined,
-        locked: LOCKABLE.filter((_, j) => (j + i) % 3 === 0),
+        locked: shutBy((j) => (j + i) % 3 === 0),
       };
       const code = encodeShare(s);
       expect(code.startsWith('K7P2QXM-')).toBe(true);
@@ -55,27 +61,36 @@ describe('share codes', () => {
     // A code from a build with fewer unlockables has a shorter mask; the newest ones are read as locked.
     const s = decodeShare(encodeShare({ seed: 'ABC', satchelId: 'plain', debt: 1, locked: [] }))!;
     expect(s.locked).toEqual([]);
-    const short = encodeShare({ seed: 'ABC', satchelId: 'plain', debt: 1, locked: LOCKABLE.slice(5) });
-    expect(decodeShare(short)!.locked).toEqual(LOCKABLE.slice(5));
+    const short = encodeShare({ seed: 'ABC', satchelId: 'plain', debt: 1, locked: shutBy((i) => i >= 5) });
+    expect(decodeShare(short)!.locked).toEqual(shutBy((i) => i >= 5));
+  });
+
+  it('keep Glim\'s kit together: one unlock, every kit item', () => {
+    expect(LOCKABLE).toEqual(expect.arrayContaining([...KIT_ITEMS]));
+    const open = decodeShare(encodeShare({ seed: 'ABC', satchelId: 'plain', debt: 1, locked: fresh.filter((id) => !(KIT_ITEMS as readonly string[]).includes(id)) }))!;
+    for (const id of KIT_ITEMS) expect(open.locked).not.toContain(id);
+    const shut = decodeShare(encodeShare({ seed: 'ABC', satchelId: 'plain', debt: 1, locked: [KIT_ITEMS[0]] }))!;
+    expect([...shut.locked].sort()).toEqual([...KIT_ITEMS].sort());
   });
 
   it('carry a run\'s setup, and skip runs that cannot be replayed', () => {
-    const r = newRun({ seedText: 'K7P2QXM', satchelId: 'tide', debt: 4, locked: LOCKABLE.slice(0, 7) });
-    expect(runShare(r)).toEqual({ seed: 'K7P2QXM', satchelId: 'tide', debt: 4, challenge: undefined, locked: LOCKABLE.slice(0, 7) });
+    const r = newRun({ seedText: 'K7P2QXM', satchelId: 'tide', debt: 4, locked: shutBy((i) => i < 7) });
+    expect(runShare(r)).toEqual({ seed: 'K7P2QXM', satchelId: 'tide', debt: 4, challenge: undefined, locked: shutBy((i) => i < 7) });
     expect(runShareCode({ ...r, practice: true })).toBeNull();
     expect(runShareCode({ ...r, tutorial: 'basics' })).toBeNull();
     expect(runShareCode({ ...r, seedText: '@MOON' })).toBeNull();
     // A Challenge's own banned items are part of run.locked but are put back by the Challenge itself, not the code.
     const ch = CHALLENGES.find((c) => c.noItems?.length)!;
     const cr = newRun({ seedText: 'K7P2QXM', challenge: ch.id, locked: [] });
+    expect(runShare(cr)!.locked).toEqual([]);
     expect(decodeShare(runShareCode(cr)!)!.challenge).toBe(ch.id);
   });
 });
 
 describe('a shared run plays the same', () => {
   it('for a player with the same unlocks', () => {
-    const code = encodeShare({ seed: 'K7P2QXM', satchelId: 'tide', debt: 3, locked: LOCKABLE.slice(0, 9) });
-    expect(dealt(code, LOCKABLE.slice(0, 9))).toBe(dealt(code, LOCKABLE.slice(0, 9)));
+    const code = encodeShare({ seed: 'K7P2QXM', satchelId: 'tide', debt: 3, locked: shutBy((i) => i < 9) });
+    expect(dealt(code, shutBy((i) => i < 9))).toBe(dealt(code, shutBy((i) => i < 9)));
   });
 
   it('for a player with more unlocks than the sharer: the code keeps the extras out', () => {

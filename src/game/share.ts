@@ -4,17 +4,18 @@
 //
 //   K7P2QXM-ABAAD7KQ
 //   └seed─┘ │││││  └┴ check (2 letters, so a typo or a custom seed with a dash is not taken for a code)
-//           │││└┴─── open unlockables: 5 per letter, in UNLOCKS order, trailing locked ones left off
+//           │││└┴─── open unlocks: 5 per letter, in UNLOCKS order, trailing locked ones left off
 //           ││└────── challenge (A for none, then CHALLENGES order)
 //           │└─────── Debt
 //           └──────── Satchel (SATCHELS order)
 //   (the first letter after the dash is the format: A)
 //
-// The orders are part of the format: new Satchels, Challenges and unlockables must be added at the end of their lists.
-// An unlockable missing from an older code (it did not exist yet) is read as locked.
+// The orders are part of the format: new Satchels, Challenges and unlocks must be added at the end of their lists.
+// An unlock missing from an older code (it did not exist yet) is read as locked. One unlock can open several items
+// (Glim's kit): its one bit stands for all of them.
 import { SATCHELS, SATCHEL_BY_ID, DEBTS } from './satchels';
 import { CHALLENGES, CHALLENGE_BY_ID } from './challenges';
-import { UNLOCKS } from './unlocks';
+import { UNLOCKS, lockedIds } from './unlocks';
 import { seedFromString } from './rng';
 import type { RunState } from './types';
 
@@ -22,15 +23,18 @@ import type { RunState } from './types';
 export const CODE_ALPHABET = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
 const FORMAT = 'A';
 
-/** Spirit Tiles and trinkets that have to be unlocked, in the order their bits are written. */
-export const LOCKABLE: readonly string[] = UNLOCKS.filter((u) => u.kind !== 'satchel').map((u) => u.id);
+/** The unlocks a code records, one bit each, in this order. */
+export const SHARE_GATES: readonly (readonly string[])[] = UNLOCKS.filter((u) => u.kind !== 'satchel').map(lockedIds);
+
+/** Every Spirit Tile, trinket and kit item that has to be unlocked. */
+export const LOCKABLE: readonly string[] = [...new Set(SHARE_GATES.flat())];
 
 export interface SharedRun {
   seed: string;
   satchelId: string;
   debt: number;
   challenge?: string;
-  /** Lockable Spirit Tiles and trinkets that could not turn up in the run. */
+  /** Lockable Spirit Tiles, trinkets and kit items that could not turn up in the run (whole unlocks: see SHARE_GATES). */
   locked: string[];
 }
 
@@ -49,7 +53,7 @@ function check(seed: string, body: string): string {
 export function encodeShare(s: SharedRun): string {
   const satchel = Math.max(0, SATCHELS.findIndex((x) => x.id === s.satchelId));
   const ch = s.challenge ? CHALLENGES.findIndex((c) => c.id === s.challenge) + 1 : 0;
-  const bits = LOCKABLE.map((id) => (s.locked.includes(id) ? 0 : 1));
+  const bits = SHARE_GATES.map((ids) => (ids.some((id) => s.locked.includes(id)) ? 0 : 1));
   let mask = '';
   for (let i = 0; i < bits.length; i += 5) {
     let n = 0;
@@ -75,17 +79,20 @@ export function decodeShare(text: string): SharedRun | null {
   const ch = value(body[3]);
   if (!satchel || debt < 1 || debt > DEBTS.length || ch > CHALLENGES.length) return null;
   const mask = body.slice(4);
-  const locked = LOCKABLE.filter((_, i) => {
+  const shut = SHARE_GATES.filter((_, i) => {
     const c = mask[Math.floor(i / 5)];
     return !c || !((value(c) >> (i % 5)) & 1);
   });
+  const locked = LOCKABLE.filter((id) => shut.some((ids) => ids.includes(id)));
   return { seed, satchelId: satchel.id, debt, challenge: ch ? CHALLENGES[ch - 1].id : undefined, locked };
 }
 
 /** The setup a run was started with, ready to share. Null for runs that cannot be replayed from a code. */
 export function runShare(r: Pick<RunState, 'seedText' | 'satchelId' | 'debt' | 'challenge' | 'locked' | 'tutorial' | 'practice'>): SharedRun | null {
   if (r.tutorial || r.practice || r.seedText.startsWith('@')) return null;
-  return { seed: r.seedText, satchelId: r.satchelId, debt: r.debt, challenge: r.challenge, locked: LOCKABLE.filter((id) => r.locked.includes(id)) };
+  // A Challenge's banned items are in run.locked too; the Challenge puts them back itself, so they are left out here.
+  const ban = new Set(r.challenge ? CHALLENGE_BY_ID[r.challenge]?.noItems ?? [] : []);
+  return { seed: r.seedText, satchelId: r.satchelId, debt: r.debt, challenge: r.challenge, locked: LOCKABLE.filter((id) => r.locked.includes(id) && !ban.has(id)) };
 }
 
 export function runShareCode(r: Parameters<typeof runShare>[0]): string | null {
