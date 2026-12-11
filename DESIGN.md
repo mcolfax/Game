@@ -2,7 +2,7 @@
 
 > *A night-market roguelike of tiles, lines and lunar debt.*
 
-**Status:** this document describes the live release, **v0.9.29** (2026-12-05). Counts below are checked against the code: 62 trinkets, 80 Spirit Tiles, 21 Fortunes, 24 Charters, 10 Skip Tags, 6 Challenges, 28 Collectors (25 regular and 3 finales), 37 achievements. For how the game *looks*, see [docs/design-language.md](docs/design-language.md).
+**Status:** this document describes the live release, **v0.13.15** (2026-12-10). Counts below are checked against the code: 62 trinkets, 81 Spirit Tiles, 21 Fortunes, 24 Charters, 10 Skip Tags, 6 Challenges, 31 Collectors (25 regular, 3 finales and the Moon's 3 Reckoning rounds), 41 achievements. For how the game *looks*, see [docs/design-language.md](docs/design-language.md).
 
 ## Pitch
 
@@ -50,8 +50,14 @@ square of the number of lines. The center cell is in 4 lines and corners in 3, s
 Once a line is complete, the left panel shows what the Loom would score if you Tallied now, and hovering a cell
 with a tile picked shows it for that placement. In the compact layout (most windows and full screen on a laptop) the
 Chips and Mult plates take the whole row and that score is written on the scale as "+N", above what is owed, green
-once it pays the round; a Tally rolls its total out there before counting it in. Larger layouts write it under the
-plates.
+once it pays the round, or a grey "+0" while the complete lines make no pattern; a Tally rolls its total out there
+before counting it in. Larger layouts write it under the
+plates, and until something scores they hint there: "complete a line to see its score", or, once a line is complete
+but none makes a pattern, "no complete line makes a pattern".
+
+A Tally's total stays up for 2.5 seconds once it lands (2 at the faster speeds) so it can be read. If the Tally ends
+the round, the payout sheet or the end of the run waits for it, and a click or a key skips the wait. If the round goes
+on, you can play at once and the total stays on show for that time, until you place a tile.
 
 ### Patterns (3 tiles)
 
@@ -76,7 +82,7 @@ The starting bag has 27 tiles: Coins, Moons and Knots numbered 1–9. Echo needs
 
 ### Economy and the Tithe
 - Round payouts: $3 / $4 / $6, plus $1 per unused Tally, plus interest of $1 per $5 held (max $5).
-- **Tithe** due after each Collector: $4, 6, 8, 10, 11, 12, 14, 16 (lowered from Night 4 on in v0.13.8). If you can't pay, the run ends.
+- **Tithe** due after each Collector: $4, 6, 8, 10, 11, 12, 14, 16 (lowered from Night 4 on in v0.13.8; Endless adds $5 a Night after that). If you can't pay, the run ends.
 - This is the CloverPit tension: interest rewards saving, the tithe punishes broke builds, and the market
   tempts you to spend.
 
@@ -191,6 +197,8 @@ tonight's tithe, tails doubles it. "Not tonight" turns it down. The offer shows 
 ### Night Market (shop)
 Wilbur Fizzlebottom keeps the stall: a pompous, impeccably dressed gentleman inventor whose every invention has failed, the grandest being a homemade rocket that reached the Moon and crashed. The Moon keeps the wreck as collateral and he sells it off as "ancient trinkets". He greets you on arrival, reacts to what you buy, sell, erase and reroll, grumbles when you cannot pay, and chats if you poke his portrait (lines in `src/ui/merchant-talk.ts`, art in `src/assets/art/merchant/`). He goes quiet in the Reckoning, where the Moon speaks instead.
 
+Nothing that talks or explains moves the market. Wilbur's bubble takes the height of the title row and never changes it, so a long line is set up to a fifth smaller to fit (`fitBubble` in `src/ui/fit.ts`) instead of pushing the shelves down (the Title screen's rule for talking elements). A description box (a ware's, trinket's, Spirit's or Fortune's) is lifted out of the page before the stage's text fit measures it, so a long one never makes the screen's text step down, and is placed against its item at rest (`src/ui/popfit.ts`). `tests/e2e/steady.e2e.ts` checks both at four window sizes.
+
 His story unfolds across runs (thirteen beats in `src/ui/merchant-story.ts`, progress in `profile.wilbur`): the stall, the crash and the Moon's lease, his failed inventions, the cat Admiral Biscuit and his sister Philippa, the Mark Five he is secretly building, the Moon's offer, and, once the Reckoning is won, his decision to stay. Beats are paced by markets visited, gold spent at his stall and wins. The first line of a beat shows on arrival and poking his portrait brings the rest (an arrow on the bubble says there is more). What he has told unlocks deeper chat, and his greetings warm from stranger to regular to friend. He also has a line for each Collector and Satchel, and reacts to a lost or won last run, the Daily Moon, rare wares, Charters, pack picks and shopping sprees. He knows Glim ("old sport": the two of them once bet on the Mark Four landing gently, and both lost): arriving after a round where you won or lost one of Glim's wagers, he has a word about it half the time, and when Glim's Toss closes he reacts to heads, tails or "Not tonight" (a face only, if he is partway through a story or gag).
 
 Each run also gets three of his six **running gags** (`src/ui/merchant-gags.ts`, chosen from the run's seed), which escalate with the Night and pay off on Night 8: Gerald the leaky oxygen tank (it was soup all along), the fork-antenna radio (the signal is the Moon humming), the free samples (they form a committee), the flight recorder (played in installments up to the crash), the tab he owes the player, and the ever-more-absurd improvements to the stall. A gag speaks at most once a Night, in place of a greeting.
@@ -213,7 +221,7 @@ abilities do nothing), The Ink Thief (enhancements, Editions and Seals do nothin
 The Sleeper (every pattern scores at level 1) and The Toll Keeper (pay $2 each Tally). Tonight's Collector is shown from Dusk on, so you can plan for it.
 Later versions add The Spider (only lines through the center), The Tide (hand washed after each Tally), The Ferryman ($2 per Burn) and The Wanderer (−1 hand, −1 Burn).
 
-**v0.9.x Collectors:** **The Funhouse** mirrors the Loom (each tile lands in the opposite cell, top to bottom and left to right; the highlight shows where it will land; debt ×0.95) and **The Masked Guest** makes Spirit Tiles look like plain tiles in your hand until you place them (debt ×0.95). That makes 25 regular Collectors and 3 finales.
+**v0.9.x Collectors:** **The Funhouse** turns the Loom 180° (since v0.12.4): every pattern reads backwards, a row left to right scores right to left and the top row is at the bottom, and tiles land where you click (debt ×0.95) and **The Masked Guest** makes Spirit Tiles look like plain tiles in your hand until you place them (debt ×0.95). That makes 25 regular Collectors and 3 finales.
 
 **v0.9 Collectors** each bend a different habit:
 - **The Parrot:** each pattern scores only once per Tally; repeated patterns score nothing (the Loom shows them as dead lines). Punishes a Loom of three Pairs. Debt ×0.6.
@@ -450,7 +458,7 @@ Challenges are fixed-rule runs, like Balatro's challenge decks. Each one bends o
 
 ## Achievements (v0.7)
 
-37 achievements in five groups: **Progress** (first Tally, surviving Nights, wins on Debt 3, 6 and 8, Endless, 5 satchels, 7 Daily Moons, all Training lessons, a Challenge win, all six Challenges, skipping 3 rounds in a run), **Scoring** (10k / 100k / 1M Tallies, all 8 lines, Echoes, Overpaid, paying a Collector on the first or last Tally), **Building** (5 spirits, a legendary, level 3 spirits, full trinket rack, level 5 patterns, 10 Fortunes, all 4 seals, $50, 5 Charters, small and large bags), **Collectors** (meet every Collector, beat all three finales) and **Collection** (see every Spirit Tile). They are checked after every Tally and at run end, stored in the profile, and shown in the Collection's Achievements tab. Each maps one-to-one to a future Steam achievement.
+41 achievements: 37 in five groups, plus four secret ones for beating the Moon (see [The Reckoning](#the-reckoning-v010)). The five groups: **Progress** (first Tally, surviving Nights, wins on Debt 3, 6 and 8, Endless, 5 satchels, 7 Daily Moons, all Training lessons, a Challenge win, all six Challenges, skipping 3 rounds in a run), **Scoring** (10k / 100k / 1M Tallies, all 8 lines, Echoes, Overpaid, paying a Collector on the first or last Tally), **Building** (5 spirits, a legendary, level 3 spirits, full trinket rack, level 5 patterns, 10 Fortunes, all 4 seals, $50, 5 Charters, small and large bags), **Collectors** (meet every Collector, beat all three finales) and **Collection** (see every Spirit Tile). They are checked after every Tally and at run end, stored in the profile, and shown in the Collection's Achievements tab. Each maps one-to-one to a future Steam achievement.
 
 ## The Moon ledger (v0.7)
 

@@ -143,8 +143,14 @@ function skipButton(r: RunState): string {
 
 const esc2 = (s: string) => s.replace(/"/g, '&quot;');
 
+/** The last Tally's total while it is still on show: the round goes on, the Loom is empty again, no tile placed yet. */
+function justScored(r: RunState): number | null {
+  const s = S.ui.scored;
+  return s && r.phase === 'play' && !S.ui.animating && performance.now() < s.until && !r.grid.some(Boolean) ? s.total : null;
+}
+
 /** Live Chips × Mult for the Loom as it stands, before you Tally (like Balatro's hand preview). */
-export function projectionHtml(r: RunState, res?: { chips: number; mult: number; total: number; lines: unknown[] }, previewing = false): string {
+export function projectionHtml(r: RunState, res?: { chips: number; mult: number; total: number; lines: unknown[]; read: number }, previewing = false): string {
   const live = r.phase === 'play' && !S.ui.animating;
   const p = res ?? (live ? projectTally(r) : null);
   const need = Math.max(0, r.target - r.score);
@@ -154,9 +160,13 @@ export function projectionHtml(r: RunState, res?: { chips: number; mult: number;
   if (p && p.lines.length) {
     const pays = p.total >= need;
     total = `<div class="cm-total proj ${pays ? 'pays' : ''}" id="cmTotal"><small>${previewing ? 'if placed here' : 'this Loom scores'}</small>${fmt(p.total)}<small class="need">${pays ? 'pays the round ✓' : `${Math.round((100 * p.total) / Math.max(1, need))}% of the ${fmt(need)} still owed`}</small></div>`;
+  } else if (justScored(r) !== null) {
+    total = `<div class="cm-total just-scored" id="cmTotal"><small>the last Tally scored</small>${fmt(justScored(r)!)}</div>`;
   } else {
-    // At rest the box only hints: a finished Tally's score has already gone into the scale's running total.
-    total = `<div class="cm-total" id="cmTotal"><small class="cm-hint">${live ? 'complete a line to see its score' : ''}</small></div>`;
+    // At rest the box only hints: a finished Tally's score has already gone into the scale's running total. A complete
+    // line with no pattern scores nothing, so then the hint says that instead of asking for a line that is already there.
+    const hint = !live ? '' : p?.read ? 'no complete line makes a pattern' : 'complete a line to see its score';
+    total = `<div class="cm-total" id="cmTotal"><small class="cm-hint">${hint}</small></div>`;
   }
   return `<div class="cm-wrap" id="cmWrap"><div class="cm ${p && p.lines.length && live ? 'is-proj' : ''}">
       <div class="chips" id="chips">${chips}</div><span class="x">×</span><div class="mult" id="mult">${mult}</div>
@@ -164,13 +174,19 @@ export function projectionHtml(r: RunState, res?: { chips: number; mult: number;
 }
 
 /** The compact stage has no room for a total beside the plates, so what the Loom would score is written on the scale,
- *  above what is owed: "+N", green once it pays the round. Empty until a line is complete; a Tally rolls its total here. */
-export function scaleGainHtml(r: RunState, res?: { total: number; lines: unknown[] }, previewing = false): string {
+ *  above what is owed: "+N", green once it pays the round. Empty until a line is complete, and a grey "+0" while the
+ *  complete lines make no pattern; a Tally rolls its total here, and it stays on show a moment after. */
+export function scaleGainHtml(r: RunState, res?: { total: number; lines: unknown[]; read: number }, previewing = false): string {
   const live = r.phase === 'play' && !S.ui.animating;
   const p = res ?? (live ? projectTally(r) : null);
-  if (!p || !p.lines.length) return '<div class="ledger-gain" id="ledgerGain"></div>';
+  const when = previewing ? 'Placed here, the Loom would score' : 'Tally now and the Loom scores';
+  if (p?.read && !p.lines.length) return `<div class="ledger-gain nil" id="ledgerGain" title="${when} nothing: no complete line makes a pattern.">+0</div>`;
+  if (!p || !p.lines.length) {
+    const last = justScored(r);
+    return last === null ? '<div class="ledger-gain" id="ledgerGain"></div>' : `<div class="ledger-gain just-scored ${last ? '' : 'nil'}" id="ledgerGain" title="Your last Tally scored ${fmt(last)}.">+${fmt(last)}</div>`;
+  }
   const pays = p.total >= Math.max(0, r.target - r.score);
-  const tip = `${previewing ? 'Placed here, the Loom would score' : 'Tally now and the Loom scores'} ${fmt(p.total)}${pays ? ', enough to pay the round' : ''}.`;
+  const tip = `${when} ${fmt(p.total)}${pays ? ', enough to pay the round' : ''}.`;
   return `<div class="ledger-gain ${pays ? 'pays' : ''}" id="ledgerGain" title="${tip}">+${fmt(p.total)}</div>`;
 }
 
@@ -744,7 +760,7 @@ export function shopView(r: RunState): string {
           <h1>The Night Market</h1>
           ${r.reckoning && r.moonSays ? moonBubble(r) : `<p class="sub">${touchUI() ? 'Tap' : 'Click'} anything for details. Everything has a price.</p>`}
         </div>
-        ${r.reckoning ? '' : merchantBubble()}
+        ${r.reckoning || !S.ui.merchant ? '' : `<div class="merchant-slot">${merchantBubble()}</div>`}
         <div class="market-right">${fortuneTray(r)}<div class="purse" title="Interest: $1 per $5 held, up to $${interestCap(r)}">$${r.gold}</div></div>
       </div>
       <div class="mkt">

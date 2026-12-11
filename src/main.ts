@@ -7,7 +7,7 @@ import { chatPool, dueGlimBeat, fillGlim, pickGlimLine, pitchKey, resultKey } fr
 import './fonts.css';
 import { fitText, initStage, refitStage } from './ui/stage';
 import { initFitNumbers } from './ui/fit-numbers';
-import { fitPopovers } from './ui/popfit';
+import { fitPopovers, liftPopovers } from './ui/popfit';
 import { initUpdater, checkAtLaunch, applyAtLaunch, isBootUpdating } from './ui/updater';
 import { inApp, isFullscreen, setFullscreen, quitApp } from './ui/native';
 import './style.css';
@@ -63,7 +63,7 @@ import { runBoot, hideBoot, runStudio } from './ui/boot';
 import { startLoomBackground } from './ui/loom-bg';
 import { makeRenderer, sceneFor, COLLECTOR_SCENES, MARKET_SWIRL } from './ui/loom-scenes';
 import { makeGlBackground } from './ui/loom-gl';
-import { startMarketTextFit, fit as fitMarketText } from './ui/fit';
+import { startMarketTextFit, fit as fitMarketText, fitBubble } from './ui/fit';
 import { sendRemote } from './ui/diag-remote';
 import { initDiag, crumb, noteRender, diagReport } from './ui/diag';
 import { initPlaytest, sendDiag, loadDiagSummary, runContext, GAME_VERSION, isPlaytestOwner, loadInbox, noteRunStart, sendFeedback, sendRunSummary, submitDaily, loadDailyBoard, hasBoard } from './ui/playtest';
@@ -111,6 +111,28 @@ function mk(id: string): HTMLElement {
 
 const $ = <T extends Element = HTMLElement>(sel: string) => document.querySelector(sel) as T | null;
 const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));
+/** A pause to read something, which a click or a key cuts short. */
+function readPause(ms: number): Promise<void> {
+  if (ms <= 0) return Promise.resolve();
+  return new Promise((done) => {
+    const end = () => { clearTimeout(t); removeEventListener('pointerdown', end, true); removeEventListener('keydown', end, true); done(); };
+    const t = setTimeout(end, ms);
+    addEventListener('pointerdown', end, true);
+    addEventListener('keydown', end, true);
+  });
+}
+/** How long a Tally's total stays up once it has landed: 2.5s at normal speed, never under 2s at the faster ones. */
+const readMs = (sp: number) => Math.max(2000, 2500 / sp);
+/** After a Tally that leaves the round going, its total stays on show until `until` (or until a tile is placed). */
+function keepScored(total: number, until: number): void {
+  const mark = { total, until };
+  S.ui.scored = mark;
+  setTimeout(() => {
+    if (S.ui.scored !== mark) return;
+    S.ui.scored = null;
+    document.querySelectorAll('.just-scored').forEach((e) => e.classList.add('gone'));
+  }, Math.max(0, until - performance.now()));
+}
 
 // ---------------------------------------------------------------- toasts & hints
 
@@ -362,6 +384,7 @@ function render() {
     app.querySelectorAll(':scope > .ware-pop, :scope > .fortune-panel').forEach((el) => el.remove()); // (popfit lifts these out of the page)
     morphChildren(app, next.content);
     fitMarketText(); // the in-place update resets the fitted font sizes without adding or removing nodes, so the observer misses it
+    fitBubble();
   } else {
     // Every other change: patch the page into its new state rather than rebuilding it, keeping each element that comes
     // out exactly the same (see patchChildren). A rebuild re-parsed, re-styled and re-laid-out the whole screen on every
@@ -402,6 +425,9 @@ function render() {
     if (r.phase === 'reward') playMoonLedger(`${r.seedText}|${r.night}|${r.hour}`);
   }
   padAfterRender();
+  // The open description boxes come out of the page before the text fit measures it: a long one hanging below its
+  // shelf is not the market overflowing, and must not make the whole screen's text step down (it then stayed down).
+  liftPopovers();
   fitText();
   fitPopovers();
   placeRevealFx();
@@ -697,6 +723,7 @@ function startRun(seed?: string, daily?: string, challenge?: string) {
   S.unlockedNow = [];
   S.ui.selected = [];
   S.ui.lastTotal = null;
+  S.ui.scored = null;
   S.ui.modal = null;
   resetFortuneUi();
   S.screen = 'game';
@@ -1191,10 +1218,12 @@ async function doTally() {
   if (res.events.length) { await collidePlates(); sfx.collide(); }
   if (totalEl) {
     rollText(totalEl, onScale ? '+' : '= ', res.total, 450 / sp);
+    if (onScale) totalEl.classList.toggle('nil', !res.total); // a Tally that adds nothing rolls the same grey "+0" the scale showed
     totalEl.classList.toggle('big', ratio >= 1);
     totalEl.classList.toggle('huge', ratio >= 3);
     bump(totalEl, 'show');
   }
+  const landed = performance.now() + 450 / sp; // when the reels have settled on the total
   sfx.total();
   if (ratio >= 1) shake(ratio >= 3 ? 9 : 5);
   await sleep(350 / sp);
@@ -1241,6 +1270,12 @@ async function doTally() {
     else if (after.phase === 'gameover') moonSay(r, 'lose');
     else moonSay(r, tallyKey({ ratio: res.total / owed, hour: r.hour, talliesLeft: r.talliesLeft }));
   }
+  // The total stays up long enough to read. If the round is over (paid, or out of Tallies), the payout sheet or the
+  // end of the run waits for it; a click or a key cuts the wait short. If the round goes on, you can play at once and
+  // the total stays on show a while longer (at least 1.5s after the redraw), until you place a tile.
+  const readUntil = landed + readMs(sp);
+  if (after.phase !== 'play') await readPause(readUntil - performance.now());
+  else keepScored(res.total, Math.max(readUntil, performance.now() + 1500));
   tutEvent('tally');
   // The run is over: the Loom acts it out before the end screen (the sound starts with it).
   const ending = (r.phase as RunState['phase']) === 'gameover' ? 'loss' : (r.phase as RunState['phase']) === 'victory' ? 'win' : null;

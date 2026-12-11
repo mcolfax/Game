@@ -16,4 +16,6 @@ dist-e2e-wager
 dist-e2e-glim
 dist-e2e-moon
 dist-e2e-collector
+dist-e2e-preview
+dist-e2e-steady
 __pycache__/

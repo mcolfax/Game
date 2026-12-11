@@ -15,7 +15,7 @@ const run = (seed = 'W1', night = 2, hour = 0): RunState => {
 };
 
 /** A Tally that scores `total` (nothing else happens in it). */
-const tally = (total: number): ScoreResult => ({ events: [], chips: total, mult: 1, total, gold: 0, lines: [], shattered: [] });
+const tally = (total: number): ScoreResult => ({ events: [], chips: total, mult: 1, total, gold: 0, lines: [], read: 0, shattered: [] });
 
 /** The first seed `${tag}0`, `${tag}1`… whose round posts `kind` (nothing posted the round before), and passes `also`. */
 const seedFor = (kind: WagerId, night = 2, hour = 0, tag = 'K', also: (seed: string) => boolean = () => true): string => {
