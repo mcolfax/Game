@@ -85,6 +85,8 @@ export const HOUR_MULT = [1, 1.4, 2];
 // Nights 4-8 were 11, 14, 17, 21, 25 until v0.13.8: late Nights left almost nothing to spend after the tithe.
 export const TITHES = [4, 6, 8, 10, 11, 12, 14, 16];
 export const HOUR_PAY = [3, 4, 6];
+/** A round that ends this far past its debt breaks the scale (main.ts shows it straining, then breaking). */
+export const SCALE_BREAK = 1.6;
 export const BASE_HAND = 5;
 export const BASE_TALLIES = 3;
 export const BASE_BURNS = 2;

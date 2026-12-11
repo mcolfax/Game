@@ -5,7 +5,7 @@ import {
   activeBoss, isSealed, openCells, handSize, titheFor, targetFor, sellPrice, canSell, trinketSlots, spirits, spiritSlots,
   checkBuy, price, spiritSellPrice, spiritUpgradeCost, MAX_SPIRIT_LEVEL, HOUR_NAMES, RECKONING_NAMES, hourName, canReckon, NIGHTS, ERASER_COST,
   checkFortune, checkPick, fortuneSlots, itemCost, interestCap, PACKS, FORTUNE_SELL, checkCharter, canSkip, charterCost,
-  canTally,
+  canTally, SCALE_BREAK,
 } from '../game/run';
 import { FORTUNE_BY_ID } from '../game/fortunes';
 import { SEALS, SEAL_IDS } from '../game/seals';
@@ -212,7 +212,7 @@ function leftPanel(r: RunState): string {
   return `<aside class="panel left ${r.hour === 2 ? 'boss-hour' : ''}">
     ${hourCard(r)}
     <div class="ledger" title="Pay the round's debt before your Tallies run out. The scale levels as you pay.">
-      ${(() => { const sc = scaleHtml(f, r.score >= r.target, r.score >= r.target * 1.6); return sc ? `<span class="ledger-scale">${sc}</span>` : `<span class="ledger-moon">${moonPhaseSvg(f, { size: 54, mood: moonMood(r) })}</span>`; })()}
+      ${(() => { const sc = scaleHtml(f, r.score >= r.target, r.score >= r.target * SCALE_BREAK); return sc ? `<span class="ledger-scale">${sc}</span>` : `<span class="ledger-moon">${moonPhaseSvg(f, { size: 54, mood: moonMood(r) })}</span>`; })()}
       <div class="ledger-nums" style="--len:${fmt(Math.max(r.score, line ?? r.target)).length * 2 + 3}"><label ${line != null ? 'class="wg-line-lbl" title="The debt is paid. Over the Line: reach Glim’s line, or stop"' : ''}>${line != null ? 'Glim’s line' : 'Owed this round'}</label>
         <div class="ledger-line"><b id="score" class="score">${fmt(r.score)}</b><span class="of">/</span><b class="target ${line != null ? 'wg-line' : ''}">${fmt(line ?? r.target)}</b></div>${scaleGainHtml(r, proj)}</div>
     </div>

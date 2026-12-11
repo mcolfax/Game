@@ -268,6 +268,15 @@ break-even at Debt 6. Posted as the seed posts it, and taken every time (blind: 
 comes up 0.37 times a run at Debt 1 (0.17 at Debt 3, 0.08 at Debt 6, where fewer runs reach Night 5), is won 41%, 41%
 and 38% of the time, and run wins do not move (32% → 32%, 9% → 8%, 1% → 2%).
 
+#### Tried and dropped: Close Shave
+A "before the deal" bet on restraint, for Nights 2 to 4: pay the round but finish under a mark just past its debt (first
+at 1.6×, where the scale breaks). It cannot be made a real bet. The projection shows what a Loom will score before you
+Tally, and a partial Loom can be Tallied, so a player who aims simply stops short. A rough aiming bot (place the tile that
+lands the round inside the window and Tally, else keep building below the debt, else bank what is on the Loom) won it 97%
+to 100% of the time on Nights 2 to 4 at Debts 1, 3 and 6, with the mark at 1.6×, 1.3×, 1.2×, 1.1× and even 1.05× the
+debt; taken in every round there, it lifted Debt 1 run wins from 31% to 56-63%. A bot that does not aim wins it 6% to
+31%. A bet whose answer the player can see before committing is free money for anyone paying attention.
+
 #### The Toss
 Rules in `src/game/toss.ts`, screen in `src/ui/toss.ts`. On about one Night in four, at most twice a run, and
 never on Night 1 or the last Night (nor in tutorials, practice fights, Endless or the Reckoning), Glim waits in the Night

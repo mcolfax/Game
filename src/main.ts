@@ -17,7 +17,7 @@ import {
   newRun, place, burn, applyTally, collectReward, buy, sell, reroll, leaveShop, eraseTile, moveTrinket,
   sellSpirit, upgradeSpirit, itemCost, continueEndless, beginReckoning, gridFull, activeBoss,
   useFortune, sellFortune, pickPack, closePack, buyCharter, skipRound,
-  canTally, canPlace, landingCell, rollShop, makeSpiritTile, startHour,
+  canTally, canPlace, landingCell, rollShop, makeSpiritTile, startHour, SCALE_BREAK,
 } from './game/run';
 import { reckLine, roundOpenKey, tallyKey, type ReckKey } from './ui/reckoning-talk';
 import { FORTUNE_BY_ID, FORTUNES } from './game/fortunes';
@@ -1113,11 +1113,11 @@ async function doTally() {
   if (ratio >= 1) shake(ratio >= 3 ? 9 : 5);
   await sleep(350 / sp);
   // A longer count-up for bigger Tallies builds anticipation.
-  // Paying far more than the round needs (1.6x or more) overloads the scale: it trembles harder as the count climbs, strains, then breaks.
+  // Paying far more than the round needs (SCALE_BREAK, 1.6x, or more) overloads the scale: it trembles harder as the count climbs, strains, then breaks.
   // (Riding Let It Ride, the round was paid by the Tally before: the scale stays paid, and breaks only if this one
   // takes it past 1.6x for the first time.)
   const already = r.score >= r.target;
-  const over = r.score < r.target * 1.6 && r.score + res.total >= r.target * 1.6;
+  const over = r.score < r.target * SCALE_BREAK && r.score + res.total >= r.target * SCALE_BREAK;
   await countUp($<HTMLElement>('#score'), r.score, r.score + res.total, Math.min(1400, 600 + 250 * Math.log2(1 + ratio)) / sp, (v) => {
     if (!already) scaleSet(v / Math.max(1, r.target));
     if (over) scaleStrain(Math.max(0, Math.min(1, (v / Math.max(1, r.target) - 0.9) / 1.1)));
