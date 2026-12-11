@@ -1,6 +1,6 @@
 import { describe, it, expect } from 'vitest';
 import { applyTally, baseTithe, canPlace, canSkip, canTally, burn, collectReward, computeReward, gridFull, leaveShop, newRun, place, skipRound, startHour, titheFor, BASE_BURNS, HOUR_PAY, NIGHTS } from '../src/game/run';
-import { ODDS_PAY, OVER_NIGHT, OVER_X, RIDE_X, TOP_NIGHT, TOP_X, SHOT_TILES, SHOT_X, WAGERS, WAGER_BY_ID, WAGER_STAKE, WIND_PRICES, passWager, postWager, takeWager, wagerAsking, wagerKind, wagerNow, wagerOnOffer, wagerRoundOk, wagerTaken, windPrice } from '../src/game/wagers';
+import { GLIM_NIGHTS, ODDS_PAY, OVER_NIGHT, OVER_X, RIDE_X, TOP_NIGHT, TOP_X, SHOT_TILES, SHOT_X, WAGERS, WAGER_BY_ID, WAGER_STAKE, WIND_PRICES, glimHour, passWager, postWager, takeWager, wagerAsking, wagerKind, wagerNow, wagerOnOffer, wagerRoundOk, wagerTaken, windPrice } from '../src/game/wagers';
 import { projectTally } from '../src/game/scoring';
 import { flipToss, tossFace, tossRolls } from '../src/game/toss';
 import type { RunState, WagerId } from '../src/game/types';
@@ -56,15 +56,21 @@ describe("Glim's wagers: the rules every kind keeps", () => {
     expect(wagerOnOffer(r)).toBe(false);
   });
 
-  it('never posts the same kind twice running: Midnight posts another kind, whether Dusk\'s was taken, passed or never offered', () => {
+  it('never posts the same kind twice running: Glim\'s next post is another kind, whether the last was taken, passed or never offered', () => {
+    // (a seed that posts `kind` on ALL_NIGHT's Dusk, the Night every kind can be posted on, and posts again later)
+    const again = (seed: string) => [ALL_NIGHT + 1, ALL_NIGHT + 2, ALL_NIGHT + 3].some((n) => n <= NIGHTS && glimHour(seed, n) != null);
     for (const kind of KINDS) {
       for (const take of [false, true]) {
-        const r = run(seedFor(kind, ALL_NIGHT, 0), ALL_NIGHT, 0); // (from the Night every kind can be posted on)
+        const r = run(seedFor(kind, ALL_NIGHT, 0, 'K', again), ALL_NIGHT, 0);
         expect(wagerNow(r)?.id).toBe(kind);
         if (take) takeWager(r); else passWager(r); // (an in-round kind is still waiting: neither does anything)
-        r.hour = 1; startHour(r);
-        expect(KINDS).toContain(wagerNow(r)?.id);
-        expect(wagerNow(r)?.id).not.toBe(kind);
+        let next: WagerId | undefined;
+        for (let n = ALL_NIGHT, h = 1; !next && n <= NIGHTS; h === 1 ? (n++, h = 0) : h++) {
+          r.night = n; r.hour = h; startHour(r);
+          next = wagerNow(r)?.id;
+        }
+        expect(KINDS).toContain(next);
+        expect(next).not.toBe(kind);
       }
     }
     // the Collector posts none, so the next Dusk is free to post any
@@ -101,24 +107,51 @@ describe("Glim's wagers: the rules every kind keeps", () => {
     expect(takeWager(b)).toBe(false); // answered: no second answer
   });
 
-  it('posts on every Dusk and Midnight from Night 2 through the last Night, for any seed, each kind about as often', () => {
+  it('posts on about half the Nights from Night 2, on one round of the Night (Dusk or Midnight), each kind about as often', () => {
     const seen: Record<string, number> = {};
-    for (let i = 0; i < 30; i++) {
+    const SEEDS = 120;
+    let nightsWith = 0, dusks = 0;
+    for (let i = 0; i < SEEDS; i++) {
       for (let n = 2; n <= NIGHTS; n++) {
         const r = run(`E${i}`, n, 0);
         const dusk = wagerNow(r)?.id;
-        expect(KINDS).toContain(dusk);
-        seen[dusk!] = (seen[dusk!] ?? 0) + 1;
         passWager(r);
         r.hour = 1; startHour(r);
-        expect(KINDS).toContain(wagerNow(r)?.id);
-        expect(wagerNow(r)?.id).not.toBe(dusk);
+        const midnight = wagerNow(r)?.id;
+        expect(dusk && midnight).toBeFalsy(); // never both
+        const id = dusk ?? midnight;
+        expect(id != null).toBe(glimHour(`E${i}`, n) != null);
+        if (!id) continue;
+        expect(KINDS).toContain(id);
+        nightsWith++;
+        if (dusk) dusks++;
+        seen[id] = (seen[id] ?? 0) + 1;
       }
     }
+    expect(GLIM_NIGHTS).toBe(0.5);
+    const share = nightsWith / (SEEDS * (NIGHTS - 1));
+    expect(share).toBeGreaterThan(0.42);
+    expect(share).toBeLessThan(0.58);
+    expect(dusks / nightsWith).toBeGreaterThan(0.38);
+    expect(dusks / nightsWith).toBeLessThan(0.62);
     expect(WAGERS.length).toBe(7);
     // (Over the Line is posted from Night OVER_NIGHT only, and Top That from TOP_NIGHT, so they have fewer Nights to turn up on)
     const nights = (k: string) => (k === 'overTheLine' ? NIGHTS - OVER_NIGHT + 1 : k === 'topThat' ? NIGHTS - TOP_NIGHT + 1 : NIGHTS - 1);
-    for (const k of KINDS) expect(seen[k]).toBeGreaterThan((30 * nights(k)) / KINDS.length * 0.6);
+    for (const k of KINDS) expect(seen[k]).toBeGreaterThan((SEEDS * GLIM_NIGHTS * nights(k)) / KINDS.length * 0.6);
+  });
+
+  it('Glim\'s Book brings Glim every Night, on the round the seed already names', () => {
+    for (let i = 0; i < 40; i++) {
+      const seed = `GB${i}`;
+      for (let n = 2; n <= NIGHTS; n++) {
+        const book = newRun({ seedText: seed, satchelId: 'plain', debt: 1, locked: [] });
+        book.mods.glimNightly = 1;
+        const h = glimHour(seed, n, book);
+        expect(h === 0 || h === 1).toBe(true);
+        const plain = glimHour(seed, n);
+        if (plain != null) expect(h).toBe(plain);
+      }
+    }
   });
 
   it('postWager on a round outside the rhythm clears the last post', () => {
@@ -145,7 +178,7 @@ describe("Glim's wagers: the rules every kind keeps", () => {
 });
 
 describe("Glim's wagers: One and Done", () => {
-  it('wins when the first Tally clears the round, and pays $9 (Long) with the round', () => {
+  it('wins when the first Tally clears the round, and pays $6 (Fair) with the round', () => {
     const r = run(seedFor('oneAndDone', 2, 0, 'W5'), 2, 0);
     takeWager(r);
     expect(place(r, 0, 4)).toBe(true);
@@ -154,8 +187,8 @@ describe("Glim's wagers: One and Done", () => {
     expect(r.phase).toBe('reward');
     expect(wagerNow(r)?.state).toBe('won');
     const line = r.reward!.lines.find((l) => l.wager);
-    expect(line).toEqual({ label: 'One and Done', amount: ODDS_PAY.long, wager: true });
-    expect(ODDS_PAY.long).toBe(9);
+    expect(line).toEqual({ label: 'One and Done', amount: ODDS_PAY.fair, wager: true });
+    expect(ODDS_PAY.fair).toBe(6);
     expect(r.reward!.wager?.state).toBe('won');
     const total = r.reward!.total;
     collectReward(r);
@@ -221,8 +254,9 @@ describe("Glim's wagers: One and Done", () => {
 
   it('never shifts the deal: the hand and the bag are the same with offers on or off', () => {
     for (let i = 0; i < 20; i++) {
-      const a = newRun({ seedText: `D${i}`, satchelId: 'plain', debt: 1, locked: [] });
-      const b = newRun({ seedText: `D${i}`, satchelId: 'plain', debt: 1, locked: [] });
+      const seed = seedFor('oneAndDone', 3, 0, `D${i}x`); // (a seed whose Glim posts on Night 3's Dusk)
+      const a = newRun({ seedText: seed, satchelId: 'plain', debt: 1, locked: [] });
+      const b = newRun({ seedText: seed, satchelId: 'plain', debt: 1, locked: [] });
       b.wagersOff = true;
       for (const r of [a, b]) { r.night = 3; startHour(r); }
       expect(a.hand.map((t) => t.id)).toEqual(b.hand.map((t) => t.id));
@@ -303,12 +337,6 @@ describe("Glim's wagers: Cold Hands", () => {
       const dusk = wagerNow(r)?.id;
       expect(KINDS).toContain(dusk);
       expect(dusk).not.toBe('coldHands');
-      // and Midnight posts one of the kinds left
-      passWager(r);
-      r.hour = 1; startHour(r);
-      expect(KINDS).toContain(wagerNow(r)?.id);
-      expect(wagerNow(r)?.id).not.toBe('coldHands');
-      expect(wagerNow(r)?.id).not.toBe(dusk);
     }
   });
 });
@@ -339,7 +367,7 @@ describe("Glim's wagers: Call Your Shot", () => {
     expect(takeWager(r)).toBe(false);
   });
 
-  it('is offered on the first tile placed with five or more on the Loom, a line scoring and room to build, on the numbers the Loom shows', () => {
+  it('is offered when the eighth tile lands, with a line scoring, a tile in hand and one cell left, on the numbers the Loom shows', () => {
     let offers = 0;
     for (let i = 0; i < 20; i++) {
       const r = run(seedFor('callYourShot', 2, 0, `S2${i}x`), 2, 0);
@@ -347,7 +375,7 @@ describe("Glim's wagers: Call Your Shot", () => {
         place(r, 0, cell);
         const n = r.grid.filter((t) => t).length;
         const p = projectTally(r);
-        const due = n >= SHOT_TILES && p.lines.length > 0 && p.total > 0 && !gridFull(r);
+        const due = n >= SHOT_TILES && p.lines.length > 0 && p.total > 0 && !gridFull(r) && r.hand.length > 0;
         const c = wagerNow(r)!;
         if (c.state === 'offer') {
           expect(due).toBe(true);
@@ -361,8 +389,8 @@ describe("Glim's wagers: Call Your Shot", () => {
       }
     }
     expect(offers).toBeGreaterThan(5);
-    expect(SHOT_TILES).toBe(5);
-    expect(SHOT_X).toBe(1.5);
+    expect(SHOT_TILES).toBe(8);
+    expect(SHOT_X).toBe(2);
   });
 
   it('is never offered on a full Loom (it Tallies at once, so the bet could not be won)', () => {
@@ -457,7 +485,7 @@ describe("Glim's wagers: Let It Ride", () => {
     const c = wagerNow(r)!;
     expect(c.base).toBe(r.target);
     expect(c.need).toBe(Math.ceil(r.target * RIDE_X));
-    expect(RIDE_X).toBe(0.5);
+    expect(RIDE_X).toBe(0.75);
     expect(c.pay).toBe(HOUR_PAY[0] + r.mods.payAdd);
     expect(c.stake).toBe(c.pay);
     expect(WAGER_BY_ID.letItRide.odds).toBe('short');
@@ -484,7 +512,7 @@ describe("Glim's wagers: Let It Ride", () => {
     expect(titheFor(r, 2)).toBe(6);
   });
 
-  it('taken, the round plays on: a Tally that scores half the debt on its own wins, and pays the round\'s pay again', () => {
+  it('taken, the round plays on: a Tally that scores three-quarters of the debt on its own wins, and pays the round\'s pay again', () => {
     const r = rideOffered('R4');
     const left = r.talliesLeft;
     expect(takeWager(r)).toBe(true);
@@ -704,13 +732,13 @@ const overAsked = (tag: string): RunState => {
 };
 
 describe("Glim's wagers: Over the Line", () => {
-  it('is posted before the deal from Night OVER_NIGHT, on the round\'s numbers: the line is two and a half times the debt', () => {
+  it('is posted before the deal from Night OVER_NIGHT, on the round\'s numbers: the line is three times the debt', () => {
     const r = overOffered('O1');
     const c = wagerNow(r)!;
     expect(c.state).toBe('offer');
     expect(c.base).toBe(r.target);
     expect(c.need).toBe(Math.ceil(r.target * OVER_X));
-    expect(OVER_X).toBe(2.5);
+    expect(OVER_X).toBe(3);
     expect(WAGER_BY_ID.overTheLine.odds).toBe('fair');
     expect(WAGER_BY_ID.overTheLine.when).toBe('before');
   });

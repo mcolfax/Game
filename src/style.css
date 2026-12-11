@@ -2960,6 +2960,8 @@ html .overlay.wager-overlay.wg-card-ov, html.staged .overlay.wager-overlay.wg-ca
 .wg-paper b { color: #0c5e45; white-space: nowrap; }
 /* the win's tick is stamped on the slip's corner, over the paper */
 .wg-paper .wg-tick { position: absolute; right: -6px; top: -12px; color: #4cc7a0; font-style: normal; font-size: 1.3rem; line-height: 1; text-shadow: 2px 0 0 var(--ol), -2px 0 0 var(--ol), 0 2px 0 var(--ol), 0 -2px 0 var(--ol); pointer-events: none; }
+/* a Marked Coin's mark: a small gold ×2 by the pay */
+.wg-paper .wg-mark { flex: none; font-style: normal; font-size: 0.66rem; color: #2a2340; background: #e8b84a; padding: 1px 4px; box-shadow: 0 0 0 2px var(--ol); }
 .wg-slip.wg-lost .wg-paper { filter: grayscale(1) brightness(0.72); }
 .wg-missed {
   position: absolute; left: 50%; top: 50%; translate: -50% -50%; padding: 0 8px; white-space: nowrap;

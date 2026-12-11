@@ -6,6 +6,7 @@ import { int } from './rng';
 import { PATTERNS, PATTERN_ORDER, REAL_SUITS } from './patterns';
 import { SEAL_IDS } from './seals';
 import { gainFortune } from './fortunes';
+import { wagerRides } from './wagers';
 
 export type Impact = 'Chips' | 'Mult' | '×Mult' | 'Economy' | 'Retrigger' | 'Transform' | 'Hand' | 'Scaling' | 'Wild';
 
@@ -677,6 +678,13 @@ export const SPIRITS: SpiritDef[] = [
     impact: '×Mult', trigger: 'While held', flavor: 'Let it sleep. It dreams in your favour.',
     desc: (l) => `If it is still in your hand when you Tally: ×${lv(l, [2, 2.5, 3])} Mult.`,
     onHeld: (c, s) => c.xMult(L(s, [2, 2.5, 3]), { handTileId: s.id }),
+  },
+  // Glim's kit (kit.ts): offered once a wager has been won, and only while Glim's offers are on.
+  {
+    id: 'slip_runner', name: 'The Slip Runner', glyph: '⚑', rarity: 'uncommon', cost: 6, suit: 'coin', rank: 3,
+    impact: '×Mult', trigger: 'When scored', flavor: 'Carries Glim’s slips between the stalls, and a little of the luck.',
+    desc: (l) => `While one of Glim’s wagers rides: ×${lv(l, [1.5, 2, 2.5])} Mult each time it scores.`,
+    onScored: (c, s, cell) => { if (wagerRides(c.run)) c.xMult(L(s, [1.5, 2, 2.5]), { cell }); },
   },
 ];
 

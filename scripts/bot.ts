@@ -3,8 +3,10 @@
 import {
   newRun, copyRun, place, landingCell, activeBoss, burn, applyTally, collectReward, buy, checkBuy, leaveShop, openCells, reroll, buyCharter, charterCost,
   upgradeSpirit, spirits, titheFor, spiritUpgradeCost, MAX_SPIRIT_LEVEL, trinketSlots,
-  beginReckoning, useFortune, pickPack, checkPick, closePack, fortuneSlots, spiritSlots, fortuneTargets,
+  beginReckoning, useFortune, pickPack, checkPick, closePack, fortuneSlots, spiritSlots, fortuneTargets, makeTrinket, makeSpiritTile,
 } from '../src/game/run';
+import { CHARTER_BY_ID } from '../src/game/charters';
+import { KIT_ITEMS } from '../src/game/kit';
 import { FORTUNE_BY_ID } from '../src/game/fortunes';
 import { scoreTally, projectTally } from '../src/game/scoring';
 import { SPIRIT_BY_ID } from '../src/game/spirits';
@@ -44,7 +46,9 @@ export interface RunRecord {
   tops?: Array<{ night: number; hour: number; share: number; won: boolean }>;
   /** Every Tally of a Dusk or Midnight from Night 2 (playRun's `tallies` mode): lines scored, its total, and the round
    *  as it stood after it (for the Hot Hand probe and Over the Line's line scan). */
-  tallies?: Array<{ night: number; hour: number; lines: number; total: number; paid: boolean; left: number; hand: number; target: number }>;
+  tallies?: Array<{ night: number; hour: number; lines: number; total: number; paid: boolean; left: number; hand: number; target: number;
+    /** Spirit Tiles that scored in this Tally, and those in the bag below level 3 (what Spirit's Due could stake). */
+    scored?: number[]; own?: number[] }>;
   /** playRun's `overScan` mode: for each paid Dusk and Midnight, the round's score after its paying Tally and after
    *  each Tally played past it; `same` is false if the copy's paying Tally did not score what the real one did. */
   lineScan?: Array<{ night: number; hour: number; target: number; cum: number[]; same: boolean }>;
@@ -296,15 +300,23 @@ function shop(run: RunState, r: Rng, favPatterns: PatternId[], rec: RunRecord) {
  *  Tally, with Over the Line riding on a line out of reach, so every Tally left is played (rec.lineScan: the round's
  *  score after each). `tallies`: record every Tally. `top`: take every Top That (scripts/top-probe.ts).
  *  `every`: take every wager Glim offers, and always keep going to Over the Line's line (scripts/bet-probe.ts). `log`:
- *  record every wager posted (rec.bets). Every other wager is passed. `true` is `{ wind: true }`. */
-export interface BotBets { wind?: boolean; over?: boolean; overEvery?: boolean; overX?: number; overScan?: boolean; tallies?: boolean; top?: boolean; every?: boolean; log?: boolean }
+ *  record every wager posted (rec.bets). Every other wager is passed. `true` is `{ wind: true }`.
+ *  `noKit`: Glim's kit (the wager items) is locked, as on a profile that has not won a wager yet. `give`: items the bot
+ *  holds from the start (trinket, Spirit Tile or Charter ids: scripts/kit-probe.ts). */
+export interface BotBets { wind?: boolean; over?: boolean; overEvery?: boolean; overX?: number; overScan?: boolean; tallies?: boolean; top?: boolean; every?: boolean; log?: boolean; noKit?: boolean; give?: string[] }
 
 /** `forceBoss`: every night before the last brings this Collector (scripts/collector-probe.ts). `bets`: Glim's offers
  *  are on, and the bot answers them as BotBets says; off, the run has no wagers at all. */
 export function playRun(seed: string, satchelId: string, debt: number, botSeed = 1, challenge?: string, forceBoss?: string, reckon = false, bets: boolean | BotBets = false): RunRecord {
-  const run = newRun({ seedText: seed, satchelId, debt, challenge });
-  const b: BotBets = bets === true ? { wind: true } : bets || {};
+  const b0: BotBets = bets === true ? { wind: true } : bets || {};
+  const run = newRun({ seedText: seed, satchelId, debt, challenge, locked: b0.noKit ? [...KIT_ITEMS] : [] });
+  const b = b0;
   run.wagersOff = !bets; // the balance runs measure the game without Glim's side bets
+  for (const id of b.give ?? []) {
+    if (TRINKET_BY_ID[id]) run.trinkets.push(makeTrinket(run, id));
+    else if (SPIRIT_BY_ID[id]) run.bag.push(makeSpiritTile(run, id)); // (drawn from the next round on)
+    else if (CHARTER_BY_ID[id]) { CHARTER_BY_ID[id].apply(run.mods); run.charters.push(id); }
+  }
   let paidAt = -1; // Over the Line: Tallies left when the debt was paid
   const r = makeRng(botSeed);
   const patternCount: Partial<Record<PatternId, number>> = {};
@@ -318,7 +330,7 @@ export function playRun(seed: string, satchelId: string, debt: number, botSeed =
     if (!b.log || !c || (rec.bets ?? []).some((x) => x.night === c.night && x.hour === c.hour)) return;
     const def = WAGER_BY_ID[c.id];
     (rec.bets ??= []).push({ id: c.id, night: c.night, hour: c.hour, state: c.state,
-      pay: c.state === 'won' ? wagerPay(def, c) : 0, stake: c.state === 'lost' ? wagerStake(c) : 0 });
+      pay: c.state === 'won' ? wagerPay(def, c, run) : 0, stake: c.state === 'lost' ? wagerStake(c) : 0 });
   };
   let guard = 0;
   while (guard++ < 2000) {
@@ -356,7 +368,9 @@ export function playRun(seed: string, satchelId: string, debt: number, botSeed =
         (rec.lineScan ??= []).push({ night: run.night, hour: run.hour, target: run.target, cum, same: cum[0] === run.score });
       }
       if (b.tallies && run.hour < 2 && run.night > 1 && !run.reckoning) {
-        (rec.tallies ??= []).push({ night: run.night, hour: run.hour, lines: res.lines.length, total: res.total, paid: run.score >= run.target, left: run.talliesLeft, hand: run.hand.length, target: run.target });
+        (rec.tallies ??= []).push({ night: run.night, hour: run.hour, lines: res.lines.length, total: res.total, paid: run.score >= run.target, left: run.talliesLeft, hand: run.hand.length, target: run.target,
+          scored: [...new Set(res.lines.flatMap((l) => l.tiles.filter((t) => t.spirit).map((t) => t.id)))],
+          own: run.bag.filter((t) => t.spirit && t.spirit.level < 3).map((t) => t.id) });
       }
       const ol = wagerNow(run);
       if (ol?.id === 'overTheLine' && (ol.state === 'won' || ol.state === 'lost') && run.phase !== 'play') {

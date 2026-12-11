@@ -519,7 +519,17 @@
       "area": "game",
       "kind": "page",
       "about": "The bot taking every wager nearly doubles its run wins, so the board first proposes tuning four wagers (Call Your Shot, One and Done, Over the Line, Let It Ride) with measured win rates, then offers ten wager items (trinkets, a Spirit Tile, a Fortune and a Charter pair) on a real bettor's run with the kit switched on, with votes and an unlock pick.",
-      "repo": "docs/design/wager-items.html"
+      "repo": "docs/design/wager-items.html",
+      "outcome": "Tuning shipped as proposed: Call Your Shot at the eighth tile with a 2× bar, One and Done at Fair odds ($6), Over the Line's line at 3×, Let It Ride at three-quarters of the debt, and Glim made rare (about half the Nights). Items built: Notched Stick (+6 Mult a win, from +2), Hand Warmer (×2, from ×1.5), Peeking Glass, The Slip Runner (×1.5 / 2 / 2.5), Marked Coin, and the charter pair reworked as Glim's Book (Glim every Night) then Glim's Favour (won wagers pay double). Unlock B: the kit unlocks the first time a wager is won. Folded IOU parked; Sore Loser's Jar, Dog-Eared Slip and Spare Slip dropped. See DESIGN.md, \"Glim's kit: items that care about wagers\"."
+    },
+    {
+      "title": "Stake wagers: Spirit's Due and Trade Up",
+      "slug": "0d0459bc-32bd-4689-92cb-5697769ad242",
+      "url": "https://claude.ai/artifact/2cEGr9EguUtdSdTmzKH4CR",
+      "date": "2026-12-11",
+      "area": "game",
+      "kind": "design",
+      "about": "Two wagers that stake an item instead of debt (Spirit's Due levels up a Spirit Tile or Glim keeps it; Trade Up turns a trinket rare or Glim keeps it), mocked up on real game screens one decision per row (the bet, which item, each offer, Trade Up's prize, while it rides, winning, losing) with the bot's round numbers and a pick for each, plus an Animation page looping three motion options for the stake going on, each win and the loss."
     }
   ]
 }

@@ -28,9 +28,9 @@ function withSpirit(id: string, cell = 4, seed = 'S07') {
 }
 
 describe('v0.7 spirits', () => {
-  it('there are 81, with unique ids', () => {
-    expect(SPIRITS.length).toBe(81);
-    expect(new Set(SPIRITS.map((s) => s.id)).size).toBe(81);
+  it('there are 82, with unique ids', () => {
+    expect(SPIRITS.length).toBe(82);
+    expect(new Set(SPIRITS.map((s) => s.id)).size).toBe(82);
   });
 
   it('every spirit scores on the Loom without throwing, and the projection changes nothing', () => {

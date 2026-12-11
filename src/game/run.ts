@@ -10,6 +10,7 @@ import { DEBTS, SATCHEL_BY_ID, baseMods } from './satchels';
 import { FORTUNE_BY_ID, FORTUNES, canTarget, fortuneSlots, gainFortune } from './fortunes';
 import { SEAL_IDS, SEALS } from './seals';
 import { CHARTER_BY_ID, charterPool } from './charters';
+import { offerable } from './kit';
 import { TAGS, TAG_BY_ID } from './tags';
 import { CHALLENGE_BY_ID, challengeOf } from './challenges';
 import { rollToss } from './toss';
@@ -173,7 +174,7 @@ export function newRun(opts: NewRunOptions | string): RunState {
   for (const [suit, rank] of satchel.tiles) run.bag.push(makeTile(run, suit, rank, suit === 'omen' ? 'none' : satchel.enh ?? 'none'));
   for (const id of satchel.trinkets ?? []) run.trinkets.push(makeTrinket(run, id));
   if (satchel.spirit) {
-    const pool = SPIRITS.filter((s) => s.rarity === satchel.spirit!.rarity && !run.locked.includes(s.id));
+    const pool = SPIRITS.filter((s) => s.rarity === satchel.spirit!.rarity && offerable(run, s.id));
     run.bag.push(makeSpiritTile(run, pick(run.rng, pool).id, satchel.spirit.edition ?? 'base'));
   }
   ch?.setup?.(run);
@@ -542,7 +543,7 @@ export function computeReward(run: RunState): Reward {
     if (g) lines.push({ label: def.name, amount: g });
   }
   const bet = wagerNow(run);
-  if (bet?.state === 'won') lines.push({ label: WAGER_BY_ID[bet.id].name, amount: wagerPay(WAGER_BY_ID[bet.id], bet), wager: true });
+  if (bet?.state === 'won') lines.push({ label: WAGER_BY_ID[bet.id].name, amount: wagerPay(WAGER_BY_ID[bet.id], bet, run), wager: true });
   const total = lines.reduce((a, l) => a + l.amount, 0);
   const reward: Reward = { lines, total, tithe: run.hour === 2 && !run.reckoning ? titheFor(run, run.night) : 0 };
   if (bet?.state === 'won' || bet?.state === 'lost') reward.wager = { ...bet };
@@ -626,7 +627,7 @@ function openShop(run: RunState) {
   run.rerollCost = run.freeRerolls > 0 ? 0 : baseReroll(run);
   if (run.charterNight !== run.night) {
     run.charterNight = run.night;
-    const pool = charterPool(run.charters).filter((c) => !challengeOf(run)?.noCharters?.includes(c.id));
+    const pool = charterPool(run.charters).filter((c) => !challengeOf(run)?.noCharters?.includes(c.id) && offerable(run, c.id));
     run.charterOffer = pool.length ? pick(run.rng, pool).id : null;
   }
   run.eraserUsed = false;
@@ -658,7 +659,7 @@ const TRINKET_WEIGHT = { common: 60, uncommon: 30, rare: 10 };
 const SPIRIT_WEIGHT = { common: 55, uncommon: 30, rare: 12, legendary: 4 };
 
 function rollTrinketOffer(run: RunState, exclude: Set<string>): ShopItem | null {
-  const pool = TRINKETS.filter((t) => !exclude.has(t.id) && !run.locked.includes(t.id));
+  const pool = TRINKETS.filter((t) => !exclude.has(t.id) && offerable(run, t.id));
   if (!pool.length) return null;
   const def = weighted(run.rng, pool, (t) => TRINKET_WEIGHT[t.rarity]);
   exclude.add(def.id);
@@ -667,7 +668,7 @@ function rollTrinketOffer(run: RunState, exclude: Set<string>): ShopItem | null 
 }
 
 function rollSpiritOffer(run: RunState, exclude: Set<string>): ShopItem {
-  const open = SPIRITS.filter((s) => !run.locked.includes(s.id));
+  const open = SPIRITS.filter((s) => offerable(run, s.id));
   const pool = open.filter((s) => !exclude.has(s.id) && (s.rarity !== 'legendary' || run.night >= 3));
   const def = weighted(run.rng, pool.length ? pool : open, (s) => SPIRIT_WEIGHT[s.rarity]);
   exclude.add(def.id);
@@ -909,7 +910,7 @@ function openPack(run: RunState, kind: PackKind, big: boolean): RunState['pack']
   const n = PACKS[kind].options + (big ? 2 : 0);
   const options: PackOption[] = [];
   if (kind === 'fortune') {
-    const pool = FORTUNES.filter((f) => !challengeOf(run)?.noFortunes?.includes(f.id));
+    const pool = FORTUNES.filter((f) => !challengeOf(run)?.noFortunes?.includes(f.id) && offerable(run, f.id));
     for (let i = 0; i < n && pool.length; i++) options.push({ kind, fortuneId: pool.splice(int(run.rng, pool.length), 1)[0].id });
   } else if (kind === 'tile') {
     for (let i = 0; i < n; i++) options.push({ kind, tile: packTile(run) });
@@ -1020,6 +1021,8 @@ export function checkFortune(run: RunState, idx: number, tileIds: number[]): For
   if (run.phase !== 'play' && run.phase !== 'shop') return { ok: false, label: 'Not now' };
   if (wagerOnOffer(run)) return { ok: false, label: 'Answer Glim first' };
   if (f.playOnly && run.phase !== 'play') return { ok: false, label: 'Use while playing' };
+  const why = run.phase === 'play' && f.blocked?.(run);
+  if (why) return { ok: false, label: why };
   if (f.target) {
     if (run.phase === 'shop' && !run.pack?.dealt.length) return { ok: false, label: 'Use while playing' };
     if (!canTarget(f, tileIds.length)) return { ok: false, label: `Select ${f.target.min === f.target.max ? f.target.min : `${f.target.min}–${f.target.max}`} tile${f.target.max > 1 ? 's' : ''}` };

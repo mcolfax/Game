@@ -127,6 +127,8 @@ export interface TrinketDef {
   onRoundEnd?(run: RunState, t: TrinketInst): number;
   /** After a Burn (tiles already discarded). Returns gold earned, if any. */
   onBurn?(run: RunState, t: TrinketInst, burned: Tile[]): number | void;
+  /** When one of Glim's wagers is decided (not a bought one, like Second Wind). */
+  onWager?(run: RunState, t: TrinketInst, v: 'won' | 'lost'): void;
   /** Raises the interest cap. */
   interestCap?: number;
   liveDesc?(t: TrinketInst, run: RunState): string;
@@ -269,6 +271,10 @@ export interface RunMods {
   nightFortune: number;
   /** Added to every round's pay. */
   payAdd: number;
+  /** Glim's Book: Glim posts a wager every Night from Night 2, not on about half of them. */
+  glimNightly: number;
+  /** Glim's Favour: won wagers pay this many times what they would. */
+  wagerPayMult: number;
 }
 
 export interface RunState {
@@ -352,7 +358,7 @@ export interface RunState {
   /** Glim's wagers (see wagers.ts): this round's post (or the last round's, until the next round starts), and what
    *  lost wagers have added to each Night's tithe, and how many Second Winds have been taken this run (each costs more).
    *  Absent until the first post. */
-  wager?: { cur: WagerPost | null; tithe: Record<number, number>; winds?: number };
+  wager?: { cur: WagerPost | null; tithe: Record<number, number>; winds?: number; last?: WagerId; won?: number };
   /** The player turned Glim's offers off in Settings: no wagers are posted. */
   wagersOff?: boolean;
 }
@@ -372,6 +378,8 @@ export interface WagerPost {
   id: WagerId; night: number; hour: number;
   state: 'waiting' | 'offer' | 'taken' | 'passed' | 'won' | 'lost';
   need?: number; base?: number; pay?: number; stake?: number; was?: number; now?: number; ask?: boolean;
+  /** Marked with a Marked Coin: it pays double if won. */
+  marked?: boolean;
 }
 
 /** How a Toss was answered: the coin's face, or 'pass' for "Not tonight". */

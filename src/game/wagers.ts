@@ -1,19 +1,21 @@
 // Glim's wagers: side bets on a round, offered by Glim, the Moon's actuary. So far: One and Done (clear the round with
-// your first Tally) and Cold Hands (clear it without Burning), both taken before the deal; Call Your Shot (your next
-// Tally scores half as much again as the Loom shows), offered during the round when the fifth tile lands; and Let It Ride
-// (play the Tally you have to spare: it must score half the debt), offered on the Tally that pays the round. And
+// your first Tally) and Cold Hands (clear it without Burning), both taken before the deal; Call Your Shot (your last
+// tile doubles what the Loom shows), offered during the round when the eighth tile lands; and Let It Ride
+// (play the Tally you have to spare: it must score three-quarters of the debt), offered on the Tally that pays the round. And
 // Second Wind, which is not a bet at all but a Tally bought on credit: when the last Tally leaves the round unpaid,
 // Glim offers one more, for a price on tonight's tithe that climbs each time it is taken in a run. Over the Line (finish
-// the round at two and a half times its debt), taken before the deal, changes how the round ends: paying the debt no
+// the round at three times its debt), taken before the deal, changes how the round ends: paying the debt no
 // longer ends it while the line is short, and after each Tally that leaves it there Glim asks: keep going, or stop and
 // lose. Top That (your next Tally beats this one), offered on the later Nights after a Tally worth half the debt or
 // more that leaves the round unpaid.
 //
 // The rules every wager keeps (the wager canvas, "true whatever you pick"):
-// - Glim posts at most one wager a round, on Dusk and Midnight from Night 2. None on the Collector's round, and none
-//   in a tutorial, a practice fight or the Reckoning. The kind comes from the seed, on its own stream, so a wager
-//   never shifts the bag, the shop or the Collector, and reloading never changes it.
-// - Never the same kind twice running: a round straight after one that posted a kind cannot post that kind again.
+// - Glim turns up on about half the Nights from Night 2 (GLIM_NIGHTS), and posts one wager that Night, on Dusk or
+//   Midnight: an occasion, not a pop-up every round. None on the Collector's round, and none in a tutorial, a practice
+//   fight or the Reckoning. Whether Glim comes, the round and the kind come from the seed, on their own streams, so a
+//   wager never shifts the bag, the shop or the Collector, and reloading never changes it. Glim's Book (a Charter)
+//   brings Glim every Night.
+// - Never the same kind twice running: Glim's next post is another kind than the last.
 //   A kind that cannot be lost in a round (Cold Hands with no Burns to spend) is not posted in it.
 // - A "before" wager is offered as the round starts. A "during" wager waits for its moment (`moment`, checked after a
 //   tile is placed or, for `at: 'pay'`, on the Tally that pays the round, or for `at: 'tally'`, after a Tally that
@@ -29,10 +31,16 @@
 //   at dawn, the moment the wager is lost; Glim's Toss before the Collector then doubles or waives that too.
 // - Taking a wager gives up the round's Skip: the slip takes its place.
 // - The player can turn Glim's offers off in Settings (the run carries that as `wagersOff`).
+//
+// Glim's kit (kit.ts), the items that care about wagers, hooks in here: a trinket's `onWager` hears each wager decided
+// (the Notched Stick), `wagerRides` tells the Hand Warmer and the Slip Runner a wager is riding, a Marked Coin marks the
+// round's post (`marked`) and Glim's Favour (`wagerPayMult`) multiplies what a win pays, and Glim's Book
+// (`glimNightly`) brings Glim every Night.
 import type { RunState, WagerId, WagerPost } from './types';
-import { int, makeRng, seedFromString } from './rng';
+import { int, makeRng, next, seedFromString } from './rng';
 import { HOUR_NAMES, HOUR_PAY, gridFull, loseRound, payRound, titheFor } from './run';
 import { fmt, projectTally } from './scoring';
+import { TRINKET_BY_ID } from './trinkets';
 
 export type Odds = 'short' | 'fair' | 'long';
 /** When a "during" wager's moment is looked for (wagerMoment). */
@@ -85,18 +93,18 @@ export interface WagerDef {
 }
 
 /** Over the Line: the round's line, as a multiple of its debt; and the first Night it is posted on. */
-export const OVER_X = 2.5;
+export const OVER_X = 3;
 export const OVER_NIGHT = 4;
 /** Top That: how big a Tally must be, as a share of the round's debt, for Glim to bet the next one won't beat it; and
  *  the first Night it is posted on. */
 export const TOP_X = 0.5;
 export const TOP_NIGHT = 5;
-/** The line in words, for the bet: "two and a half times its 2,600 debt". */
+/** The line in words, for the bet: "three times its 2,600 debt". */
 const OVER_WORDS: Record<number, string> = { 1.5: 'half again over', 2: 'twice', 2.5: 'two and a half times', 3: 'three times' };
 
 export const WAGERS: readonly WagerDef[] = [
   {
-    id: 'oneAndDone', name: 'One and Done', when: 'before', odds: 'long', slip: 'First Tally',
+    id: 'oneAndDone', name: 'One and Done', when: 'before', odds: 'fair', slip: 'First Tally',
     bet: 'Clear {round} with your <b>first Tally</b>.',
     // A "before" wager is taken before any Tally, so the first call is the round's first Tally.
     judge: (run) => (run.score >= run.target ? 'won' : 'lost'),
@@ -117,11 +125,11 @@ export const WAGERS: readonly WagerDef[] = [
   },
   {
     id: 'callYourShot', name: 'Call Your Shot', when: 'during', odds: 'fair', slip: '{need}+',
-    bet: 'Your next Tally scores at least <b class="wg-need">{need}</b>. That’s 1.5× the +{base} the Loom shows now.',
-    // Offered when the fifth tile lands (or later in the build, once a line scores), with a Tally left, the round unpaid
-    // and room on the Loom (a full Loom Tallies at once, so nothing could be built past what it shows).
+    bet: 'Your next Tally scores at least <b class="wg-need">{need}</b>. That’s twice the +{base} the Loom shows now, with one cell left.',
+    // Offered when the eighth tile lands, with one cell left, a tile in hand to fill it, a Tally left and the round
+    // unpaid, if a line scores: Glim bets the last tile cannot double what the Loom shows (a full Loom Tallies at once).
     moment: (run) => {
-      if (run.grid.filter((t) => t).length < SHOT_TILES || gridFull(run) || run.talliesLeft < 1 || run.score >= run.target) return null;
+      if (run.grid.filter((t) => t).length < SHOT_TILES || gridFull(run) || !run.hand.length || run.talliesLeft < 1 || run.score >= run.target) return null;
       const p = projectTally(run);
       if (!p.lines.length || p.total <= 0) return null;
       return { base: p.total, need: Math.ceil(p.total * SHOT_X) };
@@ -133,7 +141,7 @@ export const WAGERS: readonly WagerDef[] = [
   },
   {
     id: 'letItRide', name: 'Let It Ride', when: 'during', at: 'pay', odds: 'short', slip: '{need}+',
-    bet: 'The round is paid, with a Tally to spare. Play it: it must score at least <b class="wg-need">{need}</b> on its own, half the debt. The round pays either way.',
+    bet: 'The round is paid, with a Tally to spare. Play it: it must score at least <b class="wg-need">{need}</b> on its own, three-quarters of the debt. The round pays either way.',
     // Offered on the Tally that pays the round, with a Tally left and tiles to play it with. It wins or loses the
     // round's pay ("cleared"), which Unused Tallies then pays $1 less for.
     moment: (run) => {
@@ -207,11 +215,12 @@ export function windPrice(run: RunState): number | null {
 }
 
 /** Let It Ride: the share of the round's debt the Tally to spare must score on its own. */
-export const RIDE_X = 0.5;
+export const RIDE_X = 0.75;
 
-/** Call Your Shot: how many tiles on the Loom before Glim offers it, and how far past the Loom's score the bet goes. */
-export const SHOT_TILES = 5;
-export const SHOT_X = 1.5;
+/** Call Your Shot: how many tiles on the Loom when Glim offers it (one cell left: earlier, the tiles still to come nearly
+ *  always carry the Tally past any bar; see DESIGN.md), and how far past the Loom's score the bet goes. */
+export const SHOT_TILES = 8;
+export const SHOT_X = 2;
 
 export const WAGER_BY_ID = Object.fromEntries(WAGERS.map((w) => [w.id, w])) as Record<WagerId, WagerDef>;
 
@@ -228,9 +237,10 @@ export function wagerSlipWords(def: WagerDef, post?: WagerPost | null): string {
 const fill = (s: string, post?: WagerPost | null) =>
   s.replace('{need}', post?.need != null ? fmt(post.need) : '?').replace('{base}', post?.base != null ? fmt(post.base) : '?');
 
-/** What a wager pays if won: its odds, or what this bet was made for (Let It Ride: the round's pay; Second Wind: none). */
-export function wagerPay(def: WagerDef, post?: WagerPost | null): number {
-  return post?.pay ?? ODDS_PAY[def.odds];
+/** What a wager pays if won: its odds, or what this bet was made for (Let It Ride: the round's pay; Second Wind: none),
+ *  doubled if a Marked Coin marked it, and by Glim's Favour. */
+export function wagerPay(def: WagerDef, post: WagerPost | null | undefined, run: RunState | null | undefined): number {
+  return (post?.pay ?? ODDS_PAY[def.odds]) * (post?.marked ? 2 : 1) * (run?.mods.wagerPayMult ?? 1);
 }
 
 /** What a lost wager puts on tonight's tithe: $3, or what this bet was made for (Let It Ride: the round's pay; Second
@@ -244,8 +254,23 @@ export function wagerRoundOk(run: RunState): boolean {
   return run.hour < 2 && run.night > 1 && !run.reckoning && !run.tutorial && !run.practice && !run.wagersOff;
 }
 
-/** Which kind the seed posts this round, out of those allowed (or null when none is). `run` rules out kinds that cannot be lost in it. */
+/** Glim turns up on about this share of the Nights from Night 2, and posts on one round of the Night, Dusk or Midnight:
+ *  a wager is an occasion, not a pop-up every round. Glim's Book (a Charter) brings Glim every Night. */
+export const GLIM_NIGHTS = 0.5;
+
+/** The round Glim posts in on a Night (0 Dusk, 1 Midnight), or null when Glim stays away that Night. From the seed, on
+ *  its own stream: both draws are always made, so Glim's Book only adds Nights and never moves a round. */
+export function glimHour(seedText: string, night: number, run?: RunState): number | null {
+  const r = makeRng(seedFromString(`${seedText}|glim|${night}`));
+  const comes = next(r) < GLIM_NIGHTS;
+  const hour = int(r, 2);
+  return comes || (run?.mods?.glimNightly ?? 0) > 0 ? hour : null;
+}
+
+/** Which kind the seed posts this round, out of those allowed (or null when Glim posts none: not Glim's round this
+ *  Night, or no kind allowed). `run` rules out kinds that cannot be lost in it. */
 export function wagerKind(seedText: string, night: number, hour: number, prev: WagerId | null, run?: RunState): WagerId | null {
+  if (glimHour(seedText, night, run) !== hour) return null;
   const kinds = WAGERS.filter((w) => w.id !== prev && (!run || !w.ok || w.ok(run)));
   if (!kinds.length) return null;
   return kinds[int(makeRng(seedFromString(`${seedText}|wager|${night}|${hour}`)), kinds.length)].id;
@@ -255,11 +280,12 @@ export function wagerKind(seedText: string, night: number, hour: number, prev: W
 export function postWager(run: RunState): void {
   if (!run.wager && !wagerRoundOk(run)) return; // nothing posted yet this run, and nothing to post: keep old saves as they were
   const w = (run.wager ??= { cur: null, tithe: {} });
-  // The round before this one posted this kind (taken or not): it cannot be posted again straight away.
-  const prev = w.cur?.id ?? null;
+  // Glim's last post (taken or not) was this kind: it cannot be posted again straight away.
+  const prev = w.last ?? w.cur?.id ?? null;
   w.cur = null;
   if (!wagerRoundOk(run)) return;
   const id = wagerKind(run.seedText, run.night, run.hour, prev, run);
+  if (id) w.last = id;
   if (id) w.cur = { id, night: run.night, hour: run.hour, state: WAGER_BY_ID[id].when === 'before' ? 'offer' : 'waiting', ...WAGER_BY_ID[id].numbers?.(run) };
 }
 
@@ -274,10 +300,20 @@ export function wagerMoment(run: RunState, at: WagerAt = 'place', tally?: number
   if (!c || c.state !== 'waiting' || run.phase !== 'play') return false;
   const def = WAGER_BY_ID[c.id];
   if ((def.at ?? 'place') !== at) return false;
+  // Asked as if offered (wagerRides), so a bet made on the Loom's score counts the kit items that would ride with it.
+  c.state = 'offer';
   const nums = def.moment?.(run, tally);
-  if (!nums) return false;
-  Object.assign(c, nums, { state: 'offer' });
+  if (!nums) { c.state = 'waiting'; return false; }
+  Object.assign(c, nums);
   return true;
+}
+
+/** A wager is riding on the Tally about to be played: taken and not yet decided, or up on offer (so the Loom's preview,
+ *  and the numbers Call Your Shot is offered on, already count what the Hand Warmer and the Slip Runner add if it is
+ *  taken). Not a bought one: Second Wind's extra Tally rides nothing. */
+export function wagerRides(run: RunState): boolean {
+  const c = wagerNow(run);
+  return !!c && (c.state === 'taken' || c.state === 'offer') && !WAGER_BY_ID[c.id].bought && run.phase === 'play';
 }
 
 /** This round's wager, whatever its state, or null. (In the market, the round just played.) */
@@ -373,7 +409,8 @@ export function settleWagerOnBurn(run: RunState): boolean {
   return true;
 }
 
-/** Settle a wager: a loss goes on tonight's tithe at once. */
+/** Settle a wager: a loss goes on tonight's tithe at once. A win is counted for the run (the kit's unlock), and owned
+ *  trinkets hear either (`onWager`), unless it was bought (Second Wind). */
 function decide(run: RunState, c: WagerPost, v: 'won' | 'lost') {
   c.state = v;
   if (v === 'lost') {
@@ -381,4 +418,7 @@ function decide(run: RunState, c: WagerPost, v: 'won' | 'lost') {
     run.wager!.tithe[run.night] = wagerTithe(run, run.night) + wagerStake(c);
     c.now = titheFor(run, run.night);
   }
+  if (WAGER_BY_ID[c.id].bought) return;
+  if (v === 'won') run.wager!.won = (run.wager!.won ?? 0) + 1;
+  for (const t of run.trinkets) TRINKET_BY_ID[t.id]?.onWager?.(run, t, v);
 }

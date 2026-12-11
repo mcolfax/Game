@@ -1,6 +1,6 @@
 // Glim's wagers in the real build, at Night 2's Dusk. One and Done: the offer holds the round with the hand face
 // down, Enter takes it and Esc passes; a taken wager prints its slip in the Skip row; a miss stamps it and raises the
-// tithe; a win shows Glim's card before the receipt, whose line pays $9. Cold Hands: while it rides the Burn button
+// tithe; a win shows Glim's card before the receipt, whose line pays $6. Cold Hands: while it rides the Burn button
 // says a Burn loses it, and a Burn stamps the slip at once; a round cleared without one pays $3. The Wagers setting
 // turns offers off. Later kinds (Call Your Shot, Let It Ride, Second Wind, Over the Line, Top That) each have their own
 // block.
@@ -23,7 +23,7 @@ function seedFor(kind: WagerId, night = 2): string {
 }
 
 /** A run at Night 2's Dusk (or Night `night`'s), where Glim posts `kind` (One and Done unless asked). */
-async function dusk(settings: Record<string, unknown> = {}, kind: WagerId = 'oneAndDone', night = 2): Promise<Page> {
+async function dusk(settings: Record<string, unknown> = {}, kind: WagerId = 'oneAndDone', night = 2, kit: { trinkets?: string[]; fortunes?: string[] } = {}): Promise<Page> {
   const ctx = await s.browser.newContext({ viewport: { width: 1280, height: 800 }, deviceScaleFactor: 1 });
   const page = await ctx.newPage();
   await page.addInitScript(`localStorage.setItem('dttm.settings', ${JSON.stringify(JSON.stringify({ music: false, muted: true, ...settings }))});`);
@@ -35,13 +35,15 @@ async function dusk(settings: Record<string, unknown> = {}, kind: WagerId = 'one
   await page.click('[data-act="start"]');
   await page.waitForSelector('.handbar');
   await page.addStyleTag({ content: '#toast-root, #coach-root { display: none !important; }' });
-  await page.evaluate(([seedText, night]) => {
+  await page.evaluate(([seedText, night, kit]) => {
     const d = (window as unknown as { __dttm: Dttm }).__dttm;
     const r = d.S.run;
     Object.assign(r, { seedText, night, hour: 0, gold: 9 });
+    for (const id of kit.trinkets ?? []) r.trinkets.push({ uid: 900 + r.trinkets.length, id, n: 0, edition: 'base' });
+    r.fortunes.push(...(kit.fortunes ?? []));
     d.startHour(r);
     d.render();
-  }, [seedFor(kind, night), night] as const);
+  }, [seedFor(kind, night), night, kit] as const);
   return page;
 }
 
@@ -64,8 +66,8 @@ describe("Glim's wagers: One and Done", () => {
     const page = await dusk();
     await page.waitForSelector('.wager-overlay .wg-offer');
     expect(await page.locator('.wager h2').innerText()).toBe('One and Done');
-    expect(await page.locator('.wg-term .v.win').innerText()).toContain('$9');
-    expect(await page.locator('.wg-odds').innerText()).toMatch(/long/i);
+    expect(await page.locator('.wg-term .v.win').innerText()).toContain('$6');
+    expect(await page.locator('.wg-odds').innerText()).toMatch(/fair/i);
     expect(await page.locator('.wg-term .v.lose').innerText()).toContain('$6 → $9');
     expect(await page.locator('.handbar .tile.wg-back').count()).toBe(5);
     expect(await page.locator('.handbar [data-hand-tile]').count()).toBe(0); // nothing of the hand in the page
@@ -105,7 +107,7 @@ describe("Glim's wagers: One and Done", () => {
     expect(await page.locator('.tally .tr.wg-lost b').getAttribute('data-to')).toBe('3');
   }, 120_000);
 
-  it('a first Tally that clears wins: Glim\'s card first, then the receipt pays $9 with the round', async () => {
+  it('a first Tally that clears wins: Glim\'s card first, then the receipt pays $6 with the round', async () => {
     const page = await dusk();
     await page.waitForSelector('.wager-overlay');
     await page.keyboard.press('Enter');
@@ -113,13 +115,13 @@ describe("Glim's wagers: One and Done", () => {
     await tally(page, 0);
     expect(await state(page)).toBe('won');
     await page.waitForSelector('.wg-card.wg-won');
-    expect(await page.locator('.wg-card .wg-big').innerText()).toBe('+$9');
+    expect(await page.locator('.wg-card .wg-big').innerText()).toBe('+$6');
     expect(await page.locator('[data-act="collect"]').count()).toBe(0); // the receipt waits for Glim
     expect(await page.locator('.wg-slip.wg-won').count()).toBe(1);
     await page.click('[data-act="wager-receipt"]');
     await page.waitForSelector('.sheet.reward');
     expect(await page.locator('.tally .tr.wg-line span').textContent()).toBe('One and Done');
-    expect(await page.locator('.tally .tr.wg-line b').getAttribute('data-to')).toBe('9');
+    expect(await page.locator('.tally .tr.wg-line b').getAttribute('data-to')).toBe('6');
     expect(await page.locator('.wg-ghost').count()).toBe(1); // the card shrinking away over the receipt
     const before = await gold(page);
     const total = await page.evaluate(() => (window as unknown as { __dttm: Dttm }).__dttm.S.run.reward.total as number);
@@ -144,6 +146,45 @@ describe("Glim's wagers: One and Done", () => {
     expect(await page.locator('.wager-overlay').count()).toBe(0);
     expect(await page.locator('.handbar .tile.wg-back').count()).toBe(0);
     expect(await state(page)).toBe(null);
+  }, 120_000);
+
+  it('with the Peeking Glass on the rack the opening hand shows face up under the offer, and nothing turns over', async () => {
+    const page = await dusk({}, 'oneAndDone', 2, { trinkets: ['peeking_glass'] });
+    await page.waitForSelector('.wager-overlay .wg-offer');
+    expect(await page.locator('.handbar .tile.wg-back').count()).toBe(0);
+    expect(await page.locator('.handbar [data-hand-tile]').count()).toBe(5);
+    expect(await page.locator('.handbar .wg-cap').innerText()).toMatch(/peeking glass/i);
+    // the round still waits for the answer
+    await page.keyboard.press('1');
+    await page.keyboard.press('q');
+    expect(await page.evaluate(() => (window as unknown as { __dttm: Dttm }).__dttm.S.run.grid.some((t: unknown) => t))).toBe(false);
+    await page.keyboard.press('Enter');
+    expect(await state(page)).toBe('taken');
+    await page.waitForSelector('.wager-overlay', { state: 'detached' });
+    expect(await page.locator('.handbar .wg-turn, .handbar .wg-lid').count()).toBe(0);
+    expect(await page.locator('.handbar .wg-cap').count()).toBe(0);
+  }, 120_000);
+
+  it('a Marked Coin waits for a wager to ride; used on one, the slip shows ×2 and a win pays $12', async () => {
+    const page = await dusk({}, 'oneAndDone', 2, { fortunes: ['marked_coin'] });
+    await page.waitForSelector('.wager-overlay .wg-offer');
+    await page.keyboard.press('Enter');
+    await page.waitForSelector('.wager-overlay', { state: 'detached' });
+    await page.click('[data-act="fortune"]');
+    const use = page.locator('[data-act="use-fortune"]');
+    expect(await use.isDisabled()).toBe(false);
+    await use.click();
+    await page.waitForSelector('.wg-slip .wg-mark');
+    expect(await page.locator('.wg-slip .wg-paper b').innerText()).toContain('$12');
+    expect(await page.evaluate(() => (window as unknown as { __dttm: Dttm }).__dttm.S.run.fortunes.length)).toBe(0);
+    await tally(page, 0);
+    await page.waitForSelector('.wg-card.wg-won');
+    expect(await page.locator('.wg-card .wg-big').innerText()).toBe('+$12');
+    await page.click('[data-act="wager-receipt"]');
+    await page.waitForSelector('.sheet.reward');
+    expect(await page.locator('.tally .tr.wg-line span').textContent()).toBe('One and Done');
+    const line = await page.evaluate(() => (window as unknown as { __dttm: Dttm }).__dttm.S.run.reward.lines.find((l: { wager?: boolean }) => l.wager));
+    expect(line.amount).toBe(12);
   }, 120_000);
 
   it('with Motion off the answer turns the hand over at once', async () => {
@@ -204,7 +245,8 @@ describe("Glim's wagers: Cold Hands", () => {
   }, 120_000);
 });
 
-/** Night 2's Dusk with Call Your Shot posted, a hand of five like tiles, and five of them placed: Glim's box comes up. */
+/** Night 2's Dusk with Call Your Shot posted, a hand of five like tiles, and eight tiles placed (the five like ones
+ *  first, so the top row scores): with one cell left, Glim's box comes up. */
 async function shotOffer(settings: Record<string, unknown> = {}): Promise<Page> {
   const page = await dusk(settings, 'callYourShot');
   await page.evaluate(() => {
@@ -214,18 +256,18 @@ async function shotOffer(settings: Record<string, unknown> = {}): Promise<Page> 
     r.hand = r.hand.map((x: Record<string, unknown>) => ({ ...x, suit: t.suit, rank: 5, enh: 'none', edition: 'base', seal: undefined, spirit: undefined }));
     d.render();
   });
-  for (const cell of ['q', 'w', 'e', 'a']) {
+  for (const cell of ['q', 'w', 'e', 'a', 's', 'd', 'z']) {
     await page.keyboard.press('1');
     await page.keyboard.press(cell);
     expect(await state(page)).toBe('waiting');
   }
   await page.keyboard.press('1');
-  await page.keyboard.press('s');
+  await page.keyboard.press('x');
   return page;
 }
 
 describe("Glim's wagers: Call Your Shot", () => {
-  it('comes up when the fifth tile lands: the Loom\'s score is spotlit and flies into the bet, and Take waits for the box to open', async () => {
+  it('comes up when the eighth tile lands: the Loom\'s score is spotlit and flies into the bet, and Take waits for the box to open', async () => {
     const page = await shotOffer();
     expect(await state(page)).toBe('offer');
     await page.waitForSelector('.wager-overlay.wg-mid-ov.wg-placed');
@@ -233,7 +275,7 @@ describe("Glim's wagers: Call Your Shot", () => {
     expect(await page.locator('.wager .wg-lbl').innerText()).toMatch(/a wager/i);
     expect(await page.locator('.handbar .tile.wg-back').count()).toBe(0); // the hand stays face up
     const nums = await page.evaluate(() => (window as unknown as { __dttm: Dttm }).__dttm.S.run.wager.cur as { need: number; base: number });
-    expect(nums.need).toBe(Math.ceil(nums.base * 1.5));
+    expect(nums.need).toBe(Math.ceil(nums.base * 2));
     expect((await page.locator('.wg-bet .wg-need').textContent())?.replace(/,/g, '')).toBe(String(nums.need));
     expect((await page.locator('.wg-tok-b').textContent())?.replace(/,/g, '')).toBe(String(nums.need));
     expect(await page.locator('.wg-term .v.win').innerText()).toContain('$6');
@@ -333,10 +375,10 @@ describe("Glim's wagers: Let It Ride", () => {
     const nums = await page.evaluate(() => (window as unknown as { __dttm: Dttm }).__dttm.S.run.wager.cur as { need: number; base: number; pay: number });
     const target = await page.evaluate(() => (window as unknown as { __dttm: Dttm }).__dttm.S.run.target as number);
     expect(nums.base).toBe(target);
-    expect(nums.need).toBe(Math.ceil(target / 2));
+    expect(nums.need).toBe(Math.ceil(target * 0.75));
     expect(nums.pay).toBe(3);
     expect((await page.locator('.wg-bet .wg-need').textContent())?.replace(/,/g, '')).toBe(String(nums.need));
-    expect((await page.locator('.wg-tok-a').textContent())?.replace(/,/g, '')).toBe(`${target}×½`);
+    expect((await page.locator('.wg-tok-a').textContent())?.replace(/,/g, '')).toBe(`${target}×¾`);
     expect((await page.locator('.wg-tok-b').textContent())?.replace(/,/g, '')).toBe(String(nums.need));
     expect(await page.locator('.wg-term .v.win').innerText()).toContain('$3');
     expect(await page.locator('.wg-odds').innerText()).toMatch(/short/i);

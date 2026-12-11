@@ -76,6 +76,11 @@ export const CHARTERS: CharterDef[] = [
     { id: 'clemency', name: 'Clemency', glyph: '⚐', desc: "The Moon's tithe is 25% lower.", apply: (m) => { m.titheMult *= 0.75; } },
     { id: 'pardon', name: 'Pardon', glyph: '❁', desc: "The Moon's tithe is halved (instead of 25% lower).", apply: (m) => { m.titheMult *= 2 / 3; } },
   ),
+  // Glim's kit (kit.ts): offered once a wager has been won, and only while Glim's offers are on.
+  ...pair(
+    { id: 'glims_book', name: "Glim's Book", glyph: '✎', desc: 'Glim posts a wager every Night from Night 2, not about half of them.', apply: (m) => { m.glimNightly++; } },
+    { id: 'glims_favour', name: "Glim's Favour", glyph: '✧', desc: "Glim's wagers pay double when you win them.", apply: (m) => { m.wagerPayMult *= 2; } },
+  ),
 ];
 
 export const CHARTER_BY_ID: Record<string, CharterDef> = Object.fromEntries(CHARTERS.map((c) => [c.id, c]));

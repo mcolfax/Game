@@ -3,8 +3,8 @@
 // 1. The offer (1C·B): before the deal, a gold box rises over the Loom from the opening hand, which waits below it
 //    face down. Take it (Enter) or Pass (Esc). The box sinks back and the hand turns over left to right (3A·B).
 //    In the round (2A·B): the number the bet is made from is spotlit and swells, the box unrolls over the Loom, and the
-//    number flies into the bet, turning into the number to beat on the way: the Loom's score ×1.5 (Call Your Shot), or
-//    the debt ×½ (Let It Ride, on the Tally that pays the round). Take is held until the box is open, so an Enter meant
+//    number flies into the bet, turning into the number to beat on the way: the Loom's score ×2 (Call Your Shot), or
+//    the debt ×¾ (Let It Ride, on the Tally that pays the round). Take is held until the box is open, so an Enter meant
 //    for a Tally does not take the bet. Second Wind's box comes on the last Tally when it leaves the round unpaid: one
 //    more Tally for a price on the tithe, with the run's price ladder under it, and "Lose the round" in place of Pass.
 //    While it waits, a "+1" from Glim sits beside the Tallies, so the player knows the safety net is there.
@@ -74,7 +74,7 @@ const later = (ms: number, fn: () => void) => timers.push(window.setTimeout(fn, 
 export function answerWager(r: RunState, took: boolean, rerender: () => void) {
   const c = wagerNow(r);
   const ask = isAsk(r, c);
-  const n = c && WAGER_BY_ID[c.id].when === 'before' && !ask ? r.hand.length : 0;
+  const n = c && WAGER_BY_ID[c.id].when === 'before' && !ask && !peeking(r) ? r.hand.length : 0; // (seen through the Peeking Glass, nothing turns over)
   answer = { key: keyOf(r), t0: performance.now(), took, n, ask };
   if (motion() === 'off') return;
   later(SINK_MS + 20, rerender); // the box is gone: draw the round without it
@@ -95,8 +95,8 @@ export function wagerOffered(r: RunState, rerender: () => void) {
 /** For each in-round wager: the number its bet is made from (where it sits in the left panel), and what turns it into
  *  the number to beat. */
 const MAKES: Partial<Record<WagerPost['id'], { from: 'gain' | 'debt' | 'score'; plus: boolean; x: string }>> = {
-  callYourShot: { from: 'gain', plus: true, x: '×1.5' },
-  letItRide: { from: 'debt', plus: false, x: '×½' },
+  callYourShot: { from: 'gain', plus: true, x: '×2' },
+  letItRide: { from: 'debt', plus: false, x: '×¾' },
   topThat: { from: 'score', plus: true, x: '' }, // the Tally just played, gone into the round's score: the number to beat as it is
 };
 
@@ -169,9 +169,20 @@ export function tileBackHtml(i: number, fresh: boolean): string {
   return `<div class="tile in-hand wg-back ${fresh ? 'fresh' : ''}" role="img" aria-label="Face-down tile" style="--i:${i}">${CRESCENT}</div>`;
 }
 
-/** The hand is held face down under Glim's offer (before the deal). */
+/** The Peeking Glass (a trinket of Glim's kit) is on the rack: Glim's wagers before the deal show the hand. */
+const peeking = (r: RunState) => r.trinkets.some((t) => t.id === 'peeking_glass');
+
+/** Glim's offer is up before the deal. */
+const beforeDeal = (r: RunState) => r.phase === 'play' && wagerOnOffer(r) && WAGER_BY_ID[wagerNow(r)!.id].when === 'before' && !wagerNow(r)!.ask;
+
+/** The hand is held face down under Glim's offer (before the deal), unless the Peeking Glass shows it. */
 export function handHeld(r: RunState): boolean {
-  return r.phase === 'play' && wagerOnOffer(r) && WAGER_BY_ID[wagerNow(r)!.id].when === 'before' && !wagerNow(r)!.ask;
+  return beforeDeal(r) && !peeking(r);
+}
+
+/** The hand shows face up under Glim's offer before the deal, through the Peeking Glass. */
+export function handPeeked(r: RunState): boolean {
+  return beforeDeal(r) && peeking(r);
 }
 
 /** The hand sits above the dim: held face down under the offer before the deal, or turning over as the box sinks. */
@@ -191,9 +202,9 @@ export function handTurn(r: RunState, i: number): { cls: string; style: string; 
   return { cls: 'wg-turn', style: `--wg-at:${Math.round(at - el)}ms;--k:${k()}`, lid: `<i class="wg-lid" aria-hidden="true">${CRESCENT}</i>` };
 }
 
-/** The caption over the held hand. */
-export function heldCaption(): string {
-  return '<span class="wg-cap" aria-hidden="true">Your opening hand · face down</span>';
+/** The caption over the held hand (face down, or face up through the Peeking Glass). */
+export function heldCaption(peeked = false): string {
+  return `<span class="wg-cap" aria-hidden="true">Your opening hand · ${peeked ? 'through the Peeking Glass' : 'face down'}</span>`;
 }
 
 /** Glim's offer: over the Loom, before the deal. */
@@ -217,12 +228,12 @@ export function wagerOverlay(r: RunState): string {
   const fx = mid ? `<div class="wg-spot" aria-hidden="true"></div>${leaving || !mk ? '' : `<div class="wg-tok" data-from="${mk.from}" aria-hidden="true"><span class="wg-tok-a">${mk.plus ? '+' : ''}${fmt(c.base ?? 0)}${mk.x ? `<i>${mk.x}</i>` : ''}</span><span class="wg-tok-b">${fmt(c.need ?? 0)}</span></div>`}` : '';
   const stake = wagerStake(c);
   const terms = ask
-    ? `<div class="wg-term"><span class="k">Keep going</span><span class="v win">Reach ${fmt(c.need ?? 0)}: ${money(wagerPay(def, c))} ${oddsBadge(def.odds)}</span></div>
+    ? `<div class="wg-term"><span class="k">Keep going</span><span class="v win">Reach ${fmt(c.need ?? 0)}: ${money(wagerPay(def, c, r))} ${oddsBadge(def.odds)}</span></div>
       <div class="wg-term"><span class="k">Stop here</span><span class="v lose">Tithe at dawn +${money(stake)} <small>(${money(tithe)} → ${money(tithe + stake)})</small></span></div>`
     : def.bought
     ? `<div class="wg-term"><span class="k">If you take it</span><span class="v win">One more Tally</span></div>
       <div class="wg-term"><span class="k">It costs</span><span class="v lose">Tithe at dawn +${money(stake)} <small>(${money(tithe)} → ${money(tithe + stake)})</small></span></div>`
-    : `<div class="wg-term"><span class="k">If you win</span><span class="v win">${money(wagerPay(def, c))} ${oddsBadge(def.odds)}${def.at === 'pay' ? ' <small>the round’s pay again</small>' : ''}</span></div>
+    : `<div class="wg-term"><span class="k">If you win</span><span class="v win">${money(wagerPay(def, c, r))} ${oddsBadge(def.odds)}${def.at === 'pay' ? ' <small>the round’s pay again</small>' : ''}</span></div>
       <div class="wg-term"><span class="k">If you lose</span><span class="v lose">Tithe at dawn +${money(stake)} <small>(${money(tithe)} → ${money(tithe + stake)})</small></span></div>`;
   // Second Wind's price climbs each time it is taken in a run: the ladder, with the ones taken struck through.
   const used = r.wager?.winds ?? 0;
@@ -263,10 +274,10 @@ export function wagerSlip(r: RunState): string {
   const stamping = missed && !!miss && miss.key === key && motion() !== 'off' && since(miss.t0) < (STAMP_MS + 200) * k();
   const el = printing ? since(answer!.t0) : stamping ? since(miss!.t0) : 0;
   const what = def.bought ? `one more Tally, tonight’s tithe went up $${wagerStake(c)}` : c.state === 'won' ? 'won' : missed ? `missed: tonight’s tithe went up $${wagerStake(c)}` : 'riding';
-  const amount = def.bought ? `<b class="wg-cost">Tithe +${money(wagerStake(c))}</b>` : `<b>+${money(wagerPay(def, c))}</b>`;
+  const amount = def.bought ? `<b class="wg-cost">Tithe +${money(wagerStake(c))}</b>` : `<b>+${money(wagerPay(def, c, r))}</b>`;
   return `<div class="wg-slip ${def.bought ? 'wg-bought' : `wg-${c.state}`} ${printing ? 'wg-printing' : ''} ${stamping ? 'wg-stamping' : ''}" data-tip="wager:${c.id}:${c.hour}:${c.state}" tabindex="-1"
       role="status" aria-label="Glim’s ${def.bought ? '' : 'wager, '}${def.name}: ${what}" style="--k:${k()};--el:${-Math.round(el)}ms">
-    <span class="wg-paper">${glimImg('open', 'wg-ico')}<span class="wg-st">${def.bought ? def.name : `${def.name} · ${wagerSlipWords(def, c)}`}</span>${amount}${c.state === 'won' ? '<i class="wg-tick" aria-hidden="true">✓</i>' : ''}</span>
+    <span class="wg-paper">${glimImg('open', 'wg-ico')}<span class="wg-st">${def.bought ? def.name : `${def.name} · ${wagerSlipWords(def, c)}`}</span>${amount}${c.marked ? '<i class="wg-mark" title="Marked Coin: pays double" aria-hidden="true">×2</i>' : ''}${c.state === 'won' ? '<i class="wg-tick" aria-hidden="true">✓</i>' : ''}</span>
     ${missed ? '<span class="wg-missed" aria-hidden="true">Missed</span>' : ''}
   </div>`;
 }
@@ -300,7 +311,7 @@ export function wagerCard(r: RunState): string {
     <div class="wg-por big">${glimImg('open', 'wg-p wg-p1', '')}${glimImg(won ? 'sour' : 'glad', 'wg-p wg-p2', won ? 'Glim, soured' : 'Glim, pleased')}</div>
     <div class="wg-words">
       <div class="wg-lbl" id="wg-card-title">${def.name} · ${won ? 'you won' : 'you lost'}</div>
-      ${won ? `<div class="wg-big win">+${money(wagerPay(def, w))}</div>` : `<div class="wg-big lose">Tithe ${money(w.was ?? 0)} → ${money(w.now ?? 0)}</div>`}
+      ${won ? `<div class="wg-big win">+${money(wagerPay(def, w, r))}</div>` : `<div class="wg-big lose">Tithe ${money(w.was ?? 0)} → ${money(w.now ?? 0)}</div>`}
       <p class="wg-say">“${won ? def.sayWin : def.sayLose}”</p>
       <div class="wg-btns"><button class="btn primary" data-act="wager-receipt">To the receipt ${S.ui.kbdHints ? '<kbd>Enter</kbd>' : ''}</button></div>
     </div>
@@ -346,7 +357,7 @@ export function wagerInfoHtml(id: string, hour: number, state: string, run?: Run
   const now = state === 'won' ? '<p class="small"><b>Won.</b> It pays with the round.</p>'
     : state === 'lost' ? `<p class="small"><b>Missed.</b> Tonight’s tithe went up $${wagerStake(c)}.</p>`
     : '<p class="small">Riding on this round.</p>';
-  return `<div class="info"><b>${def.name}</b> <small>Glim’s wager · ${ODDS_WORD[def.odds]} odds</small><p>${wagerBet(def, hour, c)} Win: +$${wagerPay(def, c)} with the round’s pay. Lose: tonight’s tithe +$${wagerStake(c)}, ${def.loseWhen}.</p>${now}</div>`;
+  return `<div class="info"><b>${def.name}</b> <small>Glim’s wager · ${ODDS_WORD[def.odds]} odds</small><p>${wagerBet(def, hour, c)} Win: +$${wagerPay(def, c, run)} with the round’s pay. Lose: tonight’s tithe +$${wagerStake(c)}, ${def.loseWhen}.</p>${now}</div>`;
 }
 
 const HOUR_WORD = ['Dusk', 'Midnight'];
