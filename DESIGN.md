@@ -141,14 +141,18 @@ on Debt 1). Won, Debt 1 / 3: One and Done 54 / 42%, Cold Hands 94 / 99%, Call Yo
 Over the Line 49 / 33%, Top That 71 / 25% (from 17 and 8 offers). On Debt 3, 41% of runs win none. Cold Hands stays
 near-certain for a bot that seldom Burns; players Burn more.
 
-**Glim's Nights, made dependable.** Rolling half the Nights left runs uneven (about one in five got two posts or fewer,
-one in four five or more), and a wager offered during the round whose moment never came was a visit the player never
-saw. So Glim now visits exactly four of the seven Nights from Night 2 (`GLIM_VISITS`, `glimNights`), never staying away
-two Nights running, and a wager whose moment never came in a round that was played (not skipped) is made up on the
-next Night he was not coming (`owe`). Of the 10 such plans, Nights 2 and 8 have him in 4, Nights 3 and 7 in 7, and Nights 4 to 6 in 6. Bet probe, 300
-runs a setup, Plain Satchel, before / after: offers a run 2.56 / 3.28 on Debt 1 and 1.82 / 2.25 on Debt 3 (runs lost
-early see fewer Nights), about 0.44 / 0.55 a Night reached; the bot that takes every wager wins 30 / 30% of runs on
-Debt 1 and 8 / 11% on Debt 3 (taking none: 30% and 7%), and wins none in 23 / 12% of runs on Debt 1.
+**Glim's Nights: random, in chunks, with a memory.** Rolling half the Nights on their own left runs uneven (about
+one in five got two posts or fewer), and a wager offered during the round whose moment never came was a visit the
+player never saw. Now (`glimVisits`):
+- **Chunks.** Nights 2-3, 4-5 and 6-8 (then threes in Endless) each see Glim at least once: if no Night in a chunk
+  rolls him, he comes on one of them picked from the seed (`glimChunk`).
+- **Memory.** Each Night rolls his chance: 75% (`GLIM_NIGHTS`) less 15 points (`GLIM_SEEN`) for each time he was seen
+  before, a visit or his Toss, fading by 0.68 a Night (`GLIM_FADE`), never under 10% (`glimChance`). Seen last
+  Night: 60%. Seen two and four Nights back: about 60%. So he seldom comes straight back, but sometimes does.
+- **Make-up visits.** A wager whose moment never came in a round that was played (not skipped) is owed, and Glim makes
+  it up on the next Night he was not coming (`owe`).
+- **What a run gets** (20,000 seeds): 4.1 visits on average; 3 in 23% of runs, 4 in 48%, 5 in 24%, 6 in 4%, and every
+  Night in about 1 in 500. Night 2 has him in 79% of runs, Nights 3-5 about 60%, Nights 6-8 about 48%.
 
 #### One and Done
 Rules in `src/game/wagers.ts`, screen in `src/ui/wager.ts`. Before the deal, Glim bets you cannot clear the round with your
@@ -156,10 +160,10 @@ first Tally. Win: +$6 (Fair odds) with the round's pay. Lose: tonight's tithe at
 Tally falls short (Glim's Toss then doubles or waives it with the rest of the tithe).
 
 These rules hold for every wager of Glim's, and later ones will keep them:
-- Wagers are an occasion, not a pop-up every round, but one every run can count on: Glim turns up on exactly four of
-  the seven Nights from Night 2, never away two Nights running (`glimNights`; about half the Nights past the last in
-  Endless, `GLIM_NIGHTS`), and posts one wager that Night, on its Dusk or its Midnight. A wager offered during the round
-  whose moment never came is made up on the next Night he was not coming. None on the Collector's round, and none
+- Wagers are an occasion, not a pop-up every round, but one every run can count on: Glim's Nights are random in
+  chunks with a memory (above: every chunk of the run sees him, and each sighting makes him less likely soon after),
+  and he posts one wager that Night, on its Dusk or its Midnight. A wager offered during the round whose moment never
+  came is made up on the next Night he was not coming. None on the Collector's round, and none
   in tutorials, practice fights or the Reckoning. Whether Glim comes, which round and which kind all come from the seed,
   each on its own stream, so a wager never changes the bag, the shop or the Collector, and reloading never changes it.
   Glim's Book (a Charter of Glim's kit, below) brings Glim every Night, on the round the seed already names.

@@ -16,9 +16,11 @@
 // Lose either and Glim keeps the item, taking it when the round is paid. They pay no money and cost no tithe.
 //
 // The rules every wager keeps (the wager canvas, "true whatever you pick"):
-// - Glim turns up on exactly GLIM_VISITS of the seven Nights from Night 2 to the last, never staying away two Nights
-//   running (glimNights), and posts one wager that Night, on Dusk or Midnight: an occasion, not a pop-up every round,
-//   but one every run can count on. Past the last Night (Endless) he comes on about half of them (GLIM_NIGHTS). A wager
+// - Glim's Nights are random, with a memory (glimVisits). Each Night rolls his chance, GLIM_NIGHTS less a little for
+//   each time he was seen before (a visit or his Toss), fading over the Nights since (glimChance), so he seldom
+//   comes back straight away, though now and then he comes every Night. The run is cut into chunks (glimChunk:
+//   Nights 2-3, 4-5, 6 on), and a chunk where he never came up still gets one visit, so no part of a run is without him. He posts one wager that Night, on Dusk or Midnight: an
+//   occasion, not a pop-up every round. A wager
 //   offered during the round whose moment never came (the round was played, not skipped) is owed: Glim makes it up on
 //   the next Night he was not coming (`owe`). None on the Collector's round, and none in a tutorial, a practice
 //   fight or the Reckoning. Whether Glim comes, the round and the kind come from the seed, on their own streams, so a
@@ -52,6 +54,7 @@ import { fmt, projectTally, type ScoreResult } from './scoring';
 import { TRINKETS, TRINKET_BY_ID } from './trinkets';
 import { SPIRIT_BY_ID } from './spirits';
 import { isKit, offerable } from './kit';
+import { TOSS_MAX, tossRolls } from './toss';
 
 export type Odds = 'short' | 'fair' | 'long';
 /** When a "during" wager's moment is looked for (wagerMoment). */
@@ -366,30 +369,71 @@ export function wagerRoundOk(run: RunState): boolean {
   return run.hour < 2 && run.night > 1 && !run.reckoning && !run.tutorial && !run.practice && !run.wagersOff;
 }
 
-/** How many of the Nights from Night 2 to the last Glim visits in a run (four of seven). */
-export const GLIM_VISITS = 4;
-/** Past the last Night (Endless), Glim turns up on about this share of the Nights. */
-export const GLIM_NIGHTS = 0.5;
+/** Glim's chance of coming on a Night before his history counts. */
+export const GLIM_NIGHTS = 0.75;
+/** What one sighting of Glim (a visit, or his Toss before the Collector) takes off the next Night's chance... */
+export const GLIM_SEEN = 0.15;
+/** ...and how much of that is left for each Night further on: a sighting two Nights back takes 0.15 × 0.68. */
+export const GLIM_FADE = 0.68;
+/** His chance never drops below this. */
+export const GLIM_FLOOR = 0.1;
 
-/** Every way to pick Glim's Nights from Night 2 to the last: GLIM_VISITS of them, never two Nights away in a row.
- *  (Built on first use: run.ts, which sets NIGHTS, imports this module.) */
-let schedules: number[][] | null = null;
-const SCHEDULES = (): number[][] => (schedules ??= (() => {
-  const nights = Array.from({ length: NIGHTS - 1 }, (_, i) => i + 2);
-  const out: number[][] = [];
-  for (let m = 0; m < 1 << nights.length; m++) {
-    const on = nights.filter((_, i) => m & (1 << i));
-    if (on.length !== GLIM_VISITS) continue;
-    if (nights.some((n, i) => i > 0 && !on.includes(n) && !on.includes(nights[i - 1]))) continue;
-    out.push(on);
-  }
+/** The run's Nights from Night 2, in chunks: early (2-3), middle (4-5) and late (6 to the last), then threes in
+ *  Endless. Every chunk sees Glim at least once. */
+export function glimChunk(night: number): number[] {
+  if (night < 2) return [];
+  if (night <= 3) return [2, 3];
+  if (night <= 5) return [4, 5];
+  if (night <= NIGHTS) return Array.from({ length: NIGHTS - 5 }, (_, i) => i + 6);
+  const first = NIGHTS + 1 + Math.floor((night - NIGHTS - 1) / 3) * 3;
+  return [first, first + 1, first + 2];
+}
+
+/** Glim's chance on `night`, given the Nights he was seen before it: GLIM_NIGHTS, less GLIM_SEEN for each sighting,
+ *  fading by GLIM_FADE for each Night since (seen last Night: 75% becomes 60%; seen two and four Nights back: about 60%). */
+export function glimChance(night: number, seen: number[]): number {
+  const less = seen.filter((n) => n < night).reduce((a, n) => a + GLIM_SEEN * GLIM_FADE ** (night - n - 1), 0);
+  return Math.max(GLIM_FLOOR, GLIM_NIGHTS - less);
+}
+
+/** The Nights the Toss comes on by the seed (the first TOSS_MAX it rolls), as sightings of Glim. */
+const tossNights = (seedText: string): number[] => {
+  const out: number[] = [];
+  for (let n = 2; n < NIGHTS && out.length < TOSS_MAX; n++) if (tossRolls(seedText, n)) out.push(n);
   return out;
-})());
+};
 
-/** The Nights Glim visits in this seed's run, Night 2 to the last (one of SCHEDULES, from the seed on its own stream). */
+/** Each seed's plan of Glim's visits, worked out Night by Night (each Night's roll depends on the ones before it). */
+const plans = new Map<string, { upTo: number; on: Set<number> }>();
+
+/** Whether Glim visits this Night by the seed. Night by Night, chunk by chunk: each Night rolls his chance given his
+ *  history (glimChance: earlier visits and Tosses make him less likely soon after), and a chunk where none came up
+ *  still gets one visit, on a Night of it picked from the seed. Make-up visits and Glim's Book come on top. */
+export function glimVisits(seedText: string, night: number): boolean {
+  if (night < 2) return false;
+  let plan = plans.get(seedText);
+  if (!plan || plan.upTo < night) {
+    if (plans.size > 64) plans.clear();
+    const on = new Set<number>(), tosses = tossNights(seedText);
+    const last = glimChunk(night).at(-1)!;
+    for (let first = 2; first <= last; first = glimChunk(first).at(-1)! + 1) {
+      const chunk = glimChunk(first);
+      let got = false;
+      for (const n of chunk) {
+        const seen = [...on, ...tosses];
+        if (next(makeRng(seedFromString(`${seedText}|glim|${n}`))) < glimChance(n, seen)) { on.add(n); got = true; }
+      }
+      if (!got) on.add(chunk[int(makeRng(seedFromString(`${seedText}|glim-chunk|${chunk[0]}`)), chunk.length)]);
+    }
+    plan = { upTo: last, on };
+    plans.set(seedText, plan);
+  }
+  return plan.on.has(night);
+}
+
+/** The Nights Glim visits by the seed, Night 2 to the last. */
 export function glimNights(seedText: string): number[] {
-  const all = SCHEDULES();
-  return all[int(makeRng(seedFromString(`${seedText}|glim-nights`)), all.length)];
+  return Array.from({ length: NIGHTS - 1 }, (_, i) => i + 2).filter((n) => glimVisits(seedText, n));
 }
 
 /** The round Glim posts in on a Night (0 Dusk, 1 Midnight), or null when Glim stays away that Night. From the seed, on
@@ -397,17 +441,14 @@ export function glimNights(seedText: string): number[] {
  *  round. With `run`, a make-up visit owed (`owe`) brings him on a Night he was not coming. */
 export function glimHour(seedText: string, night: number, run?: RunState): number | null {
   const r = makeRng(seedFromString(`${seedText}|glim|${night}`));
-  const rolls = next(r) < GLIM_NIGHTS;
+  next(r);
   const hour = int(r, 2);
-  const planned = night <= NIGHTS ? glimNights(seedText).includes(night) : rolls;
-  return planned || (run?.mods?.glimNightly ?? 0) > 0 || (run?.wager?.owe ?? 0) > 0 ? hour : null;
+  return glimVisits(seedText, night) || (run?.mods?.glimNightly ?? 0) > 0 || (run?.wager?.owe ?? 0) > 0 ? hour : null;
 }
 
 /** Whether Glim comes on this Night without a make-up visit: his own Nights, or every Night with Glim's Book. */
 function glimPlanned(run: RunState, night: number): boolean {
-  if ((run.mods?.glimNightly ?? 0) > 0) return true;
-  if (night <= NIGHTS) return glimNights(run.seedText).includes(night);
-  return glimHour(run.seedText, night) !== null;
+  return (run.mods?.glimNightly ?? 0) > 0 || glimVisits(run.seedText, night);
 }
 
 /** Which kind the seed posts this round, out of those allowed (or null when Glim posts none: not Glim's round this
