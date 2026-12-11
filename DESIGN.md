@@ -81,9 +81,10 @@ The starting bag has 27 tiles: Coins, Moons and Knots numbered 1–9. Echo needs
   tempts you to spend.
 
 ### Glim's wagers
-Glim, the Moon's actuary, keeps the book on wagers (portraits in `src/assets/art/glim/`). In the game so far: five side
+Glim, the Moon's actuary, keeps the book on wagers (portraits in `src/assets/art/glim/`). In the game so far: six side
 bets on a round, **One and Done**, **Cold Hands** and **Over the Line** (offered before the deal), **Call Your Shot**
-(offered during the round) and **Let It Ride** (offered on the Tally that pays the round); **Second Wind**, posted the same way but a Tally
+(offered during the round), **Top That** (offered after a big Tally that leaves the round unpaid) and **Let It Ride**
+(offered on the Tally that pays the round); **Second Wind**, posted the same way but a Tally
 bought on credit rather than a bet (offered on the last Tally when it leaves the round unpaid); and the **Toss** before
 the Collector. Settings › Game › Glim's wagers turns all of Glim's offers off. The design is the "Wagers: how it all works" canvas (see `docs/artifacts.md`).
 
@@ -99,7 +100,8 @@ These rules hold for every wager of Glim's, and later ones will keep them:
 - Never the same kind twice running: Midnight never posts Dusk's kind, whether Dusk's was taken, passed or never offered
   (the Collector posts none, so the next Dusk is free again).
 - A kind that cannot be lost in a round is not posted in it: Cold Hands needs a Burn to spend. Second Wind is not
-  posted once its price ladder is used up, and Over the Line not before Night 4, when its line is easy to reach.
+  posted once its price ladder is used up, Over the Line not before Night 4, when its line is easy to reach, and Top
+  That not before Night 5, when the next Tally nearly always beats the last.
 - A wager offered during the round waits for its moment, and is only offered if it comes. Skipping the round, or never
   reaching the moment, passes it by.
 - The offer holds the round until it is answered, Take or Pass (Enter or Esc, a controller's A or B). There is no timer.
@@ -231,6 +233,40 @@ hence Night 4:
 What a take is worth at 2.5×, chasing to the end ($6 a win, $3 a loss, $1 a Tally spent chasing): from +$2.10 (Night 4,
 Debt 1) down to about −$1 (late Nights, high Debts), so it rewards taking it with a strong build and passing with a weak
 one. Taken every time it is posted, blind (the bot keeps going every time), it is won 44% of the time at Debt 1, 45% at Debt 3 and 27% at Debt 6, at 0.9 Tallies spent chasing a take, and whole runs barely move: wins 32% → 29% at Debt 1, 9% → 12% at Debt 3, 1% → 1% at Debt 6, all within what 200 runs can tell apart.
+
+#### Top That
+During the round, from Night 5. After a Tally worth half the round's debt or more that leaves the round unpaid, with a
+Tally and tiles left, Glim bets your next Tally cannot beat it: it must score more than that Tally did (a tie loses).
+Win: +$6 (Fair odds) with the round's pay. Lose: tonight's tithe goes up $3 the moment the next Tally falls short, and the
+round plays on. It is judged on that Tally's own score, like Call Your Shot. Offered at most once a round, on the first
+Tally big enough; not on a Tally that pays the round or on the last one. Passed, it is gone for the round. Glim's lines:
+"Topped. I had that Tally down as your best." and "Your best was behind you. It usually is."
+
+It replaces Hot Hand from the round-two ideas page ("score 6 or more lines again"), which the bot made on 97% of its
+Tallies. "Beat its score" is harder, but early on it is still easy, and only big Tallies make it a real bet: a Tally
+worth half the debt is often a lucky one, and the next falls back.
+
+On screen: Call Your Shot's in-round box (2A·B), labelled "Glim · a big Tally", coming up once the Tally has counted into
+the scale. The Tally's score flies out of the round's score ("+5,400") into the bet as the number to beat. The slip
+reads "Top That · Beat 5,400". While it rides, the projection reads against the debt as usual; the slip holds the
+number. The rest (MISSED stamp, Glim's card, receipt line) is as for One and Done.
+
+Balance: `npx tsx scripts/top-probe.ts [runs] [satchel] [debts] [shares] [scan,posted]`, 200 runs a Debt, Plain Satchel.
+The scan finds, Night by Night, the first Tally in a round worth a share of the debt or more that leaves it unpaid, and
+how often the next Tally beats it. At half the debt:
+
+| Night | Debt 1 | Debt 3 | Debt 6 |
+|---|---|---|---|
+| 2 | 83% | 64% | 51% |
+| 3 | 69% | 55% | 40% |
+| 4 | 57% | 50% | 39% |
+| 5–8 | 43% | 41% | 32% |
+
+Any Tally at all (the share at 0) is beaten 44% to 84% of the time, so the size matters as much as the Night. On Nights 5
+to 8, a Tally that big comes in about 45% of rounds; with Fair odds a take is worth about +$0.90 at Debt 1 and about
+break-even at Debt 6. Posted as the seed posts it, and taken every time (blind: the bot does not look at its hand), it
+comes up 0.37 times a run at Debt 1 (0.17 at Debt 3, 0.08 at Debt 6, where fewer runs reach Night 5), is won 41%, 41%
+and 38% of the time, and run wins do not move (32% → 32%, 9% → 8%, 1% → 2%).
 
 #### The Toss
 Rules in `src/game/toss.ts`, screen in `src/ui/toss.ts`. On about one Night in four, at most twice a run, and
