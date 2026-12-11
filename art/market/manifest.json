@@ -1760,6 +1760,48 @@
    "id": "usurer",
    "name": "The Usurer",
    "subject": "one large shiny gold coin with a square hole standing upright on its edge, leaning on a short stack of three smaller gold coins, a small cream ledger tag tied to the coin with red string"
+  },
+  {
+   "kind": "trinket",
+   "id": "notched_stick",
+   "name": "Notched Stick",
+   "subject": "a short pale wooden tally stick with a row of notches cut along one edge, tied with a red string"
+  },
+  {
+   "kind": "trinket",
+   "id": "hand_warmer",
+   "name": "Hand Warmer",
+   "subject": "a small round brass hand warmer with a pierced lid, warm orange glow showing through the holes"
+  },
+  {
+   "kind": "trinket",
+   "id": "peeking_glass",
+   "name": "Peeking Glass",
+   "subject": "a small round brass magnifying glass with a dark wooden handle, a playing tile reflected in the lens"
+  },
+  {
+   "kind": "spirit",
+   "id": "slip_runner",
+   "name": "The Slip Runner",
+   "subject": "a nimble young courier running, cap pulled low, clutching a fan of cream paper betting slips"
+  },
+  {
+   "kind": "fortune",
+   "id": "marked_coin",
+   "name": "Marked Coin",
+   "subject": "a single old gold coin with a small nick cut into its rim and a crescent moon stamped on its face"
+  },
+  {
+   "kind": "charter",
+   "id": "glims_book",
+   "name": "Glim's Book",
+   "subject": "a slim black ledger book bound with a gold crescent moon clasp, a red ribbon bookmark hanging out"
+  },
+  {
+   "kind": "charter",
+   "id": "glims_favour",
+   "name": "Glim's Favour",
+   "subject": "an open black ledger book with a gold crescent moon on the page and two gold coins resting on it"
   }
  ],
  "model": "recraftv4",

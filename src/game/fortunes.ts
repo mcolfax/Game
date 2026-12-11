@@ -7,6 +7,7 @@ import { PATTERN_ORDER } from './patterns';
 import { SPIRITS, SPIRIT_BY_ID } from './spirits';
 import { TRINKET_BY_ID } from './trinkets';
 import { SEALS } from './seals';
+import { offerable } from './kit';
 
 export interface FortuneDef {
   id: string;
@@ -19,10 +20,18 @@ export interface FortuneDef {
   target?: { min: number; max: number };
   /** Only usable while an hour is being played (e.g. +1 Tally). */
   playOnly?: boolean;
+  /** Why it cannot be used right now (the button's label), or false when it can. */
+  blocked?(run: RunState): string | false;
   /** Returns a message on success, or false if it cannot be used right now. */
   use(run: RunState, tiles: Tile[]): string | false;
 }
 
+/** This round's wager from Glim, taken and not yet decided (a post still waiting for its moment is not shown to the
+ *  player, so the Marked Coin cannot reach it). */
+const ridingPost = (run: RunState) => {
+  const c = run.wager?.cur;
+  return c && c.night === run.night && c.hour === run.hour && !run.reckoning && c.state === 'taken' ? c : null;
+};
 const plain = (t: Tile) => !t.spirit;
 const enhance = (enh: Enh, label: string) => (run: RunState, tiles: Tile[]) => {
   const ok = tiles.filter((t) => plain(t) && t.suit !== 'omen');
@@ -139,11 +148,26 @@ export const FORTUNES: FortuneDef[] = [
     id: 'lantern_call', name: 'Lantern Call', glyph: '✺', group: 'Omen', desc: 'A random common Spirit Tile joins your bag (needs a free Spirit slot).',
     use: (run) => {
       if (spiritCount(run) >= spiritCap(run)) return false;
-      const pool = SPIRITS.filter((s) => s.rarity === 'common' && !run.locked.includes(s.id) && !run.bag.some((t) => t.spirit?.id === s.id));
+      const pool = SPIRITS.filter((s) => s.rarity === 'common' && offerable(run, s.id) && !run.bag.some((t) => t.spirit?.id === s.id));
       if (!pool.length) return false;
       const d = pick(run.rng, pool);
       run.bag.push(newSpiritTile(run, d.id));
       return `${d.name} answers the call`;
+    },
+  },
+  // Glim's kit (kit.ts): offered once a wager has been won, and only while Glim's offers are on.
+  {
+    id: 'marked_coin', name: 'Marked Coin', glyph: '⊛', group: 'Omen', playOnly: true,
+    desc: 'Use it while one of Glim’s wagers rides: if you win it, it pays double.',
+    blocked: (run) => {
+      const c = ridingPost(run);
+      return !c ? 'No wager riding' : c.item ? 'This wager pays an item, not coin' : c.marked ? 'Already marked' : false;
+    },
+    use: (run) => {
+      const c = ridingPost(run);
+      if (!c || c.marked || c.item) return false;
+      c.marked = true;
+      return 'Glim’s wager is marked: it pays double';
     },
   },
 ];
@@ -166,7 +190,7 @@ function newSpiritTile(run: RunState, id: string): Tile {
 
 export function randomFortune(run: RunState, exclude: string[] = []): string {
   const banned = run.challenge ? CHALLENGE_BY_ID[run.challenge]?.noFortunes ?? [] : [];
-  return pick(run.rng, FORTUNES.filter((f) => !exclude.includes(f.id) && !banned.includes(f.id))).id;
+  return pick(run.rng, FORTUNES.filter((f) => !exclude.includes(f.id) && !banned.includes(f.id) && offerable(run, f.id))).id;
 }
 
 /** Add a fortune if there is room. Returns true if it was added. */

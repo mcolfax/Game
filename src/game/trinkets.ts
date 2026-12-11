@@ -3,8 +3,12 @@ import { int, pick } from './rng';
 import { REAL_SUITS } from './patterns';
 import { trinketSlots } from './run';
 import { gainFortune } from './fortunes';
+import { wagerRides } from './wagers';
 
 const CORNERS = [0, 2, 6, 8];
+/** Notched Stick: Mult gained for good per wager won. Hand Warmer: ×Mult while a wager rides. */
+export const STICK_MULT = 6;
+export const WARMER_X = 2;
 
 export const TRINKETS: TrinketDef[] = [
   {
@@ -345,6 +349,24 @@ export const TRINKETS: TrinketDef[] = [
     resetEachNight: true,
     onBurn: (_run, t, burned) => { t.n += burned.length; },
     onEnd: (c, t) => { if (t.n > 0) c.addChips(3 * t.n, { trinketUid: t.uid }); },
+  },
+  // Glim's kit (kit.ts): offered once a wager has been won, and only while Glim's offers are on. The wager engine calls
+  // `onWager`; `wagerRides` is true while a wager rides on the Tally (or is up on offer, for the Loom's preview).
+  {
+    id: 'notched_stick', name: 'Notched Stick', glyph: '⫼', rarity: 'uncommon', cost: 6,
+    desc: `Gains +${STICK_MULT} Mult for good for every one of Glim’s wagers you win.`,
+    liveDesc: (t) => `Gains +${STICK_MULT} Mult for good for every one of Glim’s wagers you win. Currently +${STICK_MULT * t.n} Mult.`,
+    onWager: (run, t, v) => { if (v === 'won') { t.n++; run.log.push(`Notched Stick: +${STICK_MULT} Mult for good`); } },
+    onEnd: (c, t) => { if (t.n > 0) c.addMult(STICK_MULT * t.n, { trinketUid: t.uid }); },
+  },
+  {
+    id: 'hand_warmer', name: 'Hand Warmer', glyph: '♨', rarity: 'uncommon', cost: 6,
+    desc: `×${WARMER_X} Mult on every Tally you play while one of Glim’s wagers rides.`,
+    onEnd: (c, t) => { if (wagerRides(c.run)) c.xMult(WARMER_X, { trinketUid: t.uid }); },
+  },
+  {
+    id: 'peeking_glass', name: 'Peeking Glass', glyph: '⌕', rarity: 'common', cost: 4,
+    desc: 'Glim’s wagers before the deal are offered with your hand face up.',
   },
 ];
 

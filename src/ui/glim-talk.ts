@@ -125,8 +125,10 @@ export function pitchKey(c: PitchCtx, rnd: () => number = Math.random): GlimPool
   return rnd() < 0.4 ? `pitch:${c.kind}` : 'pitch';
 }
 
-/** Which pool his card's line comes from: the wager's own half the time. `state` is how it went for the player. */
+/** Which pool his card's line comes from: the wager's own half the time (a stake wager's, always). `state` is how it went for the player. */
 export function resultKey(state: 'won' | 'lost', kind: WagerId, rnd: () => number = Math.random): GlimPool {
+  // (a stake wager always speaks for itself: the general lines are about money and the tithe)
+  if (WAGERS.find((w) => w.id === kind)?.stakes) return `${state}:${kind}`;
   return rnd() < 0.5 ? `${state}:${kind}` : state;
 }
 

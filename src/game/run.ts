@@ -10,10 +10,11 @@ import { DEBTS, SATCHEL_BY_ID, baseMods } from './satchels';
 import { FORTUNE_BY_ID, FORTUNES, canTarget, fortuneSlots, gainFortune } from './fortunes';
 import { SEAL_IDS, SEALS } from './seals';
 import { CHARTER_BY_ID, charterPool } from './charters';
+import { offerable } from './kit';
 import { TAGS, TAG_BY_ID } from './tags';
 import { CHALLENGE_BY_ID, challengeOf } from './challenges';
 import { rollToss } from './toss';
-import { WAGER_BY_ID, postWager, settleWager, settleWagerOnBurn, wagerMoment, wagerNow, wagerOnOffer, wagerPay, wagerTaken, wagerTithe } from './wagers';
+import { WAGER_BY_ID, postWager, settleWager, takeStake, settleWagerOnBurn, wagerAsk, wagerMoment, wagerNow, wagerOnOffer, wagerPay, wagerTaken, wagerTithe } from './wagers';
 
 export const RUN_VERSION = 3;
 
@@ -85,6 +86,8 @@ export const HOUR_MULT = [1, 1.4, 2];
 // Nights 4-8 were 11, 14, 17, 21, 25 until v0.13.8: late Nights left almost nothing to spend after the tithe.
 export const TITHES = [4, 6, 8, 10, 11, 12, 14, 16];
 export const HOUR_PAY = [3, 4, 6];
+/** A round that ends this far past its debt breaks the scale (main.ts shows it straining, then breaking). */
+export const SCALE_BREAK = 1.6;
 export const BASE_HAND = 5;
 export const BASE_TALLIES = 3;
 export const BASE_BURNS = 2;
@@ -171,7 +174,7 @@ export function newRun(opts: NewRunOptions | string): RunState {
   for (const [suit, rank] of satchel.tiles) run.bag.push(makeTile(run, suit, rank, suit === 'omen' ? 'none' : satchel.enh ?? 'none'));
   for (const id of satchel.trinkets ?? []) run.trinkets.push(makeTrinket(run, id));
   if (satchel.spirit) {
-    const pool = SPIRITS.filter((s) => s.rarity === satchel.spirit!.rarity && !run.locked.includes(s.id));
+    const pool = SPIRITS.filter((s) => s.rarity === satchel.spirit!.rarity && offerable(run, s.id));
     run.bag.push(makeSpiritTile(run, pick(run.rng, pool).id, satchel.spirit.edition ?? 'base'));
   }
   ch?.setup?.(run);
@@ -456,22 +459,31 @@ export function applyTally(run: RunState, res: ScoreResult): void {
     run.target = Math.round((run.target * (1 + compound)) / 1000) * 1000;
     run.log.push(`The Vig compounds: the debt is now ${run.target}`);
   }
-  settleWager(run, res.total);
+  settleWager(run, res.total, res);
   if (run.score >= run.target) {
-    run.reward = computeReward(run);
-    run.phase = 'reward';
+    // Over the Line, riding short of its line: Glim holds the paid round and asks, keep going or stop. Let It Ride:
+    // Glim's offer on the paying Tally holds the round open until it is answered (wagers.ts).
+    if (!wagerAsk(run) && !wagerMoment(run, 'pay')) payRound(run);
   } else if (run.talliesLeft <= 0 || run.hand.length === 0) {
-    // Out of Tallies, or out of tiles (a bag shattered down to nothing): the round is lost.
-    run.phase = 'gameover';
-    run.gameOverReason = run.reckoning ? 'The Moon collected in person.' : run.hour === 2 ? 'The Collector left unpaid. The Moon remembers.' : `${HOUR_NAMES[run.hour]} passed and your ledger came up short.`;
-    run.stats.death = deathCause(run);
-    if (run.talliesLeft > 0) {
-      run.gameOverReason = 'Your bag ran out of tiles.';
-      run.stats.death = `No tiles were left to draw with ${plural(run.talliesLeft, 'Tally', 'Tallies')} to go. ${run.stats.death}`;
-    }
+    // Second Wind: Glim's offer on the Tally that loses the round holds it open until it is answered (wagers.ts).
+    if (!wagerMoment(run, 'short')) loseRound(run);
+  } else {
+    // Top That: after a big Tally that leaves the round unpaid, Glim may bet the next one won't beat it (wagers.ts).
+    wagerMoment(run, 'tally', res.total);
   }
   const h = run.stats.hours[run.stats.hours.length - 1];
   if (h) h.paid = run.score >= run.target;
+}
+
+/** The round is lost (out of Tallies, or out of tiles: a bag shattered down to nothing), and with it the run. */
+export function loseRound(run: RunState): void {
+  run.phase = 'gameover';
+  run.gameOverReason = run.reckoning ? 'The Moon collected in person.' : run.hour === 2 ? 'The Collector left unpaid. The Moon remembers.' : `${HOUR_NAMES[run.hour]} passed and your ledger came up short.`;
+  run.stats.death = deathCause(run);
+  if (run.talliesLeft > 0) {
+    run.gameOverReason = 'Your bag ran out of tiles.';
+    run.stats.death = `No tiles were left to draw with ${plural(run.talliesLeft, 'Tally', 'Tallies')} to go. ${run.stats.death}`;
+  }
 }
 
 /** One-off feats that achievements look for. Called before the Tally is applied. */
@@ -507,6 +519,13 @@ function logTally(run: RunState, res: ScoreResult): void {
   }
 }
 
+/** The round is paid: its receipt is drawn up and the round ends. */
+export function payRound(run: RunState): void {
+  run.reward = computeReward(run);
+  takeStake(run); // a stake wager lost: Glim takes the item now, after it has counted for this round (wagers.ts)
+  run.phase = 'reward';
+}
+
 export function computeReward(run: RunState): Reward {
   const lines: RewardLine[] = [{ label: `${hourName(run)} ${run.reckoning ? 'settled' : 'cleared'}`, amount: HOUR_PAY[run.hour] + run.mods.payAdd }];
   if (run.talliesLeft > 0) lines.push({ label: `Unused Tallies ×${run.talliesLeft}`, amount: run.talliesLeft });
@@ -525,7 +544,8 @@ export function computeReward(run: RunState): Reward {
     if (g) lines.push({ label: def.name, amount: g });
   }
   const bet = wagerNow(run);
-  if (bet?.state === 'won') lines.push({ label: WAGER_BY_ID[bet.id].name, amount: wagerPay(WAGER_BY_ID[bet.id]), wager: true });
+  // A stake wager pays its item, not money: its line on the receipt is drawn from reward.wager (ui/wager.ts).
+  if (bet?.state === 'won' && !WAGER_BY_ID[bet.id].stakes) lines.push({ label: WAGER_BY_ID[bet.id].name, amount: wagerPay(WAGER_BY_ID[bet.id], bet, run), wager: true });
   const total = lines.reduce((a, l) => a + l.amount, 0);
   const reward: Reward = { lines, total, tithe: run.hour === 2 && !run.reckoning ? titheFor(run, run.night) : 0 };
   if (bet?.state === 'won' || bet?.state === 'lost') reward.wager = { ...bet };
@@ -609,7 +629,7 @@ function openShop(run: RunState) {
   run.rerollCost = run.freeRerolls > 0 ? 0 : baseReroll(run);
   if (run.charterNight !== run.night) {
     run.charterNight = run.night;
-    const pool = charterPool(run.charters).filter((c) => !challengeOf(run)?.noCharters?.includes(c.id));
+    const pool = charterPool(run.charters).filter((c) => !challengeOf(run)?.noCharters?.includes(c.id) && offerable(run, c.id));
     run.charterOffer = pool.length ? pick(run.rng, pool).id : null;
   }
   run.eraserUsed = false;
@@ -641,7 +661,7 @@ const TRINKET_WEIGHT = { common: 60, uncommon: 30, rare: 10 };
 const SPIRIT_WEIGHT = { common: 55, uncommon: 30, rare: 12, legendary: 4 };
 
 function rollTrinketOffer(run: RunState, exclude: Set<string>): ShopItem | null {
-  const pool = TRINKETS.filter((t) => !exclude.has(t.id) && !run.locked.includes(t.id));
+  const pool = TRINKETS.filter((t) => !exclude.has(t.id) && offerable(run, t.id));
   if (!pool.length) return null;
   const def = weighted(run.rng, pool, (t) => TRINKET_WEIGHT[t.rarity]);
   exclude.add(def.id);
@@ -650,7 +670,7 @@ function rollTrinketOffer(run: RunState, exclude: Set<string>): ShopItem | null 
 }
 
 function rollSpiritOffer(run: RunState, exclude: Set<string>): ShopItem {
-  const open = SPIRITS.filter((s) => !run.locked.includes(s.id));
+  const open = SPIRITS.filter((s) => offerable(run, s.id));
   const pool = open.filter((s) => !exclude.has(s.id) && (s.rarity !== 'legendary' || run.night >= 3));
   const def = weighted(run.rng, pool.length ? pool : open, (s) => SPIRIT_WEIGHT[s.rarity]);
   exclude.add(def.id);
@@ -892,7 +912,7 @@ function openPack(run: RunState, kind: PackKind, big: boolean): RunState['pack']
   const n = PACKS[kind].options + (big ? 2 : 0);
   const options: PackOption[] = [];
   if (kind === 'fortune') {
-    const pool = FORTUNES.filter((f) => !challengeOf(run)?.noFortunes?.includes(f.id));
+    const pool = FORTUNES.filter((f) => !challengeOf(run)?.noFortunes?.includes(f.id) && offerable(run, f.id));
     for (let i = 0; i < n && pool.length; i++) options.push({ kind, fortuneId: pool.splice(int(run.rng, pool.length), 1)[0].id });
   } else if (kind === 'tile') {
     for (let i = 0; i < n; i++) options.push({ kind, tile: packTile(run) });
@@ -1003,6 +1023,8 @@ export function checkFortune(run: RunState, idx: number, tileIds: number[]): For
   if (run.phase !== 'play' && run.phase !== 'shop') return { ok: false, label: 'Not now' };
   if (wagerOnOffer(run)) return { ok: false, label: 'Answer Glim first' };
   if (f.playOnly && run.phase !== 'play') return { ok: false, label: 'Use while playing' };
+  const why = run.phase === 'play' && f.blocked?.(run);
+  if (why) return { ok: false, label: why };
   if (f.target) {
     if (run.phase === 'shop' && !run.pack?.dealt.length) return { ok: false, label: 'Use while playing' };
     if (!canTarget(f, tileIds.length)) return { ok: false, label: `Select ${f.target.min === f.target.max ? f.target.min : `${f.target.min}–${f.target.max}`} tile${f.target.max > 1 ? 's' : ''}` };

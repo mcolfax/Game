@@ -1,0 +1,327 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Wager items</title>
+<meta name="claude:search" content="An ideas board for a pixel-art night-market roguelike about owing the Moon: ten items (trinkets, a Spirit Tile, a Fortune and a Charter pair) that care about the side bets a three-eyed moon native offers each round, so betting can become a build. A real run of a bot that takes every bet is laid out round by round, and switching items on shows what each would have paid, saved or added. Reviewers vote on each item, choose how the kit unlocks and copy their picks.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,600;9..144,800&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: the game's design-doc voice, wry and exact; Glim keeps the book.
+   IDEA: Glim's ledger of a bettor's run: each round's slip, won or lost, and what a pocketful of kit would have changed.
+   PICTURE: a real bettor's run dealt out Night by Night, with the kit switched on and off beside it.
+   COLOUR: the game's tokens: indigo night, gold for wins and pay, red for stakes lost, violet for Mult, jade for savings.
+   TYPE: Fraunces for words, JetBrains Mono for numbers. LAYOUT: finding and Glim; the run; the ten items by role; rules; unlock; picks. */
+:root{color-scheme:dark;--bg:#0e0c1d;--bg2:#17142c;--panel:#1f1a39;--panel2:#282247;--line:#3b3466;--ink:#efe6d2;--muted:#b0aacb;--gold:#e8b04a;--gold2:#ffd98a;--chips:#4cc7a0;--mult:#c98cf2;--danger:#ff8a70;--k:#06040e}
+:root[data-theme=light],:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:80px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Fraunces,Georgia,serif;overflow-x:clip}
+.band{padding:clamp(28px,4vw,56px) max(5vw,16px)}
+.alt{background:var(--bg2);border-block:2px solid var(--line)}
+.wrap{max-width:1240px;margin:0 auto}
+h1{font-size:clamp(32px,4.6vw,50px);line-height:1.05;margin:0 0 12px;font-weight:800;letter-spacing:-.02em;text-wrap:balance}
+h2{font-size:clamp(26px,3vw,34px);line-height:1.1;margin:0 0 8px;text-wrap:balance}
+h3{font-size:21px;line-height:1.2;margin:0}
+p{margin:0 0 10px}
+.lede{font-size:18px;max-width:68ch}
+.muted{color:var(--muted)}.sm{font-size:14px}
+.num,code{font-family:'JetBrains Mono',ui-monospace,monospace}
+code{font-size:.84em;background:#0008;padding:1px 5px;overflow-wrap:anywhere}
+header.band{background:linear-gradient(#0b0a1f,#141238 70%,var(--bg));border-bottom:2px solid var(--line)}
+.n{background:var(--panel);border:2px solid var(--k);box-shadow:inset 2px 2px 0 #ffffff10,inset -2px -2px 0 #0004,0 4px 0 var(--k)}
+.btn{font:700 14px/1 'JetBrains Mono',monospace;min-height:44px;padding:0 14px;background:var(--gold);color:#1a1530;border:2px solid var(--k);box-shadow:0 4px 0 #8a5a12;cursor:pointer;position:relative;top:0}
+.btn:active{top:4px;box-shadow:none}
+.btn.ghost{background:var(--panel2);color:var(--ink);box-shadow:0 4px 0 var(--k)}
+.btn[aria-pressed=true]{background:var(--chips);color:#06140e;box-shadow:0 4px 0 #1d6b52}
+.btn.sm{min-height:38px;font-size:13px;padding:0 10px}
+.btn:focus-visible,a:focus-visible,textarea:focus-visible{outline:3px solid var(--gold2);outline-offset:3px}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.scroll{display:flex;gap:8px;overflow-x:auto;padding:10px max(5vw,16px);background:var(--bg2);border-bottom:2px solid var(--line);position:relative;z-index:5}
+.scroll a{flex:none;color:var(--ink);text-decoration:none;padding:9px 12px;border:2px solid var(--line);white-space:nowrap;font-size:15px}
+.scroll a:hover{border-color:var(--gold)}
+@media(min-width:900px){.scroll{position:sticky;top:0}}
+img.px{image-rendering:pixelated}
+/* header */
+.top{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:26px;align-items:center}
+.figs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin-top:18px}
+.fig1{padding:12px 14px}.fig1 b{display:block;font:700 clamp(24px,3vw,32px)/1.1 'JetBrains Mono';white-space:nowrap}
+.fig1 span{font-size:14px;color:var(--muted)}
+.glim{display:grid;justify-items:center;gap:10px}
+.glim img{width:min(260px,70%);height:auto}
+.say{padding:12px 16px;font-style:italic;max-width:34ch;position:relative}
+.say::before{content:"";position:absolute;top:-12px;left:50%;border:10px solid transparent;border-bottom-color:var(--k);transform:translateX(-50%)}
+/* the run */
+.runwrap{display:grid;grid-template-columns:minmax(0,1.55fr) minmax(0,1fr);gap:18px;margin-top:16px;align-items:start}
+.ledger{padding:14px}
+.ledger table{width:100%;border-collapse:collapse;table-layout:fixed}
+.ledger th{font:600 13px Fraunces;color:var(--muted);text-align:left;padding:0 4px 6px}
+.ledger th:first-child{width:3.6em}.ledger th:last-child{width:4.6em;text-align:right}
+.ledger td{padding:3px;vertical-align:top}
+.ledger td:first-child{font:700 15px 'JetBrains Mono';color:var(--muted);text-align:center;padding-top:12px}
+.ledger td:last-child{font:700 14px 'JetBrains Mono';color:var(--mult);text-align:right;padding-top:12px;white-space:nowrap}
+.slip{display:block;padding:6px 8px;border:2px solid var(--k);font-size:14px;line-height:1.25;min-height:52px}
+.slip small{display:block;font:700 12px 'JetBrains Mono'}
+.slip em{display:block;font:700 12px 'JetBrains Mono';font-style:normal;color:var(--chips)}
+.slip.won{background:#3a2c10;box-shadow:inset 0 0 0 2px var(--gold);color:#ffe9bd}
+.slip.lost{background:#3a1a1a;box-shadow:inset 0 0 0 2px var(--danger);color:#ffd9cf}
+.slip.wind{background:#2c1d44;box-shadow:inset 0 0 0 2px var(--mult);color:#f0e2ff}
+.slip.idle,.slip.over{background:transparent;border-style:dashed;border-color:var(--line);color:var(--muted)}
+.picker{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:10px}
+.kit{padding:14px;display:grid;gap:10px}
+.kit .chips{display:flex;flex-wrap:wrap;gap:8px}
+.tot{display:grid;gap:6px;font-size:15px}
+.tot div{display:flex;justify-content:space-between;gap:10px;border-bottom:1px solid #ffffff14;padding:3px 0}
+.tot b{font-family:'JetBrains Mono';white-space:nowrap}
+.gold{color:var(--gold2)}.red{color:var(--danger)}.jade{color:var(--chips)}.vio{color:var(--mult)}
+/* items */
+.role{margin-top:28px}.role>p{max-width:70ch}
+.items{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;margin-top:10px}
+.it{padding:16px 18px;display:grid;grid-template-columns:72px minmax(0,1fr);gap:6px 14px;align-content:start}
+.it img{width:64px;height:64px;grid-row:span 2;background:#0006;border:2px solid var(--k)}
+.it .meta{font:700 12px 'JetBrains Mono';color:var(--muted)}
+.it .rule{grid-column:1/-1;font-size:17px;padding:8px 10px;background:#0005;border-left:4px solid var(--gold)}
+.it ul{grid-column:1/-1;margin:0;padding-left:18px;font-size:15px}
+.it li{margin:3px 0}
+.it .vote{grid-column:1/-1;display:flex;gap:8px;flex-wrap:wrap}
+.tag{font:700 12px 'JetBrains Mono';padding:2px 7px;border:2px solid var(--k);background:var(--gold);color:#1a1530;white-space:nowrap}
+table.t{width:100%;border-collapse:collapse;font-size:15px;min-width:640px}
+.t th{font:600 13px Fraunces;color:var(--muted);text-align:left;padding:4px 6px;border-bottom:2px solid var(--line);vertical-align:bottom}
+.t td{padding:6px;border-bottom:1px solid #ffffff12}
+.t td.r,.t th.r{text-align:right;font-family:'JetBrains Mono';white-space:nowrap}
+.t td.hot{color:var(--gold2);font-weight:700}
+.tc{padding:14px;display:grid;gap:8px;align-content:start}
+.tc .ch{display:grid;gap:8px}
+.tc .ch button{text-align:left;line-height:1.3;padding:8px 10px;height:auto;font-family:Fraunces;font-weight:600;font-size:15px}
+.tc .ch button small{display:block;font:500 13px Fraunces;opacity:.85;margin-top:2px}
+.rules{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;list-style:none;padding:0;margin:14px 0 0}
+.rules li{padding:12px 14px}.rules b{display:block}
+.opts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;margin-top:14px}
+.tune{grid-template-columns:repeat(2,minmax(0,1fr))}
+.opt{padding:14px;display:grid;gap:8px;align-content:start}
+.out{white-space:pre-wrap;background:#0008;border:2px solid var(--line);padding:12px;font:14px/1.5 'JetBrains Mono';min-height:120px;margin:10px 0}
+textarea{width:100%;min-height:90px;font:16px Fraunces;background:var(--panel2);color:var(--ink);border:2px solid var(--k);padding:10px}
+@media(max-width:900px){.top,.runwrap{grid-template-columns:minmax(0,1fr)}.glim{grid-row:1}.glim img{width:min(180px,50%)}}
+@media(max-width:700px){.items,.rules,.opts,.figs{grid-template-columns:minmax(0,1fr)}.slip{font-size:13px}}
+@media(prefers-reduced-motion:no-preference){.slip{transition:box-shadow .2s}.slip.flash{animation:fl .5s}@keyframes fl{from{filter:brightness(1.6)}}}
+</style>
+</head>
+<body>
+<header class="band">
+ <div class="wrap top">
+  <div>
+   <p class="muted sm">Debt to the Moon · Glim's wagers · ideas board, round three</p>
+   <h1>Betting already pays. Tune Glim's book first, then give bettors a build.</h1>
+   <p class="lede">Before sizing wager items, the balance bot took every wager Glim offered, over the same seeds as a bot that took none. Taking them all nearly doubles the runs it wins, because most wagers come in far more often than their odds say. Items that pay bettors more would widen that edge. So this board has two parts: a few numbers to tune in Glim's book, then ten items for a bettor, sized for the tuned book. Vote, pick, and copy your picks at the end.</p>
+   <div class="figs" id="figs"></div>
+  </div>
+  <div class="glim"><img class="px" id="glimPic" alt="Glim, the Moon's three-eyed actuary, holding an open book"><p class="say n">"You want my book to pay you? Bring the right pockets. I keep the book either way."</p></div>
+ </div>
+</header>
+<nav class="scroll" aria-label="Sections"><a href="#book">Glim's book today</a><a href="#tune">Tune first</a><a href="#run">A bettor's run</a><a href="#kit">The ten items</a><a href="#rules">Rules the kit keeps</a><a href="#unlock">How it unlocks</a><a href="#picks">Your picks</a></nav>
+
+<section class="band" id="book"><div class="wrap">
+ <h2>Glim's book today: most wagers come in far more often than their odds</h2>
+ <p class="lede">A win pays at the odds and a loss puts $3 on the tithe, so Short ($3) breaks even at 1 win in 2, Fair ($6) at 1 in 3 and Long ($9) at 1 in 4. Anything above that line is money for taking the wager blind. The bot took every one, over 200 runs at each Debt.</p>
+ <div class="n scroll-t" style="padding:10px 14px;overflow-x:auto"><table class="t" id="bookT"></table></div>
+ <p class="muted sm" style="margin-top:8px" id="bookNote"></p>
+</div></section>
+
+<section class="band alt" id="tune"><div class="wrap">
+ <h2>Tune first: make taking a wager a choice again</h2>
+ <p class="lede">One number each, measured with the same bot. The aim: a wager taken blind comes in a little above its odds, so it's worth taking when you can read the round, and a habit of taking everything stops being free money.</p>
+ <div class="opts tune" id="tuneOpts"></div>
+</div></section>
+
+<section class="band" id="run"><div class="wrap">
+ <h2>A bettor's run, with the kit switched on</h2>
+ <p class="lede">A real run of the bot that takes every wager: each round Glim posted in, how it went, and what it paid or cost. Switch items on to see what each would have changed in this run, on its own log. Score items show where they would fire; they don't replay the run.</p>
+ <div class="runwrap">
+  <div class="ledger n">
+   <div class="picker" role="group" aria-label="Choose a run"><button class="btn ghost sm" data-debt="1">Debt 1</button><button class="btn ghost sm" data-debt="3">Debt 3</button><button class="btn ghost sm" id="prev" aria-label="Previous run">◀</button><span class="num sm" id="runName"></span><button class="btn ghost sm" id="next" aria-label="Next run">▶</button></div>
+   <table><thead><tr><th>Night</th><th>Dusk</th><th>Midnight</th><th title="Notched Stick's Mult going into the Night, and Tallies played with a wager riding">Kit</th></tr></thead><tbody id="runBody"></tbody></table>
+   <p class="muted sm" style="margin:8px 0 0">The Collector's round has no wager, and Night 1 has none. Sample runs: the balance bot, Plain Satchel, taking every offer.</p>
+  </div>
+  <div class="kit n">
+   <h3>Your kit</h3>
+   <div class="chips" id="kitChips" role="group" aria-label="Items in the kit"></div>
+   <div class="tot" id="tot"></div>
+  </div>
+ </div>
+</div></section>
+
+<section class="band alt" id="kit"><div class="wrap">
+ <h2>The ten items, by what they do for a bettor</h2>
+ <p class="lede">Each card gives the rule as the game would print it, what it came to over the bot's betting runs, and how it would be built. Numbers are a first guess; the build tunes them with the bot.</p>
+ <div id="roles"></div>
+</div></section>
+
+<section class="band" id="rules"><div class="wrap">
+ <h2>Rules every wager item keeps</h2>
+ <ul class="rules" id="ruleList"></ul>
+</div></section>
+
+<section class="band alt" id="unlock"><div class="wrap">
+ <h2>How the kit unlocks</h2>
+ <p class="lede">Round one parked "a gambler's kit, locked behind a first win". Three ways to do it:</p>
+ <div class="opts" id="opts"></div>
+</div></section>
+
+<section class="band" id="picks"><div class="wrap">
+ <h2>Your picks</h2>
+ <p class="muted">Votes and choices are kept in this browser only. Copy them into the chat when you're done.</p>
+ <label for="notes" class="sm muted">Notes (numbers to change, names, items to merge)</label>
+ <textarea id="notes" placeholder="e.g. Hand Warmer at ×1.25; drop the Jar"></textarea>
+ <pre class="out" id="out" aria-label="Your picks as text"></pre>
+ <div class="row"><button class="btn" id="copy">Copy my picks</button><button class="btn ghost" id="clear">Clear</button><span class="muted sm" id="copied" role="status"></span></div>
+</div></section>
+
+<script>
+{
+const RUNS=/*RUNS*/[{"debt":1,"won":true,"night":8,"hour":2,"bets":[{"id":"coldHands","night":2,"hour":0,"state":"won","pay":3,"stake":0},{"id":"letItRide","night":2,"hour":1,"state":"won","pay":4,"stake":0},{"id":"secondWind","night":3,"hour":0,"state":"waiting","pay":0,"stake":0},{"id":"callYourShot","night":3,"hour":1,"state":"won","pay":6,"stake":0},{"id":"letItRide","night":4,"hour":0,"state":"won","pay":3,"stake":0},{"id":"coldHands","night":4,"hour":1,"state":"won","pay":3,"stake":0},{"id":"coldHands","night":5,"hour":0,"state":"won","pay":3,"stake":0},{"id":"secondWind","night":5,"hour":1,"state":"waiting","pay":0,"stake":0},{"id":"callYourShot","night":6,"hour":0,"state":"won","pay":6,"stake":0},{"id":"secondWind","night":6,"hour":1,"state":"waiting","pay":0,"stake":0},{"id":"coldHands","night":7,"hour":0,"state":"won","pay":3,"stake":0},{"id":"overTheLine","night":7,"hour":1,"state":"won","pay":6,"stake":0},{"id":"coldHands","night":8,"hour":0,"state":"won","pay":3,"stake":0},{"id":"topThat","night":8,"hour":1,"state":"waiting","pay":0,"stake":0}],"ridden":[0,2,1,4,1,1,2,1]},{"debt":1,"won":false,"night":6,"hour":2,"bets":[{"id":"callYourShot","night":2,"hour":0,"state":"lost","pay":0,"stake":3},{"id":"coldHands","night":2,"hour":1,"state":"won","pay":3,"stake":0},{"id":"letItRide","night":3,"hour":0,"state":"waiting","pay":0,"stake":0},{"id":"coldHands","night":3,"hour":1,"state":"won","pay":3,"stake":0},{"id":"coldHands","night":4,"hour":0,"state":"won","pay":3,"stake":0},{"id":"secondWind","night":4,"hour":1,"state":"waiting","pay":0,"stake":0},{"id":"coldHands","night":5,"hour":0,"state":"won","pay":3,"stake":0},{"id":"secondWind","night":5,"hour":1,"state":"waiting","pay":0,"stake":0},{"id":"callYourShot","night":6,"hour":0,"state":"won","pay":6,"stake":0},{"id":"topThat","night":6,"hour":1,"state":"lost","pay":0,"stake":3}],"ridden":[0,2,2,3,1,2]},{"debt":1,"won":true,"night":8,"hour":2,"bets":[{"id":"callYourShot","night":2,"hour":0,"state":"won","pay":6,"stake":0},{"id":"letItRide","night":2,"hour":1,"state":"won","pay":4,"stake":0},{"id":"coldHands","night":3,"hour":0,"state":"won","pay":3,"stake":0},{"id":"letItRide","night":3,"hour":1,"state":"won","pay":4,"stake":0},{"id":"letItRide","night":4,"hour":0,"state":"won","pay":3,"stake":0},{"id":"secondWind","night":4,"hour":1,"state":"waiting","pay":0,"stake":0},{"id":"coldHands","night":5,"hour":0,"state":"won","pay":3,"stake":0},{"id":"callYourShot","night":5,"hour":1,"state":"won","pay":6,"stake":0},{"id":"oneAndDone","night":6,"hour":0,"state":"won","pay":9,"stake":0},{"id":"letItRide","night":6,"hour":1,"state":"won","pay":4,"stake":0},{"id":"oneAndDone","night":7,"hour":0,"state":"won","pay":9,"stake":0},{"id":"secondWind","night":7,"hour":1,"state":"waiting","pay":0,"stake":0},{"id":"callYourShot","night":8,"hour":0,"state":"won","pay":6,"stake":0},{"id":"coldHands","night":8,"hour":1,"state":"won","pay":3,"stake":0}],"ridden":[0,2,2,1,2,2,1,2]},{"debt":1,"won":false,"night":8,"hour":2,"bets":[{"id":"oneAndDone","night":2,"hour":0,"state":"won","pay":9,"stake":0},{"id":"callYourShot","night":2,"hour":1,"state":"won","pay":6,"stake":0},{"id":"secondWind","night":3,"hour":0,"state":"waiting","pay":0,"stake":0},{"id":"callYourShot","night":3,"hour":1,"state":"lost","pay":0,"stake":3},{"id":"letItRide","night":4,"hour":0,"state":"lost","pay":0,"stake":3},{"id":"overTheLine","night":4,"hour":1,"state":"won","pay":6,"stake":0},{"id":"coldHands","night":5,"hour":0,"state":"won","pay":3,"stake":0},{"id":"secondWind","night":5,"hour":1,"state":"waiting","pay":0,"stake":0},{"id":"oneAndDone","night":6,"hour":0,"state":"won","pay":9,"stake":0},{"id":"topThat","night":6,"hour":1,"state":"waiting","pay":0,"stake":0},{"id":"coldHands","night":7,"hour":0,"state":"won","pay":3,"stake":0},{"id":"letItRide","night":7,"hour":1,"state":"won","pay":4,"stake":0},{"id":"coldHands","night":8,"hour":0,"state":"won","pay":3,"stake":0},{"id":"topThat","night":8,"hour":1,"state":"waiting","pay":0,"stake":0}],"ridden":[0,2,1,4,1,1,2,1]},{"debt":1,"won":true,"night":8,"hour":2,"bets":[{"id":"coldHands","night":2,"hour":0,"state":"won","pay":3,"stake":0},{"id":"letItRide","night":2,"hour":1,"state":"won","pay":4,"stake":0},{"id":"oneAndDone","night":3,"hour":0,"state":"won","pay":9,"stake":0},{"id":"secondWind","night":3,"hour":1,"state":"waiting","pay":0,"stake":0},{"id":"overTheLine","night":4,"hour":0,"state":"won","pay":6,"stake":0},{"id":"secondWind","night":4,"hour":1,"state":"waiting","pay":0,"stake":0},{"id":"topThat","night":5,"hour":0,"state":"waiting","pay":0,"stake":0},{"id":"letItRide","night":5,"hour":1,"state":"won","pay":4,"stake":0},{"id":"overTheLine","night":6,"hour":0,"state":"won","pay":6,"stake":0},{"id":"letItRide","night":6,"hour":1,"state":"won","pay":4,"stake":0},{"id":"overTheLine","night":7,"hour":0,"state":"won","pay":6,"stake":0},{"id":"coldHands","night":7,"hour":1,"state":"won","pay":3,"stake":0},{"id":"topThat","night":8,"hour":0,"state":"waiting","pay":0,"stake":0},{"id":"oneAndDone","night":8,"hour":1,"state":"lost","pay":0,"stake":3}],"ridden":[0,3,1,3,1,3,4,1]},{"debt":1,"won":false,"night":5,"hour":2,"bets":[{"id":"coldHands","night":2,"hour":0,"state":"won","pay":3,"stake":0},{"id":"letItRide","night":2,"hour":1,"state":"won","pay":4,"stake":0},{"id":"oneAndDone","night":3,"hour":0,"state":"won","pay":9,"stake":0},{"id":"secondWind","night":3,"hour":1,"state":"waiting","pay":0,"stake":0},{"id":"secondWind","night":4,"hour":0,"state":"waiting","pay":0,"stake":0},{"id":"coldHands","night":4,"hour":1,"state":"won","pay":3,"stake":0},{"id":"coldHands","night":5,"hour":0,"state":"won","pay":3,"stake":0},{"id":"oneAndDone","night":5,"hour":1,"state":"lost","pay":0,"stake":3}],"ridden":[0,2,1,2,3]},{"debt":1,"won":true,"night":8,"hour":2,"bets":[{"id":"coldHands","night":2,"hour":0,"state":"won","pay":3,"stake":0},{"id":"secondWind","night":2,"hour":1,"state":"waiting","pay":0,"stake":0},{"id":"coldHands","night":3,"hour":0,"state":"won","pay":3,"stake":0},{"id":"oneAndDone","night":3,"hour":1,"state":"won","pay":9,"stake":0},{"id":"overTheLine","night":4,"hour":0,"state":"won","pay":6,"stake":0},{"id":"callYourShot","night":4,"hour":1,"state":"won","pay":6,"stake":0},{"id":"topThat","night":5,"hour":0,"state":"won","pay":6,"stake":0},{"id":"letItRide","night":5,"hour":1,"state":"won","pay":4,"stake":0},{"id":"letItRide","night":6,"hour":0,"state":"won","pay":3,"stake":0},{"id":"callYourShot","night":6,"hour":1,"state":"won","pay":6,"stake":0},{"id":"letItRide","night":7,"hour":0,"state":"won","pay":3,"stake":0},{"id":"coldHands","night":7,"hour":1,"state":"won","pay":3,"stake":0},{"id":"letItRide","night":8,"hour":0,"state":"lost","pay":0,"stake":3},{"id":"topThat","night":8,"hour":1,"state":"waiting","pay":0,"stake":0}],"ridden":[0,1,3,3,2,2,3,1]},{"debt":1,"won":false,"night":5,"hour":0,"bets":[{"id":"letItRide","night":2,"hour":0,"state":"won","pay":3,"stake":0},{"id":"callYourShot","night":2,"hour":1,"state":"won","pay":6,"stake":0},{"id":"callYourShot","night":3,"hour":0,"state":"won","pay":6,"stake":0},{"id":"secondWind","night":3,"hour":1,"state":"waiting","pay":0,"stake":0},{"id":"overTheLine","night":4,"hour":0,"state":"lost","pay":0,"stake":3},{"id":"secondWind","night":4,"hour":1,"state":"lost","pay":0,"stake":3},{"id":"overTheLine","night":5,"hour":0,"state":"lost","pay":0,"stake":3}],"ridden":[0,2,1,3,3]},{"debt":1,"won":true,"night":8,"hour":2,"bets":[{"id":"letItRide","night":2,"hour":0,"state":"won","pay":3,"stake":0},{"id":"coldHands","night":2,"hour":1,"state":"won","pay":3,"stake":0},{"id":"coldHands","night":3,"hour":0,"state":"won","pay":3,"stake":0},{"id":"oneAndDone","night":3,"hour":1,"state":"lost","pay":0,"stake":3},{"id":"callYourShot","night":4,"hour":0,"state":"won","pay":6,"stake":0},{"id":"secondWind","night":4,"hour":1,"state":"waiting","pay":0,"stake":0},{"id":"oneAndDone","night":5,"hour":0,"state":"lost","pay":0,"stake":3},{"id":"topThat","night":5,"hour":1,"state":"waiting","pay":0,"stake":0},{"id":"topThat","night":6,"hour":0,"state":"waiting","pay":0,"stake":0},{"id":"letItRide","night":6,"hour":1,"state":"won","pay":4,"stake":0},{"id":"topThat","night":7,"hour":0,"state":"waiting","pay":0,"stake":0},{"id":"overTheLine","night":7,"hour":1,"state":"lost","pay":0,"stake":3},{"id":"letItRide","night":8,"hour":0,"state":"won","pay":3,"stake":0},{"id":"topThat","night":8,"hour":1,"state":"lost","pay":0,"stake":3}],"ridden":[0,2,3,1,1,1,3,2]},{"debt":1,"won":false,"night":6,"hour":2,"bets":[{"id":"letItRide","night":2,"hour":0,"state":"won","pay":3,"stake":0},{"id":"coldHands","night":2,"hour":1,"state":"won","pay":3,"stake":0},{"id":"secondWind","night":3,"hour":0,"state":"waiting","pay":0,"stake":0},{"id":"letItRide","night":3,"hour":1,"state":"waiting","pay":0,"stake":0},{"id":"secondWind","night":4,"hour":0,"state":"waiting","pay":0,"stake":0},{"id":"letItRide","night":4,"hour":1,"state":"waiting","pay":0,"stake":0},{"id":"overTheLine","night":5,"hour":0,"state":"lost","pay":0,"stake":3},{"id":"oneAndDone","night":5,"hour":1,"state":"lost","pay":0,"stake":3},{"id":"oneAndDone","night":6,"hour":0,"state":"lost","pay":0,"stake":3},{"id":"topThat","night":6,"hour":1,"state":"lost","pay":0,"stake":3}],"ridden":[0,3,0,0,4,2]},{"debt":3,"won":true,"night":8,"hour":2,"bets":[{"id":"callYourShot","night":2,"hour":0,"state":"won","pay":6,"stake":0},{"id":"coldHands","night":2,"hour":1,"state":"won","pay":3,"stake":0},{"id":"coldHands","night":3,"hour":0,"state":"won","pay":3,"stake":0},{"id":"callYourShot","night":3,"hour":1,"state":"won","pay":6,"stake":0},{"id":"coldHands","night":4,"hour":0,"state":"won","pay":3,"stake":0},{"id":"callYourShot","night":4,"hour":1,"state":"won","pay":6,"stake":0},{"id":"letItRide","night":5,"hour":0,"state":"won","pay":3,"stake":0},{"id":"overTheLine","night":5,"hour":1,"state":"won","pay":6,"stake":0},{"id":"overTheLine","night":6,"hour":0,"state":"lost","pay":0,"stake":3},{"id":"oneAndDone","night":6,"hour":1,"state":"lost","pay":0,"stake":3},{"id":"letItRide","night":7,"hour":0,"state":"won","pay":3,"stake":0},{"id":"callYourShot","night":7,"hour":1,"state":"won","pay":6,"stake":0},{"id":"oneAndDone","night":8,"hour":0,"state":"lost","pay":0,"stake":3},{"id":"coldHands","night":8,"hour":1,"state":"won","pay":3,"stake":0}],"ridden":[0,2,2,2,3,4,2,2]},{"debt":3,"won":false,"night":6,"hour":2,"bets":[{"id":"oneAndDone","night":2,"hour":0,"state":"lost","pay":0,"stake":3},{"id":"secondWind","night":2,"hour":1,"state":"waiting","pay":0,"stake":0},{"id":"coldHands","night":3,"hour":0,"state":"won","pay":3,"stake":0},{"id":"letItRide","night":3,"hour":1,"state":"lost","pay":0,"stake":4},{"id":"secondWind","night":4,"hour":0,"state":"waiting","pay":0,"stake":0},{"id":"oneAndDone","night":4,"hour":1,"state":"lost","pay":0,"stake":3},{"id":"oneAndDone","night":5,"hour":0,"state":"lost","pay":0,"stake":3},{"id":"topThat","night":5,"hour":1,"state":"waiting","pay":0,"stake":0},{"id":"topThat","night":6,"hour":0,"state":"won","pay":6,"stake":0},{"id":"coldHands","night":6,"hour":1,"state":"won","pay":3,"stake":0}],"ridden":[0,1,3,1,1,4]},{"debt":3,"won":true,"night":8,"hour":2,"bets":[{"id":"oneAndDone","night":2,"hour":0,"state":"lost","pay":0,"stake":3},{"id":"callYourShot","night":2,"hour":1,"state":"won","pay":6,"stake":0},{"id":"letItRide","night":3,"hour":0,"state":"won","pay":3,"stake":0},{"id":"coldHands","night":3,"hour":1,"state":"won","pay":3,"stake":0},{"id":"letItRide","night":4,"hour":0,"state":"won","pay":3,"stake":0},{"id":"callYourShot","night":4,"hour":1,"state":"won","pay":6,"stake":0},{"id":"callYourShot","night":5,"hour":0,"state":"won","pay":6,"stake":0},{"id":"overTheLine","night":5,"hour":1,"state":"won","pay":6,"stake":0},{"id":"callYourShot","night":6,"hour":0,"state":"won","pay":6,"stake":0},{"id":"letItRide","night":6,"hour":1,"state":"won","pay":4,"stake":0},{"id":"oneAndDone","night":7,"hour":0,"state":"won","pay":9,"stake":0},{"id":"letItRide","night":7,"hour":1,"state":"won","pay":4,"stake":0},{"id":"coldHands","night":8,"hour":0,"state":"won","pay":3,"stake":0},{"id":"callYourShot","night":8,"hour":1,"state":"won","pay":6,"stake":0}],"ridden":[0,2,4,2,4,2,2,2]},{"debt":3,"won":false,"night":4,"hour":2,"bets":[{"id":"oneAndDone","night":2,"hour":0,"state":"won","pay":9,"stake":0},{"id":"secondWind","night":2,"hour":1,"state":"waiting","pay":0,"stake":0},{"id":"secondWind","night":3,"hour":0,"state":"waiting","pay":0,"stake":0},{"id":"callYourShot","night":3,"hour":1,"state":"won","pay":6,"stake":0},{"id":"overTheLine","night":4,"hour":0,"state":"lost","pay":0,"stake":3},{"id":"oneAndDone","night":4,"hour":1,"state":"lost","pay":0,"stake":3}],"ridden":[0,1,1,4]},{"debt":3,"won":true,"night":8,"hour":2,"bets":[{"id":"oneAndDone","night":2,"hour":0,"state":"won","pay":9,"stake":0},{"id":"letItRide","night":2,"hour":1,"state":"won","pay":4,"stake":0},{"id":"oneAndDone","night":3,"hour":0,"state":"won","pay":9,"stake":0},{"id":"letItRide","night":3,"hour":1,"state":"won","pay":4,"stake":0},{"id":"callYourShot","night":4,"hour":0,"state":"won","pay":6,"stake":0},{"id":"secondWind","night":4,"hour":1,"state":"waiting","pay":0,"stake":0},{"id":"topThat","night":5,"hour":0,"state":"waiting","pay":0,"stake":0},{"id":"letItRide","night":5,"hour":1,"state":"won","pay":4,"stake":0},{"id":"topThat","night":6,"hour":0,"state":"waiting","pay":0,"stake":0},{"id":"overTheLine","night":6,"hour":1,"state":"won","pay":6,"stake":0},{"id":"oneAndDone","night":7,"hour":0,"state":"won","pay":9,"stake":0},{"id":"callYourShot","night":7,"hour":1,"state":"won","pay":6,"stake":0},{"id":"coldHands","night":8,"hour":0,"state":"won","pay":3,"stake":0},{"id":"overTheLine","night":8,"hour":1,"state":"lost","pay":0,"stake":3}],"ridden":[0,2,2,1,1,3,2,5]},{"debt":3,"won":false,"night":5,"hour":2,"bets":[{"id":"letItRide","night":2,"hour":0,"state":"won","pay":3,"stake":0},{"id":"callYourShot","night":2,"hour":1,"state":"won","pay":6,"stake":0},{"id":"secondWind","night":3,"hour":0,"state":"waiting","pay":0,"stake":0},{"id":"oneAndDone","night":3,"hour":1,"state":"lost","pay":0,"stake":3},{"id":"letItRide","night":4,"hour":0,"state":"won","pay":3,"stake":0},{"id":"callYourShot","night":4,"hour":1,"state":"won","pay":6,"stake":0},{"id":"overTheLine","night":5,"hour":0,"state":"lost","pay":0,"stake":3},{"id":"secondWind","night":5,"hour":1,"state":"waiting","pay":0,"stake":0}],"ridden":[0,2,1,2,3]},{"debt":3,"won":true,"night":8,"hour":2,"bets":[{"id":"coldHands","night":2,"hour":0,"state":"won","pay":3,"stake":0},{"id":"letItRide","night":2,"hour":1,"state":"won","pay":4,"stake":0},{"id":"oneAndDone","night":3,"hour":0,"state":"won","pay":9,"stake":0},{"id":"letItRide","night":3,"hour":1,"state":"won","pay":4,"stake":0},{"id":"callYourShot","night":4,"hour":0,"state":"won","pay":6,"stake":0},{"id":"oneAndDone","night":4,"hour":1,"state":"won","pay":9,"stake":0},{"id":"oneAndDone","night":5,"hour":0,"state":"won","pay":9,"stake":0},{"id":"callYourShot","night":5,"hour":1,"state":"won","pay":6,"stake":0},{"id":"topThat","night":6,"hour":0,"state":"waiting","pay":0,"stake":0},{"id":"secondWind","night":6,"hour":1,"state":"waiting","pay":0,"stake":0},{"id":"topThat","night":7,"hour":0,"state":"waiting","pay":0,"stake":0},{"id":"overTheLine","night":7,"hour":1,"state":"won","pay":6,"stake":0},{"id":"letItRide","night":8,"hour":0,"state":"won","pay":3,"stake":0},{"id":"topThat","night":8,"hour":1,"state":"waiting","pay":0,"stake":0}],"ridden":[0,2,2,2,2,0,1,1]},{"debt":3,"won":false,"night":8,"hour":2,"bets":[{"id":"secondWind","night":2,"hour":0,"state":"waiting","pay":0,"stake":0},{"id":"coldHands","night":2,"hour":1,"state":"won","pay":3,"stake":0},{"id":"coldHands","night":3,"hour":0,"state":"won","pay":3,"stake":0},{"id":"oneAndDone","night":3,"hour":1,"state":"lost","pay":0,"stake":3},{"id":"callYourShot","night":4,"hour":0,"state":"won","pay":6,"stake":0},{"id":"letItRide","night":4,"hour":1,"state":"won","pay":4,"stake":0},{"id":"oneAndDone","night":5,"hour":0,"state":"lost","pay":0,"stake":3},{"id":"coldHands","night":5,"hour":1,"state":"won","pay":3,"stake":0},{"id":"overTheLine","night":6,"hour":0,"state":"won","pay":6,"stake":0},{"id":"secondWind","night":6,"hour":1,"state":"waiting","pay":0,"stake":0},{"id":"topThat","night":7,"hour":0,"state":"waiting","pay":0,"stake":0},{"id":"oneAndDone","night":7,"hour":1,"state":"won","pay":9,"stake":0},{"id":"callYourShot","night":8,"hour":0,"state":"won","pay":6,"stake":0},{"id":"oneAndDone","night":8,"hour":1,"state":"lost","pay":0,"stake":3}],"ridden":[0,2,2,2,3,2,1,2]},{"debt":3,"won":true,"night":8,"hour":2,"bets":[{"id":"letItRide","night":2,"hour":0,"state":"won","pay":3,"stake":0},{"id":"coldHands","night":2,"hour":1,"state":"won","pay":3,"stake":0},{"id":"secondWind","night":3,"hour":0,"state":"waiting","pay":0,"stake":0},{"id":"oneAndDone","night":3,"hour":1,"state":"won","pay":9,"stake":0},{"id":"secondWind","night":4,"hour":0,"state":"waiting","pay":0,"stake":0},{"id":"coldHands","night":4,"hour":1,"state":"won","pay":3,"stake":0},{"id":"secondWind","night":5,"hour":0,"state":"waiting","pay":0,"stake":0},{"id":"callYourShot","night":5,"hour":1,"state":"won","pay":6,"stake":0},{"id":"topThat","night":6,"hour":0,"state":"won","pay":6,"stake":0},{"id":"letItRide","night":6,"hour":1,"state":"won","pay":4,"stake":0},{"id":"callYourShot","night":7,"hour":0,"state":"won","pay":6,"stake":0},{"id":"secondWind","night":7,"hour":1,"state":"waiting","pay":0,"stake":0},{"id":"letItRide","night":8,"hour":0,"state":"lost","pay":0,"stake":3},{"id":"oneAndDone","night":8,"hour":1,"state":"lost","pay":0,"stake":3}],"ridden":[0,3,1,2,1,2,1,2]},{"debt":3,"won":false,"night":4,"hour":2,"bets":[{"id":"letItRide","night":2,"hour":0,"state":"won","pay":3,"stake":0},{"id":"secondWind","night":2,"hour":1,"state":"waiting","pay":0,"stake":0},{"id":"letItRide","night":3,"hour":0,"state":"won","pay":3,"stake":0},{"id":"oneAndDone","night":3,"hour":1,"state":"lost","pay":0,"stake":3},{"id":"letItRide","night":4,"hour":0,"state":"won","pay":3,"stake":0},{"id":"oneAndDone","night":4,"hour":1,"state":"lost","pay":0,"stake":3}],"ridden":[0,1,2,2]}]/*/RUNS*/;
+const NUM=/*NUM*/{"figs":[["30% → 57%","Debt 1 runs won: taking no wagers, then taking every one"],["11% → 24%","Debt 3 runs won, the same way"],["99%","Call Your Shot won by the bot, at Fair odds that break even at 33%"]],"book":[["One and Done","Long, $9","25%","56%","51%","39%","+$3.12"],["Cold Hands","Short, $3","50%","97%","99%","98%","+$2.94"],["Call Your Shot","Fair, $6","33%","99%","100%","99%","+$5.97"],["Let It Ride","Short, the round's pay","50%","83%","78%","73%","+$1.96"],["Over the Line","Fair, $6","33%","63%","67%","37%","+$3.03"],["Top That","Fair, $6","33%","50%","45%","23%","+$1.05"]],"bookNote":"Gold figures mark a wager won 15 or more points above where it breaks even. On Debt 1 the bot took 9.9 wagers a run and won 7.9: $40 paid against $6 lost, $34 a run to the good, and gold to spend that a bot taking none never has. Cold Hands is free to this bot because it seldom Burns; a player who Burns to dig for patterns pays for it, so it stays as it is. Second Wind is bought, not bet, and came up in 2% of the rounds that posted it. Over the Line was played to the line every time. Let It Ride's value takes the round's pay as $3.50.","tune":[{"id":"cys","name":"Call Your Shot","now":"Today: offered at the fifth tile, the bar 1.5× what the Loom shows; won 99%. The full Loom scores a median 12× what five tiles show, so no multiple fixes it: even 5× is won 87% of the time.","opts":[["A","Offer it at the eighth tile, bar 2×","With one cell left, Glim bets your last tile can't double what the Loom shows: beaten 31–39% (Debts 1 and 3), about even at Fair odds. The bet reads \"double it\".",true],["B","Offer it at the eighth tile, bar 1.75×","Beaten 51–54%: still worth taking blind (about +$1.70 a take).",false],["C","Offer it at the seventh tile, bar 3×","Two cells left: beaten 50% of the time (Debt 1).",false],["D","Keep it as it is","Free money for anyone who takes it.",false]]},{"id":"oad","name":"One and Done","now":"Today: Long odds ($9), won 51–56% on Debts 1 and 3: most often on the early Nights, and still about half the time from Night 4 on.","opts":[["A","Fair odds ($6)","A blind take is worth about +$1.60 on Debt 3, rather than +$3.10.",true],["B","Short odds ($3)","A blind take is worth nothing: take it only with a hand you trust (or a Peeking Glass).",false],["C","Keep Long odds","",false]]},{"id":"otl","name":"Over the Line","now":"Today: the line is 2.5× the debt, from Night 4: reached 52–57% by a player taking no other wagers, 63–67% by a bettor with more to spend.","opts":[["A","Line at 3× the debt","Reached 39–44% (Debts 3 and 1): just above Fair odds' 33%.",true],["B","Line at 3.5× the debt","Reached 29–36%: about even.",false],["C","Keep 2.5×","",false]]},{"id":"lir","name":"Let It Ride","now":"Today: the spare Tally must score half the debt: cleared 75–77% of the time.","opts":[["A","Three-quarters of the debt","Cleared 51–56% (Debts 3 and 1): double or nothing at about a coin flip.",true],["B","The whole debt","Cleared 35–42%: below even, a bet for a hand that's running hot.",false],["C","Keep half the debt","",false]]}],"rules":[["Only when Glim is about","With Glim's offers off in Settings, in a tutorial or a practice fight, no wager item turns up: not in the market, in packs or at the Charter stall."],["Bets, not buys","Second Wind is bought, not bet: items that count wins or waive losses skip it."],["The seed still posts","No item changes which wager Glim posts or when. Spare Slip's swap draws from its own seed stream, so a reload swaps the same way."],["They act on the slip's moments","Taken (riding), won (stamped) and lost (MISSED): each item glints at the moment the slip already shows, with the shake trinkets give when they fire."],["Let It Ride stakes the round's pay","A loss that costs nothing keeps the round's pay; +$2 on a win adds to it."],["The kit acts before the Toss","Glim's Toss doubles or waives whatever lost stakes the kit left on tonight's tithe."]]}/*/NUM*/;
+const GLIM='data:image/webp;base64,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';
+const $=(s,r=document)=>r.querySelector(s),$$=(s,r=document)=>[...r.querySelectorAll(s)];
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const NAMES={oneAndDone:'One and Done',coldHands:'Cold Hands',callYourShot:'Call Your Shot',letItRide:'Let It Ride',secondWind:'Second Wind',overTheLine:'Over the Line',topThat:'Top That'};
+const BEFORE=['oneAndDone','coldHands','overTheLine'];
+
+/* ---------- pixel icons ---------- */
+const INK='#1a1530';
+const grid=(W,H)=>Array.from({length:H},()=>Array(W).fill(null));
+function outline(g){const o=g.map(r=>r.slice());for(let y=0;y<g.length;y++)for(let x=0;x<g[0].length;x++){if(g[y][x])continue;if([[1,0],[-1,0],[0,1],[0,-1]].some(([dx,dy])=>g[y+dy]&&g[y+dy][x+dx]))o[y][x]=INK}return o}
+function url(g){const c=document.createElement('canvas');c.width=g[0].length;c.height=g.length;const x=c.getContext('2d');g.forEach((row,y)=>row.forEach((k,i)=>{if(!k)return;x.fillStyle=k;x.fillRect(i,y,1,1)}));return c.toDataURL()}
+function P(g){const H=g.length,W=g[0].length;const set=(x,y,c)=>{if(x>=0&&y>=0&&x<W&&y<H)g[y][x]=c};
+ return{set,rect:(a,b,c,d,k)=>{for(let y=b;y<=d;y++)for(let x=a;x<=c;x++)set(x,y,typeof k==='function'?k(x,y):k)},
+  ell:(cx,cy,rx,ry,k)=>{for(let y=0;y<H;y++)for(let x=0;x<W;x++){const dx=(x+.5-cx)/rx,dy=(y+.5-cy)/ry;if(dx*dx+dy*dy<=1)g[y][x]=typeof k==='function'?k(x,y,dx,dy):k}}}}
+function icon(fn){const g=grid(18,18);fn(P(g));return url(outline(g))}
+const coin=(p,cx,cy,r)=>{p.ell(cx,cy,r,r,(x,y)=>x+y<cx+cy-1?'#ffd98a':x+y>cx+cy+2?'#b47a12':'#e8b04a');p.ell(cx,cy,r*.45,r*.45,'#b47a12')};
+const paper=(p,a,b,c,d)=>{p.rect(a,b,c,d,(x,y)=>y===b?'#fffaf0':'#efe1c2');p.rect(a+2,b+3,c-2,b+3,'#b0a080');p.rect(a+2,b+5,c-3,b+5,'#b0a080')};
+const ICONS={
+ stick:p=>{for(let i=0;i<14;i++)p.rect(2+i,14-i,3+i,15-i,i%3===1?'#6b4a2a':'#a8784a');[4,7,10].forEach(i=>p.set(3+i,13-i,'#3a2414'))},
+ warmer:p=>{p.ell(9,11,6.5,5.5,(x,y)=>y<9?'#d06a3a':'#8a3a22');p.rect(4,5,14,6,'#5a3a30');p.ell(7,9,1.4,1.4,'#ffd98a');p.ell(11,10,1.6,1.6,'#ffb050');p.rect(8,2,9,4,'#ff8a40')},
+ iou:p=>{paper(p,3,2,14,15);p.ell(11,12,2.6,2.6,'#c0392b');p.set(10,11,'#ff8a70')},
+ jar:p=>{p.rect(4,5,13,16,(x,y)=>x<6?'#cfe8f0':'#9cc6d6');p.rect(5,2,12,4,'#7a5a3a');coin(p,7,13,2.3);coin(p,11,12,2.3);coin(p,9,9,2.3)},
+ slip:p=>{paper(p,3,2,14,15);for(let i=0;i<4;i++)p.rect(14-i,2,14,2+i-0,'#0e0c1d');p.rect(11,2,11,5,'#d8c8a0');coin(p,8,12,3)},
+ book:p=>{p.rect(2,4,15,15,'#5a2a6a');p.rect(3,5,14,14,'#7a3a8a');p.rect(8,4,9,15,'#3a1a4a');[5,9,13].forEach(x=>p.ell(x>9?x-1:x+1,9,1.3,1.3,'#ffd98a'))},
+ coin:p=>{coin(p,9,9,7.2);p.rect(12,3,13,6,'#0e0c1d')},
+ glass:p=>{p.ell(8,8,5.6,5.6,'#4a3d38');p.ell(8,8,4.2,4.2,(x,y)=>x+y<14?'#dff0ff':'#8fb8e8');for(let i=0;i<5;i++)p.rect(11+i,11+i,12+i,12+i,'#6b5a52')},
+ spare:p=>{paper(p,2,4,11,16);paper(p,6,1,15,13)},
+ runner:p=>{p.rect(2,2,15,15,'#e9dcc0');p.rect(2,2,15,2,'#fffaf0');p.ell(9,10,3.4,4,'#7a3a2a');p.ell(9,5.2,2.2,2.2,'#e8b088');paper(p,11,8,15,13)},
+};
+
+/* ---------- items ---------- */
+const ROLES=[
+ ['grow','Wins grow your score','The cleanest build: every wager won is Mult that stays for the rest of the run.'],
+ ['now','Betting makes you score now','Taking a wager makes the round easier, not harder. This is the piece that turns "should I bet?" into "of course I bet".'],
+ ['soft','Losses sting less','Once the book is tuned, a bettor loses more often. These take the edge off, so a bad Night of bets doesn\'t end the run at dawn.'],
+ ['pay','Wins pay more','Plain economy. Overlapping on purpose: pick one shape or the other.'],
+ ['pick','Choose your bets','Control rather than power: fewer blind bets, more of the kind you want.'],
+];
+const ITEMS=/*ITEMS*/[{"id":"stick","role":"grow","rec":true,"name":"Notched Stick","kind":"Trinket","price":"uncommon · $6","rule":"Gains +2 Mult for good for every wager you win.","run":"Today a bettor wins 7.9 wagers a run on Debt 1 (6.5 on Debt 3): +11 Mult by Night 6's market and +16 by the last Night. After the tuning above, about 6 wins, so about +12.","why":"The plainest build-around: it turns a habit into a number that only goes up, like the trinket that gains Mult for good on 6-line Tallies.","code":"A new trinket hook, <code>onWager(run, t, 'won' | 'lost')</code>, called when a wager is decided; <code>t.n</code> counts wins and <code>onEnd</code> adds 2 × <code>t.n</code> Mult."},{"id":"warmer","role":"now","rec":true,"name":"Hand Warmer","kind":"Trinket","price":"uncommon · $6","rule":"×1.5 Mult on any Tally you play while a wager rides.","run":"13.6 Tallies a run ride a wager on Debt 1 (11.1 on Debt 3): each Call Your Shot, Top That and Let It Ride Tally, a One and Done round's first, and every Tally of an Over the Line or Cold Hands round.","why":"It makes the bet help win itself: taking Call Your Shot or Over the Line raises the score that decides it. The one item that changes whether you take a wager, not just what it pays.","code":"<code>onEnd</code>: ×1.5 when <code>wagerNow(run)</code> is <code>'taken'</code>. The slip glints as it fires."},{"id":"runner","role":"now","rec":false,"name":"The Slip Runner","kind":"Spirit Tile","price":"uncommon","rule":"While a wager rides: ×1.25 Mult each time it scores (level 2: ×1.5; level 3: ×2).","run":"Rides the same 11 to 14 Tallies a run as the Hand Warmer, but pays for each line it scores in: three lines at ×1.25 is ×1.95.","why":"The same idea for a player who builds on the Loom rather than the trinket row: a runner who carries Glim's slips between the stalls.","code":"A Spirit whose <code>onScored</code> checks <code>wagerNow(run)</code>; new art in the Spirit set."},{"id":"iou","role":"soft","rec":true,"name":"Folded IOU","kind":"Trinket","price":"uncommon · $5","rule":"The first bet you lose each Night costs nothing.","run":"Saves $5.30 a run on Debt 1 today ($4.63 on Debt 3): a bettor loses on 1.8 Nights a run. Worth more after tuning, when wagers are lost more often.","why":"Lets a bettor take the Long and Fair wagers without the tithe biting. Glim's Toss still doubles whatever stakes are left.","code":"<code>resetEachNight</code>; the wager engine asks owned trinkets for a waiver before a stake goes on the tithe. The receipt line reads \"Folded IOU: $0\"."},{"id":"jar","role":"soft","rec":false,"name":"Sore Loser's Jar","kind":"Trinket","price":"common · $4","rule":"Each bet you lose drops $3 in the jar. Your next win pays the jar out with it.","run":"Paid out $4.03 a run on Debt 1 ($3.15 on Debt 3): a bettor loses too seldom today to fill it.","why":"A chaser's item: a loss stings now and pays later. Weak while the book is soft; better once it's tuned.","code":"<code>t.n</code> holds the jar: <code>onWager</code> adds 3 on a loss, pays <code>t.n</code> on a win and empties. <code>liveDesc</code> shows what's in it."},{"id":"slip","role":"pay","rec":false,"name":"Dog-Eared Slip","kind":"Trinket","price":"common · $4","rule":"Won wagers pay $2 more.","run":"+$15.90 a run on Debt 1 ($13.05 on Debt 3), the most money of any item, on top of a book that already nets a bettor $34 a run.","why":"Simple and readable, but it widens the edge the book already has. Worth having only after tuning, and then as this or as the Charter below, not both.","code":"<code>wagerPay</code> adds $2 for each one owned."},{"id":"book","role":"pay","rec":false,"name":"Glim's Book, then Glim's Favour","kind":"Charter pair","price":"$10, then $12","rule":"Glim's Book: won wagers pay $2 more. Glim's Favour (needs the Book): lost bets cost $1 instead of $3.","run":"The Book: +$15.90 a run on Debt 1 today. The Favour: about $4 a run saved, on 2 lost bets.","why":"The run-long version of the slip and the IOU, at the Charter stall. The same caution applies: it's money, and the book already pays.","code":"Two <code>RunMods</code>, <code>wagerPayAdd</code> and <code>wagerStake</code>, read by <code>wagerPay</code> and <code>wagerStake</code>; built with <code>pair()</code> like every Charter."},{"id":"coin","role":"pay","rec":true,"name":"Marked Coin","kind":"Fortune (Omen)","price":"in Fortune packs","rule":"This round's wager pays double if you win it. Use it any time before the wager is decided.","run":"One use: +$3 to +$9 on the win it marks (on Let It Ride, the round's pay again).","why":"A one-shot that rewards reading a round: save it for the One and Done or Over the Line you believe in.","code":"A <code>playOnly</code> Omen that marks the round's wager; <code>wagerPay</code> doubles a marked one. The slip shows a nicked coin."},{"id":"glass","role":"pick","rec":true,"name":"Peeking Glass","kind":"Trinket","price":"common · $4","rule":"Before-the-deal wagers show your opening hand.","run":"5.5 before-the-deal offers a run on Debt 1 (4.3 on Debt 3): One and Done, Cold Hands and Over the Line, each taken blind today.","why":"Turns three blind bets into informed ones without paying a cent more: the cleanest way to make betting a skill.","code":"The offer screen skips the face-down deal when it's owned (<code>handHeld()</code>); nothing in the rules changes."},{"id":"spare","role":"pick","rec":false,"name":"Spare Slip","kind":"Trinket","price":"uncommon · $5","rule":"Once a Night, when Glim posts a wager, you may ask for another kind.","run":"Glim posts on up to 7 Nights a run, so up to 7 swaps: to dodge Cold Hands on a round that needs Burns, or to fish for One and Done.","why":"Control over which bets come up. It costs a button on the offer and a second draw from the seed's wager stream.","code":"A Swap button on the offer; <code>postWager</code> redraws from its own seed stream (so a reload swaps the same way), never the kind just shown."}]/*/ITEMS*/;
+
+$('#roles').innerHTML=ROLES.map(([r,name,sub])=>`<div class="role"><h3>${name}</h3><p class="muted">${sub}</p><div class="items">${ITEMS.filter(i=>i.role===r).map(i=>`<article class="it n" data-w="${i.id}">
+ <img class="px" src="${icon(ICONS[i.id])}" alt="">
+ <div><div class="row"><h3>${i.name}</h3>${i.rec?'<span class="tag">My pick</span>':''}</div></div>
+ <div class="meta">${i.kind} · ${i.price}</div>
+ <p class="rule">${i.rule}</p>
+ <ul><li><b>In a bettor's run.</b> ${i.run}</li><li><b>Why.</b> ${i.why}</li><li><b>Built as.</b> ${i.code}</li></ul>
+ <div class="vote" role="group" aria-label="Vote on ${i.name}">${['yes','maybe','skip'].map(v=>`<button class="btn ghost sm" data-v="${v}">${v[0].toUpperCase()+v.slice(1)}</button>`).join('')}</div></article>`).join('')}</div></div>`).join('');
+
+/* ---------- saved picks ---------- */
+let S={votes:{},unlock:'',notes:''};
+try{S=Object.assign(S,JSON.parse(localStorage.getItem('dttm-wager-items')||'{}'))}catch(e){}
+const save=()=>{try{localStorage.setItem('dttm-wager-items',JSON.stringify(S))}catch(e){}};
+function syncVotes(){$$('[data-w]').forEach(c=>$$('[data-v]',c).forEach(b=>b.setAttribute('aria-pressed',S.votes[c.dataset.w]===b.dataset.v)))}
+$$('[data-w]').forEach(card=>{const id=card.dataset.w;$$('[data-v]',card).forEach(b=>b.onclick=()=>{S.votes[id]=S.votes[id]===b.dataset.v?undefined:b.dataset.v;save();syncVotes();out()})});
+
+/* ---------- the run ---------- */
+let debt=1,idx=0;const kit=new Set();
+const KIT=[['stick','Notched Stick'],['warmer','Hand Warmer'],['runner','Slip Runner'],['iou','Folded IOU'],['jar',"Sore Loser's Jar"],['slip','Dog-Eared Slip'],['book',"Glim's Book + Favour"],['coin','Marked Coin'],['glass','Peeking Glass'],['spare','Spare Slip']];
+$('#kitChips').innerHTML=KIT.map(([k,n])=>`<button class="btn ghost sm" data-kit="${k}" aria-pressed="false">${n}</button>`).join('');
+$$('[data-kit]').forEach(b=>b.onclick=()=>{const k=b.dataset.kit;kit.has(k)?kit.delete(k):kit.add(k);b.setAttribute('aria-pressed',kit.has(k));draw(true)});
+const pool=()=>RUNS.filter(r=>r.debt===debt);
+function ledger(run){
+ // Walk the run's wagers in order, applying the kit to each.
+ const rows={},nightLost={};let paid=0,cost=0,add=0,saved=0,jar=0,coinUsed=false,wins=0;const stickAt={};
+ for(let n=2;n<=8;n++)stickAt[n]=0;
+ for(const b of run.bets){
+  const notes=[];let v=0;
+  if(b.state==='won'){wins++;paid+=b.pay;v=b.pay;
+   if(kit.has('slip')){add+=2;notes.push('+$2 slip')}
+   if(kit.has('book')){add+=2;notes.push('+$2 book')}
+   if(kit.has('jar')&&jar){add+=jar;notes.push(`+$${jar} jar`);jar=0}
+   if(kit.has('coin')&&!coinUsed){coinUsed=true;add+=b.pay;notes.push(`+$${b.pay} coin`)}
+   for(let n=b.night+1;n<=8;n++)stickAt[n]+=2;}
+  else if(b.state==='lost'){cost+=b.stake;v=-b.stake;const bet=b.id!=='secondWind';
+   if(bet&&kit.has('iou')&&!nightLost[b.night]){saved+=b.stake;notes.push('IOU: free')}
+   else if(bet&&kit.has('book')){saved+=Math.max(0,b.stake-1);notes.push(`Favour: $1`)}
+   if(bet)nightLost[b.night]=1;
+   if(bet&&kit.has('jar')){jar+=3;notes.push('$3 in the jar')}}
+  if(kit.has('glass')&&BEFORE.includes(b.id)&&b.state!=='waiting')notes.push('hand shown');
+  rows[b.night+'-'+b.hour]={b,v,notes};
+ }
+ return{rows,paid,cost,add,saved,jar,wins,stickAt};
+}
+const ROUND=['Dusk','Midnight'];
+function draw(flash){
+ const rs=pool();if(!rs.length)return;idx=(idx+rs.length)%rs.length;const run=rs[idx];const L=ledger(run);
+ $$('[data-debt]').forEach(b=>b.setAttribute('aria-pressed',+b.dataset.debt===debt));
+ $('#runName').textContent=`Run ${idx+1} of ${rs.length} · ${run.won?'won':'ended Night '+run.night}`;
+ const reached=(n,h)=>run.won||n<run.night||(n===run.night&&h<=run.hour);
+ const ridden=n=>run.ridden[n-1]||0;
+ const cell=(n,h)=>{const x=L.rows[n+'-'+h];if(!reached(n,h))return`<span class="slip over">run over<small>&nbsp;</small></span>`;
+  if(!x)return`<span class="slip idle">no post<small>&nbsp;</small></span>`;
+  const b=x.b,nm=NAMES[b.id];
+  if(b.state==='waiting')return`<span class="slip idle">${nm}<small>never came up</small></span>`;
+  const cls=b.id==='secondWind'?'wind':b.state;
+  const what=b.id==='secondWind'?`bought −$${b.stake}`:b.state==='won'?`won +$${b.pay}`:`lost −$${b.stake}`;
+  return`<span class="slip ${cls}">${nm}<small>${what}</small>${x.notes.length?`<em>${x.notes.join(' · ')}</em>`:''}</span>`};
+ const rows=[];for(let n=2;n<=8;n++){const rd=ridden(n);rows.push(`<tr><td>${n}</td><td>${cell(n,0)}</td><td>${cell(n,1)}</td><td>${kit.has('stick')?`<span title="Notched Stick's Mult going into Night ${n}">+${L.stickAt[n]}</span>`:''}${(kit.has('warmer')||kit.has('runner'))&&rd?`<br><span class="sm" title="Tallies played with a wager riding">${rd} rode</span>`:''}</td></tr>`)}
+ $('#runBody').innerHTML=rows.join('');
+ if(flash)$$('.slip em').forEach(e=>{e.parentElement.classList.remove('flash');void e.offsetWidth;e.parentElement.classList.add('flash')});
+ const tr=run.ridden.reduce((a,b)=>a+(b||0),0);const net=L.paid-L.cost,knet=net+L.add+L.saved;
+ const line=(k,v,c='')=>`<div><span>${k}</span><b class="${c}">${v}</b></div>`;
+ const sgn=v=>(v<0?'−$':'+$')+Math.abs(v);
+ $('#tot').innerHTML=[line('Wagers won',L.wins,'gold'),line('Paid by wins','+$'+L.paid,'gold'),line('Lost to the tithe',L.cost?'−$'+L.cost:'$0','red'),line('Net without the kit',sgn(net),net<0?'red':'gold'),
+  kit.size?line('The kit adds to wins','+$'+L.add,'gold'):'',kit.size?line('The kit saves on losses','+$'+L.saved,'jade'):'',kit.size?line('Net with the kit',sgn(knet),knet<0?'red':'jade'):'',
+  kit.has('stick')?line('Notched Stick by the last Night','+'+(2*L.wins)+' Mult','vio'):'',
+  kit.has('warmer')||kit.has('runner')?line('Tallies with a wager riding (×1.5 each with the Hand Warmer)',tr,'vio'):'',
+  kit.has('jar')&&L.jar?line('Left in the jar at the end','$'+L.jar):'',
+  kit.has('spare')?line('Spare Slip','one swap a Night it could use'):'' ].join('');
+}
+$$('[data-debt]').forEach(b=>b.onclick=()=>{debt=+b.dataset.debt;idx=0;draw()});
+$('#prev').onclick=()=>{idx--;draw()};$('#next').onclick=()=>{idx++;draw()};
+
+/* ---------- Glim's book and the tuning ---------- */
+$('#bookT').innerHTML=`<thead><tr><th>Wager</th><th>Odds</th><th class="r">Breaks even at</th><th class="r">Won, Debt 1</th><th class="r">Debt 3</th><th class="r">Debt 6</th><th class="r">A blind take, Debt 3</th></tr></thead><tbody>${NUM.book.map(([n,o,be,a,b,c,v])=>{const hot=x=>parseFloat(x)>=parseFloat(be)+15?' hot':'';return`<tr><td>${n}</td><td>${o}</td><td class="r">${be}</td><td class="r${hot(a)}">${a}</td><td class="r${hot(b)}">${b}</td><td class="r${hot(c)}">${c}</td><td class="r">${v}</td></tr>`}).join('')}</tbody>`;
+$('#bookNote').textContent=NUM.bookNote;
+$('#tuneOpts').innerHTML=NUM.tune.map(t=>`<div class="tc n" data-tc="${t.id}"><h3>${t.name}</h3><p class="muted sm" style="margin:0">${t.now}</p><div class="ch" role="group" aria-label="${t.name}">${t.opts.map(([k,l,d,rec])=>`<button class="btn ghost" data-tv="${k}">${l}${rec?' · my pick':''}<small>${d}</small></button>`).join('')}</div></div>`).join('');
+S.tune=S.tune||{};
+function syncT(){$$('[data-tc]').forEach(c=>$$('[data-tv]',c).forEach(b=>b.setAttribute('aria-pressed',S.tune[c.dataset.tc]===b.dataset.tv)))}
+$$('[data-tc]').forEach(c=>$$('[data-tv]',c).forEach(b=>b.onclick=()=>{const id=c.dataset.tc;S.tune[id]=S.tune[id]===b.dataset.tv?undefined:b.dataset.tv;save();syncT();out()}));
+
+/* ---------- header, rules, unlock ---------- */
+$('#glimPic').src=GLIM;
+$('#figs').innerHTML=NUM.figs.map(([b,s])=>`<div class="fig1 n"><b>${b}</b><span>${s}</span></div>`).join('');
+$('#ruleList').innerHTML=NUM.rules.map(([b,t])=>`<li class="n"><b>${b}</b>${t}</li>`).join('');
+const OPTS=[['A','In the market from the start','Whenever Glim\'s wagers are on, the kit can turn up like any other item. Simplest; a new player may buy a Hand Warmer before ever taking a bet.'],
+ ['B','Win one of Glim\'s wagers, once','The first wager you ever win unlocks the whole kit, with a toast: "Glim opens the book to you." Teaches the habit before it sells the tools.',true],
+ ['C','Each item has its own feat','Notched Stick: win 3 wagers in a run. Hand Warmer: win Over the Line. Folded IOU: lose 10 wagers in all. Marked Coin: win One and Done. And so on: more to chase, more to explain.']];
+$('#opts').innerHTML=OPTS.map(([k,t,d,rec])=>`<div class="opt n"><div class="row"><h3>${k}. ${t}</h3>${rec?'<span class="tag">My pick</span>':''}</div><p class="muted" style="margin:0">${d}</p><button class="btn ghost sm" data-u="${k}">Pick ${k}</button></div>`).join('');
+function syncU(){$$('[data-u]').forEach(b=>b.setAttribute('aria-pressed',S.unlock===b.dataset.u))}
+$$('[data-u]').forEach(b=>b.onclick=()=>{S.unlock=S.unlock===b.dataset.u?'':b.dataset.u;save();syncU();out()});
+
+/* ---------- picks ---------- */
+const notes=$('#notes');notes.value=S.notes||'';notes.oninput=()=>{S.notes=notes.value;save();out()};
+function out(){const g=v=>ITEMS.filter(i=>S.votes[i.id]===v).map(i=>i.name);const nv=ITEMS.filter(i=>!S.votes[i.id]).map(i=>i.name);const o=OPTS.find(x=>x[0]===S.unlock);
+ const tl=NUM.tune.map(t=>{const o=t.opts.find(x=>x[0]===S.tune[t.id]);return`${t.name}: ${o?o[1]:'not chosen'}`});
+ $('#out').textContent=['Wager items: my picks','Tune first:',...tl.map(x=>'  '+x),'Items, yes: '+(g('yes').join(', ')||'none'),'Items, maybe: '+(g('maybe').join(', ')||'none'),'Items, skip: '+(g('skip').join(', ')||'none'),nv.length?'Items not voted: '+nv.join(', '):'','Unlock: '+(o?o[0]+', '+o[1]:'not chosen'),S.notes?'Notes: '+S.notes:''].filter(Boolean).join('\n')}
+$('#copy').onclick=async()=>{try{await navigator.clipboard.writeText($('#out').textContent);$('#copied').textContent='Copied.'}catch(e){$('#copied').textContent='Copy was blocked; select the text instead.'}};
+$('#clear').onclick=()=>{S={votes:{},unlock:'',notes:'',tune:{}};notes.value='';save();syncVotes();syncU();syncT();out()};
+syncVotes();syncU();syncT();out();draw();
+}
+</script>
+</body>
+</html>

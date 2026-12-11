@@ -21,7 +21,7 @@ function openMarket(run: RunState): RunState {
 
 describe('Charters', () => {
   it('come in tier-1/tier-2 pairs with unique ids and glyphs', () => {
-    expect(CHARTERS.length).toBe(24);
+    expect(CHARTERS.length).toBe(26);
     expect(new Set(CHARTERS.map((c) => c.id)).size).toBe(CHARTERS.length);
     expect(new Set(CHARTERS.map((c) => c.glyph)).size).toBe(CHARTERS.length);
     for (const c of CHARTERS.filter((c) => c.tier === 2)) expect(CHARTER_BY_ID[c.requires!].tier).toBe(1);
