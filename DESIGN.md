@@ -88,6 +88,16 @@ bets on a round, **One and Done**, **Cold Hands** and **Over the Line** (offered
 bought on credit rather than a bet (offered on the last Tally when it leaves the round unpaid); and the **Toss** before
 the Collector. Settings › Game › Glim's wagers turns all of Glim's offers off. The design is the "Wagers: how it all works" canvas (see `docs/artifacts.md`).
 
+**Balance check, all wagers at once** (`scripts/bet-probe.ts`, 200 runs a Debt, Plain Satchel). A bot that takes every
+wager wins far more runs than one that takes none: 30% → 57% on Debt 1, 11% → 24% on Debt 3, 1% → 3% on Debt 6. On
+Debt 1 it takes 9.9 a run and wins 7.9 ($40 paid, $6 lost). Won, against where each breaks even (Short 50%, Fair 33%,
+Long 25%), on Debts 1 / 3 / 6: One and Done 56 / 51 / 39%, Cold Hands 97 / 99 / 98% (the bot seldom Burns), Call Your
+Shot 99 / 100 / 99%, Let It Ride 83 / 78 / 73%, Over the Line 63 / 67 / 37%, Top That 50 / 45 / 23%. Call Your Shot is
+the worst: a full Loom scores a median 12× what five tiles show, so no multiple of the fifth tile's projection is a
+real bet (5× is still won 87%); offered at the eighth tile, a 2× bar is beaten 31–39%. Proposed tuning (Call Your Shot
+at the eighth tile with a 2× bar, One and Done at Fair odds, Over the Line's line at 3×, Let It Ride at three-quarters
+of the debt) and the wager items that would follow it are on the "Wager items" board, awaiting picks.
+
 #### One and Done
 Rules in `src/game/wagers.ts`, screen in `src/ui/wager.ts`. Before the deal, Glim bets you cannot clear the round with your
 first Tally. Win: +$9 (Long odds) with the round's pay. Lose: tonight's tithe at dawn goes up $3, the moment the first

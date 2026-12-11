@@ -510,6 +510,16 @@
       "kind": "page",
       "about": "Options for the run-lost screen.",
       "outcome": "Narrowed to Fail State Final."
+    },
+    {
+      "title": "Wager items",
+      "slug": "cc1ee0c1-3188-464d-99c5-70708bda37ab",
+      "url": "https://claude.ai/artifact/SCvvR9DGMYgrfaxhu74jkn",
+      "date": "2026-12-11",
+      "area": "game",
+      "kind": "page",
+      "about": "The bot taking every wager nearly doubles its run wins, so the board first proposes tuning four wagers (Call Your Shot, One and Done, Over the Line, Let It Ride) with measured win rates, then offers ten wager items (trinkets, a Spirit Tile, a Fortune and a Charter pair) on a real bettor's run with the kit switched on, with votes and an unlock pick.",
+      "repo": "docs/design/wager-items.html"
     }
   ]
 }
