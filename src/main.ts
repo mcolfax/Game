@@ -1644,7 +1644,7 @@ function act(name: string, el: HTMLElement, e: Event) {
       const day = r?.daily ?? dailyKey();
       S.ui.recordsTab = 'leaderboard'; S.ui.recordsPage = 0;
       go('records');
-      queueMicrotask(() => refreshBoard(day));
+      if (day !== dailyKey()) queueMicrotask(() => refreshBoard(day));
       break;
     }
     case 'copy-seed': copySeed(el.dataset.code || (r ? runShareCode(r) : null)); break;

@@ -91,7 +91,7 @@ describe('Daily Moon leaderboard', () => {
     // The menu names today's (UTC) Daily and when the next one rises; the server's clock was asked for.
     const note = await page.locator('[data-act="daily"] small').innerText();
     expect(note).toContain('same seed for all');
-    expect(note).toMatch(/next at \d/);
+    expect(note).toMatch(/new at \d/);
     await expect.poll(() => server.calls.some((c) => c.fn === 'daily_clock')).toBe(true);
     expect(await page.evaluate(() => (window as any).__dttm.dailyKey())).toBe(today);
 

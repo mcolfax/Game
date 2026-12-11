@@ -151,8 +151,13 @@ export async function submitDailyResult(day: string, res: DailyResult): Promise<
   }
 }
 
-/** Send any of today's or yesterday's results that have not reached the server board yet. */
-export async function flushDailyResults(daily: Record<string, DailyResult>): Promise<string[]> {
+/** Send any of today's or yesterday's results that have not reached the server board yet (one send at a time). */
+let flushing: Promise<string[]> | null = null;
+export function flushDailyResults(daily: Record<string, DailyResult>): Promise<string[]> {
+  flushing ??= flushNow(daily).finally(() => { flushing = null; });
+  return flushing;
+}
+async function flushNow(daily: Record<string, DailyResult>): Promise<string[]> {
   if (boardSource() !== 'remote' || !boardPlayer().post) return [];
   const today = dailyKey();
   const sent = sentMap();
