@@ -364,7 +364,7 @@ export interface RunState {
 }
 
 /** Glim's wagers so far (see wagers.ts). */
-export type WagerId = 'oneAndDone' | 'coldHands' | 'callYourShot' | 'letItRide' | 'secondWind' | 'overTheLine' | 'topThat';
+export type WagerId = 'oneAndDone' | 'coldHands' | 'callYourShot' | 'letItRide' | 'secondWind' | 'overTheLine' | 'topThat' | 'spiritsDue' | 'tradeUp';
 
 /**
  * A wager Glim posted for one round, and where it stands. A wager offered during the round is 'waiting' until its moment
@@ -380,6 +380,12 @@ export interface WagerPost {
   need?: number; base?: number; pay?: number; stake?: number; was?: number; now?: number; ask?: boolean;
   /** Marked with a Marked Coin: it pays double if won. */
   marked?: boolean;
+  /** A stake wager (Spirit's Due, Trade Up): the item on the line, named by Glim when it is posted. `item` is its id
+   *  (the Spirit's or the trinket's, kept so the slip, the card and the receipt can name it once it is gone), `tile` the
+   *  staked Spirit Tile, `uid` the staked trinket, `lv` the Spirit's level when staked, `prize` the rare Trade Up pays.
+   *  `gone`: lost, and Glim has taken it (when the round was paid); `slot`: where it sat in the top bar (its place among
+   *  your Spirit Tiles, or in the trinket rack), so the screen can show it there until Glim's card closes. */
+  item?: string; tile?: number; uid?: number; lv?: number; prize?: string; gone?: boolean; slot?: number;
 }
 
 /** How a Toss was answered: the coin's face, or 'pass' for "Not tonight". */

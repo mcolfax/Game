@@ -18,18 +18,26 @@
 // 3. Settling up (5B·C, with A's face swap): when the round pays, Glim's card comes first (expectant, then sour on a
 //    win or glad on a loss); "To the receipt" shrinks it away and Glim's face stamps the wager's line on the receipt.
 // 4. The odds word (7A·A): Short, Fair or Long, set by the payout. It does not move.
+// 5. The stake wagers (Spirit's Due, Trade Up), as picked on the stake wagers canvas: Glim names the item (2A). Spirit's
+//    Due's offer shows both outcomes side by side (3B); Trade Up's shows the trinket and the rare it trades up to (4C).
+//    Taken, the item lifts out of the top bar and drops onto the slip (5A·A), and its slot is ringed in dashed gold while
+//    it is staked. Won: a twin merges into the Spirit (6A·C), or the trinket goes into Glim and the rare comes out (6A·B).
+//    Lost: Glim pockets it (7A·C), and its slot in the top bar keeps it, greyed, until the card closes.
 //
 // Like the Toss and the pack reveal, nothing animates by itself: the screen is rebuilt on every change, so each piece
 // asks how far through its moment it is when drawn and CSS carries on from there (--el, a negative delay). --k scales
 // it all with the Game speed setting. Reduced motion fades in place; Off shows each end state at once.
-import type { RunState, WagerPost } from '../game/types';
-import { ODDS_WORD, WAGER_BY_ID, WIND_PRICES, wagerBet, wagerNow, wagerOnOffer, wagerPay, wagerSlipWords, wagerStake, windPrice } from '../game/wagers';
+import type { RunState, Tile, WagerPost } from '../game/types';
+import { ODDS_WORD, WAGER_BY_ID, WIND_PRICES, prizeName, stakeName, wagerBet, wagerNow, wagerOnOffer, wagerPay, wagerSlipWords, wagerStake, windPrice } from '../game/wagers';
 import { titheFor } from '../game/run';
+import { SPIRIT_BY_ID } from '../game/spirits';
+import { TRINKET_BY_ID } from '../game/trinkets';
+import { g, tileHtml } from './components';
 import { fmt } from '../game/scoring';
 import { stageScale } from './stage';
 import { S } from './store';
 import { sfx } from './audio';
-import { artUrl } from './art';
+import { artIcon, artUrl } from './art';
 
 /** Milliseconds at Normal speed. */
 const RISE_MS = 470; // the box rises from the hand (350) and settles (120)
@@ -41,7 +49,9 @@ const PRINT_AT = 300; // the slip prints after the box has gone
 const PRINT_MS = 600;
 const STAMP_MS = 380; // the MISSED stamp lands, then the tithe ticks
 const POP_MS = 300;
-const FACE_AT = 1000; // Glim's face changes on the card
+const FACE_AT = 1000; // Glim's face changes on the card (a stake wager's card: faceAt)
+const FLY_MS = 1100; // a staked item's flight from the top bar onto the slip, which it lands on at FLY_LAND
+const FLY_LAND = 1000;
 const LEAVE_MS = 350; // the card shrinks away to the receipt
 const MID_MS = 3000; // the in-round offer's whole moment (style.css: wg-unroll, wg-tok, wg-need, wg-spot)
 const MID_OPEN = 920; // ...by when its box has unrolled and Take can be pressed
@@ -227,7 +237,9 @@ export function wagerOverlay(r: RunState): string {
   const mk = MAKES[c.id];
   const fx = mid ? `<div class="wg-spot" aria-hidden="true"></div>${leaving || !mk ? '' : `<div class="wg-tok" data-from="${mk.from}" aria-hidden="true"><span class="wg-tok-a">${mk.plus ? '+' : ''}${fmt(c.base ?? 0)}${mk.x ? `<i>${mk.x}</i>` : ''}</span><span class="wg-tok-b">${fmt(c.need ?? 0)}</span></div>`}` : '';
   const stake = wagerStake(c);
-  const terms = ask
+  const terms = def.stakes
+    ? ''
+    : ask
     ? `<div class="wg-term"><span class="k">Keep going</span><span class="v win">Reach ${fmt(c.need ?? 0)}: ${money(wagerPay(def, c, r))} ${oddsBadge(def.odds)}</span></div>
       <div class="wg-term"><span class="k">Stop here</span><span class="v lose">Tithe at dawn +${money(stake)} <small>(${money(tithe)} → ${money(tithe + stake)})</small></span></div>`
     : def.bought
@@ -243,7 +255,7 @@ export function wagerOverlay(r: RunState): string {
   const bet = ask
     ? `The debt is paid. Glim’s line is <b class="wg-need">${fmt(c.need ?? 0)}</b>, ${fmt(Math.max(0, (c.need ?? 0) - r.score))} to go, with ${left} ${left === 1 ? 'Tally' : 'Tallies'} left. Each one you play is $1 less on the receipt.`
     : `${wagerBet(def, c.hour, c)}${mid ? '' : ' Your hand turns over when you answer.'}`;
-  return `<div class="overlay wager-overlay wg-offer-ov ${mid ? 'wg-mid-ov' : ''} ${leaving ? 'wg-leaving' : ''}" style="--k:${k()};--el:${-Math.round(el)}ms">${fx}<div class="sheet wager wg-offer ${mid ? 'wg-mid' : ''} ${ask ? 'wg-ask' : ''} ${leaving ? 'wg-sink' : mid ? 'wg-unroll' : 'wg-rise'}" role="dialog" aria-modal="true" aria-labelledby="wg-title" aria-describedby="wg-bet">
+  return `<div class="overlay wager-overlay wg-offer-ov ${mid ? 'wg-mid-ov' : ''} ${leaving ? 'wg-leaving' : ''}" style="--k:${k()};--el:${-Math.round(el)}ms">${fx}<div class="sheet wager wg-offer ${def.stakes ? 'wg-stake' : ''} ${mid ? 'wg-mid' : ''} ${ask ? 'wg-ask' : ''} ${leaving ? 'wg-sink' : mid ? 'wg-unroll' : 'wg-rise'}" role="dialog" aria-modal="true" aria-labelledby="wg-title" aria-describedby="wg-bet">
     <div class="wg-head">
       <div class="wg-por">${glimImg('open', 'wg-p', 'Glim, the Moon’s actuary')}</div>
       <div class="wg-words">
@@ -252,9 +264,9 @@ export function wagerOverlay(r: RunState): string {
         <p class="wg-bet" id="wg-bet">${bet}</p>
       </div>
     </div>
-    <div class="wg-terms">
+    ${def.stakes ? stakeTerms(r, c) : `<div class="wg-terms">
       ${terms}
-    </div>${ladder}
+    </div>`}${ladder}
     <div class="wg-btns">
       <button class="btn primary" data-act="wager-take" ${hold ? 'disabled' : ''}>${ask ? 'Keep going' : 'Take it'} ${S.ui.kbdHints ? kbd('Enter') : ''}</button>
       <button class="btn" data-act="wager-pass" ${hold ? 'disabled' : ''}>${ask ? 'Stop here' : def.at === 'short' ? 'Lose the round' : 'Pass'} ${S.ui.kbdHints ? kbd('Esc') : ''}</button>
@@ -268,17 +280,26 @@ export function wagerSlip(r: RunState): string {
   if (!c || (c.state !== 'taken' && c.state !== 'won' && c.state !== 'lost')) return '';
   const def = WAGER_BY_ID[c.id];
   const key = keyOf(r);
-  const printing = !!answer && answer.key === key && answer.took && !answer.ask && motion() !== 'off' && since(answer.t0) < (PRINT_AT + PRINT_MS + 100) * k();
+  const staked = !!def.stakes;
+  const printing = !!answer && answer.key === key && answer.took && !answer.ask && motion() !== 'off' && since(answer.t0) < ((staked ? FLY_MS : PRINT_AT + PRINT_MS) + 100) * k();
   // (a bought kind, Second Wind, is settled 'lost' the moment it is taken: that is its price, not a miss)
   const missed = c.state === 'lost' && !def.bought;
   const stamping = missed && !!miss && miss.key === key && motion() !== 'off' && since(miss.t0) < (STAMP_MS + 200) * k();
   const el = printing ? since(answer!.t0) : stamping ? since(miss!.t0) : 0;
-  const what = def.bought ? `one more Tally, tonight’s tithe went up $${wagerStake(c)}` : c.state === 'won' ? 'won' : missed ? `missed: tonight’s tithe went up $${wagerStake(c)}` : 'riding';
-  const amount = def.bought ? `<b class="wg-cost">Tithe +${money(wagerStake(c))}</b>` : `<b>+${money(wagerPay(def, c, r))}</b>`;
-  return `<div class="wg-slip ${def.bought ? 'wg-bought' : `wg-${c.state}`} ${printing ? 'wg-printing' : ''} ${stamping ? 'wg-stamping' : ''}" data-tip="wager:${c.id}:${c.hour}:${c.state}" tabindex="-1"
-      role="status" aria-label="Glim’s ${def.bought ? '' : 'wager, '}${def.name}: ${what}" style="--k:${k()};--el:${-Math.round(el)}ms">
-    <span class="wg-paper">${glimImg('open', 'wg-ico')}<span class="wg-st">${def.bought ? def.name : `${def.name} · ${wagerSlipWords(def, c)}`}</span>${amount}${c.marked ? '<i class="wg-mark" title="Marked Coin: pays double" aria-hidden="true">×2</i>' : ''}${c.state === 'won' ? '<i class="wg-tick" aria-hidden="true">✓</i>' : ''}</span>
-    ${missed ? '<span class="wg-missed" aria-hidden="true">Missed</span>' : ''}
+  const what = def.bought ? `one more Tally, tonight’s tithe went up $${wagerStake(c)}` : c.state === 'won' ? 'won'
+    : missed ? (staked ? `missed: Glim keeps the ${stakeName(c)} when the round is paid` : `missed: tonight’s tithe went up $${wagerStake(c)}`)
+    : staked ? `riding, your ${stakeName(c)} staked` : 'riding';
+  // A stake wager's slip shows the item, and what a win makes of it (the next level, or the rare).
+  const amount = def.bought ? `<b class="wg-cost">Tithe +${money(wagerStake(c))}</b>`
+    : staked ? `<b class="wg-to">→ ${c.tile != null ? `Lv ${(c.lv ?? 1) + 1}` : smallPic('trinket', c.prize)}</b>`
+    : `<b>+${money(wagerPay(def, c, r))}</b>`;
+  const ico = staked ? `<span class="wg-ico wg-ico-stake">${smallPic(c.tile != null ? 'spirit' : 'trinket', c.item)}</span>` : glimImg('open', 'wg-ico');
+  // Taken just now: the item lifts out of its slot in the top bar and drops onto the slip (placeWagerFx sets its path).
+  const fly = printing && staked && motion() === 'full' ? `<span class="wg-fly" aria-hidden="true">${stakeBigPic(r, c, c.lv ?? 1)}</span>` : '';
+  return `<div class="wg-slip ${def.bought ? 'wg-bought' : `wg-${c.state}`} ${staked ? 'wg-staked' : ''} ${printing ? 'wg-printing' : ''} ${stamping ? 'wg-stamping' : ''}" data-tip="wager:${c.id}:${c.hour}:${c.state}" tabindex="-1"
+      role="status" aria-label="Glim’s ${def.bought ? '' : 'wager, '}${def.name}: ${what}" style="--k:${k()};--el:${-Math.round(el)}ms;--land:${FLY_LAND}ms">
+    <span class="wg-paper">${ico}<span class="wg-st">${def.bought ? def.name : `${def.name} · ${wagerSlipWords(def, c)}`}</span>${amount}${c.marked ? '<i class="wg-mark" title="Marked Coin: pays double" aria-hidden="true">×2</i>' : ''}${c.state === 'won' ? '<i class="wg-tick" aria-hidden="true">✓</i>' : ''}</span>
+    ${missed ? '<span class="wg-missed" aria-hidden="true">Missed</span>' : ''}${fly}
   </div>`;
 }
 
@@ -300,18 +321,22 @@ export function wagerCard(r: RunState): string {
   const w = r.reward!.wager!;
   const def = WAGER_BY_ID[w.id];
   const key = keyOf(r);
+  const face = faceAt(w);
   if (!card || card.key !== key) {
     card = { key, t0: performance.now(), left: 0 };
-    if (motion() !== 'off') later(FACE_AT, () => (w.state === 'won' ? sfx.gold() : sfx.tossTails())); // the player's sound, not Glim's
+    if (motion() !== 'off') later(face, () => (w.state === 'won' ? sfx.gold() : sfx.tossTails())); // the player's sound, not Glim's
   }
   const el = since(card.t0);
   const won = w.state === 'won';
-  const done = motion() === 'off' || el > (FACE_AT + 600) * k();
-  return `<div class="overlay wager-overlay wg-card-ov ${done ? 'wg-done' : ''}" style="--k:${k()};--el:${-Math.round(el)}ms"><div class="sheet wager wg-card ${won ? 'wg-won' : 'wg-lost'} ${done ? 'wg-done' : ''}" role="dialog" aria-modal="true" aria-labelledby="wg-card-title">
+  const done = motion() === 'off' || el > (face + 800) * k();
+  const stake = def.stakes ? (w.tile != null ? (won ? 'wg-merge' : 'wg-pocket') : won ? 'wg-swap' : 'wg-pocket') : '';
+  const big = def.stakes ? stakeBig(r, w, stake, done)
+    : won ? `<div class="wg-big win">+${money(wagerPay(def, w, r))}</div>` : `<div class="wg-big lose">Tithe ${money(w.was ?? 0)} → ${money(w.now ?? 0)}</div>`;
+  return `<div class="overlay wager-overlay wg-card-ov ${done ? 'wg-done' : ''}" style="--k:${k()};--el:${-Math.round(el)}ms"><div class="sheet wager wg-card ${stake} ${won ? 'wg-won' : 'wg-lost'} ${done ? 'wg-done' : ''}" role="dialog" aria-modal="true" aria-labelledby="wg-card-title" style="--face:${face}ms">
     <div class="wg-por big">${glimImg('open', 'wg-p wg-p1', '')}${glimImg(won ? 'sour' : 'glad', 'wg-p wg-p2', won ? 'Glim, soured' : 'Glim, pleased')}</div>
     <div class="wg-words">
       <div class="wg-lbl" id="wg-card-title">${def.name} · ${won ? 'you won' : 'you lost'}</div>
-      ${won ? `<div class="wg-big win">+${money(wagerPay(def, w, r))}</div>` : `<div class="wg-big lose">Tithe ${money(w.was ?? 0)} → ${money(w.now ?? 0)}</div>`}
+      ${big}
       <p class="wg-say">“${won ? def.sayWin : def.sayLose}”</p>
       <div class="wg-btns"><button class="btn primary" data-act="wager-receipt">To the receipt ${S.ui.kbdHints ? '<kbd>Enter</kbd>' : ''}</button></div>
     </div>
@@ -342,6 +367,16 @@ export function lostLineLabel(w: WagerPost): string {
   return wagerLineLabel(WAGER_BY_ID[w.id].name);
 }
 
+/** A stake wager's line on the receipt, in words where a money wager has a sum: what a win made of the item, or that
+ *  Glim keeps it (`label`), and a one-word result for the sum's column (`text`). Null for any other wager. */
+export function stakeReceipt(w: WagerPost | null | undefined): { won: boolean; label: string; text: string } | null {
+  if (!w || !WAGER_BY_ID[w.id].stakes || (w.state !== 'won' && w.state !== 'lost')) return null;
+  const won = w.state === 'won';
+  // (the words run the receipt's width under Glim's stamp; the wager's name is on the card and the slip)
+  const text = !won ? `Glim keeps the ${stakeName(w)}` : w.tile != null ? `${stakeName(w)} → Lv ${(w.lv ?? 1) + 1}` : `${stakeName(w)} → ${prizeName(w)}`;
+  return { won, label: wagerLineLabel(text), text: won ? 'won' : '' };
+}
+
 /** The slip's description (hover, or hold on touch). `run` gives an in-round bet's numbers. */
 export function wagerInfoHtml(id: string, hour: number, state: string, run?: RunState | null): string | null {
   const def = WAGER_BY_ID[id as keyof typeof WAGER_BY_ID];
@@ -354,6 +389,16 @@ export function wagerInfoHtml(id: string, hour: number, state: string, run?: Run
       : `<p class="small">Posted this round: if your last Tally leaves ${HOUR_WORD[hour] ?? 'the round'} unpaid, Glim offers one more.</p>`;
     return `<div class="info"><b>${def.name}</b> <small>Glim · a Tally on credit</small><p>When your last Tally leaves the round unpaid, Glim offers one more, for $${price} on tonight’s tithe. If it falls short too, the run ends. Each one taken this run costs more: ${WIND_PRICES.map((p) => `$${p}`).join(', ')}.</p>${now}</div>`;
   }
+  if (def.stakes) {
+    // A stake wager: the item named when it was posted, if the run still has the post.
+    const spirit = def.stakes === 'spirit';
+    const item = c?.item ? (spirit ? `your ${stakeName(c)}` : `the ${stakeName(c)}`) : spirit ? 'the Spirit' : 'the trinket';
+    const win = spirit ? `${item} goes up a level` : `${item} becomes the ${c?.prize ? prizeName(c) : 'rare Glim names'}`;
+    const now2 = state === 'won' ? `<p class="small"><b>Won.</b> ${spirit ? 'It went up a level.' : 'Traded up.'}</p>`
+      : state === 'lost' ? `<p class="small"><b>Missed.</b> Glim keeps ${item}${c?.gone ? '' : ' when the round is paid'}.</p>`
+      : '<p class="small">Riding on this round.</p>';
+    return `<div class="info"><b>${def.name}</b> <small>Glim’s wager · a stake, not money</small><p>${wagerBet(def, hour, c)} Win: ${win}. Lose: Glim keeps ${item}, ${def.loseWhen}.</p>${now2}</div>`;
+  }
   const now = state === 'won' ? '<p class="small"><b>Won.</b> It pays with the round.</p>'
     : state === 'lost' ? `<p class="small"><b>Missed.</b> Tonight’s tithe went up $${wagerStake(c)}.</p>`
     : '<p class="small">Riding on this round.</p>';
@@ -361,6 +406,104 @@ export function wagerInfoHtml(id: string, hour: number, state: string, run?: Run
 }
 
 const HOUR_WORD = ['Dusk', 'Midnight'];
+
+// ---------------------------------------------------------------- stake wagers (Spirit's Due, Trade Up)
+
+/** When Glim's face changes on the card: after a stake wager's item has had its moment (the merge, the swap, or Glim
+ *  pocketing it), else at FACE_AT. Milliseconds at Normal speed, from the card's opening. */
+function faceAt(w: WagerPost): number {
+  if (!WAGER_BY_ID[w.id].stakes) return FACE_AT;
+  return w.state !== 'won' ? 1350 : w.tile != null ? 2100 : 2300;
+}
+
+/** The staked Spirit as a tile at a level: the one in the bag, or (once Glim has it) one like it. */
+function stakeTile(r: RunState, c: WagerPost, level: number): Tile {
+  const t = r.bag.find((x) => x.id === c.tile);
+  const d = SPIRIT_BY_ID[c.item ?? ''];
+  const base: Tile = t ?? { id: -1, suit: d?.suit ?? 'moon', rank: d?.rank ?? 1, enh: 'none', edition: 'base', spirit: { id: c.item ?? '', level, n: 0 } };
+  return { ...base, spirit: { ...base.spirit!, level } };
+}
+
+/** A stake's item, small (the slip, the receipt): its art, or its symbol where it has none. */
+function smallPic(kind: 'spirit' | 'trinket', id: string | undefined): string {
+  const d = kind === 'spirit' ? SPIRIT_BY_ID[id ?? ''] : TRINKET_BY_ID[id ?? ''];
+  return d ? artIcon(kind, d.id, g(d.glyph)) : '';
+}
+
+/** A stake's item, large (the offer, the card, the flight onto the slip): the Spirit Tile at a level, or the trinket's art
+ *  (`id`: another trinket, Trade Up's rare). */
+function stakeBigPic(r: RunState, c: WagerPost, level: number, id?: string, cls = ''): string {
+  if (c.tile != null && !id) return `<span class="wg-pic wg-pic-tile ${cls}">${tileHtml(stakeTile(r, c, level))}</span>`;
+  return `<span class="wg-pic wg-pic-tr ${cls}">${smallPic('trinket', id ?? c.item)}</span>`;
+}
+
+/** A Spirit's words at its next level, the numbers that change picked out, then what they are now: "When it scores in
+ *  a diagonal line: <b>×2.5</b> Mult. (now ×2)". Just the new words where the two do not line up word for word. */
+function levelUpWords(id: string, lv: number): string {
+  const d = SPIRIT_BY_ID[id];
+  if (!d) return '';
+  const a = d.desc(lv, 0).split(' '), b = d.desc(lv + 1, 0).split(' ');
+  const was = a.filter((w, i) => w !== b[i]);
+  if (a.length !== b.length || !was.length) return d.desc(lv + 1, 0);
+  return `${b.map((w, i) => (w !== a[i] ? `<b>${w}</b>` : w)).join(' ')} <small>(now ${was.map((w) => w.replace(/[.,:;]$/, '')).join(', ')})</small>`;
+}
+
+/** The stake wager's offer, under the bet: both outcomes side by side (Spirit's Due), or the trinket, the rare it trades up
+ *  to and the terms (Trade Up). */
+function stakeTerms(r: RunState, c: WagerPost): string {
+  if (c.tile != null) {
+    const lv = c.lv ?? 1, n = r.bag.length;
+    return `<div class="wg-outs">
+      <div class="wg-out win">${stakeBigPic(r, c, lv + 1)}<div><span class="k">If it scores</span><p><b>Level ${lv + 1}:</b> ${levelUpWords(c.item ?? '', lv)}</p></div></div>
+      <div class="wg-out lose">${stakeBigPic(r, c, lv, undefined, 'wg-grey')}<div><span class="k">If it doesn’t</span><p><b>Glim keeps it.</b> Your bag goes from ${n} tiles to ${n - 1}.</p></div></div>
+    </div>`;
+  }
+  const a = TRINKET_BY_ID[c.item ?? ''], b = TRINKET_BY_ID[c.prize ?? ''];
+  if (!a || !b) return '';
+  const row = (d: typeof a) => `<div class="wg-it">${stakeBigPic(r, c, 1, d.id)}<div class="wg-it-w"><span class="nm">${d.name} <span class="wg-rar rar-${d.rarity}">${d.rarity}</span></span><span class="ds">${d.desc}</span></div></div>`;
+  return `<div class="wg-trade">${row(a)}<span class="wg-arrow" aria-hidden="true">→</span>${row(b)}</div>
+    <div class="wg-terms">
+      <div class="wg-term"><span class="k">If you win</span><span class="v win">The ${b.name}, in its slot</span></div>
+      <div class="wg-term"><span class="k">If you lose</span><span class="v lose">Glim keeps the ${a.name}</span></div>
+    </div>`;
+}
+
+/** The stake wager's result on Glim's card, in place of the sum: the Spirit a level up (a twin merges in), the trinket
+ *  swapped for the rare through Glim, or the item pocketed by Glim. `done`: the moment is over (the pocketed item is gone). */
+function stakeBig(r: RunState, w: WagerPost, kind: string, done: boolean): string {
+  const lv = w.lv ?? 1;
+  if (kind === 'wg-merge') {
+    return `<div class="wg-stk"><span class="wg-stk-pic">${stakeBigPic(r, w, lv, undefined, 'wg-twin')}${stakeBigPic(r, w, lv, undefined, 'wg-was')}${stakeBigPic(r, w, lv + 1, undefined, 'wg-now')}<i class="wg-ring" aria-hidden="true"></i></span>
+      <span class="wg-stk-w"><span class="wg-stk-lv win">Level ${lv + 1}</span><span class="wg-stk-n">${stakeName(w)}</span></span></div>`;
+  }
+  if (kind === 'wg-swap') {
+    return `<div class="wg-stk"><span class="wg-stk-pic">${stakeBigPic(r, w, 1, w.item, 'wg-go')}${stakeBigPic(r, w, 1, w.prize, 'wg-come')}</span>
+      <span class="wg-names"><span class="wg-n1">${stakeName(w)}</span><span class="wg-n2">${prizeName(w)}</span></span></div>`;
+  }
+  return `<div class="wg-stk"><span class="wg-stk-pic ${done && motion() !== 'off' ? 'wg-pocketed' : ''}">${stakeBigPic(r, w, lv, undefined, 'wg-grab')}</span>
+    <span class="wg-keep lose">Glim keeps the ${stakeName(w)}</span></div>`;
+}
+
+/** While a stake wager is on offer or riding (and its item not yet taken): the Spirit Tile's id or the trinket's uid, so
+ *  the top bar can ring its slot. */
+export function stakedItem(r: RunState): { tile?: number; uid?: number } | null {
+  const c = wagerNow(r);
+  if (!c || !WAGER_BY_ID[c.id].stakes || c.gone || r.phase !== 'play') return null;
+  if (c.state !== 'offer' && c.state !== 'taken' && c.state !== 'lost') return null;
+  return { tile: c.tile, uid: c.uid };
+}
+
+/** While Glim's card shows a stake that was lost: the item, greyed, for its old slot in the top bar (it is gone from the
+ *  run already). It leaves when the card does. */
+export function pocketedSlot(r: RunState): { kind: 'spirit' | 'trinket'; slot: number; html: string } | null {
+  const w = r.phase === 'reward' ? r.reward?.wager : undefined;
+  if (!w || !WAGER_BY_ID[w.id].stakes || w.state !== 'lost' || !wagerCardShowing(r)) return null;
+  const c = r.wager?.cur;
+  const slot = c && c.id === w.id && c.night === w.night && c.hour === w.hour ? c.slot ?? -1 : -1;
+  if (w.tile != null) return { kind: 'spirit', slot, html: `<div class="sp-slot wg-gone" aria-hidden="true">${tileHtml(stakeTile(r, w, w.lv ?? 1), { cls: 'sp-tile' })}</div>` };
+  const d = TRINKET_BY_ID[w.item ?? ''];
+  return d ? { kind: 'trinket', slot, html: `<div class="trinket wg-gone rarity-${d.rarity}" aria-hidden="true"><span class="tg">${smallPic('trinket', d.id)}</span></div>` } : null;
+}
 
 /** While Second Wind is posted and waiting, beside the Tallies: a "+1" from Glim, so the player knows one more Tally
  *  can be had if the last one falls short (hover for the terms). Empty otherwise. */
@@ -383,6 +526,7 @@ export function burnLoses(r: RunState): string | null {
  * overlay's own pixels (the stage may be scaled), set on every render because the overlay is patched in place.
  */
 export function placeWagerFx(): void {
+  placeStakeFx();
   const ov = document.querySelector<HTMLElement>('.wg-mid-ov');
   if (!ov) return;
   const o = ov.getBoundingClientRect();
@@ -423,4 +567,46 @@ export function placeWagerFx(): void {
   tok.style.setProperty('--dx', `${Math.round(sx - ex)}px`);
   tok.style.setProperty('--dy', `${Math.round(sy - ey)}px`);
   ov.classList.add('wg-placed');
+}
+
+/** Screen px per layout px for an element (the stage may be scaled). */
+const scaleOf = (el: HTMLElement) => (el.offsetWidth ? el.getBoundingClientRect().width / el.offsetWidth : stageScale()) || 1;
+const centre = (b: DOMRect) => ({ x: b.left + b.width / 2, y: b.top + b.height / 2 });
+
+/**
+ * After each render, for the stake wagers: the flight of a just-staked item from its slot in the top bar onto the slip
+ * (5A·A), and, on Glim's card, the way from the item to Glim's portrait for the swap (6A·B) and the pocketing (7A·C).
+ */
+function placeStakeFx(): void {
+  const fly = document.querySelector<HTMLElement>('.wg-slip .wg-fly');
+  const slip = fly?.closest<HTMLElement>('.wg-slip');
+  if (fly && slip && !slip.classList.contains('wg-flying')) {
+    const kk = scaleOf(slip);
+    const s = slip.getBoundingClientRect();
+    const to = slip.querySelector('.wg-ico-stake')?.getBoundingClientRect();
+    const c = wagerNow(S.run!);
+    const from = (c?.tile != null ? document.querySelector(`.sp-slot[data-id="${c.tile}"] .tile`) : document.querySelector(`.trinket[data-trinket="${c?.uid}"] .tg`))?.getBoundingClientRect();
+    if (to && from && from.width > 0) {
+      const a = centre(from), b = centre(to);
+      Object.assign(fly.style, { left: `${(b.x - s.left) / kk}px`, top: `${(b.y - s.top) / kk}px` });
+      fly.style.setProperty('--dx', `${Math.round((a.x - b.x) / kk)}px`);
+      fly.style.setProperty('--dy', `${Math.round((a.y - b.y) / kk)}px`);
+      const pic = fly.firstElementChild as HTMLElement | null;
+      const pw = pic?.getBoundingClientRect().width || from.width;
+      fly.style.setProperty('--s0', String(Math.round((from.width / pw) * 100) / 100));
+      fly.style.setProperty('--s1', String(Math.round((to.width / pw) * 100) / 100));
+      slip.classList.add('wg-flying');
+    } else fly.remove(); // nothing to fly from (the top bar hidden): the slip simply prints
+  }
+  const card = document.querySelector<HTMLElement>('.wg-card.wg-swap, .wg-card.wg-pocket');
+  if (card && !card.style.getPropertyValue('--gx')) {
+    const kk = scaleOf(card);
+    const por = card.querySelector('.wg-por')?.getBoundingClientRect();
+    const pic = card.querySelector('.wg-stk-pic')?.getBoundingClientRect();
+    if (por && pic) {
+      const a = centre(por), b = centre(pic);
+      card.style.setProperty('--gx', `${Math.round((a.x - b.x) / kk)}px`);
+      card.style.setProperty('--gy', `${Math.round((a.y - b.y) / kk)}px`);
+    }
+  }
 }

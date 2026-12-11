@@ -1,9 +1,12 @@
 import { describe, it, expect } from 'vitest';
-import { applyTally, baseTithe, canPlace, canSkip, canTally, burn, collectReward, computeReward, gridFull, leaveShop, newRun, place, skipRound, startHour, titheFor, BASE_BURNS, HOUR_PAY, NIGHTS } from '../src/game/run';
-import { GLIM_NIGHTS, ODDS_PAY, OVER_NIGHT, OVER_X, RIDE_X, TOP_NIGHT, TOP_X, SHOT_TILES, SHOT_X, WAGERS, WAGER_BY_ID, WAGER_STAKE, WIND_PRICES, glimHour, passWager, postWager, takeWager, wagerAsking, wagerKind, wagerNow, wagerOnOffer, wagerRoundOk, wagerTaken, windPrice } from '../src/game/wagers';
+import { applyTally, baseTithe, canPlace, canSkip, canTally, burn, collectReward, computeReward, gridFull, leaveShop, makeSpiritTile, makeTrinket, newRun, place, skipRound, startHour, titheFor, BASE_BURNS, HOUR_PAY, NIGHTS } from '../src/game/run';
+import { GLIM_NIGHTS, ODDS_PAY, TRADE_TALLIES, TRADE_FITS, stakeableSpirits, stakeableTrinkets, tradePrize, OVER_NIGHT, OVER_X, RIDE_X, TOP_NIGHT, TOP_X, SHOT_TILES, SHOT_X, WAGERS, WAGER_BY_ID, WAGER_STAKE, WIND_PRICES, glimHour, passWager, postWager, takeWager, wagerAsking, wagerKind, wagerNow, wagerOnOffer, wagerRoundOk, wagerTaken, windPrice } from '../src/game/wagers';
 import { projectTally } from '../src/game/scoring';
 import { flipToss, tossFace, tossRolls } from '../src/game/toss';
-import type { RunState, WagerId } from '../src/game/types';
+import type { LineDef, RunState, Tile, WagerId } from '../src/game/types';
+import { FORTUNE_BY_ID } from '../src/game/fortunes';
+import { TRINKET_BY_ID } from '../src/game/trinkets';
+import { isKit } from '../src/game/kit';
 import type { ScoreResult } from '../src/game/scoring';
 
 const run = (seed = 'W1', night = 2, hour = 0): RunState => {
@@ -22,11 +25,12 @@ const seedFor = (kind: WagerId, night = 2, hour = 0, tag = 'K', also: (seed: str
   for (let i = 0; i < 10000; i++) {
     const seed = `${tag}${i}`;
     // (judged as postWager does for a round on this Night, where a kind that cannot be posted is left out of the draw)
-    if (wagerKind(seed, night, hour, null, { night, burnsLeft: BASE_BURNS } as RunState) === kind && also(seed)) return seed;
+    if (wagerKind(seed, night, hour, null, { night, burnsLeft: BASE_BURNS, bag: [], trinkets: [] } as unknown as RunState) === kind && also(seed)) return seed;
   }
   throw new Error(`no seed posts ${kind}`);
 };
-const KINDS = WAGERS.map((w) => w.id);
+/** The kinds a plain run can be posted. (A stake wager needs a Spirit or a trinket to stake: they have their own tests.) */
+const KINDS = WAGERS.filter((w) => !w.stakes).map((w) => w.id);
 /** The first Night every kind can be posted on. */
 const ALL_NIGHT = Math.max(OVER_NIGHT, TOP_NIGHT);
 
@@ -134,7 +138,7 @@ describe("Glim's wagers: the rules every kind keeps", () => {
     expect(share).toBeLessThan(0.58);
     expect(dusks / nightsWith).toBeGreaterThan(0.38);
     expect(dusks / nightsWith).toBeLessThan(0.62);
-    expect(WAGERS.length).toBe(7);
+    expect(WAGERS.length).toBe(9);
     // (Over the Line is posted from Night OVER_NIGHT only, and Top That from TOP_NIGHT, so they have fewer Nights to turn up on)
     const nights = (k: string) => (k === 'overTheLine' ? NIGHTS - OVER_NIGHT + 1 : k === 'topThat' ? NIGHTS - TOP_NIGHT + 1 : NIGHTS - 1);
     for (const k of KINDS) expect(seen[k]).toBeGreaterThan((SEEDS * GLIM_NIGHTS * nights(k)) / KINDS.length * 0.6);
@@ -1012,5 +1016,194 @@ describe("Glim's wagers: Top That", () => {
     expect(wagerOnOffer(back)).toBe(true);
     expect(takeWager(back)).toBe(true);
     expect(wagerNow(back)!.state).toBe('taken');
+  });
+});
+
+/** A plain run that holds a Fortune Teller at level `lv` (in its bag) and an Abacus (in its rack), on the first round
+ *  from seed `${tag}0`, `${tag}1`… where Glim posts `kind` (on Night 2's Dusk). */
+const stakeRun = (kind: WagerId, tag: string, lv = 2, also: (r: RunState) => void = () => {}): RunState => {
+  for (let i = 0; i < 5000; i++) {
+    const r = newRun({ seedText: `${tag}${i}`, satchelId: 'plain', debt: 1, locked: [] });
+    r.bag.push(makeSpiritTile(r, 'fortune_teller', 'base', lv));
+    r.trinkets.push(makeTrinket(r, 'abacus', 'gilt'));
+    also(r);
+    r.night = 2;
+    r.hour = 0;
+    startHour(r);
+    if (wagerNow(r)?.id === kind) return r;
+  }
+  throw new Error(`no seed posts ${kind}`);
+};
+/** A Tally that scores `total` with the given tiles in one scoring line. */
+const tallyWith = (total: number, tiles: Tile[]): ScoreResult => ({ ...tally(total), lines: [{ line: {} as LineDef, pattern: 'pair', tiles, faces: [] }] });
+const fortuneTeller = (r: RunState) => r.bag.find((t) => t.spirit?.id === 'fortune_teller')!;
+const everywhere = (r: RunState, id: number) => [r.bag, r.hand, r.discard, r.drawPile].some((xs) => xs.some((t) => t.id === id));
+
+describe("Glim's wagers: stake wagers (Spirit's Due, Trade Up)", () => {
+  it('are posted only to a player with something to stake, and cost and pay no money', () => {
+    const plain = run('S1', 2, 0);
+    expect(WAGER_BY_ID.spiritsDue.ok!(plain)).toBe(false);
+    expect(WAGER_BY_ID.tradeUp.ok!(plain)).toBe(false);
+    const r = stakeRun('spiritsDue', 'S1');
+    expect(WAGER_BY_ID.spiritsDue.ok!(r)).toBe(true);
+    expect(WAGER_BY_ID.tradeUp.ok!(r)).toBe(true);
+    // a Spirit at the top level has no level to win
+    fortuneTeller(r).spirit!.level = 3;
+    expect(stakeableSpirits(r)).toEqual([]);
+    expect(WAGER_BY_ID.spiritsDue.ok!(r)).toBe(false);
+    // Trade Up: not in a round of fewer than two Tallies, and never for a rare or one of Glim's kit
+    r.talliesLeft = TRADE_TALLIES - 1;
+    expect(WAGER_BY_ID.tradeUp.ok!(r)).toBe(false);
+    r.talliesLeft = 4;
+    r.trinkets = [makeTrinket(r, 'jade_abacus'), makeTrinket(r, 'notched_stick')];
+    expect(stakeableTrinkets(r)).toEqual([]);
+    expect(WAGER_BY_ID.tradeUp.ok!(r)).toBe(false);
+    for (const id of ['spiritsDue', 'tradeUp'] as const) {
+      const def = WAGER_BY_ID[id];
+      expect(def.stakes).toBeTruthy();
+      expect(def.when).toBe('before');
+    }
+  });
+
+  it("Spirit's Due: Glim names the Spirit and its level as it is posted, before the deal", () => {
+    const r = stakeRun('spiritsDue', 'S2');
+    const c = wagerNow(r)!;
+    const ft = fortuneTeller(r);
+    expect(c.state).toBe('offer');
+    expect(c).toMatchObject({ tile: ft.id, item: 'fortune_teller', lv: 2, pay: 0, stake: 0 });
+    expect(wagerOnOffer(r)).toBe(true);
+  });
+
+  it("Spirit's Due: won when the Spirit scores before the round is paid, the paying Tally included: it goes up a level", () => {
+    for (const paying of [false, true]) {
+      const r = stakeRun('spiritsDue', `S3-${paying}`);
+      takeWager(r);
+      const c = wagerNow(r)!;
+      const ft = fortuneTeller(r);
+      const t0 = titheFor(r, 2);
+      place(r, 0, 4);
+      applyTally(r, tallyWith(paying ? r.target : 1, [ft]));
+      expect(c.state).toBe('won');
+      expect(ft.spirit!.level).toBe(3);
+      expect(r.wager!.won).toBe(1);
+      expect(titheFor(r, 2)).toBe(t0);
+      if (!paying) { place(r, 0, 4); applyTally(r, tally(r.target)); }
+      expect(r.phase).toBe('reward');
+      // no money on the receipt: its line is drawn from reward.wager
+      expect(r.reward!.lines.some((l) => l.wager)).toBe(false);
+      expect(r.reward!.wager).toMatchObject({ id: 'spiritsDue', state: 'won' });
+      expect(everywhere(r, ft.id)).toBe(true);
+    }
+  });
+
+  it("Spirit's Due: a Tally it does not score in leaves it riding; paid without it, it is lost and Glim takes the Spirit", () => {
+    const r = stakeRun('spiritsDue', 'S4');
+    takeWager(r);
+    const c = wagerNow(r)!;
+    const ft = fortuneTeller(r);
+    const other = r.hand.find((t) => t.id !== ft.id)!;
+    const t0 = titheFor(r, 2);
+    const bag0 = r.bag.length;
+    place(r, 0, 4);
+    applyTally(r, tallyWith(1, [other]));
+    expect(c.state).toBe('taken');
+    place(r, 0, 4);
+    applyTally(r, tallyWith(r.target, [other]));
+    expect(c.state).toBe('lost');
+    expect(r.phase).toBe('reward');
+    expect(c.gone).toBe(true);
+    expect(everywhere(r, ft.id)).toBe(false);
+    expect(r.bag.length).toBe(bag0 - 1);
+    expect(titheFor(r, 2)).toBe(t0); // no tithe: the Spirit was the stake
+    expect(r.reward!.wager).toMatchObject({ id: 'spiritsDue', state: 'lost', item: 'fortune_teller' });
+  });
+
+  it('Trade Up: Glim names the trinket and the rare it trades up to, one that fits it where it can', () => {
+    const r = stakeRun('tradeUp', 'S5');
+    const c = wagerNow(r)!;
+    const ab = r.trinkets.find((t) => t.id === 'abacus')!;
+    expect(c).toMatchObject({ uid: ab.uid, item: 'abacus', prize: 'jade_abacus', pay: 0, stake: 0 });
+    expect(TRADE_FITS.jade_abacus).toContain('abacus');
+    // every fit is a common or uncommon trinket that is not Glim's, and every key a rare
+    for (const [rare, ids] of Object.entries(TRADE_FITS)) {
+      expect(TRINKET_BY_ID[rare]?.rarity).toBe('rare');
+      for (const id of ids) {
+        expect(['common', 'uncommon']).toContain(TRINKET_BY_ID[id]?.rarity);
+        expect(isKit(id)).toBe(false);
+      }
+    }
+    // holding the Jade Abacus already: another rare, the same one each time for the seed
+    r.trinkets.push(makeTrinket(r, 'jade_abacus'));
+    const p = tradePrize(r, ab)!;
+    expect(p).not.toBe('jade_abacus');
+    expect(TRINKET_BY_ID[p].rarity).toBe('rare');
+    expect(tradePrize(r, ab)).toBe(p);
+  });
+
+  it('Trade Up: won when the round is cleared within two Tallies: the rare takes its slot, with its Edition', () => {
+    for (const first of [true, false]) {
+      const r = stakeRun('tradeUp', `S6-${first}`);
+      takeWager(r);
+      const c = wagerNow(r)!;
+      const i = r.trinkets.findIndex((t) => t.id === 'abacus');
+      const n = r.trinkets.length;
+      if (!first) { place(r, 0, 4); applyTally(r, tally(1)); expect(c.state).toBe('taken'); }
+      place(r, 0, 4);
+      applyTally(r, tally(r.target));
+      expect(c.state).toBe('won');
+      expect(r.trinkets.length).toBe(n);
+      expect(r.trinkets[i]).toMatchObject({ id: 'jade_abacus', edition: 'gilt' });
+      expect(r.trinkets.some((t) => t.id === 'abacus')).toBe(false);
+      expect(r.reward!.lines.some((l) => l.wager)).toBe(false);
+    }
+  });
+
+  it('Trade Up: two Tallies that leave the round unpaid lose it; the trinket works on until the round is paid, then Glim takes it', () => {
+    const r = stakeRun('tradeUp', 'S7');
+    takeWager(r);
+    const c = wagerNow(r)!;
+    const ab = r.trinkets.find((t) => t.id === 'abacus')!;
+    const t0 = titheFor(r, 2);
+    r.talliesLeft = 4;
+    for (let k = 0; k < TRADE_TALLIES; k++) { place(r, 0, 4); applyTally(r, tally(1)); }
+    expect(c.state).toBe('lost');
+    expect(r.phase).toBe('play');
+    expect(r.trinkets).toContain(ab);
+    place(r, 0, 4);
+    applyTally(r, tally(r.target));
+    expect(r.phase).toBe('reward');
+    expect(r.trinkets.some((t) => t.uid === ab.uid)).toBe(false);
+    expect(titheFor(r, 2)).toBe(t0);
+  });
+
+  it('passed, nothing is staked: the item stays', () => {
+    const r = stakeRun('spiritsDue', 'S8');
+    passWager(r);
+    const ft = fortuneTeller(r);
+    place(r, 0, 4);
+    applyTally(r, tally(r.target));
+    expect(wagerNow(r)!.state).toBe('passed');
+    expect(everywhere(r, ft.id)).toBe(true);
+    expect(ft.spirit!.level).toBe(2);
+  });
+
+  it('the Marked Coin cannot mark a stake wager: it pays an item, not coin', () => {
+    const r = stakeRun('tradeUp', 'S9');
+    takeWager(r);
+    expect(FORTUNE_BY_ID.marked_coin.blocked!(r)).toBeTruthy();
+    expect(FORTUNE_BY_ID.marked_coin.use(r, [])).toBe(false);
+    expect(wagerNow(r)!.marked).toBeFalsy();
+  });
+
+  it('survives a save with the offer up, and settles the same after', () => {
+    const r = stakeRun('spiritsDue', 'S10');
+    const back = JSON.parse(JSON.stringify(r)) as RunState;
+    expect(wagerOnOffer(back)).toBe(true);
+    expect(takeWager(back)).toBe(true);
+    const ft = fortuneTeller(back);
+    place(back, 0, 4);
+    applyTally(back, tallyWith(back.target, [ft]));
+    expect(wagerNow(back)!.state).toBe('won');
+    expect(ft.spirit!.level).toBe(3);
   });
 });

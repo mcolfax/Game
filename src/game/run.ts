@@ -14,7 +14,7 @@ import { offerable } from './kit';
 import { TAGS, TAG_BY_ID } from './tags';
 import { CHALLENGE_BY_ID, challengeOf } from './challenges';
 import { rollToss } from './toss';
-import { WAGER_BY_ID, postWager, settleWager, settleWagerOnBurn, wagerAsk, wagerMoment, wagerNow, wagerOnOffer, wagerPay, wagerTaken, wagerTithe } from './wagers';
+import { WAGER_BY_ID, postWager, settleWager, takeStake, settleWagerOnBurn, wagerAsk, wagerMoment, wagerNow, wagerOnOffer, wagerPay, wagerTaken, wagerTithe } from './wagers';
 
 export const RUN_VERSION = 3;
 
@@ -459,7 +459,7 @@ export function applyTally(run: RunState, res: ScoreResult): void {
     run.target = Math.round((run.target * (1 + compound)) / 1000) * 1000;
     run.log.push(`The Vig compounds: the debt is now ${run.target}`);
   }
-  settleWager(run, res.total);
+  settleWager(run, res.total, res);
   if (run.score >= run.target) {
     // Over the Line, riding short of its line: Glim holds the paid round and asks, keep going or stop. Let It Ride:
     // Glim's offer on the paying Tally holds the round open until it is answered (wagers.ts).
@@ -522,6 +522,7 @@ function logTally(run: RunState, res: ScoreResult): void {
 /** The round is paid: its receipt is drawn up and the round ends. */
 export function payRound(run: RunState): void {
   run.reward = computeReward(run);
+  takeStake(run); // a stake wager lost: Glim takes the item now, after it has counted for this round (wagers.ts)
   run.phase = 'reward';
 }
 
@@ -543,7 +544,8 @@ export function computeReward(run: RunState): Reward {
     if (g) lines.push({ label: def.name, amount: g });
   }
   const bet = wagerNow(run);
-  if (bet?.state === 'won') lines.push({ label: WAGER_BY_ID[bet.id].name, amount: wagerPay(WAGER_BY_ID[bet.id], bet, run), wager: true });
+  // A stake wager pays its item, not money: its line on the receipt is drawn from reward.wager (ui/wager.ts).
+  if (bet?.state === 'won' && !WAGER_BY_ID[bet.id].stakes) lines.push({ label: WAGER_BY_ID[bet.id].name, amount: wagerPay(WAGER_BY_ID[bet.id], bet, run), wager: true });
   const total = lines.reduce((a, l) => a + l.amount, 0);
   const reward: Reward = { lines, total, tithe: run.hour === 2 && !run.reckoning ? titheFor(run, run.night) : 0 };
   if (bet?.state === 'won' || bet?.state === 'lost') reward.wager = { ...bet };

@@ -26,7 +26,7 @@ const tally = (total: number): ScoreResult => ({ events: [], chips: total, mult:
 const seedFor = (kind: WagerId, night = 2, hour = 0, tag = 'KT'): string => {
   for (let i = 0; i < 10000; i++) {
     const seed = `${tag}${i}`;
-    if (wagerKind(seed, night, hour, null, { night, burnsLeft: 3 } as RunState) === kind) return seed;
+    if (wagerKind(seed, night, hour, null, { night, burnsLeft: 3, bag: [], trinkets: [] } as unknown as RunState) === kind) return seed;
   }
   throw new Error(`no seed posts ${kind}`);
 };

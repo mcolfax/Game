@@ -330,15 +330,39 @@ that need wagers to work should. With the Book, Glim posts 5.8 wagers a run on D
 2.6 (2.1); the Favour takes their pay from $11 to $23 a run on Debt 1. The Hand Warmer lifts the share of wagers won from
 55–62% to 78–79%: it helps the bets it rides on.
 
-#### Proposed: stake wagers (Spirit's Due, Trade Up)
-Two wagers that stake an item instead of debt, for a player who has something to put up: **Spirit's Due** (a Spirit
-Tile below level 3: win and it goes up a level, as a merge would; lose and Glim keeps it) and **Trade Up** (a common or
-uncommon trinket: win and it becomes a rare; lose and Glim keeps it). They would join Glim's pool rather than add
-offers. Not built: the options for each decision, with animations, are on the canvas "Stake wagers: Spirit's Due and
-Trade Up", awaiting picks. Sizing (`scripts/stake-probe.ts`, 200 runs a Debt, Nights 3 to 8, Glim's offers off): the bot
-clears a round within two Tallies 82% of the time on Debt 1 (95% on Night 3, 58% on Night 8) and 85% on Debt 3; with
-its first Tally 41% and 43%. A Spirit it holds scores before the round is paid 58–60% of the time, though the bot does
-not aim for it. A Spirit below level 3 is there to stake in 94–96% of rounds.
+#### Stake wagers: Spirit's Due and Trade Up
+Two wagers that stake an item instead of debt, posted only to a player who has something to put up. They join Glim's
+pool (one post on about half the Nights, as before) rather than add offers. Both come before the deal, pay and cost no
+money (no odds word, no tithe), and cannot be Marked ("This wager pays an item, not coin"). Glim names the item from the
+seed as the post is made.
+- **Spirit's Due**: a Spirit Tile below level 3. Win if it scores in a line before the round is paid (the paying Tally
+  counts): it goes up a level, as a merge would. Lose if the round is paid without it.
+- **Trade Up**: a common or uncommon trinket that is not one of Glim's kit, in a round of two or more Tallies. Win if the
+  round is cleared within two Tallies: the rare Glim named takes its slot, with its Edition. Lose once two Tallies leave
+  it unpaid. The rare is one that fits the trinket (`TRADE_FITS` in `wagers.ts`: the Abacus becomes the Jade Abacus,
+  the Silver Thread the Full Moon, and so on) unless that rare is held or locked; then another rare the run could be
+  offered, picked by the seed.
+- A lost item works on to the end of the round and counts on its receipt; Glim takes it when the round is paid (the
+  Spirit leaves the bag, the trinket its slot).
+
+On screen, as picked on the canvas "Stake wagers: Spirit's Due and Trade Up": the bet is the one above (1B); Glim names
+the item (2A); Spirit's Due's offer shows both outcomes side by side, the next level's words with the numbers that change
+picked out and what they are now, and the bag's size before and after (3B); Trade Up's shows the trinket, an arrow and
+the rare it trades up to, with both descriptions (4C). Taken, the item lifts out of its slot in the top bar and drops
+onto the slip (5A·A), whose picture is the item and whose sum reads "→ Lv 3" or the rare's picture; its slot is ringed
+in dashed gold while it is staked. Won, Glim's card shows a ghost twin sliding in and merging, the tile coming back a
+level up with a gold ring (6A·C, Spirit's Due), or the trinket sliding into Glim's portrait, a gulp, and the rare coming
+out to you as its name replaces the old one (6A·B, Trade Up). Lost, the item arcs into Glim's portrait, Glim gulps and
+looks pleased, and "Glim keeps the …" types in (7A·C); the item stays greyed in its old slot in the top bar until the
+card closes. The receipt gives the stake a line under Glim's stamp in words, not a sum: "Fortune Teller → Lv 3",
+"Abacus → Jade Abacus", or "Glim keeps the Fortune Teller". Reduced motion fades the end states in; Off shows them.
+
+Sizing before the build (`scripts/stake-probe.ts`, 200 runs a Debt, Nights 3 to 8, Glim's offers off): the bot clears
+a round within two Tallies 82% of the time on Debt 1 (95% on Night 3, 58% on Night 8) and 85% on Debt 3; with its first
+Tally 41% and 43%. A Spirit it holds scores before the round is paid 58–60% of the time, though the bot does not aim for
+it. After it (`scripts/bet-probe.ts`, 150 runs, taking every wager): Spirit's Due is posted 0.38 times a run on Debt 1
+(0.25 on Debt 3) and won 58% (53%); Trade Up 0.35 (0.25) and won 87% (86%). Trade Up is close to a sure rare; if it
+should be a real bet, "within one Tally" would put it near 41–43%.
 
 #### Tried and dropped: Close Shave
 A "before the deal" bet on restraint, for Nights 2 to 4: pay the round but finish under a mark just past its debt (first

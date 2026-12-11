@@ -159,10 +159,13 @@ export const FORTUNES: FortuneDef[] = [
   {
     id: 'marked_coin', name: 'Marked Coin', glyph: '⊛', group: 'Omen', playOnly: true,
     desc: 'Use it while one of Glim’s wagers rides: if you win it, it pays double.',
-    blocked: (run) => (!ridingPost(run) ? 'No wager riding' : ridingPost(run)!.marked ? 'Already marked' : false),
+    blocked: (run) => {
+      const c = ridingPost(run);
+      return !c ? 'No wager riding' : c.item ? 'This wager pays an item, not coin' : c.marked ? 'Already marked' : false;
+    },
     use: (run) => {
       const c = ridingPost(run);
-      if (!c || c.marked) return false;
+      if (!c || c.marked || c.item) return false;
       c.marked = true;
       return 'Glim’s wager is marked: it pays double';
     },

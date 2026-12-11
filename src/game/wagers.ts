@@ -9,6 +9,12 @@
 // lose. Top That (your next Tally beats this one), offered on the later Nights after a Tally worth half the debt or
 // more that leaves the round unpaid.
 //
+// Two stake wagers put one of the player's items on the line instead of money, taken before the deal, and only posted
+// to a player who has something to stake. Glim names the item. Spirit's Due: a Spirit Tile below level 3 must score
+// before the round is paid; win and it goes up a level, as a merge would. Trade Up: clear the round within two Tallies;
+// win and a common or uncommon trinket becomes the rare Glim named when posting it (one that fits it where one can).
+// Lose either and Glim keeps the item, taking it when the round is paid. They pay no money and cost no tithe.
+//
 // The rules every wager keeps (the wager canvas, "true whatever you pick"):
 // - Glim turns up on about half the Nights from Night 2 (GLIM_NIGHTS), and posts one wager that Night, on Dusk or
 //   Midnight: an occasion, not a pop-up every round. None on the Collector's round, and none in a tutorial, a practice
@@ -36,11 +42,13 @@
 // (the Notched Stick), `wagerRides` tells the Hand Warmer and the Slip Runner a wager is riding, a Marked Coin marks the
 // round's post (`marked`) and Glim's Favour (`wagerPayMult`) multiplies what a win pays, and Glim's Book
 // (`glimNightly`) brings Glim every Night.
-import type { RunState, WagerId, WagerPost } from './types';
+import type { RunState, Tile, TrinketInst, WagerId, WagerPost } from './types';
 import { int, makeRng, next, seedFromString } from './rng';
-import { HOUR_NAMES, HOUR_PAY, gridFull, loseRound, payRound, titheFor } from './run';
-import { fmt, projectTally } from './scoring';
-import { TRINKET_BY_ID } from './trinkets';
+import { HOUR_NAMES, HOUR_PAY, MAX_SPIRIT_LEVEL, gridFull, loseRound, makeTrinket, payRound, spirits, titheFor } from './run';
+import { fmt, projectTally, type ScoreResult } from './scoring';
+import { TRINKETS, TRINKET_BY_ID } from './trinkets';
+import { SPIRIT_BY_ID } from './spirits';
+import { isKit, offerable } from './kit';
 
 export type Odds = 'short' | 'fair' | 'long';
 /** When a "during" wager's moment is looked for (wagerMoment). */
@@ -73,13 +81,16 @@ export interface WagerDef {
   /** A bought kind's offer: what taking it gives the player. */
   buys?: (run: RunState) => void;
   /** Called after each Tally of a round the wager was taken in (the score already added, `tally` the Tally's own
-   *  total): won, lost, or not yet decided. */
-  judge: (run: RunState, tally: number, post: WagerPost) => 'won' | 'lost' | null;
+   *  total, `res` the Tally itself): won, lost, or not yet decided. */
+  judge: (run: RunState, tally: number, post: WagerPost, res?: ScoreResult) => 'won' | 'lost' | null;
   /** A Burn loses it on the spot. */
   lostOnBurn?: boolean;
-  /** A "before" wager made on numbers (Over the Line: the line and the debt): set when it is posted, so the offer shows
-   *  them and they hold for the round. */
-  numbers?: (run: RunState) => Pick<WagerPost, 'need' | 'base'>;
+  /** A "before" wager made on numbers (Over the Line: the line and the debt), or on an item (a stake wager: the item
+   *  Glim names): set when it is posted, so the offer shows them and they hold for the round. */
+  numbers?: (run: RunState) => Partial<WagerPost>;
+  /** A stake wager: what it puts on the line, a Spirit Tile or a trinket. It pays and costs no money (wagerPay and
+   *  wagerStake are 0): a win improves the item (winStake), a loss gives it to Glim (takeStake). */
+  stakes?: 'spirit' | 'trinket';
   /** Paying the debt does not end the round while this is riding: Glim asks after each Tally that leaves the round paid
    *  but undecided, keep going or stop (Over the Line). */
   chase?: boolean;
@@ -204,7 +215,102 @@ export const WAGERS: readonly WagerDef[] = [
     sayWin: 'Topped. I had that Tally down as your best.',
     sayLose: 'Your best was behind you. It usually is.',
   },
+  {
+    id: 'spiritsDue', name: 'Spirit’s Due', when: 'before', stakes: 'spirit', odds: 'fair', slip: '{item}',
+    bet: 'Your <b>{item}</b> is due. Let it score before {round} is paid and I’ll raise it a level. If it sits idle, it’s mine.',
+    numbers: (run) => {
+      const t = pickStake(run, stakeableSpirits(run));
+      return t ? { tile: t.id, item: t.spirit!.id, lv: t.spirit!.level, pay: 0, stake: 0 } : {};
+    },
+    // Won the moment the staked Spirit scores in a line (the Tally that pays the round counts). Lost when the round is
+    // paid without it.
+    judge: (run, _tally, post, res) =>
+      res?.lines.some((l) => l.tiles.some((t) => t.id === post.tile)) ? 'won' : run.score >= run.target ? 'lost' : null,
+    ok: (run) => stakeableSpirits(run).length > 0,
+    loseWhen: 'if the round is paid before it scores',
+    sayWin: 'It scored. A level, as promised. Don’t let it go to its head.',
+    sayLose: 'It sat there the whole round. It can sit with me now.',
+  },
+  {
+    id: 'tradeUp', name: 'Trade Up', when: 'before', stakes: 'trinket', odds: 'fair', slip: '{item}',
+    bet: 'Clear {round} within two Tallies and I’ll trade your <b>{item}</b> up to the <b>{prize}</b>. Miss, and the {item} is mine.',
+    numbers: (run) => {
+      const t = pickStake(run, stakeableTrinkets(run));
+      return t ? { uid: t.uid, item: t.id, prize: tradePrize(run, t)!, pay: 0, stake: 0 } : {};
+    },
+    // Won when a Tally pays the round, if it is the second or sooner. Lost once that many have been played unpaid.
+    judge: (run) => {
+      const played = talliesPlayed(run);
+      return run.score >= run.target ? (played <= TRADE_TALLIES ? 'won' : 'lost') : played >= TRADE_TALLIES ? 'lost' : null;
+    },
+    // Not in a round of fewer Tallies than the bet allows: there it would be a different bet.
+    ok: (run) => run.talliesLeft >= TRADE_TALLIES && stakeableTrinkets(run).length > 0,
+    loseWhen: 'if two Tallies leave the round unpaid',
+    sayWin: 'A fair trade. I’d have liked it fairer.',
+    sayLose: 'Mine now. It’ll count my winnings.',
+  },
 ];
+
+/** Trade Up: the round must be cleared within this many Tallies. */
+export const TRADE_TALLIES = 2;
+
+/** Tallies played in this round so far (its hour log). */
+function talliesPlayed(run: RunState): number {
+  const h = run.stats.hours[run.stats.hours.length - 1];
+  return h && h.night === run.night && h.hour === run.hour ? h.tallies.length : 0;
+}
+
+/** Spirit's Due can stake any Spirit Tile below the top level. */
+export function stakeableSpirits(run: RunState): Tile[] {
+  return spirits(run).filter((t) => t.spirit!.level < MAX_SPIRIT_LEVEL);
+}
+
+/** Trade Up's rares, and the trinkets each one fits: what the trinket does, done bigger (the Abacus's Mult for each
+ *  line becomes the Jade Abacus's ×Mult for each line). A trinket not listed, or whose rare is held or locked, trades for
+ *  another rare (tradePrize). */
+export const TRADE_FITS: Record<string, readonly string[]> = {
+  jade_abacus: ['abacus', 'rice_bowl', 'jade_frog', 'pawn_ticket', 'brass_coin'],
+  full_moon: ['silver_thread', 'tide_jar', 'snowball', 'moon_dial'],
+  old_compass: ['cracked_mirror', 'tin_crown', 'middle_path', 'shuttle', 'paper_lantern'],
+  kaleidoscope: ['prism_moth', 'twin_koi', 'ladder', 'spindle', 'three_fates', 'stone_stair', 'star_chart', 'red_thread', 'loaded_die'],
+  hourglass: ['night_owl', 'spare_match', 'teacup', 'tip_jar'],
+  lone_lamp: ['empty_bowl', 'pruning_shears', 'moth_wing', 'blank_domino'],
+  lucky_envelope: ['cookie_jar', 'paper_charm', 'coin_purse', 'clay_pig', 'old_ledger', 'pack_mule', 'magpie'],
+};
+const FIT_OF: Record<string, string> = Object.fromEntries(Object.entries(TRADE_FITS).flatMap(([rare, ids]) => ids.map((id) => [id, rare])));
+
+/** The rare a trinket trades up to: the one it fits, else one picked by the seed from the rares this run could be
+ *  offered that the player does not hold. Null if there is none. */
+export function tradePrize(run: RunState, t: TrinketInst): string | null {
+  const free = (id: string) => offerable(run, id) && !run.trinkets.some((x) => x.id === id);
+  const fit = FIT_OF[t.id];
+  if (fit && free(fit)) return fit;
+  const rares = TRINKETS.filter((d) => d.rarity === 'rare' && !isKit(d.id) && free(d.id)).map((d) => d.id);
+  if (!rares.length) return null;
+  return rares[int(makeRng(seedFromString(`${run.seedText}|trade|${run.night}|${run.hour}|${t.id}`)), rares.length)];
+}
+
+/** Trade Up can stake a common or uncommon trinket (not one of Glim's kit) that has a rare to trade up to. */
+export function stakeableTrinkets(run: RunState): TrinketInst[] {
+  return run.trinkets.filter((t) => {
+    const r = TRINKET_BY_ID[t.id]?.rarity;
+    return (r === 'common' || r === 'uncommon') && !isKit(t.id) && tradePrize(run, t) != null;
+  });
+}
+
+/** The item Glim names for a stake wager, from the seed on its own stream. */
+function pickStake<T>(run: RunState, xs: T[]): T | null {
+  return xs.length ? xs[int(makeRng(seedFromString(`${run.seedText}|stake|${run.night}|${run.hour}`)), xs.length)] : null;
+}
+
+/** A stake wager's item by name (the Spirit or the trinket), and the rare Trade Up pays. */
+export function stakeName(post: Pick<WagerPost, 'item'> | null | undefined): string {
+  const id = post?.item ?? '';
+  return SPIRIT_BY_ID[id]?.name ?? TRINKET_BY_ID[id]?.name ?? '';
+}
+export function prizeName(post: Pick<WagerPost, 'prize'> | null | undefined): string {
+  return TRINKET_BY_ID[post?.prize ?? '']?.name ?? '';
+}
 
 /** Second Wind's price on tonight's tithe, by how many have been taken this run. Past the last, Glim stops offering it. */
 export const WIND_PRICES = [3, 5, 8, 12, 17] as const;
@@ -235,18 +341,20 @@ export function wagerSlipWords(def: WagerDef, post?: WagerPost | null): string {
 }
 
 const fill = (s: string, post?: WagerPost | null) =>
-  s.replace('{need}', post?.need != null ? fmt(post.need) : '?').replace('{base}', post?.base != null ? fmt(post.base) : '?');
+  s.replace('{need}', post?.need != null ? fmt(post.need) : '?').replace('{base}', post?.base != null ? fmt(post.base) : '?')
+    .replaceAll('{item}', stakeName(post) || 'item').replace('{prize}', prizeName(post) || 'a rare');
 
 /** What a wager pays if won: its odds, or what this bet was made for (Let It Ride: the round's pay; Second Wind: none),
  *  doubled if a Marked Coin marked it, and by Glim's Favour. */
 export function wagerPay(def: WagerDef, post: WagerPost | null | undefined, run: RunState | null | undefined): number {
+  if (def.stakes) return 0; // a stake wager pays its item, not money
   return (post?.pay ?? ODDS_PAY[def.odds]) * (post?.marked ? 2 : 1) * (run?.mods.wagerPayMult ?? 1);
 }
 
 /** What a lost wager puts on tonight's tithe: $3, or what this bet was made for (Let It Ride: the round's pay; Second
  *  Wind: its price). */
 export function wagerStake(post?: WagerPost | null): number {
-  return post?.stake ?? WAGER_STAKE;
+  return post?.item ? 0 : post?.stake ?? WAGER_STAKE; // a stake wager costs its item, not money
 }
 
 /** Rounds Glim posts in: Dusk and Midnight from Night 2, outside tutorials, practice and the Reckoning, and only with offers on. */
@@ -392,10 +500,10 @@ export function wagerTithe(run: RunState, night: number): number {
  * After a Tally (applyTally, with the score added and before the round is judged paid): settle a wager riding on
  * this round if the Tally decides it. A loss goes on tonight's tithe at once. Returns the outcome, or null.
  */
-export function settleWager(run: RunState, tally: number): 'won' | 'lost' | null {
+export function settleWager(run: RunState, tally: number, res?: ScoreResult): 'won' | 'lost' | null {
   const c = wagerNow(run);
   if (!c || c.state !== 'taken') return null;
-  const v = WAGER_BY_ID[c.id].judge(run, tally, c);
+  const v = WAGER_BY_ID[c.id].judge(run, tally, c, res);
   if (!v) return null;
   decide(run, c, v);
   return v;
@@ -413,12 +521,45 @@ export function settleWagerOnBurn(run: RunState): boolean {
  *  trinkets hear either (`onWager`), unless it was bought (Second Wind). */
 function decide(run: RunState, c: WagerPost, v: 'won' | 'lost') {
   c.state = v;
-  if (v === 'lost') {
+  const def = WAGER_BY_ID[c.id];
+  // A stake wager: a win improves the item now; a loss costs no tithe, and Glim takes the item when the round is paid.
+  if (def.stakes && v === 'won') winStake(run, c);
+  if (v === 'lost' && !def.stakes) {
     c.was = titheFor(run, run.night);
     run.wager!.tithe[run.night] = wagerTithe(run, run.night) + wagerStake(c);
     c.now = titheFor(run, run.night);
   }
-  if (WAGER_BY_ID[c.id].bought) return;
+  if (def.bought) return;
   if (v === 'won') run.wager!.won = (run.wager!.won ?? 0) + 1;
   for (const t of run.trinkets) TRINKET_BY_ID[t.id]?.onWager?.(run, t, v);
+}
+
+/** A stake wager won: Spirit's Due raises the Spirit a level (as a merge does); Trade Up puts the rare in the trinket's
+ *  place, in the same slot and with the same Edition. */
+function winStake(run: RunState, c: WagerPost) {
+  if (c.tile != null) {
+    const t = run.bag.find((x) => x.id === c.tile && x.spirit);
+    if (t && t.spirit!.level < MAX_SPIRIT_LEVEL) t.spirit!.level++;
+  }
+  if (c.uid != null && c.prize) {
+    const i = run.trinkets.findIndex((x) => x.uid === c.uid);
+    if (i >= 0) run.trinkets[i] = makeTrinket(run, c.prize, run.trinkets[i].edition);
+  }
+}
+
+/** When a round is paid (payRound, after its receipt is drawn up, so the item still counts for this round's end): a
+ *  stake wager lost in it gives its item to Glim. The Spirit Tile leaves the bag; the trinket leaves its slot. */
+export function takeStake(run: RunState): void {
+  const c = wagerNow(run);
+  if (!c || c.state !== 'lost' || c.gone || !WAGER_BY_ID[c.id].stakes) return;
+  c.gone = true;
+  c.slot = c.tile != null ? spirits(run).findIndex((t) => t.id === c.tile) : run.trinkets.findIndex((t) => t.uid === c.uid);
+  if (c.tile != null) {
+    const kept = (t: Tile) => t.id !== c.tile;
+    run.bag = run.bag.filter(kept);
+    run.hand = run.hand.filter(kept);
+    run.discard = run.discard.filter(kept);
+    run.drawPile = run.drawPile.filter(kept);
+  }
+  if (c.uid != null) run.trinkets = run.trinkets.filter((t) => t.uid !== c.uid);
 }

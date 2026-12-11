@@ -24,7 +24,7 @@ import { artImg, artIcon, artUrl, collectorPic } from './art';
 import { revealState, revealVars, revealBitsHtml } from './pack-reveal';
 import { tossOverlay, tossShowing, tossTitheMark } from './toss';
 import { WAGER_STAKE, wagerOnOffer, wagerStake } from '../game/wagers';
-import { betTarget, lineTarget, windMark, burnLoses, handHeld, handOverDim, handPeeked, handTurn, heldCaption, lostLineLabel, tileBackHtml, wagerBoxShowing, wagerCard, wagerCardGhost, wagerCardShowing, wagerOverlay, wagerLineLabel, wagerSlip, wagerTitheMark } from './wager';
+import { betTarget, lineTarget, windMark, burnLoses, handHeld, handOverDim, handPeeked, handTurn, heldCaption, lostLineLabel, pocketedSlot, stakeReceipt, stakedItem, tileBackHtml, wagerBoxShowing, wagerCard, wagerCardGhost, wagerCardShowing, wagerOverlay, wagerLineLabel, wagerSlip, wagerTitheMark } from './wager';
 import { TAG_BY_ID } from '../game/tags';
 import { tileHtml, trinketInfoHtml, trinketSlotHtml, spiritInfoHtml, ENH_INFO, SUIT_NAME, tileName, g, fortuneInfoHtml } from './components';
 import { moonArt, moonPath, moonPhaseSvg, scaleHtml, type MoonMood } from './icons';
@@ -40,6 +40,7 @@ function rackHtml(r: RunState, inShop: boolean): string {
   const boss = activeBoss(r);
   const slots: string[] = [];
   const n = Math.max(trinketSlots(r), r.trinkets.length);
+  const staked = stakedItem(r)?.uid;
   for (let i = 0; i < n; i++) {
     const t = r.trinkets[i];
     if (!t) { slots.push(`<div class="trinket empty"></div>`); continue; }
@@ -51,8 +52,10 @@ function rackHtml(r: RunState, inShop: boolean): string {
         <button class="mini" data-act="move" data-uid="${t.uid}" data-dir="1" ${i === r.trinkets.length - 1 ? 'disabled' : ''} title="Move right">▶</button>
         ${inShop ? `<button class="mini sell" data-act="sell" data-uid="${t.uid}" ${canSell(r, t.uid) ? '' : 'disabled'}>Sell $${sellPrice(t)}</button>` : ''}
       </div>`;
-    slots.push(trinketSlotHtml(t, { disabled, open: S.ui.openTrinket === t.uid, body }));
+    const slot = trinketSlotHtml(t, { disabled, open: S.ui.openTrinket === t.uid, body });
+    slots.push(t.uid === staked ? slot.replace('<div class="trinket ', '<div class="trinket wg-staked ') : slot);
   }
+  placePocketed(r, 'trinket', slots, '<div class="trinket empty"></div>');
   return `<div class="rack" aria-label="Trinkets">${slots.join('')}<div class="rack-count">${r.trinkets.length}/${trinketSlots(r)}</div></div>`;
 }
 
@@ -444,6 +447,11 @@ function tallyRow(cls: string, label: string, value: number, pre: string, at: nu
   return `<li class="tr ${cls}" style="--at:${at}ms"><span>${label}</span><i></i><b class="num" data-to="${value}" data-pre="${pre}" data-post="${post}" data-at="${at}">${pre}${fmt(value)}${post}</b></li>`;
 }
 
+/** A line of the tally in words, not a sum (a stake wager's: what a win made of the item, or that Glim keeps it). */
+function wordsRow(cls: string, label: string, words: string, at: number): string {
+  return `<li class="tr ${cls}" style="--at:${at}ms"><span>${label}</span><i></i><b class="wg-words-v">${words}</b></li>`;
+}
+
 function rewardOverlay(r: RunState): string {
   const rw = r.reward!;
   const reck = !!r.reckoning;
@@ -458,9 +466,12 @@ function rewardOverlay(r: RunState): string {
   const next = () => { const t = at; at += TALLY_STEP; return t; };
   rows.push(tallyRow('rc-debt', 'Debt paid', r.score, '', next(), ` of ${fmt(r.target)}`));
   for (const l of rw.lines) rows.push(l.wager ? tallyRow('wg-line', wagerLineLabel(l.label), l.amount, '+$', next()) : tallyRow('', l.label, l.amount, '+$', next()));
+  const stake = stakeReceipt(rw.wager); // a stake wager pays or costs its item, in words
+  if (stake?.won) rows.push(wordsRow('wg-line', stake.label, stake.text, next()));
   rows.push(tallyRow('tot', 'Earned', rw.total, '+$', next()));
   rows.push(tallyRow('rc-purse', 'In your purse', after, '$', next()));
-  if (rw.wager?.state === 'lost') rows.push(tallyRow('wg-line wg-lost', lostLineLabel(rw.wager), wagerStake(rw.wager), 'Tithe +$', next()));
+  if (stake && !stake.won) rows.push(wordsRow('wg-line wg-lost wg-wide', stake.label, stake.text, next()));
+  else if (rw.wager?.state === 'lost') rows.push(tallyRow('wg-line wg-lost', lostLineLabel(rw.wager), wagerStake(rw.wager), 'Tithe +$', next()));
   const call = r.hour === 2 && !reck ? r.toss?.calls[r.night] : undefined; // Glim's Toss, tonight
   if (rw.tithe) {
     rows.push(tallyRow('tithe', call === 'tails' ? "The Moon's tithe, doubled" : "The Moon's tithe", rw.tithe, '−$', next()));
@@ -710,6 +721,17 @@ function packOverlay(r: RunState): string {
   </div></div>`;
 }
 
+/** A stake Glim has just won (ui/wager.ts): its item, greyed, back in its old slot until Glim's card closes, taking the
+ *  place of an empty slot so the rack keeps its length. */
+function placePocketed(r: RunState, kind: 'spirit' | 'trinket', slots: string[], empty: string): void {
+  const p = pocketedSlot(r);
+  if (!p || p.kind !== kind) return;
+  const at = p.slot >= 0 && p.slot <= slots.length ? p.slot : slots.length;
+  slots.splice(at, 0, p.html);
+  const e = slots.lastIndexOf(empty);
+  if (e > at) slots.splice(e, 1);
+}
+
 /** Your Spirit Tiles, in the top bar beside the Trinket rack so they show on every screen. Only the slots you
  *  have unlocked are drawn (5, plus one per Shelf Charter). Hover for details; in the market, tap to upgrade or sell. */
 function spiritRackHtml(r: RunState, inShop: boolean): string {
@@ -728,9 +750,10 @@ function spiritRackHtml(r: RunState, inShop: boolean): string {
         ${lvl < MAX_SPIRIT_LEVEL ? `<button class="btn ${r.gold >= upCost ? 'primary' : ''}" data-act="upgrade" data-id="${t.id}" ${r.gold >= upCost ? '' : 'disabled'}>Upgrade to Lv ${lvl + 1} · $${upCost}</button>` : '<button class="btn" disabled>Max level</button>'}
         <button class="btn" data-act="sell-spirit" data-id="${t.id}">Sell $${spiritSellPrice(t)}</button>
       </div></div>` : '';
-    slots.push(`<div class="sp-slot rar-${d.rarity} ${open ? 'open' : ''}" ${inShop ? `data-act="spirit-slot" role="button" tabindex="0"` : ''} data-id="${t.id}" title="${esc2(d.name)}">
+    slots.push(`<div class="sp-slot rar-${d.rarity} ${open ? 'open' : ''} ${t.id === stakedItem(r)?.tile ? 'wg-staked' : ''}" ${inShop ? `data-act="spirit-slot" role="button" tabindex="0"` : ''} data-id="${t.id}" title="${esc2(d.name)}">
       ${tileHtml(t, { cls: 'sp-tile' })}<span class="slot-lv">Lv ${lvl}</span>${pop}</div>`);
   }
+  placePocketed(r, 'spirit', slots, '<div class="sp-slot empty"></div>');
   return `<div class="sp-rack" aria-label="Spirit Tiles">${slots.join('')}<div class="rack-count">${sp.length}/${spiritSlots(r)}</div></div>`;
 }
 
