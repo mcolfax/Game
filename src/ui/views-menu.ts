@@ -147,15 +147,19 @@ export function challengesView(): string {
   const p = S.profile;
   const cards = CHALLENGES.map((c) => {
     const won = p.challengesWon.includes(c.id);
+    // The icon, name and Play share a header row, so the rules below get the card's full width (seven cards fit on the
+    // stage in two rows of four; see html.staged .lessons.challenges).
     return `<li class="lesson challenge ${won ? 'won' : ''}">
-      <span class="ch-glyph">${artIcon('challenge', c.id, g(c.glyph))}</span>
-      <div class="ch-body">
+      <div class="ch-head">
+        <span class="ch-glyph">${artIcon('challenge', c.id, g(c.glyph))}</span>
         <b>${c.name}${won ? ' <span class="ch-won">✓ won</span>' : ''}</b>
+        <button class="btn primary" data-act="start-challenge" data-id="${c.id}">Play</button>
+      </div>
+      <div class="ch-body">
         <p>${c.blurb}</p>
         <ul>${c.rules.map((r) => `<li>${r}</li>`).join('')}</ul>
         <small class="muted">${SATCHEL_BY_ID[c.satchelId].name} · Debt 1</small>
       </div>
-      <button class="btn primary" data-act="start-challenge" data-id="${c.id}">Play</button>
     </li>`;
   }).join('');
   return `<div class="screen menu-screen challenges-screen">
@@ -529,7 +533,9 @@ export function settingsModal(): string {
       <h3>Play</h3>
       ${inApp ? setRow('Send crash reports', 'Anonymous: errors, slowdowns and crashes, with the game version and what screen you were on. No name or personal details.', 'reports', onOff, b(S.ui.reports)) : ''}
       ${setRow('Game speed', 'How fast scoring plays out.', 'speed', [['1', 'Normal'], ['2', 'Fast'], ['4', 'Fastest']], String(S.ui.speed))}
-      ${setRow('Glim’s wagers', 'On about half the Nights, Glim turns up with a side bet, and now and then the Toss before the Collector. Off: no offers, and no wager items in the market.', 'wagers', onOff, b(S.ui.wagers))}
+      ${setRow('Glim’s wagers', S.screen === 'game' && S.run?.noGlim
+        ? 'This is a Closed Book run: Glim stays away until it ends, whichever you pick here.'
+        : 'On about half the Nights, Glim turns up with a side bet, and now and then the Toss before the Collector. Off: no offers, and no wager items in the market.', 'wagers', onOff, b(S.ui.wagers))}
       ${setRow('Swap X / Y buttons', 'Controller: Y should Burn and X should Tally. Turn this on if yours are the other way round.', 'swapXY', onOff, b(S.ui.swapXY))}`,
     display: `${canFullscreen() && !isPhone() && !isHandheld() ? setRow('Fullscreen', 'Fill the screen.', 'fullscreen', onOff, b(S.ui.fullscreen)) : ''}
       ${!isPhone() ? setRow('Text size', 'Automatic grows text on big screens.', 'textSize', [['auto', 'Automatic'], ['normal', 'Standard'], ['large', 'Large']], S.ui.textSize) : ''}

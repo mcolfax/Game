@@ -29,6 +29,8 @@ export interface ChallengeDef {
   noTags?: string[];
   /** Chance a scored Glass tile shatters (normally 1 in 4). */
   glassBreak?: number;
+  /** Glim stays away all run: no wagers, no Toss, and none of his kit (kit.ts) is offered. Settings cannot change it. */
+  noGlim?: boolean;
   /** Runs after the bag is built, before the first hand is drawn. */
   setup?(run: RunState): void;
 }
@@ -73,6 +75,14 @@ export const CHALLENGES: ChallengeDef[] = [
     rules: ['+2 Fortune slots, and start with 2 Fortunes.', 'Gain a Fortune at the start of every Night.', 'Hand size −1.', 'Every debt is 25% heavier.'],
     satchelId: 'plain', mods: { fortuneSlots: 2, nightFortune: 1, handSize: -1, targetMult: 1.25 }, noCharters: ['crystal_ball'],
     setup: (run) => { gainFortune(run); gainFortune(run); },
+  },
+  {
+    // Glim's kit (the Notched Stick, Hand Warmer, Peeking Glass, Slip Runner, Marked Coin, Glim's Book and Glim's
+    // Favour) does nothing without his wagers, so `noGlim` keeps it out of every pool too (offerable, kit.ts).
+    id: 'closed_book', name: 'Closed Book', glyph: '⊘',
+    blurb: 'Glim has shut his book. No side bets and no coin: just you and the Moon’s debts.',
+    rules: ['Glim never turns up: no wagers on any round.', 'No Toss before the Collector, so no tithe is waived or doubled.', 'Glim’s wager items and Charters are never offered.'],
+    satchelId: 'plain', noGlim: true,
   },
 ];
 

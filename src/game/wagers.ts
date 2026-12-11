@@ -36,7 +36,8 @@
 // - A win pays with the round, at the odds: Short $3, Fair $6, Long $9. A loss puts the stake ($3) on tonight's tithe
 //   at dawn, the moment the wager is lost; Glim's Toss before the Collector then doubles or waives that too.
 // - Taking a wager gives up the round's Skip: the slip takes its place.
-// - The player can turn Glim's offers off in Settings (the run carries that as `wagersOff`).
+// - The player can turn Glim's offers off in Settings (the run carries that as `wagersOff`). The Closed Book challenge
+//   keeps him away for the whole run (`noGlim`), whatever Settings say.
 //
 // Glim's kit (kit.ts), the items that care about wagers, hooks in here: a trinket's `onWager` hears each wager decided
 // (the Notched Stick), `wagerRides` tells the Hand Warmer and the Slip Runner a wager is riding, a Marked Coin marks the
@@ -48,7 +49,7 @@ import { HOUR_NAMES, HOUR_PAY, MAX_SPIRIT_LEVEL, gridFull, loseRound, makeTrinke
 import { fmt, projectTally, type ScoreResult } from './scoring';
 import { TRINKETS, TRINKET_BY_ID } from './trinkets';
 import { SPIRIT_BY_ID } from './spirits';
-import { isKit, offerable } from './kit';
+import { glimAway, isKit, offerable } from './kit';
 
 export type Odds = 'short' | 'fair' | 'long';
 /** When a "during" wager's moment is looked for (wagerMoment). */
@@ -358,9 +359,10 @@ export function wagerStake(post?: WagerPost | null): number {
   return post?.item ? 0 : post?.stake ?? WAGER_STAKE; // a stake wager costs its item, not money
 }
 
-/** Rounds Glim posts in: Dusk and Midnight from Night 2, outside tutorials, practice and the Reckoning, and only with offers on. */
+/** Rounds Glim posts in: Dusk and Midnight from Night 2, outside tutorials, practice and the Reckoning, and only with
+ *  offers on and no challenge keeping him away (glimAway). */
 export function wagerRoundOk(run: RunState): boolean {
-  return run.hour < 2 && run.night > 1 && !run.reckoning && !run.tutorial && !run.practice && !run.wagersOff;
+  return run.hour < 2 && run.night > 1 && !run.reckoning && !glimAway(run);
 }
 
 /** Glim turns up on about this share of the Nights from Night 2, and posts on one round of the Night, Dusk or Midnight:

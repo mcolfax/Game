@@ -61,6 +61,12 @@ async function audit(page: Page, vp: VP, where: string): Promise<string[]> {
         out.push(`"${b.textContent?.trim().slice(0, 20)}" is off screen`);
       }
     }
+    // Every challenge card must end on screen: the stage shows them all at once (a seventh card once fell off the
+    // bottom, its Play button skipped above because the list can scroll).
+    for (const card of document.querySelectorAll<HTMLElement>('.lessons.challenges > li')) {
+      const r = card.getBoundingClientRect();
+      if (landscape && r.bottom > innerHeight + 1) out.push(`challenge "${card.querySelector('b')?.firstChild?.textContent?.trim()}" runs off the bottom (${Math.round(r.bottom)} in ${innerHeight})`);
+    }
     // The market's side column (with the Collector's notes) must end on screen.
     const side = document.querySelector('.mkt-side');
     if (side) {

@@ -1478,6 +1478,12 @@
    "subject": "a jester's hat with bells, with three paper fortune talismans tucked into it"
   },
   {
+   "kind": "challenge",
+   "id": "closed_book",
+   "name": "Closed Book",
+   "subject": "a closed brown leather bookmaker's betting ledger, tied shut with red string and locked with a small brass padlock"
+  },
+  {
    "kind": "achievement",
    "id": "ACH_FIRST_TALLY",
    "name": "First Thread",

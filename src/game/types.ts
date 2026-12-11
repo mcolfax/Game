@@ -363,6 +363,9 @@ export interface RunState {
   wager?: { cur: WagerPost | null; tithe: Record<number, number>; winds?: number; last?: WagerId; won?: number };
   /** The player turned Glim's offers off in Settings: no wagers are posted. */
   wagersOff?: boolean;
+  /** A challenge keeps Glim away for the whole run (Closed Book): no wagers, no Toss, and none of his kit on offer.
+   *  Set when the run starts; unlike `wagersOff`, the Settings toggle cannot bring him back. */
+  noGlim?: boolean;
 }
 
 /** Glim's wagers so far (see wagers.ts). */

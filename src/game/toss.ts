@@ -3,9 +3,9 @@
 // tails (Glim) doubles it. The player can always say "Not tonight".
 //
 // It turns up on about one Night in four, at most twice a run, never on Night 1 or the last Night, and never in a
-// tutorial, a practice fight or the Reckoning. Whether it turns up and how the coin lands both come from the seed,
-// each on its own stream, so a Toss never shifts the shop, the bag or the Collector, and reloading never changes the
-// coin. The tithe itself changes in titheFor() (run.ts), so every "Tithe at dawn" on screen follows the call.
+// tutorial, a practice fight, the Reckoning or the Closed Book challenge. Whether it turns up and how the coin lands
+// both come from the seed, each on its own stream, so a Toss never shifts the shop, the bag or the Collector, and
+// reloading never changes the coin. The tithe itself changes in titheFor() (run.ts), so every "Tithe at dawn" on screen follows the call.
 import type { RunState, TossCall } from './types';
 import { chance, makeRng, seedFromString } from './rng';
 import { NIGHTS, baseTithe } from './run';
@@ -30,9 +30,9 @@ export function tossFace(seedText: string, night: number): 'heads' | 'tails' {
   return chance(makeRng(seedFromString(`${seedText}|toss-flip|${night}`)), 0.5) ? 'heads' : 'tails';
 }
 
-/** Called as the market before the Collector opens: Glim may turn up. */
+/** Called as the market before the Collector opens: Glim may turn up (not in a challenge that keeps him away). */
 export function rollToss(run: RunState): void {
-  if (run.hour !== 2 || run.reckoning || run.endless || run.tutorial || run.practice) return;
+  if (run.hour !== 2 || run.reckoning || run.endless || run.tutorial || run.practice || run.noGlim) return;
   const t = (run.toss ??= { nights: [], calls: {} });
   if (t.nights.includes(run.night) || t.nights.length >= TOSS_MAX) return;
   if (tossRolls(run.seedText, run.night)) t.nights.push(run.night);
