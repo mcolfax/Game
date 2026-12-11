@@ -362,11 +362,17 @@ Settings, in a tutorial or in a practice fight (`src/game/kit.ts`). The rest of 
 - **Peeking Glass** (trinket, common, $4): Glim's wagers before the deal are offered with the opening hand face up
   ("Your opening hand · through the Peeking Glass"), so One and Done, Cold Hands and Over the Line are no longer made
   blind. Nothing turns over when the offer is answered.
+- **Calling Card** (trinket, uncommon, $5): +15 points to Glim's chance each Night from Night 2 (`CARD_BONUS`), on the
+  Night's same roll, so it only ever adds Nights: held from Night 2, he comes on 5.1 Nights a run, not 4.3. Glim's Book
+  is the one that brings him every Night.
 - **The Slip Runner** (Spirit Tile, uncommon, $6, a 3 of Coins): while one of Glim's wagers rides, ×1.5 Mult each time
   it scores (level 2: ×2; level 3: ×2.5). (The board's ×1.25 / 1.5 / 2, raised for the same reason.)
 - **Marked Coin** (Fortune, Omen): used while a wager rides (taken, not yet decided), it pays double if won. The slip
   shows a gold "×2" beside the doubled pay. A post still waiting for its moment is not shown, so it cannot be marked;
   with nothing riding the button reads "No wager riding".
+- **Bookie's Whistle** (Fortune, Omen): Glim owes an extra visit (`owe`, as for a wager whose moment never came), made
+  on the next Night he was not already coming, so it never lands on a Night he was coming anyway and never gives away
+  which Nights those are. Two owed at most; blocked with Glim's wagers off.
 - **Glim's Book, then Glim's Favour** (Charter pair, $10 then $12): the Book brings Glim every Night from Night 2, on
   the round the seed already names, so a player who wants wagers opts into them; the Favour doubles what a won wager
   pays. They replace the board's "+$2 a win" and "a lost bet costs $1": with rare wagers, the Book's job is to make them
@@ -836,7 +842,7 @@ Balatro's stake stickers. The sticker changes colour as the Debt rises.
 
 | Unlock | How to unlock |
 |---|---|
-| Glim's kit: Notched Stick, Hand Warmer, Peeking Glass, The Slip Runner, Marked Coin, Glim's Book and Glim's Favour | win one of Glim's wagers |
+| Glim's kit: Notched Stick, Hand Warmer, Peeking Glass, Calling Card, The Slip Runner, Marked Coin, Bookie's Whistle, Glim's Book and Glim's Favour | win one of Glim's wagers |
 
 **Implementation.** All unlock rules live in a single registry in `src/game/unlocks.ts`. Each entry has a
 condition that is checked against the profile and the current or finished run. Unlocks are stored as keys

@@ -39,11 +39,11 @@ const riding = (tag = 'KR'): RunState => {
 const table = (id: string) => TRINKET_BY_ID[id] ?? SPIRIT_BY_ID[id] ?? FORTUNE_BY_ID[id] ?? CHARTER_BY_ID[id];
 
 describe("Glim's kit: unlock and offers", () => {
-  it('names real items: three trinkets, a Spirit Tile, a Fortune and a Charter pair', () => {
+  it('names real items: four trinkets, a Spirit Tile, two Fortunes and a Charter pair', () => {
     for (const id of KIT_ITEMS) expect(table(id), id).toBeDefined();
-    expect(KIT_ITEMS.filter((id) => TRINKET_BY_ID[id]).length).toBe(3);
+    expect(KIT_ITEMS.filter((id) => TRINKET_BY_ID[id]).length).toBe(4);
     expect(KIT_ITEMS.filter((id) => SPIRIT_BY_ID[id]).length).toBe(1);
-    expect(KIT_ITEMS.filter((id) => FORTUNE_BY_ID[id]).length).toBe(1);
+    expect(KIT_ITEMS.filter((id) => FORTUNE_BY_ID[id]).length).toBe(2);
     expect(CHARTER_BY_ID.glims_favour.requires).toBe('glims_book');
   });
 
@@ -148,6 +148,39 @@ describe("Glim's kit: the items", () => {
     r.wager!.cur!.state = 'passed';
     expect(wagerRides(r)).toBe(false);
     expect(projectTally(r).mult).toBeCloseTo(p.mult, 5);
+  });
+
+  it('The Calling Card brings Glim on more Nights, never fewer', () => {
+    let plain = 0, card = 0;
+    for (let i = 0; i < 400; i++) {
+      const seed = `CC${i}`;
+      const r = newRun({ seedText: seed, satchelId: 'plain', debt: 1, locked: [] });
+      for (let n = 2; n <= NIGHTS; n++) {
+        const without = glimHour(seed, n, r) != null;
+        r.trinkets.push(makeTrinket(r, 'calling_card'));
+        const withCard = glimHour(seed, n, r) != null;
+        r.trinkets.pop();
+        if (without) expect(withCard).toBe(true);
+        plain += +without; card += +withCard;
+      }
+    }
+    expect(card).toBeGreaterThan(plain * 1.1);
+    expect(card).toBeLessThan(400 * (NIGHTS - 1)); // not every Night: that is Glim's Book
+  });
+
+  it('The Bookie\'s Whistle owes an extra visit, on the next Night Glim was not coming', () => {
+    const seed = Array.from({ length: 500 }, (_, i) => `BW${i}`).find((sd) => glimHour(sd, 3) == null)!;
+    const r = run(seedFor('oneAndDone', 2, 0, 'BW'));
+    r.seedText = seed;
+    r.fortunes.push('bookies_whistle');
+    expect(FORTUNE_BY_ID.bookies_whistle.blocked?.(r)).toBe(false);
+    expect(FORTUNE_BY_ID.bookies_whistle.use(r)).toBeTruthy();
+    expect(r.wager!.owe).toBe(1);
+    expect(glimHour(seed, 3, r)).not.toBeNull();
+    r.wager!.owe = 2;
+    expect(FORTUNE_BY_ID.bookies_whistle.blocked?.(r)).toBeTruthy(); // two owed at most
+    r.wagersOff = true;
+    expect(FORTUNE_BY_ID.bookies_whistle.blocked?.(r)).toBeTruthy();
   });
 
   it('The Slip Runner multiplies each time it scores while a wager rides, more at higher levels', () => {

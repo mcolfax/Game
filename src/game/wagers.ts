@@ -19,13 +19,16 @@
 // - Glim's Nights are random, with a memory (glimVisits). Each Night rolls his chance, GLIM_NIGHTS less a little for
 //   each time he was seen before (a visit or his Toss), fading over the Nights since (glimChance), so he seldom
 //   comes back straight away, though now and then he comes every Night. The run is cut into chunks (glimChunk:
-//   Nights 2-3, 4-5, 6 on), and a chunk where he never came up still gets one visit, so no part of a run is without him. He posts one wager that Night, on Dusk or Midnight: an
-//   occasion, not a pop-up every round. A wager
-//   offered during the round whose moment never came (the round was played, not skipped) is owed: Glim makes it up on
-//   the next Night he was not coming (`owe`). None on the Collector's round, and none in a tutorial, a practice
-//   fight or the Reckoning. Whether Glim comes, the round and the kind come from the seed, on their own streams, so a
-//   wager never shifts the bag, the shop or the Collector, and reloading never changes it. Glim's Book (a Charter)
-//   brings Glim every Night.
+//   Nights 2-3, 4-5, 6 on, then threes in Endless), and a chunk where he never came up still gets one visit, so no
+//   part of a run is without him. Night 1 has a rare roll of its own (GLIM_NIGHT_ONE), at Midnight only. He posts one
+//   wager that Night, on Dusk or Midnight: an occasion, not a pop-up every round. None on the Collector's round, and
+//   none in a tutorial, a practice fight or the Reckoning. Whether Glim comes, the round and the kind come from the
+//   seed, on their own streams, so a wager never shifts the bag, the shop or the Collector, and reloading never
+//   changes it.
+// - Extra visits: a wager offered during the round whose moment never came (the round was played, not skipped) is
+//   owed (`owe`), and so is one the Bookie's Whistle (a Fortune) calls for; Glim makes each up on the next Night he
+//   was not coming. The Calling Card (a trinket) adds CARD_BONUS to his chance each Night, and Glim's Book (a Charter)
+//   brings him every Night from Night 2.
 // - Never the same kind twice running: Glim's next post is another kind than the last.
 //   A kind that cannot be lost in a round (Cold Hands with no Burns to spend) is not posted in it.
 // - A "before" wager is offered as the round starts. A "during" wager waits for its moment (`moment`, checked after a
@@ -435,6 +438,18 @@ export function glimVisits(seedText: string, night: number): boolean {
   return plan.on.has(night);
 }
 
+/** What the Calling Card (a trinket of Glim's kit) adds to Glim's chance each Night from Night 2. */
+export const CARD_BONUS = 0.15;
+
+/** Whether the Calling Card brings Glim on a Night he was not coming by the seed: the Night's same roll, against his
+ *  chance plus CARD_BONUS. */
+function cardBrings(run: RunState, night: number): boolean {
+  if (night < 2 || !run.trinkets?.some((t) => t.id === 'calling_card')) return false;
+  if (glimVisits(run.seedText, night)) return false; // (and the seed's plan is now worked out to this Night)
+  const seen = [...plans.get(run.seedText)!.on].filter((n) => n < night).concat(tossNights(run.seedText));
+  return next(makeRng(seedFromString(`${run.seedText}|glim|${night}`))) < glimChance(night, seen) + CARD_BONUS;
+}
+
 /** The Nights Glim visits by the seed, Night 2 to the last. */
 export function glimNights(seedText: string): number[] {
   return Array.from({ length: NIGHTS - 1 }, (_, i) => i + 2).filter((n) => glimVisits(seedText, n));
@@ -447,12 +462,13 @@ export function glimHour(seedText: string, night: number, run?: RunState): numbe
   const r = makeRng(seedFromString(`${seedText}|glim|${night}`));
   next(r);
   const hour = night === 1 ? 1 : int(r, 2); // (Night 1: at Midnight, never the run's first round)
-  return glimVisits(seedText, night) || (night >= 2 && (run?.mods?.glimNightly ?? 0) > 0) || (run?.wager?.owe ?? 0) > 0 ? hour : null;
+  return glimVisits(seedText, night) || (night >= 2 && (run?.mods?.glimNightly ?? 0) > 0) || (run?.wager?.owe ?? 0) > 0
+    || (!!run && cardBrings(run, night)) ? hour : null;
 }
 
 /** Whether Glim comes on this Night without a make-up visit: his own Nights, or every Night with Glim's Book. */
 function glimPlanned(run: RunState, night: number): boolean {
-  return (night >= 2 && (run.mods?.glimNightly ?? 0) > 0) || glimVisits(run.seedText, night);
+  return (night >= 2 && (run.mods?.glimNightly ?? 0) > 0) || glimVisits(run.seedText, night) || cardBrings(run, night);
 }
 
 /** Which kind the seed posts this round, out of those allowed (or null when Glim posts none: not Glim's round this
