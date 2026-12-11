@@ -10,7 +10,8 @@
 //    While it waits, a "+1" from Glim sits beside the Tallies, so the player knows the safety net is there.
 //    Over the Line, taken before the deal, brings the in-round box back on each Tally that leaves the round paid but
 //    short of Glim's line: Keep going (Enter) or Stop here (Esc). While it rides on a paid round, the left panel's
-//    numbers read against the line instead of the debt.
+//    numbers read against the line instead of the debt. Top That's box comes after a big Tally that leaves the round
+//    unpaid, on the later Nights: the Tally's score flies out of the round's score into the bet as the number to beat.
 // 2. The slip (4A·B): a taken wager prints into the Skip row as a paper slip. A miss stamps it MISSED and greys it,
 //    and tonight's tithe ticks up in red on the left and in Tonight. A win puts a green tick on it. While a wager that
 //    a Burn loses is riding (Cold Hands), the Burn button's second line reads "loses wager" in red (burnLoses).
@@ -93,9 +94,10 @@ export function wagerOffered(r: RunState, rerender: () => void) {
 
 /** For each in-round wager: the number its bet is made from (where it sits in the left panel), and what turns it into
  *  the number to beat. */
-const MAKES: Partial<Record<WagerPost['id'], { from: 'gain' | 'debt'; plus: boolean; x: string }>> = {
+const MAKES: Partial<Record<WagerPost['id'], { from: 'gain' | 'debt' | 'score'; plus: boolean; x: string }>> = {
   callYourShot: { from: 'gain', plus: true, x: '×1.5' },
   letItRide: { from: 'debt', plus: false, x: '×½' },
+  topThat: { from: 'score', plus: true, x: '' }, // the Tally just played, gone into the round's score: the number to beat as it is
 };
 
 /** A bet riding on the Tally to come once the round is already paid: what that Tally must score, which the left panel's
@@ -212,7 +214,7 @@ export function wagerOverlay(r: RunState): string {
   // In the round, the left panel's numbers are spotlit (the dim is the spot's shadow) and a token carries the number the
   // bet is made from into it.
   const mk = MAKES[c.id];
-  const fx = mid ? `<div class="wg-spot" aria-hidden="true"></div>${leaving || !mk ? '' : `<div class="wg-tok" data-from="${mk.from}" aria-hidden="true"><span class="wg-tok-a">${mk.plus ? '+' : ''}${fmt(c.base ?? 0)}<i>${mk.x}</i></span><span class="wg-tok-b">${fmt(c.need ?? 0)}</span></div>`}` : '';
+  const fx = mid ? `<div class="wg-spot" aria-hidden="true"></div>${leaving || !mk ? '' : `<div class="wg-tok" data-from="${mk.from}" aria-hidden="true"><span class="wg-tok-a">${mk.plus ? '+' : ''}${fmt(c.base ?? 0)}${mk.x ? `<i>${mk.x}</i>` : ''}</span><span class="wg-tok-b">${fmt(c.need ?? 0)}</span></div>`}` : '';
   const stake = wagerStake(c);
   const terms = ask
     ? `<div class="wg-term"><span class="k">Keep going</span><span class="v win">Reach ${fmt(c.need ?? 0)}: ${money(wagerPay(def, c))} ${oddsBadge(def.odds)}</span></div>
@@ -225,7 +227,7 @@ export function wagerOverlay(r: RunState): string {
   // Second Wind's price climbs each time it is taken in a run: the ladder, with the ones taken struck through.
   const used = r.wager?.winds ?? 0;
   const ladder = def.bought ? `<div class="wg-ladder"><span class="k">The price climbs</span>${WIND_PRICES.map((p, i) => `<span class="${i < used ? 'used' : i === used ? 'now' : ''}">${money(p)}</span>`).join('')}</div>` : '';
-  const label = ask ? 'Glim · the debt is paid' : def.at === 'short' ? 'Glim · out of Tallies' : def.at === 'pay' ? 'Glim · the round is paid' : mid ? 'Glim · a wager' : 'Glim · before the deal';
+  const label = ask ? 'Glim · the debt is paid' : def.at === 'short' ? 'Glim · out of Tallies' : def.at === 'pay' ? 'Glim · the round is paid' : def.at === 'tally' ? 'Glim · a big Tally' : mid ? 'Glim · a wager' : 'Glim · before the deal';
   const left = r.talliesLeft;
   const bet = ask
     ? `The debt is paid. Glim’s line is <b class="wg-need">${fmt(c.need ?? 0)}</b>, ${fmt(Math.max(0, (c.need ?? 0) - r.score))} to go, with ${left} ${left === 1 ? 'Tally' : 'Tallies'} left. Each one you play is $1 less on the receipt.`
@@ -387,11 +389,13 @@ export function placeWagerFx(): void {
   const tok = ov.querySelector<HTMLElement>('.wg-tok');
   const to = ov.querySelector('.wg-need');
   if (!tok || !to) return;
-  // From: the debt on the scale (Let It Ride); or the Loom's score, "+N" on the scale (compact stage) or the number in
-  // "this Loom scores N"; else the middle of the spot.
+  // From: the debt on the scale (Let It Ride); the round's score, which the Tally just played went into (Top That); or
+  // the Loom's score, "+N" on the scale (compact stage) or the number in "this Loom scores N"; else the middle of the spot.
   let from: DOMRect | null = null;
   const debt = document.querySelector('.panel.left .ledger .target');
   if (tok.dataset.from === 'debt' && shown(debt)) from = debt.getBoundingClientRect();
+  const score = document.getElementById('score');
+  if (tok.dataset.from === 'score' && shown(score)) from = score.getBoundingClientRect();
   const gain = document.getElementById('ledgerGain');
   if (!from && shown(gain) && gain.textContent?.trim()) from = gain.getBoundingClientRect();
   const total = document.getElementById('cmTotal');

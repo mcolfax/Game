@@ -4,8 +4,10 @@
 // (play the Tally you have to spare: it must score half the debt), offered on the Tally that pays the round. And
 // Second Wind, which is not a bet at all but a Tally bought on credit: when the last Tally leaves the round unpaid,
 // Glim offers one more, for a price on tonight's tithe that climbs each time it is taken in a run. Over the Line (finish
-// the round at half again over its debt), taken before the deal, changes how the round ends: paying the debt no longer
-// ends it while the line is short, and after each Tally that leaves it there Glim asks: keep going, or stop and lose.
+// the round at two and a half times its debt), taken before the deal, changes how the round ends: paying the debt no
+// longer ends it while the line is short, and after each Tally that leaves it there Glim asks: keep going, or stop and
+// lose. Top That (your next Tally beats this one), offered on the later Nights after a Tally worth half the debt or
+// more that leaves the round unpaid.
 //
 // The rules every wager keeps (the wager canvas, "true whatever you pick"):
 // - Glim posts at most one wager a round, on Dusk and Midnight from Night 2. None on the Collector's round, and none
@@ -14,7 +16,8 @@
 // - Never the same kind twice running: a round straight after one that posted a kind cannot post that kind again.
 //   A kind that cannot be lost in a round (Cold Hands with no Burns to spend) is not posted in it.
 // - A "before" wager is offered as the round starts. A "during" wager waits for its moment (`moment`, checked after a
-//   tile is placed or, for `at: 'pay'`, on the Tally that pays the round), and is only offered if the moment comes;
+//   tile is placed or, for `at: 'pay'`, on the Tally that pays the round, or for `at: 'tally'`, after a Tally that
+//   leaves it unpaid), and is only offered if the moment comes;
 //   skipping the round, or never reaching it, passes it by. An offer on the paying Tally holds the round open: Pass and
 //   the round pays at once, Take and it is played on. Second Wind's, on the Tally that loses the round (`at: 'short'`),
 //   holds it open the same way: Pass and the round is lost. A taken Over the Line holds a paid round open short of its
@@ -32,6 +35,8 @@ import { HOUR_NAMES, HOUR_PAY, gridFull, loseRound, payRound, titheFor } from '.
 import { fmt, projectTally } from './scoring';
 
 export type Odds = 'short' | 'fair' | 'long';
+/** When a "during" wager's moment is looked for (wagerMoment). */
+export type WagerAt = 'place' | 'pay' | 'short' | 'tally';
 /** What a won wager pays, by its odds. */
 export const ODDS_PAY: Record<Odds, number> = { short: 3, fair: 6, long: 9 };
 export const ODDS_WORD: Record<Odds, string> = { short: 'Short', fair: 'Fair', long: 'Long' };
@@ -51,9 +56,9 @@ export interface WagerDef {
   bet: string;
   /** A "during" wager: is this its moment? The numbers the bet is made on, or null. Asked after each tile placed, or
    *  with `at: 'pay'`, on the Tally that pays the round, or with `at: 'short'`, on the last Tally when it leaves the
-   *  round unpaid. */
-  moment?: (run: RunState) => Pick<WagerPost, 'need' | 'base' | 'pay' | 'stake'> | null;
-  at?: 'place' | 'pay' | 'short';
+   *  round unpaid, or with `at: 'tally'`, after any other Tally that leaves it unpaid (`tally` that Tally's own total). */
+  moment?: (run: RunState, tally?: number) => Pick<WagerPost, 'need' | 'base' | 'pay' | 'stake'> | null;
+  at?: WagerAt;
   /** Not a bet but a purchase (Second Wind): taking it puts its price on tonight's tithe at once, the post is settled
    *  'lost' there and then (that is what the price is), and there is nothing to win. */
   bought?: boolean;
@@ -82,7 +87,11 @@ export interface WagerDef {
 /** Over the Line: the round's line, as a multiple of its debt; and the first Night it is posted on. */
 export const OVER_X = 2.5;
 export const OVER_NIGHT = 4;
-/** The line in words, for the bet: "half again over its 2,600 debt". */
+/** Top That: how big a Tally must be, as a share of the round's debt, for Glim to bet the next one won't beat it; and
+ *  the first Night it is posted on. */
+export const TOP_X = 0.5;
+export const TOP_NIGHT = 5;
+/** The line in words, for the bet: "two and a half times its 2,600 debt". */
 const OVER_WORDS: Record<number, string> = { 1.5: 'half again over', 2: 'twice', 2.5: 'two and a half times', 3: 'three times' };
 
 export const WAGERS: readonly WagerDef[] = [
@@ -171,6 +180,22 @@ export const WAGERS: readonly WagerDef[] = [
     sayWin: 'Over the line. I drew it there so you would not reach it.',
     sayLose: 'Paid, but short of my line. That part is mine.',
   },
+  {
+    id: 'topThat', name: 'Top That', when: 'during', at: 'tally', odds: 'fair', slip: 'Beat {need}',
+    bet: 'Your next Tally beats this one: it scores more than <b class="wg-need">{need}</b>.',
+    // Offered after a big Tally, worth half the debt or more, that leaves the round unpaid with a Tally and tiles to
+    // play it with. The next Tally decides it: it must score more than this one did (a tie is a loss).
+    moment: (run, tally) => {
+      if (tally == null || tally < TOP_X * run.target || run.score >= run.target || run.talliesLeft < 1 || !run.hand.length) return null;
+      return { base: tally, need: tally };
+    },
+    judge: (_run, tally, post) => (tally > (post.need ?? Infinity) ? 'won' : 'lost'),
+    // Only on the later Nights: early on, the next Tally nearly always beats the last.
+    ok: (run) => run.night >= TOP_NIGHT,
+    loseWhen: 'if your next Tally doesn’t beat it',
+    sayWin: 'Topped. I had that Tally down as your best.',
+    sayLose: 'Your best was behind you. It usually is.',
+  },
 ];
 
 /** Second Wind's price on tonight's tithe, by how many have been taken this run. Past the last, Glim stops offering it. */
@@ -241,14 +266,15 @@ export function postWager(run: RunState): void {
 /**
  * A "during" wager whose moment has come is offered now: after a tile is placed (place(), `at` 'place'), or on the Tally
  * that pays the round (applyTally, `at` 'pay', where the offer holds the round open), or on the last Tally when it
- * leaves the round unpaid (applyTally, `at` 'short', the same). Returns true if one was.
+ * leaves the round unpaid (applyTally, `at` 'short', the same), or after any other Tally that leaves it unpaid
+ * (applyTally, `at` 'tally', with that Tally's total). Returns true if one was.
  */
-export function wagerMoment(run: RunState, at: 'place' | 'pay' | 'short' = 'place'): boolean {
+export function wagerMoment(run: RunState, at: WagerAt = 'place', tally?: number): boolean {
   const c = wagerNow(run);
   if (!c || c.state !== 'waiting' || run.phase !== 'play') return false;
   const def = WAGER_BY_ID[c.id];
   if ((def.at ?? 'place') !== at) return false;
-  const nums = def.moment?.(run);
+  const nums = def.moment?.(run, tally);
   if (!nums) return false;
   Object.assign(c, nums, { state: 'offer' });
   return true;

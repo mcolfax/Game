@@ -464,6 +464,9 @@ export function applyTally(run: RunState, res: ScoreResult): void {
   } else if (run.talliesLeft <= 0 || run.hand.length === 0) {
     // Second Wind: Glim's offer on the Tally that loses the round holds it open until it is answered (wagers.ts).
     if (!wagerMoment(run, 'short')) loseRound(run);
+  } else {
+    // Top That: after a big Tally that leaves the round unpaid, Glim may bet the next one won't beat it (wagers.ts).
+    wagerMoment(run, 'tally', res.total);
   }
   const h = run.stats.hours[run.stats.hours.length - 1];
   if (h) h.paid = run.score >= run.target;

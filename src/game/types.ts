@@ -358,12 +358,12 @@ export interface RunState {
 }
 
 /** Glim's wagers so far (see wagers.ts). */
-export type WagerId = 'oneAndDone' | 'coldHands' | 'callYourShot' | 'letItRide' | 'secondWind' | 'overTheLine';
+export type WagerId = 'oneAndDone' | 'coldHands' | 'callYourShot' | 'letItRide' | 'secondWind' | 'overTheLine' | 'topThat';
 
 /**
  * A wager Glim posted for one round, and where it stands. A wager offered during the round is 'waiting' until its moment
  * comes. `need` and `base` are the numbers a bet was made on (Call Your Shot: the Tally it needs, and what the Loom
- * showed; Let It Ride: half the debt, and the debt; Over the Line: the round's line, and the debt). `pay` and `stake` are set when a bet's win and loss are not the
+ * showed; Let It Ride: half the debt, and the debt; Over the Line: the round's line, and the debt; Top That: the big Tally's score, both). `pay` and `stake` are set when a bet's win and loss are not the
  * usual ones (Let It Ride: the round's pay, both ways; Second Wind: no pay, and its price). `was` and `now` are tonight's
  * tithe either side of a loss (or, for Second Wind, of taking it). `ask` is set while a taken Over the Line holds a paid
  * round short of its line: Glim asks whether to keep going or stop, and play waits for the answer.
