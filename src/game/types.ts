@@ -360,7 +360,7 @@ export interface RunState {
   /** Glim's wagers (see wagers.ts): this round's post (or the last round's, until the next round starts), and what
    *  lost wagers have added to each Night's tithe, and how many Second Winds have been taken this run (each costs more).
    *  Absent until the first post. */
-  wager?: { cur: WagerPost | null; tithe: Record<number, number>; winds?: number; last?: WagerId; won?: number };
+  wager?: { cur: WagerPost | null; tithe: Record<number, number>; winds?: number; last?: WagerId; won?: number; /** make-up visits owed for wagers whose moment never came (wagers.ts) */ owe?: number };
   /** The player turned Glim's offers off in Settings: no wagers are posted. */
   wagersOff?: boolean;
 }

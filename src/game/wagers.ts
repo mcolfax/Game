@@ -16,8 +16,11 @@
 // Lose either and Glim keeps the item, taking it when the round is paid. They pay no money and cost no tithe.
 //
 // The rules every wager keeps (the wager canvas, "true whatever you pick"):
-// - Glim turns up on about half the Nights from Night 2 (GLIM_NIGHTS), and posts one wager that Night, on Dusk or
-//   Midnight: an occasion, not a pop-up every round. None on the Collector's round, and none in a tutorial, a practice
+// - Glim turns up on exactly GLIM_VISITS of the seven Nights from Night 2 to the last, never staying away two Nights
+//   running (glimNights), and posts one wager that Night, on Dusk or Midnight: an occasion, not a pop-up every round,
+//   but one every run can count on. Past the last Night (Endless) he comes on about half of them (GLIM_NIGHTS). A wager
+//   offered during the round whose moment never came (the round was played, not skipped) is owed: Glim makes it up on
+//   the next Night he was not coming (`owe`). None on the Collector's round, and none in a tutorial, a practice
 //   fight or the Reckoning. Whether Glim comes, the round and the kind come from the seed, on their own streams, so a
 //   wager never shifts the bag, the shop or the Collector, and reloading never changes it. Glim's Book (a Charter)
 //   brings Glim every Night.
@@ -44,7 +47,7 @@
 // (`glimNightly`) brings Glim every Night.
 import type { RunState, Tile, TrinketInst, WagerId, WagerPost } from './types';
 import { int, makeRng, next, seedFromString } from './rng';
-import { HOUR_NAMES, HOUR_PAY, MAX_SPIRIT_LEVEL, gridFull, loseRound, makeTrinket, payRound, spirits, titheFor } from './run';
+import { HOUR_NAMES, HOUR_PAY, MAX_SPIRIT_LEVEL, NIGHTS, gridFull, loseRound, makeTrinket, payRound, spirits, titheFor } from './run';
 import { fmt, projectTally, type ScoreResult } from './scoring';
 import { TRINKETS, TRINKET_BY_ID } from './trinkets';
 import { SPIRIT_BY_ID } from './spirits';
@@ -363,17 +366,48 @@ export function wagerRoundOk(run: RunState): boolean {
   return run.hour < 2 && run.night > 1 && !run.reckoning && !run.tutorial && !run.practice && !run.wagersOff;
 }
 
-/** Glim turns up on about this share of the Nights from Night 2, and posts on one round of the Night, Dusk or Midnight:
- *  a wager is an occasion, not a pop-up every round. Glim's Book (a Charter) brings Glim every Night. */
+/** How many of the Nights from Night 2 to the last Glim visits in a run (four of seven). */
+export const GLIM_VISITS = 4;
+/** Past the last Night (Endless), Glim turns up on about this share of the Nights. */
 export const GLIM_NIGHTS = 0.5;
 
+/** Every way to pick Glim's Nights from Night 2 to the last: GLIM_VISITS of them, never two Nights away in a row.
+ *  (Built on first use: run.ts, which sets NIGHTS, imports this module.) */
+let schedules: number[][] | null = null;
+const SCHEDULES = (): number[][] => (schedules ??= (() => {
+  const nights = Array.from({ length: NIGHTS - 1 }, (_, i) => i + 2);
+  const out: number[][] = [];
+  for (let m = 0; m < 1 << nights.length; m++) {
+    const on = nights.filter((_, i) => m & (1 << i));
+    if (on.length !== GLIM_VISITS) continue;
+    if (nights.some((n, i) => i > 0 && !on.includes(n) && !on.includes(nights[i - 1]))) continue;
+    out.push(on);
+  }
+  return out;
+})());
+
+/** The Nights Glim visits in this seed's run, Night 2 to the last (one of SCHEDULES, from the seed on its own stream). */
+export function glimNights(seedText: string): number[] {
+  const all = SCHEDULES();
+  return all[int(makeRng(seedFromString(`${seedText}|glim-nights`)), all.length)];
+}
+
 /** The round Glim posts in on a Night (0 Dusk, 1 Midnight), or null when Glim stays away that Night. From the seed, on
- *  its own stream: both draws are always made, so Glim's Book only adds Nights and never moves a round. */
+ *  its own stream: both draws are always made, so Glim's Book and a make-up visit only add Nights and never move a
+ *  round. With `run`, a make-up visit owed (`owe`) brings him on a Night he was not coming. */
 export function glimHour(seedText: string, night: number, run?: RunState): number | null {
   const r = makeRng(seedFromString(`${seedText}|glim|${night}`));
-  const comes = next(r) < GLIM_NIGHTS;
+  const rolls = next(r) < GLIM_NIGHTS;
   const hour = int(r, 2);
-  return comes || (run?.mods?.glimNightly ?? 0) > 0 ? hour : null;
+  const planned = night <= NIGHTS ? glimNights(seedText).includes(night) : rolls;
+  return planned || (run?.mods?.glimNightly ?? 0) > 0 || (run?.wager?.owe ?? 0) > 0 ? hour : null;
+}
+
+/** Whether Glim comes on this Night without a make-up visit: his own Nights, or every Night with Glim's Book. */
+function glimPlanned(run: RunState, night: number): boolean {
+  if ((run.mods?.glimNightly ?? 0) > 0) return true;
+  if (night <= NIGHTS) return glimNights(run.seedText).includes(night);
+  return glimHour(run.seedText, night) !== null;
 }
 
 /** Which kind the seed posts this round, out of those allowed (or null when Glim posts none: not Glim's round this
@@ -391,10 +425,15 @@ export function postWager(run: RunState): void {
   const w = (run.wager ??= { cur: null, tithe: {} });
   // Glim's last post (taken or not) was this kind: it cannot be posted again straight away.
   const prev = w.last ?? w.cur?.id ?? null;
+  // A wager whose moment never came in a round that was played (not skipped) is owed: Glim makes it up on the next
+  // Night he was not coming.
+  const was = w.cur, played = run.stats?.hours?.at(-1);
+  if (was?.state === 'waiting' && !(played?.skipped && played.night === was.night && played.hour === was.hour)) w.owe = (w.owe ?? 0) + 1;
   w.cur = null;
   if (!wagerRoundOk(run)) return;
   const id = wagerKind(run.seedText, run.night, run.hour, prev, run);
   if (id) w.last = id;
+  if (id && w.owe && !glimPlanned(run, run.night)) w.owe--;
   if (id) w.cur = { id, night: run.night, hour: run.hour, state: WAGER_BY_ID[id].when === 'before' ? 'offer' : 'waiting', ...WAGER_BY_ID[id].numbers?.(run) };
 }
 

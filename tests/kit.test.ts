@@ -153,8 +153,8 @@ describe("Glim's kit: the items", () => {
   it('The Slip Runner multiplies each time it scores while a wager rides, more at higher levels', () => {
     expect(SPIRIT_BY_ID.slip_runner.desc(1, 0)).toContain('×1.5');
     expect(SPIRIT_BY_ID.slip_runner.desc(3, 0)).toContain('×2.5');
-    const scored = (take: boolean) => {
-      const r = run(seedFor('oneAndDone', 2, 0, 'KN'));
+    const scored = (take: boolean, seed = 'KN') => {
+      const r = run(seedFor('oneAndDone', 2, 0, seed));
       if (take) takeWager(r); else r.wager!.cur!.state = 'passed';
       // the Runner in the centre, with a row through it
       r.hand.unshift(makeSpiritTile(r, 'slip_runner'));
@@ -163,7 +163,9 @@ describe("Glim's kit: the items", () => {
       place(r, 0, 5);
       return projectTally(r);
     };
-    const off = scored(false), on = scored(true);
+    // (a seed whose opening hand makes that row score)
+    const seed = ['KN', 'KM', 'KP', 'KQ', 'KS'].find((t) => scored(false, t).lines.some((l) => l.line.cells.includes(4)))!;
+    const off = scored(false, seed), on = scored(true, seed);
     expect(off.lines.some((l) => l.line.cells.includes(4))).toBe(true); // (this seed's row through the centre scores)
     expect(on.mult).toBeCloseTo(off.mult * 1.5, 5);
   });
