@@ -1051,7 +1051,7 @@ describe("Glim's wagers: stake wagers (Spirit's Due, Trade Up)", () => {
     fortuneTeller(r).spirit!.level = 3;
     expect(stakeableSpirits(r)).toEqual([]);
     expect(WAGER_BY_ID.spiritsDue.ok!(r)).toBe(false);
-    // Trade Up: not in a round of fewer than two Tallies, and never for a rare or one of Glim's kit
+    // Trade Up: not in a round of fewer Tallies than the bet allows, and never for a rare or one of Glim's kit
     r.talliesLeft = TRADE_TALLIES - 1;
     expect(WAGER_BY_ID.tradeUp.ok!(r)).toBe(false);
     r.talliesLeft = 4;
@@ -1140,14 +1140,14 @@ describe("Glim's wagers: stake wagers (Spirit's Due, Trade Up)", () => {
     expect(tradePrize(r, ab)).toBe(p);
   });
 
-  it('Trade Up: won when the round is cleared within two Tallies: the rare takes its slot, with its Edition', () => {
-    for (const first of [true, false]) {
-      const r = stakeRun('tradeUp', `S6-${first}`);
+  it('Trade Up: won when the first Tally clears the round: the rare takes its slot, with its Edition', () => {
+    expect(TRADE_TALLIES).toBe(1);
+    {
+      const r = stakeRun('tradeUp', 'S6');
       takeWager(r);
       const c = wagerNow(r)!;
       const i = r.trinkets.findIndex((t) => t.id === 'abacus');
       const n = r.trinkets.length;
-      if (!first) { place(r, 0, 4); applyTally(r, tally(1)); expect(c.state).toBe('taken'); }
       place(r, 0, 4);
       applyTally(r, tally(r.target));
       expect(c.state).toBe('won');
@@ -1158,7 +1158,7 @@ describe("Glim's wagers: stake wagers (Spirit's Due, Trade Up)", () => {
     }
   });
 
-  it('Trade Up: two Tallies that leave the round unpaid lose it; the trinket works on until the round is paid, then Glim takes it', () => {
+  it('Trade Up: a first Tally that leaves the round unpaid loses it; the trinket works on until the round is paid, then Glim takes it', () => {
     const r = stakeRun('tradeUp', 'S7');
     takeWager(r);
     const c = wagerNow(r)!;

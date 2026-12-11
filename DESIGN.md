@@ -337,9 +337,9 @@ money (no odds word, no tithe), and cannot be Marked ("This wager pays an item, 
 seed as the post is made.
 - **Spirit's Due**: a Spirit Tile below level 3. Win if it scores in a line before the round is paid (the paying Tally
   counts): it goes up a level, as a merge would. Lose if the round is paid without it.
-- **Trade Up**: a common or uncommon trinket that is not one of Glim's kit, in a round of two or more Tallies. Win if the
-  round is cleared within two Tallies: the rare Glim named takes its slot, with its Edition. Lose once two Tallies leave
-  it unpaid. The rare is one that fits the trinket (`TRADE_FITS` in `wagers.ts`: the Abacus becomes the Jade Abacus,
+- **Trade Up**: a common or uncommon trinket that is not one of Glim's kit. Win if the round's first Tally clears it:
+  the rare Glim named takes its slot, with its Edition. Lose if the first Tally leaves it unpaid. (It shipped as "within
+  two Tallies", which the bot won 86–87% of the time, close to a free rare; it was cut to one Tally.) The rare is one that fits the trinket (`TRADE_FITS` in `wagers.ts`: the Abacus becomes the Jade Abacus,
   the Silver Thread the Full Moon, and so on) unless that rare is held or locked; then another rare the run could be
   offered, picked by the seed.
 - A lost item works on to the end of the round and counts on its receipt; Glim takes it when the round is paid (the
@@ -361,8 +361,8 @@ Sizing before the build (`scripts/stake-probe.ts`, 200 runs a Debt, Nights 3 to 
 a round within two Tallies 82% of the time on Debt 1 (95% on Night 3, 58% on Night 8) and 85% on Debt 3; with its first
 Tally 41% and 43%. A Spirit it holds scores before the round is paid 58–60% of the time, though the bot does not aim for
 it. After it (`scripts/bet-probe.ts`, 150 runs, taking every wager): Spirit's Due is posted 0.38 times a run on Debt 1
-(0.25 on Debt 3) and won 58% (53%); Trade Up 0.35 (0.25) and won 87% (86%). Trade Up is close to a sure rare; if it
-should be a real bet, "within one Tally" would put it near 41–43%.
+(0.25 on Debt 3) and won 58% (53%); Trade Up 0.35 (0.25) and won 87% (86%) at two Tallies, close to a sure rare. At one
+Tally, as it is now: won 36% on Debt 1 and 49% on Debt 3, with Spirit's Due 61% and 53%.
 
 #### Tried and dropped: Close Shave
 A "before the deal" bet on restraint, for Nights 2 to 4: pay the round but finish under a mark just past its debt (first

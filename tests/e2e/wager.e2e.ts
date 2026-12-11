@@ -795,7 +795,6 @@ describe("Glim's wagers: the stake wagers", () => {
     await page.keyboard.press('Enter');
     await page.evaluate(() => { (window as unknown as { __dttm: Dttm }).__dttm.S.run.talliesLeft = 4; });
     await tally(page, 10 ** 9);
-    await tally(page, 10 ** 9);
     expect(await state(page)).toBe('lost');
     await shot(page, '14-trade-missed');
     expect(await page.locator('.wg-slip .wg-missed').count()).toBe(1);

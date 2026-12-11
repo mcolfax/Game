@@ -11,7 +11,7 @@
 //
 // Two stake wagers put one of the player's items on the line instead of money, taken before the deal, and only posted
 // to a player who has something to stake. Glim names the item. Spirit's Due: a Spirit Tile below level 3 must score
-// before the round is paid; win and it goes up a level, as a merge would. Trade Up: clear the round within two Tallies;
+// before the round is paid; win and it goes up a level, as a merge would. Trade Up: clear the round with its first Tally;
 // win and a common or uncommon trinket becomes the rare Glim named when posting it (one that fits it where one can).
 // Lose either and Glim keeps the item, taking it when the round is paid. They pay no money and cost no tithe.
 //
@@ -233,26 +233,27 @@ export const WAGERS: readonly WagerDef[] = [
   },
   {
     id: 'tradeUp', name: 'Trade Up', when: 'before', stakes: 'trinket', odds: 'fair', slip: '{item}',
-    bet: 'Clear {round} within two Tallies and I’ll trade your <b>{item}</b> up to the <b>{prize}</b>. Miss, and the {item} is mine.',
+    bet: 'Clear {round} with your first Tally and I’ll trade your <b>{item}</b> up to the <b>{prize}</b>. Miss, and the {item} is mine.',
     numbers: (run) => {
       const t = pickStake(run, stakeableTrinkets(run));
       return t ? { uid: t.uid, item: t.id, prize: tradePrize(run, t)!, pay: 0, stake: 0 } : {};
     },
-    // Won when a Tally pays the round, if it is the second or sooner. Lost once that many have been played unpaid.
+    // Won when the first Tally pays the round; lost when it leaves the round unpaid. (TRADE_TALLIES: how many Tallies
+    // the bet allows. It was two at first, and the bot won 86–87% of them: close to a free rare.)
     judge: (run) => {
       const played = talliesPlayed(run);
       return run.score >= run.target ? (played <= TRADE_TALLIES ? 'won' : 'lost') : played >= TRADE_TALLIES ? 'lost' : null;
     },
     // Not in a round of fewer Tallies than the bet allows: there it would be a different bet.
     ok: (run) => run.talliesLeft >= TRADE_TALLIES && stakeableTrinkets(run).length > 0,
-    loseWhen: 'if two Tallies leave the round unpaid',
+    loseWhen: 'if your first Tally leaves the round unpaid',
     sayWin: 'A fair trade. I’d have liked it fairer.',
     sayLose: 'Mine now. It’ll count my winnings.',
   },
 ];
 
 /** Trade Up: the round must be cleared within this many Tallies. */
-export const TRADE_TALLIES = 2;
+export const TRADE_TALLIES = 1;
 
 /** Tallies played in this round so far (its hour log). */
 function talliesPlayed(run: RunState): number {
