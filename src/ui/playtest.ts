@@ -189,7 +189,7 @@ export async function loadInbox(): Promise<Inbox | null> {
 /** How many recent days each player's row keeps. */
 const BOARD_DAYS = 14;
 
-export interface BoardRow { uid: string; name: string; you: boolean; won: boolean; night: number; hour: number; paid: number; bestTally: number; attempts: number }
+export interface BoardRow { uid: string; name: string; you: boolean; won: boolean; night: number; hour: number; paid: number; bestTally: number; attempts: number; /** Place on the board (ties share one); the row's position when absent. */ rank?: number }
 
 /** Save this player's best result for a day to the shared board. */
 export async function submitDaily(day: string, res: DailyResult): Promise<boolean> {

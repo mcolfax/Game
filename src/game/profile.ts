@@ -3,6 +3,7 @@
 import type { RunState } from './types';
 import { BOSS_BY_ID } from './bosses';
 import { betterDaily, dailyResult, type DailyResult } from './daily';
+import { runShareCode } from './share';
 import { RUN_VERSION, relinkTiles } from './run';
 import { DEBTS, baseMods } from './satchels';
 import { accrueInterest, migrateLedger } from './ledger';
@@ -32,6 +33,8 @@ export interface RunSummary {
   challenge?: string;
   /** How the Moon's Reckoning went, when this win led to it. */
   reckoning?: 'won' | 'lost';
+  /** The run's share code (seed, Satchel, Debt, Challenge and collection; see share.ts). Runs recorded before share codes have none. */
+  code?: string;
 }
 
 export interface Profile {
@@ -222,6 +225,7 @@ export function recordRunEnd(p: Profile, run: RunState): UnlockNote[] {
   p.history.unshift({
     date: Date.now(), seed: run.seedText, satchelId: run.satchelId, debt: run.debt, won,
     night: run.night, hour: run.hour, bestTally: run.stats.bestTally, endless: run.endless, challenge: run.challenge,
+    code: runShareCode(run) ?? undefined,
   });
   p.history = p.history.slice(0, 25);
   const unlocked = evaluateUnlocks({ p, run }).map(toNote);

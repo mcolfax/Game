@@ -27,7 +27,8 @@ import { TRINKET_BY_ID } from './game/trinkets';
 import { scoreTally, projectTally, fmt, type ScoreResult } from './game/scoring';
 import { PATTERNS, patternValue } from './game/patterns';
 import { randomSeedText } from './game/rng';
-import { dailyKey, dailySeed, dailyLocked } from './game/daily';
+import { dailyKey, dailySeed, dailyLocked, prevDailyKey, nextDailyAt, dailyNow } from './game/daily';
+import { isUpcomingDailySeed, runShareCode, encodeShare, decodeShare, LOCKABLE } from './game/share';
 import { evaluateAchievements, type AchDef } from './game/achievements';
 import { practiceTarget, beginPractice } from './game/practice';
 import { flipToss, passToss, tossStakes } from './game/toss';
@@ -47,7 +48,7 @@ import { S, saveSettings, type CollectionTab, type RecordsTab, type Screen } fro
 import { playView, shopView, endView, modalHtml, projectionHtml, scaleGainHtml, merchantBubble } from './ui/views-game';
 import { menuView, setupView, trainingView, collectionView, recordsView, challengesView } from './ui/views-menu';
 import { coachHtml, tutAdvance, tutEvent, tutNext, tutHighlight, startLesson } from './ui/tutorial';
-import { tipContent } from './ui/components';
+import { tipContent, esc } from './ui/components';
 import { initInputSensing } from './ui/input';
 import { playTally } from './ui/tally';
 import { burnTime, captureBurn, playBurn } from './ui/burn-fx';
@@ -66,7 +67,9 @@ import { makeGlBackground } from './ui/loom-gl';
 import { startMarketTextFit, fit as fitMarketText, fitBubble } from './ui/fit';
 import { sendRemote } from './ui/diag-remote';
 import { initDiag, crumb, noteRender, diagReport } from './ui/diag';
-import { initPlaytest, sendDiag, loadDiagSummary, runContext, GAME_VERSION, isPlaytestOwner, loadInbox, noteRunStart, sendFeedback, sendRunSummary, submitDaily, loadDailyBoard, hasBoard } from './ui/playtest';
+import { initPlaytest, sendDiag, loadDiagSummary, runContext, GAME_VERSION, isPlaytestOwner, loadInbox, noteRunStart, sendFeedback, sendRunSummary } from './ui/playtest';
+import { boardAvailable, submitDailyResult, flushDailyResults, loadBoard, syncDailyClock, renameBoardPlayer, setBoardPosting, boardPlayer } from './ui/leaderboard';
+import { shareFor, seedHintHtml, copyText } from './ui/seed-share';
 
 // Automatic diagnostics (errors, stutters, flickers, crashes): started first so that nothing below goes unseen.
 initDiag({
@@ -247,7 +250,7 @@ function syncRun(r: RunState) {
       sendRunSummary(r);
       if (r.daily && S.profile.daily[r.daily]) {
         const day = r.daily;
-        void submitDaily(day, S.profile.daily[day]).then(() => refreshBoard(day));
+        void submitDailyResult(day, S.profile.daily[day]).then(() => refreshBoard(day));
       }
       announceAchievements(evaluateAchievements({ p: S.profile, run: r }));
       saveProfile(S.profile);
@@ -417,7 +420,9 @@ function render() {
     if (send && was !== !!fbText.value.trim()) send.disabled = !fbText.value.trim() && !S.ui.fb.rating;
   });
   const seed = $<HTMLInputElement>('#seedInput');
-  if (seed) seed.addEventListener('input', () => (S.ui.seedInput = seed.value));
+  if (seed) seed.addEventListener('input', () => onSeedInput(seed));
+  const nameBox = $<HTMLInputElement>('#boardName');
+  if (nameBox) nameBox.addEventListener('input', () => (S.ui.nameEdit = nameBox.value));
 
   if (S.screen === 'game' && r) {
     while (r.log.length) toast(r.log.shift()!, 'ability', 3500);
@@ -709,14 +714,32 @@ function doUseFortune(idx: number) {
 }
 
 function startRun(seed?: string, daily?: string, challenge?: string) {
+  let text = (seed ?? S.ui.seedInput).trim().toUpperCase() || randomSeedText();
+  // Tomorrow's Daily Moon is not to be practised ahead of time, nor today's played outside the Daily (where it would not count).
+  if (!daily && isUpcomingDailySeed(text, dailyKey())) {
+    sfx.error();
+    toast('<b>That is a Daily Moon seed.</b> Play it from Daily Moon on the main menu.', 'hint', 5000);
+    return;
+  }
+  // A share code (seed plus Satchel, Debt, Challenge and collection; see game/share.ts) plays the sharer's run, as far as
+  // this player's own unlocks allow: nothing locked is ever opened by a code.
+  const fit = !daily && !challenge ? shareFor(S.profile, text) : null;
+  let locked = lockedContent(S.profile);
+  if (fit) {
+    text = fit.share.seed;
+    locked = fit.locked;
+    if (fit.setupOk) {
+      S.ui.setup = { satchelId: fit.share.satchelId, debt: fit.share.debt };
+      challenge = fit.share.challenge;
+    }
+  }
   resetWager();
-  const text = (seed ?? S.ui.seedInput).trim().toUpperCase() || randomSeedText();
   S.ui.seedInput = '';
   clearRun();
   if (!isUnlocked(S.profile, 'satchel', S.ui.setup.satchelId)) S.ui.setup.satchelId = 'plain';
   S.run = daily
     ? newRun({ seedText: dailySeed(daily), satchelId: 'plain', debt: 1, locked: dailyLocked(), daily })
-    : newRun({ seedText: text, satchelId: S.ui.setup.satchelId, debt: S.ui.setup.debt, locked: lockedContent(S.profile), challenge });
+    : newRun({ seedText: text, satchelId: S.ui.setup.satchelId, debt: S.ui.setup.debt, locked, challenge });
   const target = !daily && !challenge ? practiceTarget(text) : null;
   if (target) { beginPractice(S.run, target); toast(`<b>Practice</b> ${BOSS_BY_ID[target].name}. Nothing from this run is recorded.`, 'hint', 6000); }
   S.tut = null;
@@ -1301,13 +1324,47 @@ function refreshInbox() {
   loadInbox().then((box) => { S.ui.inbox = box ?? 'error'; }, () => { S.ui.inbox = 'error'; }).finally(() => { if (S.screen === 'records') render(); });
 }
 
-/** Load the shared Daily Moon board for a day (on the hosted playtest page only). */
+/** Load the shared Daily Moon board for a day (leaderboard.ts: the hosted page's own store, or the server board). */
+let boardAsk = 0;
 function refreshBoard(day = dailyKey()) {
-  if (!hasBoard()) return;
+  if (!boardAvailable()) return;
+  const ask = ++boardAsk;
   S.ui.board = 'loading';
   S.ui.boardDay = day;
   render();
-  loadDailyBoard(day).then((rows) => { S.ui.board = rows ?? 'error'; }, () => { S.ui.board = 'error'; }).finally(() => render());
+  // Anything that could not be sent before (offline) goes first, so the board shows it.
+  void flushDailyResults(S.profile.daily ?? {}).catch(() => [])
+    .then(() => loadBoard(day))
+    .then((b) => { if (ask === boardAsk) { S.ui.board = b ? b.rows : 'error'; S.ui.boardTotal = b?.total ?? 0; } }, () => { if (ask === boardAsk) S.ui.board = 'error'; })
+    .finally(() => { if (ask === boardAsk) render(); });
+}
+
+/** The New Run seed box changed: keep the text, and when it is a share code, pick its Satchel and Debt (if unlocked). */
+let seedHintFor = '';
+function onSeedInput(input: HTMLInputElement) {
+  S.ui.seedInput = input.value;
+  const hint = $('#seedHint');
+  if (hint) hint.innerHTML = seedHintHtml(S.profile, input.value);
+  const fit = shareFor(S.profile, input.value);
+  const key = fit?.setupOk ? `${fit.share.satchelId}|${fit.share.debt}` : '';
+  if (key === seedHintFor) return;
+  seedHintFor = key;
+  if (!fit?.setupOk || (S.ui.setup.satchelId === fit.share.satchelId && S.ui.setup.debt === fit.share.debt)) return;
+  S.ui.setup = { satchelId: fit.share.satchelId, debt: fit.share.debt };
+  // A redraw replaces the text box: put the caret back where it was.
+  const at = input.selectionStart ?? input.value.length;
+  render();
+  const again = $<HTMLInputElement>('#seedInput');
+  if (again) { again.focus(); again.setSelectionRange(at, at); }
+}
+
+/** Copy a run's share code (the run on screen, or one from Records). */
+function copySeed(code: string | null | undefined) {
+  if (!code) { sfx.error(); return; }
+  void copyText(code).then((ok) => {
+    if (ok) { sfx.select(); toast(`<b>Seed code copied</b> <code>${esc(code)}</code><br><small>Paste it into New Run's seed box to play the same run.</small>`, 'info', 5000); }
+    else toast(`<b>Your seed code</b> <code>${esc(code)}</code><br><small>Copying was blocked here: write it down, or select it in Run details.</small>`, 'hint', 9000);
+  });
 }
 
 function go(screen: Screen) {
@@ -1382,8 +1439,8 @@ function act(name: string, el: HTMLElement, e: Event) {
     case 'new-run': S.run = null; go('setup'); break;
     case 'retry':
       if (r?.daily) startRun(undefined, r.daily === dailyKey() ? r.daily : dailyKey());
-      else if (r?.challenge) startRun(r.seedText, undefined, r.challenge);
-      else if (r) { S.ui.setup = { satchelId: r.satchelId, debt: r.debt }; startRun(r.seedText); }
+      // The same run again: its share code keeps the Satchel, Debt, Challenge and collection it was played with.
+      else if (r) { S.ui.setup = { satchelId: r.satchelId, debt: r.debt }; startRun(runShareCode(r) ?? r.seedText); }
       break;
     case 'daily': startRun(undefined, dailyKey()); break;
     case 'endless': if (r) { continueEndless(r); sfx.buy(); render(); } break;
@@ -1568,6 +1625,29 @@ function act(name: string, el: HTMLElement, e: Event) {
     }
     case 'inbox-refresh': refreshInbox(); break;
     case 'board-refresh': refreshBoard(S.ui.boardDay || dailyKey()); break;
+    case 'board-day': refreshBoard(el.dataset.day === 'prev' ? prevDailyKey(dailyKey()) : dailyKey()); break;
+    case 'board-name': S.ui.nameEdit = boardPlayer().name; render(); $<HTMLInputElement>('#boardName')?.select(); break;
+    case 'board-name-cancel': S.ui.nameEdit = null; render(); break;
+    case 'board-name-save': {
+      const name = $<HTMLInputElement>('#boardName')?.value ?? S.ui.nameEdit ?? '';
+      S.ui.nameEdit = null;
+      void renameBoardPlayer(name).then((ok) => {
+        if (!ok) toast('Your new name is saved here and goes to the board with your next Daily Moon.', 'hint', 5000);
+        refreshBoard(S.ui.boardDay || dailyKey());
+      });
+      render();
+      break;
+    }
+    case 'board-post': setBoardPosting(el.dataset.on === '1'); if (el.dataset.on === '1') refreshBoard(S.ui.boardDay || dailyKey()); else render(); break;
+    case 'daily-board': {
+      // Records › Daily leaderboard, on this Daily's day (going to Records loads today's first; the later ask wins).
+      const day = r?.daily ?? dailyKey();
+      S.ui.recordsTab = 'leaderboard'; S.ui.recordsPage = 0;
+      go('records');
+      queueMicrotask(() => refreshBoard(day));
+      break;
+    }
+    case 'copy-seed': copySeed(el.dataset.code || (r ? runShareCode(r) : null)); break;
     case 'close-bg': if (e.target === el) { S.ui.modal = null; render(); } break;
     case 'speed': S.ui.speed = S.ui.speed >= 4 ? 1 : S.ui.speed * 2; saveSettings(); render(); break;
     case 'mute': S.ui.muted = !S.ui.muted; setMuted(S.ui.muted); saveSettings(); render(); break;
@@ -1698,7 +1778,10 @@ function closeDescriptions(): boolean {
 window.addEventListener('keydown', (e) => {
   if ((e.target as HTMLElement).tagName === 'TEXTAREA' && e.key !== 'Escape') return;
   if ((e.target as HTMLElement).tagName === 'INPUT') {
-    if (e.key === 'Enter') startRun();
+    const id = (e.target as HTMLElement).id;
+    if (e.key === 'Enter' && id === 'seedInput') startRun();
+    else if (e.key === 'Enter' && id === 'boardName') $<HTMLButtonElement>('[data-act="board-name-save"]')?.click();
+    else if (e.key === 'Escape' && id === 'boardName') { S.ui.nameEdit = null; render(); }
     return;
   }
   if (e.key === 'Escape' && S.ui.modal && S.ui.modal !== 'welcome') {
@@ -1776,6 +1859,22 @@ if (inApp) {
 initMoonTalk();
 initPlaytest(render);
 
+// The Daily Moon: take the day from the leaderboard server's clock where it can be reached (a device whose clock is wrong
+// still plays the same Daily as everyone else), send any result that could not be sent before, and redraw the menu when
+// the next Daily rises at 00:00 UTC.
+void syncDailyClock().then((synced) => {
+  if (synced && (S.screen === 'menu' || S.screen === 'records')) render();
+  return flushDailyResults(S.profile.daily ?? {});
+}).catch(() => undefined);
+(function dailyRollover() {
+  const wait = Math.min(2 ** 31 - 1, Math.max(1000, nextDailyAt() - dailyNow() + 1500));
+  setTimeout(() => {
+    if (S.screen === 'records' && S.ui.recordsTab === 'leaderboard') refreshBoard(dailyKey());
+    else if (S.screen === 'menu' || S.screen === 'records') render();
+    dailyRollover();
+  }, wait);
+})();
+
 // First launch: offer the training grounds.
 if (!S.profile.onboarded) S.ui.modal = 'welcome';
 
@@ -1786,7 +1885,9 @@ if (import.meta.env.DEV || new URLSearchParams(location.search).has('e2e')) {
     // tests/e2e/backgrounds.e2e.ts: each backdrop scene drawn by the JS and the GPU renderer, side by side
     bg: { makeRenderer, makeGlBackground, sceneFor, COLLECTOR_SCENES, MARKET_SWIRL },
     // tests/e2e/patch.e2e.ts: real screens patched into one another must come out exactly as freshly built
-    patchPage };
+    patchPage,
+    // tests/e2e/daily-share.e2e.ts: share codes and the Daily's day
+    share: { encodeShare, decodeShare, runShareCode, LOCKABLE }, dailyKey };
 }
 
 startMarketSwirl();

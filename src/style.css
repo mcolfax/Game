@@ -1001,7 +1001,13 @@ html.stage-small .sheet.rw-collector .rw-pic .collector-art.ca-lg { width: 56px;
 .debt.locked { opacity: 0.4; cursor: not-allowed; }
 .debt-rules { display: flex; flex-wrap: wrap; gap: 4px 16px; margin-top: 10px; color: var(--muted); font-size: 0.88rem; }
 .setup-go { display: flex; gap: 10px; justify-content: flex-end; align-items: center; margin-top: 24px; flex-wrap: wrap; }
-.setup-go input { background: var(--bg2); border: 1px solid var(--line); border-radius: 10px; color: var(--ink); padding: 12px; font-family: var(--mono); width: 180px; text-transform: uppercase; }
+.setup-go input { background: var(--bg2); border: 1px solid var(--line); border-radius: 10px; color: var(--ink); padding: 12px; font-family: var(--mono); width: 230px; text-transform: uppercase; }
+/* What the typed seed or share code will play (seed-share.ts). */
+.seed-hint { margin: 6px 0 0; min-height: 1.3em; text-align: right; color: var(--muted); font-size: 0.82rem; }
+.seed-hint .ok { color: var(--chips); }
+.seed-hint .warn { color: var(--gold); }
+.seed-cell { display: inline-flex; align-items: center; gap: 6px; flex-wrap: wrap; justify-content: flex-end; }
+.seed-code { font-family: var(--mono); user-select: all; -webkit-user-select: all; overflow-wrap: anywhere; }
 
 .lessons { list-style: none; padding: 0; display: flex; flex-direction: column; gap: 10px; }
 .lesson { display: grid; grid-template-columns: 44px 1fr auto; gap: 14px; align-items: center; background: var(--panel); border: 1px solid var(--line); border-radius: 14px; padding: 12px 14px; }
@@ -1733,8 +1739,14 @@ body:has(.screen.play) { background: transparent; }
 
 /* ---- Daily Moon leaderboard */
 .board-head { display: flex; align-items: center; gap: 10px; font-size: 1rem; margin: 10px 0 6px; }
-table.board tr.you td { background: color-mix(in srgb, var(--gold) 14%, transparent); font-weight: 700; }
-table.board td:first-child { font-family: var(--mono); color: var(--muted); width: 2.5em; }
+table.lb-table tr.you td { background: color-mix(in srgb, var(--gold) 14%, transparent); font-weight: 700; }
+table.lb-table td:first-child { font-family: var(--mono); color: var(--muted); width: 2.5em; }
+.board-head .board-days { display: inline-flex; gap: 4px; margin-left: auto; }
+.board-head .mini.on { border-color: var(--gold); color: var(--gold2); }
+/* Your name on the server board (leaderboard.ts). */
+.board-me { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-top: 10px; color: var(--muted); font-size: 0.85rem; }
+.board-me b { color: var(--ink); }
+.board-me input { background: var(--bg2); border: 1px solid var(--line); border-radius: 8px; color: var(--ink); padding: 6px 8px; font: inherit; font-size: 0.9rem; width: 14em; }
 .daily-end .daily-board { width: 100%; text-align: left; margin-top: 8px; }
 
 /* ---------- Collector portraits (pixel art; symbols remain the fallback) ---------- */

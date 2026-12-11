@@ -120,6 +120,10 @@ export const S = {
     /** The shared Daily Moon board for `boardDay`, when the page has one. */
     board: null as null | 'loading' | 'error' | BoardRow[],
     boardDay: '',
+    /** How many players are on that board (it shows the top 10 and your own row). */
+    boardTotal: 0,
+    /** Your leaderboard name while it is being changed (null: not changing it). */
+    nameEdit: null as string | null,
   },
 };
 
