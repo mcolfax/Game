@@ -21,7 +21,7 @@ const run = (seed = 'K1', night = 2, hour = 0, locked: string[] = []): RunState 
   startHour(r);
   return r;
 };
-const tally = (total: number): ScoreResult => ({ events: [], chips: total, mult: 1, total, gold: 0, lines: [], shattered: [] });
+const tally = (total: number): ScoreResult => ({ events: [], chips: total, mult: 1, total, gold: 0, lines: [], shattered: [], read: 0 });
 /** The first seed `${tag}0`, `${tag}1`… whose round posts `kind` (nothing posted the round before). */
 const seedFor = (kind: WagerId, night = 2, hour = 0, tag = 'KT'): string => {
   for (let i = 0; i < 10000; i++) {

@@ -139,6 +139,7 @@ const NO_SCROLL = '.screen.title, .screen.play, .screen.shop, .screen.play > .pa
  * After a redraw: if anything that must not scroll would, step the text down a little until it fits (or the floor
  * is reached). Window shapes vary endlessly (full screen, a window with a title bar, a menu bar, a Dock), and the
  * stage picks its text size from the window alone, so this catches what that estimate misses.
+ * Open description boxes must already be out of the page (liftPopovers, in popfit.ts), or a long one would count.
  */
 export function fitText(): void {
   const root = document.documentElement;

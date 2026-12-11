@@ -30,7 +30,7 @@ import { tileHtml, trinketInfoHtml, trinketSlotHtml, spiritInfoHtml, ENH_INFO, S
 import { moonArt, moonPath, moonPhaseSvg, scaleHtml, type MoonMood } from './icons';
 import { failCause, failQuip, winQuip } from './moon-talk';
 import { ledgerStatus } from '../game/ledger';
-import { collectorExit } from './collector-lines';
+import { collectorExit, collectorSaysFor } from './collector-lines';
 import { ledgerSummary, dailyReach, prettyDay, boardHtml as dailyBoardHtml, pauseModal, settingsModal, quickRefHtml, inboxModal } from './views-menu';
 import { touchUI } from './input';
 import { playtestMode } from './playtest';
@@ -146,8 +146,14 @@ function skipButton(r: RunState): string {
 
 const esc2 = (s: string) => s.replace(/"/g, '&quot;');
 
+/** The last Tally's total while it is still on show: the round goes on, the Loom is empty again, no tile placed yet. */
+function justScored(r: RunState): number | null {
+  const s = S.ui.scored;
+  return s && r.phase === 'play' && !S.ui.animating && performance.now() < s.until && !r.grid.some(Boolean) ? s.total : null;
+}
+
 /** Live Chips × Mult for the Loom as it stands, before you Tally (like Balatro's hand preview). */
-export function projectionHtml(r: RunState, res?: { chips: number; mult: number; total: number; lines: unknown[] }, previewing = false): string {
+export function projectionHtml(r: RunState, res?: { chips: number; mult: number; total: number; lines: unknown[]; read: number }, previewing = false): string {
   const live = r.phase === 'play' && !S.ui.animating;
   const p = res ?? (live ? projectTally(r) : null);
   // Riding Let It Ride or Over the Line, the round is already paid: what counts is the number Glim called, or what is
@@ -164,9 +170,13 @@ export function projectionHtml(r: RunState, res?: { chips: number; mult: number;
       : bet != null ? (pays ? 'makes Glim’s number ✓' : `${Math.round((100 * p.total) / Math.max(1, need))}% of Glim’s ${fmt(need)}`)
       : pays ? 'pays the round ✓' : `${Math.round((100 * p.total) / Math.max(1, need))}% of the ${fmt(need)} still owed`;
     total = `<div class="cm-total proj ${pays ? 'pays' : ''}" id="cmTotal"><small>${previewing ? 'if placed here' : 'this Loom scores'}</small>${fmt(p.total)}<small class="need">${say}</small></div>`;
+  } else if (justScored(r) !== null) {
+    total = `<div class="cm-total just-scored" id="cmTotal"><small>the last Tally scored</small>${fmt(justScored(r)!)}</div>`;
   } else {
-    // At rest the box only hints: a finished Tally's score has already gone into the scale's running total.
-    total = `<div class="cm-total" id="cmTotal"><small class="cm-hint">${live ? 'complete a line to see its score' : ''}</small></div>`;
+    // At rest the box only hints: a finished Tally's score has already gone into the scale's running total. A complete
+    // line with no pattern scores nothing, so then the hint says that instead of asking for a line that is already there.
+    const hint = !live ? '' : p?.read ? 'no complete line makes a pattern' : 'complete a line to see its score';
+    total = `<div class="cm-total" id="cmTotal"><small class="cm-hint">${hint}</small></div>`;
   }
   return `<div class="cm-wrap" id="cmWrap"><div class="cm ${p && p.lines.length && live ? 'is-proj' : ''}">
       <div class="chips" id="chips">${chips}</div><span class="x">×</span><div class="mult" id="mult">${mult}</div>
@@ -174,15 +184,21 @@ export function projectionHtml(r: RunState, res?: { chips: number; mult: number;
 }
 
 /** The compact stage has no room for a total beside the plates, so what the Loom would score is written on the scale,
- *  above what is owed: "+N", green once it pays the round. Empty until a line is complete; a Tally rolls its total here. */
-export function scaleGainHtml(r: RunState, res?: { total: number; lines: unknown[] }, previewing = false): string {
+ *  above what is owed: "+N", green once it pays the round. Empty until a line is complete, and a grey "+0" while the
+ *  complete lines make no pattern; a Tally rolls its total here, and it stays on show a moment after. */
+export function scaleGainHtml(r: RunState, res?: { total: number; lines: unknown[]; read: number }, previewing = false): string {
   const live = r.phase === 'play' && !S.ui.animating;
   const p = res ?? (live ? projectTally(r) : null);
-  if (!p || !p.lines.length) return '<div class="ledger-gain" id="ledgerGain"></div>';
+  const when = previewing ? 'Placed here, the Loom would score' : 'Tally now and the Loom scores';
+  if (p?.read && !p.lines.length) return `<div class="ledger-gain nil" id="ledgerGain" title="${when} nothing: no complete line makes a pattern.">+0</div>`;
+  if (!p || !p.lines.length) {
+    const last = justScored(r);
+    return last === null ? '<div class="ledger-gain" id="ledgerGain"></div>' : `<div class="ledger-gain just-scored ${last ? '' : 'nil'}" id="ledgerGain" title="Your last Tally scored ${fmt(last)}.">+${fmt(last)}</div>`;
+  }
   const bet = betTarget(r);
   const pays = p.total >= (bet ?? Math.max(0, r.target - r.score));
   const toLine = lineTarget(r) != null;
-  const tip = `${previewing ? 'Placed here, the Loom would score' : 'Tally now and the Loom scores'} ${fmt(p.total)}${pays ? (bet != null ? (toLine ? ', enough to reach Glim’s line' : ', enough to make Glim’s number') : ', enough to pay the round') : bet != null ? (toLine ? ` of the ${fmt(bet)} to Glim’s line` : ` of the ${fmt(bet)} Glim called`) : ''}.`;
+  const tip = `${when} ${fmt(p.total)}${pays ? (bet != null ? (toLine ? ', enough to reach Glim’s line' : ', enough to make Glim’s number') : ', enough to pay the round') : bet != null ? (toLine ? ` of the ${fmt(bet)} to Glim’s line` : ` of the ${fmt(bet)} Glim called`) : ''}.`;
   return `<div class="ledger-gain ${pays ? 'pays' : ''}" id="ledgerGain" title="${tip}">+${fmt(p.total)}</div>`;
 }
 
@@ -483,7 +499,7 @@ function rewardOverlay(r: RunState): string {
   const done = elapsed > at + 600;
   const short = !!rw.tithe && after < rw.tithe;
   const ticket = `${String(r.night).padStart(2, '0')}${r.hour + 1}${String(r.stats.tallies % 100).padStart(2, '0')}`;
-  const exit = boss ? collectorExit(boss.id, `${r.seedText}|${r.night}`) : null;
+  const exit = boss ? { ...collectorExit(boss.id), say: collectorSaysFor(r, boss.id) } : null;
   return `<div class="overlay"><div class="sheet reward ${boss ? 'rw-collector' : ''} ${done ? 'rw-done' : ''}" data-key="${key}" data-el="${Math.round(elapsed)}" style="--el:${Math.round(elapsed)}ms">
     ${boss ? `<div class="rw-eyebrow">Night ${r.night} of ${NIGHTS} · Collector paid</div>
       <div class="rw-pic">${collectorPic(boss.id, `<span class="rw-glyph">${g(boss.glyph)}</span>`, 'lg')}<span class="rw-stamp" style="--at:350ms">SENT HOME</span></div>
@@ -777,7 +793,7 @@ export function shopView(r: RunState): string {
           <h1>The Night Market</h1>
           ${r.reckoning && r.moonSays ? moonBubble(r) : `<p class="sub">${touchUI() ? 'Tap' : 'Click'} anything for details. Everything has a price.</p>`}
         </div>
-        ${r.reckoning ? '' : merchantBubble()}
+        ${r.reckoning || !S.ui.merchant ? '' : `<div class="merchant-slot">${merchantBubble()}</div>`}
         <div class="market-right">${fortuneTray(r)}<div class="purse" title="Interest: $1 per $5 held, up to $${interestCap(r)}">$${r.gold}</div></div>
       </div>
       <div class="mkt">
@@ -950,7 +966,7 @@ function winEndView(r: RunState): string {
   const sat = SATCHEL_BY_ID[r.satchelId];
   const hours = r.stats.hours ?? [];
   const boss = BOSS_BY_ID[r.bossId];
-  const exit = boss ? collectorExit(boss.id, `${r.seedText}|${r.night}`) : undefined;
+  const exit = boss ? { ...collectorExit(boss.id), say: collectorSaysFor(r, boss.id) } : undefined;
   r.stats.quip ||= winQuip({ debt: r.debt, daily: !!r.daily, bossId: r.bossId, night: r.night });
   let tithes = 0;
   for (let n = 1; n <= NIGHTS; n++) tithes += titheFor(r, n);

@@ -9,18 +9,16 @@ in the same spot and nothing jumps when the mood changes. The box takes in the h
 at the 52px the market bubble shows a portrait at. A box can be given to override the character's own.
 
 Each cell takes the median colour of the source pixels under it, opaque if most of them are, so edges stay crisp and soft
-glows drop out. Glim is drawn on a clean grid (CELL), so the cells are lined up with the pixels Recraft drew; Wilbur's grid
-is finer and irregular, so his box is simply split into CELLS cells. Colours are cut to 24 per image (median cut for Glim,
-octree for Wilbur, which keeps his small gold coin gold). A 1px ink outline goes round the silhouette and the result is
-saved at 4x, like the Moon's.
+glows drop out. Both characters' boxes are simply split into CELLS cells: Glim's Recraft cartoon has thick dark lines but
+no clean pixel grid, and Wilbur's grid is finer and irregular. For Glim (INK), a cell that is at least that share dark
+line takes the line's colour and any other cell ignores the line, so his lines stay whole instead of breaking up into
+speckle. A source drawn on a clean pixel grid can give CELL instead (only the grid's start is fitted). Colours are cut to
+24 per image (octree, which keeps small saturated details such as Wilbur's gold coin and Glim's gold tooth). A 1px ink
+outline goes round the silhouette and the result is saved at 4x, like the Moon's.
 
 A transparent background is used as it is; a flat cream one is removed from the edges inwards (enclosed cream patches are
-kept: Glim's collar highlights are the same cream as the background). The source image is kept next to the output's
-sources so it can be redone; the cut-out goes in the same folder but is not committed.
-
-Wilbur's portraits ship (src/assets/art/merchant/). Glim's stay in art/wager/ until wagers are built: anything in
-src/assets/art/*/ is bundled with the game. To ship them, move art/wager/glim/ to src/assets/art/glim/ and add 'glim' to
-ArtKind in src/ui/art.ts.
+kept). The source image is kept next to the output's sources so it can be redone; the cut-out goes in the same folder but
+is not committed. Both characters' portraits ship: src/assets/art/merchant/ and src/assets/art/glim/.
 """
 import os, shutil, sys
 import numpy as np
@@ -30,8 +28,9 @@ ROOT = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..")
 COLOURS, SCALE, INK, CREAM = 24, 4, (38, 26, 40), (254, 245, 228)
 WHO = {
     # CELL: source pixels a cell on a clean grid (only the grid's start is fitted). CELLS: cells across the box instead.
-    "glim": dict(box=(150, 55, 1105, 1010), cell=9.7, quant=Image.Quantize.MEDIANCUT,
-                 out="art/wager/glim", src="art/wager/raw"),
+    # INK: share of dark line pixels that makes a cell a line cell. Glim's box takes in the bent antenna and the sparkles.
+    "glim": dict(box=(124, 92, 1136, 1104), cells=100, ink=0.3, quant=Image.Quantize.FASTOCTREE,
+                 out="src/assets/art/glim", src="art/wager/raw"),
     "wilbur": dict(box=(125, 15, 1145, 1035), cells=100, quant=Image.Quantize.FASTOCTREE,
                    out="src/assets/art/merchant", src="art/market/merchant-src"),
 }
@@ -54,8 +53,9 @@ def phase(lum, axis, period):
     return (-np.angle(z) * period / (2 * np.pi)) % period
 
 
-def sample(cut, box, cell=None, cells=None):
-    """One colour per cell: the median of its solid source pixels (the middle half, on a fitted grid); opaque if most are."""
+def sample(cut, box, cell=None, cells=None, ink=None, dark=60):
+    """One colour per cell: the median of its solid source pixels (the middle half, on a fitted grid); opaque if most are.
+    With INK, only the dark line pixels count in a cell that is at least that share line, and only the others elsewhere."""
     a = np.array(cut).astype(float)
     l, t, r, b = box
     if cell:
@@ -78,6 +78,9 @@ def sample(cut, box, cell=None, cells=None):
                 continue
             mid = a[int(y0 + ph * inner):int(y0 + ph * (1 - inner)) + 1, int(x0 + pw * inner):int(x0 + pw * (1 - inner)) + 1]
             px = mid[mid[..., 3] > 127] if (mid[..., 3] > 127).any() else whole[whole[..., 3] > 127]
+            if ink:
+                line = px[:, :3] @ (0.3, 0.55, 0.15) < dark
+                px = px[line] if line.mean() >= ink else px[~line]
             out[j, i, :3] = np.median(px[:, :3], axis=0)
             out[j, i, 3] = 255
     return out
@@ -112,7 +115,7 @@ def main():
     src = Image.open(path)
     cut = src.convert("RGBA") if src.mode in ("RGBA", "LA") and src.getchannel("A").getextrema()[0] < 128 else cut_out(src)
     cut.save(os.path.join(src_dir, f"{who}.{mood}.full.png"))
-    img = finish(sample(cut, box, cfg.get("cell"), cfg.get("cells")), cfg["quant"])
+    img = finish(sample(cut, box, cfg.get("cell"), cfg.get("cells"), cfg.get("ink")), cfg["quant"])
     out = os.path.join(out_dir, f"{mood}.webp")
     img.save(out, "WEBP", lossless=True, method=6)
     print("saved", os.path.relpath(out, ROOT), img.size, f"{img.width // SCALE} cells")

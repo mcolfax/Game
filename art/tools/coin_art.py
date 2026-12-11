@@ -1,4 +1,4 @@
-"""Two faces of Glim's Toss coin, 40x40 pixel art: heads the Moon, tails Glim.
+"""Two faces of Glim's Toss coin, 40x40 pixel art: heads the Moon, tails Glim (visor, lever antenna, staring eyes, grin).
 
 Run from the repository root: python3 art/tools/coin_art.py
 Writes src/assets/art/coin/heads.png and tails.png (the game scales them up with crisp pixels)."""
@@ -32,30 +32,32 @@ def stars_heads():
     pts |= {(24, 8), (30, 26)}
     return pts
 
-STALKS = [(15, 15), (15, 14), (14, 13), (14, 12)]
-STALKS += [(39 - x, y) for x, y in STALKS]
+# Glim on tilt: the left antenna bent like a slot machine's lever, with a big knob; the right one tipped with a moon.
+STALKS = [(16, 15), (16, 14), (16, 13), (15, 13), (14, 13), (13, 13), (13, 12),
+          (23, 15), (24, 14), (25, 13), (25, 12), (26, 11)]
+# His gambler's visor: a band round the head and a bill that sticks out past it.
+VISOR = {(x, 17) for x in range(13, 27)} | {(x, 18) for x in range(11, 29)} | {(x, 19) for x in range(10, 30)} | \
+        {(x, 20) for x in range(9, 31)}
 
 
 def symbol_tails(x, y):
     px, py = x + .5, y + .5
-    head = d(px, py, 19.5, 23.5) <= 8.3
-    tip = d(px, py, 13.0, 10.0) <= 2.1 or d(px, py, 26.0, 10.0) <= 2.1
-    return head or tip or (x, y) in STALKS
+    head = d(px, py, 19.5, 24.0) <= 8.3
+    tip = d(px, py, 12.6, 9.6) <= 2.4 or d(px, py, 27.0, 9.6) <= 1.9
+    return head or tip or (x, y) in STALKS or (x, y) in VISOR
 
 
 def tails_ink():
-    """Three big round eyes in a row, glints, and a small smile on the raised head."""
-    ink, glint = set(), set()
+    """Three big dark eyes, each with a pinprick glint, sleepless rings under them, the visor's edge and shadow, and a toothy grin."""
+    ink, glint, craters = set(), set(), set()
     for left in (13, 18, 23):
-        for dx in range(4):
-            for dy in range(4):
-                if (dx, dy) not in ((0, 0), (3, 0), (0, 3), (3, 3)):
-                    ink.add((left + dx, 20 + dy))
-        glint.add((left + 1, 21))
-    for sx in range(18, 22):
-        ink.add((sx, 28))
-    ink |= {(17, 27), (22, 27)}
-    craters = {(17, 17), (18, 17), (22, 16), (23, 18)}
+        ink |= {(left + dx, 22 + dy) for dx in range(4) for dy in range(4) if (dx in (0, 3)) + (dy in (0, 3)) < 2}
+        glint.add((left + 1 + (left == 23), 23 + (left != 18)))    # a pinprick glint, not quite looking the same way
+        craters |= {(left + 1, 26), (left + 2, 26)}                # the rings under his eyes
+    ink |= {(14, 27), (25, 27)} | {(x, 28) for x in range(15, 25)} | {(x, 30) for x in range(17, 23)} | {(16, 29), (23, 29)}
+    glint |= {(x, 29) for x in range(17, 23)}                       # teeth
+    craters |= {(x, 17) for x in range(14, 26)} | {(x, 21) for x in range(12, 28)}   # the visor's band and the bill's shadow
+    craters |= {(18, 31), (24, 31), (13, 29)}
     return ink, glint, craters
 
 

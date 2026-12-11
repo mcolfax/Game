@@ -352,53 +352,145 @@ export const SATCHEL_LINES: Record<string, string[]> = {
   plain: [
     `The Plain Satchel! Nothing fancy about it. I respect that. I have nothing fancy either. I do have a cravat.`,
     `A plain start. It leaves room to grow. I have always thought the best canvases were blank. Mine certainly were.`,
+    `The Plain Satchel, honest as bread. The Moon respects an honest bag. She still charges it rent, but she respects it.`,
+    `Nothing but tiles, one to nine! A classic. I am a classic too. A little cracked, but a classic.`,
+    `A Plain Satchel. I find simple things very hard to break. That is why I so rarely build them.`,
   ],
   lantern: [
     `The Lantern Satchel! A friend of the stall. It warms the heart and the hand. And it has a Spirit in it. I do like a Spirit.`,
     `A lantern in your bag! I am immensely fond of lanterns. I live next to one. We have an arrangement.`,
+    `A Lantern Satchel and a Spirit already in it! You arrive with company. I arrived with a rocket. Yours is the better start.`,
+    `An extra Spirit slot! Room for a friend. Do fill it with one of mine. They are very friendly. Some bite.`,
+    `The Lantern Satchel. It glows a little, does it not? Or that is the light off my cravat. It is very clean tonight.`,
   ],
   tide: [
     `The Tide Satchel! Back and forth, ebb and flow. I understand. I once ebbed so badly I flowed out of a house.`,
     `Ah, the Tide. Unpredictable, rolling. You carry yourself like someone who does not mind getting wet.`,
+    `No Knots in the Tide? How restful. I am all knots. My cravat alone has eleven.`,
+    `Two of every Moon! The Moon will be flattered. Do mention it if she asks. She will ask.`,
+    `The Tide Satchel. Threads and Chains, ebbing and flowing. I get seasick just looking at it. I get seasick looking at most things.`,
   ],
   merchant: [
     `The Merchant's Purse! A colleague! A fellow professional! I would shake your hand but I would rather not give anything away.`,
     `A Merchant's Purse at my stall. That is a flex. Do not lose your head. It is, of course, the only thing worth buying.`,
+    `Fourteen gold to start! You arrive richer than I have ever been. The tithe will be higher, mind. Wealth is a rent too.`,
+    `A Merchant's Purse! You know what a coin is worth. Then you will know my prices are fair. Please do not check.`,
+    `A fellow trader! Let us agree on one thing: the customer is always right, unless the customer is me.`,
   ],
   gambler: [
     `The Gambler's Pouch! A brave soul. I wager you will enjoy the market. I wager nothing. I have nothing to wager. It is a tragedy.`,
     `A gambler! I once bet on a rocket. I won nothing. It was very educational.`,
+    `The Gambler's Pouch, with a Stray Cat to go with it! My own cat will be jealous. He thinks he is the only stray up here.`,
+    `Omens in the bag! Wild tiles are like rockets: thrilling, unpredictable, and occasionally exactly what you needed.`,
+    `A gambler at my stall! If you meet a fellow with three eyes and a visor, keep one hand on your purse. Keep both, ideally.`,
   ],
   ascetic: [
     `The Ascetic's Bowl! A person of few possessions. I envy you. I have a great many. They are all broken.`,
     `Ah, the Ascetic. You bring a bowl to a market. I admire the minimalism. I shall try to sell you as little as possible. I shall fail.`,
+    `Only tiles one to six! A modest bag. I could learn from you. I will not. But I could.`,
+    `The Ascetic's Bowl! Fewer tiles, more Burns, and heavier debts for it. A hard road. I shall sell you a soft cushion for it.`,
+    `An empty bowl and a full heart. I have it the other way round: a full stall and an empty heart. No, I jest. The stall is half empty.`,
   ],
   eclipse: [
     `The Eclipse Satchel! Dark, handsome, mysterious. I wore a hat like it once. It ate a pigeon.`,
     `An Eclipse Satchel. A little shadow in the bag. A little light in the market. I like the balance.`,
+    `An Eclipse Spirit from the start! The Moon will feel seen. She dislikes that. Keep it in the shade.`,
+    `The Eclipse Satchel. A little darker, a little dearer. Like my tea.`,
+    `An eclipse is just the Moon getting in the way of things. I know the feeling. I got in the way of the Moon. Briefly. Firmly.`,
   ],
   scribe: [
     `The Scribe's Case! A writer! I once wrote a novel. Eleven pages. Mostly about a rocket. The reviews were not kind.`,
     `A Scribe among us! You will write wonderful things in the ledger. I shall write you a receipt. On a napkin.`,
+    `Every tile Inked! Splendid penmanship, friend. Mine looks like a spider fell in a teacup. Often one had.`,
+    `The Scribe's Case. Heavier debts, but such lovely handwriting. I would sign anything you wrote. I have signed worse.`,
+    `A Scribe! Would you write me a reference? "Wilbur Fizzlebottom: honest, mostly." I shall frame it.`,
   ],
   festival: [
     `The Festival Satchel! How festive! Lanterns, ribbons, confetti. I once attended a festival. I did not leave for three days.`,
     `Festive! I always say a good party helps the business. I say that mainly to myself, in the mirror.`,
+    `A third Spirit stall! You have made me build an annex. I built it out of a tea tray. It will hold. Probably.`,
+    `The Festival Satchel! Spirits two gold cheaper. I am losing money and I have never been happier. That is festivals for you.`,
+    `A festival in my crater! I shall hang lanterns. I already have lanterns. I shall hang them more festively.`,
   ],
   pearl: [
     `The Pearl Satchel! Lustrous! I admire a thing that began as an irritation and ended as an asset. Much like my rocket.`,
     `A pearl! They say it is a grain of grit in an oyster's despair. I know the feeling. In my case the grit was a rocket.`,
+    `Editions everywhere with the Pearl! Shiny things all over my shelf. I feel like a magpie at a jeweler's.`,
+    `The Pearl Satchel! Everything gleams. Even me. Especially me. I polished.`,
+    `Gilt, Lacquered, Moonlit, every finish under the stars. My own finish is soot. It is very rare. No, it is everywhere up here.`,
   ],
   pawn: [
     `The Pawnbroker's Chest! A rival! A fellow dealer! We shall not undercut each other. Out of professional courtesy. And fear.`,
     `A Pawnbroker in my humble stall! I feel I should be wearing a better waistcoat. I am wearing my best.`,
+    `Two gold and a higher ceiling on interest! You plan to get rich slowly. I planned to get rich quickly. Neither of us has, yet.`,
+    `A Pawnbroker! If you ever wish to pawn something, I have a rocket. Lightly used. Heavily landed.`,
+    `Two gold to start! Not much, but saved gold grows. Mine never did. Mine left.`,
   ],
   collector: [
     `The Collector's Box! A fellow hoarder! I have a box of my own. It is mostly the wreck. Do not look in the box.`,
     `A Rare Spirit to start, and a Burn fewer. A bold trade. I once traded a perfectly good umbrella for a hat that hums. I regret nothing. I regret the hat.`,
+    `A Rare Spirit to start! A collector after my own heart. I collect too. Mostly debts.`,
+    `The Collector's Box. One fewer Burn, but what a Spirit. You know how to spend a sacrifice, friend.`,
+    `A collector at my stall! Do not collect me. I am not for sale. I am for rent. The Moon has the paperwork.`,
   ],
   fool: [
     `The Fool's Cup! A brave choice. A foolish one. I have made both. The Fool always lands on his feet. Mostly. Not the Mark Four.`,
     `A Fool's Cup! I admire a gentleman with a sense of the absurd. It is the only sense that has never let me down.`,
+    `Rerolls for a single gold! You shall have me rattling the whole crater for fresh stock. Splendid. I need the exercise.`,
+    `The Fool's Cup! The Fool is the card that starts every journey. I started mine in a rocket. Same principle.`,
+    `A Fool, and proud of it! I salute you. Every great inventor has been called a fool. I have been called it in writing.`,
   ],
 };
+
+// Glim, the Moon's bookie, works the same market. Wilbur calls him "old sport"; the two of them once bet on the Mark
+// Four landing gently, and both lost (Glim's story, in ui/glim-lines.ts).
+
+/** Arriving after a round with one of Glim's wagers in it (ui/glim-talk.ts): you won it... */
+export const GREET_WAGER_WON = [
+  `I hear you beat Glim at his own book! Splendid. He will be twitching for a week. He twitches anyway, but with feeling.`,
+  `Did you really take money off Glim? Marvelous. He owes me for a teacup. Perhaps you could collect for me.`,
+  `You won Glim's wager! Spend it here, quickly, before he talks you into giving it back.`,
+  `A win against the bookie! Old sport will be beside himself. All three eyes, beside himself.`,
+  `Gold from Glim's own pocket! The rarest coin on the Moon. I shall give you a fair price for it. Fairish.`,
+  `You beat the book! Glim keeps a list of everyone who has beaten him, you know. Congratulations. You are on the list.`,
+];
+
+/** ...or you lost it. */
+export const GREET_WAGER_LOST = [
+  `Glim got you, did he? Do not feel bad. He once talked me into betting on my own landing. We both lost.`,
+  `Lost a wager to old sport? He has that effect. Three eyes, and every one of them on your purse.`,
+  `Advice from a gentleman who has lost a great deal: never bet with anyone who wears a visor indoors. Or outdoors.`,
+  `Glim's book is a dangerous thing, friend. I prefer to lose my money honestly. On antiques.`,
+  `Your tithe went up, I hear. Glim's doing. Spend what is left with me. At least I give you a trinket for it.`,
+  `Do not let it trouble you. Glim wins most of his bets and loses all of his winnings. The universe keeps a sort of balance.`,
+];
+
+/** Glim's Toss, once its window closes: heads, tonight's tithe is waived... */
+export const TOSS_HEADS = [
+  `Heads! The Moon smiled on you. She never smiles on me. She smirks, occasionally.`,
+  `Tithe waived! On a coin flip! I have worked a whole year for less. Spend the difference here, friend.`,
+  `You beat Glim's coin! I can hear him from here. That high little whine. Lovely sound.`,
+  `Heads it is! Free of the tithe tonight. I suggest celebrating with a modest purchase. Or an immodest one.`,
+  `The Moon's face came up! I have always said she has a lucky face. I have said it quietly, but I have said it.`,
+  `A free night! Do you know what I would give for a free night? Everything I own. Which is mostly yours now.`,
+];
+
+/** ...tails, it is doubled... */
+export const TOSS_TAILS = [
+  `Tails. Oh, friend. Glim's face on a coin, and it still found a way to cost you money.`,
+  `Doubled! I did warn you about Glim. I did not, in fact. I meant to. I am warning you now, which is late.`,
+  `Tails! Do not despair. I once doubled a debt on purpose. It was called a rocket.`,
+  `That coin has never been kind to anyone but Glim. I suspect it is related to him. It has his grin.`,
+  `Double the tithe! Sit. Breathe. Then buy something cheap and useful. I have several. I have mostly cheap.`,
+  `I heard the coin land from here. Then I heard Glim cheer. Then I put the kettle on. For you, friend.`,
+];
+
+/** ...or "Not tonight". */
+export const TOSS_PASS = [
+  `You turned down Glim's coin! Very sensible. Sensible people are my second favorite customers, after the rich ones.`,
+  `No flip tonight? Wise. Old sport will sulk. He sulks beautifully. It is the only thing he does without odds.`,
+  `"Not tonight," you told him. Splendid. I have been telling him that for years. He keeps asking.`,
+  `Kept your tithe as it was? A gentleman's choice. Steady, honest, dull. I admire it enormously.`,
+  `You resisted the coin! I never could. I resisted a great many sensible things, but never a coin.`,
+  `Glim will be back. He is always back. Spend the gold you did not gamble here, where it will be treated kindly.`,
+];

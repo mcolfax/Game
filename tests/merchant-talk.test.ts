@@ -32,7 +32,7 @@ describe('Wilbur Fizzlebottom: barks', () => {
 
   it('has a lot to say', () => {
     const total = pools.reduce((n, id) => n + (hasPool(id) ? pickPoolSize(id) : 0), 0) + BEATS.reduce((n, b) => n + b.lines.length, 0);
-    expect(total).toBeGreaterThanOrEqual(400);
+    expect(total).toBeGreaterThanOrEqual(950);
   });
 
   it('has lines for every Collector and every Satchel', () => {
@@ -75,9 +75,19 @@ describe('Wilbur Fizzlebottom: barks', () => {
     expect(greetKey({ ...base, night: 1, daily: true }, top)).toBe('greetDaily');
     expect(greetKey({ ...base, night: 1, satchelId: 'tide' }, () => 0.7)).toBe('sat:tide');
     expect(greetKey({ ...base, night: 1 }, none)).toBe('greetFirst');
+    // Glim's wager in the round just played: half the time he has a word about it, even before the Collector
+    expect(greetKey({ ...base, hour: 1, wager: 'won' }, top)).toBe('greetWagerWon');
+    expect(greetKey({ ...base, hour: 2, bossId: 'fog', wager: 'lost' }, top)).toBe('greetWagerLost');
+    expect(greetKey({ ...base, hour: 2, bossId: 'fog', wager: 'lost' }, () => 0.6)).toBe('boss:fog');
+    expect(greetKey({ ...base, night: 1, wager: 'won' }, none)).toBe('greetFirst');
     expect(greetKey({ ...base, visits: 2 }, none)).toBe('greet');
     expect(greetKey({ ...base, visits: 20 }, none)).toBe('greetRegular');
     expect(greetKey({ ...base, visits: 80 }, none)).toBe('greetFriend');
+  });
+
+  it('gives every Satchel a few lines, and has a word for each of Glim’s outcomes', () => {
+    for (const s of SATCHELS) expect(SATCHEL_LINES[s.id].length, s.id).toBeGreaterThanOrEqual(5);
+    for (const k of ['greetWagerWon', 'greetWagerLost', 'tossHeads', 'tossTails', 'tossPass'] as const) expect(MERCHANT_LINES[k].length, k).toBeGreaterThanOrEqual(6);
   });
 
   it('picks a purchase pool that fits', () => {

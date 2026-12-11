@@ -1,4 +1,4 @@
-// Glim's wagers: side bets on a round, offered by Glim, the Moon's actuary. So far: One and Done (clear the round with
+// Glim's wagers: side bets on a round, offered by Glim, the Moon's bookie. So far: One and Done (clear the round with
 // your first Tally) and Cold Hands (clear it without Burning), both taken before the deal; Call Your Shot (your last
 // tile doubles what the Loom shows), offered during the round when the eighth tile lands; and Let It Ride
 // (play the Tally you have to spare: it must score three-quarters of the debt), offered on the Tally that pays the round. And
@@ -120,8 +120,8 @@ export const WAGERS: readonly WagerDef[] = [
     // A "before" wager is taken before any Tally, so the first call is the round's first Tally.
     judge: (run) => (run.score >= run.target ? 'won' : 'lost'),
     loseWhen: 'if the first Tally falls short',
-    sayWin: 'One Tally. Hmph. It goes on your receipt, and I will remember it.',
-    sayLose: 'Close. Not close enough.',
+    sayWin: 'One Tally. Fine. Fine! I’ll win it back. I always win it back.',
+    sayLose: 'Short! Short! Oh, I needed that one.',
   },
   {
     id: 'coldHands', name: 'Cold Hands', when: 'before', odds: 'short', slip: 'No Burns',
@@ -131,8 +131,8 @@ export const WAGERS: readonly WagerDef[] = [
     lostOnBurn: true,
     ok: (run) => run.burnsLeft > 0,
     loseWhen: 'the moment you Burn',
-    sayWin: 'Not one Burn. Cold hands, cold coin. Take it.',
-    sayLose: 'One Burn was all it took. I felt it from here.',
+    sayWin: 'Not one Burn? Your hands are colder than my luck. Take it.',
+    sayLose: 'A Burn! My antenna twitched. It always twitches first.',
   },
   {
     id: 'callYourShot', name: 'Call Your Shot', when: 'during', odds: 'fair', slip: '{need}+',
@@ -147,8 +147,8 @@ export const WAGERS: readonly WagerDef[] = [
     },
     judge: (_run, tally, post) => (tally >= (post.need ?? Infinity) ? 'won' : 'lost'),
     loseWhen: 'if your next Tally falls short',
-    sayWin: 'You called it. I do hate it when they call it.',
-    sayLose: 'Big talk. Small Tally.',
+    sayWin: 'You called it?! Who told you? Somebody told you.',
+    sayLose: 'Big talk, small Tally. My favourite kind.',
   },
   {
     id: 'letItRide', name: 'Let It Ride', when: 'during', at: 'pay', odds: 'short', slip: '{need}+',

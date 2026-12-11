@@ -1,6 +1,6 @@
 # Debt to the Moon: Design Language (one page)
 
-Status: v2, brought in line with the live release **v0.9.29** (2026-12-05).
+Status: v2, last brought in line with **v0.9.29** (2026-12-05). The live release is v0.14.0, and the releases since then reworked the Tally's effects and the payout sheet, so the gaps in section 8 need a fresh look.
 The art section of DESIGN.md summarises this page, and `art/market-style.md` now points here (its old glossy-painted pilot did not ship).
 
 ## 1. Principle
@@ -48,7 +48,7 @@ Rule: at most **one gold element and one red element per screen region** pulls t
 - **Motion setting** (Settings > Accessibility): Full / Reduced / Off, on `<html data-motion>`. Reduced stops looping motion and any flash, shake or sparks and keeps soft fades; Off makes every CSS animation instant. Scripted effects (tally count-up, juice, loom and market backgrounds) read the same value through `reducedMotion()` in `src/ui/a11y.ts`. It defaults to Off when the OS asks for reduced motion.
 - **Pack reveal:** shake, flash, fan out. Intensity scales with the best rarity in the pack (+1 for a Big pack): more sparks, a brighter flash, and a rare or legendary ring colour. Flash safety: one flash per pack, peak capped at 70% (`MAX_PEAK`), at least 334 ms long, brightness only ever builds (tests in `tests/a11y.test.ts`).
 - **Colour-blind modes:** Settings > Accessibility > Colour vision: Standard / Red–green / Blue–yellow. Modes swap the score and rarity tokens (palettes checked by simulation, see `tests/colorblind.test.ts`) and give seals distinct shapes. Never add a meaning that only colour carries.
-- **Other accessibility options:** High contrast (7:1 secondary text, 3:1 borders, checked in tests), Plain font (Atkinson Hyperlegible, bundled), Rarity marks (◆ to ◆◆◆◆ pips on every rarity-coloured card, added by `markRarity`), and "Tap first" inspecting (first tap reads a tile, second uses it).
+- **Other accessibility options:** High contrast (7:1 secondary text, 3:1 borders, checked in tests), Plain font (Atkinson Hyperlegible, bundled; it also sets the description chips upright, which otherwise slant), Rarity marks (◆ to ◆◆◆◆ pips on every rarity-coloured card, added by `markRarity`), and "Tap first" inspecting (first tap reads a tile, second uses it).
 - **Sound:** pentatonic plucks, wind-chime feel (unchanged).
 
 ## 6. Voice

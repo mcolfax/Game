@@ -71,6 +71,21 @@ export const S = {
     ware: null as string | null,
     /** What Wilbur is saying in the Night Market right now (null until he greets you). */
     merchant: null as { say: string; mood: 'open' | 'glad' | 'wry' | 'sour'; bought: number; /** The rest of the story beat he is telling; poking his portrait brings the next line. */ queue: { mood: 'open' | 'glad' | 'wry' | 'sour'; say: string }[]; /** Things he has already remarked on in this market. */ once?: string[]; /** Trinkets bought in this market (selling one back gets a line). */ mine?: number[]; /** Times you have poked him for plain chat in this market (story lines do not count). */ chats?: number; /** A face he pulls for a moment without saying anything new. */ flash?: 'open' | 'glad' | 'wry' | 'sour' } | null,
+    /** What Glim is saying (ui/glim-talk.ts). Each line is kept for its moment (`key`), so a redraw never changes his mind. */
+    glim: {
+      /** His opener on the wager offer up now; `flash` is a face he pulls for a moment when poked with nothing to say. */
+      offer: null as { key: string; say: string; mood: 'open' | 'glad' | 'wry' | 'sour'; flash?: 'open' | 'glad' | 'wry' | 'sour' } | null,
+      /** The rest of the story beat he is telling: pokes bring it, and what is left opens his next offers. */
+      queue: [] as { mood: 'open' | 'glad' | 'wry' | 'sour'; say: string }[],
+      /** His line on the card when a round with a wager pays. */
+      card: null as { key: string; say: string; mood: 'open' | 'glad' | 'wry' | 'sour' } | null,
+      /** His lines in the Toss: the offer, then the coin's result. */
+      toss: null as { key: string; offer: string; result?: string } | null,
+      /** Plain chats this Night (story lines do not count). */
+      chats: { key: '', n: 0 },
+      /** What became of his last offer in this run. */
+      last: null as { seed: string; state: 'won' | 'lost' | 'passed' } | null,
+    },
     /** Pack option whose details are showing (-1: the first one on offer). */
     packOpt: -1,
     /** Held Fortune whose card is open (-1 for none). */
@@ -82,6 +97,8 @@ export const S = {
     /** Reset-progress asks again in place (no browser confirm dialog, which embeds can block). */
     confirmReset: false,
     lastTotal: null as number | null,
+    /** The last Tally's total while it is still on show after the Tally (see keepScored in main.ts). */
+    scored: null as { total: number; until: number } | null,
     /** Which counter was just spent ('t' Tally, 'b' Burn): its sprite hops once on the next draw. */
     justSpent: '' as '' | 't' | 'b',
     setup: { satchelId: 'plain', debt: 1 },

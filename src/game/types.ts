@@ -290,6 +290,8 @@ export interface RunState {
   reckoning?: boolean;
   /** What the Moon last said during the Reckoning, kept so the screen can show it. */
   moonSays?: string;
+  /** What the night's Collector said on being sent home, chosen as the round was paid (ui/collector-lines.ts). */
+  collectorSays?: { night: number; id: string; say: string };
   mods: RunMods;
   /** Spirit and trinket ids not yet unlocked on this profile; they never appear in this run. */
   locked: string[];

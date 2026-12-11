@@ -2,7 +2,7 @@
 
 > *A night-market roguelike of tiles, lines and lunar debt.*
 
-**Status:** this document describes the live release, **v0.9.29** (2026-12-05). Counts below are checked against the code: 62 trinkets, 80 Spirit Tiles, 21 Fortunes, 24 Charters, 10 Skip Tags, 6 Challenges, 28 Collectors (25 regular and 3 finales), 37 achievements. For how the game *looks*, see [docs/design-language.md](docs/design-language.md).
+**Status:** this document describes the live release, **v0.14.0** (2026-12-11). Counts below are checked against the code: 62 trinkets, 81 Spirit Tiles, 21 Fortunes, 24 Charters, 10 Skip Tags, 6 Challenges, 31 Collectors (25 regular, 3 finales and the Moon's 3 Reckoning rounds), 41 achievements. For how the game *looks*, see [docs/design-language.md](docs/design-language.md).
 
 ## Pitch
 
@@ -50,8 +50,14 @@ square of the number of lines. The center cell is in 4 lines and corners in 3, s
 Once a line is complete, the left panel shows what the Loom would score if you Tallied now, and hovering a cell
 with a tile picked shows it for that placement. In the compact layout (most windows and full screen on a laptop) the
 Chips and Mult plates take the whole row and that score is written on the scale as "+N", above what is owed, green
-once it pays the round; a Tally rolls its total out there before counting it in. Larger layouts write it under the
-plates.
+once it pays the round, or a grey "+0" while the complete lines make no pattern; a Tally rolls its total out there
+before counting it in. Larger layouts write it under the
+plates, and until something scores they hint there: "complete a line to see its score", or, once a line is complete
+but none makes a pattern, "no complete line makes a pattern".
+
+A Tally's total stays up for 2.5 seconds once it lands (2 at the faster speeds) so it can be read. If the Tally ends
+the round, the payout sheet or the end of the run waits for it, and a click or a key skips the wait. If the round goes
+on, you can play at once and the total stays on show for that time, until you place a tile.
 
 ### Patterns (3 tiles)
 
@@ -76,17 +82,47 @@ The starting bag has 27 tiles: Coins, Moons and Knots numbered 1–9. Echo needs
 
 ### Economy and the Tithe
 - Round payouts: $3 / $4 / $6, plus $1 per unused Tally, plus interest of $1 per $5 held (max $5).
-- **Tithe** due after each Collector: $4, 6, 8, 10, 11, 12, 14, 16 (lowered from Night 4 on in v0.13.8). If you can't pay, the run ends.
+- **Tithe** due after each Collector: $4, 6, 8, 10, 11, 12, 14, 16 (lowered from Night 4 on in v0.13.8; Endless adds $5 a Night after that). If you can't pay, the run ends.
 - This is the CloverPit tension: interest rewards saving, the tithe punishes broke builds, and the market
   tempts you to spend.
 
 ### Glim's wagers
-Glim, the Moon's actuary, keeps the book on wagers (portraits in `src/assets/art/glim/`). In the game so far: six side
+Glim, the Moon's bookie, keeps the book on wagers (portraits in `src/assets/art/glim/`). In the game so far: six side
 bets on a round, **One and Done**, **Cold Hands** and **Over the Line** (offered before the deal), **Call Your Shot**
 (offered during the round), **Top That** (offered after a big Tally that leaves the round unpaid) and **Let It Ride**
-(offered on the Tally that pays the round); **Second Wind**, posted the same way but a Tally
+(offered on the Tally that pays the round); two stake wagers, **Spirit's Due** and **Trade Up**, that put up an item instead of money; **Second Wind**, posted the same way but a Tally
 bought on credit rather than a bet (offered on the last Tally when it leaves the round unpaid); and the **Toss** before
 the Collector. Settings › Game › Glim's wagers turns all of Glim's offers off. The design is the "Wagers: how it all works" canvas (see `docs/artifacts.md`).
+
+
+He is drawn as a gambler on tilt: he sets the Moon's odds and bets his wages back to her every night. A cracked green
+visor with a pencil and a slip in the band, the left antenna bent like a slot machine's lever with a red knob, a moon on
+the right one, three bloodshot eyes with sleepless rings, one gold tooth, and a casino-red jacket with betting slips
+stuffed in its silver collar. Each mood has a gag: wide pinprick stare (open), eyes rolling three ways like spinning
+reels while he scratches a ticket (wry), three gold moons for pupils, a jackpot line (glad), and tearing up a losing
+ticket (sour). The Recraft prompts are in `art/wager/glim-prompts.md`.
+
+#### What Glim says
+Lines in `src/ui/glim-lines.ts`, rules in `src/ui/glim-talk.ts`, progress in `profile.glim`. He talks like a gambler on
+tilt: twitchy, superstitious, sure the next one is the one, and always talking himself into one more. His rules are
+Wilbur's:
+- **Shuffle bags.** Every line in a pool plays once before any repeats, a new bag never opens on the line played last,
+  and the bags are saved (`dttm.glimtalk`), so relaunching does not bring the same lines back.
+- **One line per moment**, kept while it lasts: an opener under the bet on each offer, a line on his card when the round
+  pays (sour when you win, glad when you lose; half the time about that kind of wager, led by the line quoted with each
+  wager below), and a line on each side of the Toss (the offer, then heads or tails; one short line, as the caption does
+  not wrap).
+- **Openers know the situation**: his first offer of a run (and whether the last run was won or lost), what you did with
+  his last offer this run (passed, won, lost), the Collector next, a heavy or empty purse, a late Night, the kind of wager.
+- **Pokes.** His portrait on the offer can be poked (click, tap, or Enter when focused). The rest of a story beat comes
+  first (an arrow says there is more), then three plain chats a Night, then one line to say he is busy, then only a look.
+- **His story** carries across runs: thirteen beats, paced by offers made (at least four between beats) and gated on
+  what each is about: wagers taken, coins flipped, wagers you have won against him, runs won and the Reckoning. The
+  introductions, his years as the Moon's actuary, his tab with her, his "system", the bet he lost on Wilbur's rocket, the
+  coin he had minted, his list of everyone who has beaten him, quitting, the side bet he has with the Moon on you, his
+  nerves, and, once the Reckoning is won, his tab wiped, his first week out of debt and the honest book he keeps now. The
+  first line of a beat opens an offer and pokes bring the rest; whatever is left opens his next offers. The side bet and
+  the nerves are passed over if the Moon has already been beaten.
 
 **Balance check, all wagers at once** (`scripts/bet-probe.ts`, 200 runs a Debt, Plain Satchel). Before tuning, a bot
 that took every wager won far more runs than one that took none: 30% → 57% on Debt 1, 11% → 24% on Debt 3, 1% → 3% on
@@ -155,8 +191,8 @@ bet: from the fifth tile, the tiles still to come carried a Tally past 1.5× the
 Loom scores a median 12× what five tiles show. At the eighth tile, a 2× bar is beaten about a third of the time.) Win: +$6 (Fair odds) with the
 round's pay. Lose: tonight's tithe goes up $3 the moment the next Tally falls short. It is judged on that Tally's own
 score, not the round's. Offered at most once a round, and never on a full Loom (the ninth tile Tallies at once, so
-nothing could be built past what it shows). Glim's lines: "You called it. I do hate it when they call it." and "Big talk.
-Small Tally."
+nothing could be built past what it shows). Glim's lines: "You called it?! Who told you? Somebody told you." and "Big
+talk, small Tally. My favourite kind."
 
 On screen (2A with 2A·B): the box comes up over the Loom with the hand face up, and the left panel's score (the scale and
 Chips × Mult) is spotlit under the dim. The Loom's score swells, the box unrolls, and the score flies into the bet as
@@ -170,7 +206,8 @@ many Tallies it takes. Lose: tonight's tithe goes up $3 the moment you Burn; the
 nothing more. It keeps every rule above and shows the same way (offer, slip, card, receipt line), with one addition:
 while it rides, the Burn button's second line reads "loses wager" in red, and its hover says the tithe goes up $3. The
 Burn that loses it stamps the slip MISSED and ticks the tithe up at once, as One and Done's short Tally does. Glim's lines:
-"Not one Burn. Cold hands, cold coin. Take it." and "One Burn was all it took. I felt it from here."
+"Not one Burn? Your hands are colder than my luck. Take it." and "A Burn! My antenna twitched. It always twitches
+first."
 
 #### Let It Ride
 Offered on the Tally that pays the round, if a Tally is left over and the hand has tiles. The round is held open before
@@ -390,7 +427,9 @@ tonight's tithe, tails doubles it. "Not tonight" turns it down. The offer shows 
 ### Night Market (shop)
 Wilbur Fizzlebottom keeps the stall: a pompous, impeccably dressed gentleman inventor whose every invention has failed, the grandest being a homemade rocket that reached the Moon and crashed. The Moon keeps the wreck as collateral and he sells it off as "ancient trinkets". He greets you on arrival, reacts to what you buy, sell, erase and reroll, grumbles when you cannot pay, and chats if you poke his portrait (lines in `src/ui/merchant-talk.ts`, art in `src/assets/art/merchant/`). He goes quiet in the Reckoning, where the Moon speaks instead.
 
-His story unfolds across runs (thirteen beats in `src/ui/merchant-story.ts`, progress in `profile.wilbur`): the stall, the crash and the Moon's lease, his failed inventions, the cat Admiral Biscuit and his sister Philippa, the Mark Five he is secretly building, the Moon's offer, and, once the Reckoning is won, his decision to stay. Beats are paced by markets visited, gold spent at his stall and wins. The first line of a beat shows on arrival and poking his portrait brings the rest (an arrow on the bubble says there is more). What he has told unlocks deeper chat, and his greetings warm from stranger to regular to friend. He also has a line for each Collector and Satchel, and reacts to a lost or won last run, the Daily Moon, rare wares, Charters, pack picks and shopping sprees.
+Nothing that talks or explains moves the market. Wilbur's bubble takes the height of the title row and never changes it, so a long line is set up to a fifth smaller to fit (`fitBubble` in `src/ui/fit.ts`) instead of pushing the shelves down (the Title screen's rule for talking elements). A description box (a ware's, trinket's, Spirit's or Fortune's) is lifted out of the page before the stage's text fit measures it, so a long one never makes the screen's text step down, and is placed against its item at rest (`src/ui/popfit.ts`). `tests/e2e/steady.e2e.ts` checks both at four window sizes.
+
+His story unfolds across runs (thirteen beats in `src/ui/merchant-story.ts`, progress in `profile.wilbur`): the stall, the crash and the Moon's lease, his failed inventions, the cat Admiral Biscuit and his sister Philippa, the Mark Five he is secretly building, the Moon's offer, and, once the Reckoning is won, his decision to stay. Beats are paced by markets visited, gold spent at his stall and wins. The first line of a beat shows on arrival and poking his portrait brings the rest (an arrow on the bubble says there is more). What he has told unlocks deeper chat, and his greetings warm from stranger to regular to friend. He also has a line for each Collector and Satchel, and reacts to a lost or won last run, the Daily Moon, rare wares, Charters, pack picks and shopping sprees. He knows Glim ("old sport": the two of them once bet on the Mark Four landing gently, and both lost): arriving after a round where you won or lost one of Glim's wagers, he has a word about it half the time, and when Glim's Toss closes he reacts to heads, tails or "Not tonight" (a face only, if he is partway through a story or gag).
 
 Each run also gets three of his six **running gags** (`src/ui/merchant-gags.ts`, chosen from the run's seed), which escalate with the Night and pay off on Night 8: Gerald the leaky oxygen tank (it was soup all along), the fork-antenna radio (the signal is the Moon humming), the free samples (they form a committee), the flight recorder (played in installments up to the crash), the tab he owes the player, and the ever-more-absurd improvements to the stall. A gag speaks at most once a Night, in place of a greeting.
 
@@ -412,7 +451,7 @@ abilities do nothing), The Ink Thief (enhancements, Editions and Seals do nothin
 The Sleeper (every pattern scores at level 1) and The Toll Keeper (pay $2 each Tally). Tonight's Collector is shown from Dusk on, so you can plan for it.
 Later versions add The Spider (only lines through the center), The Tide (hand washed after each Tally), The Ferryman ($2 per Burn) and The Wanderer (−1 hand, −1 Burn).
 
-**v0.9.x Collectors:** **The Funhouse** mirrors the Loom (each tile lands in the opposite cell, top to bottom and left to right; the highlight shows where it will land; debt ×0.95) and **The Masked Guest** makes Spirit Tiles look like plain tiles in your hand until you place them (debt ×0.95). That makes 25 regular Collectors and 3 finales.
+**v0.9.x Collectors:** **The Funhouse** turns the Loom 180° (since v0.12.4): every pattern reads backwards, a row left to right scores right to left and the top row is at the bottom, and tiles land where you click (debt ×0.95) and **The Masked Guest** makes Spirit Tiles look like plain tiles in your hand until you place them (debt ×0.95). That makes 25 regular Collectors and 3 finales.
 
 **v0.9 Collectors** each bend a different habit:
 - **The Parrot:** each pattern scores only once per Tally; repeated patterns score nothing (the Loom shows them as dead lines). Punishes a Loom of three Pairs. Debt ×0.6.
@@ -649,7 +688,7 @@ Challenges are fixed-rule runs, like Balatro's challenge decks. Each one bends o
 
 ## Achievements (v0.7)
 
-37 achievements in five groups: **Progress** (first Tally, surviving Nights, wins on Debt 3, 6 and 8, Endless, 5 satchels, 7 Daily Moons, all Training lessons, a Challenge win, all six Challenges, skipping 3 rounds in a run), **Scoring** (10k / 100k / 1M Tallies, all 8 lines, Echoes, Overpaid, paying a Collector on the first or last Tally), **Building** (5 spirits, a legendary, level 3 spirits, full trinket rack, level 5 patterns, 10 Fortunes, all 4 seals, $50, 5 Charters, small and large bags), **Collectors** (meet every Collector, beat all three finales) and **Collection** (see every Spirit Tile). They are checked after every Tally and at run end, stored in the profile, and shown in the Collection's Achievements tab. Each maps one-to-one to a future Steam achievement.
+41 achievements: 37 in five groups, plus four secret ones for beating the Moon (see [The Reckoning](#the-reckoning-v010)). The five groups: **Progress** (first Tally, surviving Nights, wins on Debt 3, 6 and 8, Endless, 5 satchels, 7 Daily Moons, all Training lessons, a Challenge win, all six Challenges, skipping 3 rounds in a run), **Scoring** (10k / 100k / 1M Tallies, all 8 lines, Echoes, Overpaid, paying a Collector on the first or last Tally), **Building** (5 spirits, a legendary, level 3 spirits, full trinket rack, level 5 patterns, 10 Fortunes, all 4 seals, $50, 5 Charters, small and large bags), **Collectors** (meet every Collector, beat all three finales) and **Collection** (see every Spirit Tile). They are checked after every Tally and at run end, stored in the profile, and shown in the Collection's Achievements tab. Each maps one-to-one to a future Steam achievement.
 
 ## The Moon ledger (v0.7)
 
@@ -674,7 +713,7 @@ After a Night 8 win with both bars full, the victory screen offers **"The Moon w
 | The Vig | Every Tally that leaves the round unpaid raises its debt by 12%. | 2.0× |
 | The Penalty | Lines that scored last Tally rest for the next. One fewer Burn. | 2.6× |
 
-Debts scale with the run's Debt level and Satchel like any other round. These three rounds are Collector definitions flagged `reckoning` and never drawn as an ordinary Collector. The Moon speaks in a bubble on the Loom, in the market and on the end screens (`src/ui/reckoning-talk.ts`): an opening, a line for each round, reactions to each Tally by how much of the debt it covered, and a closing line.
+Debts scale with the run's Debt level and Satchel like any other round. These three rounds are Collector definitions flagged `reckoning` and never drawn as an ordinary Collector. The Moon speaks in a bubble on the Loom, in the market and on the end screens (`src/ui/reckoning-talk.ts`): an opening, a line for each round, reactions to each Tally by how much of the debt it covered, and a closing line. Her lines come from saved shuffle bags like everyone else's. She remembers past Reckonings: after you have beaten her once she opens with a rematch line and, if you win, says you have done it again (the first win's lines are about tearing out Glim's page and freeing Wilbur's market), and if she has collected from you before she often says so when she opens ("I have closed this ledger on you twice").
 
 Balance (bot-played, Debt 1, ~150 to 300 runs per satchel): the Moon is beaten in about 19 to 36% of the bot's winning runs (Lantern 19, Plain 26, Gambler 31, Ascetic 36). The bot is weaker than a typical player. Higher Debts could not be measured because the bot almost never wins there. Re-run with `npx tsx scripts/reckoning-probe.ts <runs> <debt> <satchel>`.
 
@@ -878,7 +917,7 @@ Balance is tested with a bot that plays complete runs: `npm run balance`, about 
 
 The main menu is an editorial list on a gold thread; a bead slides to the row being pointed at, focused or padded onto. The saved-run panel (eight night-moons, tithe, Collector, satchel) appears only when there is a run to continue.
 
-The Moon (its face never changes) answers each row from `src/ui/moon-talk.ts`: a short line in a speech bubble that fades after ~3.8 s. Nothing is said on first load. Lines come from a shuffled bag per row, so every line plays before any repeats and the same line never plays twice in a row; bags persist in localStorage.
+The Moon (its face never changes) answers each row from `src/ui/moon-talk.ts`: a short line in a speech bubble that fades after ~3.8 s. Nothing is said on first load. Lines come from a shuffled bag per row, so every line plays before any repeats and the same line never plays twice in a row; bags persist in localStorage. She has one line per row each time the menu opens: pointing at a row again repeats its line, so sweeping the menu does not run through her lines (the same rule as Wilbur's and Glim's).
 
 On touch there is no hover, so pressing and holding a row (~0.4 s) makes the Moon speak without opening it; a quick tap opens it. Locked rows use `aria-disabled` (not `disabled`) so they can still be held and heard.
 
@@ -886,7 +925,8 @@ Rule: the bubble must never resize or move anything. It is a fixed-size box rese
 
 ## Win screens
 
-- **Collector cleared (nights 1–7)**: no Moon. The Collector's stamped SENT HOME portrait, a fixed parting line and the rule lifted (`collector-lines.ts`), the eight-night track, then the payout lines tally one after another (`tally.ts`, CSS delays) and reveal the purse and what is left after the tithe. Finished or reduced-motion sheets show final figures instantly.
+- **Collector cleared (nights 1–7)**: no Moon. The Collector's stamped SENT HOME portrait, a parting line and the rule lifted (`collector-lines.ts`), the eight-night track, then the payout lines tally one after another (`tally.ts`, CSS delays) and reveal the purse and what is left after the tithe. Finished or reduced-motion sheets show final figures instantly.
+  Each Collector has eleven general parting lines (`collector-exit-more.ts`), plus two for being paid with the round's last Tally and two for being paid twice over or more; a Collector paid either way says one of those lines three times in five. Lines come from saved shuffle bags (`dttm.collectortalk`), so a Collector met again in a later run says something new. The line is chosen as the paying Tally lands and kept on the run (`run.collectorSays`), so the sheet, a reload and the final win screen all show the same one.
 - **Dawn, Debt-Free (final win)**: the Moon with one fixed quip (`winQuip`, stored in `stats.quip`; pools for base, hard debts, Daily, and each finale Collector), a jade PAID IN FULL statement, and a SENT HOME panel for the finale Collector.
 
 ### Practice seeds

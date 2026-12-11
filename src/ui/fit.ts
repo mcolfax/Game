@@ -1,6 +1,7 @@
 // Keep every market card's name and kind line on a single line: text that does not fit is shrunk
-// just enough (down to MIN of its size), and anything still too long ends in an ellipsis (CSS).
-// Runs after each render of the market; it only touches font sizes, never content.
+// just enough (down to MIN of its size), and anything still too long ends in an ellipsis (CSS). Wilbur's line is
+// fitted to his bubble the same way (fitBubble). Runs after each render of the market; it only touches font sizes,
+// never content, and never the size of anything around the text.
 
 const SEL = '.screen.shop :is(.ware-name, .ware-kind)';
 const MIN = 0.68;
@@ -37,14 +38,37 @@ export function fit(): void {
   }
 }
 
+// Wilbur's line fills his bubble, whose height is set by the title row and never by what he says (style.css). A line
+// that does not fit at its size is set smaller in steps, down to BUBBLE_MIN of it; only a line longer still scrolls.
+const BUBBLE_MIN = 0.8;
+export function fitBubble(): void {
+  const bubble = document.querySelector<HTMLElement>('.screen.shop .merchant-bubble');
+  const line = bubble?.querySelector<HTMLElement>('.say p');
+  if (!bubble || !line) return;
+  line.style.fontSize = '';
+  const fits = () => bubble.scrollHeight <= bubble.clientHeight + 1;
+  if (fits()) return;
+  const base = parseFloat(getComputedStyle(line).fontSize);
+  for (let k = 0.95; k >= BUBBLE_MIN - 1e-6; k -= 0.05) {
+    line.style.fontSize = `${(base * k).toFixed(2)}px`;
+    if (fits()) return;
+  }
+}
+
+function fitAll(): void {
+  fit();
+  fitBubble();
+}
+
 export function startMarketTextFit(): void {
   let queued = false;
-  const later = () => { if (!queued) { queued = true; requestAnimationFrame(() => { queued = false; fit(); }); } };
+  const later = () => { if (!queued) { queued = true; requestAnimationFrame(() => { queued = false; fitAll(); }); } };
   // A redraw replaces the cards, so their text starts unfitted. Fit in the observer itself (a microtask, which runs
   // before the browser paints) rather than a frame later, or the unfitted, ellipsized names flash for a frame or two.
   // fit() only changes style attributes, which this observer does not watch, so it cannot trigger itself. It watches the
   // game's page only: tooltips, toasts and effects come and go outside it and change no card.
-  new MutationObserver(fit).observe(document.getElementById('app') ?? document.body, { childList: true, subtree: true });
+  // Wilbur's bubble is swapped on its own when he speaks (patchMerchantBubble in main.ts), which this observer also sees.
+  new MutationObserver(fitAll).observe(document.getElementById('app') ?? document.body, { childList: true, subtree: true });
   addEventListener('resize', later);
   document.fonts?.ready.then(later); // web fonts change text widths once they load
   later();

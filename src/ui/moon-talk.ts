@@ -3,7 +3,9 @@
 // Pointing at (or tabbing / padding onto) a main-menu item makes the Moon say a short line about it in a
 // speech bubble that fades away by itself. Each item has a pool of lines played from a shuffled bag: every line
 // is used once before any repeats, and a new bag never starts with the line that ended the last one. The bags
-// are saved, so relaunching the game does not bring the same lines back.
+// are saved, so relaunching the game does not bring the same lines back. As with Wilbur and Glim, she has one line
+// per item each time the menu opens: pointing at an item again repeats it, so sweeping the menu over and over does
+// not run through her lines.
 //
 // The bubble is a fixed-size box: a long line shrinks its own text to fit rather than growing the box, so
 // nothing around it ever moves. The app rebuilds the screen on every state change, so the bubble's current
@@ -422,11 +424,14 @@ export const talk = {
 
 let dwellT = 0;
 let hideT = 0;
+/** What she has said about each item since the menu opened. */
+const said = new Map<TalkKey, string>();
 
 /** Back to a quiet screen (leaving the menu, or the menu being opened afresh). */
 export function resetMenuTalk(): void {
   clearTimeout(dwellT);
   clearTimeout(hideT);
+  said.clear();
   talk.key = ''; talk.text = ''; talk.fs = 0; talk.visible = false; talk.idx = 0;
 }
 
@@ -463,7 +468,8 @@ function say(key: TalkKey): void {
   if (!b) return;
   talk.key = key;
   const spoken: TalkKey = reckoningPaid && PAID_KEYS.has(key) && Math.random() < 0.4 ? 'paid' : key;
-  talk.text = pickLine(spoken, { night: Number(b.box.dataset.night) || 1 });
+  talk.text = said.get(key) ?? pickLine(spoken, { night: Number(b.box.dataset.night) || 1 });
+  said.set(key, talk.text);
   b.p.textContent = talk.text;
   talk.fs = fitText(b.p);
   talk.visible = true;

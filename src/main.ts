@@ -3,10 +3,11 @@ import { pickMerchantLine, greetKey, buyKey, chatKey, hasPool, type PoolId } fro
 import { motion } from './ui/motion';
 import { dueBeat } from './ui/merchant-story';
 import { pickGag } from './ui/merchant-gags';
+import { chatPool, dueGlimBeat, fillGlim, pickGlimLine, pitchKey, resultKey } from './ui/glim-talk';
 import './fonts.css';
 import { fitText, initStage, refitStage } from './ui/stage';
 import { initFitNumbers } from './ui/fit-numbers';
-import { fitPopovers } from './ui/popfit';
+import { fitPopovers, liftPopovers } from './ui/popfit';
 import { initUpdater, checkAtLaunch, applyAtLaunch, isBootUpdating } from './ui/updater';
 import { inApp, isFullscreen, setFullscreen, quitApp } from './ui/native';
 import './style.css';
@@ -17,9 +18,10 @@ import {
   newRun, place, burn, applyTally, collectReward, buy, sell, reroll, leaveShop, eraseTile, moveTrinket,
   sellSpirit, upgradeSpirit, itemCost, continueEndless, beginReckoning, gridFull, activeBoss,
   useFortune, sellFortune, pickPack, closePack, buyCharter, skipRound,
-  canTally, canPlace, landingCell, rollShop, makeSpiritTile, startHour, SCALE_BREAK,
+  canTally, canPlace, landingCell, rollShop, makeSpiritTile, startHour, SCALE_BREAK, titheFor,
 } from './game/run';
-import { reckLine, roundOpenKey, tallyKey, type ReckKey } from './ui/reckoning-talk';
+import { reckKey, reckLine, roundOpenKey, tallyKey, type ReckKey } from './ui/reckoning-talk';
+import { collectorSaysFor } from './ui/collector-lines';
 import { FORTUNE_BY_ID, FORTUNES } from './game/fortunes';
 import { TRINKET_BY_ID } from './game/trinkets';
 import { scoreTally, projectTally, fmt, type ScoreResult } from './game/scoring';
@@ -29,7 +31,7 @@ import { dailyKey, dailySeed, dailyLocked } from './game/daily';
 import { evaluateAchievements, type AchDef } from './game/achievements';
 import { practiceTarget, beginPractice } from './game/practice';
 import { flipToss, passToss, tossStakes } from './game/toss';
-import { closeToss, skipToss, startToss, tossFlying } from './ui/toss';
+import { closeToss, skipToss, startToss, tossFlying, tossShowing } from './ui/toss';
 import { WAGER_BY_ID, passWager, takeWager, wagerAsking, wagerNow, wagerOnOffer } from './game/wagers';
 import { answerWager, betTarget, leaveWagerCard, placeWagerFx, resetWager, wagerBoxShowing, wagerCardShowing, wagerOffered, wagerSettled } from './ui/wager';
 import { saveProfile, saveRun, loadRun, clearRun, recordRunEnd, markSeen, noteProgress, defaultProfile, checkProfileUnlocks, type UnlockNote } from './game/profile';
@@ -61,7 +63,7 @@ import { runBoot, hideBoot, runStudio } from './ui/boot';
 import { startLoomBackground } from './ui/loom-bg';
 import { makeRenderer, sceneFor, COLLECTOR_SCENES, MARKET_SWIRL } from './ui/loom-scenes';
 import { makeGlBackground } from './ui/loom-gl';
-import { startMarketTextFit, fit as fitMarketText } from './ui/fit';
+import { startMarketTextFit, fit as fitMarketText, fitBubble } from './ui/fit';
 import { sendRemote } from './ui/diag-remote';
 import { initDiag, crumb, noteRender, diagReport } from './ui/diag';
 import { initPlaytest, sendDiag, loadDiagSummary, runContext, GAME_VERSION, isPlaytestOwner, loadInbox, noteRunStart, sendFeedback, sendRunSummary, submitDaily, loadDailyBoard, hasBoard } from './ui/playtest';
@@ -109,6 +111,28 @@ function mk(id: string): HTMLElement {
 
 const $ = <T extends Element = HTMLElement>(sel: string) => document.querySelector(sel) as T | null;
 const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));
+/** A pause to read something, which a click or a key cuts short. */
+function readPause(ms: number): Promise<void> {
+  if (ms <= 0) return Promise.resolve();
+  return new Promise((done) => {
+    const end = () => { clearTimeout(t); removeEventListener('pointerdown', end, true); removeEventListener('keydown', end, true); done(); };
+    const t = setTimeout(end, ms);
+    addEventListener('pointerdown', end, true);
+    addEventListener('keydown', end, true);
+  });
+}
+/** How long a Tally's total stays up once it has landed: 2.5s at normal speed, never under 2s at the faster ones. */
+const readMs = (sp: number) => Math.max(2000, 2500 / sp);
+/** After a Tally that leaves the round going, its total stays on show until `until` (or until a tile is placed). */
+function keepScored(total: number, until: number): void {
+  const mark = { total, until };
+  S.ui.scored = mark;
+  setTimeout(() => {
+    if (S.ui.scored !== mark) return;
+    S.ui.scored = null;
+    document.querySelectorAll('.just-scored').forEach((e) => e.classList.add('gone'));
+  }, Math.max(0, until - performance.now()));
+}
 
 // ---------------------------------------------------------------- toasts & hints
 
@@ -308,6 +332,7 @@ function render() {
   if (S.screen === 'game' && r && r.phase === 'shop' && !r.reckoning && !r.tutorial) {
     if (!S.ui.merchant) wilburArrives(r);
   } else S.ui.merchant = null;
+  if (S.screen === 'game' && r && !r.tutorial) glimTalks(r);
   let html = '';
   switch (S.screen) {
     case 'menu': html = menuView(); break;
@@ -361,6 +386,7 @@ function render() {
     app.querySelectorAll(':scope > .ware-pop, :scope > .fortune-panel').forEach((el) => el.remove()); // (popfit lifts these out of the page)
     morphChildren(app, next.content);
     fitMarketText(); // the in-place update resets the fitted font sizes without adding or removing nodes, so the observer misses it
+    fitBubble();
   } else {
     // Every other change: patch the page into its new state rather than rebuilding it, keeping each element that comes
     // out exactly the same (see patchChildren). A rebuild re-parsed, re-styled and re-laid-out the whole screen on every
@@ -401,6 +427,9 @@ function render() {
     if (r.phase === 'reward') playMoonLedger(`${r.seedText}|${r.night}|${r.hour}`);
   }
   padAfterRender();
+  // The open description boxes come out of the page before the text fit measures it: a long one hanging below its
+  // shelf is not the market overflowing, and must not make the whole screen's text step down (it then stayed down).
+  liftPopovers();
   fitText();
   fitPopovers();
   placeRevealFx();
@@ -696,6 +725,7 @@ function startRun(seed?: string, daily?: string, challenge?: string) {
   S.unlockedNow = [];
   S.ui.selected = [];
   S.ui.lastTotal = null;
+  S.ui.scored = null;
   S.ui.modal = null;
   resetFortuneUi();
   S.screen = 'game';
@@ -931,7 +961,8 @@ async function countUp(el: HTMLElement | null, from: number, to: number, ms: num
 /** The Moon speaks in the Reckoning: the line is kept on the run so the screen can be rebuilt without it changing. */
 function moonSay(r: RunState, key: ReckKey): void {
   if (!r.reckoning) return;
-  r.moonSays = reckLine(key, { sat: SATCHEL_BY_ID[r.satchelId]?.name, n: S.profile.wins, short: fmt(Math.max(0, r.target - r.score)) });
+  const lost = S.profile.reckoningLosses ?? 0;
+  r.moonSays = reckLine(reckKey(key, { beaten: S.profile.reckoningWon, lost }), { sat: SATCHEL_BY_ID[r.satchelId]?.name, n: S.profile.wins, short: fmt(Math.max(0, r.target - r.score)), lost });
 }
 
 /** Wilbur speaks in the Night Market. The line is kept in S.ui so the market can be rebuilt without it changing. */
@@ -944,8 +975,8 @@ function merchantSay(key: PoolId, keep: { bought?: number } = {}): void {
 }
 
 // When he talks (docs/design/wilbur-rules.html): one line when you arrive, kept for the whole market. A new line has
-// to be earned (a big purchase, the first sale, the first dear reroll, a skipped pack, a poke, or one of the rare
-// moments); everything else only makes him pull a face for a moment.
+// to be earned (a big purchase, the first sale, the first dear reroll, a skipped pack, a poke, Glim's Toss closing, or
+// one of the rare moments); everything else only makes him pull a face for a moment.
 
 /** True the first time `what` happens in this market. */
 function wilburOnce(what: string): boolean {
@@ -987,8 +1018,13 @@ function wilburArrives(r: RunState): void {
     S.ui.merchant = { say: gag.stage.say, mood: gag.stage.mood, bought: 0, queue: gag.stage.then ? [gag.stage.then] : [] };
   } else {
     const last = S.profile.history[0];
-    if (r.hour === 2) S.ui.merchant = { say: '', mood: 'open', bought: 0, queue: [], once: ['collector'] }; // the greeting is about the Collector
-    merchantSay(greetKey({ night: r.night, hour: r.hour, gold: r.gold, visits: w.visits, bossId: r.bossId, satchelId: r.satchelId, daily: !!r.daily, lastRun: last ? (last.won ? 'won' : 'lost') : undefined }), { bought: 0 });
+    // The round just played (the market opens with the next round's hour): a wager of Glim's in it that was settled.
+    const c = r.wager?.cur;
+    const wager = c && c.night === r.night && c.hour === r.hour - 1 && (c.state === 'won' || c.state === 'lost') ? c.state : undefined;
+    const key = greetKey({ night: r.night, hour: r.hour, gold: r.gold, visits: w.visits, bossId: r.bossId, satchelId: r.satchelId, daily: !!r.daily, lastRun: last ? (last.won ? 'won' : 'lost') : undefined, wager });
+    // A greeting about the Collector uses up his line about the Collector (otherwise it comes when a ware is opened).
+    if (key === 'greetBoss' || key.startsWith('boss:')) S.ui.merchant = { say: '', mood: 'open', bought: 0, queue: [], once: ['collector'] };
+    merchantSay(key, { bought: 0 });
   }
   saveProfile(S.profile);
 }
@@ -1023,6 +1059,14 @@ function wilburChats(): void {
   if (S.ui.merchant) S.ui.merchant.chats = chats + 1;
 }
 
+/** Glim's Toss has just closed: a word about it, unless he is partway through a story or a gag (then only a face). */
+function wilburOnToss(key: 'tossHeads' | 'tossTails' | 'tossPass'): void {
+  const m = S.ui.merchant;
+  if (!m) return;
+  if (m.queue.length) { wilburFace(key === 'tossTails' ? 'sour' : 'glad'); return; }
+  merchantSay(key);
+}
+
 /** A sale: a line for the first one in a market, a wry face after that. */
 function wilburSold(): void {
   if (wilburOnce('sell')) merchantSay('sell'); else wilburFace('wry');
@@ -1047,6 +1091,79 @@ function wilburPaid(gold: number): void {
   if (gold <= 0) return;
   S.profile.wilbur.spent += gold;
   saveProfile(S.profile);
+}
+
+// ---------------------------------------------------------------- Glim's lines (ui/glim-talk.ts)
+// The same rules as Wilbur's: one line per moment, kept for it; pokes bring the rest of a story beat, then three plain
+// chats a Night, then one to say he is busy, then only a look. His story is counted in offers (profile.glim).
+
+const glimRound = (r: RunState) => `${r.seedText}|${r.night}|${r.hour}|${r.reckoning ? 1 : 0}`;
+const glimNight = (r: RunState) => `${r.seedText}|${r.night}`;
+const glimCtx = (r: RunState) => ({ night: r.night, gold: r.gold, tithe: titheFor(r, r.night), beaten: S.profile.glim.won });
+
+/** On each render: a line for any moment of his that has just begun (an offer, his card, the Toss). */
+function glimTalks(r: RunState): void {
+  const g = S.ui.glim;
+  if (wagerOnOffer(r) && g.offer?.key !== glimRound(r)) glimOffers(r);
+  const w = r.phase === 'reward' ? r.reward?.wager : undefined;
+  if (w && (w.state === 'won' || w.state === 'lost') && wagerCardShowing(r) && g.card?.key !== glimRound(r)) {
+    const { say, mood } = pickGlimLine(resultKey(w.state, w.id), glimCtx(r));
+    g.card = { key: glimRound(r), say, mood };
+    S.profile.glim[w.state === 'won' ? 'won' : 'lost']++;
+    g.last = { seed: r.seedText, state: w.state };
+    saveProfile(S.profile);
+  }
+  if (tossShowing(r) && g.toss?.key !== glimNight(r)) g.toss = { key: glimNight(r), offer: pickGlimLine('tossOffer', glimCtx(r)).say };
+}
+
+/** A wager is offered: the rest of a story beat if one is under way, the next beat if one is due, else an opener. */
+function glimOffers(r: RunState): void {
+  const g = S.ui.glim, p = S.profile.glim;
+  const key = glimRound(r);
+  p.seen++;
+  const queued = g.queue.shift();
+  const due = queued ? null : dueGlimBeat({ seen: p.seen, taken: p.taken, beaten: p.won, flips: p.flips, wins: S.profile.wins, reckoningWon: S.profile.reckoningWon, told: p.told, since: p.seen - p.lastBeat });
+  if (queued) g.offer = { key, ...queued };
+  else if (due) {
+    p.told = due.told; p.lastBeat = p.seen;
+    const fill = (l: { mood: 'open' | 'glad' | 'wry' | 'sour'; say: string }) => ({ mood: l.mood, say: fillGlim(l.say, glimCtx(r)) });
+    const [first, ...rest] = due.beat.lines.map(fill);
+    g.offer = { key, ...first };
+    g.queue = rest;
+  } else {
+    const c = wagerNow(r)!;
+    const last = S.profile.history[0];
+    const pool = pitchKey({
+      kind: c.id, night: r.night, hour: r.hour, gold: r.gold,
+      // Glim posts from Night 2's first round: that one is his first offer of the run.
+      first: r.night === 2 && r.hour === 0,
+      lastRun: last ? (last.won ? 'won' : 'lost') : undefined,
+      last: g.last?.seed === r.seedText ? g.last.state : undefined,
+    });
+    g.offer = { key, ...pickGlimLine(pool, glimCtx(r)) };
+  }
+  saveProfile(S.profile);
+}
+
+let glimFaceTimer = 0;
+/** Poking his portrait on an offer: the next story line, else plain chat (three a Night), else only a look. */
+function glimChats(): void {
+  const r = S.run, o = S.ui.glim.offer;
+  if (!r || !o) return;
+  o.flash = undefined;
+  const next = S.ui.glim.queue.shift();
+  if (next) { Object.assign(o, next); return; }
+  const c = S.ui.glim.chats;
+  if (c.key !== glimNight(r)) { c.key = glimNight(r); c.n = 0; }
+  const pool = chatPool(c.n);
+  if (!pool) {
+    o.flash = 'wry';
+    clearTimeout(glimFaceTimer);
+    glimFaceTimer = window.setTimeout(() => { if (S.ui.glim.offer === o && o.flash) { o.flash = undefined; if (S.run && wagerOnOffer(S.run)) render(); } }, 1500);
+    return;
+  }
+  c.n++;
+  Object.assign(o, pickGlimLine(pool, glimCtx(r)));
 }
 
 async function doTally() {
@@ -1105,10 +1222,12 @@ async function doTally() {
   if (res.events.length) { await collidePlates(); sfx.collide(); }
   if (totalEl) {
     rollText(totalEl, onScale ? '+' : '= ', res.total, 450 / sp);
+    if (onScale) totalEl.classList.toggle('nil', !res.total); // a Tally that adds nothing rolls the same grey "+0" the scale showed
     totalEl.classList.toggle('big', ratio >= 1);
     totalEl.classList.toggle('huge', ratio >= 3);
     bump(totalEl, 'show');
   }
+  const landed = performance.now() + 450 / sp; // when the reels have settled on the total
   sfx.total();
   if (ratio >= 1) shake(ratio >= 3 ? 9 : 5);
   await sleep(350 / sp);
@@ -1155,11 +1274,19 @@ async function doTally() {
   if (offered) wagerOffered(r, render);
   const tollPaid = goldBefore + res.gold - r.gold;
   const after = r as RunState;
+  // The Collector's parting line is chosen now, while the round's last Tally and margin are known, and saved with the run.
+  if (after.phase === 'reward' && r.hour === 2 && !after.reckoning) collectorSaysFor(r, r.bossId);
   if (after.reckoning) {
     if (after.phase === 'reward') moonSay(r, r.hour === 0 ? 'paid1' : r.hour === 1 ? 'paid2' : 'win');
     else if (after.phase === 'gameover') moonSay(r, 'lose');
     else moonSay(r, tallyKey({ ratio: res.total / owed, hour: r.hour, talliesLeft: r.talliesLeft }));
   }
+  // The total stays up long enough to read. If the round is over (paid, or out of Tallies), the payout sheet or the
+  // end of the run waits for it; a click or a key cuts the wait short. If the round goes on, you can play at once and
+  // the total stays on show a while longer (at least 1.5s after the redraw), until you place a tile.
+  const readUntil = landed + readMs(sp);
+  if (after.phase !== 'play') await readPause(readUntil - performance.now());
+  else keepScored(res.total, Math.max(readUntil, performance.now() + 1500));
   tutEvent('tally');
   // The run is over: the Loom acts it out before the end screen (the sound starts with it).
   const ending = (r.phase as RunState['phase']) === 'gameover' ? 'loss' : (r.phase as RunState['phase']) === 'victory' ? 'win' : null;
@@ -1400,28 +1527,34 @@ function act(name: string, el: HTMLElement, e: Event) {
       const stakes = tossStakes(r);
       const face = flipToss(r);
       if (!face) break;
+      S.profile.glim.flips++;
+      saveProfile(S.profile);
+      if (S.ui.glim.toss) S.ui.glim.toss.result = pickGlimLine(face === 'heads' ? 'tossHeads' : 'tossTails', glimCtx(r)).say;
       startToss(r, face, stakes, render);
       render();
       break;
     }
-    case 'toss-pass': if (r && passToss(r)) { sfx.select(); render(); } break;
+    case 'toss-pass': if (r && passToss(r)) { sfx.select(); wilburOnToss('tossPass'); render(); } break;
     case 'toss-skip': skipToss(); render(); break;
-    case 'toss-done': if (!tossFlying()) { closeToss(); sfx.select(); render(); } break;
+    case 'toss-done': if (!tossFlying()) { const call = r?.toss?.calls[r.night]; closeToss(); sfx.select(); if (call === 'heads' || call === 'tails') wilburOnToss(call === 'heads' ? 'tossHeads' : 'tossTails'); render(); } break;
     // ---- Glim's wagers (game/wagers.ts, ui/wager.ts)
     case 'wager-take': if (r && wagerOnOffer(r)) {
       const asked = wagerAsking(r); // Over the Line on a paid round: this is "Keep going"
       takeWager(r);
+      S.profile.glim.taken++; saveProfile(S.profile);
       if (asked) sfx.select(); else sfx.buy();
       answerWager(r, true, render);
       if (wagerNow(r)?.state === 'lost') wagerSettled(r, 'lost'); // Second Wind: its price ticks the tithe up now
       render();
     } break;
     case 'wager-pass': if (r && passWager(r)) {
+      S.ui.glim.last = { seed: r.seedText, state: 'passed' };
       sfx.select(); answerWager(r, false, render); render();
       const ph = r.phase as RunState['phase'];
       if (ph === 'reward') sfx.win(); // Let It Ride, or Over the Line's "Stop here": the round pays
       else if (ph === 'gameover') sfx.lose(); // Second Wind: the round is lost
     } break;
+    case 'glim': glimChats(); sfx.select(); render(); break;
     case 'wager-receipt': if (r && wagerCardShowing(r)) { leaveWagerCard(r); sfx.print(0); render(); } break;
     case 'pack-skip': if (r) { S.ui.packOpt = -1; closePack(r); merchantSay('packSkip'); resetFortuneUi(); tutEvent('pack'); render(); } break;
     case 'leave': {
@@ -1626,6 +1759,7 @@ window.addEventListener('keydown', (e) => {
   }
   // Glim's wagers: Enter takes the offer and Esc passes; on Glim's card when the round pays, either goes to the receipt.
   if ((e.key === 'Enter' || e.key === 'Escape') && !S.ui.modal && S.screen === 'game' && S.run && (wagerBoxShowing(S.run) || wagerCardShowing(S.run))) {
+    if (e.key === 'Enter' && document.activeElement?.matches('.wg-poke')) return; // Enter on his focused portrait pokes him
     e.preventDefault();
     const btn = $<HTMLButtonElement>('[data-act="wager-receipt"]') ?? $<HTMLButtonElement>(e.key === 'Enter' ? '[data-act="wager-take"]' : '[data-act="wager-pass"]');
     if (btn && !btn.disabled) btn.click();
