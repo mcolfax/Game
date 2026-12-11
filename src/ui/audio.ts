@@ -191,6 +191,12 @@ export const sfx = {
   packBurst: () => { noise(0.25, 0.08, 'bandpass', 2000, 0, 5000, 1, 0.004); bell(1318, 0.8, 0.05, 0.05); },
   packLand: (i: number) => tone(note(Math.min(i, 6) * 2 + 9, 523), 0.5, 'sine', 0.04, 0, 0, sfxBus, 0.003),
   buy: () => { tone(988, 0.07, 'sine', 0.05); tone(1480, 0.1, 'sine', 0.05, 0.07); },
+  /** Glim's coin leaves the thumb: a bright ping, then the whirr of it turning over in the air. */
+  toss: (k = 1) => { tone(1760, 0.12, 'sine', 0.04, 0, 0, sfxBus, 0.002); tone(2637, 0.08, 'sine', 0.015, 0.01); clicks(9, 0.9 * k, 0.025, 2600, 0.05); },
+  /** Tails: Glim wins. Two low notes, down. */
+  tossTails: () => { tone(392, 0.16, 'triangle', 0.05); tone(294, 0.3, 'triangle', 0.05, 0.13); },
+  /** ...and lands on the table: a clink and a small bounce. */
+  tossLand: () => { tone(2093, 0.1, 'triangle', 0.04, 0, 0, sfxBus, 0.002); tone(3136, 0.06, 'sine', 0.015); tone(2093, 0.06, 'triangle', 0.018, 0.1, 0, sfxBus, 0.002); },
   unlock: () => { [0, 4, 7, 12].forEach((s, i) => { tone(523 * Math.pow(2, s / 12), 0.6, 'sine', 0.04, i * 0.09); }); },
   /** Not allowed: a dull, muted wooden tock. */
   error: () => { tone(180, 0.08, 'triangle', 0.06, 0, 0, sfxBus, 0.003); noise(0.03, 0.04, 'bandpass', 600, 0, 0, 2, 0.002); },

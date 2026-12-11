@@ -221,12 +221,16 @@ export interface ShopItem {
 export interface RewardLine {
   label: string;
   amount: number;
+  /** The pay for a won wager of Glim's (the receipt stamps it with Glim's face). */
+  wager?: boolean;
 }
 
 export interface Reward {
   lines: RewardLine[];
   total: number;
   tithe: number;
+  /** The round's wager, when one was taken and has been decided (won: its pay is in `lines`; lost: on the tithe). */
+  wager?: WagerPost;
 }
 
 /** Run-wide modifiers from the chosen satchel and debt level. */
@@ -280,6 +284,8 @@ export interface RunState {
   reckoning?: boolean;
   /** What the Moon last said during the Reckoning, kept so the screen can show it. */
   moonSays?: string;
+  /** What the night's Collector said on being sent home, chosen as the round was paid (ui/collector-lines.ts). */
+  collectorSays?: { night: number; id: string; say: string };
   mods: RunMods;
   /** Spirit and trinket ids not yet unlocked on this profile; they never appear in this run. */
   locked: string[];
@@ -343,7 +349,31 @@ export interface RunState {
   marketTags: string[];
   /** Challenge run id (see challenges.ts), if this is one. */
   challenge?: string;
+  /** Glim's Toss (see toss.ts): the Nights it turned up on, and how each was answered. Absent until the first one. */
+  toss?: { nights: number[]; calls: Record<number, TossCall> };
+  /** Glim's wagers (see wagers.ts): this round's post (or the last round's, until the next round starts), and what
+   *  lost wagers have added to each Night's tithe. Absent until the first post. */
+  wager?: { cur: WagerPost | null; tithe: Record<number, number> };
+  /** The player turned Glim's offers off in Settings: no wagers are posted. */
+  wagersOff?: boolean;
 }
+
+/** Glim's wagers so far (see wagers.ts). */
+export type WagerId = 'oneAndDone' | 'coldHands' | 'callYourShot';
+
+/**
+ * A wager Glim posted for one round, and where it stands. A wager offered during the round is 'waiting' until its moment
+ * comes. `need` and `base` are the numbers an in-round bet was made on (Call Your Shot: the Tally it needs, and what the
+ * Loom showed). `was` and `now` are tonight's tithe either side of a loss.
+ */
+export interface WagerPost {
+  id: WagerId; night: number; hour: number;
+  state: 'waiting' | 'offer' | 'taken' | 'passed' | 'won' | 'lost';
+  need?: number; base?: number; was?: number; now?: number;
+}
+
+/** How a Toss was answered: the coin's face, or 'pass' for "Not tonight". */
+export type TossCall = 'heads' | 'tails' | 'pass';
 
 /** One hour of the run as it was played, for the end-of-run chart. */
 export interface HourLog { night: number; hour: number; target: number; score: number; tallies: number[]; bossId?: string; paid: boolean; skipped?: boolean }

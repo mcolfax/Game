@@ -2707,6 +2707,429 @@ html.stage-small .panel.left .ledger-gain.nil { color: var(--muted); }
 html.stage-small .panel.left .ledger-gain.show { animation: pop-in 0.4s; }
 html.stage-small .panel.left .ledger-gain.big { color: #ffd27a; text-shadow: 0 1px 0 #06040e, 0 0 10px #e8b04a; }
 html.stage-small .panel.left .ledger-gain.huge { color: #fff1c9; text-shadow: 0 1px 0 #06040e, 0 0 10px #ff9a3c, 0 0 18px #e0475c; }
+
+/* ---------- Glim's Toss (src/ui/toss.ts) ----------
+   Double or nothing on tonight's tithe, centre stage over the Night Market before the Collector. No panel: Glim, the
+   coin and the tithe card float on the dimmed market, with the terms and buttons below. The flip is timed from the
+   press: --el (negative ms) resumes it after a re-render, --k scales it with the Game speed setting. Reduced motion
+   fades in place; Off shows the result at once (the global data-motion="off" rule). */
+.sr-only { position: absolute !important; width: 1px; height: 1px; margin: -1px; padding: 0; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0; }
+.overlay.toss-overlay { background: #080612eb !important; }
+.sheet.toss {
+  position: relative; width: min(760px, 100%); max-width: none; max-height: none; overflow: visible; padding: 0; text-align: center;
+  background: none !important; box-shadow: none !important; animation: none;
+  --win: #4cc7a0; --lose: #ff8a70;
+}
+.toss .win { color: var(--win); }
+.toss .lose { color: var(--lose); }
+.toss .ts-top { display: grid; grid-template-columns: 170px 240px 170px; justify-content: center; align-items: center; gap: 0 46px; margin-top: 70px; }
+/* Glim */
+.toss .ts-glim { margin: 0; display: flex; flex-direction: column; align-items: center; gap: 10px; }
+.toss .ts-por { position: relative; width: 132px; height: 132px; background: #1a1230; box-shadow: 0 0 0 2px var(--gold), 0 0 0 4px var(--ol); }
+.toss .ts-por img { position: absolute; inset: 0; width: 100%; height: 100%; image-rendering: pixelated; display: block; }
+.toss .ts-say { display: grid; font-style: italic; font-size: 0.95rem; color: #d8d0ea; line-height: 1.3; white-space: nowrap; }
+.toss .ts-say > span { grid-area: 1 / 1; }
+/* the coin */
+.toss .ts-stage { position: relative; width: 240px; height: 200px; }
+.toss .ts-glow { position: absolute; left: -70px; top: -80px; width: 380px; height: 340px; border-radius: 50%; background: radial-gradient(circle, #e8b04a3d, #e8b04a00 64%); pointer-events: none; }
+.toss .ts-arcs { position: absolute; left: -20px; top: -40px; pointer-events: none; }
+.toss .ts-shadow { position: absolute; left: 70px; top: 184px; width: 100px; height: 14px; border-radius: 50% !important; background: #00000080; }
+.toss .ts-ring { position: absolute; left: 25px; top: -5px; width: 190px; height: 190px; border-radius: 50% !important; border: 4px solid var(--win); opacity: 0; }
+.toss.ts-tails .ts-ring { border-color: var(--lose); }
+.toss .ts-coin { position: absolute; left: 40px; top: 10px; width: 160px; height: 160px; perspective: 600px; }
+.toss .ts-spin { position: relative; width: 100%; height: 100%; transform-style: preserve-3d; }
+.toss .ts-face { position: absolute; inset: 0; width: 100%; height: 100%; image-rendering: pixelated; backface-visibility: hidden; display: block; }
+.toss .ts-face.ts-tails { transform: rotateX(180deg); }
+.toss .coin-fallback { display: grid; place-items: center; font-size: 5rem; border-radius: 50%; background: var(--gold); color: var(--ol); }
+/* the tithe card */
+.toss .ts-card {
+  position: relative; display: flex; flex-direction: column; align-items: center; gap: 4px; padding: 12px 14px; background: var(--fill);
+  box-shadow: 0 0 0 2px #4a4387, 0 0 0 4px var(--ol), 0 8px 0 4px var(--ol);
+}
+.toss .ts-card label { font-family: var(--mono); font-size: 0.7rem; letter-spacing: 0.12em; text-transform: uppercase; color: var(--muted); white-space: nowrap; }
+.toss .ts-val { display: grid; justify-items: center; }
+.toss .ts-val b { grid-area: 1 / 1; font-family: var(--mono); font-size: 2.5rem; line-height: 1.05; color: var(--gold2); }
+.toss .ts-val b.win { color: var(--win); }
+.toss .ts-val b.lose { color: var(--lose); }
+.toss .ts-sub, .toss .ts-purse { font-family: var(--mono); font-size: 0.75rem; color: #c9c2e0; }
+.toss .ts-purse { color: var(--muted); }
+.toss .ts-stamp {
+  position: absolute; right: -20px; top: -22px; padding: 0 6px; border: 3px solid currentColor; background: var(--fill); font-family: var(--mono);
+  font-weight: 700; font-size: 0.8rem; letter-spacing: 0.14em; line-height: 22px; text-transform: uppercase; transform: rotate(-8deg);
+}
+/* the words and the buttons: the offer and the result share one place */
+.toss .ts-text { display: grid; width: min(720px, 100%); margin: 56px auto 0; }
+.toss .ts-offer, .toss .ts-result { grid-area: 1 / 1; display: flex; flex-direction: column; align-items: center; gap: 14px; min-width: 0; }
+.toss .ts-result { padding-top: 20px; }
+.toss .ts-eyebrow { display: flex; align-items: center; gap: 8px; font-family: var(--mono); font-size: 0.75rem; letter-spacing: 0.14em; text-transform: uppercase; color: var(--win); }
+.toss .ts-eyebrow.lose { color: var(--lose); }
+.toss h2 { margin: 0; font-size: 2.4rem; font-weight: 800; line-height: 1.08; color: var(--gold2); }
+.toss .ts-result h2 { color: #fff4e0; }
+.toss .ts-ico { width: 20px; height: 20px; image-rendering: pixelated; flex: none; }
+.toss .ts-eyebrow .ts-ico { width: 22px; height: 22px; }
+.toss .ts-terms { display: flex; gap: 8px; width: 100%; text-align: left; }
+.toss .ts-term { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 3px; padding: 7px 10px; background: var(--bg2); box-shadow: 0 0 0 2px var(--line); }
+.toss .ts-term .k { display: flex; align-items: center; gap: 6px; font-family: var(--mono); font-size: 0.65rem; letter-spacing: 0.14em; text-transform: uppercase; color: var(--muted); }
+.toss .ts-term .v { display: flex; align-items: baseline; flex-wrap: wrap; gap: 0 8px; font-size: 1.2rem; font-weight: 600; line-height: 1.2; }
+.toss .ts-term .v small { font-family: var(--mono); font-size: 0.75rem; font-weight: 500; color: #c9c2e0; }
+.toss .ts-btns { display: flex; gap: 12px; width: 100%; }
+.toss .ts-btns .btn { display: flex; align-items: center; justify-content: center; gap: 10px; white-space: nowrap; }
+.toss .ts-flip { flex: 1.5; }
+.toss .ts-pass { flex: 1; color: #c9c2e0; }
+.toss .ts-back { min-width: 320px; margin-top: 6px; display: inline-flex; align-items: center; justify-content: center; gap: 10px; }
+.toss .btn kbd { font-family: var(--mono); font-size: 0.7rem; font-weight: 500; border: 1px solid currentColor; padding: 1px 5px; opacity: 0.75; line-height: 1.3; }
+.toss .ts-foot { margin: 0; font-family: var(--mono); font-size: 0.7rem; letter-spacing: 0.08em; text-transform: uppercase; color: var(--muted); }
+/* While the coin is in the air, the whole window skips to the end. */
+.toss .ts-skipper { position: fixed; inset: 0; z-index: 9; cursor: pointer; }
+.toss.ts-offer .ts-result, .toss.ts-flip .ts-offer { pointer-events: none; }
+
+/* The flip (Full motion). Times are from the press, at Normal speed. */
+.toss.ts-flip .ts-offer { animation: ts-out calc(var(--k) * 250ms) cubic-bezier(.55, 0, 1, .45) calc(var(--k) * 100ms + var(--el)) both; }
+.toss.ts-flip .ts-arcs { animation: ts-fade-out calc(var(--k) * 200ms) ease-out calc(var(--k) * 100ms + var(--el)) both; }
+.toss.ts-flip .ts-coin { animation: ts-coin-y calc(var(--k) * 1300ms) linear var(--el) both; }
+.toss.ts-flip .ts-spin { animation: ts-spin calc(var(--k) * 1000ms) linear calc(var(--k) * 100ms + var(--el)) both; }
+.toss.ts-flip .ts-shadow { animation: ts-shadow calc(var(--k) * 1000ms) linear calc(var(--k) * 100ms + var(--el)) both; }
+.toss.ts-flip .ts-ring { animation: ts-ring calc(var(--k) * 400ms) cubic-bezier(.22, .8, .3, 1) calc(var(--k) * 1350ms + var(--el)) both; }
+.toss.ts-flip .ts-p2 { animation: ts-show calc(var(--k) * 1ms) steps(1, start) calc(var(--k) * 1400ms + var(--el)) both; }
+.toss.ts-flip .ts-por { animation: ts-shake calc(var(--k) * 180ms) linear calc(var(--k) * 1400ms + var(--el)) both; }
+.toss.ts-flip .ts-say .q1 { animation: ts-fade-out calc(var(--k) * 100ms) linear calc(var(--k) * 1450ms + var(--el)) both; }
+.toss.ts-flip .ts-say .q2 { animation: ts-fade-in calc(var(--k) * 150ms) linear calc(var(--k) * 1500ms + var(--el)) both; }
+.toss.ts-flip .ts-val .v1 { animation: ts-fade-out calc(var(--k) * 100ms) linear calc(var(--k) * 1500ms + var(--el)) both; }
+.toss.ts-flip .ts-sub { animation: ts-fade-out calc(var(--k) * 150ms) linear calc(var(--k) * 1500ms + var(--el)) both; }
+.toss.ts-flip .ts-val .v2 { animation: ts-value calc(var(--k) * 250ms) cubic-bezier(0, .55, .45, 1) calc(var(--k) * 1550ms + var(--el)) both; }
+.toss.ts-flip .ts-stamp { animation: ts-stamp calc(var(--k) * 200ms) linear calc(var(--k) * 1700ms + var(--el)) both; }
+.toss.ts-flip .ts-result { animation: ts-in calc(var(--k) * 250ms) cubic-bezier(.22, .8, .3, 1) calc(var(--k) * 1650ms + var(--el)) both; }
+@keyframes ts-out { to { opacity: 0; transform: translateY(24px); } }
+@keyframes ts-in { from { opacity: 0; transform: translateY(16px); } }
+@keyframes ts-fade-out { to { opacity: 0; } }
+@keyframes ts-fade-in { from { opacity: 0; } }
+@keyframes ts-show { from { opacity: 0; } to { opacity: 1; } }
+/* up 120px while it turns, down, and one small bounce */
+@keyframes ts-coin-y {
+  0% { transform: translateY(0); }
+  7.69% { transform: translateY(0); animation-timing-function: cubic-bezier(0, .55, .45, 1); }
+  46.15% { transform: translateY(-120px); animation-timing-function: cubic-bezier(.55, 0, 1, .45); }
+  84.62% { transform: translateY(0); animation-timing-function: cubic-bezier(0, .55, .45, 1); }
+  92.31% { transform: translateY(-14px); animation-timing-function: cubic-bezier(.55, 0, 1, .45); }
+  100% { transform: translateY(0); }
+}
+/* five turns end-over-end; tails turns half a turn more so Glim's side lands up (--turn) */
+@keyframes ts-spin { from { transform: rotateX(0deg); } to { transform: rotateX(var(--turn)); } }
+@keyframes ts-shadow {
+  0% { transform: scale(1); opacity: 1; animation-timing-function: cubic-bezier(0, .55, .45, 1); }
+  50% { transform: scale(0.5); opacity: 0.4; animation-timing-function: cubic-bezier(.55, 0, 1, .45); }
+  100% { transform: scale(1); opacity: 1; }
+}
+@keyframes ts-ring { 0% { opacity: 0; transform: scale(0.8); } 50% { opacity: 1; transform: scale(1.06); } 100% { opacity: 1; transform: scale(1); } }
+@keyframes ts-shake { 0%, 100% { transform: translateX(0); } 33% { transform: translateX(-5px); } 66% { transform: translateX(5px); } }
+@keyframes ts-value { 0% { opacity: 0; transform: scale(1.6); } 1% { opacity: 1; transform: scale(1.6); } 100% { opacity: 1; transform: scale(1); } }
+@keyframes ts-stamp {
+  0% { opacity: 0; transform: scale(2) rotate(-16deg); animation-timing-function: cubic-bezier(.55, 0, 1, .45); }
+  70% { opacity: 1; transform: scale(0.92) rotate(-8deg); }
+  100% { opacity: 1; transform: scale(1) rotate(-8deg); }
+}
+
+/* Reduced motion: nothing travels, spins or shakes. The coin dims, shows its landed face, and everything else fades in place. */
+html[data-motion="gentle"] .toss.ts-flip .ts-offer { animation: ts-fade-out calc(var(--k) * 150ms) linear var(--el) both; }
+html[data-motion="gentle"] .toss.ts-flip .ts-arcs { animation: ts-fade-out calc(var(--k) * 150ms) linear var(--el) both; }
+html[data-motion="gentle"] .toss.ts-flip .ts-coin { animation: ts-dip calc(var(--k) * 300ms) ease-in-out var(--el) both; }
+html[data-motion="gentle"] .toss.ts-flip .ts-spin { animation: ts-spin calc(var(--k) * 1ms) steps(1, start) calc(var(--k) * 150ms + var(--el)) both; }
+html[data-motion="gentle"] .toss.ts-flip .ts-shadow, html[data-motion="gentle"] .toss.ts-flip .ts-por { animation: none; }
+html[data-motion="gentle"] .toss.ts-flip .ts-ring,
+html[data-motion="gentle"] .toss.ts-flip .ts-p2,
+html[data-motion="gentle"] .toss.ts-flip .ts-say .q2,
+html[data-motion="gentle"] .toss.ts-flip .ts-val .v2,
+html[data-motion="gentle"] .toss.ts-flip .ts-stamp,
+html[data-motion="gentle"] .toss.ts-flip .ts-result { animation: ts-show calc(var(--k) * 150ms) linear calc(var(--k) * 300ms + var(--el)) both; }
+html[data-motion="gentle"] .toss.ts-flip .ts-say .q1,
+html[data-motion="gentle"] .toss.ts-flip .ts-val .v1,
+html[data-motion="gentle"] .toss.ts-flip .ts-sub { animation: ts-fade-out calc(var(--k) * 150ms) linear calc(var(--k) * 300ms + var(--el)) both; }
+@keyframes ts-dip { 50% { opacity: 0.15; } }
+
+/* The compact stage (a laptop window, a Steam Deck, a phone on its side) has less height: a smaller coin and Glim. */
+html.stage-small .toss .ts-top { margin-top: 56px; grid-template-columns: 150px 200px 170px; gap: 0 36px; }
+html.stage-small .toss .ts-por { width: 108px; height: 108px; }
+html.stage-small .toss .ts-stage { width: 200px; height: 150px; }
+html.stage-small .toss .ts-coin { left: 40px; top: 6px; width: 120px; height: 120px; }
+html.stage-small .toss .ts-ring { left: 18px; top: -16px; width: 164px; height: 164px; }
+html.stage-small .toss .ts-shadow { left: 60px; top: 136px; width: 80px; }
+html.stage-small .toss .ts-glow { left: -70px; top: -90px; width: 340px; height: 300px; }
+html.stage-small .toss .ts-arcs { left: -15px; top: -46px; width: 230px; height: 214px; }
+html.stage-small .toss .ts-text { margin-top: 36px; }
+html.stage-small .toss h2 { font-size: 2rem; }
+html.stage-small .toss .ts-val b { font-size: 2.1rem; }
+
+/* Upright phones and narrow windows (the responsive layout): stack Glim and the card beside a smaller coin. */
+@media (max-width: 640px) {
+  html:not(.staged) .toss .ts-top { grid-template-columns: 1fr 1fr; gap: 12px; margin-top: 40px; }
+  html:not(.staged) .toss .ts-stage { grid-column: 1 / -1; grid-row: 1; justify-self: center; width: 200px; height: 150px; }
+  html:not(.staged) .toss .ts-coin { left: 40px; top: 6px; width: 120px; height: 120px; }
+  html:not(.staged) .toss .ts-ring { left: 18px; top: -16px; width: 164px; height: 164px; }
+  html:not(.staged) .toss .ts-shadow { left: 60px; top: 136px; width: 80px; }
+  html:not(.staged) .toss .ts-por { width: 96px; height: 96px; }
+  html:not(.staged) .toss h2 { font-size: 1.6rem; }
+  html:not(.staged) .toss .ts-terms, html:not(.staged) .toss .ts-btns { flex-direction: column; }
+  html:not(.staged) .toss .ts-back { min-width: 0; width: 100%; }
+}
+
+/* The market's "Tithe at dawn" after a Toss: the coin's face beside it, in the result's colour; it settles in once. */
+.mkt-notes .mkt-tithe > span { white-space: nowrap; }
+.mkt-notes .mkt-tithe b { display: inline-flex; align-items: center; gap: 4px; }
+.mkt-notes .mkt-tithe .toss-mark, .toss-mark { width: 16px; height: 16px; image-rendering: pixelated; vertical-align: middle; }
+.mkt-notes .mkt-tithe.toss-heads b, .tithe-cell.toss-heads b, .tn-tithe.toss-heads b { color: #4cc7a0 !important; }
+.mkt-notes .mkt-tithe.toss-tails b, .tithe-cell.toss-tails:not(.short) b, .tn-tithe.toss-tails b { color: #ff8a70 !important; }
+.mkt-notes .mkt-tithe.toss-pop b { transform-origin: 100% 50%; animation: ts-tithe-pop calc(var(--k) * 350ms) cubic-bezier(0, .55, .45, 1) var(--el) both; }
+@keyframes ts-tithe-pop { from { transform: scale(1.7); } }
+html[data-motion="gentle"] .mkt-notes .mkt-tithe.toss-pop b { animation: ts-fade-in calc(var(--k) * 150ms) linear var(--el) both; }
+
+/* ---------- Glim's wagers (src/ui/wager.ts) ----------
+   The offer is a gold box over the Loom, risen from the opening hand, which waits face down above the dim. A taken
+   wager prints a paper slip into the Skip row; a miss stamps it MISSED and the tithe ticks up in red. When the round
+   pays, Glim's card comes before the receipt, and Glim's face stamps the wager's line on it. Every moment is timed from
+   its start: --el (negative ms) resumes it after a re-render, --k scales it with the Game speed setting. Reduced
+   motion fades in place; Off shows the end state at once (the global data-motion="off" rule). */
+html .overlay.wager-overlay, html.staged .overlay.wager-overlay { --win: #4cc7a0; --lose: #ff8a70; background: #0806129e !important; animation: wg-fade-in calc(var(--k, 1) * 300ms) linear var(--el, 0ms) both; }
+html .overlay.wager-overlay.wg-card-ov, html.staged .overlay.wager-overlay.wg-card-ov { background: #080612c7 !important; }
+.overlay.wager-overlay.wg-leaving { pointer-events: none; animation: wg-fade-out calc(var(--k, 1) * 270ms) ease-in var(--el, 0ms) both; }
+.overlay.wager-overlay.wg-done { animation: none; }
+@keyframes wg-fade-in { from { opacity: 0; } }
+@keyframes wg-fade-out { to { opacity: 0; } }
+.sheet.wager {
+  position: relative; width: min(520px, 100%); max-width: none; max-height: none; overflow: visible; padding: 18px 20px 20px; text-align: left;
+  display: flex; flex-direction: column; gap: 14px; animation: none;
+  box-shadow: 0 0 0 2px var(--gold), 0 0 0 4px var(--ol), 4px 8px 0 4px #04030a !important;
+}
+.overlay > .sheet.wg-offer { align-self: center; margin-bottom: clamp(90px, 16vh, 170px); }
+.wager .win { color: var(--win); }
+.wager .lose { color: var(--lose); }
+.wager .wg-head { display: flex; gap: 18px; align-items: center; }
+.wager .wg-por { position: relative; flex: none; width: 124px; height: 124px; background: #1a1230; box-shadow: 0 0 0 2px var(--gold), 0 0 0 4px var(--ol); }
+.wager .wg-por.big { width: 200px; height: 200px; }
+.wager .wg-por img { position: absolute; inset: 0; width: 100%; height: 100%; image-rendering: pixelated; display: block; }
+.wager .wg-words { display: flex; flex-direction: column; gap: 8px; min-width: 0; }
+.wager .wg-lbl { font-family: var(--mono); font-size: 0.7rem; letter-spacing: 0.14em; text-transform: uppercase; color: var(--gold); white-space: nowrap; }
+.wager h2 { margin: 0; font-size: 1.9rem; font-weight: 700; line-height: 1.08; color: #fff4e0; }
+.wager .wg-bet { margin: 0; font-size: 0.95rem; line-height: 1.4; color: #d8d0ea; }
+.wager .wg-bet b { color: #ffd98a; font-weight: 600; }
+.wager .wg-pitch { margin: 0; font-style: italic; font-size: 0.95rem; line-height: 1.35; color: #fff4e0; }
+.wager .wg-pitch .more-cue { color: var(--gold2); font-style: normal; }
+/* His portrait on the offer can be poked for a chat (main.ts, glimChats): a gold ring when he has more of a story to tell. */
+.wager button.wg-por { padding: 0; border: 0; cursor: pointer; font: inherit; }
+.wager button.wg-por:hover { box-shadow: 0 0 0 2px var(--gold2), 0 0 0 4px var(--ol); }
+.wager button.wg-por:active { transform: translateY(1px); }
+.wager button.wg-por:focus-visible { outline: 2px solid var(--gold2); outline-offset: 4px; }
+html[data-motion="full"] .wager button.wg-por.more { animation: wg-nudge 1.6s ease-in-out infinite; }
+@keyframes wg-nudge { 50% { box-shadow: 0 0 0 2px var(--gold2), 0 0 0 4px var(--ol), 0 0 14px 4px #e8b04a88; } }
+.wager .wg-terms { display: flex; gap: 8px; }
+.wager .wg-term { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 3px; padding: 7px 10px; background: #17142c; box-shadow: 0 0 0 2px #3b3466; }
+.wager .wg-term .k { font-family: var(--mono); font-size: 0.62rem; letter-spacing: 0.14em; text-transform: uppercase; color: #9b94b9; }
+.wager .wg-term .v { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; font-size: 1.05rem; font-weight: 600; line-height: 1.2; }
+.wager .wg-term small { font-family: var(--mono); font-size: 0.75rem; font-weight: 500; color: #c9c2e0; }
+/* The odds word (7A·A): set by the payout, and it holds still. */
+.wg-odds { font-family: var(--mono); font-size: 0.62rem; font-weight: 700; letter-spacing: 0.12em; text-transform: uppercase; padding: 2px 6px; box-shadow: inset 0 0 0 2px currentColor; line-height: 1.2; }
+.wg-odds-short { color: #4cc7a0; }
+.wg-odds-fair { color: #e8b04a; }
+.wg-odds-long { color: #c98cf2; }
+.wager .wg-btns { display: flex; gap: 12px; }
+.wager .wg-btns .btn { flex: 1; display: flex; align-items: center; justify-content: center; gap: 10px; white-space: nowrap; }
+.wager .wg-btns .btn.primary { flex: 1.5; }
+.wager .btn kbd { font-family: var(--mono); font-size: 0.7rem; font-weight: 500; border: 1px solid currentColor; padding: 1px 5px; opacity: 0.75; line-height: 1.3; }
+/* 1C·B: the box rises from the hand (350ms) and settles (120ms); an answer sinks it back (270ms). */
+.wager.wg-rise { animation: wg-rise calc(var(--k, 1) * 470ms) linear var(--el, 0ms) both; }
+.wager.wg-sink { animation: wg-sink calc(var(--k, 1) * 270ms) cubic-bezier(.55, 0, 1, .45) var(--el, 0ms) both; }
+@keyframes wg-rise {
+  0% { opacity: 0; transform: translateY(240px) scale(.25); animation-timing-function: cubic-bezier(.2, .9, .3, 1); }
+  74% { opacity: 1; transform: translateY(-8px) scale(1.02); animation-timing-function: ease-out; }
+  100% { opacity: 1; transform: none; }
+}
+@keyframes wg-sink { to { opacity: 0; transform: translateY(240px) scale(.25); } }
+/* The opening hand, face down above the dim while the offer waits (and while the box sinks). */
+.handbar.wg-held .hand { position: relative; z-index: 101; }
+.handbar .wg-cap { position: absolute; left: 0; right: 0; top: -12px; text-align: center; font-family: var(--mono); font-size: 0.7rem; letter-spacing: 0.14em; text-transform: uppercase; color: var(--gold); pointer-events: none; white-space: nowrap; }
+.tile.wg-back, .tile .wg-lid {
+  background: #2e2772; box-shadow: inset 0 calc(var(--u) * -3) 0 #1b1647, inset 0 0 0 var(--u) #4a40a0, 0 0 0 calc(var(--u) * 0.7) #0b0820;
+  display: grid; place-items: center; padding-bottom: calc(var(--u) * 3); box-sizing: border-box;
+}
+.tile.wg-back { cursor: default; }
+.tile.wg-back:hover { transform: none; }
+.tile .wg-lid { position: absolute; inset: 0; z-index: 2; pointer-events: none; }
+.tile .wg-cres { width: calc(var(--u) * 13); height: calc(var(--u) * 13); display: block; }
+/* 3A·B: the hand turns over left to right, 90ms apart: each tile lifts, turns edge-on, shows its face, and drops. */
+.tile.in-hand.wg-turn { animation: wg-turn calc(var(--k, 1) * 500ms) linear calc(var(--wg-at) * var(--k, 1)) both; }
+.tile.in-hand.wg-turn .wg-lid { animation: wg-lid calc(var(--k, 1) * 500ms) step-end calc(var(--wg-at) * var(--k, 1)) both; }
+@keyframes wg-turn {
+  0% { transform: perspective(480px) translateY(0) rotateY(0); animation-timing-function: ease-out; }
+  16% { transform: perspective(480px) translateY(-12px) rotateY(0); animation-timing-function: ease-in; }
+  40% { transform: perspective(480px) translateY(-12px) rotateY(90deg); }
+  40.01% { transform: perspective(480px) translateY(-12px) rotateY(-90deg); animation-timing-function: ease-out; }
+  66% { transform: perspective(480px) translateY(-12px) rotateY(0); animation-timing-function: ease-in; }
+  86% { transform: perspective(480px) translateY(2px) rotateY(0); }
+  100% { transform: perspective(480px) translateY(0) rotateY(0); }
+}
+@keyframes wg-lid { 0% { opacity: 1; } 40% { opacity: 0; } 100% { opacity: 0; } }
+/* 4A·B: the slip in the Skip row. It prints in from the left; a miss stamps it MISSED and greys it, and it stays. */
+.wg-slip { position: relative; display: block; width: 100%; height: 32px; margin-top: -4px; outline: none; }
+.wg-paper {
+  display: flex; align-items: center; gap: 8px; height: 100%; padding: 0 10px 0 6px; box-sizing: border-box;
+  background: radial-gradient(circle at 0 50%, var(--fill) 4px, transparent 4.5px), #f6eedc; color: #2a2340;
+  font-family: var(--mono); font-size: 0.72rem; font-weight: 700; letter-spacing: 0.04em; text-transform: uppercase;
+  box-shadow: 0 0 0 2px var(--ol), 0 3px 0 2px var(--ol);
+}
+.wg-paper .wg-ico { width: 22px; height: 22px; image-rendering: pixelated; margin-left: 6px; flex: none; }
+.wg-paper .wg-st { flex: 1; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.wg-paper b { color: #0c5e45; white-space: nowrap; }
+/* the win's tick is stamped on the slip's corner, over the paper */
+.wg-paper .wg-tick { position: absolute; right: -6px; top: -12px; color: #4cc7a0; font-style: normal; font-size: 1.3rem; line-height: 1; text-shadow: 2px 0 0 var(--ol), -2px 0 0 var(--ol), 0 2px 0 var(--ol), 0 -2px 0 var(--ol); pointer-events: none; }
+.wg-slip.wg-lost .wg-paper { filter: grayscale(1) brightness(0.72); }
+.wg-missed {
+  position: absolute; left: 50%; top: 50%; translate: -50% -50%; padding: 0 8px; white-space: nowrap;
+  box-shadow: inset 0 0 0 3px #c23a22; color: #c23a22; background: #f6eedc66; font-family: var(--mono); font-weight: 700; font-size: 1rem;
+  letter-spacing: 0.16em; line-height: 30px; text-transform: uppercase; transform: rotate(-6deg); pointer-events: none;
+}
+.wg-slip.wg-printing .wg-paper { animation: wg-print calc(var(--k, 1) * 600ms) steps(11, end) calc(var(--k, 1) * 300ms + var(--el, 0ms)) backwards; }
+@keyframes wg-print { from { clip-path: inset(-4px 100% -6px -4px); } to { clip-path: inset(-4px -4px -6px -4px); } }
+.wg-slip.wg-stamping .wg-missed { animation: wg-miss calc(var(--k, 1) * 220ms) linear var(--el, 0ms) both; }
+.wg-slip.wg-stamping .wg-paper { animation: wg-grey calc(var(--k, 1) * 150ms) linear calc(var(--k, 1) * 140ms + var(--el, 0ms)) both; }
+@keyframes wg-miss {
+  0% { opacity: 0; transform: scale(2.2) rotate(-14deg); animation-timing-function: cubic-bezier(.55, 0, 1, .45); }
+  64% { opacity: 1; transform: scale(0.92) rotate(-6deg); }
+  100% { opacity: 1; transform: scale(1) rotate(-6deg); }
+}
+@keyframes wg-grey { from { filter: none; } to { filter: grayscale(1) brightness(0.72); } }
+/* Cold Hands riding: the Burn button's second line says a Burn loses the bet. */
+.handbar .btn.burn.wg-burn-bet small { color: #ff8a70; white-space: nowrap; }
+/* Tonight's tithe after a lost wager: red, and it ticks up just after the stamp. */
+.tithe-cell.wg-raised:not(.short) b, .tn-tithe.wg-raised b { color: #ff8a70 !important; }
+.tithe-cell.wg-pop b, .tn-tithe.wg-pop b { display: inline-block; animation: wg-tick calc(var(--k, 1) * 300ms) cubic-bezier(0, .55, .45, 1) calc(var(--k, 1) * 380ms + var(--el, 0ms)); }
+@keyframes wg-tick { from { transform: scale(1.6); } }
+/* 5B·C: Glim's card when the round pays. Glim waits, expectant, then sours (a win, with a shake) or brightens (a loss). */
+.sheet.wager.wg-card { width: min(620px, 100%); flex-direction: row; gap: 26px; align-items: center; padding: 26px 28px; animation: wg-card-in calc(var(--k, 1) * 300ms) cubic-bezier(.2, 1.4, .4, 1) var(--el, 0ms) both; }
+.sheet.wager.wg-card.wg-done { animation: none; }
+@keyframes wg-card-in { from { opacity: 0; transform: scale(0.85); } }
+.wg-card .wg-words { gap: 12px; }
+.wg-card .wg-big { font-family: var(--mono); font-weight: 700; font-size: 3rem; line-height: 1; white-space: nowrap; }
+.wg-card.wg-lost .wg-big { font-size: 2.1rem; }
+.wg-card .wg-say { margin: 0; font-style: italic; font-size: 1.15rem; line-height: 1.35; color: #fff4e0; }
+.wg-card .wg-btns { margin-top: 4px; }
+.wg-card .wg-btns .btn { flex: none; padding-left: 22px; padding-right: 22px; }
+.wg-card .wg-p2 { animation: wg-show calc(var(--k, 1) * 120ms) linear calc(var(--k, 1) * 1000ms + var(--el, 0ms)) both; }
+.wg-card.wg-won .wg-por { animation: wg-shake calc(var(--k, 1) * 400ms) linear calc(var(--k, 1) * 1000ms + var(--el, 0ms)) both; }
+.wg-card.wg-done .wg-p2, .wg-card.wg-done .wg-por { animation: none; }
+@keyframes wg-show { from { opacity: 0; } }
+@keyframes wg-shake { 20% { translate: -6px 0; } 40% { translate: 5px 0; } 60% { translate: -4px 0; } 80% { translate: 2px 0; } }
+/* "To the receipt": the card shrinks into Glim's face, which stamps the wager's line as it prints. */
+.wg-ghost {
+  position: absolute; left: 50%; top: 32%; width: 200px; height: 200px; margin: -100px 0 0 -100px; z-index: 3; pointer-events: none;
+  background: #1a1230; box-shadow: 0 0 0 3px var(--gold), 0 0 0 5px var(--ol);
+  animation: wg-ghost calc(var(--k, 1) * 350ms) cubic-bezier(.55, 0, 1, .45) var(--el, 0ms) both;
+}
+.wg-ghost img { width: 100%; height: 100%; image-rendering: pixelated; display: block; }
+@keyframes wg-ghost { 80% { opacity: 0.6; } to { transform: translateY(150px) scale(0.11); opacity: 0; } }
+.tally .tr.wg-line { animation-name: wg-row; animation-duration: 1ms; animation-timing-function: step-end; }
+@keyframes wg-row { from { visibility: hidden; } to { visibility: visible; } }
+.tally .tr.wg-line { align-items: center; }
+.tally .tr.wg-line > span { display: inline-flex; align-items: center; gap: 6px; min-width: 0; }
+.tally .wg-stamp {
+  width: 20px; height: 20px; image-rendering: pixelated; flex: none; transform: rotate(-6deg); box-shadow: 0 0 0 1px #1a1530;
+  animation: wg-stamp-in 300ms linear calc(var(--at) - var(--el, 0ms)) backwards;
+}
+@keyframes wg-stamp-in {
+  0% { transform: scale(2.4) rotate(-22deg); opacity: 0; animation-timing-function: cubic-bezier(.55, 0, 1, .45); }
+  60% { transform: scale(0.88) rotate(-6deg); opacity: 1; }
+  100% { transform: rotate(-6deg); }
+}
+.tally .wg-type { font-style: normal; white-space: nowrap; animation: wg-type 500ms steps(16, end) calc(var(--at) + 200ms - var(--el, 0ms)) backwards; }
+@keyframes wg-type { from { clip-path: inset(0 100% 0 0); } to { clip-path: inset(0); } }
+.tally .tr.wg-line b { color: #17654c; }
+.tally .tr.wg-lost span, .tally .tr.wg-lost b { color: #a3301f; }
+.rw-done .tally .wg-stamp, .rw-done .tally .wg-type { animation: none; }
+@media (prefers-reduced-motion: reduce) { .tally .wg-stamp, .tally .wg-type { animation: none; } }
+/* Reduced motion: the box fades in and out in place, and the hand's backs fade off its faces. */
+html[data-motion="gentle"] .wager.wg-rise { animation-name: wg-fade-in; animation-duration: calc(var(--k, 1) * 200ms); }
+html[data-motion="gentle"] .wager.wg-sink { animation-name: wg-fade-out; }
+html[data-motion="gentle"] .tile.in-hand.wg-turn { animation: none; }
+html[data-motion="gentle"] .tile.in-hand.wg-turn .wg-lid { animation: wg-fade-out calc(var(--k, 1) * 240ms) linear calc(var(--wg-at) * var(--k, 1)) both; }
+html[data-motion="gentle"] .wg-card.wg-won .wg-por { animation: none; }
+html[data-motion="gentle"] .wg-ghost { animation-name: wg-fade-out; }
+html[data-motion="gentle"] .sheet.wager.wg-card { animation-name: wg-fade-in; }
+/* The compact stage (a 1280 x 800 window) */
+html.stage-small .sheet.wager { width: min(460px, 100%); padding: 14px 16px 16px; gap: 11px; }
+html.stage-small .overlay > .sheet.wg-offer { margin-bottom: 110px; }
+html.stage-small .wager .wg-por { width: 96px; height: 96px; }
+html.stage-small .wager h2 { font-size: 1.5rem; }
+html.stage-small .wager .wg-bet { font-size: 0.85rem; }
+html.stage-small .wager .wg-pitch { font-size: 0.85rem; }
+html.stage-small .wager .wg-term .v { font-size: 0.92rem; }
+html.stage-small .sheet.wager.wg-card { width: min(540px, 100%); padding: 20px 22px; gap: 20px; }
+html.stage-small .wager .wg-por.big { width: 150px; height: 150px; }
+html.stage-small .wg-card .wg-big { font-size: 2.4rem; }
+html.stage-small .wg-card.wg-lost .wg-big { font-size: 1.7rem; }
+html.stage-small .wg-card .wg-say { font-size: 1rem; }
+html.stage-small .wg-slip { height: 26px; margin-top: 0; }
+html.stage-small .wg-paper { font-size: 0.6rem; letter-spacing: 0.02em; gap: 5px; padding-right: 7px; }
+html.stage-small .wg-paper .wg-ico { width: 18px; height: 18px; margin-left: 4px; }
+html.stage-small .wg-missed { font-size: 0.85rem; line-height: 24px; }
+html.stage-small .wg-ghost { width: 150px; height: 150px; margin: -75px 0 0 -75px; }
+@media (max-width: 640px) {
+  html:not(.staged) .wager .wg-terms { flex-direction: column; }
+  html:not(.staged) .sheet.wager.wg-card { flex-direction: column; text-align: center; }
+  html:not(.staged) .wager .wg-por.big { width: 132px; height: 132px; }
+  html:not(.staged) .wg-card .wg-btns { justify-content: center; }
+}
+
+/* 2A·B, an in-round wager (Call Your Shot), over 3s from the moment the tile lands: the left panel's score is spotlit
+   (the dim is the spot's shadow, 220–420ms) and its number swells (320–700ms); the box unrolls over the Loom
+   (600–920ms); the number, now "×1.5", flies into the bet (900–1450ms), turning into the number to beat on the way,
+   which then glows (to 2.5s). placeWagerFx() (ui/wager.ts) sets the spot's box and the token's path. */
+html .overlay.wager-overlay.wg-mid-ov, html.staged .overlay.wager-overlay.wg-mid-ov { background: transparent !important; animation: none; }
+html .overlay.wager-overlay.wg-mid-ov.wg-leaving, html.staged .overlay.wager-overlay.wg-mid-ov.wg-leaving { animation: wg-fade-out calc(var(--k, 1) * 270ms) ease-in var(--el, 0ms) both; }
+.wg-spot {
+  position: absolute; left: 0; top: 0; width: 0; height: 0; pointer-events: none;
+  box-shadow: 0 0 0 2px var(--gold), 0 0 0 4px var(--ol), 0 0 0 200vmax #0806129e;
+  animation: wg-spot calc(var(--k, 1) * 3000ms) linear var(--el, 0ms) both;
+}
+.wg-leaving .wg-spot { animation: none; }
+@keyframes wg-spot { 0%, 7.33% { opacity: 0; } 14%, 100% { opacity: 1; } }
+.wager.wg-mid.wg-unroll { animation: wg-unroll calc(var(--k, 1) * 3000ms) linear var(--el, 0ms) both; }
+@keyframes wg-unroll {
+  0%, 20% { opacity: 0; clip-path: inset(-16px -16px calc(100% + 16px) -16px); }
+  20.01% { opacity: 1; clip-path: inset(-16px -16px calc(100% + 16px) -16px); animation-timing-function: cubic-bezier(.4, 0, .2, 1); }
+  30.67%, 100% { opacity: 1; clip-path: inset(-16px -16px -16px -16px); }
+}
+.wager.wg-mid.wg-sink { animation: wg-mid-out calc(var(--k, 1) * 270ms) ease-in var(--el, 0ms) both; }
+@keyframes wg-mid-out { to { opacity: 0; transform: scale(.96); } }
+.wg-tok { position: absolute; left: 0; top: 0; width: 0; height: 0; z-index: 3; pointer-events: none; visibility: hidden; animation: wg-tok calc(var(--k, 1) * 3000ms) linear var(--el, 0ms) both; }
+.wg-mid-ov.wg-placed .wg-tok { visibility: visible; }
+.wg-tok > span {
+  position: absolute; left: 0; top: 0; translate: -50% -50%; white-space: nowrap; font-family: var(--mono); font-weight: 700; font-size: 1.1rem; line-height: 1.3;
+  color: #ffd98a; background: #2a2350; padding: 2px 8px; box-shadow: 0 0 0 2px var(--gold), 0 0 0 4px var(--ol);
+}
+.wg-tok-a { animation: wg-tok-a calc(var(--k, 1) * 3000ms) step-end var(--el, 0ms) both; }
+.wg-tok-b { animation: wg-tok-b calc(var(--k, 1) * 3000ms) step-end var(--el, 0ms) both; }
+.wg-tok-a i { position: absolute; left: 100%; top: 50%; translate: 6px -50%; font-style: normal; color: var(--gold); text-shadow: 0 1px 0 var(--ol), 0 0 6px #06040e; animation: wg-tok-x calc(var(--k, 1) * 3000ms) linear var(--el, 0ms) both; }
+@keyframes wg-tok {
+  0%, 10.67% { opacity: 0; transform: translate(var(--dx, 0), var(--dy, 0)) scale(1); }
+  13.33% { opacity: 1; transform: translate(var(--dx, 0), var(--dy, 0)) scale(1); animation-timing-function: ease-out; }
+  16.67% { opacity: 1; transform: translate(var(--dx, 0), var(--dy, 0)) scale(1.6); animation-timing-function: ease-in-out; }
+  23.33%, 30% { opacity: 1; transform: translate(var(--dx, 0), var(--dy, 0)) scale(1); animation-timing-function: cubic-bezier(.3, 0, .6, 1); }
+  39.17% { opacity: 1; transform: translate(calc(var(--dx, 0) * .5), calc(var(--dy, 0) * .5 - 70px)) scale(1.15); animation-timing-function: cubic-bezier(.4, 0, .7, 1); }
+  48.33% { opacity: 1; transform: translate(0, 0) scale(1); }
+  51.67%, 100% { opacity: 0; transform: translate(0, 0) scale(1); }
+}
+@keyframes wg-tok-a { 0% { opacity: 1; } 38.33%, 100% { opacity: 0; } }
+@keyframes wg-tok-b { 0% { opacity: 0; } 38.33%, 100% { opacity: 1; } }
+@keyframes wg-tok-x { 0%, 21% { opacity: 0; } 23.33%, 100% { opacity: 1; } }
+.wager .wg-bet b.wg-need { padding: 0 3px; margin: 0 -3px; animation: wg-need calc(var(--k, 1) * 3000ms) linear var(--el, 0ms) both; }
+.wg-leaving .wager .wg-bet b.wg-need, .wager.wg-sink .wg-bet b.wg-need { animation: none; }
+@keyframes wg-need {
+  0%, 48.33% { background: #e8b04a00; color: #ffd98a; }
+  51.67%, 83.33% { background: #e8b04a80; color: #fff4e0; }
+  100% { background: #e8b04a00; color: #ffd98a; }
+}
+html[data-motion="gentle"] .wager.wg-mid.wg-unroll { animation-name: wg-fade-in; animation-duration: calc(var(--k, 1) * 200ms); }
+html[data-motion="gentle"] .wager.wg-mid.wg-sink { animation-name: wg-fade-out; }
+html[data-motion="gentle"] .wg-tok { display: none; }
+html.stage-small .wg-tok > span { font-size: 0.95rem; }
 /* A Tally's total, still on show after it while you play on, fades when its time is up. */
 .just-scored { transition: opacity 0.4s; }
 .just-scored.gone { opacity: 0; }

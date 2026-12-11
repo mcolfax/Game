@@ -74,6 +74,8 @@ export interface Profile {
   reckoningLosses: number;
   /** Wilbur Fizzlebottom, the Night Market's stallkeeper: his story carries across runs (see ui/merchant-story.ts). */
   wilbur: WilburState;
+  /** Glim, the Moon's bookie: his story carries across runs (see ui/glim-talk.ts). */
+  glim: GlimState;
 }
 
 export interface WilburState {
@@ -88,13 +90,31 @@ export interface WilburState {
 }
 const freshWilbur = (): WilburState => ({ visits: 0, spent: 0, told: 0, lastBeat: 0 });
 
+export interface GlimState {
+  /** Wager offers he has made, across every run. */
+  seen: number;
+  /** Wagers taken. */
+  taken: number;
+  /** Wagers won by the player (he lost). */
+  won: number;
+  /** Wagers lost by the player (he won). */
+  lost: number;
+  /** Coins flipped in the Toss. */
+  flips: number;
+  /** Story beats told so far. */
+  told: number;
+  /** The offer count when the last beat was told. */
+  lastBeat: number;
+}
+export const freshGlim = (): GlimState => ({ seen: 0, taken: 0, won: 0, lost: 0, flips: 0, told: 0, lastBeat: 0 });
+
 const PROFILE_KEY = 'dttm.profile';
 const RUN_KEY = 'dttm.run';
 
 export function defaultProfile(): Profile {
   return {
     version: 1, runs: 0, wins: 0, bestTally: 0, furthestNight: 0, maxDebtWon: 0, maxDebt: 1, satchelWins: {}, spiritsBought: 0, fortunesUsed: 0, unlocks: [],
-    onboarded: false, lessonsDone: [], hintsSeen: [], seen: { spirits: [], trinkets: [], bosses: [], fortunes: [], seals: [], editions: [], enhancements: [] }, history: [], daily: {}, achievements: [], finalesBeaten: [], challengesWon: [], interest: 0, stamps: [], reckoningWon: false, reckoningLosses: 0, wilbur: freshWilbur(),
+    onboarded: false, lessonsDone: [], hintsSeen: [], seen: { spirits: [], trinkets: [], bosses: [], fortunes: [], seals: [], editions: [], enhancements: [] }, history: [], daily: {}, achievements: [], finalesBeaten: [], challengesWon: [], interest: 0, stamps: [], reckoningWon: false, reckoningLosses: 0, wilbur: freshWilbur(), glim: freshGlim(),
   };
 }
 
@@ -111,6 +131,7 @@ export function loadProfile(): Profile {
     p.finalesBeaten ??= [];
     p.challengesWon ??= [];
     p.wilbur = { ...freshWilbur(), ...p.wilbur };
+    p.glim = { ...freshGlim(), ...p.glim };
     migrateLedger(p);
     // Older profiles: grant anything their stats already earned.
     if (evaluateUnlocks({ p }).length) saveProfile(p);

@@ -22,12 +22,15 @@ import { CHARTER_BY_ID } from '../game/charters';
 import { charterChips, tagChips, charterInfoHtml, spiritTileInfo } from './components';
 import { artImg, artIcon, artUrl, collectorPic } from './art';
 import { revealState, revealVars, revealBitsHtml } from './pack-reveal';
+import { tossOverlay, tossShowing, tossTitheMark } from './toss';
+import { WAGER_STAKE, wagerOnOffer } from '../game/wagers';
+import { burnLoses, handHeld, handOverDim, handTurn, heldCaption, lostLineLabel, tileBackHtml, wagerBoxShowing, wagerCard, wagerCardGhost, wagerCardShowing, wagerOverlay, wagerLineLabel, wagerSlip, wagerTitheMark } from './wager';
 import { TAG_BY_ID } from '../game/tags';
 import { tileHtml, trinketInfoHtml, trinketSlotHtml, spiritInfoHtml, ENH_INFO, SUIT_NAME, tileName, g, fortuneInfoHtml } from './components';
 import { moonArt, moonPath, moonPhaseSvg, scaleHtml, type MoonMood } from './icons';
 import { failCause, failQuip, winQuip } from './moon-talk';
 import { ledgerStatus } from '../game/ledger';
-import { collectorExit } from './collector-lines';
+import { collectorExit, collectorSaysFor } from './collector-lines';
 import { ledgerSummary, dailyReach, prettyDay, boardHtml as dailyBoardHtml, pauseModal, settingsModal, quickRefHtml, inboxModal } from './views-menu';
 import { touchUI } from './input';
 import { playtestMode } from './playtest';
@@ -128,10 +131,12 @@ function hourCard(r: RunState): string {
 /** Skip Dusk or Midnight for a Tag (only before anything has been done this round). Once the round is under way
  *  the offer closes but its row stays, greyed out, so the panel below it never jumps up on the first tile. */
 function skipButton(r: RunState): string {
+  const slip = wagerSlip(r); // a taken wager of Glim's prints its slip here instead (ui/wager.ts)
+  if (slip) return slip;
   const t = r.skipTag && r.hour < 2 && !r.tutorial ? TAG_BY_ID[r.skipTag] : undefined;
   if (!t) return '';
   const label = `<span>Skip ${HOUR_NAMES[r.hour]} for</span> <b>${artIcon('tag', t.id, g(t.glyph))} ${t.name}</b>`;
-  if (!canSkip(r)) return `<div class="skip-btn closed" aria-disabled="true" data-tip="tag:${t.id}" title="Too late to skip: a round can only be skipped before you place a tile, Burn or use a Fortune in it.">${label}</div>`;
+  if (!canSkip(r)) return `<div class="skip-btn closed" aria-disabled="true" data-tip="tag:${t.id}" title="${wagerOnOffer(r) ? 'Answer Glim first: pass on the wager and the Skip is yours.' : 'Too late to skip: a round can only be skipped before you place a tile, Burn or use a Fortune in it.'}">${label}</div>`;
   return `<button class="skip-btn" data-act="skip-round" data-tip="tag:${t.id}" title="Skip ${HOUR_NAMES[r.hour]}: no pay and no market after it, but take the Tag.">
     ${label}</button>`;
 }
@@ -201,6 +206,10 @@ function pips(left: number, max: number, kind: 'tally' | 'burn', just: boolean, 
   return `<span class="pip-row" role="img" aria-label="${label}">${marks}${left <= 0 ? '<em class="pip-none">none left</em>' : ''}</span>`;
 }
 
+/** Tonight's tithe after Glim's Toss: a class for its colour, and a few words for its title. */
+const tossClass = (r: RunState): string => { const c = r.toss?.calls[r.night]; return c === 'heads' || c === 'tails' ? `toss-${c}` : ''; };
+const tossNote = (r: RunState): string => { const c = r.toss?.calls[r.night]; return c === 'heads' ? ". Glim's Toss came up heads: waived tonight" : c === 'tails' ? ". Glim's Toss came up tails: doubled tonight" : ''; };
+
 function leftPanel(r: RunState): string {
   const spent = S.ui.justSpent;
   S.ui.justSpent = ''; // the hop plays once, on the first draw after the spend
@@ -219,7 +228,7 @@ function leftPanel(r: RunState): string {
       <div title="Burns left: swap out tiles from your hand"><label>Burns</label><span class="pips">${pips(r.burnsLeft, r.burnsMax ?? r.burnsLeft, 'burn', spent === 'b')}</span><b class="c-burn">${r.burnsLeft}</b></div>
       <div class="money-row">
         <div title="Your gold"><label>Purse</label><b class="c-gold" id="gold">$${r.gold}</b></div>
-        <div class="tithe-cell ${r.gold < titheFor(r, r.night) ? 'short' : ''}" title="Paid to the Moon at dawn, after the Collector's round${r.gold < titheFor(r, r.night) ? '. Your purse cannot cover it yet.' : ''}"><label>Tithe</label><b>$${titheFor(r, r.night)}</b></div>
+        ${(() => { const wm = wagerTitheMark(r); return `<div class="tithe-cell ${r.gold < titheFor(r, r.night) ? 'short' : ''} ${tossClass(r)} ${wm.cls}" style="${wm.style}" title="Paid to the Moon at dawn, after the Collector's round${tossNote(r)}${wm.note}${r.gold < titheFor(r, r.night) ? '. Your purse cannot cover it yet.' : ''}"><label>Tithe</label><b>$${titheFor(r, r.night)}</b></div>`; })()}
       </div>
     </div>
     ${fortuneTray(r)}
@@ -292,7 +301,7 @@ function tonightCard(r: RunState): string {
     <h4>Tonight <small>Night ${r.night}</small></h4>
     <ol class="tn-rounds">${rows}</ol>
     ${r.tutorial ? '' : `<p class="tn-boss-desc">${boss.desc}</p>
-    <div class="tn-tithe"><span>Tithe at dawn</span><b>$${titheFor(r, r.night)}</b></div>`}
+    ${(() => { const wm = wagerTitheMark(r); const note = (tossNote(r) + wm.note).slice(2); return `<div class="tn-tithe ${tossClass(r)} ${wm.cls}" style="${wm.style}" ${note ? `title="${note}"` : ''}><span>Tithe at dawn</span><b>$${titheFor(r, r.night)}</b></div>`; })()}`}
   </section>`;
 }
 
@@ -384,19 +393,29 @@ function handBar(r: RunState): string {
   const busy = S.ui.animating || r.phase !== 'play';
   const round = `${r.seedText}|${r.night}|${r.hour}|${r.reckoning ? 1 : 0}`;
   if (round !== dealtRound) { dealtRound = round; dealt.clear(); }
-  const tiles = r.hand.map((t, i) => {
+  // Under Glim's offer the opening hand is dealt face down; it turns over when the offer is answered (ui/wager.ts).
+  const faceDown = handHeld(r);
+  const tiles = faceDown ? r.hand.map((t, i) => { const fresh = !dealt.has(t.id); dealt.add(t.id); return tileBackHtml(i, fresh); }).join('') + heldCaption() : r.hand.map((t, i) => {
     const sel = S.ui.selected.includes(t.id) ? 'sel' : '';
     const held = t.spirit && SPIRIT_BY_ID[t.spirit.id].onHeld ? 'held-power' : '';
     const fresh = dealt.has(t.id) ? '' : 'fresh';
     dealt.add(t.id);
-    return tileHtml(t, { hidden: boss?.hideSuits, masked: boss?.maskSpirits, cls: `in-hand ${sel} ${held} ${fresh}`, attrs: `data-act="hand" data-id="${t.id}" data-hand-tile="${t.id}" draggable="false" data-i="${i}" style="--i:${i}"` });
+    const turn = handTurn(r, i);
+    const html = tileHtml(t, { hidden: boss?.hideSuits, masked: boss?.maskSpirits, cls: `in-hand ${sel} ${held} ${fresh} ${turn.cls}`, attrs: `data-act="hand" data-id="${t.id}" data-hand-tile="${t.id}" draggable="false" data-i="${i}" style="--i:${i};${turn.style}"` });
+    return turn.lid ? html.replace(/<\/div>\s*$/, `${turn.lid}</div>`) : html;
   }).join('');
   const placed = canTally(r);
   const canBurn = !busy && r.burnsLeft > 0 && S.ui.selected.length > 0;
   const open = openCells(r).length;
   const fOpen = S.ui.fortune >= 0 ? FORTUNE_BY_ID[r.fortunes[S.ui.fortune]] : undefined;
-  return `<footer class="handbar">
-    <button class="btn burn ${r.burnsLeft <= 0 ? 'spent' : ''}" data-act="burn" ${canBurn ? '' : 'disabled'} title="${r.burnsLeft <= 0 ? 'No Burns left this round' : 'Discard selected tiles and redraw (B)'}">${r.burnsLeft <= 0 ? 'Burn<small>none left</small>' : `Burn<small>${S.ui.selected.length ? `${S.ui.selected.length} selected` : 'select tiles'}</small>`}</button>
+  return `<footer class="handbar ${handOverDim(r) ? 'wg-held' : ''}">
+    ${(() => {
+      // With Cold Hands riding, a Burn loses the bet: the button says so (ui/wager.ts).
+      const bet = r.burnsLeft > 0 ? burnLoses(r) : null;
+      const title = r.burnsLeft <= 0 ? 'No Burns left this round' : bet ? `Burning loses ${bet}: tonight's tithe goes up $${WAGER_STAKE} (B)` : 'Discard selected tiles and redraw (B)';
+      const small = r.burnsLeft <= 0 ? 'none left' : bet ? 'loses wager' : S.ui.selected.length ? `${S.ui.selected.length} selected` : 'select tiles';
+      return `<button class="btn burn ${r.burnsLeft <= 0 ? 'spent' : ''} ${bet ? 'wg-burn-bet' : ''}" data-act="burn" ${canBurn ? '' : 'disabled'} title="${title}">Burn<small>${small}</small></button>`;
+    })()}
     <div class="hand" style="--n:${r.hand.length}">${tiles}</div>
     <button class="btn primary tally-btn" data-act="tally" ${!busy && placed ? '' : 'disabled'} title="Score the Loom now (Space)">Tally<small>${open ? `${open} open` : 'full'}</small></button>
     <div class="hand-hint">${fOpen?.target ? `${fOpen.name}: select ${fOpen.target.min === fOpen.target.max ? fOpen.target.min : `up to ${fOpen.target.max}`} tile${fOpen.target.max > 1 ? 's' : ''}, then Use` : S.ui.selected.length ? `${touchUI() ? 'Tap' : 'Click'} an empty cell to place your last-picked tile` : `Hand ${r.hand.length}/${handSize(r)} · ${touchUI() ? `drag a tile to a cell, or tap tile then cell · ${S.ui.inspect === 'tap' ? 'tap a tile once to read it' : 'hold a tile to inspect'}` : `pick a tile, then a cell · ${S.ui.inspect === 'tap' ? 'tap a tile once to read it' : 'hover or hold a tile to inspect'}`}`}</div>
@@ -444,20 +463,22 @@ function rewardOverlay(r: RunState): string {
   const rows: string[] = [];
   const next = () => { const t = at; at += TALLY_STEP; return t; };
   rows.push(tallyRow('rc-debt', 'Debt paid', r.score, '', next(), ` of ${fmt(r.target)}`));
-  for (const l of rw.lines) rows.push(tallyRow('', l.label, l.amount, '+$', next()));
+  for (const l of rw.lines) rows.push(l.wager ? tallyRow('wg-line', wagerLineLabel(l.label), l.amount, '+$', next()) : tallyRow('', l.label, l.amount, '+$', next()));
   rows.push(tallyRow('tot', 'Earned', rw.total, '+$', next()));
   rows.push(tallyRow('rc-purse', 'In your purse', after, '$', next()));
+  if (rw.wager?.state === 'lost') rows.push(tallyRow('wg-line wg-lost', lostLineLabel(rw.wager), WAGER_STAKE, 'Tithe +$', next()));
+  const call = r.hour === 2 && !reck ? r.toss?.calls[r.night] : undefined; // Glim's Toss, tonight
   if (rw.tithe) {
-    rows.push(tallyRow('tithe', "The Moon's tithe", rw.tithe, '−$', next()));
+    rows.push(tallyRow('tithe', call === 'tails' ? "The Moon's tithe, doubled" : "The Moon's tithe", rw.tithe, '−$', next()));
     rows.push(after < rw.tithe ? tallyRow('short', 'You cannot cover it', rw.tithe - after, '$', next(), ' short') : tallyRow('left', 'You will have left', after - rw.tithe, '$', next()));
-  }
+  } else if (call === 'heads') rows.push(tallyRow('tithe waived', "The Moon's tithe, waived", 0, '−$', next()));
   // The receipt's stamp lands after the last line has printed.
   const stampAt = at + 120;
   at += 300;
   const done = elapsed > at + 600;
   const short = !!rw.tithe && after < rw.tithe;
   const ticket = `${String(r.night).padStart(2, '0')}${r.hour + 1}${String(r.stats.tallies % 100).padStart(2, '0')}`;
-  const exit = boss ? collectorExit(boss.id, `${r.seedText}|${r.night}`) : null;
+  const exit = boss ? { ...collectorExit(boss.id), say: collectorSaysFor(r, boss.id) } : null;
   return `<div class="overlay"><div class="sheet reward ${boss ? 'rw-collector' : ''} ${done ? 'rw-done' : ''}" data-key="${key}" data-el="${Math.round(elapsed)}" style="--el:${Math.round(elapsed)}ms">
     ${boss ? `<div class="rw-eyebrow">Night ${r.night} of ${NIGHTS} · Collector paid</div>
       <div class="rw-pic">${collectorPic(boss.id, `<span class="rw-glyph">${g(boss.glyph)}</span>`, 'lg')}<span class="rw-stamp" style="--at:350ms">SENT HOME</span></div>
@@ -472,7 +493,8 @@ function rewardOverlay(r: RunState): string {
       <ul class="tally">${rows.join('')}</ul>
       <div class="rc-stamp ${short ? 'short' : ''}" aria-hidden="true">${short ? 'Short' : 'Paid'}</div>
     </div>
-    <button class="btn primary big" data-act="collect">${reck && r.hour === 2 ? 'Collect Your Dawn' : rw.tithe ? (after < rw.tithe ? 'Face the Moon' : 'Pay the Tithe') : 'To the Night Market'}</button>
+    ${wagerCardGhost(r)}
+    <button class="btn primary big" data-act="collect">${reck && r.hour === 2 ? 'Collect Your Dawn' : rw.tithe ? (after < rw.tithe ? 'Face the Moon' : 'Pay the Tithe') : call === 'heads' ? 'Greet the Dawn' : 'To the Night Market'}</button>
   </div></div>`;
 }
 
@@ -488,7 +510,8 @@ export function playView(r: RunState): string {
     ${r.phase === 'play' ? moonBubble(r) : ''}
     ${rightPanel(r)}
     ${handBar(r)}
-    ${r.phase === 'reward' ? rewardOverlay(r) : ''}
+    ${r.phase === 'play' && wagerBoxShowing(r) ? wagerOverlay(r) : ''}
+    ${r.phase === 'reward' ? (wagerCardShowing(r) ? wagerCard(r) : rewardOverlay(r)) : ''}
   </div>`;
 }
 
@@ -749,7 +772,7 @@ export function shopView(r: RunState): string {
             <button class="btn" data-act="bag">Bag (${r.bag.length})</button>
           </div>
           <div class="mkt-notes">
-            ${r.reckoning ? '' : `<div><span>Tithe at dawn</span><b>$${titheFor(r, r.night)}</b></div>`}
+            ${r.reckoning ? '' : (() => { const m = tossTitheMark(r); return `<div class="mkt-tithe ${m.cls}"><span>Tithe at dawn</span><b style="${m.style}">${m.icon}$${titheFor(r, r.night)}</b></div>`; })()}
             ${boss ? `<div class="boss-warn"><span class="bw-head">${collectorPic(boss.id, g(boss.glyph))}<span class="bw-name">${boss.name}</span></span><small>${boss.desc}</small></div>` : ''}
             ${r.marketTags.length ? `<div class="market-tags"><span>Tags in play</span>${tagChips(r.marketTags)}</div>` : ''}
           </div>
@@ -763,7 +786,7 @@ export function shopView(r: RunState): string {
         </div>
       </div>
     </div>
-    ${r.pack ? packOverlay(r) : ''}
+    ${r.pack ? packOverlay(r) : tossShowing(r) ? tossOverlay(r) : ''}
   </div>`;
 }
 
@@ -910,7 +933,7 @@ function winEndView(r: RunState): string {
   const sat = SATCHEL_BY_ID[r.satchelId];
   const hours = r.stats.hours ?? [];
   const boss = BOSS_BY_ID[r.bossId];
-  const exit = boss ? collectorExit(boss.id, `${r.seedText}|${r.night}`) : undefined;
+  const exit = boss ? { ...collectorExit(boss.id), say: collectorSaysFor(r, boss.id) } : undefined;
   r.stats.quip ||= winQuip({ debt: r.debt, daily: !!r.daily, bossId: r.bossId, night: r.night });
   let tithes = 0;
   for (let n = 1; n <= NIGHTS; n++) tithes += titheFor(r, n);

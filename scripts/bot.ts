@@ -264,6 +264,7 @@ function shop(run: RunState, r: Rng, favPatterns: PatternId[], rec: RunRecord) {
 /** `forceBoss`: every night before the last brings this Collector (scripts/collector-probe.ts). */
 export function playRun(seed: string, satchelId: string, debt: number, botSeed = 1, challenge?: string, forceBoss?: string, reckon = false): RunRecord {
   const run = newRun({ seedText: seed, satchelId, debt, challenge });
+  run.wagersOff = true; // the balance runs measure the game without Glim's side bets
   const r = makeRng(botSeed);
   const patternCount: Partial<Record<PatternId, number>> = {};
   const rec: RunRecord = {

@@ -1,0 +1,758 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Wagers on the far side</title>
+<meta name="claude:search" content="A review board of ten gambling and wager ideas for a pixel-art night-market roguelike about owing the Moon, hosted by a new character, a tanuki bookie. Each idea has exact rules, first-guess numbers and risks, and six have small playable tables (a blind line of tiles, a cup-and-shell game, a coin toss, raising a round's target, one more turn on credit) that share one purse and debt tab. Reviewers vote yes, maybe or skip and copy their picks.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,600;9..144,800&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: a game studio's pitch board, wry and exact, in the game's own design-doc voice.
+   IDEA: the chalked odds board at a tanuki's gambling table on the far side of the Moon; each idea is a betting slip.
+   PICTURE: Pokko the bookie at his table, with the purse, the tab and the bill due at dawn that every table on the page moves.
+   COLOUR: the game's tokens: indigo night, ivory tiles, gold for money, jade chips, violet mult, red for debt.
+   TYPE: Fraunces for words, JetBrains Mono for every number.
+   LAYOUT: title band; Pokko's table and the ledger; where it lives; ten slips in three groups (rules left, live table right); order to build; picks. */
+:root{color-scheme:dark;--bg:#0e0c1d;--bg2:#17142c;--panel:#1f1a39;--panel2:#282247;--line:#3b3466;--ink:#efe6d2;--muted:#b0aacb;--gold:#e8b04a;--gold2:#ffd98a;--lacquer:#a3301f;--chips:#4cc7a0;--mult:#c98cf2;--danger:#e5533a;--k:#06040e;--uncommon:#47b89c;--rare:#e8b04a;--legend:#f07fb4;--common:#8d9bb5}
+:root[data-theme=light],:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:80px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Fraunces,Georgia,serif;overflow-x:clip}
+.band{padding:clamp(28px,4vw,56px) max(5vw,16px)}
+.wrap{max-width:1240px;margin:0 auto}
+h1{font-size:clamp(34px,5vw,52px);line-height:1.05;margin:0 0 12px;font-weight:800;letter-spacing:-.02em;text-wrap:balance}
+h2{font-size:clamp(26px,3vw,34px);line-height:1.1;margin:0 0 8px;text-wrap:balance}
+h3{font-size:22px;line-height:1.2;margin:0}
+p{margin:0 0 10px}
+.lede{font-size:18px;max-width:68ch}
+.muted{color:var(--muted)}
+.num,.mono,code{font-family:'JetBrains Mono',ui-monospace,monospace}
+code{font-size:.86em;background:#0008;padding:1px 5px;overflow-wrap:anywhere}
+header.band{background:linear-gradient(#0b0a1f,#141238 70%,var(--bg));border-bottom:2px solid var(--line)}
+.n{background:var(--panel);border:2px solid var(--k);box-shadow:inset 2px 2px 0 #ffffff10,inset -2px -2px 0 #0004,0 4px 0 var(--k)}
+.btn{font:700 14px/1 'JetBrains Mono',monospace;min-height:44px;padding:0 14px;background:var(--gold);color:#1a1530;border:2px solid var(--k);box-shadow:0 4px 0 #8a5a12;cursor:pointer;position:relative;top:0}
+.btn:active:not(:disabled){top:4px;box-shadow:0 0 0 #8a5a12}
+.btn.ghost{background:var(--panel2);color:var(--ink);box-shadow:0 4px 0 var(--k)}
+.btn.red{background:var(--danger);color:#1a0a06;box-shadow:0 4px 0 #6e1d14}
+.btn[aria-pressed=true]{background:var(--chips);color:#06140e;box-shadow:0 4px 0 #1d6b52}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+.btn:focus-visible,a:focus-visible,textarea:focus-visible,.cup:focus-visible{outline:3px solid var(--gold2);outline-offset:3px}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.scroll{display:flex;gap:8px;overflow-x:auto;padding:10px max(5vw,16px);background:var(--bg2);border-bottom:2px solid var(--line);position:relative;z-index:5;align-items:center}
+.scroll a{flex:none;color:var(--ink);text-decoration:none;padding:9px 12px;border:2px solid var(--line);white-space:nowrap;font-size:15px}
+.scroll a:hover{border-color:var(--gold)}
+.scroll .wal{margin-left:auto;flex:none}
+@media(min-width:900px){.scroll{position:sticky;top:0}}
+img.px,.px{image-rendering:pixelated}
+/* hero: Pokko's table */
+.table{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:18px;margin-top:22px}
+.felt{position:relative;background:#14301f;background-image:radial-gradient(circle at 50% 20%,#1f4a30,#0f2418 75%);border:2px solid var(--k);box-shadow:inset 0 0 0 4px #4a2a14,inset 0 0 0 6px var(--k),0 4px 0 var(--k);padding:22px;display:grid;grid-template-columns:auto minmax(0,1fr);gap:18px;align-items:center;min-height:300px}
+.pokko{width:238px;height:238px;display:block}
+.bub{position:relative;background:var(--ink);color:#1a1530;border:2px solid var(--k);padding:12px 14px;height:104px;display:flex;flex-direction:column;justify-content:center;box-shadow:0 4px 0 var(--k)}
+.bub b{font:700 12px 'JetBrains Mono';color:var(--lacquer)}
+.bub p{margin:2px 0 0;font-style:italic;font-size:17px;line-height:1.3}
+.bub::before{content:'';position:absolute;left:-12px;top:40px;border:6px solid transparent;border-right-color:var(--k)}
+.ledger{display:grid;gap:12px;align-content:start}
+.figs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.fig{padding:10px 12px}
+.fig small{display:block;font-size:13px;color:var(--muted)}
+.fig b{font:700 clamp(24px,3vw,32px)/1.1 'JetBrains Mono';white-space:nowrap}
+.fig.p b{color:var(--gold2)}.fig.t b{color:var(--danger)}.fig.d b{color:var(--ink)}
+.bill{width:100%;border-collapse:collapse;font-size:15px}
+.bill td{padding:4px 0;border-bottom:2px dotted var(--line)}
+.bill td:last-child{text-align:right;font-family:'JetBrains Mono';white-space:nowrap}
+.bill tr.tot td{border-bottom:0;font-weight:700;color:var(--gold2)}
+.jar{display:flex;gap:12px;align-items:center}
+.jar img{width:48px;height:56px}
+.over{position:absolute;inset:0;background:#0e0c1de8;display:none;place-items:center;text-align:center;padding:20px}
+.over.on{display:grid}
+.over h3{color:var(--danger);font-size:26px;margin-bottom:6px}
+.wal{font:700 14px 'JetBrains Mono';white-space:nowrap;padding:8px 10px;border:2px solid var(--line);background:var(--bg)}
+.wal .g{color:var(--gold2)}.wal .r{color:var(--danger)}
+/* sections */
+.who{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:24px}
+.lines{list-style:none;margin:0;padding:0;display:grid;gap:8px}
+.lines li{padding:8px 12px;border-left:4px solid var(--gold);background:var(--panel)}
+.lines li i{display:block}
+.lines li small{color:var(--muted)}
+.homes{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;margin-top:16px}
+.home{padding:16px;display:grid;gap:8px;align-content:start}
+.home.rec{border-color:var(--gold);box-shadow:inset 0 0 0 2px var(--gold),0 4px 0 var(--k)}
+.home .btn{justify-self:start}
+.tag{display:inline-block;font:700 13px 'JetBrains Mono';padding:3px 8px;border:2px solid var(--k);background:var(--panel2);white-space:nowrap}
+.tag.tbl{background:#14301f;color:#bff3df}.tag.loom{background:#3a1610;color:#ffcfbf}.tag.bag{background:#2a2050;color:#e7d8ff}
+.tag.eff{background:var(--bg);color:var(--gold2)}
+.grp{margin-top:8px}
+.slips{display:grid;gap:22px;margin-top:18px}
+.slip{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,1fr);gap:0}
+.slip>.txt{padding:20px 22px;display:grid;gap:10px;align-content:start}
+.slip>.play{background:#0b0a1f;background-image:linear-gradient(#ffffff06 2px,transparent 2px),linear-gradient(90deg,#ffffff06 2px,transparent 2px);background-size:16px 16px;border-left:2px solid var(--k);padding:18px;display:grid;gap:12px;align-content:start}
+.slip.wide{grid-template-columns:minmax(0,1fr)}
+.slip.wide>.play{border-left:0;border-top:2px solid var(--k)}
+.hook{font-size:18px;font-style:italic;color:var(--gold2);margin:0}
+.dl{display:grid;grid-template-columns:7.2em minmax(0,1fr);gap:6px 14px;margin:0}
+.dl dt{font-weight:700;color:var(--muted);font-size:15px}
+.dl dd{margin:0}
+.wl{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px}
+.wl div{padding:10px 12px;border:2px solid var(--k)}
+.wl .w{background:#12352b}.wl .l{background:#3a1610}
+.wl b{display:block;font-size:14px}
+.say{font-style:italic;color:var(--muted);border-left:3px solid var(--line);padding-left:10px;margin:0}
+.vote{display:flex;flex-wrap:wrap;gap:8px;padding-top:4px}
+.vote .btn{min-width:84px}
+.vote .btn[data-v=skip][aria-pressed=true]{background:var(--danger);color:#1a0a06;box-shadow:0 4px 0 #6e1d14}
+.vote .btn[data-v=maybe][aria-pressed=true]{background:var(--gold2);color:#1a1530;box-shadow:0 4px 0 #8a5a12}
+.res{min-height:3.2em;font-size:16px}
+.res b{color:var(--gold2)}.res .bad{color:var(--danger)}.res .ok{color:var(--chips)}
+.tiles{display:flex;gap:10px;justify-content:center;min-height:96px;align-items:center}
+.tiles img{width:84px;height:90px}
+table.odds{width:100%;border-collapse:collapse;font-size:15px}
+.odds th{font:600 13px Fraunces;color:var(--muted);text-align:right;padding:4px 6px;border-bottom:2px solid var(--line)}
+.odds th:first-child,.odds td:first-child{text-align:left}
+.odds td{padding:5px 6px;text-align:right;font-family:'JetBrains Mono';border-bottom:1px solid #ffffff12;white-space:nowrap}
+.odds td:first-child{font-family:Fraunces;white-space:normal}
+.odds .hot{color:var(--chips);font-weight:700}.odds .cold{color:var(--danger)}
+.odds tr.sel td{background:#e8b04a22}
+.ctl{display:grid;gap:6px}
+.ctl>span{font-size:14px;color:var(--muted)}
+.ctl .row{gap:8px}
+.ctl .btn{min-height:40px;padding:0 10px;font-size:13px}
+/* shell game */
+.cups{position:relative;height:150px;max-width:420px;width:100%;margin:0 auto}
+.cup{position:absolute;bottom:20px;width:72px;height:64px;margin-left:-36px;background:none;border:0;padding:0;cursor:default;transition:left .3s steps(4),transform .2s steps(3)}
+.cup img{width:72px;height:64px;display:block}
+.cup.pick{cursor:pointer}
+.cup.pick:hover img{filter:brightness(1.25)}
+.cup.up{transform:translateY(-44px)}
+.cup .leaf{position:absolute;top:-10px;left:26px;width:20px;height:20px;display:none}
+.cup.leafy .leaf{display:block}
+.prize{position:absolute;bottom:22px;width:40px;height:48px;margin-left:-20px;display:none}
+.prize.on{display:block}
+/* raise */
+.meter{position:relative;height:38px;background:#160f22;border:2px solid var(--k);margin:22px 0 26px}
+.meter .fill{position:absolute;left:0;top:0;bottom:0;background:var(--chips);width:0;transition:width .6s steps(8)}
+.meter .mk{position:absolute;top:-8px;bottom:-8px;width:3px;background:var(--ink)}
+.meter .mk.r{background:var(--gold)}
+.meter .mk span{position:absolute;top:-22px;left:50%;transform:translateX(-50%);font:700 12px 'JetBrains Mono';white-space:nowrap}
+.meter .mk.r span{top:auto;bottom:-22px;color:var(--gold2)}
+.ladder{display:flex;flex-wrap:wrap;gap:6px}
+.ladder span{font:700 14px 'JetBrains Mono';padding:6px 9px;border:2px solid var(--line)}
+.ladder span.used{text-decoration:line-through;color:var(--muted)}
+.ladder span.next{border-color:var(--gold);color:var(--gold2)}
+.roundcard{padding:12px 14px;display:grid;gap:4px}
+.roundcard .big{font:700 clamp(22px,3vw,28px) 'JetBrains Mono';white-space:nowrap}
+.coll{padding:14px;display:grid;gap:8px;border-color:var(--danger);box-shadow:inset 0 0 0 2px #e5533a88,0 4px 0 var(--k)}
+.coll h4{margin:0;font-size:19px}
+.coll ul{margin:0;padding-left:20px}
+.coin{width:96px;height:96px;display:block;margin:0 auto}
+.coin.spin{animation:spin .5s steps(6) 3}
+@keyframes spin{50%{transform:scaleX(.08)}}
+.bars{display:grid;gap:6px}
+.bars .b{display:grid;grid-template-columns:4.6em minmax(0,1fr) 3.4em;gap:8px;align-items:center;font-size:14px}
+.bars .t{height:16px;background:var(--gold);position:relative}
+.bars .t i{position:absolute;right:0;top:0;bottom:0;background:var(--danger)}
+.bars .v{font-family:'JetBrains Mono';text-align:right;white-space:nowrap}
+.kit{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+.item{padding:12px;display:grid;gap:4px;align-content:start;border-color:var(--k);box-shadow:inset 0 0 0 2px var(--rc),0 4px 0 var(--k)}
+.item b{font-size:17px}
+.item small{font:700 12px 'JetBrains Mono';color:var(--rc)}
+.plan{counter-reset:p;list-style:none;padding:0;margin:0;display:grid;gap:10px}
+.plan li{padding:12px 14px;display:grid;grid-template-columns:auto minmax(0,1fr);gap:4px 12px}
+.plan li::before{counter-increment:p;content:counter(p);grid-row:span 2;font:800 28px/1 Fraunces;color:var(--gold)}
+.guard{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.guard div{padding:14px}
+textarea{width:100%;min-height:90px;font:16px/1.4 Fraunces;background:var(--bg);color:var(--ink);border:2px solid var(--line);padding:10px}
+pre.out{white-space:pre-wrap;background:#07061a;border:2px solid var(--k);padding:12px;font:13px/1.5 'JetBrains Mono';margin:0;min-height:120px}
+footer{color:var(--muted);font-size:14px}
+@media(max-width:1000px){.table,.who{grid-template-columns:minmax(0,1fr)}.homes{grid-template-columns:minmax(0,1fr)}.kit{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:820px){.slip{grid-template-columns:minmax(0,1fr)}.slip>.play{border-left:0;border-top:2px solid var(--k)}.guard{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:600px){.felt{grid-template-columns:minmax(0,1fr);justify-items:center}.pokko{width:136px;height:136px}.bub{width:100%}.bub::before{display:none}.figs{grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}.fig{padding:8px}.kit{grid-template-columns:minmax(0,1fr)}.dl{grid-template-columns:minmax(0,1fr)}.dl dt{margin-top:4px}.wl{grid-template-columns:minmax(0,1fr)}.tiles img{width:56px;height:60px}.scroll .wal{display:none}.slip>.txt{padding:16px}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+</style>
+</head>
+<body>
+<header class="band">
+ <div class="wrap">
+  <h1>Wagers on the far side</h1>
+  <p class="lede">Ten ways to gamble in Debt to the Moon, run by a new character: Pokko, a tanuki bookie who keeps a table where the Moon pretends not to look. Win and he pays out. Lose, or bet money you don't have, and it goes on his tab, collected at dawn with the Moon's tithe. Each slip has exact rules, first-guess numbers and risks; six have a working table that shares the purse and tab below. Vote on each and copy your picks at the end.</p>
+  <div class="table">
+   <div class="felt" id="felt">
+    <img class="pokko px" id="pokko" alt="Pokko, a tanuki in a straw hat and indigo jacket, holding a red dice cup and a ledger">
+    <div class="bub" aria-live="polite"><b>POKKO</b><p id="say">Sit, sit. The Moon can't see round this side. Mostly.</p></div>
+    <div class="over" id="over" role="alertdialog" aria-labelledby="overh"><div><h3 id="overh">Pokko sold your marker to the Moon</h3><p id="overp">You couldn't cover the dawn bill. In a real run this ends it.</p><button class="btn" id="again">Start the Night again</button></div></div>
+   </div>
+   <div class="ledger">
+    <div class="figs">
+     <div class="fig n p"><small>Purse</small><b id="fPurse">$12</b></div>
+     <div class="fig n t"><small>On the tab</small><b id="fTab">$0</b></div>
+     <div class="fig n d"><small>Due at dawn</small><b id="fDue">$8</b></div>
+    </div>
+    <div class="n" style="padding:12px 14px">
+     <table class="bill" aria-label="Dawn bill"><tbody id="bill"></tbody></table>
+    </div>
+    <div class="row"><button class="btn" id="dawn">Pay at dawn</button><button class="btn ghost" id="reset">Reset purse</button><span class="muted" id="nightLbl" style="font-size:15px">Night 3 of 8</span></div>
+    <div class="jar"><img class="px" id="jarImg" alt="Pokko's pot, a jar of coins"><p class="muted" style="margin:0;font-size:15px">Pokko's pot: <b class="num" id="pot" style="color:var(--gold2)">$9</b>. A quarter of every stake you lose on this page drops in (the first $9 is sample).</p></div>
+   </div>
+  </div>
+ </div>
+</header>
+
+<nav class="scroll" aria-label="Sections">
+ <a href="#pokko-who">Meet Pokko</a><a href="#where">Where it lives</a><a href="#table">At his table</a><a href="#loom">On the Loom</a><a href="#bag">Bag and build</a><a href="#order">Build order</a><a href="#guard">Guardrails</a><a href="#picks">Your picks</a>
+ <span class="wal" aria-hidden="true"></span>
+</nav>
+
+<section class="band" id="pokko-who">
+ <div class="wrap who">
+  <div>
+   <h2>Pokko keeps the book</h2>
+   <p>A round, cheerful tanuki in a tipped-back straw hat and an indigo jacket sewn with gold coins. He carries a dice cup in one paw and a fat ledger under the other arm, and drums his belly when the house wins. He is never cruel and never in a hurry: he knows you'll be back.</p>
+   <p>Why a tanuki: in folk tales the tanuki is a jolly trickster who changes shape with a leaf on his head, and the classic tanuki statue carries a sake flask and a book of IOUs. A bookie who lends on credit is what he already is.</p>
+   <p><b>Ties to the cast.</b> Wilbur's launch fund, the one that "was gone by Tuesday", went across Pokko's table. Wilbur disapproves of him loudly and bets quietly. The Moon pretends not to know about the table and takes ten percent.</p>
+   <p class="muted" style="font-size:15px">The portrait is a placeholder sprite drawn in the page; real art comes after review. Rules text stays plain; only his speech uses the joke voice.</p>
+  </div>
+  <div>
+   <h3 style="margin-bottom:10px">How he talks</h3>
+   <ul class="lines">
+    <li><i>"Heads, I pay her. Tails, you pay me. Simple as soup."</i><small>Offering the tithe toss</small></li>
+    <li><i>"Short? No matter. A tanuki trusts everyone once."</i><small>Putting a stake on the tab</small></li>
+    <li><i>"Into the ledger it goes. Don't worry, it's a very big ledger."</i><small>You lost</small></li>
+    <li><i>"Take it, take it. I'll have it back by dawn."</i><small>You won</small></li>
+    <li><i>"Wilbur? Lovely man. Paid for half this table. Launch fund, he called it."</i><small>Poked about Wilbur</small></li>
+    <li><i>"That tanuki has my launch fund. And my good hat."</i><small>Wilbur, about Pokko</small></li>
+   </ul>
+  </div>
+ </div>
+</section>
+
+<section class="band" id="where" style="background:var(--bg2);border-block:2px solid var(--line)">
+ <div class="wrap">
+  <h2>Where it lives: a curtain at the back of the market</h2>
+  <p class="lede">You asked for either a page of its own or something inside the Night Market. Three ways to place it; I'd take A, with Pokko popping in at the moments where a wager belongs (the round card, the last Tally, the tithe).</p>
+  <div class="homes">
+   <div class="home n rec"><h3>A. Behind the curtain</h3><p>Pokko's table is a second view of the Night Market, through a curtain beside Wilbur's stall. Same visit, same gold, so shopping and betting compete for the same coins at the same moment. Reuses the market screen and its controller navigation.</p><p class="muted">Recommended. Medium build.</p><button class="btn ghost" data-home="A" aria-pressed="false">Choose A</button></div>
+   <div class="home n"><h3>B. The far side, once a Night</h3><p>A screen of its own after dawn, with its own background, a music sting and Pokko full size. The most flavour, but it adds a step to every Night of every run, and players who never bet still walk past it.</p><p class="muted">Largest build.</p><button class="btn ghost" data-home="B" aria-pressed="false">Choose B</button></div>
+   <div class="home n"><h3>C. No new place</h3><p>Every wager appears where it applies (round card, payout sheet, Wilbur's counter) and Wilbur hosts. Least work, but no new character, and the table games (Blind Line, Three Cups) have nowhere to sit.</p><p class="muted">Smallest build.</p><button class="btn ghost" data-home="C" aria-pressed="false">Choose C</button></div>
+  </div>
+ </div>
+</section>
+
+<section class="band" id="table">
+ <div class="wrap">
+  <h2>At his table: games of chance and know-how</h2>
+  <p class="muted">Each one is optional and declining costs nothing. Stakes come out of your purse; anything you can't cover goes on the tab, up to $15.</p>
+  <div class="slips">
+   <article class="slip n" id="i-blind" data-idea="blind" data-name="Blind Line">
+    <div class="txt">
+     <div class="row"><h3>Blind Line</h3><span class="tag tbl">At his table</span><span class="tag eff">Medium</span></div>
+     <p class="hook">Pokko pulls a line of three from your own bag. Bet on what it makes.</p>
+     <dl class="dl">
+      <dt>How it plays</dt><dd>Pick a pattern and a stake of $1 to $3. Pokko draws three tiles from your bag face down, then turns them. The line is read exactly as the Loom reads it: only its best pattern counts. Two pulls per market. The tiles go back.</dd>
+      <dt>The edge</dt><dd>Pokko chalked his odds the night you arrived, for the bag you arrived with, and never re-chalks. A satchel gives no edge. Everything you do to your bag during the run (erasing, dyeing, buying Omens) moves the true odds away from his board, and a sharp builder can beat him.</dd>
+      <dt>Touches</dt><dd><code>evaluateLine</code> in <code>src/game/patterns.ts</code>, the bag view (the <kbd>V</kbd> key), a new table view.</dd>
+     </dl>
+     <div class="wl"><div class="w"><b>Win</b>Paid at his odds: evens for Blank, 3 to 1 for a Pair, up to 14 to 1 for a Stair.</div><div class="l"><b>Lose</b>The stake. A quarter of it drops into his pot.</div></div>
+     <p class="say">"Betting on nothing? A tanuki after my own heart."</p>
+     <div class="vote" role="group" aria-label="Vote on Blind Line"></div>
+    </div>
+    <div class="play" id="dBlind"></div>
+   </article>
+
+   <article class="slip n" id="i-cups" data-idea="cups" data-name="Three Cups">
+    <div class="txt">
+     <div class="row"><h3>Three Cups</h3><span class="tag tbl">At his table</span><span class="tag eff">Medium</span></div>
+     <p class="hook">A market item goes under one of three dice cups. Follow it.</p>
+     <dl class="dl">
+      <dt>How it plays</dt><dd>Once per market Pokko puts one of tonight's market items under a cup and shuffles. Stake half its price. Pick the right cup and the item is yours. It is a watching game: Night 1 is four slow swaps, Night 8 is nine fast ones.</dd>
+      <dt>The trick</dt><dd>From Night 6, one shuffle in six he changes shape and the prize jumps cups. A leaf flickers on the cup it jumped to. Spot the leaf and you win anyway.</dd>
+      <dt>Motion</dt><dd>With Motion set to Off or Reduced, he shuffles behind a cloth: a plain one in three, and the stake drops to a third of the price, so it stays fair.</dd>
+      <dt>Touches</dt><dd>The market's item list in <code>src/game/run.ts</code>, <code>reducedMotion()</code> in <code>src/ui/a11y.ts</code>.</dd>
+     </dl>
+     <div class="wl"><div class="w"><b>Win</b>The item, for half its price.</div><div class="l"><b>Lose</b>Half its price, and no item.</div></div>
+     <p class="say">"Watch the cup. The cup. Not me. Why would you watch me?"</p>
+     <div class="vote" role="group" aria-label="Vote on Three Cups"></div>
+    </div>
+    <div class="play" id="dCups"></div>
+   </article>
+
+   <article class="slip n" id="i-pot" data-idea="pot" data-name="Pokko's Pot">
+    <div class="txt">
+     <div class="row"><h3>Pokko's Pot</h3><span class="tag tbl">At his table</span><span class="tag eff">Small, once the table exists</span></div>
+     <p class="hook">Every lost bet feeds a jar that carries over from run to run.</p>
+     <dl class="dl">
+      <dt>How it plays</dt><dd>A quarter of every stake you lose, rounded down with at least $1, goes into Pokko's jar. It is saved with your profile, like the Moon's ledger. Crack it with a Tally that scores all 8 lines during a Collector round: it pays up to $25 and the rest stays in.</dd>
+      <dt>Why it's fun</dt><dd>Losing feels like investing. It gives a long goal that pulls toward a full-Loom build, and a number to show off in Records.</dd>
+      <dt>Watch out</dt><dd>Gold that crosses runs can break a run's economy, so the cap matters. Daily Moons should use a pot of their own that starts at $0.</dd>
+      <dt>Touches</dt><dd><code>src/game/profile.ts</code>, the Records screen, the all-lines check that the Full Moon trinket already uses.</dd>
+     </dl>
+     <p class="say">"It's not losing. It's saving, in my jar."</p>
+     <div class="vote" role="group" aria-label="Vote on Pokko's Pot"></div>
+    </div>
+    <div class="play" id="dPot"></div>
+   </article>
+  </div>
+ </div>
+</section>
+
+<section class="band" id="loom" style="background:var(--bg2);border-block:2px solid var(--line)">
+ <div class="wrap">
+  <h2>On the Loom: wagers on your own play</h2>
+  <p class="muted">These bet on how well you play, so skill moves the odds. Pokko's portrait pops in to offer them where they happen.</p>
+  <div class="slips">
+   <article class="slip n" id="i-raise" data-idea="raise" data-name="Raise the Debt">
+    <div class="txt">
+     <div class="row"><h3>Raise the Debt</h3><span class="tag loom">On the Loom</span><span class="tag eff">Medium</span></div>
+     <p class="hook">Ask for a bigger target before the round starts. Hit it for a multiple of the pay.</p>
+     <dl class="dl">
+      <dt>How it plays</dt><dd>In Dusk or Midnight, while the round is fresh (the same window as a Skip Tag: before you place, Burn or use a Fortune), raise the round's debt by 25%, 50% or 100%. The debt bar shows both marks.</dd>
+      <dt>Numbers</dt><dd>+25%: clear it and the round pays ×2; clear only the normal debt and it pays nothing. +50%: ×3, or nothing and the base pay on the tab. +100%: ×5, or nothing and twice the base pay on the tab. Miss the normal debt and the run ends, as it does now.</dd>
+      <dt>Why it's fun</dt><dd>Bot rounds score about 2× the target on Night 1 and 1.1 to 1.4× on Night 8 (balance notes in DESIGN.md), so early raises turn spare score into gold and late ones are a real gamble. You are betting on your own build.</dd>
+      <dt>Touches</dt><dd><code>roundFresh</code> and <code>startHour</code> in <code>src/game/run.ts</code>, the reward lines, the debt bar in <code>views-game.ts</code>.</dd>
+     </dl>
+     <p class="say">"Raise it? Ponpoko. I like you already."</p>
+     <div class="vote" role="group" aria-label="Vote on Raise the Debt"></div>
+    </div>
+    <div class="play" id="dRaise"></div>
+   </article>
+
+   <article class="slip n" id="i-last" data-idea="last" data-name="Last Call">
+    <div class="txt">
+     <div class="row"><h3>Last Call</h3><span class="tag loom">On the Loom</span><span class="tag eff">Small</span></div>
+     <p class="hook">Out of Tallies and short? One more, on the tab.</p>
+     <dl class="dl">
+      <dt>How it plays</dt><dd>When your last Tally leaves the round unpaid, Pokko slides in and offers one more Tally on credit. Take it and play on; if that Tally falls short too, he offers another at the next price. Not in the Reckoning: the Moon doesn't take Pokko's credit.</dd>
+      <dt>Numbers</dt><dd>The price climbs for the whole run and never resets: $3, $5, $8, $12, $17, $23. Last Call ignores the $15 tab limit. The bill still comes at dawn, with interest.</dd>
+      <dt>Why it's fun</dt><dd>It turns sudden death into a debt spiral, which is the fantasy of the whole game: you can buy your way out of losing, and it costs you at dawn.</dd>
+      <dt>Watch out</dt><dd>It makes runs easier. The climbing price and the dawn bill are the brakes; the balance bot should take it whenever it can pay, to measure the worst case.</dd>
+      <dt>Touches</dt><dd>The unpaid-round branch at <code>src/game/run.ts:448</code>, the tithe check at <code>run.ts:522</code>.</dd>
+     </dl>
+     <p class="say">"One more Tally? On the tab. Of course on the tab."</p>
+     <div class="vote" role="group" aria-label="Vote on Last Call"></div>
+    </div>
+    <div class="play" id="dLast"></div>
+   </article>
+
+   <article class="slip n" id="i-double" data-idea="double" data-name="Double Down">
+    <div class="txt">
+     <div class="row"><h3>Double Down</h3><span class="tag loom">On the Loom</span><span class="tag eff">Medium</span></div>
+     <p class="hook">The Collector offers a side deal: take a second rule, and tonight's tithe is waived.</p>
+     <dl class="dl">
+      <dt>How it plays</dt><dd>Tonight's Collector is shown from Dusk. On its card, Pokko brokers a side deal: add a second Collector's rule from a short list that combine well. Accept before the Collector round starts.</dd>
+      <dt>Numbers</dt><dd>The round's debt is both Collectors' multipliers together, then ×1.15. Clear it and tonight's tithe is waived and the round pays double. Miss it and the run ends, as it would anyway.</dd>
+      <dt>Why it's fun</dt><dd>Collector rounds become a moment to look forward to, and the tithe, the run's biggest gold sink ($10 to $16 late), can be won instead of paid.</dd>
+      <dt>Touches</dt><dd>Collector rules are flags on <code>BossDef</code> (<code>sealedCells</code>, <code>talliesMod</code>, <code>lineDisabled</code>...), so two can merge; <code>TARGET_MULT</code> in <code>src/game/bosses.ts</code>; <code>scripts/boss-probe.ts</code> to check pairs.</dd>
+     </dl>
+     <p class="say">"The Tax Man says you haven't the nerve. I've put two coins on you."</p>
+     <div class="vote" role="group" aria-label="Vote on Double Down"></div>
+    </div>
+    <div class="play" id="dDouble"></div>
+   </article>
+
+   <article class="slip n" id="i-toss" data-idea="toss" data-name="Tithe Toss">
+    <div class="txt">
+     <div class="row"><h3>Tithe Toss</h3><span class="tag loom">On the payout sheet</span><span class="tag eff">Small</span></div>
+     <p class="hook">Double or nothing on the Moon's tithe.</p>
+     <dl class="dl">
+      <dt>How it plays</dt><dd>On the Collector's payout sheet, before the tithe is taken, Pokko offers to settle it: he flips his coin. Heads, he pays the Moon for you. Tails, you pay double, and what you can't cover goes on the tab. Once a Night.</dd>
+      <dt>Numbers</dt><dd>Heads is 50%, plus 5% for each Tally you left unused in the Collector round, up to 65%. Clemency and Pardon apply before the flip.</dd>
+      <dt>Why it's fun</dt><dd>Even odds in gold but a big swing in cash at the moment it matters most, and a reason to clear the Collector with Tallies to spare.</dd>
+      <dt>Touches</dt><dd>The tithe line on the payout sheet (<code>titheFor</code> in <code>run.ts</code>, <code>tally.ts</code>).</dd>
+     </dl>
+     <p class="say">"Heads, I pay her. Tails, you pay me. Simple as soup."</p>
+     <div class="vote" role="group" aria-label="Vote on Tithe Toss"></div>
+    </div>
+    <div class="play" id="dToss"></div>
+   </article>
+  </div>
+ </div>
+</section>
+
+<section class="band" id="bag">
+ <div class="wrap">
+  <h2>In your bag and build: debt as a resource</h2>
+  <div class="slips">
+   <article class="slip n" id="i-tab" data-idea="tab" data-name="On the Tab">
+    <div class="txt">
+     <div class="row"><h3>On the Tab</h3><span class="tag bag">Everywhere</span><span class="tag eff">Small</span></div>
+     <p class="hook">Borrow against the dawn. This is the rule that ties every other wager together.</p>
+     <dl class="dl">
+      <dt>How it plays</dt><dd>At Pokko's table, borrow $3, $6 or $10 in any market. Any stake you can't cover goes on the same tab. At dawn, after the Moon's tithe, Pokko collects the tab plus a quarter, rounded up: $3 costs $4, $6 costs $8, $10 costs $13.</dd>
+      <dt>Limit</dt><dd>The tab holds $15 (only Last Call can push past it). If you can't pay the tithe and the tab at dawn, the run ends: "Pokko sold your marker to the Moon."</dd>
+      <dt>Why it's fun</dt><dd>You can buy the legendary the Night it shows up, at a price. The tithe stops being the only clock.</dd>
+      <dt>Touches</dt><dd>A <code>tab</code> field on <code>RunState</code>, <code>titheFor</code> and the tithe check in <code>src/game/run.ts</code>, the dawn line on the payout sheet.</dd>
+     </dl>
+     <p class="say">"No coin? I take promises. I keep them in here." (pats ledger)</p>
+     <div class="vote" role="group" aria-label="Vote on On the Tab"></div>
+    </div>
+    <div class="play" id="dTab"></div>
+   </article>
+
+   <article class="slip n" id="i-markers" data-idea="markers" data-name="Markers">
+    <div class="txt">
+     <div class="row"><h3>Markers</h3><span class="tag bag">In your bag</span><span class="tag eff">Medium</span></div>
+     <p class="hook">Tiles that score big and cost you every dawn until you're rid of them.</p>
+     <dl class="dl">
+      <dt>How it plays</dt><dd>Pokko hands out Marker tiles for free, up to three a Night. A Marker is a normal suit and number with his red stamp in the corner. It gives ×1.5 Mult each time it scores, like Glass, but never breaks.</dd>
+      <dt>The cost</dt><dd>Each Marker in your bag adds $2 to every tithe. Wilbur's eraser takes one out for $5 instead of $3.</dd>
+      <dt>Why it's fun</dt><dd>Debt you can build around. A Marker in the center cell scores in four lines (about ×5 Mult), and you pay for it every Night after.</dd>
+      <dt>Touches</dt><dd>A new tile kind in <code>src/game/types.ts</code>, a stamp on the sprite in <code>src/ui/pixel-tiles.ts</code>, <code>titheFor</code>, the eraser price.</dd>
+     </dl>
+     <p class="say">"Free! Well. Free tonight."</p>
+     <div class="vote" role="group" aria-label="Vote on Markers"></div>
+    </div>
+    <div class="play" id="dMarkers"></div>
+   </article>
+
+   <article class="slip n wide" id="i-kit" data-idea="kit" data-name="A gambler's kit">
+    <div class="txt">
+     <div class="row"><h3>A gambler's kit</h3><span class="tag bag">Items</span><span class="tag eff">Medium, plus art</span></div>
+     <p class="hook">Trinkets, a Spirit Tile, a Fortune and a Charter that care about wagers, so betting can be a build.</p>
+     <p>Fortunes got the Fortune Cookie Jar and Paper Charm; wagers need the same, or they stay a side show. These go in the normal pools once two or three wager types exist, locked behind a first win at Pokko's table.</p>
+     <div class="vote" role="group" aria-label="Vote on A gambler's kit"></div>
+    </div>
+    <div class="play" id="dKit"></div>
+   </article>
+  </div>
+ </div>
+</section>
+
+<section class="band" id="order" style="background:var(--bg2);border-block:2px solid var(--line)">
+ <div class="wrap">
+  <h2>What I'd build first</h2>
+  <ol class="plan">
+   <li class="n"><b>On the Tab</b><span>The foundation: one field on the run, one line at dawn. Every other wager uses it.</span></li>
+   <li class="n"><b>Last Call</b><span>The biggest feeling for the least code, and the clearest "lose and fall deeper into debt".</span></li>
+   <li class="n"><b>Raise the Debt</b><span>Reuses the Skip Tag window, rewards knowing your build, and gives early Nights a reason to push.</span></li>
+   <li class="n"><b>Pokko's table with Blind Line</b><span>The new place and character. Blind Line is the table game that grows from the core mechanic rather than sitting beside it.</span></li>
+   <li class="n"><b>A gambler's kit</b><span>Once three wagers exist, so betting becomes a build path.</span></li>
+  </ol>
+  <p class="muted" style="margin-top:12px">Later, in rough order: Tithe Toss (small), Markers, Double Down, Three Cups, Pokko's Pot. Anything that adds gold goes through <code>npm run balance</code> with a bot policy before it ships.</p>
+ </div>
+</section>
+
+<section class="band" id="guard">
+ <div class="wrap">
+  <h2>Guardrails for any of them</h2>
+  <div class="guard">
+   <div class="n"><h3>Seeds still replay</h3><p>Wagers roll on their own seeded stream, the way Skip Tags use <code>seedFromString(seed|tag|night|hour)</code>, so taking or skipping a bet never changes what gets drawn. Seeds and the Daily Moon replay the same.</p></div>
+   <div class="n"><h3>Folk games, not a casino</h3><p>Dice cups, shells, coins and ledgers only. No slot reels, card tables, roulette, chips or jingles; DESIGN.md already asks for "a wind-chime feel and not a casino jingle". Age-rating boards look hard at simulated gambling, and Balatro's rating was argued over for exactly this.</p></div>
+   <div class="n"><h3>Optional and honest</h3><p>No real money, nothing to buy, no timers nudging you to bet. Declining always costs nothing, odds are always shown, and Motion Off never makes a game worse.</p></div>
+   <div class="n"><h3>Bot, Challenges, Practice</h3><p>The balance bot needs a policy for each wager before the report can say anything. A "House Rules" Challenge could force wagers on; Practice seeds leave them off.</p></div>
+  </div>
+ </div>
+</section>
+
+<section class="band" id="picks" style="background:var(--bg2);border-top:2px solid var(--line)">
+ <div class="wrap who">
+  <div>
+   <h2>Your picks</h2>
+   <p>Votes are kept in this browser only. Add a note, copy, and paste it back to me.</p>
+   <label for="notes" class="muted" style="font-size:15px">Notes</label>
+   <textarea id="notes" placeholder="Anything to change, combine or drop"></textarea>
+   <div class="row" style="margin-top:10px"><button class="btn" id="copy">Copy picks</button><button class="btn ghost" id="clear">Clear votes</button><span id="copied" class="muted" aria-live="polite"></span></div>
+  </div>
+  <pre class="out" id="out" aria-label="Your picks as text"></pre>
+ </div>
+</section>
+<footer class="band"><div class="wrap">Debt to the Moon design board. Numbers are first guesses for balancing; chances in the tables are worked out from the bags shown, and the Raise the Debt chances are rough, from the bot's medians.</div></footer>
+
+<script>
+{
+const $=(s,r=document)=>r.querySelector(s),$$=(s,r=document)=>[...r.querySelectorAll(s)];
+const RM=matchMedia('(prefers-reduced-motion: reduce)').matches;
+const wait=ms=>new Promise(r=>setTimeout(r,RM?0:ms));
+const pick=a=>a[Math.floor(Math.random()*a.length)];
+const INK='#1a1530';
+const money=v=>(v<0?'−$':'$')+Math.abs(v);
+const rf=(root,attr,val)=>{const e=root.querySelector(`[${attr}="${val}"]`);if(e)e.focus()};
+
+/* ---------- pixel sprites ---------- */
+const grid=(W,H)=>Array.from({length:H},()=>Array(W).fill(null));
+function outline(g,col=INK){const o=g.map(r=>r.slice());for(let y=0;y<g.length;y++)for(let x=0;x<g[0].length;x++){if(g[y][x])continue;if([[1,0],[-1,0],[0,1],[0,-1]].some(([dx,dy])=>g[y+dy]&&g[y+dy][x+dx]))o[y][x]=col}return o}
+function url(g,pal={}){const c=document.createElement('canvas');c.width=g[0].length;c.height=g.length;const x=c.getContext('2d');g.forEach((row,y)=>row.forEach((k,i)=>{if(!k)return;x.fillStyle=pal[k]||k;x.fillRect(i,y,1,1)}));return c.toDataURL()}
+function painter(g){const H=g.length,W=g[0].length;const set=(x,y,c)=>{if(x>=0&&y>=0&&x<W&&y<H)g[y][x]=c};
+ return{set,rect:(a,b,c,d,k)=>{for(let y=b;y<=d;y++)for(let x=a;x<=c;x++)set(x,y,typeof k==='function'?k(x,y):k)},
+  ell:(cx,cy,rx,ry,k)=>{for(let y=0;y<H;y++)for(let x=0;x<W;x++){const dx=(x+.5-cx)/rx,dy=(y+.5-cy)/ry;if(dx*dx+dy*dy<=1)g[y][x]=typeof k==='function'?k(x,y,dx,dy):k}}}}
+
+const PAL={n:'#120e1e',y:'#f2d98a',h:'#d9b45a',H:'#a37b34',f:'#b4875a',F:'#8a6340',w:'#f1e6cc',m:'#3b2a24',a:'#f2b33d',e:'#fffaf0',j:'#2d3f8c',J:'#1f2a5e',r:'#a3301f',g:'#e8b04a',c:'#b8452c',q:'#d9674a',C:'#7a2618',l:'#efe6d2',L:'#a59478',t:'#c9504a',k:INK};
+function drawPokko(face){const g=grid(34,34),P=painter(g);
+ for(let y=21;y<34;y++){const hw=Math.min(15.5,5+(y-21)*2.5);for(let x=0;x<34;x++){const d=x+.5-17;if(Math.abs(d)>hw)continue;const v=(y-20)*.6;let k=d>hw-3?'J':'j';if(Math.abs(d)<=v)k='w';else if(Math.abs(d)<=v+1.3)k='r';P.set(x,y,k)}}
+ [[7,29],[10,25],[24,25],[27,30],[9,32],[25,33],[5,26]].forEach(([x,y])=>{if(g[y][x]==='j'||g[y][x]==='J')g[y][x]='g'});
+ P.ell(17,14.6,9.2,7.2,(x,y,dx)=>dx>.62?'F':'f');P.ell(8.4,18,2.4,2.3,'f');P.ell(25.6,18,2.4,2.3,'F');
+ P.rect(16,9,17,11,'w');
+ P.ell(12.4,14.2,3,2.4,'m');P.ell(21.6,14.2,3,2.4,'m');P.ell(11.6,16.4,2,1.4,'m');P.ell(22.4,16.4,2,1.4,'m');
+ P.ell(17,18.4,4.6,2.8,'w');P.rect(16,16,17,16,'n');P.rect(16,17,17,17,'n');
+ if(face==='glad'){[[11,14],[12,13],[13,14],[20,14],[21,13],[22,14]].forEach(([x,y])=>P.set(x,y,'w'));P.set(13,18,'k');P.set(20,18,'k');P.rect(14,19,19,19,'k');P.rect(15,20,18,20,'t')}
+ else if(face==='sour'){P.rect(11,14,12,14,'a');P.rect(21,14,22,14,'a');P.set(12,14,'k');P.set(22,14,'k');P.rect(11,13,13,13,'n');P.rect(20,13,22,13,'n');P.rect(14,19,19,19,'k');P.set(13,20,'k');P.set(20,20,'k')}
+ else{P.set(11,13,'e');P.set(12,13,'a');P.set(11,14,'a');P.set(12,14,'k');P.set(21,13,'e');P.set(22,13,'a');P.set(21,14,'a');P.set(22,14,'k');P.set(13,18,'k');P.rect(14,19,19,19,'k');P.set(20,18,'k');P.set(20,17,'k')}
+ for(let y=2;y<=10;y++){const hw=Math.min(14.5,2.5+(y-2)*2);for(let x=0;x<34;x++){const d=x+.5-17;if(Math.abs(d)>hw)continue;P.set(x,y,y===10?'H':d<-hw/3?'y':d>hw/3?'H':'h')}}
+ P.rect(16,1,17,1,'H');
+ P.rect(2,24,8,31,'l');P.rect(2,24,2,31,'r');[26,28,30].forEach(y=>P.rect(4,y,7,y,'L'));P.ell(8.6,25,2.2,1.8,'f');
+ P.rect(27,15,30,15,'g');P.rect(26,16,31,21,x=>x===26?'q':x>=30?'C':'c');P.rect(26,19,31,19,'g');P.ell(28.6,23,2.8,2,'f');
+ if(face!=='sour'){P.rect(28,11,30,13,'e');P.set(29,12,'k')}
+ return url(outline(g),PAL)}
+const POKKO={};['open','glad','sour'].forEach(f=>POKKO[f]=drawPokko(f));
+
+function cupURL(leaf){const g=grid(20,18),P=painter(g);for(let y=1;y<17;y++){const hw=4+y*.36;for(let x=0;x<20;x++){const d=x+.5-10;if(Math.abs(d)>hw)continue;P.set(x,y,y===16?'C':y===12||y===13?'g':d<-hw+2?'q':d>hw-2.5?'C':'c')}}P.rect(7,0,12,0,'C');return url(outline(g),PAL)}
+const CUP=cupURL();
+const LEAF=(()=>{const g=grid(10,10),P=painter(g);P.ell(5,5,4.2,2.6,(x,y)=>y<5?'#6fbf4a':'#3f8a3a');P.set(1,8,'#3f8a3a');P.set(2,7,'#3f8a3a');return url(outline(g))})();
+const LANTERN=(()=>{const g=grid(12,14),P=painter(g);P.ell(6,7,5,4.6,(x,y,dx)=>dx<-.4?'#e0604a':dx>.45?'#7a2618':'#c23b26');P.rect(3,2,8,2,'g');P.rect(3,11,8,11,'g');P.rect(5,1,6,1,'H');P.rect(5,12,6,13,'r');[4,7].forEach(x=>P.rect(x,4,x,10,'#8f2a1c'));return url(outline(g),PAL)})();
+function coinURL(side){const g=grid(18,18),P=painter(g);P.ell(9,9,8.4,8.4,(x,y)=>x+y<14?'#ffd98a':x+y>21?'#b47a12':'#e8b04a');
+ if(side==='heads'){P.ell(9,9,5,5,'#b47a12');P.ell(11,7.6,4.4,4.4,'#e8b04a')}else{P.ell(9,9,4.6,2.6,(x,y)=>y<9?'#6fbf4a':'#3f8a3a');P.rect(4,11,5,12,'#3f8a3a')}
+ return url(outline(g))}
+const COINS={heads:coinURL('heads'),tails:coinURL('tails')};
+const JAR=(()=>{const g=grid(16,19),P=painter(g);P.rect(3,4,12,17,'#7fb3c9');P.rect(4,5,11,16,'#a9d6e6');for(let y=9;y<=16;y++)for(let x=4;x<=11;x++)if((x+y)%3)P.set(x,y,(x+y)%2?'#e8b04a':'#b47a12');P.rect(4,1,11,3,'#8a6340');P.rect(5,0,10,0,'#b4875a');P.rect(4,5,4,8,'#ffffffaa');return url(outline(g))})();
+const MINICOIN=(()=>{const g=grid(7,7);for(let y=0;y<7;y++)for(let x=0;x<7;x++){const d=Math.hypot(x-3,y-3);g[y][x]=d>3.4?null:d>2.6?INK:(x+y<5?'#ffd98a':x+y>7?'#b47a12':'#e8b04a')}return url(g)})();
+
+/* ---------- tiles (cut-down port of src/ui/pixel-tiles.ts) ---------- */
+const TW=28,TH=30;
+const inSil=(x,y)=>!(x<0||y<0||x>=TW||y>=TH||x+y<2||TW-1-x+y<2||x+(TH-1-y)<2||TW-1-x+(TH-1-y)<2);
+const onEdge=(x,y)=>inSil(x,y)&&!(inSil(x-1,y)&&inSil(x+1,y)&&inSil(x,y-1)&&inSil(x,y+1));
+const FONT={1:['..#..','.##..','..#..','..#..','..#..','..#..','.###.'],2:['.###.','#...#','....#','...#.','..#..','.#...','#####'],3:['.###.','#...#','....#','..##.','....#','#...#','.###.'],4:['...#.','..##.','.#.#.','#..#.','#####','...#.','...#.'],5:['#####','#....','####.','....#','....#','#...#','.###.'],6:['..##.','.#...','#....','####.','#...#','#...#','.###.'],7:['#####','....#','...#.','..#..','.#...','.#...','.#...'],8:['.###.','#...#','#...#','.###.','#...#','#...#','.###.'],9:['.###.','#...#','#...#','.####','....#','...#.','.##..']};
+const SUITC={coin:'#b47a12',moon:'#2d4c9c',knot:'#b4321f'};
+const disc=(x,y,cx,cy,r)=>Math.hypot(x+.5-cx,y+.5-cy)<=r;
+function suitMask(s){const m=[];for(let y=0;y<14;y++){m.push([]);for(let x=0;x<14;x++){let v=0;
+ if(s==='coin')v=disc(x,y,7,7,6.9)&&!(x>=5&&x<=8&&y>=5&&y<=8);
+ else if(s==='moon')v=disc(x,y,7,7,6.9)&&!disc(x,y,10.4,4.6,5.7);
+ else if(s==='knot')v=[[3.7,7],[10.3,7],[7,3.7],[7,10.3]].some(c=>disc(x,y,c[0],c[1],3.6))&&!(x>=6&&x<=7&&y>=6&&y<=7);
+ else v=Math.pow((x+.5-7)/6.6,2)+Math.pow((y+.5-7)/3.8,2)<=1;
+ m[y].push(v?1:0)}}return m}
+const shade=(h,f)=>'#'+[1,3,5].map(i=>Math.max(0,Math.min(255,Math.round(parseInt(h.slice(i,i+2),16)*f))).toString(16).padStart(2,'0')).join('');
+function tileGrid(suit,rank,mode){const dark=suit==='omen'||mode==='back';const g=[];for(let y=0;y<TH;y++){g.push([]);for(let x=0;x<TW;x++){let c=null;
+ if(inSil(x,y))c=onEdge(x,y)?INK:dark?(y>=TH-3?'#120e22':y>=TH-6?'#1f1838':(x===1||y===1)?'#4a3f7a':'#2b2552'):(y>=TH-3?'#87734a':y>=TH-6?'#c9b68b':(x===1||y===1)?'#fffaf0':x===TW-2?'#eadfc4':'#f6eedc');g[y].push(c)}}
+ if(mode==='back'){const m=suitMask('moon');for(let y=0;y<14;y++)for(let x=0;x<14;x++)if(m[y][x])g[y+7][x+7]=(m[y+1]&&m[y+1][x])?'#e8b04a':'#b47a12';return g}
+ if(suit==='omen'){const m=suitMask('eye');for(let y=0;y<14;y++)for(let x=0;x<14;x++)if(m[y][x])g[y+8][x+7]=disc(x,y,7,7,2.3)?INK:'#e8b04a';return g}
+ const m=suitMask(suit),col=SUITC[suit];
+ for(let y=0;y<14;y++)for(let x=0;x<14;x++)if(m[y][x]){const dk=!(m[y+1]&&m[y+1][x])||!m[y][x+1];g[y+10][x+7]=dk?shade(col,.62):col}
+ (FONT[rank]||[]).forEach((row,r)=>[...row].forEach((ch,i)=>{if(ch==='#')g[r+2][i+3]=col}));
+ if(mode==='marker'){for(let y=2;y<=8;y++)for(let x=18;x<=24;x++)g[y][x]=(y===2||y===8||x===18||x===24)?'#6e1d14':((x-y===16||x+y===26)?'#f6eedc':'#a3301f')}
+ return g}
+const TC={};
+const tileURL=(s,r,mode='')=>{const k=s+r+mode;return TC[k]||(TC[k]=url(tileGrid(s,r,mode)))};
+const SN={coin:'Coins',moon:'Moons',knot:'Knots'};
+const tileImg=(t,mode='')=>`<img class="px" alt="${mode==='back'?'face-down tile':t.s==='omen'?'Omen (wild)':t.r+' of '+SN[t.s]}" src="${tileURL(mode==='back'?'coin':t.s,t.r,mode)}">`;
+
+/* ---------- the shared purse, tab and dawn bill ---------- */
+const TITHES=[4,6,8,10,11,12,14,16];
+const W={purse:12,tab:0,night:3,pot:9,markers:0,toss:null,over:false};
+const START={...W};
+const LINES={
+ greet:['Sit, sit. The Moon can\'t see round this side. Mostly.','House rules: I win, or you owe. Either way we\'re friends.','Ponpoko! A customer with a full purse. Or a full face, at least.'],
+ won:['Take it, take it. I\'ll have it back by dawn.','Beginner\'s luck. You\'ve been a beginner for a while.','Hmph. Paid in full. Don\'t tell Wilbur.','The cup betrayed me. I\'ll have words with the cup.'],
+ lost:['Into the ledger it goes. Don\'t worry, it\'s a very big ledger.','Ponpoko! Don\'t look so glum. Debt builds character.','The house thanks you. The house is me.','Better luck next time. There\'s always a next time.'],
+ credit:['Short? No matter. A tanuki trusts everyone once.','On the tab. I\'ll remember. I always remember.','No coin? I take promises. I keep them in here.'],
+ full:['Your tab\'s full, friend. Even I have limits. Two of them.','No more credit tonight. My ledger needs a rest.'],
+ dawn:['Paid up. The Moon gets her slice and I get mine.','A clean ledger! I\'ll frame it. Then I\'ll fill it again.'],
+ broke:['I\'ve sold your marker to the Moon. She sends her regards.'],
+ last:['One more Tally? On the tab. Of course on the tab.','Again? Ponpoko. The price went up. Prices do that.'],
+ toss:['Heads, I pay her. Tails, you pay me. Simple as soup.'],
+ cups:['Watch the cup. The cup. Not me. Why would you watch me?','Round and round. Where she stops, nobody knows. I know.'],
+ marker:['Free! Well. Free tonight.','Lovely tile, that. Costs nothing. Costs a little every dawn.']};
+const bags={};
+function say(key,face){const b=bags[key]=(bags[key]&&bags[key].length)?bags[key]:LINES[key].slice().sort(()=>Math.random()-.5);$('#say').textContent=b.pop();$('#pokko').src=POKKO[face||'open']}
+const titheBase=()=>TITHES[Math.min(W.night,8)-1];
+function bill(){const base=titheBase();const tithe=W.toss==='heads'?0:W.toss==='tails'?base*2:base;const mk=W.markers*2;const int=Math.ceil(W.tab*.25);return{base,tithe,mk,tab:W.tab,int,total:tithe+mk+W.tab+int}}
+function render(){const b=bill();$('#fPurse').textContent=money(W.purse);$('#fTab').textContent=money(W.tab);$('#fDue').textContent=money(b.total);
+ $('#bill').innerHTML=[[`Moon's tithe, Night ${W.night}`+(W.toss==='heads'?' (Pokko paid it)':W.toss==='tails'?' (doubled by the toss)':''),money(b.tithe)],W.markers?[`Markers in your bag (${W.markers} × $2)`,money(b.mk)]:null,[`Pokko's tab`,money(b.tab)],[`Interest on the tab (a quarter, rounded up)`,money(b.int)],['Due at dawn',money(b.total)]].filter(Boolean).map((r,i,a)=>`<tr class="${i===a.length-1?'tot':''}"><td>${r[0]}</td><td>${r[1]}</td></tr>`).join('');
+ $('#pot').textContent=money(W.pot);$('#nightLbl').textContent=W.night>8?'Run won':`Night ${W.night} of 8`;
+ const short=W.purse<b.total;$$('.wal').forEach(e=>e.innerHTML=`Purse <span class="g">${money(W.purse)}</span> · Tab <span class="r">${money(W.tab)}</span> · Dawn <span class="${short?'r':''}">${money(b.total)}</span>`);
+ $('#dawn').disabled=W.over||W.night>8;hooks.forEach(f=>f())}
+const hooks=[];
+function stake(s,capped=true){if(W.over)return false;const p=Math.min(s,W.purse),t=s-p;if(t>0&&capped&&W.tab+t>15){say('full','sour');return false}W.purse-=p;W.tab+=t;if(t>0)say('credit','open');render();return true}
+function lose(s){W.pot+=Math.max(1,Math.floor(s/4));say('lost','glad');render()}
+function win(amount){W.purse+=amount;say('won','sour');render()}
+$('#dawn').onclick=()=>{const b=bill();const carry=W.purse<b.total&&W.toss==='tails'?Math.min(b.base,b.total-W.purse):0;if(W.purse<b.total-carry){W.over=true;say('broke','glad');$('#overp').textContent=`The bill was ${money(b.total)} and you had ${money(W.purse)}. In a real run this ends it.`;$('#over').classList.add('on');$('#again').focus();render();return}
+ W.purse-=b.total-carry;W.tab=carry;W.toss=null;W.night++;if(W.night<=8)W.purse+=13;say(carry?'credit':'dawn','open');tossReset();render()};
+$('#again').onclick=()=>{Object.assign(W,START,{pot:W.pot});$('#over').classList.remove('on');say('greet');tossReset();render()};
+$('#reset').onclick=$('#again').onclick;
+$('#pokko').src=POKKO.open;$('#jarImg').src=JAR;
+
+/* ---------- Blind Line ---------- */
+const SUITS=['coin','moon','knot'];
+const ALL=SUITS.flatMap(s=>[1,2,3,4,5,6,7,8,9].map(r=>({s,r})));
+function c3(a,b,c){const ss=a.s===b.s&&b.s===c.s;const r=[a.r,b.r,c.r].sort((x,y)=>x-y);const sr=r[0]===r[2];const cons=r[1]===r[0]+1&&r[2]===r[1]+1;
+ if(ss&&sr)return'echo';if(sr)return'triad';if(ss&&cons)return'chain';if(cons)return'stair';if(ss)return'thread';if(r[0]===r[1]||r[1]===r[2])return'pair';if(a.s!==b.s&&b.s!==c.s&&a.s!==c.s)return'prism';return null}
+const ORD=['echo','triad','chain','stair','thread','pair','prism'];
+const faces=t=>t.s==='omen'?ALL:[t];
+function best(ts){let bi=99,b='blank';for(const a of faces(ts[0]))for(const x of faces(ts[1]))for(const c of faces(ts[2])){const p=c3(a,x,c);if(!p)continue;const i=ORD.indexOf(p);if(i<bi){bi=i;b=p;if(!i)return b}}return b}
+const BAGS=[
+ {id:'plain',name:'As you arrived',note:'The plain 27 tiles: the bag Pokko chalked his board for.',tiles:ALL},
+ {id:'thin',name:'Erased the 7s to 9s',note:'18 tiles, after nine visits to Wilbur\'s eraser.',tiles:ALL.filter(t=>t.r<=6)},
+ {id:'omen',name:'Bought two Omens',note:'29 tiles: the plain bag plus two wild Omens.',tiles:[...ALL,{s:'omen',r:0},{s:'omen',r:0}]},
+ {id:'dyed',name:'Dyed six Knots',note:'Moon Dye on Knots 1 to 6: 15 Moons, 9 Coins, 3 Knots.',tiles:ALL.map(t=>t.s==='knot'&&t.r<=6?{s:'moon',r:t.r}:t)}];
+function oddsOf(tiles){const n={};let tot=0;for(let i=0;i<tiles.length;i++)for(let j=i+1;j<tiles.length;j++)for(let k=j+1;k<tiles.length;k++){const p=best([tiles[i],tiles[j],tiles[k]]);n[p]=(n[p]||0)+1;tot++}const o={};for(const k in n)o[k]=n[k]/tot;return o}
+BAGS.forEach(b=>b.odds=oddsOf(b.tiles));
+const BETS=[{id:'blank',name:'Blank (no pattern)',to:1,say:'evens'},{id:'pair',name:'Pair',to:3},{id:'prism',name:'Prism',to:5},{id:'thread',name:'Thread',to:10},{id:'stair',name:'Stair',to:14}];
+const NAMES={echo:'an Echo',triad:'a Triad',chain:'a Chain',stair:'a Stair',thread:'a Thread',pair:'a Pair',prism:'a Prism',blank:'nothing at all'};
+const chip=(lbl,on,data)=>`<button class="btn ghost" aria-pressed="${on}" ${data}>${lbl}</button>`;
+const BL={bag:'plain',bet:'pair',stake:2,pulls:2,busy:false};
+const dB=$('#dBlind');
+function drawBlind(){const bag=BAGS.find(b=>b.id===BL.bag);
+ dB.innerHTML=`<div class="tiles" id="blTiles">${[0,1,2].map(()=>tileImg({s:'coin',r:1},'back')).join('')}</div>
+ <div class="res" id="blRes" aria-live="polite">Pick a bet and pull. ${BL.pulls} pull${BL.pulls===1?'':'s'} left in this market.</div>
+ <div class="ctl"><span>Your bag now. ${bag.note}</span><div class="row">${BAGS.map(b=>chip(b.name,b.id===BL.bag,`data-bag="${b.id}"`)).join('')}</div></div>
+ <div style="overflow-x:auto"><table class="odds"><thead><tr><th>Bet</th><th>Pokko pays</th><th>Chance, this bag</th><th>Back per $1</th></tr></thead><tbody>${BETS.map(b=>{const p=bag.odds[b.id]||0,ret=p*(b.to+1);return`<tr class="${b.id===BL.bet?'sel':''}"><td>${b.name}</td><td>${b.say||b.to+' to 1'}</td><td>${(p*100).toFixed(1)}%</td><td class="${ret>1.005?'hot':ret<.75?'cold':''}">$${ret.toFixed(2)}</td></tr>`}).join('')}</tbody></table></div>
+ <div class="ctl"><span>Bet on</span><div class="row">${BETS.map(b=>chip(b.name.replace(' (no pattern)',''),b.id===BL.bet,`data-bet="${b.id}"`)).join('')}</div></div>
+ <div class="row"><span class="muted" style="font-size:14px">Stake</span>${[1,2,3].map(s=>chip('$'+s,s===BL.stake,`data-stake="${s}"`)).join('')}<button class="btn" id="blPull" ${BL.pulls?'':'disabled'}>Pull a line</button><button class="btn ghost" id="blNew">Next market</button></div>`;
+ $$('[data-bag]',dB).forEach(b=>b.onclick=()=>{BL.bag=b.dataset.bag;drawBlind();rf(dB,'data-bag',BL.bag)});
+ $$('[data-bet]',dB).forEach(b=>b.onclick=()=>{BL.bet=b.dataset.bet;drawBlind();rf(dB,'data-bet',BL.bet)});
+ $$('[data-stake]',dB).forEach(b=>b.onclick=()=>{BL.stake=+b.dataset.stake;drawBlind();rf(dB,'data-stake',BL.stake)});
+ $('#blNew',dB).onclick=()=>{BL.pulls=2;drawBlind();$('#blPull',dB).focus()};
+ $('#blPull',dB).onclick=pull}
+async function pull(){if(BL.busy||!BL.pulls)return;const bet=BETS.find(b=>b.id===BL.bet);if(!stake(BL.stake))return;BL.busy=true;BL.pulls--;$('#blPull',dB).disabled=true;
+ const tiles=BAGS.find(b=>b.id===BL.bag).tiles.slice();const line=[];for(let i=0;i<3;i++)line.push(tiles.splice(Math.floor(Math.random()*tiles.length),1)[0]);
+ const imgs=$$('#blTiles img',dB);for(let i=0;i<3;i++){await wait(320);imgs[i].outerHTML=tileImg(line[i])}
+ const p=best(line);const res=$('#blRes',dB);
+ if(p===bet.id){const pay=BL.stake*(bet.to+1);win(pay);res.innerHTML=`It makes <b>${NAMES[p]}</b>. Pokko pays <b>${money(pay)}</b>.`}
+ else{lose(BL.stake);res.innerHTML=`It makes ${NAMES[p]}. <span class="bad">You lose ${money(BL.stake)}.</span>`}
+ res.innerHTML+=` ${BL.pulls?BL.pulls+' pull left.':'No pulls left until the next market.'}`;BL.busy=false;const b=$('#blPull',dB);if(b)b.disabled=!BL.pulls}
+drawBlind();
+
+/* ---------- Three Cups ---------- */
+const dC=$('#dCups');const CU={night:1,busy:false,stage:'idle'};
+const NIGHTS={1:{swaps:4,ms:520},5:{swaps:6,ms:340},8:{swaps:9,ms:230,trick:true}};
+const SLOTX=[18,50,82];
+function drawCups(){dC.innerHTML=`<div class="cups" id="cups"><img class="prize px" id="prize" src="${LANTERN}" alt="Paper Lantern">${[0,1,2].map(i=>`<button class="cup" data-cup="${i}" style="left:${SLOTX[i]}%" aria-label="Cup ${i+1}" disabled><img class="px" src="${CUP}" alt=""><img class="leaf px" src="${LEAF}" alt=""></button>`).join('')}</div>
+ <div class="res" id="cuRes" aria-live="polite">The prize is a Paper Lantern ($6). The stake is $3. ${RM?'Motion is reduced, so Pokko shuffles behind a cloth: a plain one in three, stake $2.':''}</div>
+ <div class="ctl"><span>Shuffle speed</span><div class="row">${[1,5,8].map(n=>chip('Night '+n,n===CU.night,`data-n="${n}"`)).join('')}</div></div>
+ <div class="row"><button class="btn" id="cuGo">Shuffle (stake ${RM?'$2':'$3'})</button></div>
+ <p class="muted" style="font-size:14px;margin:0">Night 8 shows the leaf trick one shuffle in three here, so you'll see it; the game would use one in six.</p>`;
+ $$('[data-n]',dC).forEach(b=>b.onclick=()=>{if(CU.busy)return;CU.night=+b.dataset.n;drawCups();rf(dC,'data-n',CU.night)});
+ $('#cuGo',dC).onclick=shuffle}
+let pos=[0,1,2],prizeCup=1;
+async function shuffle(){if(CU.busy)return;const st=RM?2:3;if(!stake(st))return;CU.busy=true;say('cups','open');$('#cuGo',dC).disabled=true;
+ const cups=$$('.cup',dC),prize=$('#prize',dC),res=$('#cuRes',dC);pos=[0,1,2];prizeCup=Math.floor(Math.random()*3);
+ cups.forEach((c,i)=>{c.style.left=SLOTX[pos[i]]+'%';c.classList.remove('up','leafy','pick')});
+ prize.style.left=SLOTX[pos[prizeCup]]+'%';prize.classList.add('on');cups[prizeCup].classList.add('up');res.textContent='The lantern goes under this cup...';await wait(1100);cups[prizeCup].classList.remove('up');await wait(300);prize.classList.remove('on');
+ const cfg=NIGHTS[CU.night];
+ if(!RM){cups.forEach(c=>c.style.transition=`left ${cfg.ms/1000}s steps(4),transform .2s steps(3)`);for(let i=0;i<cfg.swaps;i++){const a=Math.floor(Math.random()*3);let b=(a+1+Math.floor(Math.random()*2))%3;const ca=pos.indexOf(a),cb=pos.indexOf(b);pos[ca]=b;pos[cb]=a;cups[ca].style.left=SLOTX[b]+'%';cups[cb].style.left=SLOTX[a]+'%';await wait(cfg.ms+40)}
+  if(cfg.trick&&Math.random()<1/3){const to=(prizeCup+1+Math.floor(Math.random()*2))%3;prizeCup=to;cups[to].classList.add('leafy');await wait(320);cups[to].classList.remove('leafy')}}
+ else{prizeCup=Math.floor(Math.random()*3)}
+ res.textContent='Pick a cup.';cups.forEach(c=>{c.disabled=false;c.classList.add('pick');c.onclick=()=>reveal(+c.dataset.cup,st)});cups[0].focus()}
+async function reveal(i,st){const cups=$$('.cup',dC),prize=$('#prize',dC),res=$('#cuRes',dC);cups.forEach(c=>{c.disabled=true;c.classList.remove('pick');c.onclick=null});
+ prize.style.left=SLOTX[pos[prizeCup]]+'%';prize.classList.add('on');cups[i].classList.add('up');if(i!==prizeCup){await wait(500);cups[prizeCup].classList.add('up')}
+ if(i===prizeCup){win(6);res.innerHTML=`<b>The lantern!</b> Worth $6; this page pays it as gold.`}else{lose(st);res.innerHTML=`<span class="bad">Empty.</span> It was under the other cup.`}
+ CU.busy=false;$('#cuGo',dC).disabled=false}
+drawCups();
+
+/* ---------- Pokko's Pot ---------- */
+const dP=$('#dPot');
+dP.innerHTML=`<div class="row" style="justify-content:center;gap:18px"><img class="px" src="${JAR}" alt="Pokko's jar of coins" style="width:96px;height:114px"><div><div class="num" style="font:700 40px 'JetBrains Mono';color:var(--gold2)" id="potBig">$9</div><div class="muted" style="font-size:14px">in the pot, across all runs</div></div></div>
+ <div class="res" id="poRes" aria-live="polite">Lose a few stakes on the tables above and watch it grow.</div>
+ <div class="row"><button class="btn" id="poCrack">Score all 8 lines in a Collector round</button></div>`;
+hooks.push(()=>{$('#potBig').textContent=money(W.pot)});
+$('#poCrack').onclick=()=>{const pay=Math.min(W.pot,25);W.pot-=pay;win(pay);$('#poRes').innerHTML=pay?`All eight lines! Pokko pays <b>${money(pay)}</b> from the pot${W.pot?`; ${money(W.pot)} stays in`:''}.`:'The pot is empty. Lose something first.'};
+
+/* ---------- Raise the Debt ---------- */
+const dR=$('#dRaise');const RA={night:1,round:'dusk',raise:50};
+const MED={1:2,4:1.5,8:1.25},SIG=.3;
+const RAISES=[{r:0,mult:1,tab:0,name:'No raise'},{r:25,mult:2,tab:0,name:'+25%'},{r:50,mult:3,tab:1,name:'+50%'},{r:100,mult:5,tab:2,name:'+100%'}];
+const erf=x=>{const t=1/(1+.3275911*Math.abs(x));const y=1-(((((1.061405429*t-1.453152027)*t)+1.421413741)*t-.284496736)*t+.254829592)*t*Math.exp(-x*x);return x<0?-y:y};
+const cdf=z=>.5*(1+erf(z/Math.SQRT2));
+const pAtLeast=(k,n)=>1-cdf((Math.log(k)-Math.log(MED[n]))/SIG);
+function drawRaise(){const base=RA.round==='dusk'?3:4;
+ const rows=RAISES.map(o=>{const pr=pAtLeast(1+o.r/100,RA.night),pn=pAtLeast(1,RA.night)-pr,pl=1-pAtLeast(1,RA.night);const ev=o.r?pr*base*o.mult-pn*base*o.tab:pAtLeast(1,RA.night)*base;return{...o,pr,pn,pl,ev}});
+ const sel=RAISES.find(o=>o.r===RA.raise);
+ dR.innerHTML=`<div class="ctl"><span>Night and round</span><div class="row">${[1,4,8].map(n=>chip('Night '+n,n===RA.night,`data-rn="${n}"`)).join('')}${chip('Dusk ($3)',RA.round==='dusk','data-rr="dusk"')}${chip('Midnight ($4)',RA.round==='mid','data-rr="mid"')}</div></div>
+ <div class="ctl"><span>Raise</span><div class="row">${RAISES.map(o=>chip(o.name,o.r===RA.raise,`data-ra="${o.r}"`)).join('')}</div></div>
+ <div class="meter" aria-hidden="true"><div class="fill" id="raFill"></div><div class="mk" style="left:${100/(Math.max(2.2,1+RA.raise/100+.4))*1}%"><span>Debt</span></div>${RA.raise?`<div class="mk r" style="left:${100*(1+RA.raise/100)/Math.max(2.2,1+RA.raise/100+.4)}%"><span>Raised</span></div>`:''}</div>
+ <div class="res" id="raRes" aria-live="polite">Rough chances on Night ${RA.night}, from the bot's median score of ${MED[RA.night]}× the debt.</div>
+ <div style="overflow-x:auto"><table class="odds"><thead><tr><th>Raise</th><th>Clear the raise</th><th>Only the debt</th><th>Run ends</th><th>Pay, on average</th></tr></thead><tbody>${rows.map(o=>`<tr class="${o.r===RA.raise?'sel':''}"><td>${o.name}${o.r?` (×${o.mult})`:''}</td><td>${o.r?(o.pr*100).toFixed(0)+'%':'—'}</td><td>${(o.r?o.pn:pAtLeast(1,RA.night))*100>=.5?((o.r?o.pn:pAtLeast(1,RA.night))*100).toFixed(0)+'%':'<1%'}</td><td>${o.pl*100<1?'<1%':(o.pl*100).toFixed(0)+'%'}</td><td class="${o.ev>rows[0].ev+.05?'hot':o.ev<rows[0].ev-.05?'cold':''}">${o.ev<0?'−':''}$${Math.abs(o.ev).toFixed(2)}</td></tr>`).join('')}</tbody></table></div>
+ <div class="row"><button class="btn" id="raGo">Play the round</button></div>`;
+ $$('[data-rn]',dR).forEach(b=>b.onclick=()=>{RA.night=+b.dataset.rn;drawRaise();rf(dR,'data-rn',RA.night)});$$('[data-rr]',dR).forEach(b=>b.onclick=()=>{RA.round=b.dataset.rr;drawRaise();rf(dR,'data-rr',RA.round)});$$('[data-ra]',dR).forEach(b=>b.onclick=()=>{RA.raise=+b.dataset.ra;drawRaise();rf(dR,'data-ra',RA.raise)});
+ $('#raGo',dR).onclick=()=>{const z=Math.sqrt(-2*Math.log(1-Math.random()))*Math.cos(2*Math.PI*Math.random());const s=MED[RA.night]*Math.exp(SIG*z);const top=Math.max(2.2,1+RA.raise/100+.4);$('#raFill',dR).style.width=Math.min(100,s/top*100)+'%';
+  const k=1+RA.raise/100,res=$('#raRes',dR);const pct=`You scored ${Math.round(s*100)}% of the debt.`;
+  if(s<1){res.innerHTML=`${pct} <span class="bad">Short of the debt: in a real run this ends it.</span>`;say('lost','glad');return}
+  if(!RA.raise){W.purse+=base;render();res.innerHTML=`${pct} <span class="ok">Cleared.</span> The round pays <b>${money(base)}</b>.`;return}
+  if(s>=k){win(base*sel.mult);res.innerHTML=`${pct} <span class="ok">Raise cleared!</span> The round pays <b>${money(base*sel.mult)}</b>.`}
+  else{const owe=base*sel.tab;W.tab+=owe;W.pot+=owe?Math.max(1,Math.floor(owe/4)):0;say('lost','glad');render();res.innerHTML=`${pct} You cleared the debt but not the raise: no pay${owe?`, and <span class="bad">${money(owe)} on the tab</span>`:''}.`}}}
+drawRaise();
+
+/* ---------- Last Call ---------- */
+const dL=$('#dLast');const LADDER=[3,5,8,12,17,23];const LC={used:0,debt:4800,scored:4150,done:false};
+function drawLast(){const next=LADDER[LC.used];
+ dL.innerHTML=`<div class="roundcard n"><span class="muted" style="font-size:14px">Midnight, Night 5 · no Tallies left</span><span class="big"><span id="lcS">${LC.scored.toLocaleString('en')}</span> / ${LC.debt.toLocaleString('en')}</span><span class="${LC.scored>=LC.debt?'ok':'bad'}" style="color:${LC.scored>=LC.debt?'var(--chips)':'var(--danger)'}">${LC.scored>=LC.debt?'Paid. You play on.':`${(LC.debt-LC.scored).toLocaleString('en')} short`}</span></div>
+ <div class="ctl"><span>Price of each Last Call this run</span><div class="ladder">${LADDER.map((p,i)=>`<span class="${i<LC.used?'used':i===LC.used?'next':''}">$${p}</span>`).join('')}</div></div>
+ <div class="res" id="lcRes" aria-live="polite">${LC.msg||'The round is lost unless you take one more Tally.'}</div>
+ <div class="row"><button class="btn red" id="lcGo" ${LC.scored>=LC.debt||next==null?'disabled':''}>${next==null?'Pokko won\'t lend again':`One more Tally, $${next} on the tab`}</button><button class="btn ghost" id="lcNew">Another short round</button><button class="btn ghost" id="lcRun">New run</button></div>`;
+ $('#lcGo',dL).onclick=()=>{const price=LADDER[LC.used];if(price==null||W.over)return;W.tab+=price;LC.used++;say('last','open');const t=Math.round((250+Math.random()*900)/10)*10;LC.scored+=t;LC.msg=`The extra Tally scores ${t.toLocaleString('en')}. ${LC.scored>=LC.debt?'Enough! You survive, $'+price+' deeper.':'Still short.'}`;render();drawLast()};
+ $('#lcNew',dL).onclick=()=>{LC.scored=4150;LC.msg='Another round, short again. The price is where you left it.';drawLast()};
+ $('#lcRun',dL).onclick=()=>{LC.used=0;LC.scored=4150;LC.msg='A new run: the price starts at $3 again.';drawLast()}}
+drawLast();
+
+/* ---------- Double Down ---------- */
+const dD=$('#dDouble');
+const PAIRS=[{a:'The Tax Man',am:.32,ar:'The center cell is sealed.',b:'The Ox',bm:.85,br:'One fewer Tally.',night:4},{a:'The Weaver',am:.7,ar:'Diagonal lines do not score.',b:'The Glutton',bm:.85,br:'Hand size −2.',night:5},{a:'The Fog',am:1,ar:'Suits in your hand are hidden until placed.',b:'The Toll Keeper',bm:1,br:'Pay $2 every Tally.',night:6}];
+let DD=0;
+function drawDouble(){const p=PAIRS[DD],m=p.am*p.bm*1.15,t=TITHES[p.night-1];
+ dD.innerHTML=`<div class="ctl"><span>Tonight's Collector</span><div class="row">${PAIRS.map((q,i)=>chip(q.a,i===DD,`data-dd="${i}"`)).join('')}</div></div>
+ <div class="coll n"><span class="muted" style="font-size:14px">Night ${p.night} · the Collector</span><h4>${p.a}, with a side deal</h4><ul><li>${p.ar}</li><li><b>Side deal: ${p.b}.</b> ${p.br}</li></ul>
+ <p style="margin:0">Debt: <span class="num">${p.am} × ${p.bm} × 1.15 = ×${m.toFixed(2)}</span> of the Night's base, against <span class="num">×${p.am}</span> for ${p.a} alone.</p></div>
+ <div class="wl"><div class="w"><b>Clear it</b>Tonight's ${money(t)} tithe is waived and the round pays ${money(12)} instead of ${money(6)}.</div><div class="l"><b>Miss it</b>The run ends, as missing any Collector does.</div></div>
+ <p class="muted" style="font-size:14px;margin:0">Pairs are picked so their rules stack without cancelling; each would be checked with <code>boss-probe.ts</code> before it ships.</p>`;
+ $$('[data-dd]',dD).forEach(b=>b.onclick=()=>{DD=+b.dataset.dd;drawDouble();rf(dD,'data-dd',DD)})}
+drawDouble();
+
+/* ---------- Tithe Toss ---------- */
+const dT=$('#dToss');const TT={spare:1,busy:false};
+function tossReset(){TT.busy=false;drawToss()}
+function drawToss(){if(!dT)return;const heads=Math.min(65,50+5*TT.spare);const b=bill();
+ dT.innerHTML=`<img class="coin px" id="coinImg" src="${COINS[W.toss==='tails'?'tails':'heads']}" alt="Pokko's coin">
+ <div class="res" id="ttRes" aria-live="polite">${W.toss==='heads'?'<b>Heads.</b> Pokko paid tonight\'s tithe. Pay at dawn to see it.':W.toss==='tails'?'<span class="bad">Tails.</span> Tonight\'s tithe is doubled on the dawn bill; what you can\'t cover at dawn goes on the tab.':`Tonight's tithe is ${money(b.base)}. Heads he pays it, tails you pay ${money(b.base*2)}.`}</div>
+ <div class="ctl"><span>Tallies left unused in the Collector round</span><div class="row">${[0,1,2,3].map(n=>chip(String(n),n===TT.spare,`data-sp="${n}"`)).join('')}</div></div>
+ <div class="row"><button class="btn" id="ttGo" ${W.toss||W.over||W.night>8?'disabled':''}>Flip for the tithe (${heads}% heads)</button></div>
+ <p class="muted" style="font-size:14px;margin:0">Once a Night. Heads is a moon, tails is his leaf.</p>`;
+ $$('[data-sp]',dT).forEach(b=>b.onclick=()=>{if(W.toss)return;TT.spare=+b.dataset.sp;drawToss();rf(dT,'data-sp',TT.spare)});
+ $('#ttGo',dT).onclick=async()=>{if(TT.busy||W.toss)return;TT.busy=true;say('toss','open');const img=$('#coinImg',dT);$('#ttGo',dT).disabled=true;
+  if(!RM){img.classList.add('spin');for(let i=0;i<6;i++){img.src=COINS[i%2?'tails':'heads'];await wait(250)}img.classList.remove('spin')}
+  W.toss=Math.random()*100<heads?'heads':'tails';TT.busy=false;say(W.toss==='heads'?'won':'lost',W.toss==='heads'?'sour':'glad');render();drawToss()}}
+drawToss();
+
+/* ---------- On the Tab ---------- */
+const dTb=$('#dTab');
+function drawTab(){const b=bill();dTb.innerHTML=`<div class="ctl"><span>Borrow from Pokko (the tab holds $15)</span><div class="row">${[3,6,10].map(v=>`<button class="btn" data-borrow="${v}" ${W.tab+v>15||W.over?'disabled':''}>Borrow $${v}, owe $${v+Math.ceil(v*.25)}</button>`).join('')}</div></div>
+ <div class="roundcard n"><span class="muted" style="font-size:14px">The dawn bill, as it stands</span><span class="big">${money(b.total)}</span><span class="muted" style="font-size:14px">Tithe ${money(b.tithe)}${b.mk?` + Markers ${money(b.mk)}`:''} + tab ${money(b.tab)} + interest ${money(b.int)}. You hold ${money(W.purse)}.</span></div>
+ <div class="res" aria-live="polite">${W.purse<b.total?'<span class="bad">You can\'t cover dawn yet.</span> Win something, or Pay at dawn under Pokko to see what happens.':'<span class="ok">You can cover dawn.</span> Pay at dawn under Pokko to settle and start the next Night (it adds the Night\'s $13 of round pay).'}</div>`;
+ $$('[data-borrow]',dTb).forEach(x=>x.onclick=()=>{const v=+x.dataset.borrow;if(W.tab+v>15){say('full','sour');return}W.tab+=v;W.purse+=v;say('credit','open');render()})}
+hooks.push(drawTab);
+
+/* ---------- Markers ---------- */
+const dM=$('#dMarkers');
+function drawMarkers(){const rows=[3,4,5,6,7,8].map(n=>({n,t:TITHES[n-1],m:TITHES[n-1]+2*W.markers}));const mx=TITHES[7]+8;
+ dM.innerHTML=`<div class="tiles">${tileImg({s:'moon',r:7},'marker')}${tileImg({s:'coin',r:4},'marker')}</div>
+ <div class="ctl"><span>Markers in your bag</span><div class="row">${[0,1,2,3,4].map(n=>chip(String(n),n===W.markers,`data-mk="${n}"`)).join('')}</div></div>
+ <div class="bars" aria-label="Tithe by Night with and without Markers">${rows.map(r=>`<div class="b"><span>Night ${r.n}</span><div class="t" style="width:${r.m/mx*100}%"><i style="width:${(r.m-r.t)/r.m*100}%"></i></div><span class="v">${money(r.m)}</span></div>`).join('')}</div>
+ <p class="muted" style="font-size:14px;margin:0">Gold is the tithe; red is what the Markers add. Over Nights 3 to 8 that is ${money(12*W.markers)} in all, unless you erase them at $5 each. The count also feeds the dawn bill under Pokko.</p>`;
+ $$('[data-mk]',dM).forEach(b=>b.onclick=()=>{const n=+b.dataset.mk;if(n>W.markers)say('marker','glad');W.markers=n;render();rf(dM,'data-mk',n)})}
+hooks.push(drawMarkers);
+
+/* ---------- Gambler's kit ---------- */
+const KIT=[
+ {n:'Lucky Paw',k:'Trinket · uncommon · $6',rc:'--uncommon',t:'+1 Mult for every bet you have won this run.'},
+ {n:'Sore Loser',k:'Trinket · common · $4',rc:'--common',t:'After you lose a bet, your next Tally gets +10 Mult.'},
+ {n:'Loaded Cup',k:'Trinket · rare · $8',rc:'--rare',t:'Blind Line draws four tiles and keeps the best three. Three Cups always shuffles at Night 1 speed.'},
+ {n:'Old Debtor',k:'Spirit Tile · rare · $8',rc:'--rare',t:'On the Loom at Tally: ×Mult of 1 + 0.1 for every $1 on Pokko\'s tab (up to ×2.5). Debt, made useful.'},
+ {n:'Two-Headed Coin',k:'Fortune',rc:'--common',t:'Your next Tithe Toss lands heads.'},
+ {n:'House Account',k:'Charter · $10, then $12',rc:'--legend',t:'Tier 1: no interest on the tab. Tier 2, Line of Credit: the tab holds $15 more.'}];
+$('#dKit').innerHTML=`<div class="kit">${KIT.map(i=>`<div class="item n" style="--rc:var(${i.rc})"><small>${i.k}</small><b>${i.n}</b><span>${i.t}</span></div>`).join('')}</div>`;
+
+/* ---------- votes, where it lives, picks ---------- */
+const KEY='dttm-wager-picks';let S={votes:{},home:'',notes:''};
+try{S=Object.assign(S,JSON.parse(localStorage.getItem(KEY)||'{}'))}catch(e){}
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
+const slips=$$('[data-idea]');
+slips.forEach(s=>{const id=s.dataset.idea;const v=$('.vote',s);v.innerHTML=['yes','maybe','skip'].map(k=>`<button class="btn ghost" data-v="${k}" aria-pressed="${S.votes[id]===k}">${k[0].toUpperCase()+k.slice(1)}</button>`).join('');
+ $$('[data-v]',v).forEach(b=>b.onclick=()=>{S.votes[id]=S.votes[id]===b.dataset.v?undefined:b.dataset.v;$$('[data-v]',v).forEach(x=>x.setAttribute('aria-pressed',S.votes[id]===x.dataset.v));save();out()})});
+$$('[data-home]').forEach(b=>{b.setAttribute('aria-pressed',S.home===b.dataset.home);b.onclick=()=>{S.home=S.home===b.dataset.home?'':b.dataset.home;$$('[data-home]').forEach(x=>x.setAttribute('aria-pressed',S.home===x.dataset.home));save();out()}});
+const notes=$('#notes');notes.value=S.notes||'';notes.oninput=()=>{S.notes=notes.value;save();out()};
+const HOMES={A:'A, behind the curtain in the Night Market',B:'B, its own screen on the far side, once a Night',C:'C, no new place; wagers where they apply'};
+function out(){const g=k=>slips.filter(s=>S.votes[s.dataset.idea]===k).map(s=>s.dataset.name);const none=slips.filter(s=>!S.votes[s.dataset.idea]).map(s=>s.dataset.name);
+ $('#out').textContent=['Wager ideas (Pokko\'s table): my picks','Where it lives: '+(HOMES[S.home]||'not chosen'),'Yes: '+(g('yes').join(', ')||'none'),'Maybe: '+(g('maybe').join(', ')||'none'),'Skip: '+(g('skip').join(', ')||'none'),none.length?'Not voted: '+none.join(', '):'',S.notes?'Notes: '+S.notes:''].filter(Boolean).join('\n')}
+$('#copy').onclick=async()=>{try{await navigator.clipboard.writeText($('#out').textContent);$('#copied').textContent='Copied.'}catch(e){$('#copied').textContent='Copy was blocked; select the text instead.'}};
+$('#clear').onclick=()=>{S.votes={};S.home='';save();$$('[data-v]').forEach(x=>x.setAttribute('aria-pressed','false'));$$('[data-home]').forEach(x=>x.setAttribute('aria-pressed','false'));out()};
+out();render();
+}
+</script>
+</body>
+</html>
