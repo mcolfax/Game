@@ -14,3 +14,4 @@ dist-e2e-patch
 dist-e2e-toss
 dist-e2e-wager
 __pycache__/
+vite.config.*.timestamp-*.mjs
