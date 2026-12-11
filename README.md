@@ -77,7 +77,7 @@ tile placement where one tile can count toward up to four scoring lines at once.
 - **Touch and phones:** forgiving taps on tiles, tap or click a special tile to read it (it stays open until you click elsewhere), and a viewport test suite (`npm run test:e2e`) that drives the game at phone, tablet, desktop and Steam Deck sizes.
 - **Desktop app:** installers for Mac, Windows and Linux on the releases page; installed copies check for an update on launch and show download progress. See [docs/desktop.md](docs/desktop.md).
 
-**v0.10 to v0.13 add** (the live release is **v0.13.15**, 2026-12-10):
+**v0.10 to v0.13 add:**
 - **The Reckoning (v0.10):** every win adds interest to the Moon's ledger, plus a stamp the first time a Satchel wins. Once the ledger is full, a Night 8 win can lead to a three-round duel with the Moon herself (The Principal, The Vig and The Penalty), each round with its own animated Loom and the Moon talking throughout. Beating her unlocks **The Usurer**, a legendary Spirit Tile (81 in all), four secret achievements (41 in all) and a PAID IN FULL stamp on Records.
 - **Practice seeds:** type `@FOG`, `@MOON`, `@RECKONING` and so on as the seed to jump straight to a fight. Nothing is recorded.
 - **The debt box (v0.11):** a pixel scale behind the score levels as you pay the round, and breaks if you overpay by far. Chips and Mult sit on two plates, and Spirit Tiles show their level on a plate.
@@ -88,6 +88,11 @@ tile placement where one tile can count toward up to four scoring lines at once.
 - **Lower tithes for Nights 4 to 8:** $10, 11, 12, 14 and 16, down from $11, 14, 17, 21 and 25.
 - **Settings:** Swap X / Y buttons for controllers, and a Keyboard hints setting, offered when a keyboard is in use.
 - **Under the hood:** backdrops draw on the GPU, redraws patch the page in place, and the desktop app reports diagnostics to a private store (with an opt-out) without counting quits and update restarts as crashes.
+
+**v0.14 adds** (the live release is **v0.14.0**, 2026-12-11):
+- **Glim's wagers:** Glim, the Moon's bookie, takes bets. On about one Night in four his **Toss** in the Night Market before the Collector flips for tonight's tithe: heads waives it, tails doubles it. Three side bets ride on a round: **One and Done** (clear it with your first Tally) and **Cold Hands** (clear it without Burning) are offered before the deal, and **Call Your Shot** (your next Tally scores 1.5× what the Loom shows) during it. A won bet pays $3 to $9 with the round; a lost one adds $3 to tonight's tithe. Settings › Game › Glim's wagers turns them all off.
+- **Glim, redrawn** as a gambler on tilt in four moods, with 146 new quips, a portrait you can poke and a 13-beat story across runs. Wilbur's portraits are redrawn as chunky pixel art to match the Moon and Glim.
+- **More lines for everyone:** 158 more for Wilbur (with a word about Glim's wagers and the Toss), 177 more for the Moon (she remembers past Reckonings), and 196 more parting lines for the Collectors (who notice when they were paid on the last Tally or twice over). Lines cycle through saved shuffle bags, so every line in a pool plays before any repeats.
 
 The full design doc is in **[DESIGN.md](DESIGN.md)**.
 
