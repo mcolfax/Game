@@ -487,7 +487,7 @@ describe("Glim's wagers: Over the Line", () => {
     expect(await page.locator('.wg-back').count()).toBeGreaterThan(0); // made blind, like every "before the deal" wager
     await page.keyboard.press('Enter');
     await page.waitForSelector('.wg-slip.wg-taken');
-    expect(await page.locator('.wg-slip .wg-st').innerText()).toContain('Over the Line');
+    expect(await page.locator('.wg-slip .wg-st').textContent()).toBe(`Over the Line · ${line.toLocaleString('en-US')}+`);
   });
 
   it('a Tally that pays the debt short of the line holds the round: Glim asks, Keep going plays on, and the scale reads against the line', async () => {
@@ -507,8 +507,7 @@ describe("Glim's wagers: Over the Line", () => {
     expect(await page.locator('.panel.left .ledger .target.wg-line').innerText()).toBe('1,500,000');
     // reach the line: the card, then the receipt pays $6 with the round
     await page.evaluate(() => { const d = (window as unknown as { __dttm: Dttm }).__dttm; d.S.run.score = 1_499_999; d.render(); });
-    await page.keyboard.press('1');
-    await page.keyboard.press('s');
+    await rowOfLikes(page);
     await page.keyboard.press('Space');
     await settle(page);
     expect(await state(page)).toBe('won');
