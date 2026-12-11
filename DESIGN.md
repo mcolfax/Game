@@ -144,15 +144,17 @@ near-certain for a bot that seldom Burns; players Burn more.
 **Glim's Nights: random, in chunks, with a memory.** Rolling half the Nights on their own left runs uneven (about
 one in five got two posts or fewer), and a wager offered during the round whose moment never came was a visit the
 player never saw. Now (`glimVisits`):
-- **Chunks.** Nights 2-3, 4-5 and 6-8 (then threes in Endless) each see Glim at least once: if no Night in a chunk
-  rolls him, he comes on one of them picked from the seed (`glimChunk`).
-- **Memory.** Each Night rolls his chance: 75% (`GLIM_NIGHTS`) less 15 points (`GLIM_SEEN`) for each time he was seen
-  before, a visit or his Toss, fading by 0.68 a Night (`GLIM_FADE`), never under 10% (`glimChance`). Seen last
-  Night: 60%. Seen two and four Nights back: about 60%. So he seldom comes straight back, but sometimes does.
+- **Chunks.** Nights 2-3, 4-5 and 6-8 each see Glim at least once: if no Night in a chunk rolls him, he comes on one of
+  them picked from the seed (`glimChunk`). Endless carries on in chunks of three, so a longer run keeps seeing him.
+- **Night 1, now and then.** Outside the chunks, Night 1 has its own 10% roll (`GLIM_NIGHT_ONE`), and only at
+  Midnight, so the run's first round is never interrupted. Glim's Book still starts on Night 2.
+- **Memory.** Each Night rolls his chance: 74% (`GLIM_NIGHTS`) less 15 points (`GLIM_SEEN`) for each time he was seen
+  before, a visit or his Toss, halving for each Night since (`GLIM_FADE`), never under 10% (`glimChance`). Seen last
+  Night: 59%. Seen two and four Nights back: about 65%. So he seldom comes straight back, but sometimes does.
 - **Make-up visits.** A wager whose moment never came in a round that was played (not skipped) is owed, and Glim makes
   it up on the next Night he was not coming (`owe`).
-- **What a run gets** (20,000 seeds): 4.1 visits on average; 3 in 23% of runs, 4 in 48%, 5 in 24%, 6 in 4%, and every
-  Night in about 1 in 500. Night 2 has him in 79% of runs, Nights 3-5 about 60%, Nights 6-8 about 48%.
+- **What a run gets** (100,000 seeds, Nights 2-8): 4.3 visits on average; 3 in 19% of runs, 4 in 43%, 5 in 30%, 6 in 7%,
+  and every Night in about 1 run in 200. Night 2 has him in 77% of runs, Nights 3-5 about 63%, Nights 6-8 about 54%.
 - **Bet probe** (300 runs a setup, Plain Satchel; v0.15.0's half-the-Nights / now): offers a run 2.56 / 3.40 on Debt 1
   and 1.82 / 2.47 on Debt 3 (runs lost early reach fewer Nights). The bot taking every wager wins 30 / 34% of runs on
   Debt 1 and 8 / 7% on Debt 3 (taking none: 30% and 7%), and wins no wager in 23 / 11% of runs on Debt 1.

@@ -1,6 +1,6 @@
 import { describe, it, expect } from 'vitest';
 import { applyTally, baseTithe, canPlace, canSkip, canTally, burn, collectReward, computeReward, gridFull, leaveShop, makeSpiritTile, makeTrinket, newRun, place, skipRound, startHour, titheFor, BASE_BURNS, HOUR_PAY, NIGHTS } from '../src/game/run';
-import { GLIM_FADE, GLIM_FLOOR, GLIM_NIGHTS, GLIM_SEEN, glimChance, glimChunk, glimNights, ODDS_PAY, TRADE_TALLIES, TRADE_FITS, stakeableSpirits, stakeableTrinkets, tradePrize, OVER_NIGHT, OVER_X, RIDE_X, TOP_NIGHT, TOP_X, SHOT_TILES, SHOT_X, WAGERS, WAGER_BY_ID, WAGER_STAKE, WIND_PRICES, glimHour, passWager, postWager, takeWager, wagerAsking, wagerKind, wagerNow, wagerOnOffer, wagerRoundOk, wagerTaken, windPrice } from '../src/game/wagers';
+import { GLIM_FADE, GLIM_FLOOR, GLIM_NIGHT_ONE, GLIM_NIGHTS, GLIM_SEEN, glimChance, glimChunk, glimNights, ODDS_PAY, TRADE_TALLIES, TRADE_FITS, stakeableSpirits, stakeableTrinkets, tradePrize, OVER_NIGHT, OVER_X, RIDE_X, TOP_NIGHT, TOP_X, SHOT_TILES, SHOT_X, WAGERS, WAGER_BY_ID, WAGER_STAKE, WIND_PRICES, glimHour, passWager, postWager, takeWager, wagerAsking, wagerKind, wagerNow, wagerOnOffer, wagerRoundOk, wagerTaken, windPrice } from '../src/game/wagers';
 import { projectTally } from '../src/game/scoring';
 import { flipToss, tossFace, tossRolls } from '../src/game/toss';
 import type { LineDef, RunState, Tile, WagerId } from '../src/game/types';
@@ -169,9 +169,9 @@ describe("Glim's wagers: the rules every kind keeps", () => {
   it('remembers: each sighting makes Glim less likely soon after, fading over the Nights', () => {
     expect(glimChance(5, [])).toBe(GLIM_NIGHTS);
     expect(glimChance(3, [2])).toBeCloseTo(GLIM_NIGHTS - GLIM_SEEN, 9); // seen last Night: 15 points less
-    expect(glimChance(5, [1, 3])).toBeCloseTo(GLIM_NIGHTS - GLIM_SEEN * (GLIM_FADE + GLIM_FADE ** 3), 9); // about 15 less
+    expect(glimChance(5, [1, 3])).toBeCloseTo(GLIM_NIGHTS - GLIM_SEEN * (GLIM_FADE + GLIM_FADE ** 3), 9); // seen two and four Nights back
     expect(glimChance(8, [7])).toBeLessThan(glimChance(8, [5]));
-    expect(glimChance(8, [2, 3, 4, 5, 6, 7])).toBeLessThan(GLIM_NIGHTS - 0.3); // seen every Night: far less likely
+    expect(glimChance(8, [2, 3, 4, 5, 6, 7])).toBeLessThan(GLIM_NIGHTS - 0.25); // seen every Night: far less likely
     expect(glimChance(8, [2, 3, 4, 5, 6, 7])).toBeGreaterThanOrEqual(GLIM_FLOOR);
     expect(glimChance(4, [5, 6])).toBe(GLIM_NIGHTS); // only what came before counts
     // a seed's plan is the same however it is asked for (Night by Night, or Endless first)
@@ -181,6 +181,22 @@ describe("Glim's wagers: the rules every kind keeps", () => {
       const b = Array.from({ length: 12 }, (_, k) => glimHour(seed, 13 - k)).reverse();
       expect(a).toEqual(b);
     }
+  });
+
+  it('comes on Night 1 only now and then, and that sighting counts toward Night 2', () => {
+    let ones = 0;
+    for (let i = 0; i < 2000; i++) if (glimHour(`N1${i}`, 1) != null) ones++;
+    expect(ones / 2000).toBeGreaterThan(GLIM_NIGHT_ONE * 0.6);
+    expect(ones / 2000).toBeLessThan(GLIM_NIGHT_ONE * 1.4);
+    const seed = Array.from({ length: 2000 }, (_, i) => `N1${i}`).find((sd) => glimHour(sd, 1) != null)!;
+    const r = run(seed, 1, glimHour(seed, 1)!);
+    expect(wagerRoundOk(r)).toBe(true);
+    expect(KINDS).toContain(r.wager?.cur?.id);
+    // Glim's Book starts on Night 2: on Night 1 it adds nothing
+    const quiet = Array.from({ length: 2000 }, (_, i) => `N1${i}`).find((sd) => glimHour(sd, 1) == null)!;
+    const book = newRun({ seedText: quiet, satchelId: 'plain', debt: 1, locked: [] });
+    book.mods.glimNightly = 1;
+    expect(glimHour(quiet, 1, book)).toBeNull();
   });
 
   it('makes up a wager whose moment never came on the next Night he was not coming, but not one passed by with a Skip', () => {
@@ -240,7 +256,7 @@ describe("Glim's wagers: the rules every kind keeps", () => {
     // (a seed Glim visits at Dusk on Night 5)
     const oldSeed = Array.from({ length: 200 }, (_, i) => `W9${i}`).find((sd) => glimHour(sd, 5) === 0)!;
     const old = JSON.parse(JSON.stringify(run(oldSeed, 1, 0))) as RunState;
-    expect(old.wager).toBeUndefined();
+    delete old.wager; // (saved before wagers existed)
     old.night = 5; startHour(old);
     expect(KINDS).toContain(wagerNow(old)?.id);
   });
