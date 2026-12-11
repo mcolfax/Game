@@ -702,13 +702,13 @@ const overAsked = (tag: string): RunState => {
 };
 
 describe("Glim's wagers: Over the Line", () => {
-  it('is posted before the deal from Night OVER_NIGHT, on the round\'s numbers: the line is half again over the debt', () => {
+  it('is posted before the deal from Night OVER_NIGHT, on the round\'s numbers: the line is two and a half times the debt', () => {
     const r = overOffered('O1');
     const c = wagerNow(r)!;
     expect(c.state).toBe('offer');
     expect(c.base).toBe(r.target);
     expect(c.need).toBe(Math.ceil(r.target * OVER_X));
-    expect(OVER_X).toBe(1.5);
+    expect(OVER_X).toBe(2.5);
     expect(WAGER_BY_ID.overTheLine.odds).toBe('fair');
     expect(WAGER_BY_ID.overTheLine.when).toBe('before');
   });

@@ -80,7 +80,7 @@ export interface WagerDef {
 }
 
 /** Over the Line: the round's line, as a multiple of its debt; and the first Night it is posted on. */
-export const OVER_X = 1.5;
+export const OVER_X = 2.5;
 export const OVER_NIGHT = 4;
 /** The line in words, for the bet: "half again over its 2,600 debt". */
 const OVER_WORDS: Record<number, string> = { 1.5: 'half again over', 2: 'twice', 2.5: 'two and a half times', 3: 'three times' };
