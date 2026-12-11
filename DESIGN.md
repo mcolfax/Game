@@ -153,6 +153,9 @@ player never saw. Now (`glimVisits`):
   it up on the next Night he was not coming (`owe`).
 - **What a run gets** (20,000 seeds): 4.1 visits on average; 3 in 23% of runs, 4 in 48%, 5 in 24%, 6 in 4%, and every
   Night in about 1 in 500. Night 2 has him in 79% of runs, Nights 3-5 about 60%, Nights 6-8 about 48%.
+- **Bet probe** (300 runs a setup, Plain Satchel; v0.15.0's half-the-Nights / now): offers a run 2.56 / 3.40 on Debt 1
+  and 1.82 / 2.47 on Debt 3 (runs lost early reach fewer Nights). The bot taking every wager wins 30 / 34% of runs on
+  Debt 1 and 8 / 7% on Debt 3 (taking none: 30% and 7%), and wins no wager in 23 / 11% of runs on Debt 1.
 
 #### One and Done
 Rules in `src/game/wagers.ts`, screen in `src/ui/wager.ts`. Before the deal, Glim bets you cannot clear the round with your
