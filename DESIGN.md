@@ -2,7 +2,7 @@
 
 > *A night-market roguelike of tiles, lines and lunar debt.*
 
-**Status:** this document describes the live release, **v0.15.0** (2026-12-11). Counts below are checked against the code: 65 trinkets, 82 Spirit Tiles, 22 Fortunes, 26 Charters, 10 Skip Tags, 6 Challenges, 31 Collectors (25 regular, 3 finales and the Moon's 3 Reckoning rounds), 41 achievements. For how the game *looks*, see [docs/design-language.md](docs/design-language.md).
+**Status:** this document describes the live release, **v0.15.2** (2026-12-12). Counts below are checked against the code: 66 trinkets, 82 Spirit Tiles, 23 Fortunes, 26 Charters, 10 Skip Tags, 6 Challenges, 31 Collectors (25 regular, 3 finales and the Moon's 3 Reckoning rounds), 41 achievements. For how the game *looks*, see [docs/design-language.md](docs/design-language.md).
 
 ## Pitch
 
@@ -141,14 +141,36 @@ on Debt 1). Won, Debt 1 / 3: One and Done 54 / 42%, Cold Hands 94 / 99%, Call Yo
 Over the Line 49 / 33%, Top That 71 / 25% (from 17 and 8 offers). On Debt 3, 41% of runs win none. Cold Hands stays
 near-certain for a bot that seldom Burns; players Burn more.
 
+**Glim's Nights: random, in chunks, with a memory.** Rolling half the Nights on their own left runs uneven (about
+one in five got two posts or fewer), and a wager offered during the round whose moment never came was a visit the
+player never saw. Now (`glimVisits`):
+- **Chunks.** Nights 2-3, 4-5 and 6-8 each see Glim at least once: if no Night in a chunk rolls him, he comes on one of
+  them picked from the seed (`glimChunk`). Endless carries on in chunks of three, so a longer run keeps seeing him.
+- **Night 1, now and then.** Outside the chunks, Night 1 has its own 10% roll (`GLIM_NIGHT_ONE`), and only at
+  Midnight, so the run's first round is never interrupted. Glim's Book still starts on Night 2.
+- **Memory.** Each Night rolls his chance: 74% (`GLIM_NIGHTS`) less 15 points (`GLIM_SEEN`) for each time he was seen
+  before, a visit or his Toss, halving for each Night since (`GLIM_FADE`), never under 10% (`glimChance`). Seen last
+  Night: 59%. Seen two and four Nights back: about 65%. So he seldom comes straight back, but sometimes does.
+- **Make-up visits.** A wager whose moment never came in a round that was played (not skipped) is owed, and Glim makes
+  it up on the next Night he was not coming (`owe`).
+- **What a run gets** (100,000 seeds, Nights 2-8): 4.3 visits on average; 3 in 19% of runs, 4 in 43%, 5 in 30%, 6 in 7%,
+  and every Night in about 1 run in 200. Night 2 has him in 77% of runs, Nights 3-5 about 63%, Nights 6-8 about 54%.
+- **Bet probe** (Plain Satchel): offers a run go from 2.56 (v0.15.0, half the Nights) to 3.65 on Debt 1, and from
+  1.82 to 2.60 on Debt 3 (300 runs; runs lost early reach fewer Nights). Over 1,000 runs on Debt 1 the bot taking
+  every wager wins 35% of runs against 31% with offers off (wagers pay it $7.05 and cost it $3.28 a run), and no wager in 11%
+  of runs; on Debt 3 it is 7% either way. That edge is kept on purpose: with Glim a core part of a run, taking his
+  wagers should pay a little.
+
 #### One and Done
 Rules in `src/game/wagers.ts`, screen in `src/ui/wager.ts`. Before the deal, Glim bets you cannot clear the round with your
 first Tally. Win: +$6 (Fair odds) with the round's pay. Lose: tonight's tithe at dawn goes up $3, the moment the first
 Tally falls short (Glim's Toss then doubles or waives it with the rest of the tithe).
 
 These rules hold for every wager of Glim's, and later ones will keep them:
-- Wagers are an occasion, not a pop-up every round: Glim turns up on about half the Nights from Night 2
-  (`GLIM_NIGHTS`), and posts one wager that Night, on its Dusk or its Midnight. None on the Collector's round, and none
+- Wagers are an occasion, not a pop-up every round, but one every run can count on: Glim's Nights are random in
+  chunks with a memory (above: every chunk of the run sees him, and each sighting makes him less likely soon after),
+  and he posts one wager that Night, on its Dusk or its Midnight. A wager offered during the round whose moment never
+  came is made up on the next Night he was not coming. None on the Collector's round, and none
   in tutorials, practice fights or the Reckoning. Whether Glim comes, which round and which kind all come from the seed,
   each on its own stream, so a wager never changes the bag, the shop or the Collector, and reloading never changes it.
   Glim's Book (a Charter of Glim's kit, below) brings Glim every Night, on the round the seed already names.
@@ -335,7 +357,7 @@ player wins one of Glim's wagers (Collection › Unlocks lists them as "Wager it
 locked, like every unlock). A run offers them only while Glim's offers are on: never with Glim's wagers off in
 Settings (unless the run is On the Hook, which brings Glim whatever Settings say), in the Closed Book challenge, in a
 tutorial or in a practice fight (`glimAway` in `src/game/kit.ts`). The rest
-of the market is untouched. These seven are the only items that need Glim: every other item works the same without
+of the market is untouched. These nine are the only items that need Glim: every other item works the same without
 him, including the ones with a gambler's look (Coin Toss, Dice Boy, Ghost Gambler, Gambler's Pouch), which roll the
 run's own dice.
 
@@ -346,11 +368,17 @@ run's own dice.
 - **Peeking Glass** (trinket, common, $4): Glim's wagers before the deal are offered with the opening hand face up
   ("Your opening hand · through the Peeking Glass"), so One and Done, Cold Hands and Over the Line are no longer made
   blind. Nothing turns over when the offer is answered.
+- **Calling Card** (trinket, uncommon, $5): +15 points to Glim's chance each Night from Night 2 (`CARD_BONUS`), on the
+  Night's same roll, so it only ever adds Nights: held from Night 2, he comes on 5.1 Nights a run, not 4.3. Glim's Book
+  is the one that brings him every Night.
 - **The Slip Runner** (Spirit Tile, uncommon, $6, a 3 of Coins): while one of Glim's wagers rides, ×1.5 Mult each time
   it scores (level 2: ×2; level 3: ×2.5). (The board's ×1.25 / 1.5 / 2, raised for the same reason.)
 - **Marked Coin** (Fortune, Omen): used while a wager rides (taken, not yet decided), it pays double if won. The slip
   shows a gold "×2" beside the doubled pay. A post still waiting for its moment is not shown, so it cannot be marked;
   with nothing riding the button reads "No wager riding".
+- **Bookie's Whistle** (Fortune, Omen): Glim owes an extra visit (`owe`, as for a wager whose moment never came), made
+  on the next Night he was not already coming, so it never lands on a Night he was coming anyway and never gives away
+  which Nights those are. Two owed at most; blocked with Glim's wagers off, unless the run is On the Hook.
 - **Glim's Book, then Glim's Favour** (Charter pair, $10 then $12): the Book brings Glim every Night from Night 2, on
   the round the seed already names, so a player who wants wagers opts into them; the Favour doubles what a won wager
   pays. They replace the board's "+$2 a win" and "a lost bet costs $1": with rare wagers, the Book's job is to make them
@@ -689,10 +717,10 @@ Challenges are fixed-rule runs, like Balatro's challenge decks. Each one bends o
 | Penny Pincher | start with $0; no interest; rounds pay $1 more | Plain |
 | Glass Loom | every starting tile, and every market tile, is Glass; Glass shatters 1 in 5 instead of 1 in 4; debts 30% heavier | Plain |
 | Fortune's Fool | +2 Fortune slots, start with 2 Fortunes and gain one every Night; hand size −1; debts 25% heavier | Plain |
-| Closed Book | Glim never turns up: no wagers and no Toss, whatever Settings say; none of Glim's kit is offered (its trinkets, Spirit Tile, Fortune and the Glim's Book and Glim's Favour Charters) | Plain |
+| Closed Book | Glim never turns up: no wagers and no Toss, whatever Settings say; none of Glim's kit is offered (its trinkets, Spirit Tile, Fortunes and the Glim's Book and Glim's Favour Charters) | Plain |
 | On the Hook | start with the Glim's Book Charter, so Glim posts a wager every Night from Night 2; every wager he posts must be taken; every Toss must be flipped; Glim comes, and his kit is offered, whatever Settings say | Plain |
 
-Closed Book takes away what Glim gives: the extra pay from won wagers, the chance of a waived tithe and the seven kit
+Closed Book takes away what Glim gives: the extra pay from won wagers, the chance of a waived tithe and the nine kit
 items. It takes away what he costs too (lost stakes, a doubled tithe), so its debts are the plain run's. The run
 carries it as `noGlim`, set when the run starts, so turning Glim's wagers back on in Settings mid-run changes nothing
 (the Settings row says so in a Closed Book run). The Challenges screen shows its cards in four columns on the stage, so
@@ -784,13 +812,18 @@ Each round has its own animated Loom background (`reckon` field in `src/ui/loom-
 - **Collection:** a compendium of spirits, trinkets, Collectors, editions and satchels.
   - Spirits, trinkets and Collectors stay greyed out until you've seen them in a run.
   - Spirits can be previewed at any level.
-- **Seeds:** you can enter a seed to replay a run with the same draws.
-- **Daily Moon (v0.6):** one seed per calendar day, the same for every player. It always uses the Plain Satchel,
-  Debt 1 and the starting collection (no unlocks), so everyone faces the same run. Your best result each day is
-  kept: furthest round first, then total debt paid, then best Tally. Records lists the last two weeks. Daily runs
-  still count toward unlocks. On the hosted playtest page (v0.9) each player's best result per day also goes to a
-  shared **leaderboard**, shown on Records and on a Daily Moon's end screen, ranked by the same three numbers.
-  Each player writes only their own row (`daily/<their id>`); names are looked up when shown, never stored.
+- **Seeds:** you can enter a seed to replay a run with the same draws. A run's **share code** (`K7P2QXM-AABAUN`)
+  also carries its Satchel, Debt, Challenge and which unlockables could turn up, so a friend who pastes it plays the
+  same run: exactly, if they have unlocked at least what the sharer had (a code never opens anything locked). Copy it
+  from Run details, the pause menu or Records › Recent runs. See [docs/leaderboard.md](docs/leaderboard.md#shared-seeds).
+- **Daily Moon (v0.6):** one seed per day, the same for every player. The day is the UTC day, so everyone in the world
+  is on the same Daily at once and a new one rises at 00:00 UTC (the menu shows when, on the player's clock). It
+  always uses the Plain Satchel, Debt 1 and the starting collection (no unlocks), so everyone faces the same run.
+  Your best result each day is kept: furthest round first, then total debt paid, then best Tally. Records lists the
+  last two weeks. Daily runs still count toward unlocks. Each player's best result per day also goes to a shared
+  **leaderboard** (Records, Today and Yesterday, and a Daily Moon's end screen), ranked by the same three numbers: the
+  desktop app's is on the developer's server, under a name the player picks; the hosted playtest page keeps its own
+  (`daily/<their id>`, names from claude.ai). See [docs/leaderboard.md](docs/leaderboard.md).
 - **Run recap:** the end screen charts each round's score against its debt, breaks the best Tally down by line,
   shows the final bag, and says in plain words why the run ended.
 
@@ -855,7 +888,7 @@ Balatro's stake stickers. The sticker changes colour as the Debt rises.
 
 | Unlock | How to unlock |
 |---|---|
-| Glim's kit: Notched Stick, Hand Warmer, Peeking Glass, The Slip Runner, Marked Coin, Glim's Book and Glim's Favour | win one of Glim's wagers |
+| Glim's kit: Notched Stick, Hand Warmer, Peeking Glass, Calling Card, The Slip Runner, Marked Coin, Bookie's Whistle, Glim's Book and Glim's Favour | win one of Glim's wagers |
 
 **Implementation.** All unlock rules live in a single registry in `src/game/unlocks.ts`. Each entry has a
 condition that is checked against the profile and the current or finished run. Unlocks are stored as keys
@@ -945,7 +978,7 @@ Balance is tested with a bot that plays complete runs: `npm run balance`, about 
    - **Done in v0.7:** touch drag-and-drop with a ghost tile and live preview, a Fortune cast animation, the Moon ledger, queued toasts.
    - **Next:** recorded music.
 2. **Content:** ~~seals, Fortunes, booster packs~~ (done in v0.5, along with 16 spirits, 5 Collectors and 6 trinkets). ~~About 60 trinkets, a final Collector~~ (done in v0.6: 62 trinkets, 3 final Collectors). ~~More spirits~~ (done in v0.7: 80). ~~Charters~~ (done in v0.8: 22; 24 since v0.9.28 added the Spirit Shelf and Grand Shelf).
-3. **Meta:** ~~run save/resume, unlockable satchels, Debts, run history~~ (done in v0.2). ~~Daily seeded run~~ (done in v0.6). ~~Achievements~~ (done in v0.7, 37 as of v0.9). ~~Shared daily leaderboard~~ (done in v0.9 on the hosted playtest page; a Steam build would use Steam leaderboards).
+3. **Meta:** ~~run save/resume, unlockable satchels, Debts, run history~~ (done in v0.2). ~~Daily seeded run~~ (done in v0.6). ~~Achievements~~ (done in v0.7, 37 as of v0.9). ~~Shared daily leaderboard~~ (done in v0.9 on the hosted playtest page; and, since v0.15.1, for the desktop app on the developer's server; a Steam build would use Steam leaderboards).
 4. **Art:** ~~tile, trinket, spirit, Collector and pack art~~ (done in the v0.9.x pixel pass, generated with Recraft and hand-checked). **Open:** redraw the booster packs to the same pixel size as the other item art, a pixel pass on the Tally payout sheet and the mid-round scoring effects, final art for the Moon ledger, and a commissioned art pass before a Steam launch.
 5. **Ship:** wrap the web build with **Tauri** (small binaries) or **Electron + steamworks.js** (simplest
    Steam API path for achievements and cloud saves). The Vite build uses relative paths for this reason.
@@ -965,6 +998,11 @@ Rule: the bubble must never resize or move anything. It is a fixed-size box rese
 ## Win screens
 
 - **Collector cleared (nights 1–7)**: no Moon. The Collector's stamped SENT HOME portrait, a parting line and the rule lifted (`collector-lines.ts`), the eight-night track, then the payout lines tally one after another (`tally.ts`, CSS delays) and reveal the purse and what is left after the tithe. Finished or reduced-motion sheets show final figures instantly.
+  The sheet never scrolls on the stage. Its widths follow the text size, so receipt lines do not wrap; on the compact
+  stage (which can be as short as 640 px) the Collector and their line sit to the left of the receipt and its button
+  rather than above them; and a receipt that is still too long steps the sheet's text down (`fitText` in `stage.ts`,
+  each payout on its own, never below 85%). `tests/e2e/viewports.e2e.ts` opens every Collector's payout, with their
+  longest line over an eight-line receipt, at each window size.
   Each Collector has eleven general parting lines (`collector-exit-more.ts`), plus two for being paid with the round's last Tally and two for being paid twice over or more; a Collector paid either way says one of those lines three times in five. Lines come from saved shuffle bags (`dttm.collectortalk`), so a Collector met again in a later run says something new. The line is chosen as the paying Tally lands and kept on the run (`run.collectorSays`), so the sheet, a reload and the final win screen all show the same one.
 - **Dawn, Debt-Free (final win)**: the Moon with one fixed quip (`winQuip`, stored in `stats.quip`; pools for base, hard debts, Daily, and each finale Collector), a jade PAID IN FULL statement, and a SENT HOME panel for the finale Collector.
 

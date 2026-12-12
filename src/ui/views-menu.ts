@@ -5,7 +5,10 @@ import { canFullscreen, inApp, isHandheld } from './native';
 import { isPhone } from './stage';
 import { touchUI } from './input';
 import { COLOR_MODES, COLOR_ORDER } from './colorblind';
-import { playtestMode, isPlaytestOwner, GAME_VERSION, hasBoard } from './playtest';
+import { playtestMode, isPlaytestOwner, GAME_VERSION } from './playtest';
+import { boardAvailable, boardConnecting, boardSource, boardPlayer, NAME_MAX } from './leaderboard';
+import { seedHintHtml } from './seed-share';
+import { runShareCode } from '../game/share';
 import { BOSS_BY_ID as BOSSES_BY_ID } from '../game/bosses';
 import { SPIRITS } from '../game/spirits';
 import { TRINKETS } from '../game/trinkets';
@@ -15,7 +18,7 @@ import { SEALS, SEAL_IDS } from '../game/seals';
 import { EDITIONS } from '../game/editions';
 import { HOUR_NAMES, RECKONING_NAMES, NIGHTS } from '../game/run';
 import { ledgerStatus } from '../game/ledger';
-import { dailyKey, type DailyResult } from '../game/daily';
+import { dailyKey, prevDailyKey, nextDailyAt, type DailyResult } from '../game/daily';
 import { ACHIEVEMENTS } from '../game/achievements';
 import { fmt } from '../game/scoring';
 import { loadRun, type Profile } from '../game/profile';
@@ -217,9 +220,10 @@ export function setupView(): string {
       <div class="debts">${debts}</div>
       <div class="debt-rules">${chosenDebts.length ? chosenDebts.map((d) => `<span>• ${d.desc}</span>`).join('') : '<span>No extra rules.</span>'}</div>
       <div class="setup-go">
-        <input id="seedInput" placeholder="Seed, or @MOON to practice" maxlength="16" value="${S.ui.seedInput}" />
+        <input id="seedInput" placeholder="Seed or share code, or @MOON to practice" maxlength="32" spellcheck="false" autocomplete="off" value="${escHtml(S.ui.seedInput)}" />
         <button class="btn primary big" data-act="start">Begin the Night →</button>
       </div>
+      <p id="seedHint" class="seed-hint" aria-live="polite">${seedHintHtml(p, S.ui.seedInput)}</p>
     </section>
   </div>`;
 }
@@ -398,10 +402,16 @@ export function prettyDay(key: string): string {
   return new Date(y, m - 1, d).toLocaleDateString(undefined, { month: 'short', day: 'numeric' });
 }
 
+/** When the next Daily Moon rises (00:00 UTC), on this player's clock: "4 PM", or "5:30 AM" where the hour is split. */
+export function nextDailyTime(): string {
+  const at = new Date(nextDailyAt());
+  return at.toLocaleTimeString(undefined, at.getMinutes() ? { hour: 'numeric', minute: '2-digit' } : { hour: 'numeric' });
+}
+
 function dailyNote(p: Profile): string {
   const key = dailyKey();
   const best = p.daily?.[key];
-  return best ? `${prettyDay(key)} · best ${dailyReach(best)} · ${best.attempts} ${best.attempts === 1 ? 'try' : 'tries'}` : `${prettyDay(key)} · same seed for all`;
+  return best ? `${prettyDay(key)} · best ${dailyReach(best)} · ${best.attempts} ${best.attempts === 1 ? 'try' : 'tries'}` : `${prettyDay(key)} · same seed for all · new at ${nextDailyTime()}`;
 }
 
 export function recordsView(): string {
@@ -417,15 +427,17 @@ export function recordsView(): string {
   };
   let body = '';
   if (tab === 'leaderboard') {
-    body = hasBoard() ? boardHtml() : '<p class="muted">The shared leaderboard is only on the hosted playtest page.</p>';
+    body = boardAvailable() ? `${boardHtml(true)}${boardMeHtml()}`
+      : boardConnecting() ? '<p class="muted">Connecting to the leaderboard…</p>'
+      : '<p class="muted">The leaderboard is not available in this copy of the game. Your own Daily Moons are under Your Daily Moons.</p>';
   } else if (tab === 'daily') {
     const days = Object.keys(p.daily ?? {}).sort().reverse().slice(0, 28);
     body = paged(days.map((k) => { const d = p.daily[k]; return `<tr class="${d.won ? 'won' : ''}"><td>${prettyDay(k)}</td><td>${dailyReach(d)}</td><td>${fmt(d.paid)}</td><td>${fmt(d.bestTally)}</td><td>${d.attempts}</td></tr>`; }),
-      '<tr><th>Day</th><th>Best result</th><th>Debt paid</th><th>Best Tally</th><th>Tries</th></tr>', 'No daily runs yet. Everyone gets the same seed each day.');
+      '<tr><th>Day</th><th>Best result</th><th>Debt paid</th><th>Best Tally</th><th>Tries</th></tr>', `No daily runs yet. Everyone in the world gets the same seed each day, and a new one rises at ${nextDailyTime()}.`);
   } else if (tab === 'runs') {
     body = paged(p.history.map((h) => `<tr class="${h.won ? 'won' : ''}">
       <td>${new Date(h.date).toLocaleDateString()}</td><td>${SATCHEL_BY_ID[h.satchelId]?.name ?? h.satchelId}${h.challenge ? ` <small class="muted">· ${challengeName(h.challenge)}</small>` : ''}</td><td>${h.debt}</td>
-      <td>${h.won ? (h.endless ? `Won · endless to N${h.night}` : h.reckoning === 'won' ? 'Won · Moon beaten' : h.reckoning === 'lost' ? 'Won · fell to the Moon' : 'Won') : `Night ${h.night} · ${HOUR_NAMES[h.hour]}`}</td><td>${fmt(h.bestTally)}</td><td><code>${h.seed}</code></td></tr>`),
+      <td>${h.won ? (h.endless ? `Won · endless to N${h.night}` : h.reckoning === 'won' ? 'Won · Moon beaten' : h.reckoning === 'lost' ? 'Won · fell to the Moon' : 'Won') : `Night ${h.night} · ${HOUR_NAMES[h.hour]}`}</td><td>${fmt(h.bestTally)}</td><td><code>${escHtml(h.seed)}</code>${h.code ? ` <button class="mini copy-code" data-act="copy-seed" data-code="${escHtml(h.code)}" title="Copy this run's share code" aria-label="Copy the share code for seed ${escHtml(h.seed)}">Copy</button>` : ''}</td></tr>`),
       '<tr><th>Date</th><th>Satchel</th><th>Debt</th><th>Result</th><th>Best Tally</th><th>Seed</th></tr>', 'No runs yet. The Moon is waiting.');
   } else {
     body = `<div class="stat-tiles">
@@ -458,20 +470,46 @@ export function inboxModal(): string {
 
 // ---------------------------------------------------------------- Daily Moon leaderboard
 
-/** The shared board for S.ui.boardDay: top 10, plus your own row if you are further down. */
-export function boardHtml(): string {
-  if (!hasBoard()) return '';
+/** The shared board for S.ui.boardDay: top 10, plus your own row if you are further down. `days` adds Today / Yesterday. */
+export function boardHtml(days = false): string {
+  if (!boardAvailable()) return '';
   const b = S.ui.board;
-  const day = S.ui.boardDay || dailyKey();
-  const head = `<h3 class="board-head">Leaderboard · ${prettyDay(day)} <button class="mini" data-act="board-refresh">Refresh</button></h3>`;
+  const today = dailyKey();
+  const day = S.ui.boardDay || today;
+  const isToday = day === today;
+  const count = Array.isArray(b) && S.ui.boardTotal ? ` · ${S.ui.boardTotal} ${S.ui.boardTotal === 1 ? 'player' : 'players'}` : '';
+  const pick = days ? `<span class="board-days">
+      <button class="mini ${isToday ? 'on' : ''}" data-act="board-day" data-day="today" aria-pressed="${isToday}">Today</button>
+      <button class="mini ${day === prevDailyKey(today) ? 'on' : ''}" data-act="board-day" data-day="prev" aria-pressed="${day === prevDailyKey(today)}">Yesterday</button>
+    </span>` : '';
+  const head = `<h3 class="board-head">Leaderboard · ${prettyDay(day)}${count} ${pick}<button class="mini" data-act="board-refresh">Refresh</button></h3>`;
   if (!b || b === 'loading') return `${head}<p class="muted">Loading…</p>`;
-  if (b === 'error') return `${head}<p class="muted">Couldn't load the leaderboard right now.</p>`;
-  if (!b.length) return `${head}<p class="muted">No one has finished today's Daily Moon yet. Be the first.</p>`;
-  const row = (r: (typeof b)[number], i: number) => `<tr class="${r.you ? 'you' : ''} ${r.won ? 'won' : ''}"><td>${i + 1}</td><td>${escHtml(r.name)}</td><td>${dailyReach(r)}</td><td>${fmt(r.paid)}</td><td>${fmt(r.bestTally)}</td></tr>`;
+  if (b === 'error') return `${head}<p class="muted">Couldn't reach the leaderboard right now. Your result is kept and sent when it can be.</p>`;
+  if (!b.length) return `${head}<p class="muted">${isToday ? `No one has finished today's Daily Moon yet. Be the first. A new one rises at ${nextDailyTime()}.` : 'No one finished this Daily Moon.'}</p>`;
+  const row = (r: (typeof b)[number], i: number) => `<tr class="${r.you ? 'you' : ''} ${r.won ? 'won' : ''}"><td>${r.rank ?? i + 1}</td><td>${escHtml(r.name)}${r.you && boardSource() === 'remote' ? ' <small class="muted">(you)</small>' : ''}</td><td>${dailyReach(r)}</td><td>${fmt(r.paid)}</td><td>${fmt(r.bestTally)}</td></tr>`;
   const top = b.slice(0, 10).map(row);
   const mine = b.findIndex((r) => r.you);
   if (mine >= 10) top.push(row(b[mine], mine));
-  return `${head}<div class="table-scroll"><table class="history board"><thead><tr><th>#</th><th>Player</th><th>Reached</th><th>Debt paid</th><th>Best Tally</th></tr></thead><tbody>${top.join('')}</tbody></table></div>`;
+  return `${head}<div class="table-scroll"><table class="history lb-table"><thead><tr><th>#</th><th>Player</th><th>Reached</th><th>Debt paid</th><th>Best Tally</th></tr></thead><tbody>${top.join('')}</tbody></table></div>`;
+}
+
+/** Your name on the server board, and whether your results are posted (the hosted page uses claude.ai names instead). */
+function boardMeHtml(): string {
+  if (boardSource() !== 'remote') return '';
+  const me = boardPlayer();
+  if (S.ui.nameEdit !== null) {
+    return `<div class="board-me editing">
+      <label for="boardName">Your name on the leaderboard</label>
+      <input id="boardName" maxlength="${NAME_MAX}" spellcheck="false" autocomplete="off" value="${escHtml(S.ui.nameEdit)}" />
+      <button class="btn mini-btn primary" data-act="board-name-save">Save</button>
+      <button class="btn mini-btn" data-act="board-name-cancel">Cancel</button>
+    </div>`;
+  }
+  return `<div class="board-me">
+    ${me.post
+      ? `<span>You appear as <b>${escHtml(me.name)}</b>.</span> <button class="btn mini-btn" data-act="board-name">Change name</button> <button class="btn mini-btn" data-act="board-post" data-on="0">Stop posting my results</button>`
+      : '<span>Your Daily Moon results are not posted to the leaderboard.</span> <button class="btn mini-btn" data-act="board-post" data-on="1">Post my results</button>'}
+  </div>`;
 }
 
 // ---------------------------------------------------------------- playtest inbox (owner only)
@@ -537,7 +575,7 @@ export function settingsModal(): string {
         ? 'This is a Closed Book run: Glim stays away until it ends, whichever you pick here.'
         : S.screen === 'game' && S.run?.mustBet
         ? 'This is an On the Hook run: Glim comes every Night until it ends, whichever you pick here.'
-        : 'On about half the Nights, Glim turns up with a side bet, and now and then the Toss before the Collector. Off: no offers, and no wager items in the market.', 'wagers', onOff, b(S.ui.wagers))}
+        : 'On some Nights, Glim turns up with a side bet, and now and then the Toss before the Collector. Off: no offers, and no wager items in the market.', 'wagers', onOff, b(S.ui.wagers))}
       ${setRow('Swap X / Y buttons', 'Controller: Y should Burn and X should Tally. Turn this on if yours are the other way round.', 'swapXY', onOff, b(S.ui.swapXY))}`,
     display: `${canFullscreen() && !isPhone() && !isHandheld() ? setRow('Fullscreen', 'Fill the screen.', 'fullscreen', onOff, b(S.ui.fullscreen)) : ''}
       ${!isPhone() ? setRow('Text size', 'Automatic grows text on big screens.', 'textSize', [['auto', 'Automatic'], ['normal', 'Standard'], ['large', 'Large']], S.ui.textSize) : ''}
@@ -572,6 +610,7 @@ export function pauseModal(): string {
       <button class="btn" data-act="help" data-from="pause">Rules</button>
       <button class="btn" data-act="settings" data-from="pause">Settings</button>
       ${inRun ? '<button class="btn" data-act="patterns">Patterns</button><button class="btn" data-act="bag">Your Bag</button>' : ''}
+      ${inRun && !S.run!.daily && runShareCode(S.run!) ? '<button class="btn" data-act="copy-seed">Copy seed code</button>' : ''}
       <button class="btn" data-act="menu">${inRun ? 'Main menu (your run is saved)' : 'Main menu'}</button>
       ${inApp ? '<button class="btn quit-btn" data-act="quit">Quit game</button>' : ''}
     </div>

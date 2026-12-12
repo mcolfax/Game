@@ -337,6 +337,25 @@ html.staged .screen.dawn {
 @keyframes rc-stamp { from { transform: rotate(-12deg) scale(2.4); opacity: 0; } to { transform: rotate(-12deg) scale(1); opacity: 1; } }
 .rw-done .tally .tr, .rw-done .rw-stamp, .rw-done .rc-stamp { animation: none; }
 @media (prefers-reduced-motion: reduce) { .tally .tr, .rw-stamp, .rc-stamp { animation: none; } }
+/* On the stage the payout's widths follow its text (520px and 380px at 16px text). The stage sets the text size from the
+   window (the compact stage's is up to a third bigger), and fixed widths then wrapped receipt lines such as "Interest
+   ($1 per $5, max 5)" onto two rows. Should a long receipt still not fit, the stage's text fit steps the payout's text
+   down a little (fitText in ui/stage.ts) before the sheet may scroll. */
+html.staged .sheet.reward { width: min(100%, 32.5rem); max-width: none; }
+html.staged .receipt { width: min(100%, 23.75rem); }
+/* The compact stage can be as short as 640px, so the Collector's sheet goes side by side: who was sent home on the left,
+   the receipt and its button on the right. Stacked, a receipt of five lines or more ran past the bottom of a windowed
+   Mac app and the sheet scrolled. */
+html.stage-small .sheet.rw-collector {
+  display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 23.75rem); grid-template-rows: minmax(0, 1fr) auto;
+  column-gap: 1.75rem; align-items: center; width: min(100%, 47rem);
+}
+html.stage-small .sheet.rw-collector .rw-story { grid-row: 1 / 3; min-width: 0; }
+html.stage-small .sheet.rw-collector .receipt { grid-column: 2; width: 100%; margin: 0; align-self: end; }
+html.stage-small .sheet.rw-collector > .btn { grid-column: 2; }
+/* Glim's face flies into a won wager's line: over the receipt's column, not the middle of the sheet. (It is placed in
+   the window, the sheet being unpositioned: half the sheet's width, less the padding and half the receipt.) */
+html.stage-small .sheet.rw-collector .wg-ghost { margin-left: calc(11.625rem - 24px - 75px); }
 html.staged .sheet.rw-collector { --rw-pic: clamp(88px, calc(var(--sh) * .16), 168px); }
 html.staged .sheet.rw-collector .rw-say, html.staged .sheet.rw-collector .rw-lift { margin-bottom: 6px; }
 html.stage-small .sheet.rw-collector h2 { font-size: 1.35rem; margin: 2px 0; }
@@ -939,7 +958,6 @@ html.stage-small .ml-night { gap: 2px; }
 /* On a Collector's compact sheet the eyebrow already gives the Night, so the dots go without their line of text. */
 html.stage-small .moon-ledger.no-moon { margin: 0 0 4px; }
 html.stage-small .moon-ledger.no-moon .ml-text { display: none; }
-html.stage-small .sheet.rw-collector .rw-pic .collector-art.ca-lg { width: 56px; height: 56px; }
 .moon-art.end-phase { width: 140px; height: 140px; }
 .side-card { padding: 10px 12px; border-radius: 12px; background: var(--bg2); border: 1px solid var(--line); text-align: left; }
 .side-card h4 { margin: 0 0 6px; font-size: 0.95rem; display: flex; justify-content: space-between; align-items: baseline; }
@@ -1001,7 +1019,13 @@ html.stage-small .sheet.rw-collector .rw-pic .collector-art.ca-lg { width: 56px;
 .debt.locked { opacity: 0.4; cursor: not-allowed; }
 .debt-rules { display: flex; flex-wrap: wrap; gap: 4px 16px; margin-top: 10px; color: var(--muted); font-size: 0.88rem; }
 .setup-go { display: flex; gap: 10px; justify-content: flex-end; align-items: center; margin-top: 24px; flex-wrap: wrap; }
-.setup-go input { background: var(--bg2); border: 1px solid var(--line); border-radius: 10px; color: var(--ink); padding: 12px; font-family: var(--mono); width: 180px; text-transform: uppercase; }
+.setup-go input { background: var(--bg2); border: 1px solid var(--line); border-radius: 10px; color: var(--ink); padding: 12px; font-family: var(--mono); width: 230px; text-transform: uppercase; }
+/* What the typed seed or share code will play (seed-share.ts). */
+.seed-hint { margin: 6px 0 0; min-height: 1.3em; text-align: right; color: var(--muted); font-size: 0.82rem; }
+.seed-hint .ok { color: var(--chips); }
+.seed-hint .warn { color: var(--gold); }
+.seed-cell { display: inline-flex; align-items: center; gap: 6px; flex-wrap: wrap; justify-content: flex-end; }
+.seed-code { font-family: var(--mono); user-select: all; -webkit-user-select: all; overflow-wrap: anywhere; }
 
 .lessons { list-style: none; padding: 0; display: flex; flex-direction: column; gap: 10px; }
 .lesson { display: grid; grid-template-columns: 44px 1fr auto; gap: 14px; align-items: center; background: var(--panel); border: 1px solid var(--line); border-radius: 14px; padding: 12px 14px; }
@@ -1734,8 +1758,14 @@ body:has(.screen.play) { background: transparent; }
 
 /* ---- Daily Moon leaderboard */
 .board-head { display: flex; align-items: center; gap: 10px; font-size: 1rem; margin: 10px 0 6px; }
-table.board tr.you td { background: color-mix(in srgb, var(--gold) 14%, transparent); font-weight: 700; }
-table.board td:first-child { font-family: var(--mono); color: var(--muted); width: 2.5em; }
+table.lb-table tr.you td { background: color-mix(in srgb, var(--gold) 14%, transparent); font-weight: 700; }
+table.lb-table td:first-child { font-family: var(--mono); color: var(--muted); width: 2.5em; }
+.board-head .board-days { display: inline-flex; gap: 4px; margin-left: auto; }
+.board-head .mini.on { border-color: var(--gold); color: var(--gold2); }
+/* Your name on the server board (leaderboard.ts). */
+.board-me { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-top: 10px; color: var(--muted); font-size: 0.85rem; }
+.board-me b { color: var(--ink); }
+.board-me input { background: var(--bg2); border: 1px solid var(--line); border-radius: 8px; color: var(--ink); padding: 6px 8px; font: inherit; font-size: 0.9rem; width: 14em; }
 .daily-end .daily-board { width: 100%; text-align: left; margin-top: 8px; }
 
 /* ---------- Collector portraits (pixel art; symbols remain the fallback) ---------- */
@@ -2781,7 +2811,6 @@ html.stage-small .panel.left .ledger-gain.huge { color: #fff1c9; text-shadow: 0 
 .toss .ts-pass { flex: 1; color: #c9c2e0; }
 .toss .ts-back { min-width: 320px; margin-top: 6px; display: inline-flex; align-items: center; justify-content: center; gap: 10px; }
 .toss .btn kbd { font-family: var(--mono); font-size: 0.7rem; font-weight: 500; border: 1px solid currentColor; padding: 1px 5px; opacity: 0.75; line-height: 1.3; }
-.toss .ts-foot { margin: 0; font-family: var(--mono); font-size: 0.7rem; letter-spacing: 0.08em; text-transform: uppercase; color: var(--muted); }
 /* While the coin is in the air, the whole window skips to the end. */
 .toss .ts-skipper { position: fixed; inset: 0; z-index: 9; cursor: pointer; }
 .toss.ts-offer .ts-result, .toss.ts-flip .ts-offer { pointer-events: none; }

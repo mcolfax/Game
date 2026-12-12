@@ -368,6 +368,10 @@ export const TRINKETS: TrinketDef[] = [
     id: 'peeking_glass', name: 'Peeking Glass', glyph: '⌕', rarity: 'common', cost: 4,
     desc: 'Glim’s wagers before the deal are offered with your hand face up.',
   },
+  {
+    id: 'calling_card', name: 'Calling Card', glyph: '✉', rarity: 'uncommon', cost: 5,
+    desc: 'Glim turns up on more Nights.',
+  },
 ];
 
 export const TRINKET_BY_ID: Record<string, TrinketDef> = Object.fromEntries(TRINKETS.map((t) => [t.id, t]));

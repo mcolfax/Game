@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { CHALLENGES } from '../src/game/challenges';
 import { newRun, place, rollShop, collectReward, computeReward, interestCap, startHour, titheFor, baseTithe, applyTally, NIGHTS } from '../src/game/run';
 import { scoreTally } from '../src/game/scoring';
-import { fortuneSlots, randomFortune } from '../src/game/fortunes';
+import { FORTUNE_BY_ID, fortuneSlots, randomFortune } from '../src/game/fortunes';
 import { defaultProfile, recordRunEnd } from '../src/game/profile';
 import { OVER_NIGHT, WAGER_BY_ID, mustTake, passWager, takeWager, wagerAsking, wagerNow, wagerOnOffer, wagerRoundOk, wagerTaken } from '../src/game/wagers';
 import { flipToss, passToss, tossOnOffer, tossRolls } from '../src/game/toss';
@@ -276,6 +276,18 @@ describe('On the Hook', () => {
     }
     expect([...kit].filter(isKit).length).toBeGreaterThan(0);
     expect(favour).toBeGreaterThan(0);
+  });
+
+  it("the Bookie's Whistle works with Settings off (a plain run with wagers off blocks it)", () => {
+    const whistle = FORTUNE_BY_ID.bookies_whistle;
+    const r = hook('OHW');
+    expect(whistle.blocked!(r)).toBe(false);
+    expect(whistle.use(r, [])).toBeTruthy();
+    expect(r.wager!.owe).toBe(1);
+    const plain = newRun({ seedText: 'OHW', debt: 1, satchelId: 'plain' });
+    plain.wagersOff = true;
+    expect(whistle.blocked!(plain)).toBeTruthy();
+    expect(whistle.use(plain, [])).toBe(false);
   });
 });
 

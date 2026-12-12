@@ -1,7 +1,7 @@
 {
   "$schema": "../node_modules/@tauri-apps/cli/config.schema.json",
   "productName": "Debt to the Moon",
-  "version": "0.15.0",
+  "version": "0.15.2",
   "identifier": "com.debttothemoon.game",
   "build": {
     "frontendDist": "../dist",

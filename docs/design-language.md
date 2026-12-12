@@ -1,6 +1,6 @@
 # Debt to the Moon: Design Language (one page)
 
-Status: v2, last brought in line with **v0.9.29** (2026-12-05). The live release is v0.15.0, and the releases since then reworked the Tally's effects and the payout sheet, so the gaps in section 8 need a fresh look.
+Status: v2, last brought in line with **v0.9.29** (2026-12-05). The live release is v0.15.2, and the releases since then reworked the Tally's effects and the payout sheet, so the gaps in section 8 need a fresh look.
 The art section of DESIGN.md summarises this page, and `art/market-style.md` now points here (its old glossy-painted pilot did not ship).
 
 ## 1. Principle
@@ -54,6 +54,10 @@ Rule: at most **one gold element and one red element per screen region** pulls t
 ## 6. Voice
 Wry folk tale. The Moon is a sleepy creditor; Collectors are odd market characters. Short sentences,
 concrete nouns, one joke per line at most. Rules text is plain and exact: it never uses the joke voice.
+Player text says what a thing does, costs and pays, never how the game schedules it: no "at most twice a run", "never on
+Night 1", "from Night 2" or base chances for when Glim, the Toss or a Collector turns up. An item that changes how often
+something comes says so loosely ("Glim turns up on more Nights"); the exact rules live in DESIGN.md. An item's own odds
+("1 in 4 chance for ×2 Mult") are what it does, and stay.
 
 ## 7. Per-screen checklist (before a screen is called done)
 1. Uses only roles from section 3 and tokens from section 4.

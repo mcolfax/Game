@@ -65,7 +65,7 @@ export const CHARTERS: CharterDef[] = [
     { id: 'wholesaler', name: 'Wholesaler', glyph: '⊠', desc: '+1 booster pack stall in the Night Market.', apply: (m) => { m.packStalls++; } },
   ),
   ...pair(
-    { id: 'gilded_lens', name: 'Gilded Lens', glyph: '◈', desc: 'Editions (Foil, Holo, Gold…) show up twice as often.', apply: (m) => { m.editionBoost *= 2; } },
+    { id: 'gilded_lens', name: 'Gilded Lens', glyph: '◈', desc: 'Editions (Gilt, Lacquered, Moonlit…) show up twice as often.', apply: (m) => { m.editionBoost *= 2; } },
     { id: 'prism', name: 'Prism', glyph: '⬙', desc: 'Editions show up twice as often again.', apply: (m) => { m.editionBoost *= 2; } },
   ),
   ...pair(
@@ -78,7 +78,7 @@ export const CHARTERS: CharterDef[] = [
   ),
   // Glim's kit (kit.ts): offered once a wager has been won, and only while Glim's offers are on.
   ...pair(
-    { id: 'glims_book', name: "Glim's Book", glyph: '✎', desc: 'Glim posts a wager every Night from Night 2, not about half of them.', apply: (m) => { m.glimNightly++; } },
+    { id: 'glims_book', name: "Glim's Book", glyph: '✎', desc: 'From the next Night on, Glim posts a wager every Night, not just some of them.', apply: (m) => { m.glimNightly++; } },
     { id: 'glims_favour', name: "Glim's Favour", glyph: '✧', desc: "Glim's wagers pay double when you win them.", apply: (m) => { m.wagerPayMult *= 2; } },
   ),
 ];

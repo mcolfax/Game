@@ -35,6 +35,8 @@ import { ledgerSummary, dailyReach, prettyDay, boardHtml as dailyBoardHtml, paus
 import { touchUI } from './input';
 import { playtestMode } from './playtest';
 import { esc } from './components';
+import { runShareCode } from '../game/share';
+import { boardAvailable } from './leaderboard';
 
 function rackHtml(r: RunState, inShop: boolean): string {
   const boss = activeBoss(r);
@@ -324,7 +326,7 @@ function runInfoCard(r: RunState): string {
     ${r.challenge ? `<div><span>Challenge</span><b data-tip="challenge:${r.challenge}">${CHALLENGE_BY_ID[r.challenge]?.name ?? ''}</b></div>` : ''}
     <div><span>Satchel</span><b>${sat.name}</b></div>
     <div title="${esc2(DEBTS[r.debt - 1].desc)}"><span>Debt</span><b>${r.debt}</b></div>
-    <div><span>Seed</span><b class="mono">${r.daily ? `<span class="daily-tag">Daily · ${prettyDay(r.daily)}</span>` : r.seedText}</b></div>
+    <div><span>Seed</span><b class="mono">${r.daily ? `<span class="daily-tag">Daily · ${prettyDay(r.daily)}</span>` : esc(r.seedText)}</b></div>
     ${r.charters.length ? `<div><span>Charters</span><b class="charter-row">${charterChips(r.charters)}</b></div>` : ''}
     ${r.tags.length ? `<div><span>Tags waiting</span><b class="charter-row">${tagChips(r.tags)}</b></div>` : ''}
   </section>`;
@@ -501,12 +503,14 @@ function rewardOverlay(r: RunState): string {
   const ticket = `${String(r.night).padStart(2, '0')}${r.hour + 1}${String(r.stats.tallies % 100).padStart(2, '0')}`;
   const exit = boss ? { ...collectorExit(boss.id), say: collectorSaysFor(r, boss.id) } : null;
   return `<div class="overlay"><div class="sheet reward ${boss ? 'rw-collector' : ''} ${done ? 'rw-done' : ''}" data-key="${key}" data-el="${Math.round(elapsed)}" style="--el:${Math.round(elapsed)}ms">
-    ${boss ? `<div class="rw-eyebrow">Night ${r.night} of ${NIGHTS} · Collector paid</div>
+    ${boss ? `<div class="rw-story">
+      <div class="rw-eyebrow">Night ${r.night} of ${NIGHTS} · Collector paid</div>
       <div class="rw-pic">${collectorPic(boss.id, `<span class="rw-glyph">${g(boss.glyph)}</span>`, 'lg')}<span class="rw-stamp" style="--at:350ms">SENT HOME</span></div>
       <h2>${boss.name}</h2>
       <p class="rw-say">“${exit!.say}”</p>
       <p class="rw-lift"><b>Their rule, lifted:</b> ${exit!.lifted}</p>
-      ${moonLedger(r, false)}`
+      ${moonLedger(r, false)}
+    </div>`
       : reck ? `${moonBubble(r)}<h2>${RECKONING_NAMES[r.hour]} Settled</h2>`
       : `${r.tutorial ? '' : moonLedger(r)}<h2>${HOUR_NAMES[r.hour]} Settled</h2>`}
     <div class="receipt" style="--stamp:${stampAt}ms">
@@ -895,7 +899,7 @@ function finalBagHtml(r: RunState): string {
 function dailyEndHtml(r: RunState): string {
   const best = S.profile.daily?.[r.daily!];
   return `<div class="daily-end ${r.dailyNewBest ? 'new' : ''}">
-    <b>Daily Moon · ${prettyDay(r.daily!)}</b>
+    <b>Daily Moon · ${prettyDay(r.daily!)}${boardAvailable() ? ' <button class="mini" data-act="daily-board">Leaderboard</button>' : ''}</b>
     <span>${r.dailyNewBest ? 'New personal best for today!' : best ? `Today's best: ${dailyReach(best)} · ${fmt(best.paid)} debt paid` : ''}</span>
     ${best ? `<small>${best.attempts} ${best.attempts === 1 ? 'try' : 'tries'} today · Retry plays today's seed again</small>` : ''}
     ${S.ui.boardDay === r.daily ? `<div class="daily-board">${dailyBoardHtml()}</div>` : ''}
@@ -1031,10 +1035,18 @@ export function runDetailsHtml(r: RunState): string {
           <li><span>Satchel · Debt</span><b>${sat.name} · ${r.debt}</b></li>
           <li><span>Tallies · Fortunes used</span><b>${r.stats.tallies} · ${r.stats.fortunesUsed}</b></li>
           <li><span>Most lines in one Tally</span><b>${r.stats.bestLines}</b></li>
-          <li><span>Seed</span><b>${r.seedText}</b></li>
+          <li>${seedRow(r)}</li>
         </ul>
       </div>
       ${finalBagHtml(r)}`;
+}
+
+/** The run's seed, with its share code and a Copy button where the run can be shared. */
+function seedRow(r: RunState): string {
+  if (r.daily) return `<span>Seed</span><b>Daily Moon · ${prettyDay(r.daily)}</b>`;
+  const code = runShareCode(r);
+  if (!code) return `<span>Seed</span><b>${esc(r.seedText)}</b>`;
+  return `<span>Seed code</span><b class="seed-cell"><code class="seed-code" title="Seed ${esc(r.seedText)}, with this run's Satchel, Debt and collection">${esc(code)}</code> <button class="mini" data-act="copy-seed" data-code="${esc(code)}">Copy</button></b>`;
 }
 
 /** Eight small moons: the nights paid in full, the night the run fell on (red), and those never reached. */

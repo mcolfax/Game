@@ -7,7 +7,7 @@ import { PATTERN_ORDER } from './patterns';
 import { SPIRITS, SPIRIT_BY_ID } from './spirits';
 import { TRINKET_BY_ID } from './trinkets';
 import { SEALS } from './seals';
-import { offerable } from './kit';
+import { glimAway, offerable } from './kit';
 
 export interface FortuneDef {
   id: string;
@@ -168,6 +168,17 @@ export const FORTUNES: FortuneDef[] = [
       if (!c || c.marked || c.item) return false;
       c.marked = true;
       return 'Glim’s wager is marked: it pays double';
+    },
+  },
+  {
+    id: 'bookies_whistle', name: 'Bookie’s Whistle', glyph: '♪', group: 'Omen',
+    desc: 'Whistle for Glim: he pays you an extra visit on a coming Night.',
+    blocked: (run) => (glimAway(run) ? 'Glim’s wagers are off' : (run.wager?.owe ?? 0) >= 2 ? 'Glim is already on his way' : false),
+    use: (run) => {
+      if (glimAway(run) || (run.wager?.owe ?? 0) >= 2) return false; // (checked here too: the market skips `blocked`; glimAway: On the Hook ignores Settings)
+      const w = (run.wager ??= { cur: null, tithe: {} });
+      w.owe = (w.owe ?? 0) + 1;
+      return 'Glim heard you: he will make an extra visit';
     },
   },
 ];

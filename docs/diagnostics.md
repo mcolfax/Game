@@ -32,7 +32,7 @@ No names, no typed text: only ids, screens and timings.
   nothing to redeclare). The owner also sees a one-line summary in **Records → Playtest inbox**.
 - **Desktop app (Mac, Windows, Steam Deck):** records go to the developer's Supabase project `debt-to-the-moon`
   (ref `nkcsamdyftkpkyatovbr`), table `public.diagnostics` (`kind, fp, version, app, session, n, at_ms, rec jsonb, received_at`).
-  The shipped publishable key can only INSERT (row-level security, no read, no update); only the developer's login reads.
+  The shipped publishable key (`src/ui/supabase.ts`) can only INSERT here (row-level security, no read, no update); only the developer's login reads. The same key also calls the Daily Moon leaderboard's functions ([leaderboard.md](leaderboard.md)), and nothing else.
   Players can turn it off in Settings → Sound & play → *Send crash reports* (on by default). Code: `src/ui/diag-remote.ts`;
   the app's CSP allows only that host (`src-tauri/tauri.conf.json`). Needs a new desktop release to take effect.
   Size: the table refuses a `rec` over 24,000 bytes as stored (checked before compression) and caps each text column, so the

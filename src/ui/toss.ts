@@ -147,7 +147,6 @@ export function tossOverlay(r: RunState): string {
             ? '<span class="ts-hooked">On the Hook<small>the coin must be flipped</small></span>'
             : `<button class="btn big ts-pass" data-act="toss-pass" ${flip ? 'tabindex="-1" disabled' : ''}>Not tonight ${kbd('Esc')}</button>`}
         </div>
-        <p class="ts-foot">At most twice a run · never on Night 1 or the last Night</p>
       </div>
       ${flip ? `<div class="ts-result" ${flying ? 'aria-hidden="true"' : ''}>
         <div class="ts-eyebrow ${heads ? 'win' : 'lose'}">${coinImg(face, 'ts-ico')}The Toss · ${face}</div>
