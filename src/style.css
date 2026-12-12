@@ -3376,3 +3376,16 @@ html.stage-small .wg-card .wg-keep { font-size: 1.2rem; }
 /* Collection: an Evolution whose halves you have owned shows as a silhouette. */
 .evo-shadow .art-icon { filter: brightness(0) opacity(.75); }
 .evo-recipe { color: var(--muted, #b0aacb); font-size: 13px; }
+
+/* The Tally card (ui/tally-card.ts): a slip that prints out of a slot. */
+.tcard-fx { position: fixed; inset: 0; z-index: 90; display: grid; place-items: center; background: rgba(8, 6, 18, 0.86); }
+.tcard-box { display: grid; justify-items: center; gap: 12px; }
+.tcard-slot { width: min(380px, 80vw); height: 12px; background: #06040e; border-radius: 6px; box-shadow: 0 2px 0 #3b3466; position: relative; z-index: 2; }
+.tcard-feed { margin-top: -10px; overflow: hidden; padding: 0 10px 14px; }
+.tcard-img { display: block; height: min(64vh, 540px); width: auto; aspect-ratio: 1080 / 1350; filter: drop-shadow(0 6px 10px #000a); }
+.tcard-actions { display: flex; gap: 8px; flex-wrap: wrap; justify-content: center; }
+.tcard-note { margin: 0; min-height: 1.3em; font: 600 13px/1.3 var(--mono); color: var(--muted, #b0aacb); }
+.bt-card-btn { margin-left: 8px; font-size: 12px; padding: 2px 8px; }
+.top-tallies td.num { font-family: var(--mono); text-align: right; }
+.top-tallies table { border-collapse: collapse; }
+.top-tallies th, .top-tallies td { padding: 4px 14px 4px 0; text-align: left; }

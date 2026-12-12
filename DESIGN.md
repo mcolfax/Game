@@ -800,6 +800,18 @@ Challenges are fixed-rule runs, like Balatro's challenge decks. Each one bends o
 
 `scripts/challenge-probe.ts` compares the bot's win rate on each challenge with a plain Debt 1 run. The aim is that each challenge is about as hard as a plain run or a little harder, while feeling different.
 
+## The Tally card (v0.16)
+"A number worth posting": the profile keeps the five biggest single Tallies across all runs (`topTallies`, with each
+one's Loom, lines, seed, Debt and Satchel; practice and tutorial runs are not kept). Records' Overview lists them, each
+with **Print card**, and the end-of-run screen's Best Tally has the same button. The card is a 1080 × 1350 PNG, sized
+for a post: a torn ivory slip with the seed and Debt, the Loom with its scoring lines struck through in gold, the
+patterns made, and the number in red (`src/ui/tally-card.ts`). It prints out of a slot in nine steps with a receipt
+clack each, settles at a tilt with the register's ca-ching, and offers Save image, Copy (where the clipboard takes
+images) and Share (where the system share sheet takes files).
+
+Not built yet: the weekly seeded Endless board for the best single Tally. It needs new server functions next to the
+Daily Moon's (`docs/leaderboard.sql`) and a store on the hosted page.
+
 ## Achievements (v0.7)
 
 42 achievements: 37 in five groups, plus four secret ones for beating the Moon and Hidden in the Weave (make a secret Loom pattern; see [Secret Loom patterns](#secret-loom-patterns)) (see [The Reckoning](#the-reckoning-v010)). The five groups: **Progress** (first Tally, surviving Nights, wins on Debt 3, 6 and 8, Endless, 5 satchels, 7 Daily Moons, all Training lessons, a Challenge win, all six Challenges, skipping 3 rounds in a run), **Scoring** (10k / 100k / 1M Tallies, all 8 lines, Echoes, Overpaid, paying a Collector on the first or last Tally), **Building** (5 spirits, a legendary, level 3 spirits, full trinket rack, level 5 patterns, 10 Fortunes, all 4 seals, $50, 5 Charters, small and large bags), **Collectors** (meet every Collector, beat all three finales) and **Collection** (see every Spirit Tile). They are checked after every Tally and at run end, stored in the profile, and shown in the Collection's Achievements tab. Each maps one-to-one to a future Steam achievement.

@@ -890,7 +890,7 @@ function bestTallyHtml(b: BestTally): string {
   const rest = Math.abs(restC) > 0.05 || Math.abs(restM) > 0.05
     ? `<tr class="rest"><td colspan="2">Held spirits, trinkets & ×Mult</td><td class="c">${restC >= 0 ? '+' : ''}${num(restC)}</td><td class="m">${restM >= 0 ? '+' : ''}${num(restM)}</td></tr>` : '';
   return `<section class="best-tally">
-    <h3>Best Tally · ${fmt(b.total)} <small>Night ${b.night} · ${HOUR_NAMES[b.hour]}</small></h3>
+    <h3>Best Tally · ${fmt(b.total)} <small>Night ${b.night} · ${HOUR_NAMES[b.hour]}</small><button class="btn bt-card-btn" data-act="tally-card" data-i="run">Print card</button></h3>
     <div class="bt-body">
       <div class="mini-loom">${b.cells.map((t) => (t ? tileHtml(t, { cls: 'bt-tile' }) : '<div class="mini-empty"></div>')).join('')}</div>
       <table class="bt-lines"><tr><th>Line</th><th>Pattern</th><th>Chips</th><th>Mult</th></tr>${rows}${rest}

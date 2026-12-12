@@ -1,6 +1,6 @@
 // Persistent player profile (unlocks, collection, history) and run save/resume.
 // Everything is wrapped so the game still works when storage is unavailable.
-import type { RunState } from './types';
+import type { BestTally, RunState } from './types';
 import { BOSS_BY_ID } from './bosses';
 import { betterDaily, dailyResult, type DailyResult } from './daily';
 import { runShareCode } from './share';
@@ -55,6 +55,8 @@ export interface Profile {
   /** Permanent unlock keys, e.g. "satchel:tide" or "spirit:kirin". */
   unlocks: string[];
   bestTally: number;
+  /** The five biggest single Tallies across all runs, each with its Loom, for Records and the Tally card. */
+  topTallies?: TallyRecord[];
   onboarded: boolean; // saw the first-launch welcome
   lessonsDone: string[];
   hintsSeen: string[];
@@ -184,8 +186,32 @@ export function noteProgress(p: Profile, run: RunState): UnlockNote[] {
 }
 
 /** Returns everything newly unlocked by this result. */
+/** A best Tally kept in the profile: the Tally, and which run it came from. */
+export interface TallyRecord extends BestTally {
+  seed: string; debt: number; satchelId: string; date: string;
+  daily?: boolean; endless?: boolean; won?: boolean;
+}
+export const TOP_TALLIES = 5;
+
+/** Keep the run's best Tally if it is among the profile's five biggest. Returns its place (0-4), or -1. */
+export function keepTopTally(p: Profile, run: RunState): number {
+  const b = run.stats.best;
+  if (!b || run.tutorial || run.practice) return -1;
+  const list = (p.topTallies ??= []);
+  if (list.some((t) => t.seed === run.seedText && t.total === b.total)) return list.findIndex((t) => t.seed === run.seedText && t.total === b.total);
+  const rec: TallyRecord = {
+    ...b, seed: run.seedText, debt: run.debt, satchelId: run.satchelId, date: new Date().toISOString().slice(0, 10),
+    daily: !!run.daily || undefined, endless: !!run.endless || undefined, won: run.phase === 'victory' || undefined,
+  };
+  list.push(rec);
+  list.sort((a, c) => c.total - a.total);
+  list.length = Math.min(list.length, TOP_TALLIES);
+  return list.indexOf(rec);
+}
+
 export function recordRunEnd(p: Profile, run: RunState): UnlockNote[] {
   const beforeDebt = p.maxDebt;
+  keepTopTally(p, run);
   if (run.endless) {
     // The win was recorded at victory; an endless run only extends that entry.
     p.furthestNight = Math.max(p.furthestNight, run.night);

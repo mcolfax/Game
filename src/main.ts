@@ -42,6 +42,7 @@ import { rackFx } from './ui/rack-fx';
 import { luckyFx, ironFx, rootFx } from './ui/tile-fx';
 import { evolveFx } from './ui/evolve-fx';
 import { artIcon } from './ui/art';
+import { showTallyCard } from './ui/tally-card';
 import { halfHeld } from './game/evolutions';
 import { sfx, setMuted, preloadMusic, startMusic, ensureAudio, stopMusic, setMood, duckMusic, musicState, soundTest } from './ui/audio';
 import { scaleSet, scaleStrain, scaleBreak } from './ui/icons';
@@ -1487,6 +1488,13 @@ function act(name: string, el: HTMLElement, e: Event) {
     case 'training': leaveLesson(); go('training'); break;
     case 'collection': S.ui.collectionTab = 'unlocks'; S.ui.collectionPage = 0; S.ui.collectionPick = null; go('collection'); break;
     case 'records': go('records'); break;
+    case 'tally-card': {
+      // The run's own best Tally, or one of the five kept in Records.
+      const r = S.run, i = el.dataset.i;
+      const rec = i === 'run' ? (r?.stats.best ? { ...r.stats.best, seed: r.seedText, debt: r.debt, satchelId: r.satchelId, date: new Date().toISOString().slice(0, 10), daily: !!r.daily } : null) : S.profile.topTallies?.[Number(i)];
+      if (rec) void showTallyCard(rec);
+      break;
+    }
     case 'challenges': leaveLesson(); go('challenges'); break;
     case 'start-challenge': {
       const saved = loadRun();

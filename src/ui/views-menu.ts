@@ -287,6 +287,14 @@ const wonSub = (label: string, won = 0) => (won ? `${label} · ☾︎ ${won}` : 
 const mysteryDetail = (label: string, hint = 'Not yet found. Come across it in a run to add it here.') =>
   `<div class="info mystery-info"><div class="info-head"><span class="info-glyph">?</span><div><b>???</b><small>${label}</small></div></div><p>${hint}</p></div>`;
 
+/** Records: the five biggest Tallies, each with a button that prints its card (ui/tally-card.ts). */
+function topTalliesHtml(p: Profile): string {
+  const list = p.topTallies ?? [];
+  if (!list.length) return '';
+  const rows = list.map((t, i) => `<tr><td>${i + 1}</td><td class="num">${fmt(t.total)}</td><td>Night ${t.night}</td><td>${t.daily ? 'Daily Moon' : `Debt ${t.debt}`}</td><td>${t.date}</td><td><button class="btn bt-card-btn" data-act="tally-card" data-i="${i}">Print card</button></td></tr>`).join('');
+  return `<section class="top-tallies"><h3>Biggest Tallies</h3><table class="rec-table"><tr><th>#</th><th>Tally</th><th>When</th><th>Run</th><th>Date</th><th></th></tr>${rows}</table></section>`;
+}
+
 function collectionEntries(tab: CollectionTab, p: Profile): BinderEntry[] {
   const demoTile = (cls: string, seal = '') => `<div class="tile suit-moon ${cls}"><span class="rank">5</span><span class="glyph">${suitInked('moon')}</span>${seal ? sealMark(seal as Seal) : ''}</div>`;
   if (tab === 'spirits') {
@@ -453,6 +461,7 @@ export function recordsView(): string {
         <div><label>Highest Debt won</label><b>${p.maxDebtWon || '—'}</b></div><div><label>Lessons</label><b>${p.lessonsDone.length}/${LESSONS.length}</b></div>
         <div><label>Achievements</label><b>${(p.achievements ?? []).length}/${ACHIEVEMENTS.length}</b></div>
       </div>
+      ${topTalliesHtml(p)}
       <section class="rec-ledger"><h3>The Moon's ledger</h3>${S.profile.reckoningWon ? '<div class="stamp-paid">PAID IN FULL</div>' : ''}${ledgerHtml()}<p class="muted">${ledgerNote()}</p></section>
       ${isPlaytestOwner() ? '<p><button class="btn" data-act="inbox">Playtest inbox</button></p>' : ''}
       <div class="danger">${S.ui.confirmReset
