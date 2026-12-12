@@ -94,7 +94,7 @@ tile placement where one tile can count toward up to four scoring lines at once.
 - **Glim, redrawn** as a gambler on tilt in four moods, with 146 new quips, a portrait you can poke and a 13-beat story across runs. Wilbur's portraits are redrawn as chunky pixel art to match the Moon and Glim.
 - **More lines for everyone:** 158 more for Wilbur (with a word about Glim's wagers and the Toss), 177 more for the Moon (she remembers past Reckonings), and 196 more parting lines for the Collectors (who notice when they were paid on the last Tally or twice over). Lines cycle through saved shuffle bags, so every line in a pool plays before any repeats.
 
-**v0.15 adds** (the live release is **v0.15.2**, 2026-12-12):
+**v0.15 adds** (the live release is **v0.15.3**, 2026-12-12):
 - **Six more of Glim's wagers:** **Let It Ride** (on the Tally that pays the round, play the spare Tally for three-quarters of the debt), **Second Wind** (a Tally bought on credit when the last one leaves the round unpaid), **Over the Line** (from Night 4, finish the round at three times its debt) and **Top That** (beat the big Tally you just played).
 - **Stake wagers:** **Spirit's Due** puts up a Spirit Tile, and a win levels it up as if a twin had merged in. **Trade Up** puts up a trinket on clearing the round with your first Tally, and a win swaps it for a better one. Lose either and Glim pockets the item.
 - **Glim's kit:** seven wager items unlock the first time you win a wager: Notched Stick, Hand Warmer, Peeking Glass, The Slip Runner, Marked Coin, and the Charters Glim's Book and Glim's Favour.
@@ -103,6 +103,7 @@ tile placement where one tile can count toward up to four scoring lines at once.
 - **v0.15.1, the Daily Moon for everyone:** the Daily follows the UTC day (and the server's clock where it can reach it), so every player on every device gets the same seed at the same moment, and the menu says when the next one rises. The desktop app now has a shared **Daily Moon leaderboard** on Records and the Daily's end screen: ranks, Today and Yesterday, a random name you can change, and a switch to stop posting. A result made offline is sent later.
 - **v0.15.1, share codes:** a run's code (`K7P2QXM-AABAUN`) carries its seed with its Satchel, Debt, Challenge and unlocks, so a friend who pastes it into New Run plays the same run. Copy one from Run details, the pause menu or Records › Recent runs.
 - **v0.15.2, the payout fits the window:** in a windowed Mac app the payout sheet no longer scrolls: receipt lines stay on one row, and on the compact stage the Collector's sheet sits beside its receipt. The Toss offer drops its line of rules, and Glim's Book, the Calling Card and the Bookie's Whistle say what they do without the rules for when Glim comes.
+- **v0.15.3, two challenges about Glim:** **Closed Book** (Glim never turns up: no wagers, no Toss and none of his kit) and **On the Hook** (start with Glim's Book; every wager he posts must be taken and every Toss flipped, with no Pass and no "Not tonight"). The Challenges screen fits all eight without scrolling, and On the Hook, Spirits Only and Closed Book have new icons.
 
 The full design doc is in **[DESIGN.md](DESIGN.md)**.
 
