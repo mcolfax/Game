@@ -16,11 +16,19 @@
 // Lose either and Glim keeps the item, taking it when the round is paid. They pay no money and cost no tithe.
 //
 // The rules every wager keeps (the wager canvas, "true whatever you pick"):
-// - Glim turns up on about half the Nights from Night 2 (GLIM_NIGHTS), and posts one wager that Night, on Dusk or
-//   Midnight: an occasion, not a pop-up every round. None on the Collector's round, and none in a tutorial, a practice
-//   fight or the Reckoning. Whether Glim comes, the round and the kind come from the seed, on their own streams, so a
-//   wager never shifts the bag, the shop or the Collector, and reloading never changes it. Glim's Book (a Charter)
-//   brings Glim every Night.
+// - Glim's Nights are random, with a memory (glimVisits). Each Night rolls his chance, GLIM_NIGHTS less a little for
+//   each time he was seen before (a visit or his Toss), fading over the Nights since (glimChance), so he seldom
+//   comes back straight away, though now and then he comes every Night. The run is cut into chunks (glimChunk:
+//   Nights 2-3, 4-5, 6 on, then threes in Endless), and a chunk where he never came up still gets one visit, so no
+//   part of a run is without him. Night 1 has a rare roll of its own (GLIM_NIGHT_ONE), at Midnight only. He posts one
+//   wager that Night, on Dusk or Midnight: an occasion, not a pop-up every round. None on the Collector's round, and
+//   none in a tutorial, a practice fight or the Reckoning. Whether Glim comes, the round and the kind come from the
+//   seed, on their own streams, so a wager never shifts the bag, the shop or the Collector, and reloading never
+//   changes it.
+// - Extra visits: a wager offered during the round whose moment never came (the round was played, not skipped) is
+//   owed (`owe`), and so is one the Bookie's Whistle (a Fortune) calls for; Glim makes each up on the next Night he
+//   was not coming. The Calling Card (a trinket) adds CARD_BONUS to his chance each Night, and Glim's Book (a Charter)
+//   brings him every Night from Night 2.
 // - Never the same kind twice running: Glim's next post is another kind than the last.
 //   A kind that cannot be lost in a round (Cold Hands with no Burns to spend) is not posted in it.
 // - A "before" wager is offered as the round starts. A "during" wager waits for its moment (`moment`, checked after a
@@ -44,11 +52,12 @@
 // (`glimNightly`) brings Glim every Night.
 import type { RunState, Tile, TrinketInst, WagerId, WagerPost } from './types';
 import { int, makeRng, next, seedFromString } from './rng';
-import { HOUR_NAMES, HOUR_PAY, MAX_SPIRIT_LEVEL, gridFull, loseRound, makeTrinket, payRound, spirits, titheFor } from './run';
+import { HOUR_NAMES, HOUR_PAY, MAX_SPIRIT_LEVEL, NIGHTS, gridFull, loseRound, makeTrinket, payRound, spirits, titheFor } from './run';
 import { fmt, projectTally, type ScoreResult } from './scoring';
 import { TRINKETS, TRINKET_BY_ID } from './trinkets';
 import { SPIRIT_BY_ID } from './spirits';
 import { isKit, offerable } from './kit';
+import { TOSS_MAX, tossRolls } from './toss';
 
 export type Odds = 'short' | 'fair' | 'long';
 /** When a "during" wager's moment is looked for (wagerMoment). */
@@ -358,22 +367,108 @@ export function wagerStake(post?: WagerPost | null): number {
   return post?.item ? 0 : post?.stake ?? WAGER_STAKE; // a stake wager costs its item, not money
 }
 
-/** Rounds Glim posts in: Dusk and Midnight from Night 2, outside tutorials, practice and the Reckoning, and only with offers on. */
+/** Rounds Glim posts in: Dusk and Midnight (Night 1 only now and then: GLIM_NIGHT_ONE), outside tutorials, practice and the Reckoning, and only with offers on. */
 export function wagerRoundOk(run: RunState): boolean {
-  return run.hour < 2 && run.night > 1 && !run.reckoning && !run.tutorial && !run.practice && !run.wagersOff;
+  return run.hour < 2 && run.night >= 1 && !run.reckoning && !run.tutorial && !run.practice && !run.wagersOff;
 }
 
-/** Glim turns up on about this share of the Nights from Night 2, and posts on one round of the Night, Dusk or Midnight:
- *  a wager is an occasion, not a pop-up every round. Glim's Book (a Charter) brings Glim every Night. */
-export const GLIM_NIGHTS = 0.5;
+/** Glim's chance of coming on a Night before his history counts. */
+export const GLIM_NIGHTS = 0.74;
+/** What one sighting of Glim (a visit, or his Toss before the Collector) takes off the next Night's chance... */
+export const GLIM_SEEN = 0.15;
+/** ...and how much of that is left for each Night further on: a sighting two Nights back takes half that. */
+export const GLIM_FADE = 0.5;
+/** His chance never drops below this. */
+export const GLIM_FLOOR = 0.1;
+/** Night 1 is not in a chunk: Glim comes on it only now and then, on a roll of its own, and at Midnight. */
+export const GLIM_NIGHT_ONE = 0.1;
+
+/** The run's Nights from Night 2, in chunks: early (2-3), middle (4-5) and late (6 to the last), then threes in
+ *  Endless. Every chunk sees Glim at least once. */
+export function glimChunk(night: number): number[] {
+  if (night < 2) return [];
+  if (night <= 3) return [2, 3];
+  if (night <= 5) return [4, 5];
+  if (night <= NIGHTS) return Array.from({ length: NIGHTS - 5 }, (_, i) => i + 6);
+  const first = NIGHTS + 1 + Math.floor((night - NIGHTS - 1) / 3) * 3;
+  return [first, first + 1, first + 2];
+}
+
+/** Glim's chance on `night`, given the Nights he was seen before it: GLIM_NIGHTS, less GLIM_SEEN for each sighting,
+ *  fading by GLIM_FADE for each Night since (seen last Night: 74% becomes 59%; seen two and four Nights back: about 65%). */
+export function glimChance(night: number, seen: number[]): number {
+  const less = seen.filter((n) => n < night).reduce((a, n) => a + GLIM_SEEN * GLIM_FADE ** (night - n - 1), 0);
+  return Math.max(GLIM_FLOOR, GLIM_NIGHTS - less);
+}
+
+/** The Nights the Toss comes on by the seed (the first TOSS_MAX it rolls), as sightings of Glim. */
+const tossNights = (seedText: string): number[] => {
+  const out: number[] = [];
+  for (let n = 2; n < NIGHTS && out.length < TOSS_MAX; n++) if (tossRolls(seedText, n)) out.push(n);
+  return out;
+};
+
+/** Each seed's plan of Glim's visits, worked out Night by Night (each Night's roll depends on the ones before it). */
+const plans = new Map<string, { upTo: number; on: Set<number> }>();
+
+/** Whether Glim visits this Night by the seed. Night by Night, chunk by chunk: each Night rolls his chance given his
+ *  history (glimChance: earlier visits and Tosses make him less likely soon after), and a chunk where none came up
+ *  still gets one visit, on a Night of it picked from the seed. Make-up visits and Glim's Book come on top. */
+export function glimVisits(seedText: string, night: number): boolean {
+  if (night < 1) return false;
+  const one = next(makeRng(seedFromString(`${seedText}|glim|1`))) < GLIM_NIGHT_ONE;
+  if (night === 1) return one;
+  let plan = plans.get(seedText);
+  if (!plan || plan.upTo < night) {
+    if (plans.size > 64) plans.clear();
+    const on = new Set<number>(one ? [1] : []), tosses = tossNights(seedText);
+    const last = glimChunk(night).at(-1)!;
+    for (let first = 2; first <= last; first = glimChunk(first).at(-1)! + 1) {
+      const chunk = glimChunk(first);
+      let got = false;
+      for (const n of chunk) {
+        const seen = [...on, ...tosses];
+        if (next(makeRng(seedFromString(`${seedText}|glim|${n}`))) < glimChance(n, seen)) { on.add(n); got = true; }
+      }
+      if (!got) on.add(chunk[int(makeRng(seedFromString(`${seedText}|glim-chunk|${chunk[0]}`)), chunk.length)]);
+    }
+    plan = { upTo: last, on };
+    plans.set(seedText, plan);
+  }
+  return plan.on.has(night);
+}
+
+/** What the Calling Card (a trinket of Glim's kit) adds to Glim's chance each Night from Night 2. */
+export const CARD_BONUS = 0.15;
+
+/** Whether the Calling Card brings Glim on a Night he was not coming by the seed: the Night's same roll, against his
+ *  chance plus CARD_BONUS. */
+function cardBrings(run: RunState, night: number): boolean {
+  if (night < 2 || !run.trinkets?.some((t) => t.id === 'calling_card')) return false;
+  if (glimVisits(run.seedText, night)) return false; // (and the seed's plan is now worked out to this Night)
+  const seen = [...plans.get(run.seedText)!.on].filter((n) => n < night).concat(tossNights(run.seedText));
+  return next(makeRng(seedFromString(`${run.seedText}|glim|${night}`))) < glimChance(night, seen) + CARD_BONUS;
+}
+
+/** The Nights Glim visits by the seed, Night 2 to the last. */
+export function glimNights(seedText: string): number[] {
+  return Array.from({ length: NIGHTS - 1 }, (_, i) => i + 2).filter((n) => glimVisits(seedText, n));
+}
 
 /** The round Glim posts in on a Night (0 Dusk, 1 Midnight), or null when Glim stays away that Night. From the seed, on
- *  its own stream: both draws are always made, so Glim's Book only adds Nights and never moves a round. */
+ *  its own stream: both draws are always made, so Glim's Book and a make-up visit only add Nights and never move a
+ *  round. With `run`, a make-up visit owed (`owe`) brings him on a Night he was not coming. */
 export function glimHour(seedText: string, night: number, run?: RunState): number | null {
   const r = makeRng(seedFromString(`${seedText}|glim|${night}`));
-  const comes = next(r) < GLIM_NIGHTS;
-  const hour = int(r, 2);
-  return comes || (run?.mods?.glimNightly ?? 0) > 0 ? hour : null;
+  next(r);
+  const hour = night === 1 ? 1 : int(r, 2); // (Night 1: at Midnight, never the run's first round)
+  return glimVisits(seedText, night) || (night >= 2 && (run?.mods?.glimNightly ?? 0) > 0) || (run?.wager?.owe ?? 0) > 0
+    || (!!run && cardBrings(run, night)) ? hour : null;
+}
+
+/** Whether Glim comes on this Night without a make-up visit: his own Nights, or every Night with Glim's Book. */
+function glimPlanned(run: RunState, night: number): boolean {
+  return (night >= 2 && (run.mods?.glimNightly ?? 0) > 0) || glimVisits(run.seedText, night) || cardBrings(run, night);
 }
 
 /** Which kind the seed posts this round, out of those allowed (or null when Glim posts none: not Glim's round this
@@ -391,10 +486,15 @@ export function postWager(run: RunState): void {
   const w = (run.wager ??= { cur: null, tithe: {} });
   // Glim's last post (taken or not) was this kind: it cannot be posted again straight away.
   const prev = w.last ?? w.cur?.id ?? null;
+  // A wager whose moment never came in a round that was played (not skipped) is owed: Glim makes it up on the next
+  // Night he was not coming.
+  const was = w.cur, played = run.stats?.hours?.at(-1);
+  if (was?.state === 'waiting' && !(played?.skipped && played.night === was.night && played.hour === was.hour)) w.owe = (w.owe ?? 0) + 1;
   w.cur = null;
   if (!wagerRoundOk(run)) return;
   const id = wagerKind(run.seedText, run.night, run.hour, prev, run);
   if (id) w.last = id;
+  if (id && w.owe && !glimPlanned(run, run.night)) w.owe--;
   if (id) w.cur = { id, night: run.night, hour: run.hour, state: WAGER_BY_ID[id].when === 'before' ? 'offer' : 'waiting', ...WAGER_BY_ID[id].numbers?.(run) };
 }
 

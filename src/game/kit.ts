@@ -5,8 +5,8 @@ import type { RunState } from './types';
 
 export const KIT_UNLOCK = 'glims_kit';
 
-/** Every kit item, by id: trinkets, a Spirit Tile, a Fortune and a Charter pair. */
-export const KIT_ITEMS = ['notched_stick', 'hand_warmer', 'peeking_glass', 'slip_runner', 'marked_coin', 'glims_book', 'glims_favour'] as const;
+/** Every kit item, by id: trinkets, a Spirit Tile, Fortunes and a Charter pair. */
+export const KIT_ITEMS = ['notched_stick', 'hand_warmer', 'peeking_glass', 'calling_card', 'slip_runner', 'marked_coin', 'bookies_whistle', 'glims_book', 'glims_favour'] as const;
 
 const KIT = new Set<string>(KIT_ITEMS);
 export const isKit = (id: string): boolean => KIT.has(id);

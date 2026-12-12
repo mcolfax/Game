@@ -1,7 +1,7 @@
 // Glim's kit: the items that care about wagers (kit.ts), their unlock, and where they may be offered.
 import { describe, it, expect } from 'vitest';
 import { applyTally, buyCharter, checkFortune, collectReward, makeSpiritTile, makeTrinket, newRun, place, rollShop, startHour, useFortune, NIGHTS } from '../src/game/run';
-import { ODDS_PAY, WAGERS, glimHour, postWager, takeWager, wagerKind, wagerNow, wagerOnOffer, wagerPay, wagerRides, SHOT_X } from '../src/game/wagers';
+import { ODDS_PAY, WAGERS, glimHour, passWager, postWager, takeWager, wagerKind, wagerNow, wagerOnOffer, wagerPay, wagerRides, SHOT_X } from '../src/game/wagers';
 import { KIT_ITEMS, KIT_UNLOCK, isKit, offerable } from '../src/game/kit';
 import { UNLOCKS, evaluateUnlocks, isUnlocked, lockedContent, unlockFor } from '../src/game/unlocks';
 import { dailyLocked } from '../src/game/daily';
@@ -39,11 +39,11 @@ const riding = (tag = 'KR'): RunState => {
 const table = (id: string) => TRINKET_BY_ID[id] ?? SPIRIT_BY_ID[id] ?? FORTUNE_BY_ID[id] ?? CHARTER_BY_ID[id];
 
 describe("Glim's kit: unlock and offers", () => {
-  it('names real items: three trinkets, a Spirit Tile, a Fortune and a Charter pair', () => {
+  it('names real items: four trinkets, a Spirit Tile, two Fortunes and a Charter pair', () => {
     for (const id of KIT_ITEMS) expect(table(id), id).toBeDefined();
-    expect(KIT_ITEMS.filter((id) => TRINKET_BY_ID[id]).length).toBe(3);
+    expect(KIT_ITEMS.filter((id) => TRINKET_BY_ID[id]).length).toBe(4);
     expect(KIT_ITEMS.filter((id) => SPIRIT_BY_ID[id]).length).toBe(1);
-    expect(KIT_ITEMS.filter((id) => FORTUNE_BY_ID[id]).length).toBe(1);
+    expect(KIT_ITEMS.filter((id) => FORTUNE_BY_ID[id]).length).toBe(2);
     expect(CHARTER_BY_ID.glims_favour.requires).toBe('glims_book');
   });
 
@@ -150,11 +150,50 @@ describe("Glim's kit: the items", () => {
     expect(projectTally(r).mult).toBeCloseTo(p.mult, 5);
   });
 
+  it('The Calling Card brings Glim on more Nights, never fewer', () => {
+    let plain = 0, card = 0;
+    for (let i = 0; i < 400; i++) {
+      const seed = `CC${i}`;
+      const r = newRun({ seedText: seed, satchelId: 'plain', debt: 1, locked: [] });
+      for (let n = 2; n <= NIGHTS; n++) {
+        const without = glimHour(seed, n, r) != null;
+        r.trinkets.push(makeTrinket(r, 'calling_card'));
+        const withCard = glimHour(seed, n, r) != null;
+        r.trinkets.pop();
+        if (without) expect(withCard).toBe(true);
+        plain += +without; card += +withCard;
+      }
+    }
+    expect(card).toBeGreaterThan(plain * 1.1);
+    expect(card).toBeLessThan(400 * (NIGHTS - 1)); // not every Night: that is Glim's Book
+  });
+
+  it('The Bookie\'s Whistle owes an extra visit, on the next Night Glim was not coming', () => {
+    const seed = Array.from({ length: 500 }, (_, i) => `BW${i}`).find((sd) => glimHour(sd, 3) == null)!;
+    const r = run(seedFor('oneAndDone', 2, 0, 'BW'));
+    r.seedText = seed;
+    passWager(r); // (a Fortune waits until Glim's offer is answered)
+    r.fortunes.push('bookies_whistle');
+    expect(FORTUNE_BY_ID.bookies_whistle.blocked?.(r)).toBe(false);
+    expect(useFortune(r, r.fortunes.indexOf('bookies_whistle'))).toBeTruthy(); // the way the market uses it
+    expect(r.fortunes).not.toContain('bookies_whistle');
+    expect(r.wager!.owe).toBe(1);
+    expect(glimHour(seed, 3, r)).not.toBeNull();
+    r.wager!.owe = 2;
+    expect(FORTUNE_BY_ID.bookies_whistle.blocked?.(r)).toBeTruthy(); // two owed at most
+    r.phase = 'shop'; r.fortunes.push('bookies_whistle');
+    expect(useFortune(r, r.fortunes.indexOf('bookies_whistle'))).toBe(false); // in the market too
+    expect(r.wager!.owe).toBe(2);
+    r.phase = 'play';
+    r.wagersOff = true;
+    expect(FORTUNE_BY_ID.bookies_whistle.blocked?.(r)).toBeTruthy();
+  });
+
   it('The Slip Runner multiplies each time it scores while a wager rides, more at higher levels', () => {
     expect(SPIRIT_BY_ID.slip_runner.desc(1, 0)).toContain('×1.5');
     expect(SPIRIT_BY_ID.slip_runner.desc(3, 0)).toContain('×2.5');
-    const scored = (take: boolean) => {
-      const r = run(seedFor('oneAndDone', 2, 0, 'KN'));
+    const scored = (take: boolean, seed = 'KN') => {
+      const r = run(seedFor('oneAndDone', 2, 0, seed));
       if (take) takeWager(r); else r.wager!.cur!.state = 'passed';
       // the Runner in the centre, with a row through it
       r.hand.unshift(makeSpiritTile(r, 'slip_runner'));
@@ -163,7 +202,9 @@ describe("Glim's kit: the items", () => {
       place(r, 0, 5);
       return projectTally(r);
     };
-    const off = scored(false), on = scored(true);
+    // (a seed whose opening hand makes that row score)
+    const seed = ['KN', 'KM', 'KP', 'KQ', 'KS'].find((t) => scored(false, t).lines.some((l) => l.line.cells.includes(4)))!;
+    const off = scored(false, seed), on = scored(true, seed);
     expect(off.lines.some((l) => l.line.cells.includes(4))).toBe(true); // (this seed's row through the centre scores)
     expect(on.mult).toBeCloseTo(off.mult * 1.5, 5);
   });

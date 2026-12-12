@@ -1780,16 +1780,28 @@
    "subject": "a small round brass magnifying glass with a dark wooden handle, a playing tile reflected in the lens"
   },
   {
+   "kind": "trinket",
+   "id": "calling_card",
+   "name": "Calling Card",
+   "subject": "a small cream business card, slightly dog-eared at one corner, with a gold crescent moon printed in the middle and a red betting-slip stripe along one edge"
+  },
+  {
    "kind": "spirit",
    "id": "slip_runner",
    "name": "The Slip Runner",
-   "subject": "a nimble young courier running, cap pulled low, clutching a fan of cream paper betting slips"
+   "subject": "a winged pair of small red running shoes with a fan of cream paper betting slips tucked under their laces, a gold crescent moon on one heel"
   },
   {
    "kind": "fortune",
    "id": "marked_coin",
    "name": "Marked Coin",
    "subject": "a single old gold coin with a small nick cut into its rim and a crescent moon stamped on its face"
+  },
+  {
+   "kind": "fortune",
+   "id": "bookies_whistle",
+   "name": "Bookie's Whistle",
+   "subject": "a small brass referee's whistle on a short loop of red cord, a tiny crescent moon stamped on its side"
   },
   {
    "kind": "charter",

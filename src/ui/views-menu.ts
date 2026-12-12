@@ -529,7 +529,7 @@ export function settingsModal(): string {
       <h3>Play</h3>
       ${inApp ? setRow('Send crash reports', 'Anonymous: errors, slowdowns and crashes, with the game version and what screen you were on. No name or personal details.', 'reports', onOff, b(S.ui.reports)) : ''}
       ${setRow('Game speed', 'How fast scoring plays out.', 'speed', [['1', 'Normal'], ['2', 'Fast'], ['4', 'Fastest']], String(S.ui.speed))}
-      ${setRow('Glim’s wagers', 'On about half the Nights, Glim turns up with a side bet, and now and then the Toss before the Collector. Off: no offers, and no wager items in the market.', 'wagers', onOff, b(S.ui.wagers))}
+      ${setRow('Glim’s wagers', 'On some Nights, Glim turns up with a side bet, and now and then the Toss before the Collector. Off: no offers, and no wager items in the market.', 'wagers', onOff, b(S.ui.wagers))}
       ${setRow('Swap X / Y buttons', 'Controller: Y should Burn and X should Tally. Turn this on if yours are the other way round.', 'swapXY', onOff, b(S.ui.swapXY))}`,
     display: `${canFullscreen() && !isPhone() && !isHandheld() ? setRow('Fullscreen', 'Fill the screen.', 'fullscreen', onOff, b(S.ui.fullscreen)) : ''}
       ${!isPhone() ? setRow('Text size', 'Automatic grows text on big screens.', 'textSize', [['auto', 'Automatic'], ['normal', 'Standard'], ['large', 'Large']], S.ui.textSize) : ''}

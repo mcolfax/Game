@@ -141,14 +141,36 @@ on Debt 1). Won, Debt 1 / 3: One and Done 54 / 42%, Cold Hands 94 / 99%, Call Yo
 Over the Line 49 / 33%, Top That 71 / 25% (from 17 and 8 offers). On Debt 3, 41% of runs win none. Cold Hands stays
 near-certain for a bot that seldom Burns; players Burn more.
 
+**Glim's Nights: random, in chunks, with a memory.** Rolling half the Nights on their own left runs uneven (about
+one in five got two posts or fewer), and a wager offered during the round whose moment never came was a visit the
+player never saw. Now (`glimVisits`):
+- **Chunks.** Nights 2-3, 4-5 and 6-8 each see Glim at least once: if no Night in a chunk rolls him, he comes on one of
+  them picked from the seed (`glimChunk`). Endless carries on in chunks of three, so a longer run keeps seeing him.
+- **Night 1, now and then.** Outside the chunks, Night 1 has its own 10% roll (`GLIM_NIGHT_ONE`), and only at
+  Midnight, so the run's first round is never interrupted. Glim's Book still starts on Night 2.
+- **Memory.** Each Night rolls his chance: 74% (`GLIM_NIGHTS`) less 15 points (`GLIM_SEEN`) for each time he was seen
+  before, a visit or his Toss, halving for each Night since (`GLIM_FADE`), never under 10% (`glimChance`). Seen last
+  Night: 59%. Seen two and four Nights back: about 65%. So he seldom comes straight back, but sometimes does.
+- **Make-up visits.** A wager whose moment never came in a round that was played (not skipped) is owed, and Glim makes
+  it up on the next Night he was not coming (`owe`).
+- **What a run gets** (100,000 seeds, Nights 2-8): 4.3 visits on average; 3 in 19% of runs, 4 in 43%, 5 in 30%, 6 in 7%,
+  and every Night in about 1 run in 200. Night 2 has him in 77% of runs, Nights 3-5 about 63%, Nights 6-8 about 54%.
+- **Bet probe** (Plain Satchel): offers a run go from 2.56 (v0.15.0, half the Nights) to 3.65 on Debt 1, and from
+  1.82 to 2.60 on Debt 3 (300 runs; runs lost early reach fewer Nights). Over 1,000 runs on Debt 1 the bot taking
+  every wager wins 35% of runs against 31% with offers off (wagers pay it $7.05 and cost it $3.28 a run), and no wager in 11%
+  of runs; on Debt 3 it is 7% either way. That edge is kept on purpose: with Glim a core part of a run, taking his
+  wagers should pay a little.
+
 #### One and Done
 Rules in `src/game/wagers.ts`, screen in `src/ui/wager.ts`. Before the deal, Glim bets you cannot clear the round with your
 first Tally. Win: +$6 (Fair odds) with the round's pay. Lose: tonight's tithe at dawn goes up $3, the moment the first
 Tally falls short (Glim's Toss then doubles or waives it with the rest of the tithe).
 
 These rules hold for every wager of Glim's, and later ones will keep them:
-- Wagers are an occasion, not a pop-up every round: Glim turns up on about half the Nights from Night 2
-  (`GLIM_NIGHTS`), and posts one wager that Night, on its Dusk or its Midnight. None on the Collector's round, and none
+- Wagers are an occasion, not a pop-up every round, but one every run can count on: Glim's Nights are random in
+  chunks with a memory (above: every chunk of the run sees him, and each sighting makes him less likely soon after),
+  and he posts one wager that Night, on its Dusk or its Midnight. A wager offered during the round whose moment never
+  came is made up on the next Night he was not coming. None on the Collector's round, and none
   in tutorials, practice fights or the Reckoning. Whether Glim comes, which round and which kind all come from the seed,
   each on its own stream, so a wager never changes the bag, the shop or the Collector, and reloading never changes it.
   Glim's Book (a Charter of Glim's kit, below) brings Glim every Night, on the round the seed already names.
@@ -342,11 +364,17 @@ Settings, in a tutorial or in a practice fight (`src/game/kit.ts`). The rest of 
 - **Peeking Glass** (trinket, common, $4): Glim's wagers before the deal are offered with the opening hand face up
   ("Your opening hand · through the Peeking Glass"), so One and Done, Cold Hands and Over the Line are no longer made
   blind. Nothing turns over when the offer is answered.
+- **Calling Card** (trinket, uncommon, $5): +15 points to Glim's chance each Night from Night 2 (`CARD_BONUS`), on the
+  Night's same roll, so it only ever adds Nights: held from Night 2, he comes on 5.1 Nights a run, not 4.3. Glim's Book
+  is the one that brings him every Night.
 - **The Slip Runner** (Spirit Tile, uncommon, $6, a 3 of Coins): while one of Glim's wagers rides, ×1.5 Mult each time
   it scores (level 2: ×2; level 3: ×2.5). (The board's ×1.25 / 1.5 / 2, raised for the same reason.)
 - **Marked Coin** (Fortune, Omen): used while a wager rides (taken, not yet decided), it pays double if won. The slip
   shows a gold "×2" beside the doubled pay. A post still waiting for its moment is not shown, so it cannot be marked;
   with nothing riding the button reads "No wager riding".
+- **Bookie's Whistle** (Fortune, Omen): Glim owes an extra visit (`owe`, as for a wager whose moment never came), made
+  on the next Night he was not already coming, so it never lands on a Night he was coming anyway and never gives away
+  which Nights those are. Two owed at most; blocked with Glim's wagers off.
 - **Glim's Book, then Glim's Favour** (Charter pair, $10 then $12): the Book brings Glim every Night from Night 2, on
   the round the seed already names, so a player who wants wagers opts into them; the Favour doubles what a won wager
   pays. They replace the board's "+$2 a win" and "a lost bet costs $1": with rare wagers, the Book's job is to make them
@@ -816,7 +844,7 @@ Balatro's stake stickers. The sticker changes colour as the Debt rises.
 
 | Unlock | How to unlock |
 |---|---|
-| Glim's kit: Notched Stick, Hand Warmer, Peeking Glass, The Slip Runner, Marked Coin, Glim's Book and Glim's Favour | win one of Glim's wagers |
+| Glim's kit: Notched Stick, Hand Warmer, Peeking Glass, Calling Card, The Slip Runner, Marked Coin, Bookie's Whistle, Glim's Book and Glim's Favour | win one of Glim's wagers |
 
 **Implementation.** All unlock rules live in a single registry in `src/game/unlocks.ts`. Each entry has a
 condition that is checked against the profile and the current or finished run. Unlocks are stored as keys
