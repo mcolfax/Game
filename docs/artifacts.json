@@ -541,6 +541,16 @@
       "kind": "page",
       "about": "An Eclipse trinket in the rack, live (the whole slot inverted, so it turns pale and looks selected) against the branch (a dark slot with a violet rim and only the art in negative), in the market top bar, opened, and beside every other edition.",
       "repo": "docs/design/eclipse-trinket/"
+    },
+    {
+      "title": "New debt scales",
+      "slug": "3bee285d-f375-44b7-b19e-65cc76bbb428",
+      "url": "https://claude.ai/artifact/8QE7Uf8efyptiNdEfM8Egf",
+      "date": "2026-12-12",
+      "area": "loom",
+      "kind": "page",
+      "about": "The live debt scale beside five new ones drawn with Recraft (pawnbroker's brass, jade pagoda, lantern stall, bronze crane, the Moon's own), each built from the same four moving parts and driven together: pay, overpay until it strains, and break it four ways (snap, split, buckle, burst), with two paid swings, a pick for each and a Copy button.",
+      "repo": "docs/design/scale-options/"
     }
   ]
 }

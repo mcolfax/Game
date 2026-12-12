@@ -1,0 +1,69 @@
+{
+ "style": "Detailed pixel art game sprite part, crisp hand-placed pixels, dark pixel outline, soft cel shading with a bright highlight, warm limited palette, a single object seen straight from the front, centred and fully visible with a small margin, plain flat light cream background, no text, no frame, no shadow on the ground.",
+ "parts": {
+  "post": "the stand of a balance scale ON ITS OWN, with no crossbeam and no pans: {post}. Tall and narrow, perfectly upright and symmetric, ending at the top in a small pivot cap",
+  "beam": "the crossbeam of a balance scale ON ITS OWN, with no stand and no pans: {beam}. Long, thin, perfectly horizontal and symmetric, a round pivot hub in the exact centre and a small hanging ring at each tip",
+  "pan": "ONE hanging pan of a balance scale on its own, seen from the side: {pan}. A shallow dish at the bottom, its cords or chains rising to meet at one small ring at the top centre. The dish is empty",
+  "weight": "ONE heavy counterweight on its own, seen from the side: {weight}. Squat and wide with a flat bottom"
+ },
+ "size": {
+  "post": [
+   "h",
+   72
+  ],
+  "beam": [
+   "w",
+   84
+  ],
+  "pan": [
+   "h",
+   40
+  ],
+  "weight": [
+   "w",
+   28
+  ]
+ },
+ "designs": {
+  "brass_dragon": {
+   "name": "Pawnbroker's brass",
+   "idea": "The live scale made richer: polished brass, a stepped base and dragon heads on the beam.",
+   "post": "a polished brass column on a heavy stepped brass base with a ring of tiny cloud carvings, a round brass finial on top",
+   "beam": "a polished brass crossbeam whose two tips are small dragon heads, a round brass hub with a red bead in the middle",
+   "pan": "a polished brass dish hanging from three thin brass chains",
+   "weight": "a dark iron weight shaped like a squat bell with a ring on top, stamped with a coin mark"
+  },
+  "jade_pagoda": {
+   "name": "Jade pagoda",
+   "idea": "A night-market temple balance: a jade pagoda for the post, gold beam, red silk cords.",
+   "post": "a small green jade pagoda tower of three tiers with curled gold roof corners, standing on a dark wooden plinth, a gold spire on top",
+   "beam": "a slim gold crossbeam with small jade beads at each tip, a round jade hub in the middle",
+   "pan": "a pale green jade dish hanging from three red silk cords",
+   "weight": "a dark iron ingot weight shaped like a boat-shaped sycee ingot, with a red cord tied round it"
+  },
+  "red_lantern": {
+   "name": "Lantern stall",
+   "idea": "A street vendor's scale in red lacquer and gold, a paper lantern glowing on top of the post.",
+   "post": "a red lacquered wooden pole with gold bands on a square black lacquer base, a small glowing red paper lantern on top",
+   "beam": "a red lacquered wooden crossbeam with gold caps on both tips and a gold hub in the middle",
+   "pan": "a woven bamboo basket tray hanging from three red cords",
+   "weight": "a black iron block weight with a red silk tassel hanging from its handle"
+  },
+  "crane": {
+   "name": "Bronze crane",
+   "idea": "The post is a bronze crane on one leg, holding the beam in its beak.",
+   "post": "a bronze statue of a crane bird seen from the side, standing on one long thin leg on a round bronze base, plump body with folded wings, a red crown on its head, its long neck stretched straight up with the beak pointing at the sky",
+   "beam": "a dark bronze crossbeam with curled cloud-shaped tips and a round bronze hub in the middle",
+   "pan": "a dark bronze bowl hanging from three bronze chains",
+   "weight": "a squat dark bronze temple-bell weight"
+  },
+  "moon_silver": {
+   "name": "The Moon's own",
+   "idea": "The creditor's scale: a silver crescent moon on an indigo plinth, iron beam with star tips.",
+   "post": "a silver crescent moon standing upright on a small indigo stone plinth sprinkled with gold stars, the crescent's upper horn holding a pivot pin",
+   "beam": "a blackened iron crossbeam with a small silver five-pointed star on each tip and a silver hub in the middle",
+   "pan": "a shining silver dish hanging from three fine silver chains",
+   "weight": "a dark iron weight shaped like a round full moon with a stern face, flat bottom"
+  }
+ }
+}
