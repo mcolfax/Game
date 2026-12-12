@@ -24,7 +24,7 @@ import { reckKey, reckLine, roundOpenKey, tallyKey, type ReckKey } from './ui/re
 import { collectorSaysFor } from './ui/collector-lines';
 import { FORTUNE_BY_ID, FORTUNES } from './game/fortunes';
 import { TRINKET_BY_ID } from './game/trinkets';
-import { scoreTally, projectTally, fmt, type ScoreResult } from './game/scoring';
+import { scoreTally, projectTally, previewLines, fmt, type ScoreResult } from './game/scoring';
 import { LOOM_PATTERN_BY_ID, type LoomPatternId } from './game/loom-patterns';
 import { PATTERNS, patternValue } from './game/patterns';
 import { randomSeedText } from './game/rng';
@@ -38,6 +38,7 @@ import { WAGER_BY_ID, passWager, takeWager, wagerAsking, wagerNow, wagerOnOffer 
 import { answerWager, betTarget, leaveWagerCard, placeWagerFx, resetWager, wagerBoxShowing, wagerCardShowing, wagerOffered, wagerSettled } from './ui/wager';
 import { saveProfile, saveRun, loadRun, clearRun, recordRunEnd, markSeen, noteProgress, defaultProfile, checkProfileUnlocks, type UnlockNote } from './game/profile';
 import { lockedContent, isUnlocked, KIND_LABEL } from './game/unlocks';
+import { rackFx } from './ui/rack-fx';
 import { sfx, setMuted, preloadMusic, startMusic, ensureAudio, stopMusic, setMood, duckMusic, musicState, soundTest } from './ui/audio';
 import { scaleSet, scaleStrain, scaleBreak } from './ui/icons';
 import { shake, scaleFeed, traceLine, callout, calloutBelow, coinBurst, paidStamp, hitPulse, spiritFx, trinketFx, editionFx, sealFx, wildFx, transformFx, growFx, tollFx, goldSwipeFx, ghostFx, glassFx, xmultFx, fortuneCast, playMoonLedger, LINE_CELLS } from './ui/juice';
@@ -451,6 +452,7 @@ function render() {
   placeRevealFx();
   placeWagerFx();
   markRarity(app);
+  rackFx();
   playTally();
   renderCoach();
 }
@@ -896,19 +898,38 @@ function specialFx(ev: ScoreEvent, target: Element | null, chipsEl: Element | nu
   if (ev.tone === 'xmult') xmultFx(multEl);
 }
 
+/** The secret-pattern reveal: one line every LOOM_STEP_MS, then the name. */
+const LOOM_STEP_MS = 150;
+const LOOM_REVEAL_MS = 8 * LOOM_STEP_MS + 500;
+
 function playEvent(ev: ScoreEvent, i: number) {
   const chipsEl = $('#chips');
   const multEl = $('#mult');
   if (ev.tone === 'pattern' && ev.loom) {
-    // A secret Loom pattern: the whole Loom lights at once.
+    // A secret Loom pattern: the eight lines trace in gold one after another, each tagged at its end (a Lo Shu's
+    // lines all add to 15), then the whole Loom lights and the name lands. doTally waits LOOM_REVEAL_MS for it.
     document.querySelectorAll('.lit').forEach((e) => e.classList.remove('lit'));
-    document.querySelectorAll('[data-lcell]').forEach((e) => e.classList.add('lit'));
     const lp = LOOM_PATTERN_BY_ID[ev.loom];
-    const banner = $('#banner');
-    if (banner) { banner.innerHTML = `<b>${lp.name}</b> <span class="c">+${lp.chips}</span> <span class="m">+${lp.mult}</span>`; bump(banner, 'show'); }
-    shake(7);
-    coinBurst($('.loom') ?? $('#banner'), 18);
-    sfx.paid();
+    const step = LOOM_STEP_MS / S.ui.speed;
+    const read = new Map(previewLines(S.run!).map((p) => [p.line.id, p.pattern]));
+    Object.keys(LINE_CELLS).forEach((id, k) => {
+      setTimeout(() => {
+        traceLine(id, 260 / S.ui.speed);
+        for (const c of LINE_CELLS[id]) $(`[data-lcell="${c}"]`)?.classList.add('lit');
+        const p = read.get(id);
+        const tagText = ev.loom === 'loshu' ? '15' : p ? PATTERNS[p].name : '';
+        if (tagText) popup($(`[data-lcell="${LINE_CELLS[id][2]}"]`), tagText, 'gold');
+        sfx.line(k + 4);
+      }, k * step);
+    });
+    setTimeout(() => {
+      document.querySelectorAll('[data-lcell]').forEach((e) => e.classList.add('lit'));
+      const banner = $('#banner');
+      if (banner) { banner.innerHTML = `<b>${lp.name}</b> <span class="c">+${lp.chips}</span> <span class="m">+${lp.mult}</span>`; bump(banner, 'show'); }
+      shake(7);
+      coinBurst($('.loom') ?? $('#banner'), 18);
+      sfx.paid();
+    }, 8 * step + 120 / S.ui.speed);
   } else if (ev.tone === 'pattern' && ev.lineId) {
     document.querySelectorAll('.lit').forEach((e) => e.classList.remove('lit'));
     $(`[data-line="${ev.lineId}"]`)?.classList.add('lit');
@@ -1248,6 +1269,7 @@ async function doTally() {
   for (const ev of res.events) {
     if (i === endStart && i > 0) await sleep(450 / sp);
     playEvent(ev, i);
+    if (ev.loom) await sleep(LOOM_REVEAL_MS / sp);
     const special = ev.tone === 'xmult' || (i >= endStart && ev.trinketUid !== undefined);
     i++;
     // Opening beats are slow enough to follow tile by tile; each one after comes about 6% quicker, down to a floor.

@@ -1814,6 +1814,54 @@
    "id": "glims_favour",
    "name": "Glim's Favour",
    "subject": "an open black ledger book with a gold crescent moon on the page and two gold coins resting on it"
+  },
+  {
+   "kind": "trinket",
+   "id": "shard_lamp",
+   "name": "Shard Lamp",
+   "subject": "a small brass oil lamp whose glass chimney is made of mismatched pale blue glass shards, glowing warm inside"
+  },
+  {
+   "kind": "trinket",
+   "id": "pocket_watch",
+   "name": "Pocket Watch",
+   "subject": "an old brass pocket watch with its lid open and a short chain, a pawn tag tied to the chain"
+  },
+  {
+   "kind": "trinket",
+   "id": "dawn_register",
+   "name": "Dawn Register",
+   "subject": "a small antique brass cash register with a rising orange sun painted on its front"
+  },
+  {
+   "kind": "trinket",
+   "id": "ash_urn",
+   "name": "Ash Urn",
+   "subject": "a small round grey stone urn with a lid, a wisp of pale ash rising from it"
+  },
+  {
+   "kind": "trinket",
+   "id": "rubbing_paper",
+   "name": "Rubbing Paper",
+   "subject": "a sheet of thin cream paper with a charcoal rubbing of a coin on it and a stick of charcoal beside it"
+  },
+  {
+   "kind": "trinket",
+   "id": "hungry_ghost",
+   "name": "Hungry Ghost",
+   "subject": "a small pale blue cartoon ghost with a wide open mouth and a tiny fork, hungry"
+  },
+  {
+   "kind": "trinket",
+   "id": "sealed_bond",
+   "name": "Sealed Bond",
+   "subject": "a rolled parchment bond tied with a red ribbon and closed with a red wax seal"
+  },
+  {
+   "kind": "trinket",
+   "id": "mooncake",
+   "name": "Mooncake",
+   "subject": "a round golden mooncake with a pressed flower pattern on top, one small bite missing"
   }
  ],
  "model": "recraftv4",

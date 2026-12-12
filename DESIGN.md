@@ -2,7 +2,7 @@
 
 > *A night-market roguelike of tiles, lines and lunar debt.*
 
-**Status:** this document describes the live release, **v0.15.2** (2026-12-12). Counts below are checked against the code: 66 trinkets, 82 Spirit Tiles, 23 Fortunes, 26 Charters, 10 Skip Tags, 6 Challenges, 31 Collectors (25 regular, 3 finales and the Moon's 3 Reckoning rounds), 3 secret Loom patterns, 42 achievements. For how the game *looks*, see [docs/design-language.md](docs/design-language.md).
+**Status:** this document describes the live release, **v0.15.2** (2026-12-12). Counts below are checked against the code: 74 trinkets, 82 Spirit Tiles, 23 Fortunes, 26 Charters, 10 Skip Tags, 6 Challenges, 31 Collectors (25 regular, 3 finales and the Moon's 3 Reckoning rounds), 3 secret Loom patterns, 42 achievements. For how the game *looks*, see [docs/design-language.md](docs/design-language.md).
 
 ## Pitch
 
@@ -77,8 +77,9 @@ The starting bag has 27 tiles: Coins, Moons and Knots numbered 1–9. Echo needs
 Patterns read across the whole Loom once its lines have scored (`src/game/loom-patterns.ts`). Each adds its Chips and
 Mult to the pool and then multiplies the Mult, after the lines and before held Spirits, Spirits on the Loom and trinkets
 (so later ×Mult trinkets multiply it again). The Patterns sheet lists them as **???** with a hint until the player first
-makes one (`profile.seen.loom`); that Tally lights the whole Loom with the pattern's name, a toast names it, and it stays
-named from then on. Making any of them earns the secret achievement **Hidden in the Weave**.
+makes one (`profile.seen.loom`). When one is made, its eight lines trace in gold one after another, each tagged at its
+end (15 on every line of a Lo Shu; the line's pattern on a Tapestry or Full Echo), then the whole Loom lights and the
+name lands (picked from the animation board, option B). A toast names it the first time, and it stays named from then on. Making any of them earns the secret achievement **Hidden in the Weave**.
 
 | Pattern | Rule | Adds | Hint while secret |
 |---|---|---|---|
@@ -554,6 +555,38 @@ v0.6 adds 28 more:
 - **Timing:** Moon Dial (+6 Mult on a round's first Tally), Collector's Ledger (×1.5 in Collector rounds), Snowball (+1 Mult for good per 6-line Tally), Star Chart (+1 Mult per pattern level gained)
 - **Bag size:** Magpie (+4 Chips per tile above 27), Pruning Shears (+2 Mult per tile below 27)
 - **Burns and gold:** Teacup ($1 per Burn), Tip Jar ($1 per unused Burn at round end), Clay Pig (interest cap +$2), Rabbit's Mortar (+3 Chips per tile Burned this Night)
+
+v0.16 adds 8 that grow or act, from the "one more run" ideas board:
+- **Engines that compound** (×1 Mult to start, growing from something the game already has): Shard Lamp (+×0.2 for good
+  per Glass tile shattered), Pocket Watch (+×0.25 per trinket sold, back to ×1 when the tithe is paid), Dawn Register
+  (+×0.25 for good per Collector paid with the first Tally), Ash Urn (+×0.15 for good per tile that leaves the bag:
+  shattered, erased or destroyed). Growing trinkets show their value on the rack as a small split-flap board that turns
+  over digit by digit, with a clack (`ui/rack-fx.ts`); Snowball, Tide Jar, Rabbit's Mortar and Notched Stick show theirs too.
+- **Trinkets that act:** Rubbing Paper (copies the scoring of the trinket to its right, past other Papers; the copy
+  scores on a throwaway copy of the counters, so a copied Snowball does not grow twice; a rubbing of what it copies is
+  pinned to its corner, and peels over from its new neighbour when that changes), Hungry Ghost (each Dawn eats the
+  trinket to its right for +Mult for good equal to twice its sell price; the eaten trinket reappears beside it, takes
+  three bites and crumbles), Sealed Bond (does nothing on the Loom; sells for $3 more every Night), Mooncake (+120 Chips,
+  15 fewer each Tally, gone after its eighth).
+
+Bot check (120 runs each, Debt 1, Plain, the trinket handed over on Night 1; the bot never aims for any of them):
+| Handed over | Won | Note |
+|---|---|---|
+| nothing | 23% | |
+| Night Owl (control) | 38% | an ordinary uncommon |
+| Shard Lamp | 32% | |
+| Ash Urn | 32% | |
+| Mooncake | 28% | |
+| Pocket Watch | 23% | the bot never sells a trinket |
+| Sealed Bond | 23% | the bot never sells it either |
+| Dawn Register | 19% | the bot seldom pays a Collector with its first Tally |
+| Rubbing Paper + Night Owl | 56% | copying a ×2 is strong; it is a rare at $8 |
+| Hungry Ghost | 10% | the bot never moves it, so it eats the bot's best trinket every Dawn |
+
+Watch, Bond, Register and Ghost ask the player to play toward them (sell, pay early, keep a cheap trinket to its right),
+which the bot does not do; the Ghost's number is the bot feeding it its build, not the Ghost's strength.
+None of them need art to work; their art subjects are in `art/market/manifest.json`, to be drawn when Recraft has
+credits again (they show their glyphs meanwhile).
 
 ## Spirit Tiles (the Joker layer)
 Spirit Tiles are named tiles with abilities. They go into your bag and get drawn like any other tile, so

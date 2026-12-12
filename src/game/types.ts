@@ -135,6 +135,22 @@ export interface TrinketDef {
   /** Raises the interest cap. */
   interestCap?: number;
   liveDesc?(t: TrinketInst, run: RunState): string;
+  /** A short live value for the rack (×1.4, +12, $7): engines show it so the player sees them grow. */
+  badge?(t: TrinketInst, run: RunState): string;
+  /** Rubbing Paper: scores as the trinket to its right (its scoring only; the copy's counters are not its own). */
+  copies?: boolean;
+  /** Glass tiles shattered by the last Tally. */
+  onShatter?(run: RunState, t: TrinketInst, n: number): void;
+  /** Tiles that left the bag for good (shattered, erased, destroyed by a Fortune). */
+  onTilesGone?(run: RunState, t: TrinketInst, n: number): void;
+  /** Another trinket was sold. */
+  onSell?(run: RunState, t: TrinketInst): void;
+  /** A Collector round paid with its first Tally. */
+  onQuickCollector?(run: RunState, t: TrinketInst): void;
+  /** Extra sell value. */
+  sellBonus?(t: TrinketInst): number;
+  /** True once the trinket is used up: it leaves the rack after the Tally. */
+  spent?(t: TrinketInst): boolean;
 }
 
 export interface BossDef {
@@ -330,6 +346,8 @@ export interface RunState {
   gameOverReason: string;
   /** Messages from abilities that fire outside scoring (e.g. on place), drained by the UI. */
   log: string[];
+  /** The last thing a Hungry Ghost ate, for the rack's animation (night it happened, ghost uid, the eaten trinket). */
+  eaten?: { night: number; ghost: number; id: string; edition: Edition };
   tutorial?: string;
   stats: RunStats;
   /** A practice run (seed "@FOG" etc.): jumped to one fight, and nothing is recorded. */

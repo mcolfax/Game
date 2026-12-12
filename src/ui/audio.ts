@@ -122,6 +122,10 @@ function note(step: number, base = 392) {
 
 export const sfx = {
   select: () => tone(880, 0.05, 'sine', 0.04),
+  /** A split-flap number turning over: a few dry clacks. */
+  flap: (n = 3) => clicks(Math.max(2, Math.min(n, 8)), 0.045 * n, 0.05, 2200),
+  /** A bite: a short wet crunch. */
+  chomp: () => { noise(0.07, 0.12, 'bandpass', 700, 0, 300, 1.5, 0.003); clicks(3, 0.06, 0.04, 1800, 0.03); },
   /** A tile lands: ceramic on wood, a hard clack and a tiny bounce. */
   place: () => { noise(0.02, 0.12, 'highpass', 2500, 0, 0, 1, 0.002); tone(1100, 0.05, 'triangle', 0.05); tone(2400, 0.03, 'sine', 0.02, 0.005); noise(0.015, 0.05, 'highpass', 3500, 0.04, 0, 1, 0.002); },
   /** Paper catching: a soft roar, lots of small crackles, a low settle. */

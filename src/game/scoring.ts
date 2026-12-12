@@ -1,6 +1,6 @@
 import type { Face, LineDef, LineResult, PatternId, RunState, ScoreCtx, ScoreEvent, Src, Tile, Tone } from './types';
 import { LINES, PATTERNS, PATTERN_ORDER, evaluateLine, patternValue, plainFaces } from './patterns';
-import { TRINKET_BY_ID } from './trinkets';
+import { TRINKET_BY_ID, copyTarget } from './trinkets';
 import { SPIRIT_BY_ID, type SpiritDef } from './spirits';
 import { chance } from './rng';
 import { activeBoss, activeTrinkets, copyRun, isSealed } from './run';
@@ -71,7 +71,15 @@ interface OnBoard {
 /** `secret: false` leaves out the secret Loom patterns (the bot's optimistic look at a Loom filled with wild tiles). */
 export function scoreTally(run: RunState, opts: { secret?: boolean } = {}): ScoreResult {
   const boss = activeBoss(run);
-  const trinkets = activeTrinkets(run).map((t) => ({ t, def: TRINKET_BY_ID[t.id] }));
+  // Rubbing Paper scores as the trinket to its right: that trinket's scoring on a throwaway copy of its counters (so a
+  // copied Snowball does not grow twice), under the Paper's own uid and edition.
+  const rack = activeTrinkets(run);
+  const trinkets = rack.map((t) => {
+    const def = TRINKET_BY_ID[t.id];
+    if (!def.copies) return { t, def };
+    const src = copyTarget(rack, t.uid);
+    return src ? { t: { ...src, uid: t.uid, edition: t.edition }, def: TRINKET_BY_ID[src.id] } : { t, def };
+  });
   const spirits: OnBoard[] = [];
   run.grid.forEach((tile, cell) => {
     if (tile?.spirit && !boss?.noSpirits) spirits.push({ tile, cell, def: SPIRIT_BY_ID[tile.spirit.id] });

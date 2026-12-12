@@ -1,7 +1,7 @@
 import type { TrinketDef } from './types';
 import { int, pick } from './rng';
 import { REAL_SUITS } from './patterns';
-import { trinketSlots } from './run';
+import { sellPrice, trinketSlots } from './run';
 import { gainFortune } from './fortunes';
 import { wagerRides } from './wagers';
 
@@ -9,6 +9,26 @@ const CORNERS = [0, 2, 6, 8];
 /** Notched Stick: Mult gained for good per wager won. Hand Warmer: ×Mult while a wager rides. */
 export const STICK_MULT = 6;
 export const WARMER_X = 2;
+
+/** Engines: ×Mult that grows for good. Each step, by trinket. */
+export const SHARD_STEP = 0.2;
+export const WATCH_STEP = 0.25;
+export const REGISTER_STEP = 0.25;
+export const URN_STEP = 0.15;
+export const MOONCAKE_CHIPS = 120;
+export const MOONCAKE_BITE = 15;
+export const BOND_STEP = 3;
+
+const xOf = (step: number, n: number) => Math.round((1 + step * n) * 100) / 100;
+const xBadge = (step: number) => (t: { n: number }) => `×${xOf(step, t.n)}`;
+/** The trinket to the right of this one on the rack (past any other Rubbing Paper), if any. */
+export function copyTarget<T extends { uid: number; id: string }>(rack: T[], uid: number): T | undefined {
+  let j = rack.findIndex((x) => x.uid === uid) + 1;
+  if (j <= 0) return undefined;
+  while (j < rack.length && TRINKET_BY_ID[rack[j].id]?.copies) j++;
+  return rack[j];
+}
+const mooncakeLeft = (t: { n: number }) => MOONCAKE_CHIPS - MOONCAKE_BITE * t.n;
 
 export const TRINKETS: TrinketDef[] = [
   {
@@ -25,6 +45,7 @@ export const TRINKETS: TrinketDef[] = [
     id: 'tide_jar', name: 'Tide Jar', glyph: '⚱', rarity: 'uncommon', cost: 6,
     desc: 'Fills by 1 every time a Moon tile scores, and pays +1 Mult for every 2 it holds each Tally. The tide goes out at the start of each Night.',
     liveDesc: (t) => `Fills by 1 every time a Moon scores; pays +1 Mult per 2 held; empties each Night. Currently +${Math.floor(t.n / 2)} Mult.`,
+    badge: (t) => `+${Math.floor(t.n / 2)}`,
     resetEachNight: true,
     onTile: (c, t, _tile, f) => { if (f.suit === 'moon') { t.n += 1; c.note('+1 tide', { trinketUid: t.uid }); } },
     onEnd: (c, t) => { const m = Math.floor(t.n / 2); if (m > 0) c.addMult(m, { trinketUid: t.uid }); },
@@ -303,6 +324,7 @@ export const TRINKETS: TrinketDef[] = [
     id: 'snowball', name: 'Snowball', glyph: '❄', rarity: 'uncommon', cost: 6,
     desc: 'Gains +1 Mult for good every Tally that scores 6 or more lines.',
     liveDesc: (t) => `Gains +1 Mult for good every Tally that scores 6 or more lines. Currently +${t.n} Mult.`,
+    badge: (t) => `+${t.n}`,
     onEnd: (c, t) => {
       if (c.lines.length >= 6) { t.n += 1; c.note('Snowball grows', { trinketUid: t.uid }); }
       if (t.n > 0) c.addMult(t.n, { trinketUid: t.uid });
@@ -346,6 +368,7 @@ export const TRINKETS: TrinketDef[] = [
     id: 'rabbit_mortar', name: "Rabbit's Mortar", glyph: '⚗', rarity: 'uncommon', cost: 5,
     desc: '+3 Chips for each tile you have Burned this Night.',
     liveDesc: (t) => `+3 Chips for each tile you have Burned this Night. Currently +${3 * t.n} Chips.`,
+    badge: (t) => `+${3 * t.n}`,
     resetEachNight: true,
     onBurn: (_run, t, burned) => { t.n += burned.length; },
     onEnd: (c, t) => { if (t.n > 0) c.addChips(3 * t.n, { trinketUid: t.uid }); },
@@ -356,6 +379,7 @@ export const TRINKETS: TrinketDef[] = [
     id: 'notched_stick', name: 'Notched Stick', glyph: '⫼', rarity: 'uncommon', cost: 6,
     desc: `Gains +${STICK_MULT} Mult for good for every one of Glim’s wagers you win.`,
     liveDesc: (t) => `Gains +${STICK_MULT} Mult for good for every one of Glim’s wagers you win. Currently +${STICK_MULT * t.n} Mult.`,
+    badge: (t) => `+${STICK_MULT * t.n}`,
     onWager: (run, t, v) => { if (v === 'won') { t.n++; run.log.push(`Notched Stick: +${STICK_MULT} Mult for good`); } },
     onEnd: (c, t) => { if (t.n > 0) c.addMult(STICK_MULT * t.n, { trinketUid: t.uid }); },
   },
@@ -363,6 +387,88 @@ export const TRINKETS: TrinketDef[] = [
     id: 'hand_warmer', name: 'Hand Warmer', glyph: '♨', rarity: 'uncommon', cost: 6,
     desc: `×${WARMER_X} Mult on every Tally you play while one of Glim’s wagers rides.`,
     onEnd: (c, t) => { if (wagerRides(c.run)) c.xMult(WARMER_X, { trinketUid: t.uid }); },
+  },
+  // ---- v0.16: engines that compound, and trinkets that act
+  {
+    id: 'shard_lamp', name: 'Shard Lamp', glyph: '✧', rarity: 'uncommon', cost: 6,
+    desc: `×1 Mult. Gains ×${SHARD_STEP} for good every time a Glass tile shatters.`,
+    liveDesc: (t) => `Gains ×${SHARD_STEP} Mult for good every time a Glass tile shatters. Currently ×${xOf(SHARD_STEP, t.n)} Mult.`,
+    badge: xBadge(SHARD_STEP),
+    onShatter: (run, t, n) => { t.n += n; run.log.push(`Shard Lamp: now ×${xOf(SHARD_STEP, t.n)} Mult`); },
+    onEnd: (c, t) => { if (t.n > 0) c.xMult(xOf(SHARD_STEP, t.n), { trinketUid: t.uid }); },
+  },
+  {
+    id: 'pocket_watch', name: 'Pocket Watch', glyph: '⏱', rarity: 'uncommon', cost: 6,
+    desc: `×1 Mult. Gains ×${WATCH_STEP} every time you sell a trinket. Winds back to ×1 when the Moon's tithe is paid.`,
+    liveDesc: (t) => `Gains ×${WATCH_STEP} Mult every time you sell a trinket; back to ×1 when the tithe is paid. Currently ×${xOf(WATCH_STEP, t.n)} Mult.`,
+    badge: xBadge(WATCH_STEP),
+    resetEachNight: true,
+    onSell: (_run, t) => { t.n += 1; },
+    onEnd: (c, t) => { if (t.n > 0) c.xMult(xOf(WATCH_STEP, t.n), { trinketUid: t.uid }); },
+  },
+  {
+    id: 'dawn_register', name: 'Dawn Register', glyph: '⌨', rarity: 'rare', cost: 7,
+    desc: `×1 Mult. Gains ×${REGISTER_STEP} for good every time you pay a Collector with your first Tally.`,
+    liveDesc: (t) => `Gains ×${REGISTER_STEP} Mult for good every time you pay a Collector with your first Tally. Currently ×${xOf(REGISTER_STEP, t.n)} Mult.`,
+    badge: xBadge(REGISTER_STEP),
+    onQuickCollector: (run, t) => { t.n += 1; run.log.push(`Dawn Register: now ×${xOf(REGISTER_STEP, t.n)} Mult`); },
+    onEnd: (c, t) => { if (t.n > 0) c.xMult(xOf(REGISTER_STEP, t.n), { trinketUid: t.uid }); },
+  },
+  {
+    id: 'ash_urn', name: 'Ash Urn', glyph: '♁', rarity: 'uncommon', cost: 6,
+    desc: `×1 Mult. Gains ×${URN_STEP} for good for every tile that leaves your bag (shattered, erased or destroyed).`,
+    liveDesc: (t) => `Gains ×${URN_STEP} Mult for good for every tile that leaves your bag. Currently ×${xOf(URN_STEP, t.n)} Mult.`,
+    badge: xBadge(URN_STEP),
+    onTilesGone: (_run, t, n) => { t.n += n; },
+    onEnd: (c, t) => { if (t.n > 0) c.xMult(xOf(URN_STEP, t.n), { trinketUid: t.uid }); },
+  },
+  {
+    id: 'rubbing_paper', name: 'Rubbing Paper', glyph: '⎘', rarity: 'rare', cost: 8,
+    desc: 'Copies the scoring of the trinket to its right.',
+    liveDesc: (t, run) => {
+      if (!run.trinkets.some((x) => x.uid === t.uid)) return 'Copies the scoring of the trinket to its right.';
+      const r = copyTarget(run.trinkets, t.uid);
+      return `Copies the scoring of the trinket to its right. ${r ? `Now copying ${TRINKET_BY_ID[r.id].name}.` : 'Nothing to its right yet.'}`;
+    },
+    copies: true,
+  },
+  {
+    id: 'hungry_ghost', name: 'Hungry Ghost', glyph: '☗', rarity: 'rare', cost: 7,
+    desc: 'At each Dawn, eats the trinket to its right and gains +Mult for good equal to twice its sell price.',
+    liveDesc: (t) => `At each Dawn, eats the trinket to its right and gains +Mult for good equal to twice its sell price. Currently +${t.n} Mult.`,
+    badge: (t) => `+${t.n}`,
+    onNightEnd: (run, t) => {
+      const i = run.trinkets.findIndex((x) => x.uid === t.uid);
+      const food = i >= 0 ? run.trinkets[i + 1] : undefined;
+      if (!food) return;
+      const gain = 2 * sellPrice(food);
+      t.n += gain;
+      run.trinkets.splice(i + 1, 1);
+      run.eaten = { night: run.night, ghost: t.uid, id: food.id, edition: food.edition };
+      run.log.push(`Hungry Ghost eats ${TRINKET_BY_ID[food.id].name}: +${gain} Mult for good`);
+    },
+    onEnd: (c, t) => { if (t.n > 0) c.addMult(t.n, { trinketUid: t.uid }); },
+  },
+  {
+    id: 'sealed_bond', name: 'Sealed Bond', glyph: '✉', rarity: 'common', cost: 4,
+    desc: `Does nothing on the Loom. Sells for $${BOND_STEP} more every Night you keep it.`,
+    liveDesc: (t) => `Does nothing on the Loom. Sells for $${BOND_STEP} more every Night you keep it. Sells for $${sellPrice(t)} now.`,
+    badge: (t) => `$${sellPrice(t)}`,
+    sellBonus: (t) => BOND_STEP * t.n,
+    onNightEnd: (_run, t) => { t.n += 1; },
+  },
+  {
+    id: 'mooncake', name: 'Mooncake', glyph: '◉', rarity: 'common', cost: 4,
+    desc: `+${MOONCAKE_CHIPS} Chips, ${MOONCAKE_BITE} fewer every Tally. Gone when it is all eaten.`,
+    liveDesc: (t) => `+${mooncakeLeft(t)} Chips, ${MOONCAKE_BITE} fewer every Tally. Gone when it is all eaten.`,
+    badge: (t) => `+${mooncakeLeft(t)}`,
+    onEnd: (c, t) => {
+      const v = mooncakeLeft(t);
+      if (v > 0) c.addChips(v, { trinketUid: t.uid });
+      t.n += 1;
+      if (mooncakeLeft(t) <= 0) c.note('All eaten', { trinketUid: t.uid });
+    },
+    spent: (t) => mooncakeLeft(t) <= 0,
   },
   {
     id: 'peeking_glass', name: 'Peeking Glass', glyph: '⌕', rarity: 'common', cost: 4,

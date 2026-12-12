@@ -5,7 +5,7 @@ import { BOSS_BY_ID } from '../game/bosses';
 import { CHALLENGE_BY_ID } from '../game/challenges';
 // Shared HTML building blocks: tiles, spirit/trinket cards and tooltip content.
 import type { Edition, Enh, RunState, Seal, Tile, TrinketInst } from '../game/types';
-import { TRINKET_BY_ID } from '../game/trinkets';
+import { TRINKET_BY_ID, copyTarget } from '../game/trinkets';
 import { SPIRIT_BY_ID, type SpiritDef } from '../game/spirits';
 import { EDITIONS } from '../game/editions';
 import { SEALS } from '../game/seals';
@@ -157,9 +157,9 @@ export function spiritTileInfo(t: Tile): string {
   return t.seal ? html.replace(/<\/div>\s*$/, `${sealLine(t)}</div>`) : html;
 }
 
-export function trinketInfoHtml(t: { id: string; edition: Edition; n?: number }, run: RunState | null): string {
+export function trinketInfoHtml(t: { id: string; edition: Edition; n?: number; uid?: number }, run: RunState | null): string {
   const d = TRINKET_BY_ID[t.id];
-  const desc = d.liveDesc && run ? d.liveDesc({ uid: 0, id: t.id, n: t.n ?? 0, edition: t.edition }, run) : d.desc;
+  const desc = d.liveDesc && run ? d.liveDesc({ uid: t.uid ?? 0, id: t.id, n: t.n ?? 0, edition: t.edition }, run) : d.desc;
   return `<div class="info">
     <div class="info-head"><div><b>${d.name}</b>${winSticker('trinkets', t.id)}<small>${d.rarity} trinket</small></div></div>
     ${t.edition !== 'base' ? `<div class="tags">${editionTag(t.edition)}</div>` : ''}
@@ -215,12 +215,28 @@ export function tipContent(key: string, run: RunState | null): string | null {
   return null;
 }
 
+/** On the rack: an engine's live value (each character its own cell, for the split-flap; see rack-fx.ts) and, on a
+ *  Rubbing Paper, a faint rubbing of what it copies. */
+function rackExtras(t: TrinketInst): string {
+  const run = S.run;
+  if (!run) return '';
+  const d = TRINKET_BY_ID[t.id];
+  let out = '';
+  const v = d.badge?.(t, run);
+  if (v) out += `<span class="tval" data-uid="${t.uid}" data-v="${esc(v)}">${[...v].map((c) => `<i>${esc(c)}</i>`).join('')}</span>`;
+  if (d.copies) {
+    const src = copyTarget(run.trinkets, t.uid);
+    if (src) out += `<span class="rub" data-uid="${t.uid}" data-src="${src.uid}">${artIcon('trinket', src.id, g(TRINKET_BY_ID[src.id].glyph))}</span>`;
+  }
+  return out;
+}
+
 export function trinketSlotHtml(t: TrinketInst, opts: { disabled?: boolean; open?: boolean; body: string }): string {
   const d = TRINKET_BY_ID[t.id];
   // Same details box as a Spirit's or a market ware's (.ware-pop: arrow notch, kept on screen by popfit.ts).
   // Closed, hovering shows the plain tooltip instead.
   return `<div class="trinket rarity-${d.rarity} ed-${t.edition} ${opts.disabled ? 'disabled' : ''} ${opts.open ? 'open' : ''}" data-trinket="${t.uid}" data-act="trinket" data-uid="${t.uid}" ${opts.open ? '' : `data-tip="trinket:${t.uid}"`}>
-    <span class="tg">${artIcon('trinket', d.id, g(d.glyph))}</span>
+    <span class="tg">${artIcon('trinket', d.id, g(d.glyph))}</span>${rackExtras(t)}
     ${opts.open ? `<div class="ware-pop tr-pop">${opts.body}</div>` : ''}
   </div>`;
 }

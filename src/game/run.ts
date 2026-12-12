@@ -425,6 +425,7 @@ export function gridFull(run: RunState): boolean {
 /** Apply a computed tally to the run and advance phase. */
 export function applyTally(run: RunState, res: ScoreResult): void {
   noteFeats(run, res);
+  const firstTally = run.roundFresh;
   run.roundFresh = false;
   run.score += res.total;
   run.gold += res.gold;
@@ -445,6 +446,16 @@ export function applyTally(run: RunState, res: ScoreResult): void {
   for (const t of run.grid) if (t && !broken.has(t.id)) run.discard.push(t);
   run.bag = run.bag.filter((t) => !broken.has(t.id));
   run.grid = Array(9).fill(null);
+  if (broken.size) {
+    for (const t of run.trinkets) TRINKET_BY_ID[t.id].onShatter?.(run, t, broken.size);
+    tilesGone(run, broken.size);
+  }
+  // Used-up trinkets (a Mooncake all eaten) leave the rack.
+  const spent = run.trinkets.filter((t) => TRINKET_BY_ID[t.id].spent?.(t));
+  if (spent.length) {
+    run.trinkets = run.trinkets.filter((t) => !spent.includes(t));
+    for (const t of spent) run.log.push(`${TRINKET_BY_ID[t.id].name} is all eaten`);
+  }
   run.bonusHand = 0;
   // A temporary hand bonus has ended: extra tiles go back to the discard pile.
   while (run.hand.length > handSize(run)) run.discard.push(run.hand.pop()!);
@@ -460,6 +471,9 @@ export function applyTally(run: RunState, res: ScoreResult): void {
     run.log.push(`The Vig compounds: the debt is now ${run.target}`);
   }
   settleWager(run, res.total, res);
+  if (firstTally && run.score >= run.target && run.hour === 2 && !run.reckoning) {
+    for (const t of run.trinkets) TRINKET_BY_ID[t.id].onQuickCollector?.(run, t);
+  }
   if (run.score >= run.target) {
     // Over the Line, riding short of its line: Glim holds the paid round and asks, keep going or stop. Let It Ride:
     // Glim's offer on the paying Tally holds the round open until it is answered (wagers.ts).
@@ -604,7 +618,9 @@ export function beginReckoning(run: RunState): boolean {
 
 function nextNight(run: RunState) {
   run.night++;
-  for (const t of run.trinkets) {
+  // (a copy: a Hungry Ghost eats from the rack as it goes; an eaten trinket does nothing more)
+  for (const t of [...run.trinkets]) {
+    if (!run.trinkets.includes(t)) continue;
     const def = TRINKET_BY_ID[t.id];
     def.onNightEnd?.(run, t);
     if (def.resetEachNight) t.n = 0;
@@ -774,8 +790,14 @@ export function buy(run: RunState, idx: number): boolean {
   return true;
 }
 
+/** Tiles left the bag for good: the Ash Urn counts them. */
+function tilesGone(run: RunState, n: number): void {
+  for (const t of run.trinkets) TRINKET_BY_ID[t.id].onTilesGone?.(run, t, n);
+}
+
 export function sellPrice(t: TrinketInst): number {
-  return Math.max(1, Math.floor((TRINKET_BY_ID[t.id].cost + EDITIONS[t.edition].costAdd) / 2));
+  const d = TRINKET_BY_ID[t.id];
+  return Math.max(1, Math.floor((d.cost + EDITIONS[t.edition].costAdd) / 2)) + (d.sellBonus?.(t) ?? 0);
 }
 
 export function canSell(run: RunState, uid: number): boolean {
@@ -790,6 +812,7 @@ export function sell(run: RunState, uid: number): boolean {
   if (i < 0 || run.phase !== 'shop' || !canSell(run, uid)) return false;
   run.gold += sellPrice(run.trinkets[i]);
   run.trinkets.splice(i, 1);
+  for (const t of run.trinkets) TRINKET_BY_ID[t.id].onSell?.(run, t);
   return true;
 }
 
@@ -840,6 +863,7 @@ export function eraseTile(run: RunState, tileId: number): boolean {
   run.bag.splice(i, 1);
   run.gold -= cost;
   run.eraserUsed = true;
+  tilesGone(run, 1);
   return true;
 }
 
@@ -999,8 +1023,10 @@ export function closePack(run: RunState): void {
 function applyFortune(run: RunState, id: string, tiles: Tile[]): string | false {
   const f = FORTUNE_BY_ID[id];
   if (!f || !canTarget(f, tiles.length)) return false;
+  const bagBefore = run.bag.length;
   const msg = f.use(run, f.target ? tiles : []);
   if (msg === false) return false;
+  if (run.bag.length < bagBefore) tilesGone(run, bagBefore - run.bag.length);
   run.stats.fortunesUsed++;
   let extra = 0;
   for (const t of run.trinkets) extra += TRINKET_BY_ID[t.id].onFortune?.(run, t) ?? 0;
