@@ -3347,3 +3347,31 @@ html.stage-small .wg-card .wg-keep { font-size: 1.2rem; }
 @keyframes root-glow { from { filter: drop-shadow(0 0 0 #7fb25700); } to { filter: drop-shadow(0 0 7px #7fb257); } }
 .rootbadge { position: absolute; top: -6px; right: -6px; z-index: 3; padding: 1px 5px; border: 2px solid #06040e; border-radius: 8px; background: #a8d97f; color: #14260a; font: 800 11px/1.2 var(--mono); box-shadow: 0 2px 0 #06040e; pointer-events: none; }
 @media (prefers-reduced-motion: reduce) { .cell.rooted .tile { animation: none; filter: drop-shadow(0 0 5px #7fb257); } }
+
+/* Evolutions at dawn ("Slam and flash"), ui/evolve-fx.ts. */
+.evo-fx { position: fixed; inset: 0; z-index: 90; display: grid; place-items: center; background: rgba(8, 6, 18, 0.82); cursor: pointer; }
+.evo-stage { position: relative; width: min(560px, 94vw); height: 400px; }
+.evo-cap { position: absolute; top: 22px; left: 0; right: 0; text-align: center; font: 700 15px/1.3 var(--mono); color: var(--muted, #b0aacb); }
+.evo-card { position: absolute; left: 50%; top: 150px; width: 132px; margin-left: -66px; padding: 10px 8px 8px; display: grid; justify-items: center; gap: 2px; background: #282247; border: 3px solid #06040e; border-radius: 10px; box-shadow: 0 4px 0 #06040e; text-align: center; }
+.evo-card .pic { width: 84px; height: 84px; display: grid; place-items: center; }
+.evo-card .pic img { width: 84px; height: 84px; image-rendering: pixelated; }
+.evo-card .pic .g { font-size: 48px; color: #ffd98a; }
+.evo-card b { font: 800 14px/1.2 var(--display, inherit); color: #efe6d2; }
+.evo-card small { font: 600 11px/1.2 var(--mono); color: #b0aacb; }
+.evo-card.l { margin-left: -146px; }
+.evo-card.r { margin-left: 14px; }
+.evo-card.new { top: 130px; width: 170px; margin-left: -85px; z-index: 2; opacity: 0; border-color: #e8b04a; box-shadow: 0 4px 0 #06040e, 0 0 28px #e8b04a88; }
+.evo-card.new .pic, .evo-card.new .pic img { width: 112px; height: 112px; }
+.evo-card.new b { font-size: 17px; color: #ffd98a; }
+.evo-rays { position: absolute; left: 50%; top: 215px; width: 440px; height: 440px; opacity: 0; pointer-events: none; transform: translate(-50%,-50%);
+  background: repeating-conic-gradient(from 0deg, #e8b04a55 0 10deg, transparent 10deg 30deg); -webkit-mask: radial-gradient(circle, #000 25%, transparent 68%); mask: radial-gradient(circle, #000 25%, transparent 68%); }
+.evo-banner { position: absolute; left: 50%; top: 64px; transform: translateX(-50%); opacity: 0; padding: 4px 18px; font: 900 30px/1.1 var(--display, inherit); color: #1a1530; background: #ffd98a; border: 3px solid #06040e; border-radius: 8px; box-shadow: 0 4px 0 #06040e; white-space: nowrap; z-index: 3; }
+.evo-desc { position: absolute; left: 0; right: 0; top: 330px; margin: 0; padding: 0 12px; text-align: center; font: 600 14px/1.4 var(--body, inherit); color: #efe6d2; opacity: 0; }
+.evo-ok { position: absolute; left: 50%; top: 382px; transform: translateX(-50%); opacity: 0; }
+.evo-flash { position: fixed; inset: 0; background: #fff; opacity: 0; pointer-events: none; }
+.evo-fx.done .evo-card.l, .evo-fx.done .evo-card.r, .evo-fx.done .evo-cap { visibility: hidden; }
+.evo-fx.done .evo-card.new, .evo-fx.done .evo-banner, .evo-fx.done .evo-desc, .evo-fx.done .evo-ok { opacity: 1; }
+.evo-fx.still .evo-rays { opacity: 0.7; }
+/* Collection: an Evolution whose halves you have owned shows as a silhouette. */
+.evo-shadow .art-icon { filter: brightness(0) opacity(.75); }
+.evo-recipe { color: var(--muted, #b0aacb); font-size: 13px; }

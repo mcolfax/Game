@@ -541,7 +541,7 @@
       "kind": "page",
       "about": "Seventeen ideas to make runs more replayable, each a spin on another game or new to the Loom (compounding ×Mult engines, evolutions, Loom rule-benders, sliding rows, secret Loom patterns such as the Lo Shu, debt-themed Moon Notes, win stickers and more), with a bot chart showing even the best builds never pull away from the debt, and Yes, Maybe or Skip votes.",
       "repo": "docs/design/fun-ideas.html",
-      "outcome": "Yes: Engines that compound, Evolutions, A number worth posting, Tiles that stay, Trinkets that act, Lucky and Iron tiles, Secret Loom patterns, Pawned/Borrowed/Bound, Win stickers on every item. Maybe (after the yeses): Rule-benders (but not Bent Needle), Slide a row, Collectors who show their hand, Strangers at the market, Moon Notes, Fund the Mark Five, The Weekly Moon. Skip: Inherited debt. Secret Loom patterns built first (Tapestry, Lo Shu, Full Echo; DESIGN.md, Secret Loom patterns)."
+      "outcome": "Yes: Engines that compound, Evolutions, A number worth posting, Tiles that stay, Trinkets that act, Lucky and Iron tiles, Secret Loom patterns, Pawned/Borrowed/Bound, Win stickers on every item. Maybe (after the yeses): Rule-benders (but not Bent Needle), Slide a row, Collectors who show their hand, Strangers at the market, Moon Notes, Fund the Mark Five, The Weekly Moon. Skip: Inherited debt. Secret Loom patterns built first (Tapestry, Lo Shu, Full Echo; DESIGN.md, Secret Loom patterns). Shipped since: Engines that compound and Trinkets that act, Lucky and Iron tiles, Tiles that stay (Rooted), and Evolutions (DESIGN.md, Evolutions)."
     },
     {
       "title": "Animations for the yeses",

@@ -59,7 +59,7 @@ export interface Profile {
   lessonsDone: string[];
   hintsSeen: string[];
   /** What the player has come across (collection entries stay hidden until then). */
-  seen: { spirits: string[]; trinkets: string[]; bosses: string[]; fortunes: string[]; seals: string[]; editions: string[]; enhancements: string[]; loom: string[] };
+  seen: { spirits: string[]; trinkets: string[]; bosses: string[]; fortunes: string[]; seals: string[]; editions: string[]; enhancements: string[]; loom: string[]; evolutions: string[]; owned: string[] };
   /** Highest debt level unlocked for new runs. */
   maxDebt: number;
   history: RunSummary[];
@@ -119,7 +119,7 @@ const RUN_KEY = 'dttm.run';
 export function defaultProfile(): Profile {
   return {
     version: 1, runs: 0, wins: 0, bestTally: 0, furthestNight: 0, maxDebtWon: 0, maxDebt: 1, satchelWins: {}, itemWins: { trinkets: {}, spirits: {} }, spiritsBought: 0, fortunesUsed: 0, unlocks: [],
-    onboarded: false, lessonsDone: [], hintsSeen: [], seen: { spirits: [], trinkets: [], bosses: [], fortunes: [], seals: [], editions: [], enhancements: [], loom: [] }, history: [], daily: {}, achievements: [], finalesBeaten: [], challengesWon: [], interest: 0, stamps: [], reckoningWon: false, reckoningLosses: 0, wilbur: freshWilbur(), glim: freshGlim(),
+    onboarded: false, lessonsDone: [], hintsSeen: [], seen: { spirits: [], trinkets: [], bosses: [], fortunes: [], seals: [], editions: [], enhancements: [], loom: [], evolutions: [], owned: [] }, history: [], daily: {}, achievements: [], finalesBeaten: [], challengesWon: [], interest: 0, stamps: [], reckoningWon: false, reckoningLosses: 0, wilbur: freshWilbur(), glim: freshGlim(),
   };
 }
 

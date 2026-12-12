@@ -662,6 +662,27 @@ After all lines have scored:
 - Trinkets fire in rack order, left to right.
 - Glass tiles may shatter.
 
+### Evolutions (v0.16)
+A level 3 Spirit Tile and the right trinket, both held at dawn (when the tithe is paid and the next Night starts), fuse
+into one evolved Spirit. The trinket leaves the rack, freeing its slot, and the tile keeps its number, suit, Edition and
+Seal. Evolved Spirits are never offered in the market or in packs. Recipes live in `src/game/evolutions.ts`, the six
+evolved Spirits at the end of `src/game/spirits.ts` (`EVOLVED`).
+
+| Spirit (level 3) | Trinket | Evolves into | What it does |
+|---|---|---|---|
+| Ox-Cart Driver | Snowball | Avalanche Cart | +3 Mult a score, gives its Mult; doubles when you pay a Collector (keeps the Driver's Mult) |
+| Lady of Lanterns | Paper Lantern | Lantern Festival | Every tile scores two more times and +2 Mult; the centre three more times |
+| Ghost Gambler | Stray Cat | Lucky Ghost | 1 in 2 for ×4 Mult, otherwise +$2 |
+| Dice Boy | Loaded Die | High Roller | +12 to +24 Mult at random; ×1.5 more on a 24 |
+| Moneylender | Coin Purse | Counting House | $5 every round, +$1 per $10 held (up to +$5) |
+| Tea Auntie | Teacup | Tea House | +120 Chips a score; $1 each Burn |
+
+Recipes are not listed. The Collection's Spirit Tiles tab ends with the six Evolutions: unknown, then a silhouette and a
+clue once you have owned both halves (in any runs), then the full card once fused. Wilbur sometimes hints at the other
+half when you hold one (30% of greetings that would otherwise be ordinary). At dawn the fusion plays "Slam and flash"
+(the halves slide in, slam, white-out and shake, and the evolved Spirit lands on a turning sunburst under "Evolved!");
+a tap or key skips to the end.
+
 ## Editions
 Editions are rare cosmetic finishes that also add power. They appear on Tiles, Spirit Tiles and Trinkets.
 

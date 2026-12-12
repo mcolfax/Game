@@ -4,6 +4,7 @@ import { makeRng, seedFromString, shuffle, pick, int, chance, weighted } from '.
 import { PATTERNS, PATTERN_ORDER, REAL_SUITS } from './patterns';
 import { TRINKETS, TRINKET_BY_ID } from './trinkets';
 import { BOSSES, BOSS_BY_ID, RECKONING_IDS } from './bosses';
+import { evolveAtDawn } from './evolutions';
 import { SPIRITS, SPIRIT_BY_ID, spiritSellPrice, spiritUpgradeCost } from './spirits';
 import { EDITIONS, rollEdition } from './editions';
 import { DEBTS, SATCHEL_BY_ID, baseMods } from './satchels';
@@ -631,6 +632,7 @@ function nextNight(run: RunState) {
     def.onNightEnd?.(run, t);
     if (def.resetEachNight) t.n = 0;
   }
+  evolveAtDawn(run);
   for (let i = 0; i < run.mods.nightFortune; i++) if (gainFortune(run)) run.log.push('Crystal Ball: a new Fortune for the Night');
   run.hour = 0;
   run.bossId = pickBoss(run);

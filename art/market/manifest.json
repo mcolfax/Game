@@ -1928,6 +1928,42 @@
    "id": "root_water",
    "name": "Root Water",
    "subject": "a small clay watering pot pouring water onto a sprouting root"
+  },
+  {
+   "kind": "spirit",
+   "id": "avalanche_cart",
+   "name": "Avalanche Cart",
+   "subject": "a small wooden two-wheeled cart with big spoked wheels, side view, loaded with one giant white snowball much bigger than the cart, tilted downhill, a puff of snow behind the wheels"
+  },
+  {
+   "kind": "spirit",
+   "id": "lantern_festival",
+   "name": "Lantern Festival",
+   "subject": "an elegant lady in a red and gold robe holding up a pole hung with many glowing paper lanterns, head and shoulders"
+  },
+  {
+   "kind": "spirit",
+   "id": "lucky_ghost",
+   "name": "Lucky Ghost",
+   "subject": "a grinning pale-blue ghost gambler in a little hat, a black stray cat curled on his shoulder, a pair of dice in his hand"
+  },
+  {
+   "kind": "spirit",
+   "id": "high_roller",
+   "name": "High Roller",
+   "subject": "a cocky young gambler in a gold-trimmed jacket, head and shoulders, tossing two glowing red dice that both show six"
+  },
+  {
+   "kind": "spirit",
+   "id": "counting_house",
+   "name": "Counting House",
+   "subject": "a small lacquered counting house with a gold coin sign, stacks of coins and an open ledger on its counter"
+  },
+  {
+   "kind": "spirit",
+   "id": "tea_house",
+   "name": "Tea House",
+   "subject": "a cosy little teahouse with a curved roof and red lanterns, a big steaming teapot on its sign, steam curling out the door"
   }
  ],
  "model": "recraftv4",

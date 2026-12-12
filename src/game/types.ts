@@ -349,6 +349,8 @@ export interface RunState {
   /** Messages from abilities that fire outside scoring (e.g. on place), drained by the UI. */
   log: string[];
   /** The last thing a Hungry Ghost ate, for the rack's animation (night it happened, ghost uid, the eaten trinket). */
+  /** Evolutions that fused at the last dawn, waiting for the UI to play them (evolutions.ts). */
+  evolvedNow?: { spirit: string; trinket: string; into: string; tileId: number }[];
   eaten?: { night: number; ghost: number; id: string; edition: Edition };
   tutorial?: string;
   stats: RunStats;

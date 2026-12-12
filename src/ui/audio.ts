@@ -126,6 +126,11 @@ export const sfx = {
   flap: (n = 3) => clicks(Math.max(2, Math.min(n, 8)), 0.045 * n, 0.05, 2200),
   /** A die rattling to a stop. */
   root: () => { tone(392, 0.14, 'triangle', 0.05); tone(523, 0.18, 'triangle', 0.05, 0.08); },
+  /** Two items fuse at dawn: a heavy slam, a crash, then a rising major arpeggio. */
+  evolve: () => {
+    tone(70, 0.35, 'sine', 0.16, 0, -30); noise(0.3, 0.12, 'lowpass', 1400, 0, 300); noise(0.4, 0.05, 'highpass', 5000, 0.02);
+    [0, 4, 7, 12, 16, 19, 24].forEach((s, i) => tone(note(s, 262), 0.18, 'square', 0.03, 0.18 + i * 0.06, 0, sfxBus, 0.003));
+  },
   dice: () => { clicks(5, 0.16, 0.06, 2600); tone(1568, 0.12, 'triangle', 0.04, 0.17); },
   /** Iron struck: a short metallic bell. */
   clang: () => { bell(880, 0.6, 0.05, 0, [1, 2.4, 3.9, 5.4], [1, 0.6, 0.35, 0.2]); noise(0.03, 0.08, 'highpass', 4000, 0, 0, 1, 0.002); },

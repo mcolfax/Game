@@ -40,13 +40,15 @@ import { saveProfile, saveRun, loadRun, clearRun, recordRunEnd, markSeen, notePr
 import { lockedContent, isUnlocked, KIND_LABEL } from './game/unlocks';
 import { rackFx } from './ui/rack-fx';
 import { luckyFx, ironFx, rootFx } from './ui/tile-fx';
+import { evolveFx } from './ui/evolve-fx';
+import { halfHeld } from './game/evolutions';
 import { sfx, setMuted, preloadMusic, startMusic, ensureAudio, stopMusic, setMood, duckMusic, musicState, soundTest } from './ui/audio';
 import { scaleSet, scaleStrain, scaleBreak } from './ui/icons';
 import { shake, scaleFeed, traceLine, callout, calloutBelow, coinBurst, paidStamp, hitPulse, spiritFx, trinketFx, editionFx, sealFx, wildFx, transformFx, growFx, tollFx, goldSwipeFx, ghostFx, glassFx, xmultFx, fortuneCast, playMoonLedger, LINE_CELLS } from './ui/juice';
 import { startReveal, skipReveal, placeRevealFx } from './ui/pack-reveal';
 import { COLOR_ORDER } from './ui/colorblind';
 import { applyA11y, markRarity } from './ui/a11y';
-import { SPIRIT_BY_ID } from './game/spirits';
+import { SPIRIT_BY_ID, isEvolved } from './game/spirits';
 import { S, saveSettings, type CollectionTab, type RecordsTab, type Screen } from './ui/store';
 import { playView, shopView, endView, modalHtml, projectionHtml, scaleGainHtml, merchantBubble } from './ui/views-game';
 import { menuView, setupView, trainingView, collectionView, recordsView, challengesView } from './ui/views-menu';
@@ -230,7 +232,8 @@ function syncRun(r: RunState) {
   // A tile shows its Spirit, Seal, Edition and Enhancement: seeing the tile counts as seeing each of them.
   const seeTile = (t: Tile | undefined) => {
     if (!t) return;
-    see('spirits', t.spirit?.id);
+    if (isEvolved(t.spirit?.id)) see('evolutions', t.spirit!.id);
+    else see('spirits', t.spirit?.id);
     see('seals', t.seal);
     if (t.edition !== 'base') see('editions', t.edition);
     if (t.enh !== 'none') see('enhancements', t.enh);
@@ -242,6 +245,9 @@ function syncRun(r: RunState) {
   for (const o of r.pack?.options ?? []) { see('fortunes', o.fortuneId); seeTile(o.tile); }
   for (const t of r.bag) seeTile(t);
   for (const t of r.grid) seeTile(t ?? undefined);
+  // Owning both halves of a recipe shows its silhouette in the Collection (evolutions.ts).
+  for (const t of r.bag) if (t.spirit && !isEvolved(t.spirit.id)) see('owned', t.spirit.id);
+  for (const t of r.trinkets) see('owned', t.id);
   for (const t of r.trinkets) { see('trinkets', t.id); if (t.edition !== 'base') see('editions', t.edition); }
   for (const f of r.fortunes) see('fortunes', f);
   // A secret Loom pattern made for the first time is named in the Patterns list from now on.
@@ -455,6 +461,7 @@ function render() {
   markRarity(app);
   rackFx();
   rootFx();
+  evolveFx(S.run);
   playTally();
   renderCoach();
 }
@@ -1091,7 +1098,7 @@ function wilburArrives(r: RunState): void {
     // The round just played (the market opens with the next round's hour): a wager of Glim's in it that was settled.
     const c = r.wager?.cur;
     const wager = c && c.night === r.night && c.hour === r.hour - 1 && (c.state === 'won' || c.state === 'lost') ? c.state : undefined;
-    const key = greetKey({ night: r.night, hour: r.hour, gold: r.gold, visits: w.visits, bossId: r.bossId, satchelId: r.satchelId, daily: !!r.daily, lastRun: last ? (last.won ? 'won' : 'lost') : undefined, wager });
+    const key = greetKey({ night: r.night, hour: r.hour, gold: r.gold, visits: w.visits, bossId: r.bossId, satchelId: r.satchelId, daily: !!r.daily, lastRun: last ? (last.won ? 'won' : 'lost') : undefined, wager, evo: halfHeld(r) });
     // A greeting about the Collector uses up his line about the Collector (otherwise it comes when a ware is opened).
     if (key === 'greetBoss' || key.startsWith('boss:')) S.ui.merchant = { say: '', mood: 'open', bought: 0, queue: [], once: ['collector'] };
     merchantSay(key, { bought: 0 });

@@ -10,8 +10,9 @@ import { boardAvailable, boardConnecting, boardSource, boardPlayer, NAME_MAX } f
 import { seedHintHtml } from './seed-share';
 import { runShareCode } from '../game/share';
 import { BOSS_BY_ID as BOSSES_BY_ID } from '../game/bosses';
-import { SPIRITS } from '../game/spirits';
-import { TRINKETS } from '../game/trinkets';
+import { SPIRITS, SPIRIT_BY_ID } from '../game/spirits';
+import { RECIPES } from '../game/evolutions';
+import { TRINKETS, TRINKET_BY_ID } from '../game/trinkets';
 import { BOSSES, BOSS_TIPS } from '../game/bosses';
 import { FORTUNES } from '../game/fortunes';
 import { SEALS, SEAL_IDS } from '../game/seals';
@@ -294,6 +295,13 @@ function collectionEntries(tab: CollectionTab, p: Profile): BinderEntry[] {
       if (!isUnlocked(p, 'spirit', s.id)) { const u = unlockFor('spirit', s.id)!; return { key: s.id, icon: '⊘', name: 'Locked', sub: label, cls: 'locked', detail: () => lockedCard(u, p) }; }
       if (!p.seen.spirits.includes(s.id)) return { key: s.id, icon: artIcon('spirit', s.id, '?'), name: '???', sub: rar, cls: 'mystery', detail: () => mysteryDetail(label) };
       return { key: s.id, icon: artIcon('spirit', s.id, g(s.glyph)), name: s.name, sub: wonSub(rar, p.itemWins.spirits[s.id]), cls: `rar-${rar}`, detail: () => `<div class="lv-toggle">Level: ${[1, 2, 3].map((l) => `<button class="mini ${l === S.ui.collectionLevel ? 'on' : ''}" data-act="col-level" data-lv="${l}">Lv ${l}</button>`).join('')}</div>${spiritInfoHtml(s, S.ui.collectionLevel, 'base')}` };
+    })).concat(RECIPES.map((r): BinderEntry => {
+      // Evolutions sit after the legendaries: found, a silhouette with a clue (both halves owned), or unknown.
+      const d = SPIRIT_BY_ID[r.into];
+      const halves = `${SPIRIT_BY_ID[r.spirit].name} (level 3) + ${TRINKET_BY_ID[r.trinket].name}, held at dawn`;
+      if (p.seen.evolutions.includes(r.into)) return { key: r.into, icon: artIcon('spirit', r.into, g(d.glyph)), name: d.name, sub: 'Evolution', cls: 'rar-evolved', detail: () => `${spiritInfoHtml(d, 3, 'base')}<p class="evo-recipe">${halves}</p>` };
+      if (p.seen.owned.includes(r.spirit) && p.seen.owned.includes(r.trinket)) return { key: r.into, icon: artIcon('spirit', r.into, '?'), name: '???', sub: 'Evolution', cls: 'mystery evo-shadow', detail: () => mysteryDetail('Evolution', `You have owned both halves of this one: ${r.hint}. Hold both at dawn, with the Spirit at level 3.`) };
+      return { key: r.into, icon: '?', name: '???', sub: 'Evolution', cls: 'mystery', detail: () => mysteryDetail('Evolution', 'A level 3 Spirit Tile and the right trinket, both held at dawn, fuse into this. Own both halves to see a clue.') };
     }));
   }
   if (tab === 'trinkets') {

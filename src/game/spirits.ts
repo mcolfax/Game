@@ -688,7 +688,52 @@ export const SPIRITS: SpiritDef[] = [
   },
 ];
 
-export const SPIRIT_BY_ID: Record<string, SpiritDef> = Object.fromEntries(SPIRITS.map((s) => [s.id, s]));
+/** Evolved Spirits: a level 3 Spirit and the right trinket, both held at dawn, fuse into one of these (evolutions.ts).
+ *  They are never offered in the market or in packs, so they are not in SPIRITS; SPIRIT_BY_ID knows them. */
+export const EVOLVED: SpiritDef[] = [
+  {
+    id: 'avalanche_cart', name: 'Avalanche Cart', glyph: '⛰', rarity: 'legendary', cost: 12, suit: 'knot', rank: 1,
+    impact: 'Scaling', trigger: 'When scored', flavor: 'The ox let go of the cart a long way back.',
+    desc: (_l, n) => `Each time it scores, gains +3 Mult, then gives its Mult. Its Mult doubles when you pay a Collector. (Now +${n})`,
+    onScored: (c, s, cell) => { s.spirit!.n += 3; c.addMult(s.spirit!.n, { cell, fx: 'grow', gain: 3 }); },
+    onHourEnd: (run, s) => { if (run.hour === 2 && !run.reckoning) s.spirit!.n *= 2; return 0; },
+  },
+  {
+    id: 'lantern_festival', name: 'Lantern Festival', glyph: '✺', rarity: 'legendary', cost: 12, suit: 'coin', rank: 1,
+    impact: 'Retrigger', trigger: 'On the Loom', flavor: 'Every stall lit at once, and the Moon squints.',
+    desc: () => 'Every tile on the Loom scores two more times and gives +2 Mult. The centre tile scores three more times.',
+    retrigger: (_s, _sc, _t, cell) => (cell === 4 ? 3 : 2),
+    aura: (c, _s, _sc, _t, cell) => c.addMult(2, { cell }),
+  },
+  {
+    id: 'lucky_ghost', name: 'Lucky Ghost', glyph: '♤', rarity: 'legendary', cost: 12, suit: 'coin', rank: 7,
+    impact: '×Mult', trigger: 'On the Loom', flavor: 'The cat sat on the dice. The ghost stopped losing.',
+    desc: () => 'On the Loom at Tally: 1 in 2 chance for ×4 Mult. Otherwise +$2.',
+    onEnd: (c, _s, sc) => { if (int(c.run.rng, 2) === 0) c.xMult(4, { cell: sc }); else c.addGold(2, { cell: sc }); },
+  },
+  {
+    id: 'high_roller', name: 'High Roller', glyph: '⚅', rarity: 'legendary', cost: 12, suit: 'coin', rank: 9,
+    impact: 'Mult', trigger: 'When scored', flavor: 'Same dice. Different boy.',
+    desc: () => 'When scored: +12 to +24 Mult, at random. On a 24, also ×1.5 Mult.',
+    onScored: (c, _s, cell) => { const m = 12 + int(c.run.rng, 13); c.addMult(m, { cell }); if (m === 24) c.xMult(1.5, { cell }); },
+  },
+  {
+    id: 'counting_house', name: 'Counting House', glyph: '⚖', rarity: 'legendary', cost: 12, suit: 'coin', rank: 6,
+    impact: 'Economy', trigger: 'End of round', flavor: 'The purse got a desk, and then a building.',
+    desc: () => 'Earn $5 at the end of every round, and $1 more for every $10 you hold (up to +$5). Just needs to be in your bag.',
+    onHourEnd: (run) => 5 + Math.min(5, Math.floor(Math.max(0, run.gold) / 10)),
+  },
+  {
+    id: 'tea_house', name: 'Tea House', glyph: '❁', rarity: 'legendary', cost: 12, suit: 'moon', rank: 2,
+    impact: 'Chips', trigger: 'When scored', flavor: 'Auntie bought the building. The cups still do not match.',
+    desc: () => '+120 Chips each time it scores. Earn $1 each time you Burn (just needs to be in your bag).',
+    onScored: (c, _s, cell) => c.addChips(120, { cell }),
+    onBurn: (run) => { run.gold += 1; return 'Tea House: +$1'; },
+  },
+];
+
+export const SPIRIT_BY_ID: Record<string, SpiritDef> = Object.fromEntries([...SPIRITS, ...EVOLVED].map((s) => [s.id, s]));
+export const isEvolved = (id: string | undefined): boolean => !!id && EVOLVED.some((s) => s.id === id);
 
 export function spiritSellPrice(t: Tile): number {
   const d = SPIRIT_BY_ID[t.spirit!.id];
