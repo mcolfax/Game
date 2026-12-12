@@ -918,14 +918,37 @@ function dailyEndHtml(r: RunState): string {
   </div>`;
 }
 
-function unlockedNowHtml(): string {
-  return S.unlockedNow.length ? `<div class="unlocks"><h3>Unlocked for every future run</h3><div class="unlock-cards">${S.unlockedNow.map((u) => `<div class="unlock-card k-${u.kind}">
+/** `extra`: more cards for the strip (a won run's win stickers, when it also unlocked something: one strip, not two). */
+function unlockedNowHtml(extra = ''): string {
+  return S.unlockedNow.length ? `<div class="unlocks"><h3>Unlocked for every future run</h3><div class="unlock-cards">${extra}${S.unlockedNow.map((u) => `<div class="unlock-card k-${u.kind}">
           <span class="u-glyph">${u.kind === 'debt' ? g(u.glyph) : u.kind === 'kit' ? artIcon('glim', 'glad', g(u.glyph)) : artIcon(u.kind, u.id, g(u.glyph))}</span><small>${u.kind === 'debt' ? 'Debt level' : KIND_LABEL[u.kind]}</small><b>${u.name}</b><p>${u.cond}</p></div>`).join('')}</div></div>` : '';
 }
 
 function paidMoons(): string {
   return `<ol class="fall-moons win-moons" aria-label="All ${NIGHTS} nights paid">${Array.from({ length: NIGHTS }, () =>
     `<li class="done"><svg viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="40" class="dk"/><path d="${moonPath(1)}" class="lit"/></svg></li>`).join('')}</ol>`;
+}
+
+/** Win stickers this run raised: each item it ended holding, with its new ☾ (the highest Debt won holding it). */
+function stickersHtml(r: RunState): string {
+  const up = r.stats.stickers ?? [];
+  if (!up.length) return '';
+  const items = up.map((k) => {
+    const [kind, id] = [k[0], k.slice(2)];
+    const d = kind === 't' ? TRINKET_BY_ID[id] : SPIRIT_BY_ID[id];
+    if (!d) return '';
+    const icon = artIcon(kind === 't' ? 'trinket' : 'spirit', id, g(d.glyph));
+    return `<li title="${esc(d.name)}: won to Debt ${r.debt}"><span class="ws-icon">${icon}</span><span class="sticker inline d${r.debt}">☾︎ ${r.debt}</span></li>`;
+  }).join('');
+  return `<section class="win-stickers" aria-label="New win stickers"><h3>New win stickers</h3><ul>${items}</ul></section>`;
+}
+
+/** The win stickers as one card in the Unlocked strip: a ☾ and how many, the names on hover. */
+function stickerChip(r: RunState): string {
+  const up = r.stats.stickers ?? [];
+  if (!up.length) return '';
+  const names = up.map((k) => (k[0] === 't' ? TRINKET_BY_ID[k.slice(2)] : SPIRIT_BY_ID[k.slice(2)])?.name).filter(Boolean).join(', ');
+  return `<div class="unlock-card k-sticker" title="New win stickers: ${esc(names)}"><span class="u-glyph"><span class="sticker inline d${r.debt}">☾︎ ${r.debt}</span></span><small>Win stickers</small><b>${up.length} new</b><p>${esc(names)}</p></div>`;
 }
 
 export function endView(r: RunState): string {
@@ -1017,7 +1040,7 @@ function winEndView(r: RunState): string {
         </aside>` : ''}
       </div>
       ${r.daily ? dailyEndHtml(r) : ''}
-      ${unlockedNowHtml()}
+      ${S.unlockedNow.length ? unlockedNowHtml(stickerChip(r)) : stickersHtml(r)}
       ${canReckon(r) && !S.profile.reckoningWon ? `<p class="muted ledger-note">${ledgerSummary()}</p>` : ''}
       <div class="title-actions">
         ${canReckon(r) && ledgerStatus(S.profile).due ? '<button class="btn primary big reck-btn" data-act="reckoning">The Moon wants her interest →</button>' : ''}

@@ -1114,6 +1114,8 @@ body:has(#app .overlay) #toast-root { visibility: hidden; }
 .sticker { position: absolute; top: 10px; right: 10px; font-family: var(--mono); font-size: 0.7rem; font-weight: 700; padding: 2px 7px; border-radius: 999px; background: #2b2550; color: #cfd2ff; border: 1px solid #5a54a0; }
 .sticker.d2 { background: #3b2a12; color: #f1c46c; border-color: #8a6420; }
 .sticker.d3, .sticker.d4 { background: #4a1e1a; color: #ff9d86; border-color: #a5432f; }
+.sticker.inline { position: static; display: inline-block; margin-left: 8px; vertical-align: 2px; font-size: 0.66rem; padding: 1px 6px; }
+.sticker.d7, .sticker.d8 { background: linear-gradient(135deg, #f6d067, #9a6410); color: #2a1b05; border-color: #ffe9a8; box-shadow: 0 0 10px #f6d06788; }
 .sticker.d5, .sticker.d6 { background: linear-gradient(135deg, #6d1622, #2c0a2f); color: #ffd6d6; border-color: #e0475c; box-shadow: 0 0 10px #e0475c55; }
 .u-prog { display: block; height: 5px; border-radius: 3px; background: #ffffff14; margin-top: 8px; overflow: hidden; }
 .u-prog i { display: block; height: 100%; background: linear-gradient(90deg, var(--gold), var(--gold2)); }
@@ -3316,3 +3318,12 @@ html.stage-small .wg-card .wg-keep { font-size: 1.2rem; }
 /* A Tally's total, still on show after it while you play on, fades when its time is up. */
 .just-scored { transition: opacity 0.4s; }
 .just-scored.gone { opacity: 0; }
+
+/* Win stickers earned this run, on the run-won screen: one strip, like the Unlocked one */
+.win-stickers { margin: 8px auto 0; display: flex; align-items: center; justify-content: center; gap: 10px; flex-wrap: wrap; background: var(--bg2); border: 1px solid #5a54a0; border-radius: 12px; padding: 6px 10px; }
+.win-stickers h3 { margin: 0; font-size: 0.72rem; color: #cfd2ff; text-transform: uppercase; letter-spacing: 0.08em; font-family: var(--mono); white-space: nowrap; }
+.win-stickers ul { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 6px 10px; justify-content: center; }
+.win-stickers li { display: flex; align-items: center; gap: 3px; }
+.win-stickers .ws-icon { width: 30px; height: 30px; display: grid; place-items: center; font-size: 1.2rem; }
+.win-stickers .ws-icon img { width: 30px; height: 30px; image-rendering: pixelated; }
+.win-stickers .sticker.inline { margin: 0; }

@@ -12,6 +12,13 @@ import { SEALS } from '../game/seals';
 import { FORTUNE_BY_ID, type FortuneDef } from '../game/fortunes';
 import { CHARTER_BY_ID, type CharterDef } from '../game/charters';
 import { TAG_BY_ID, type TagDef } from '../game/tags';
+import { S } from './store';
+
+/** Win sticker: the highest Debt you have won a run holding this trinket or Spirit Tile (Satchels carry the same ☾). */
+export function winSticker(kind: 'trinkets' | 'spirits', id: string): string {
+  const won = S.profile?.itemWins?.[kind]?.[id] ?? 0;
+  return won ? `<span class="sticker inline d${won}" title="Won a run holding it, up to Debt ${won}">☾︎ ${won}</span>` : '';
+}
 
 export const ENH_INFO: Record<Enh, { label: string; desc: string }> = {
   none: { label: '', desc: '' },
@@ -134,7 +141,7 @@ export function editionTag(e: Edition): string {
 
 export function spiritInfoHtml(d: SpiritDef, level: number, edition: Edition, n = 0): string {
   return `<div class="info spirit-info">
-    <div class="info-head"><div><b>${d.name}</b><small>${d.rarity} spirit · Lv ${level}</small></div></div>
+    <div class="info-head"><div><b>${d.name}</b>${winSticker('spirits', d.id)}<small>${d.rarity} spirit · Lv ${level}</small></div></div>
     <div class="tags"><span class="tag">${d.trigger}</span><span class="tag imp">${d.impact}</span>${editionTag(edition)}</div>
     <p>${d.desc(level, n)}</p>
     ${edition !== 'base' ? `<p class="ed-line">${EDITIONS[edition].name}: ${EDITIONS[edition].tileDesc}</p>` : ''}
@@ -154,7 +161,7 @@ export function trinketInfoHtml(t: { id: string; edition: Edition; n?: number },
   const d = TRINKET_BY_ID[t.id];
   const desc = d.liveDesc && run ? d.liveDesc({ uid: 0, id: t.id, n: t.n ?? 0, edition: t.edition }, run) : d.desc;
   return `<div class="info">
-    <div class="info-head"><div><b>${d.name}</b><small>${d.rarity} trinket</small></div></div>
+    <div class="info-head"><div><b>${d.name}</b>${winSticker('trinkets', t.id)}<small>${d.rarity} trinket</small></div></div>
     ${t.edition !== 'base' ? `<div class="tags">${editionTag(t.edition)}</div>` : ''}
     <p>${desc}</p>
     ${t.edition !== 'base' ? `<p class="ed-line">${EDITIONS[t.edition].name}: ${EDITIONS[t.edition].trinketDesc}</p>` : ''}

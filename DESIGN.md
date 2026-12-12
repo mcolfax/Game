@@ -838,6 +838,14 @@ appear as cards on the end screen, or as a toast the moment they happen mid-run.
 **Debt stickers.** Each satchel card shows a ☾ sticker with the highest Debt you have won with it, like
 Balatro's stake stickers. The sticker changes colour as the Debt rises.
 
+**Win stickers on every item.** Every trinket and Spirit Tile carries the same ☾ sticker: the highest Debt of a won run
+that ended holding it (in the trinket rack, or in the bag for a Spirit Tile), like Balatro's joker stickers. Challenge
+wins do not count (the same rule as Satchel stickers); the Daily Moon does. Kept in `profile.itemWins`, raised by
+`recordItemWins` when a won run is recorded, never lowered. It shows beside the item's name in every description (the
+Night Market, the rack, the Collection) and on its Collection card ("Trinket · ☾ 3"). The run-won screen lists the
+stickers the run raised: a strip of item icons with their new ☾, or, when the run also unlocked something, one card in
+the Unlocked strip (the sheet never scrolls). Debts 7 and 8 have a gold sticker, Satchels' included.
+
 **Spirit Tiles (13 locked at the start)**
 
 | Spirit | How to unlock |

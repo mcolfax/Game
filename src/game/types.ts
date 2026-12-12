@@ -416,6 +416,8 @@ export interface RunStats {
   quip?: string;
   /** One-off feats for achievements (e.g. 'echo3', 'clutch'). */
   feats?: string[];
+  /** Win stickers this run raised (t:abacus, s:kirin), set when a won run is recorded. */
+  stickers?: string[];
   /** Rounds skipped for Tags. */
   skips?: number;
 }

@@ -280,6 +280,9 @@ function pager(page: number, pages: number): string {
   </nav>`;
 }
 
+/** A Collection card's second line, with its win sticker once it has one. */
+const wonSub = (label: string, won = 0) => (won ? `${label} · ☾︎ ${won}` : label);
+
 const mysteryDetail = (label: string, hint = 'Not yet found. Come across it in a run to add it here.') =>
   `<div class="info mystery-info"><div class="info-head"><span class="info-glyph">?</span><div><b>???</b><small>${label}</small></div></div><p>${hint}</p></div>`;
 
@@ -290,14 +293,14 @@ function collectionEntries(tab: CollectionTab, p: Profile): BinderEntry[] {
       const label = `${rar[0].toUpperCase()}${rar.slice(1)} Spirit Tile`;
       if (!isUnlocked(p, 'spirit', s.id)) { const u = unlockFor('spirit', s.id)!; return { key: s.id, icon: '⊘', name: 'Locked', sub: label, cls: 'locked', detail: () => lockedCard(u, p) }; }
       if (!p.seen.spirits.includes(s.id)) return { key: s.id, icon: artIcon('spirit', s.id, '?'), name: '???', sub: rar, cls: 'mystery', detail: () => mysteryDetail(label) };
-      return { key: s.id, icon: artIcon('spirit', s.id, g(s.glyph)), name: s.name, sub: rar, cls: `rar-${rar}`, detail: () => `<div class="lv-toggle">Level: ${[1, 2, 3].map((l) => `<button class="mini ${l === S.ui.collectionLevel ? 'on' : ''}" data-act="col-level" data-lv="${l}">Lv ${l}</button>`).join('')}</div>${spiritInfoHtml(s, S.ui.collectionLevel, 'base')}` };
+      return { key: s.id, icon: artIcon('spirit', s.id, g(s.glyph)), name: s.name, sub: wonSub(rar, p.itemWins.spirits[s.id]), cls: `rar-${rar}`, detail: () => `<div class="lv-toggle">Level: ${[1, 2, 3].map((l) => `<button class="mini ${l === S.ui.collectionLevel ? 'on' : ''}" data-act="col-level" data-lv="${l}">Lv ${l}</button>`).join('')}</div>${spiritInfoHtml(s, S.ui.collectionLevel, 'base')}` };
     }));
   }
   if (tab === 'trinkets') {
     return TRINKETS.map((t): BinderEntry => {
       if (!isUnlocked(p, 'trinket', t.id)) { const u = unlockFor('trinket', t.id)!; return { key: t.id, icon: '⊘', name: 'Locked', sub: 'Trinket', cls: 'locked', detail: () => lockedCard(u, p) }; }
       if (!p.seen.trinkets.includes(t.id)) return { key: t.id, icon: artIcon('trinket', t.id, '?'), name: '???', sub: 'Trinket', cls: 'mystery', detail: () => mysteryDetail('Trinket') };
-      return { key: t.id, icon: artIcon('trinket', t.id, g(t.glyph)), name: t.name, sub: 'Trinket', cls: '', detail: () => trinketInfoHtml({ id: t.id, edition: 'base' }, null) };
+      return { key: t.id, icon: artIcon('trinket', t.id, g(t.glyph)), name: t.name, sub: wonSub('Trinket', p.itemWins.trinkets[t.id]), cls: '', detail: () => trinketInfoHtml({ id: t.id, edition: 'base' }, null) };
     });
   }
   if (tab === 'collectors') {

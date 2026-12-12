@@ -46,6 +46,8 @@ export interface Profile {
   maxDebtWon: number;
   /** Highest Debt won with each satchel (only satchels with a win appear). */
   satchelWins: Record<string, number>;
+  /** Win stickers: for each trinket and Spirit Tile, the highest Debt of a won run that ended holding it (no Challenges). */
+  itemWins: { trinkets: Record<string, number>; spirits: Record<string, number> };
   /** Spirit Tiles bought across all finished runs. */
   spiritsBought: number;
   /** Fortunes used across all finished runs. */
@@ -116,7 +118,7 @@ const RUN_KEY = 'dttm.run';
 
 export function defaultProfile(): Profile {
   return {
-    version: 1, runs: 0, wins: 0, bestTally: 0, furthestNight: 0, maxDebtWon: 0, maxDebt: 1, satchelWins: {}, spiritsBought: 0, fortunesUsed: 0, unlocks: [],
+    version: 1, runs: 0, wins: 0, bestTally: 0, furthestNight: 0, maxDebtWon: 0, maxDebt: 1, satchelWins: {}, itemWins: { trinkets: {}, spirits: {} }, spiritsBought: 0, fortunesUsed: 0, unlocks: [],
     onboarded: false, lessonsDone: [], hintsSeen: [], seen: { spirits: [], trinkets: [], bosses: [], fortunes: [], seals: [], editions: [], enhancements: [], loom: [] }, history: [], daily: {}, achievements: [], finalesBeaten: [], challengesWon: [], interest: 0, stamps: [], reckoningWon: false, reckoningLosses: 0, wilbur: freshWilbur(), glim: freshGlim(),
   };
 }
@@ -128,6 +130,7 @@ export function loadProfile(): Profile {
     const p = { ...defaultProfile(), ...JSON.parse(raw) } as Profile;
     p.seen = { ...defaultProfile().seen, ...p.seen };
     p.satchelWins ??= {};
+    p.itemWins = { trinkets: p.itemWins?.trinkets ?? {}, spirits: p.itemWins?.spirits ?? {} };
     p.unlocks ??= [];
     p.daily ??= {};
     p.achievements ??= [];
@@ -219,6 +222,7 @@ export function recordRunEnd(p: Profile, run: RunState): UnlockNote[] {
     } else {
       p.maxDebtWon = Math.max(p.maxDebtWon, run.debt);
       p.satchelWins[run.satchelId] = Math.max(p.satchelWins[run.satchelId] ?? 0, run.debt);
+      run.stats.stickers = recordItemWins(p, run);
       p.maxDebt = Math.min(DEBTS.length, Math.max(p.maxDebt, run.debt + 1));
     }
   }
@@ -287,4 +291,18 @@ export function recordDaily(p: Profile, run: RunState): boolean {
   const keys = Object.keys(p.daily).sort().reverse();
   for (const k of keys.slice(60)) delete p.daily[k];
   return best;
+}
+
+/** Win stickers: raise each held trinket's and Spirit Tile's sticker to this run's Debt. Returns the items whose
+ *  sticker went up, for the win screen (t:abacus, s:kirin). */
+export function recordItemWins(p: Profile, run: RunState): string[] {
+  const up: string[] = [];
+  const raise = (book: Record<string, number>, key: string, id: string) => {
+    if ((book[id] ?? 0) >= run.debt) return;
+    book[id] = run.debt;
+    if (!up.includes(`${key}:${id}`)) up.push(`${key}:${id}`);
+  };
+  for (const t of run.trinkets) raise(p.itemWins.trinkets, 't', t.id);
+  for (const t of run.bag) if (t.spirit) raise(p.itemWins.spirits, 's', t.spirit.id);
+  return up;
 }
