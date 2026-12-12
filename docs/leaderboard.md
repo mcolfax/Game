@@ -79,7 +79,7 @@ K7P2QXM-AABAUN
 - A bare seed still works as before (the Satchel and Debt picked on the screen, the player's own collection).
 - The orders behind the letters are part of the format: add new Satchels, Challenges and unlocks at the end of
   their lists. An unlock newer than a code is read as locked. One bit stands for one unlock, so Glim's kit (one
-  unlock, seven items) is one bit.
+  unlock, all its items) is one bit.
 - A code does not carry the Settings: with Glim's offers turned off, the kit items stay out of the market, so a run
   shared by a player with them on can deal a different market (the same goes for the Daily Moon).
 
