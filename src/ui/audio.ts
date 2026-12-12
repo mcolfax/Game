@@ -124,6 +124,10 @@ export const sfx = {
   select: () => tone(880, 0.05, 'sine', 0.04),
   /** A split-flap number turning over: a few dry clacks. */
   flap: (n = 3) => clicks(Math.max(2, Math.min(n, 8)), 0.045 * n, 0.05, 2200),
+  /** A die rattling to a stop. */
+  dice: () => { clicks(5, 0.16, 0.06, 2600); tone(1568, 0.12, 'triangle', 0.04, 0.17); },
+  /** Iron struck: a short metallic bell. */
+  clang: () => { bell(880, 0.6, 0.05, 0, [1, 2.4, 3.9, 5.4], [1, 0.6, 0.35, 0.2]); noise(0.03, 0.08, 'highpass', 4000, 0, 0, 1, 0.002); },
   /** A bite: a short wet crunch. */
   chomp: () => { noise(0.07, 0.12, 'bandpass', 700, 0, 300, 1.5, 0.003); clicks(3, 0.06, 0.04, 1800, 0.03); },
   /** A tile lands: ceramic on wood, a hard clack and a tiny bounce. */

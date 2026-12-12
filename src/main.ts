@@ -39,6 +39,7 @@ import { answerWager, betTarget, leaveWagerCard, placeWagerFx, resetWager, wager
 import { saveProfile, saveRun, loadRun, clearRun, recordRunEnd, markSeen, noteProgress, defaultProfile, checkProfileUnlocks, type UnlockNote } from './game/profile';
 import { lockedContent, isUnlocked, KIND_LABEL } from './game/unlocks';
 import { rackFx } from './ui/rack-fx';
+import { luckyFx, ironFx } from './ui/tile-fx';
 import { sfx, setMuted, preloadMusic, startMusic, ensureAudio, stopMusic, setMood, duckMusic, musicState, soundTest } from './ui/audio';
 import { scaleSet, scaleStrain, scaleBreak } from './ui/icons';
 import { shake, scaleFeed, traceLine, callout, calloutBelow, coinBurst, paidStamp, hitPulse, spiritFx, trinketFx, editionFx, sealFx, wildFx, transformFx, growFx, tollFx, goldSwipeFx, ghostFx, glassFx, xmultFx, fortuneCast, playMoonLedger, LINE_CELLS } from './ui/juice';
@@ -882,7 +883,8 @@ function specialFx(ev: ScoreEvent, target: Element | null, chipsEl: Element | nu
   const money = ev.tone === 'gold' && ev.cell !== undefined && !seal && !spiritBeat;
   const wild = !!ev.wildAs && spiritBeat;
   const grow = ev.fx === 'grow';
-  const special = spiritBeat || wild || grow || trinketBeat || !!edition || !!seal || money || !!ev.again || ev.tone === 'xmult';
+  const lucky = ev.fx === 'lucky', iron = ev.fx === 'iron';
+  const special = spiritBeat || wild || grow || trinketBeat || !!edition || !!seal || money || !!ev.again || ev.tone === 'xmult' || lucky || iron;
   if (!special) return;
   const n = tallyFx.specials++;
   const q = n < 2 ? 1 : n < 12 ? 0.6 : 0;
@@ -894,6 +896,8 @@ function specialFx(ev: ScoreEvent, target: Element | null, chipsEl: Element | nu
   if (edition) editionFx(target, edition, q, multEl, chipsEl);
   if (seal) sealFx(target, seal, q);
   if (money) goldSwipeFx(target, q);
+  if (lucky) luckyFx(target, q);
+  if (iron) ironFx(target, q);
   if (ev.again) ghostFx(target?.querySelector('.tile') ?? target);
   if (ev.tone === 'xmult') xmultFx(multEl);
 }

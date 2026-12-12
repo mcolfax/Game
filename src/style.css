@@ -3335,3 +3335,8 @@ html.stage-small .wg-card .wg-keep { font-size: 1.2rem; }
 .win-stickers .ws-icon { width: 30px; height: 30px; display: grid; place-items: center; font-size: 1.2rem; }
 .win-stickers .ws-icon img { width: 30px; height: 30px; image-rendering: pixelated; }
 .win-stickers .sticker.inline { margin: 0; }
+
+/* Lucky and Iron at the Tally (ui/tile-fx.ts) */
+.tfx-die { position: fixed; z-index: 70; pointer-events: none; transform: translate(-50%,-50%); width: 32px; height: 32px; display: grid; place-items: center; background: #fff; border: 2px solid #06040e; border-radius: 7px; box-shadow: 0 3px 0 #06040e; }
+.tfx-die b { font: 800 18px/1 var(--mono); color: #1a1530; }
+.tfx-ring { position: fixed; z-index: 69; pointer-events: none; width: 54px; height: 54px; border: 3px solid; border-radius: 50%; transform: translate(-50%,-50%); }

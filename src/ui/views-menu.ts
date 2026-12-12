@@ -234,7 +234,7 @@ export function quickRefHtml(): string {
             <li>Pattern Chips & Mult added</li>
             <li>Each tile: number, enhancement, edition, its ability, nearby spirits, trinkets</li>
             <li>Spirits held in hand</li><li>Spirits on the Loom</li><li>Trinkets, left to right</li></ol></div>
-          <div><h4>Enhancements</h4><ul class="small">${(['gilded', 'inked', 'ember', 'glass'] as const).map((e) => `<li><b>${ENH_INFO[e].label}</b> — ${ENH_INFO[e].desc}</li>`).join('')}</ul></div>
+          <div><h4>Enhancements</h4><ul class="small">${(['gilded', 'inked', 'ember', 'glass', 'lucky', 'iron'] as const).map((e) => `<li><b>${ENH_INFO[e].label}</b> — ${ENH_INFO[e].desc}</li>`).join('')}</ul></div>
           <div><h4>Editions</h4><ul class="small">${(['gilt', 'lacquer', 'moonlit', 'eclipse'] as Edition[]).map((e) => `<li><b>${EDITIONS[e].name}</b> — tile: ${EDITIONS[e].tileDesc} trinket: ${EDITIONS[e].trinketDesc}</li>`).join('')}</ul></div>
           <div><h4>Economy</h4><ul class="small"><li>Rounds pay $3 / $4 / $6</li><li>+$1 per unused Tally</li><li>Interest: $1 per $5 held, max $5</li><li>Tithe due after every Collector</li></ul></div>
         </div>
@@ -324,7 +324,7 @@ function collectionEntries(tab: CollectionTab, p: Profile): BinderEntry[] {
     const eds = (['gilt', 'lacquer', 'moonlit', 'eclipse'] as Edition[]).map((e): BinderEntry => p.seen.editions.includes(e)
       ? { key: `ed-${e}`, icon: demoTile(`mini-tile ed-${e}`), name: EDITIONS[e].name, sub: 'Edition', cls: '', detail: () => `<div class="info"><div class="variant-demo">${demoTile(`ed-${e}`)}</div><b>${EDITIONS[e].name}</b><small class="kind">Edition</small><p>On a tile: ${EDITIONS[e].tileDesc}</p><p>On a trinket: ${EDITIONS[e].trinketDesc}</p></div>` }
       : { key: `ed-${e}`, icon: '?', name: '???', sub: 'Edition', cls: 'mystery', detail: () => mysteryDetail('Edition') });
-    const enhs = (['gilded', 'inked', 'ember', 'glass'] as const).map((e): BinderEntry => p.seen.enhancements.includes(e)
+    const enhs = (['gilded', 'inked', 'ember', 'glass', 'lucky', 'iron'] as const).map((e): BinderEntry => p.seen.enhancements.includes(e)
       ? { key: `enh-${e}`, icon: demoTile(`mini-tile enh-${e}`), name: ENH_INFO[e].label, sub: 'Enhancement', cls: '', detail: () => `<div class="info"><div class="variant-demo">${demoTile(`enh-${e}`)}</div><b>${ENH_INFO[e].label}</b><small class="kind">Enhancement</small><p>${ENH_INFO[e].desc}</p></div>` }
       : { key: `enh-${e}`, icon: '?', name: '???', sub: 'Enhancement', cls: 'mystery', detail: () => mysteryDetail('Enhancement') });
     return [...eds, ...enhs];
@@ -342,7 +342,7 @@ export function collectionView(): string {
   const tab = S.ui.collectionTab;
   const unlockedCount = UNLOCKS.filter((u) => p.unlocks.includes(unlockKey(u))).length;
   const achCount = ACHIEVEMENTS.filter((a) => (p.achievements ?? []).includes(a.id)).length;
-  const tabs: [CollectionTab, string][] = [['unlocks', `Unlocks ${unlockedCount}/${UNLOCKS.length}`], ['achievements', `Achievements ${achCount}/${ACHIEVEMENTS.length}`], ['spirits', `Spirit Tiles ${p.seen.spirits.length}/${SPIRITS.length}`], ['trinkets', `Trinkets ${p.seen.trinkets.length}/${TRINKETS.length}`], ['collectors', `Collectors ${p.seen.bosses.length}/${BOSSES.length}`], ['fortunes', `Fortunes & Seals ${p.seen.fortunes.filter((id) => FORTUNES.some((f) => f.id === id)).length + p.seen.seals.length}/${FORTUNES.length + SEAL_IDS.length}`], ['variants', `Editions & Enhancements ${p.seen.editions.length + p.seen.enhancements.length}/8`], ['satchels', `Satchels ${SATCHELS.filter((s) => isUnlocked(p, 'satchel', s.id)).length}/${SATCHELS.length}`]];
+  const tabs: [CollectionTab, string][] = [['unlocks', `Unlocks ${unlockedCount}/${UNLOCKS.length}`], ['achievements', `Achievements ${achCount}/${ACHIEVEMENTS.length}`], ['spirits', `Spirit Tiles ${p.seen.spirits.length}/${SPIRITS.length}`], ['trinkets', `Trinkets ${p.seen.trinkets.length}/${TRINKETS.length}`], ['collectors', `Collectors ${p.seen.bosses.length}/${BOSSES.length}`], ['fortunes', `Fortunes & Seals ${p.seen.fortunes.filter((id) => FORTUNES.some((f) => f.id === id)).length + p.seen.seals.length}/${FORTUNES.length + SEAL_IDS.length}`], ['variants', `Editions & Enhancements ${p.seen.editions.length + p.seen.enhancements.length}/10`], ['satchels', `Satchels ${SATCHELS.filter((s) => isUnlocked(p, 'satchel', s.id)).length}/${SATCHELS.length}`]];
   let body = '';
   if (tab === 'achievements' || tab === 'unlocks') {
     // Lists: one page of rows at a time.

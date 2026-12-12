@@ -2,7 +2,7 @@
 
 > *A night-market roguelike of tiles, lines and lunar debt.*
 
-**Status:** this document describes the live release, **v0.15.2** (2026-12-12). Counts below are checked against the code: 74 trinkets, 82 Spirit Tiles, 23 Fortunes, 26 Charters, 10 Skip Tags, 6 Challenges, 31 Collectors (25 regular, 3 finales and the Moon's 3 Reckoning rounds), 3 secret Loom patterns, 42 achievements. For how the game *looks*, see [docs/design-language.md](docs/design-language.md).
+**Status:** this document describes the live release, **v0.15.2** (2026-12-12). Counts below are checked against the code: 74 trinkets, 82 Spirit Tiles, 25 Fortunes, 26 Charters, 10 Skip Tags, 6 Challenges, 31 Collectors (25 regular, 3 finales and the Moon's 3 Reckoning rounds), 3 secret Loom patterns, 42 achievements. For how the game *looks*, see [docs/design-language.md](docs/design-language.md).
 
 ## Pitch
 
@@ -102,6 +102,10 @@ runs it made none by accident; its win rate is unchanged at 29% on Debt 1, Plain
 - **Inked**: +20 Chips every time it scores.
 - **Ember**: +4 Mult every time it scores.
 - **Glass**: ×1.5 Mult every time it scores, but has a 1 in 4 chance to shatter after the Tally.
+- **Lucky** (v0.16): each time it scores, 1 in 5 for +20 Mult and 1 in 15 for $8. The money roll is $8, not a bigger
+  jackpot, because rounds only pay $3 to $6. A die rolls over the tile when either hits.
+- **Iron** (v0.16): does nothing on the Loom. ×1.5 Mult for each Iron tile still in your hand when you Tally, applied
+  before held Spirits, so it rewards keeping a tile back. The tile clangs and shudders when it fires.
 - **Omen** (special tile): wild. It counts as whatever makes each line best, and can count as a different tile in each line.
 
 ### Economy and the Tithe
@@ -677,8 +681,8 @@ Three systems that give the Night Market more decisions and let you reshape your
 
 **Fortunes** are one-shot consumables. You hold 2 (more with the Cookie Jar or the Nine-Tailed Fox) and can
 use them during an round or in the market. Unused ones sell for $1. Most target tiles you select, and the
-change is permanent because tiles in your hand are the same tiles as in your bag. There are 21:
-- **Brushes** (enhancements): Ink Brush, Ember Coal, Glass Bead, Gold Leaf.
+change is permanent because tiles in your hand are the same tiles as in your bag. There are 25:
+- **Brushes** (enhancements): Ink Brush, Ember Coal, Glass Bead, Dice Brush (Lucky), Iron Filings (Iron), Gold Leaf.
 - **Dyes** (suits): Moon, Coin and Knot Dye.
 - **Stamps** (seals): one per seal.
 - **Crafts:** Chisel (+1 number), Bronze Mirror (copy a tile), Moonlight (random Edition), Pinch of Ash (destroy tiles).

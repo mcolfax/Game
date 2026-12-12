@@ -3,7 +3,7 @@ import type { Rng } from './rng';
 
 export type RealSuit = 'coin' | 'moon' | 'knot';
 export type Suit = RealSuit | 'omen';
-export type Enh = 'none' | 'gilded' | 'inked' | 'ember' | 'glass';
+export type Enh = 'none' | 'gilded' | 'inked' | 'ember' | 'glass' | 'lucky' | 'iron';
 /** Variants that can appear on any tile or trinket (Balatro-style editions). */
 export type Edition = 'base' | 'gilt' | 'lacquer' | 'moonlit' | 'eclipse';
 export type Rarity = 'common' | 'uncommon' | 'rare' | 'legendary';

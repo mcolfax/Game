@@ -700,8 +700,8 @@ function rollTileOffer(run: RunState): ShopItem {
   if (chance(run.rng, 0.1)) {
     return { kind: 'tile', tile: makeTile(run, 'omen', 0), cost: price(run, 6), sold: false };
   }
-  const enhs: Enh[] = ['gilded', 'inked', 'ember', 'glass'];
-  let enh: Enh = chance(run.rng, 0.3) ? 'none' : enhs[int(run.rng, 4)];
+  const enhs: Enh[] = ['gilded', 'inked', 'ember', 'glass', 'lucky', 'iron'];
+  let enh: Enh = chance(run.rng, 0.3) ? 'none' : enhs[int(run.rng, enhs.length)];
   if (run.challenge === 'glass_loom') enh = 'glass';
   const edition = rollEdition(run.rng, 1.5 * run.mods.editionBoost);
   const tile = makeTile(run, pick(run.rng, REAL_SUITS), 1 + int(run.rng, 9), enh, edition);
@@ -922,8 +922,8 @@ function rollPackOffer(run: RunState): ShopItem {
 }
 
 function packTile(run: RunState): Tile {
-  const enhs: Enh[] = ['gilded', 'inked', 'ember', 'glass'];
-  const enh: Enh = run.challenge === 'glass_loom' ? 'glass' : chance(run.rng, 0.4) ? 'none' : enhs[int(run.rng, 4)];
+  const enhs: Enh[] = ['gilded', 'inked', 'ember', 'glass', 'lucky', 'iron'];
+  const enh: Enh = run.challenge === 'glass_loom' ? 'glass' : chance(run.rng, 0.4) ? 'none' : enhs[int(run.rng, enhs.length)];
   const t = makeTile(run, pick(run.rng, REAL_SUITS), 1 + int(run.rng, 9), enh, rollEdition(run.rng, run.mods.editionBoost));
   if (chance(run.rng, 0.3)) t.seal = pick(run.rng, SEAL_IDS) as Seal;
   return t;

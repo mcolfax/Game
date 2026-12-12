@@ -1,0 +1,58 @@
+// Lucky and Iron tiles at the Tally (picked from the animation board: "Dice and clang").
+//  - Lucky hits: a small die tumbles over the tile and lands on 1, then a green ring.
+//  - Iron in hand: the tile shudders like a struck bell and throws two grey shock rings.
+import { sfx } from './audio';
+
+const reduced = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+function at(target: Element, html: string, cls: string, dy = 0): HTMLElement {
+  const r = target.getBoundingClientRect();
+  const el = document.createElement('div');
+  el.className = cls;
+  el.innerHTML = html;
+  el.style.left = `${r.left + r.width / 2}px`;
+  el.style.top = `${r.top + r.height / 2 + dy}px`;
+  document.body.appendChild(el);
+  return el;
+}
+
+function ring(target: Element, color: string, delay = 0) {
+  const el = at(target, '', 'tfx-ring');
+  el.style.borderColor = color;
+  el.animate([{ transform: 'translate(-50%,-50%) scale(.5)', opacity: 1 }, { transform: 'translate(-50%,-50%) scale(2.2)', opacity: 0 }], { duration: 480, delay, easing: 'ease-out', fill: 'both' }).onfinish = () => el.remove();
+}
+
+/** q: how much of the effect to play (the Tally compresses later beats). */
+export function luckyFx(target: Element | null, q: number) {
+  if (!target) return;
+  const tile = target.querySelector('.tile') ?? target;
+  const h = tile.getBoundingClientRect().height;
+  const die = at(tile, '<b>5</b>', 'tfx-die', -h * 0.75);
+  const face = die.firstElementChild as HTMLElement;
+  if (reduced() || q < 1) {
+    face.textContent = '1';
+    die.animate([{ opacity: 1 }, { opacity: 1, offset: 0.7 }, { opacity: 0 }], { duration: 700 * Math.max(q, 0.6), fill: 'both' }).onfinish = () => die.remove();
+    ring(tile, '#4cc7a0');
+    return;
+  }
+  const faces = ['3', '6', '2', '4', '5', '1'];
+  faces.forEach((f, i) => setTimeout(() => { face.textContent = f; }, 55 * (i + 1)));
+  die.animate([
+    { transform: 'translate(-50%,-50%) translateY(-26px) rotate(0deg) scale(.8)' },
+    { transform: 'translate(-50%,-50%) translateY(0) rotate(400deg) scale(1)', offset: 0.6 },
+    { transform: 'translate(-50%,-50%) translateY(-6px) rotate(470deg)', offset: 0.8 },
+    { transform: 'translate(-50%,-50%) rotate(540deg)' },
+  ], { duration: 380, easing: 'ease-out', fill: 'both' }).onfinish = () => {
+    die.animate([{ transform: 'translate(-50%,-50%) scale(1.35)' }, { transform: 'translate(-50%,-50%) scale(1)', opacity: 1, offset: 0.4 }, { transform: 'translate(-50%,-50%) scale(1)', opacity: 0 }], { duration: 650, easing: 'ease-out', fill: 'both' }).onfinish = () => die.remove();
+    ring(tile, '#4cc7a0');
+    sfx.dice();
+  };
+}
+
+export function ironFx(target: Element | null, q: number) {
+  if (!target) return;
+  sfx.clang();
+  if (!reduced()) target.animate([0, 1, 2, 3, 4, 5, 6, 7].map((i) => ({ transform: `translateX(${i === 7 ? 0 : (i % 2 ? -1 : 1) * (4 - i * 0.5)}px)` })), { duration: 380, easing: 'linear' });
+  ring(target, '#cfd4de');
+  if (q >= 1) ring(target, '#cfd4de', 130);
+}

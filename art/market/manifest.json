@@ -1862,6 +1862,66 @@
    "id": "mooncake",
    "name": "Mooncake",
    "subject": "a round golden mooncake with a pressed flower pattern on top, one small bite missing"
+  },
+  {
+   "kind": "fortune",
+   "id": "dice_brush",
+   "name": "Dice Brush",
+   "subject": "a paintbrush with a small green die tied to its handle"
+  },
+  {
+   "kind": "fortune",
+   "id": "iron_filings",
+   "name": "Iron Filings",
+   "subject": "a small heap of dark iron filings beside a horseshoe magnet"
+  },
+  {
+   "kind": "collector",
+   "id": "reck_principal",
+   "name": "The Principal",
+   "subject": "a full moon wearing a banker's monocle over a sealed ledger"
+  },
+  {
+   "kind": "collector",
+   "id": "reck_interest",
+   "name": "The Vig",
+   "subject": "a crescent moon gripping a stack of coins that grows taller"
+  },
+  {
+   "kind": "collector",
+   "id": "reck_penalty",
+   "name": "The Penalty",
+   "subject": "a gibbous moon behind a red wax penalty stamp"
+  },
+  {
+   "kind": "achievement",
+   "id": "ACH_RECKONING",
+   "name": "Nothing Left Owed",
+   "subject": "a torn paid-in-full ledger page under a calm full moon"
+  },
+  {
+   "kind": "achievement",
+   "id": "ACH_RECK_INTEREST",
+   "name": "Vig-Free",
+   "subject": "a single coin cutting a chain in half under a crescent moon"
+  },
+  {
+   "kind": "achievement",
+   "id": "ACH_RECK_DEBT4",
+   "name": "Square Account",
+   "subject": "a balanced brass scale with a moon on one pan and coins on the other"
+  },
+  {
+   "kind": "achievement",
+   "id": "ACH_RECK_PERSIST",
+   "name": "Persistent Debtor",
+   "subject": "a worn boot stepping onto a moon-shaped stone"
+  },
+  {
+   "kind": "achievement",
+   "id": "ACH_SECRET_PATTERN",
+   "name": "Hidden in the Weave",
+   "subject": "a woven square with a glowing hidden pattern of threads"
   }
  ],
  "model": "recraftv4",

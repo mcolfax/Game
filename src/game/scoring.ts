@@ -21,6 +21,13 @@ export interface ScoreResult {
   loom: LoomPatternId[];
 }
 
+/** Lucky: 1 in 5 for +20 Mult, 1 in 15 for $8, each time it scores. Iron: ×1.5 Mult while held at the Tally. */
+export const LUCKY_MULT = 20;
+export const LUCKY_MULT_ODDS = 1 / 5;
+export const LUCKY_GOLD = 8;
+export const LUCKY_GOLD_ODDS = 1 / 15;
+export const IRON_X = 1.5;
+
 export function tileChips(t: Tile): number {
   return t.suit === 'omen' ? 5 : t.rank;
 }
@@ -122,6 +129,11 @@ export function scoreTally(run: RunState, opts: { secret?: boolean } = {}): Scor
       case 'inked': ctx.addChips(20, { cell }); break;
       case 'ember': ctx.addMult(4, { cell }); break;
       case 'glass': ctx.xMult(1.5, { cell, fx: 'glass' }); glassScored.add(tile.id); break;
+      // Lucky: two rolls each time it scores (the RNG is the run's, so the live projection shows what the Tally will roll).
+      case 'lucky':
+        if (chance(run.rng, LUCKY_MULT_ODDS)) ctx.addMult(LUCKY_MULT, { cell, fx: 'lucky' });
+        if (chance(run.rng, LUCKY_GOLD_ODDS)) ctx.addGold(LUCKY_GOLD, { cell, fx: 'lucky' });
+        break;
       case 'gilded':
         if (!ctx.paidOnce.has(`g${tile.id}`)) { ctx.paidOnce.add(`g${tile.id}`); ctx.addGold(1, { cell }); }
         break;
@@ -201,6 +213,8 @@ export function scoreTally(run: RunState, opts: { secret?: boolean } = {}): Scor
     ctx.xMult(lp.x, {});
   }
 
+  // Iron tiles kept in hand: ×1.5 each, before held Spirits.
+  if (!plain) for (const h of run.hand) if (h.enh === 'iron') ctx.xMult(IRON_X, { handTileId: h.id, fx: 'iron' });
   for (const h of held) SPIRIT_BY_ID[h.spirit!.id].onHeld?.(ctx, h);
   for (const s of spirits) s.def.onEnd?.(ctx, s.tile, s.cell);
 

@@ -25,6 +25,8 @@ export const ENH_INFO: Record<Enh, { label: string; desc: string }> = {
   gilded: { label: 'Gilded', desc: 'Earns $1 when it scores (once per Tally).' },
   inked: { label: 'Inked', desc: '+20 Chips each time it scores.' },
   ember: { label: 'Ember', desc: '+4 Mult each time it scores.' },
+  lucky: { label: 'Lucky', desc: 'Each time it scores: 1 in 5 for +20 Mult, and 1 in 15 for $8.' },
+  iron: { label: 'Iron', desc: '×1.5 Mult while it stays in your hand when you Tally.' },
   glass: { label: 'Glass', desc: '×1.5 Mult each time it scores. 1 in 4 chance to shatter after the Tally.' },
 };
 
