@@ -316,7 +316,8 @@ function collectionEntries(tab: CollectionTab, p: Profile): BinderEntry[] {
     return TRINKETS.map((t): BinderEntry => {
       if (!isUnlocked(p, 'trinket', t.id)) { const u = unlockFor('trinket', t.id)!; return { key: t.id, icon: '⊘', name: 'Locked', sub: 'Trinket', cls: 'locked', detail: () => lockedCard(u, p) }; }
       if (!p.seen.trinkets.includes(t.id)) return { key: t.id, icon: artIcon('trinket', t.id, '?'), name: '???', sub: 'Trinket', cls: 'mystery', detail: () => mysteryDetail('Trinket') };
-      return { key: t.id, icon: artIcon('trinket', t.id, g(t.glyph)), name: t.name, sub: wonSub('Trinket', p.itemWins.trinkets[t.id]), cls: '', detail: () => trinketInfoHtml({ id: t.id, edition: 'base' }, null) };
+      const pw = p.itemWins.pawned?.[t.id];
+      return { key: t.id, icon: artIcon('trinket', t.id, g(t.glyph)), name: t.name, sub: wonSub('Trinket', p.itemWins.trinkets[t.id]) + (pw ? ' · pawned' : ''), cls: pw ? 'pawn-won' : '', detail: () => trinketInfoHtml({ id: t.id, edition: 'base' }, null) };
     });
   }
   if (tab === 'collectors') {

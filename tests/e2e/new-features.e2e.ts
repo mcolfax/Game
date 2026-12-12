@@ -118,9 +118,10 @@ describe.each(VIEWPORTS)('new features fit at $name $w x $h', (vp) => {
     await dttm(page, `(d) => { const r = d.S.run; r.gold = 99; r.shop = d.rollShop(r);
       const ts = r.shop.filter((x) => x.kind === 'trinket');
       ['pawned', 'borrowed', 'bound'].forEach((k, i) => { if (ts[i]) ts[i].sticker = k; });
+      r.shop.push({ kind: 'pack', packKind: 'fortune', big: false, cost: 4, sold: false }, { kind: 'pack', packKind: 'tile', big: true, cost: 6, sold: false });
       r.phase = 'shop'; d.render(); }`);
     await page.waitForSelector('.screen.shop');
-    await check('market', { oneLine: ['.ware.stk-pawned .ware-kind', '.ware.stk-borrowed .ware-kind', '.ware.stk-bound .ware-kind'], boxes: ['.ware.stk-pawned', '.ware.stk-borrowed', '.ware.stk-bound'] });
+    await check('market', { oneLine: ['.screen.shop .mkt .ware-kind', '.screen.shop .mkt .ware-name'], boxes: ['.ware.stk-pawned', '.ware.stk-borrowed', '.ware.stk-bound'] });
     const ware = await page.$('.ware.stk-borrowed');
     if (ware) { await ware.click(); await check('market-detail', { boxes: ['.ware-pop'] }); await page.keyboard.press('Escape'); }
 
@@ -148,6 +149,12 @@ describe.each(VIEWPORTS)('new features fit at $name $w x $h', (vp) => {
     // The Collection's Spirit Tiles tab, scrolled to the Evolutions.
     await dttm(page, `(d) => { const p = d.S.profile; p.seen.evolutions = ['avalanche_cart', 'lucky_ghost']; p.seen.owned = ['dice_boy', 'loaded_die']; d.S.screen = 'collection'; d.S.ui.collectionTab = 'spirits'; d.render(); }`);
     await check('collection');
+    // A trinket won with while Pawned: the dashed pawn frame on its card and the Pawned ☾ chip in its details.
+    const pawnId = await dttm(page, `(d) => { const p = d.S.profile; const id = 'coin_purse'; if (!p.seen.trinkets.includes(id)) p.seen.trinkets.push(id); p.itemWins.trinkets[id] = 5; p.itemWins.pawned = { [id]: 5 }; d.S.ui.collectionTab = 'trinkets'; d.S.ui.collectionPick = id; d.render(); return id; }`);
+    expect(pawnId).toBeTruthy();
+    expect(await page.$('.binder-item.pawn-won')).not.toBeNull();
+    expect(await page.$('.sticker.pawn-won')).not.toBeNull();
+    await check('collection-pawned', { boxes: ['.sticker.pawn-won'] });
 
     // The run's end, with the Best Tally and its Print card button, and an achievement toast with its art.
     await dttm(page, `(d) => { const r = d.S.run; d.S.screen = 'game'; r.phase = 'gameover'; r.gameOverReason = 'Test'; r.stats.death = 'Test'; d.render(); }`);

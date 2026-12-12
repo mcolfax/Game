@@ -1,6 +1,7 @@
 import { describe, it, expect } from 'vitest';
 import { newRun, makeTrinket, sell, canSell, sellPrice, computeReward, payRound, buy } from '../src/game/run';
 import { rollSticker, stickersFor, applySticker, tickBorrowed, BORROW_ROUNDS, PAWN_FEE } from '../src/game/stickers';
+import { defaultProfile, recordItemWins } from '../src/game/profile';
 import type { RunState, ShopItem } from '../src/game/types';
 
 function atDebt(debt: number, seed = 'STK'): RunState {
@@ -77,5 +78,19 @@ describe('Pawned, Borrowed, Bound', () => {
     expect(buy(run, 0)).toBe(true);
     expect(run.trinkets[0].sticker).toBe('borrowed');
     expect(run.trinkets[0].left).toBe(BORROW_ROUNDS);
+  });
+
+  it('a win holding a Pawned trinket is marked for the Collection, at its best Debt', () => {
+    const p = defaultProfile();
+    const run = atDebt(5);
+    const t = makeTrinket(run, 'coin_purse', 'base');
+    t.sticker = 'pawned';
+    run.trinkets = [t, makeTrinket(run, 'jade_frog', 'base')];
+    recordItemWins(p, run);
+    expect(p.itemWins.pawned).toEqual({ coin_purse: 5 });
+    expect(p.itemWins.trinkets).toMatchObject({ coin_purse: 5, jade_frog: 5 });
+    run.debt = 3;
+    recordItemWins(p, run);
+    expect(p.itemWins.pawned).toEqual({ coin_purse: 5 });
   });
 });

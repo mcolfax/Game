@@ -2,7 +2,7 @@
 
 > *A night-market roguelike of tiles, lines and lunar debt.*
 
-**Status:** this document describes the live release, **v0.15.2** (2026-12-12). Counts below are checked against the code: 74 trinkets, 82 Spirit Tiles, 26 Fortunes, 26 Charters, 10 Skip Tags, 6 Challenges, 31 Collectors (25 regular, 3 finales and the Moon's 3 Reckoning rounds), 3 secret Loom patterns, 42 achievements. For how the game *looks*, see [docs/design-language.md](docs/design-language.md).
+**Status:** this document describes the live release, **v0.15.2** (2026-12-12). Counts below are checked against the code: 74 trinkets, 82 Spirit Tiles, 26 Fortunes, 26 Charters, 10 Skip Tags, 6 Challenges, 31 Collectors (25 regular, 3 finales and the Moon's 3 Reckoning rounds), 3 secret Loom patterns, 43 achievements. For how the game *looks*, see [docs/design-language.md](docs/design-language.md).
 
 ## Pitch
 
@@ -825,10 +825,13 @@ Look: a coloured frame on the ware and on the rack slot (gold for Pawned, blue f
 deal in small caps under the name (`Bound · no sale`, `Borrowed · 3 left`, `Pawned · $1`), and a round counter on a
 Borrowed trinket. The frames pulse once at the start of each Hour; a toast names any trinket that crumbles.
 The satchel screen's Debt 3, 4 and 5 descriptions say which sticker each one adds.
+Winning a run while holding a Pawned trinket marks it in the Collection: a dashed pawn-gold frame on its card,
+"pawned" on its line, and a **Pawned ☾ N** chip beside its win sticker (N is the highest Debt won that way;
+`itemWins.pawned` in the profile).
 
 ## Achievements (v0.7)
 
-42 achievements: 37 in five groups, plus four secret ones for beating the Moon and Hidden in the Weave (make a secret Loom pattern; see [Secret Loom patterns](#secret-loom-patterns)) (see [The Reckoning](#the-reckoning-v010)). The five groups: **Progress** (first Tally, surviving Nights, wins on Debt 3, 6 and 8, Endless, 5 satchels, 7 Daily Moons, all Training lessons, a Challenge win, all six Challenges, skipping 3 rounds in a run), **Scoring** (10k / 100k / 1M Tallies, all 8 lines, Echoes, Overpaid, paying a Collector on the first or last Tally), **Building** (5 spirits, a legendary, level 3 spirits, full trinket rack, level 5 patterns, 10 Fortunes, all 4 seals, $50, 5 Charters, small and large bags), **Collectors** (meet every Collector, beat all three finales) and **Collection** (see every Spirit Tile). They are checked after every Tally and at run end, stored in the profile, and shown in the Collection's Achievements tab. Each maps one-to-one to a future Steam achievement.
+43 achievements: 38 in five groups, plus four secret ones for beating the Moon and Hidden in the Weave (make a secret Loom pattern; see [Secret Loom patterns](#secret-loom-patterns)) (see [The Reckoning](#the-reckoning-v010)). The five groups: **Progress** (first Tally, surviving Nights, wins on Debt 3, 6 and 8, Endless, 5 satchels, 7 Daily Moons, all Training lessons, a Challenge win, all six Challenges, skipping 3 rounds in a run), **Scoring** (10k / 100k / 1M Tallies, all 8 lines, Echoes, Overpaid, paying a Collector on the first or last Tally), **Building** (5 spirits, a legendary, level 3 spirits, full trinket rack, level 5 patterns, 10 Fortunes, all 4 seals, $50, 5 Charters, small and large bags, evolving a Spirit Tile), **Collectors** (meet every Collector, beat all three finales) and **Collection** (see every Spirit Tile). They are checked after every Tally and at run end, stored in the profile, and shown in the Collection's Achievements tab. Each maps one-to-one to a future Steam achievement.
 
 ## The Moon ledger (v0.7)
 

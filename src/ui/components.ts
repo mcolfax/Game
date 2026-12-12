@@ -19,7 +19,9 @@ import { S } from './store';
 /** Win sticker: the highest Debt you have won a run holding this trinket or Spirit Tile (Satchels carry the same ☾). */
 export function winSticker(kind: 'trinkets' | 'spirits', id: string): string {
   const won = S.profile?.itemWins?.[kind]?.[id] ?? 0;
-  return won ? `<span class="sticker inline d${won}" title="Won a run holding it, up to Debt ${won}">☾︎ ${won}</span>` : '';
+  const pawned = kind === 'trinkets' ? S.profile?.itemWins?.pawned?.[id] ?? 0 : 0;
+  return (won ? `<span class="sticker inline d${won}" title="Won a run holding it, up to Debt ${won}">☾︎ ${won}</span>` : '')
+    + (pawned ? `<span class="sticker inline pawn-won" title="Won a run while it was Pawned, up to Debt ${pawned}">Pawned ☾︎ ${pawned}</span>` : '');
 }
 
 export const ENH_INFO: Record<Enh, { label: string; desc: string }> = {

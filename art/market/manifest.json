@@ -1677,6 +1677,12 @@
   },
   {
    "kind": "achievement",
+   "id": "ACH_EVOLVE",
+   "name": "Fused at Dawn",
+   "subject": "a silk cocoon split open with a glowing golden moth emerging from it, sparks of light"
+  },
+  {
+   "kind": "achievement",
    "id": "ACH_FAT_BAG",
    "name": "Magpie",
    "subject": "a magpie on an overstuffed bag of tiles"

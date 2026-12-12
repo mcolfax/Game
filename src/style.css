@@ -1551,6 +1551,15 @@ body:has(#app .overlay) #toast-root { visibility: hidden; }
   .mkt-lower .ware-row { grid-template-columns: none; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); }
   .mkt-shelf .charter-owned { margin-left: 0; }
 }
+/* A stall's row has as many columns as it has cards (a lone Tile or Constellation would otherwise get a third of
+   the width); on a phone held upright the Charter sits above the packs, so four packs share the full width. */
+@media (max-width: 640px) {
+  .stall-group > .ware-row { grid-template-columns: repeat(var(--n, 3), minmax(0, 150px)); justify-content: center; width: 100%; }
+}
+@media (max-width: 520px) {
+  .mkt-lower { grid-template-columns: minmax(0, 1fr); }
+  .mkt-lower .charter-shelf .ware-row { grid-template-columns: minmax(0, 150px); grid-auto-flow: row; justify-content: center; }
+}
 
 /* ---- Booster pack sheet: cards in a row, details for the chosen one underneath. */
 .pack-sheet { max-width: 760px; width: min(760px, 100%); display: flex; flex-direction: column; gap: 14px; }
@@ -3409,3 +3418,6 @@ html.stage-small .wg-card .wg-keep { font-size: 1.2rem; }
 /* Full-screen moments sit above the toast stack (250) so a toast never covers the card. */
 .top-tallies td, .top-tallies th, .top-tallies .bt-card-btn { white-space: nowrap; }
 @media (max-width: 520px) { .top-tallies th:nth-child(5), .top-tallies td:nth-child(5) { display: none; } .top-tallies table { font-size: 0.85rem; } .top-tallies th, .top-tallies td { padding: 4px 6px 4px 0; } .top-tallies .bt-card-btn { padding: 4px 8px; font-size: 0.8rem; } }
+/* Won with while Pawned: a pawn-gold ticket chip in the details, and a gold dashed frame on the Collection card. */
+.sticker.inline.pawn-won { background: #3b2a12; color: var(--stk-pawned); border: 1px dashed var(--stk-pawned); }
+.binder .pawn-won, .binder-grid .pawn-won { outline: 2px dashed var(--stk-pawned); outline-offset: -3px; }

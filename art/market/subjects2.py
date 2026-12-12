@@ -77,6 +77,7 @@ ACH = {
  "ACH_RICH": "a bulging bag of money with a gold coin",
  "ACH_THIN_BAG": "a nearly empty slim pouch",
  "ACH_CHARTERED": "a stack of royal charters with gold seals",
+ "ACH_EVOLVE": "a silk cocoon split open with a glowing golden moth emerging from it, sparks of light",
  "ACH_FAT_BAG": "a magpie on an overstuffed bag of tiles",
  "ACH_FINALES": "three moon masks side by side",
  "ACH_ALL_COLLECTORS": "a ring of small dark masks",

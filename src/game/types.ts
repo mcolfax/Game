@@ -369,6 +369,10 @@ export interface RunState {
   daily?: string;
   /** Set when a finished daily run beat the player's best for that day. */
   dailyNewBest?: boolean;
+  /** The Endless Week's Monday (YYYY-MM-DD), when this is a weekly run (see weekly.ts). */
+  weekly?: string;
+  /** Set when a finished weekly run beat the player's best Tally for that week. */
+  weeklyNewBest?: boolean;
   /** Lines resting this Tally (the Moon Herself). */
   restLines?: string[];
   /** Charters bought this run (ids, in order). */

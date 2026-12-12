@@ -5,6 +5,8 @@ import { EVOLVED, SPIRITS, SPIRIT_BY_ID } from '../src/game/spirits';
 import { TRINKET_BY_ID } from '../src/game/trinkets';
 import { scoreTally } from '../src/game/scoring';
 import { EVO_LINES } from '../src/ui/merchant-lines';
+import { evaluateAchievements } from '../src/game/achievements';
+import { defaultProfile } from '../src/game/profile';
 import type { RunState, Tile } from '../src/game/types';
 
 function withHalves(spirit: string, trinket: string, level = 3): { run: RunState; tile: Tile } {
@@ -81,5 +83,14 @@ describe('Evolutions', () => {
     const centre = res.events.filter((e) => e.cell === 4 && e.tone === 'chips').length;
     const side = res.events.filter((e) => e.cell === 3 && e.tone === 'chips').length;
     expect(centre).toBeGreaterThan(side);
+  });
+
+  it('evolving earns Fused at Dawn, once', () => {
+    const p = defaultProfile();
+    const { run } = withHalves('ox_driver', 'snowball');
+    expect(evaluateAchievements({ p, run }).map((a) => a.id)).not.toContain('ACH_EVOLVE');
+    evolveAtDawn(run);
+    expect(evaluateAchievements({ p, run }).map((a) => a.id)).toContain('ACH_EVOLVE');
+    expect(evaluateAchievements({ p, run }).map((a) => a.id)).not.toContain('ACH_EVOLVE');
   });
 });

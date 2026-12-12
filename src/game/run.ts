@@ -105,6 +105,8 @@ export interface NewRunOptions {
   locked?: string[];
   /** Marks a Daily Moon run (its date). */
   daily?: string;
+  /** Marks an Endless Week run (its Monday's date; see weekly.ts). */
+  weekly?: string;
   /** A challenge run (fixes the satchel and Debt 1). */
   challenge?: string;
 }
@@ -130,6 +132,7 @@ export function newRun(opts: NewRunOptions | string): RunState {
     version: RUN_VERSION,
     seedText: o.seedText,
     daily: o.daily,
+    weekly: o.weekly,
     challenge: ch?.id,
     rng: makeRng(seedFromString(o.seedText)),
     satchelId: satchel.id,
@@ -611,7 +614,7 @@ export function collectReward(run: RunState): void {
 
 /** Win the final Collector's night, then take the Moon's offer: three more rounds against the Moon herself. */
 export function canReckon(run: RunState): boolean {
-  return run.phase === 'victory' && !run.endless && !run.reckoning && !run.daily && !run.challenge && !run.tutorial;
+  return run.phase === 'victory' && !run.endless && !run.reckoning && !run.daily && !run.weekly && !run.challenge && !run.tutorial;
 }
 
 export function beginReckoning(run: RunState): boolean {
