@@ -5,6 +5,7 @@ import { PATTERNS, PATTERN_ORDER, REAL_SUITS } from './patterns';
 import { TRINKETS, TRINKET_BY_ID } from './trinkets';
 import { BOSSES, BOSS_BY_ID, RECKONING_IDS } from './bosses';
 import { evolveAtDawn } from './evolutions';
+import { applySticker, pawnLines, rollSticker, tickBorrowed } from './stickers';
 import { SPIRITS, SPIRIT_BY_ID, spiritSellPrice, spiritUpgradeCost } from './spirits';
 import { EDITIONS, rollEdition } from './editions';
 import { DEBTS, SATCHEL_BY_ID, baseMods } from './satchels';
@@ -544,6 +545,7 @@ function logTally(run: RunState, res: ScoreResult): void {
 /** The round is paid: its receipt is drawn up and the round ends. */
 export function payRound(run: RunState): void {
   run.reward = computeReward(run);
+  tickBorrowed(run);
   takeStake(run); // a stake wager lost: Glim takes the item now, after it has counted for this round (wagers.ts)
   run.phase = 'reward';
 }
@@ -560,6 +562,7 @@ export function computeReward(run: RunState): Reward {
     const g = def.onRoundEnd?.(run, t) ?? 0;
     if (g) lines.push({ label: def.name, amount: g });
   }
+  lines.push(...pawnLines(run));
   for (const t of spirits(run)) {
     const def = SPIRIT_BY_ID[t.spirit!.id];
     const g = def.onHourEnd?.(run, t) ?? 0;
@@ -691,7 +694,9 @@ function rollTrinketOffer(run: RunState, exclude: Set<string>): ShopItem | null 
   const def = weighted(run.rng, pool, (t) => TRINKET_WEIGHT[t.rarity]);
   exclude.add(def.id);
   const edition = rollEdition(run.rng, run.mods.editionBoost);
-  return { kind: 'trinket', trinketId: def.id, edition, cost: price(run, def.cost + EDITIONS[edition].costAdd), sold: false };
+  const item: ShopItem = { kind: 'trinket', trinketId: def.id, edition, cost: price(run, def.cost + EDITIONS[edition].costAdd), sold: false };
+  rollSticker(run, item);
+  return item;
 }
 
 function rollSpiritOffer(run: RunState, exclude: Set<string>): ShopItem {
@@ -776,7 +781,9 @@ export function buy(run: RunState, idx: number): boolean {
   if (run.phase !== 'shop' || !checkBuy(run, idx).ok) return false;
   const item = run.shop[idx];
   if (item.kind === 'trinket') {
-    run.trinkets.push(makeTrinket(run, item.trinketId!, item.edition ?? 'base'));
+    const t = makeTrinket(run, item.trinketId!, item.edition ?? 'base');
+    applySticker(t, item);
+    run.trinkets.push(t);
   } else if (item.kind === 'tile') {
     run.bag.push(item.tile!);
   } else if (item.kind === 'spirit') {
@@ -805,12 +812,13 @@ function tilesGone(run: RunState, n: number): void {
 
 export function sellPrice(t: TrinketInst): number {
   const d = TRINKET_BY_ID[t.id];
+  if (t.sticker === 'pawned' || t.sticker === 'borrowed') return 0;
   return Math.max(1, Math.floor((d.cost + EDITIONS[t.edition].costAdd) / 2)) + (d.sellBonus?.(t) ?? 0);
 }
 
 export function canSell(run: RunState, uid: number): boolean {
   const t = run.trinkets.find((x) => x.uid === uid);
-  if (!t) return false;
+  if (!t || t.sticker === 'bound') return false;
   // Selling an Eclipse trinket removes a slot; it must still fit the others.
   return t.edition !== 'eclipse' || run.trinkets.length - 1 <= trinketSlots(run) - 1;
 }

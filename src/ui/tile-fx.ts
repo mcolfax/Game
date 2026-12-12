@@ -43,6 +43,22 @@ export function rootFx() {
   rootPrimed = true;
 }
 
+/** Pawned and Borrowed trinkets on the rack: when a round passes, each frame pulses once in its deal's colour
+ *  (the pawn fee is taken, the loan counts down). A Borrowed trinket that crumbled is named in a toast. */
+let roundKey = '';
+export function stickerFx(run: { night: number; hour: number; crumbled?: string[] } | null, toast: (html: string) => void) {
+  if (!run) { roundKey = ''; return; }
+  if (run.crumbled?.length) { toast(`${run.crumbled.join(', ')} crumbled: ${run.crumbled.length > 1 ? 'they were' : 'it was'} only Borrowed.`); delete run.crumbled; }
+  const k = `${run.night}:${run.hour}`;
+  const was = roundKey;
+  roundKey = k;
+  if (!was || was === k || reduced()) return;
+  document.querySelectorAll<HTMLElement>('.trinket.stk-pawned, .trinket.stk-borrowed').forEach((el) => {
+    const c = getComputedStyle(el).outlineColor;
+    el.animate([{ boxShadow: `0 0 0 0 ${c}` }, { boxShadow: `0 0 14px 3px ${c}` }, { boxShadow: `0 0 0 0 ${c}` }], { duration: 600, easing: 'ease-out' });
+  });
+}
+
 /** q: how much of the effect to play (the Tally compresses later beats). */
 export function luckyFx(target: Element | null, q: number) {
   if (!target) return;

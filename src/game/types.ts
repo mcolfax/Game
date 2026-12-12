@@ -53,11 +53,17 @@ export interface LineResult {
   mult?: number;
 }
 
+/** A deal a market trinket can come with from Debt 3 up (stickers.ts): Bound (Debt 3+), Borrowed (4+), Pawned (5+). */
+export type Sticker = 'bound' | 'borrowed' | 'pawned';
+
 export interface TrinketInst {
   uid: number;
   id: string;
   n: number;
   edition: Edition;
+  sticker?: Sticker;
+  /** Borrowed: rounds left before it crumbles. */
+  left?: number;
 }
 
 export type Tone = 'chips' | 'mult' | 'xmult' | 'gold' | 'info' | 'pattern';
@@ -235,6 +241,7 @@ export interface ShopItem {
   big?: boolean;
   trinketId?: string;
   edition?: Edition;
+  sticker?: Sticker;
   tile?: Tile;
   pattern?: PatternId;
   cost: number;
@@ -349,6 +356,8 @@ export interface RunState {
   /** Messages from abilities that fire outside scoring (e.g. on place), drained by the UI. */
   log: string[];
   /** The last thing a Hungry Ghost ate, for the rack's animation (night it happened, ghost uid, the eaten trinket). */
+  /** Borrowed trinkets that crumbled at the last round's end, for the UI to say so. */
+  crumbled?: string[];
   /** Evolutions that fused at the last dawn, waiting for the UI to play them (evolutions.ts). */
   evolvedNow?: { spirit: string; trinket: string; into: string; tileId: number }[];
   eaten?: { night: number; ghost: number; id: string; edition: Edition };

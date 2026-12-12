@@ -42,6 +42,10 @@ export function evolveFx(run: RunState | null) {
     </div><div class="evo-flash"></div>`;
   document.body.appendChild(root);
   const $ = (s: string) => root.querySelector<HTMLElement>(s)!;
+  // The stage is drawn at 560 x 430, centred; on a short or narrow screen (a phone) it shrinks to fit.
+  const fit = () => { $('.evo-stage').style.transform = `translate(-50%, -50%) scale(${Math.min(1, (innerHeight - 12) / 430, (innerWidth - 12) / 560)})`; };
+  fit();
+  addEventListener('resize', fit);
   const L = $('.evo-card.l'), R = $('.evo-card.r'), N = $('.evo-card.new'), rays = $('.evo-rays'), flash = $('.evo-flash');
   const end = () => {
     root.classList.add('done');
@@ -51,6 +55,7 @@ export function evolveFx(run: RunState | null) {
     root.remove();
     playing = false;
     removeEventListener('keydown', key, true);
+    removeEventListener('resize', fit);
     evolveFx(run);
   };
   const key = (ev: KeyboardEvent) => { ev.stopPropagation(); ev.preventDefault(); root.classList.contains('done') ? close() : end(); };

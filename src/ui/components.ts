@@ -1,3 +1,5 @@
+import { STICKER_INFO, stickerLine } from '../game/stickers';
+import type { Sticker } from '../game/types';
 import { tileClass } from './pixel-tiles';
 import { artImg, artIcon, collectorPic } from './art';
 import { wagerInfoHtml } from './wager';
@@ -160,7 +162,7 @@ export function spiritTileInfo(t: Tile): string {
   return t.seal ? html.replace(/<\/div>\s*$/, `${sealLine(t)}</div>`) : html;
 }
 
-export function trinketInfoHtml(t: { id: string; edition: Edition; n?: number; uid?: number }, run: RunState | null): string {
+export function trinketInfoHtml(t: { id: string; edition: Edition; n?: number; uid?: number; sticker?: Sticker; left?: number }, run: RunState | null): string {
   const d = TRINKET_BY_ID[t.id];
   const desc = d.liveDesc && run ? d.liveDesc({ uid: t.uid ?? 0, id: t.id, n: t.n ?? 0, edition: t.edition }, run) : d.desc;
   return `<div class="info">
@@ -168,6 +170,7 @@ export function trinketInfoHtml(t: { id: string; edition: Edition; n?: number; u
     ${t.edition !== 'base' ? `<div class="tags">${editionTag(t.edition)}</div>` : ''}
     <p>${desc}</p>
     ${t.edition !== 'base' ? `<p class="ed-line">${EDITIONS[t.edition].name}: ${EDITIONS[t.edition].trinketDesc}</p>` : ''}
+    ${t.sticker ? `<p class="stk-line stk-${t.sticker}"><b>${stickerLine(t)}</b> ${STICKER_INFO[t.sticker].desc}</p>` : ''}
   </div>`;
 }
 
@@ -238,8 +241,8 @@ export function trinketSlotHtml(t: TrinketInst, opts: { disabled?: boolean; open
   const d = TRINKET_BY_ID[t.id];
   // Same details box as a Spirit's or a market ware's (.ware-pop: arrow notch, kept on screen by popfit.ts).
   // Closed, hovering shows the plain tooltip instead.
-  return `<div class="trinket rarity-${d.rarity} ed-${t.edition} ${opts.disabled ? 'disabled' : ''} ${opts.open ? 'open' : ''}" data-trinket="${t.uid}" data-act="trinket" data-uid="${t.uid}" ${opts.open ? '' : `data-tip="trinket:${t.uid}"`}>
-    <span class="tg">${artIcon('trinket', d.id, g(d.glyph))}</span>${rackExtras(t)}
+  return `<div class="trinket rarity-${d.rarity} ed-${t.edition} ${t.sticker ? `stk-${t.sticker}` : ''} ${opts.disabled ? 'disabled' : ''} ${opts.open ? 'open' : ''}" data-trinket="${t.uid}" data-act="trinket" data-uid="${t.uid}" ${opts.open ? '' : `data-tip="trinket:${t.uid}"`}>
+    <span class="tg">${artIcon('trinket', d.id, g(d.glyph))}</span>${rackExtras(t)}${t.sticker === 'borrowed' ? `<span class="stk-n" title="${stickerLine(t)}">${t.left}</span>` : ''}
     ${opts.open ? `<div class="ware-pop tr-pop">${opts.body}</div>` : ''}
   </div>`;
 }

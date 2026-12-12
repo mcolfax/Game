@@ -39,7 +39,7 @@ import { answerWager, betTarget, leaveWagerCard, placeWagerFx, resetWager, wager
 import { saveProfile, saveRun, loadRun, clearRun, recordRunEnd, markSeen, noteProgress, defaultProfile, checkProfileUnlocks, type UnlockNote } from './game/profile';
 import { lockedContent, isUnlocked, KIND_LABEL } from './game/unlocks';
 import { rackFx } from './ui/rack-fx';
-import { luckyFx, ironFx, rootFx } from './ui/tile-fx';
+import { luckyFx, ironFx, rootFx, stickerFx } from './ui/tile-fx';
 import { evolveFx } from './ui/evolve-fx';
 import { artIcon } from './ui/art';
 import { showTallyCard } from './ui/tally-card';
@@ -464,6 +464,7 @@ function render() {
   rackFx();
   rootFx();
   evolveFx(S.run);
+  stickerFx(S.run, (h) => toast(h, 'info', 3200));
   playTally();
   renderCoach();
 }
@@ -1970,7 +1971,7 @@ if (!S.profile.onboarded) S.ui.modal = 'welcome';
 // Hook for automated play-testing from the browser console / Playwright: always in dev, and in any build opened
 // with ?e2e (the viewport suite in tests/e2e drives the production build this way).
 if (import.meta.env.DEV || new URLSearchParams(location.search).has('e2e')) {
-  (window as unknown as Record<string, unknown>).__dttm = { S, render, diagReport, musicState, newRun, startHour, rollShop, BOSS_BY_ID, makeSpiritTile, SPIRIT_BY_ID, FORTUNES,
+  (window as unknown as Record<string, unknown>).__dttm = { S, render, toast, diagReport, musicState, newRun, startHour, rollShop, BOSS_BY_ID, makeSpiritTile, SPIRIT_BY_ID, FORTUNES,
     // tests/e2e/backgrounds.e2e.ts: each backdrop scene drawn by the JS and the GPU renderer, side by side
     bg: { makeRenderer, makeGlBackground, sceneFor, COLLECTOR_SCENES, MARKET_SWIRL },
     // tests/e2e/patch.e2e.ts: real screens patched into one another must come out exactly as freshly built

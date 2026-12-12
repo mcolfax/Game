@@ -440,7 +440,7 @@ export const TRINKETS: TrinketDef[] = [
     onNightEnd: (run, t) => {
       const i = run.trinkets.findIndex((x) => x.uid === t.uid);
       const food = i >= 0 ? run.trinkets[i + 1] : undefined;
-      if (!food) return;
+      if (!food || food.sticker === 'bound') return; // a Bound trinket cannot be eaten
       const gain = 2 * sellPrice(food);
       t.n += gain;
       run.trinkets.splice(i + 1, 1);

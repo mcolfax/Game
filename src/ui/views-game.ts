@@ -1,3 +1,4 @@
+import { stickerLine } from '../game/stickers';
 import { KIND_LABEL } from '../game/unlocks';
 import { CHALLENGE_BY_ID } from '../game/challenges';
 import type { BestTally, HourLog, PackOption, RunState, ShopItem, Tile } from '../game/types';
@@ -562,9 +563,11 @@ function wareFace(item: ShopItem, r: RunState): { art: string; name: string; kin
   if (item.kind === 'trinket') {
     const d = TRINKET_BY_ID[item.trinketId!];
     return {
-      art: artImg('trinket', d.id) || `<span class="ware-glyph rar-${d.rarity}">${g(d.glyph)}</span>`, name: d.name, kind: `Trinket · ${d.rarity}`,
-      cls: `trinket-card rarity-${d.rarity} ${ed}`, tip: `trinketdef:${d.id}:${item.edition ?? 'base'}`,
-      detail: trinketInfoHtml({ id: d.id, edition: item.edition ?? 'base' }, r),
+      // A Debt 3+ deal (stickers.ts): the card frame takes the deal's colour and the line under the name says it.
+      art: artImg('trinket', d.id) || `<span class="ware-glyph rar-${d.rarity}">${g(d.glyph)}</span>`, name: d.name,
+      kind: item.sticker ? `<span class="stk-say">${stickerLine(item)}</span>` : `Trinket · ${d.rarity}`,
+      cls: `trinket-card rarity-${d.rarity} ${ed} ${item.sticker ? `stk-${item.sticker}` : ''}`, tip: `trinketdef:${d.id}:${item.edition ?? 'base'}`,
+      detail: trinketInfoHtml({ id: d.id, edition: item.edition ?? 'base', sticker: item.sticker }, r),
     };
   }
   if (item.kind === 'spirit') {

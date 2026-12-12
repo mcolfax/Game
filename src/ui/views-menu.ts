@@ -292,7 +292,7 @@ function topTalliesHtml(p: Profile): string {
   const list = p.topTallies ?? [];
   if (!list.length) return '';
   const rows = list.map((t, i) => `<tr><td>${i + 1}</td><td class="num">${fmt(t.total)}</td><td>Night ${t.night}</td><td>${t.daily ? 'Daily Moon' : `Debt ${t.debt}`}</td><td>${t.date}</td><td><button class="btn bt-card-btn" data-act="tally-card" data-i="${i}">Print card</button></td></tr>`).join('');
-  return `<section class="top-tallies"><h3>Biggest Tallies</h3><table class="rec-table"><tr><th>#</th><th>Tally</th><th>When</th><th>Run</th><th>Date</th><th></th></tr>${rows}</table></section>`;
+  return `<section class="top-tallies"><h3>Biggest Tallies</h3><div class="tt-wrap"><table class="rec-table"><tr><th>#</th><th>Tally</th><th>When</th><th>Run</th><th>Date</th><th></th></tr>${rows}</table></div></section>`;
 }
 
 function collectionEntries(tab: CollectionTab, p: Profile): BinderEntry[] {
