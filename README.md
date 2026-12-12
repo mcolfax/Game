@@ -100,6 +100,8 @@ tile placement where one tile can count toward up to four scoring lines at once.
 - **Glim's kit:** seven wager items unlock the first time you win a wager: Notched Stick, Hand Warmer, Peeking Glass, The Slip Runner, Marked Coin, and the Charters Glim's Book and Glim's Favour.
 - **Glim is rarer:** he turns up on about half the Nights and never posts the same kind twice running. Call Your Shot now asks for 2× what the Loom shows, and One and Done pays $6.
 - **v0.15.1, when Glim comes:** random within chunks of the run (Nights 2–3, 4–5 and 6–8 each see him at least once), with a memory: each sighting, his Toss included, makes him a little less likely soon after. About 4.3 visits a run, every Night in about 1 run in 200, a rare Midnight visit on Night 1, and a wager whose moment never came is made up on a later Night. Two new kit items: the **Calling Card** (Glim is more likely to turn up each Night) and the **Bookie's Whistle** (he makes an extra visit). All of Glim's kit now has art.
+- **v0.15.1, the Daily Moon for everyone:** the Daily follows the UTC day (and the server's clock where it can reach it), so every player on every device gets the same seed at the same moment, and the menu says when the next one rises. The desktop app now has a shared **Daily Moon leaderboard** on Records and the Daily's end screen: ranks, Today and Yesterday, a random name you can change, and a switch to stop posting. A result made offline is sent later.
+- **v0.15.1, share codes:** a run's code (`K7P2QXM-AABAUN`) carries its seed with its Satchel, Debt, Challenge and unlocks, so a friend who pastes it into New Run plays the same run. Copy one from Run details, the pause menu or Records › Recent runs.
 
 The full design doc is in **[DESIGN.md](DESIGN.md)**.
 
