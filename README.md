@@ -94,11 +94,12 @@ tile placement where one tile can count toward up to four scoring lines at once.
 - **Glim, redrawn** as a gambler on tilt in four moods, with 146 new quips, a portrait you can poke and a 13-beat story across runs. Wilbur's portraits are redrawn as chunky pixel art to match the Moon and Glim.
 - **More lines for everyone:** 158 more for Wilbur (with a word about Glim's wagers and the Toss), 177 more for the Moon (she remembers past Reckonings), and 196 more parting lines for the Collectors (who notice when they were paid on the last Tally or twice over). Lines cycle through saved shuffle bags, so every line in a pool plays before any repeats.
 
-**v0.15 adds** (the live release is **v0.15.0**, 2026-12-11):
+**v0.15 adds** (the live release is **v0.15.1**, 2026-12-12):
 - **Six more of Glim's wagers:** **Let It Ride** (on the Tally that pays the round, play the spare Tally for three-quarters of the debt), **Second Wind** (a Tally bought on credit when the last one leaves the round unpaid), **Over the Line** (from Night 4, finish the round at three times its debt) and **Top That** (beat the big Tally you just played).
 - **Stake wagers:** **Spirit's Due** puts up a Spirit Tile, and a win levels it up as if a twin had merged in. **Trade Up** puts up a trinket on clearing the round with your first Tally, and a win swaps it for a better one. Lose either and Glim pockets the item.
 - **Glim's kit:** seven wager items unlock the first time you win a wager: Notched Stick, Hand Warmer, Peeking Glass, The Slip Runner, Marked Coin, and the Charters Glim's Book and Glim's Favour.
 - **Glim is rarer:** he turns up on about half the Nights and never posts the same kind twice running. Call Your Shot now asks for 2× what the Loom shows, and One and Done pays $6.
+- **v0.15.1, when Glim comes:** random within chunks of the run (Nights 2–3, 4–5 and 6–8 each see him at least once), with a memory: each sighting, his Toss included, makes him a little less likely soon after. About 4.3 visits a run, every Night in about 1 run in 200, a rare Midnight visit on Night 1, and a wager whose moment never came is made up on a later Night. Two new kit items: the **Calling Card** (Glim is more likely to turn up each Night) and the **Bookie's Whistle** (he makes an extra visit). All of Glim's kit now has art.
 
 The full design doc is in **[DESIGN.md](DESIGN.md)**.
 
