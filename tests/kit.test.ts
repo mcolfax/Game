@@ -1,7 +1,7 @@
 // Glim's kit: the items that care about wagers (kit.ts), their unlock, and where they may be offered.
 import { describe, it, expect } from 'vitest';
 import { applyTally, buyCharter, checkFortune, collectReward, makeSpiritTile, makeTrinket, newRun, place, rollShop, startHour, useFortune, NIGHTS } from '../src/game/run';
-import { ODDS_PAY, WAGERS, glimHour, postWager, takeWager, wagerKind, wagerNow, wagerOnOffer, wagerPay, wagerRides, SHOT_X } from '../src/game/wagers';
+import { ODDS_PAY, WAGERS, glimHour, passWager, postWager, takeWager, wagerKind, wagerNow, wagerOnOffer, wagerPay, wagerRides, SHOT_X } from '../src/game/wagers';
 import { KIT_ITEMS, KIT_UNLOCK, isKit, offerable } from '../src/game/kit';
 import { UNLOCKS, evaluateUnlocks, isUnlocked, lockedContent, unlockFor } from '../src/game/unlocks';
 import { dailyLocked } from '../src/game/daily';
@@ -172,13 +172,19 @@ describe("Glim's kit: the items", () => {
     const seed = Array.from({ length: 500 }, (_, i) => `BW${i}`).find((sd) => glimHour(sd, 3) == null)!;
     const r = run(seedFor('oneAndDone', 2, 0, 'BW'));
     r.seedText = seed;
+    passWager(r); // (a Fortune waits until Glim's offer is answered)
     r.fortunes.push('bookies_whistle');
     expect(FORTUNE_BY_ID.bookies_whistle.blocked?.(r)).toBe(false);
-    expect(FORTUNE_BY_ID.bookies_whistle.use(r)).toBeTruthy();
+    expect(useFortune(r, r.fortunes.indexOf('bookies_whistle'))).toBeTruthy(); // the way the market uses it
+    expect(r.fortunes).not.toContain('bookies_whistle');
     expect(r.wager!.owe).toBe(1);
     expect(glimHour(seed, 3, r)).not.toBeNull();
     r.wager!.owe = 2;
     expect(FORTUNE_BY_ID.bookies_whistle.blocked?.(r)).toBeTruthy(); // two owed at most
+    r.phase = 'shop'; r.fortunes.push('bookies_whistle');
+    expect(useFortune(r, r.fortunes.indexOf('bookies_whistle'))).toBe(false); // in the market too
+    expect(r.wager!.owe).toBe(2);
+    r.phase = 'play';
     r.wagersOff = true;
     expect(FORTUNE_BY_ID.bookies_whistle.blocked?.(r)).toBeTruthy();
   });
