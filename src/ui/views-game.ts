@@ -503,12 +503,14 @@ function rewardOverlay(r: RunState): string {
   const ticket = `${String(r.night).padStart(2, '0')}${r.hour + 1}${String(r.stats.tallies % 100).padStart(2, '0')}`;
   const exit = boss ? { ...collectorExit(boss.id), say: collectorSaysFor(r, boss.id) } : null;
   return `<div class="overlay"><div class="sheet reward ${boss ? 'rw-collector' : ''} ${done ? 'rw-done' : ''}" data-key="${key}" data-el="${Math.round(elapsed)}" style="--el:${Math.round(elapsed)}ms">
-    ${boss ? `<div class="rw-eyebrow">Night ${r.night} of ${NIGHTS} · Collector paid</div>
+    ${boss ? `<div class="rw-story">
+      <div class="rw-eyebrow">Night ${r.night} of ${NIGHTS} · Collector paid</div>
       <div class="rw-pic">${collectorPic(boss.id, `<span class="rw-glyph">${g(boss.glyph)}</span>`, 'lg')}<span class="rw-stamp" style="--at:350ms">SENT HOME</span></div>
       <h2>${boss.name}</h2>
       <p class="rw-say">“${exit!.say}”</p>
       <p class="rw-lift"><b>Their rule, lifted:</b> ${exit!.lifted}</p>
-      ${moonLedger(r, false)}`
+      ${moonLedger(r, false)}
+    </div>`
       : reck ? `${moonBubble(r)}<h2>${RECKONING_NAMES[r.hour]} Settled</h2>`
       : `${r.tutorial ? '' : moonLedger(r)}<h2>${HOUR_NAMES[r.hour]} Settled</h2>`}
     <div class="receipt" style="--stamp:${stampAt}ms">

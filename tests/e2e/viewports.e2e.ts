@@ -1,10 +1,16 @@
 // Every screen, on every screen size we expect players to have (Steam Deck, laptops, desktops, tablets, phones).
-// For each size it opens the title menu, each menu page, the Settings tabs, Rules, a run's Loom, the market and
-// the pause menu, and checks that nothing runs off the screen, nothing spills out of the hand bar (the Tally button
-// once touched its border on the Steam Deck), and the page throws no errors.
+// For each size it opens the title menu, each menu page, the Settings tabs, Rules, a run's Loom, the pause menu, the
+// payout after each Collector and the market, and checks that nothing runs off the screen, nothing spills out of the
+// hand bar (the Tally button once touched its border on the Steam Deck), and the page throws no errors.
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { build, preview, type PreviewServer } from 'vite';
 import { chromium, type Browser, type Page } from 'playwright';
+import { COLLECTOR_EXIT, collectorMoodPool, collectorSayPool } from '../../src/ui/collector-lines';
+
+/** Each Collector's longest parting line, the longest first. */
+const LONGEST_SAY: [string, string][] = Object.keys(COLLECTOR_EXIT)
+  .map((id): [string, string] => [id, [...collectorSayPool(id), ...collectorMoodPool(id, 'close'), ...collectorMoodPool(id, 'crushed')].reduce((a, b) => (b.length > a.length ? b : a))])
+  .sort((a, b) => b[1].length - a[1].length);
 
 type VP = { name: string; w: number; h: number; touch?: boolean; phone?: boolean };
 const VIEWPORTS: VP[] = [
@@ -172,6 +178,35 @@ describe.each(VIEWPORTS)('screens fit at $name', (vp) => {
     await page.mouse.move(2, 2);
     await page.keyboard.press('Escape');
     if (await page.$('.sheet.pause')) { await check('pause menu'); await snap('pause'); await page.keyboard.press('Escape'); }
+    // The payout after each Collector, with their longest parting line over a long receipt (a line for every Trinket
+    // and Spirit that paid): on the stage it must fit without scrolling. Fixed widths once wrapped receipt lines under
+    // the compact stage's bigger text and pushed "Pay the Tithe" off the bottom of a windowed Mac app.
+    const before = await page.evaluate(() => {
+      const r = (window as unknown as { __dttm: { S: { run: Record<string, unknown> } } }).__dttm.S.run;
+      return { night: r.night, hour: r.hour, bossId: r.bossId, score: r.score, target: r.target, gold: r.gold, phase: r.phase, collectorSays: r.collectorSays, reward: r.reward };
+    });
+    for (const [id, say] of LONGEST_SAY) {
+      await page.evaluate(({ id, say }) => {
+        const d = (window as unknown as { __dttm: { S: { run: Record<string, unknown> }; render: () => void } }).__dttm;
+        const lines = [['The Collector cleared', 6], ['Unused Tallies ×2', 2], ['Interest ($1 per $5, max 5)', 5], ['Ledger Tag: interest again', 5],
+          ['Iron Bell', 2], ['Coin Purse', 2], ['Beckoning Cat', 3], ['Moneylender', 4]].map(([label, amount]) => ({ label, amount }));
+        Object.assign(d.S.run, { night: 1, hour: 2, bossId: id, score: 1908, target: 1450, gold: 63, phase: 'reward', collectorSays: { night: 1, id, say },
+          reward: { lines, total: lines.reduce((a, l) => a + (l.amount as number), 0), tithe: 8 } });
+        d.render();
+      }, { id, say });
+      const fit = await page.evaluate(() => {
+        const s = document.querySelector<HTMLElement>('.sheet.reward');
+        return { staged: document.documentElement.classList.contains('staged'), client: s?.clientHeight ?? 0, scroll: s?.scrollHeight ?? 0 };
+      });
+      if (!fit.client) problems.push(`payout for ${id}: no payout sheet`);
+      else if (fit.staged && fit.scroll > fit.client + 1) problems.push(`payout for ${id}: the sheet scrolls (${fit.scroll}px in ${fit.client}px)`);
+      if (id === LONGEST_SAY[0][0]) { await check(`payout for ${id}`); await snap('payout'); }
+    }
+    await page.evaluate((before) => {
+      const d = (window as unknown as { __dttm: { S: { run: Record<string, unknown> }; render: () => void } }).__dttm;
+      Object.assign(d.S.run, before);
+      d.render();
+    }, before);
     await page.evaluate(() => {
       const d = (window as unknown as { __dttm: { S: { run: { phase: string; shop: unknown } }; render: () => void; rollShop: (r: unknown) => unknown } }).__dttm;
       d.S.run.shop = d.rollShop(d.S.run); d.S.run.phase = 'shop'; d.render();
