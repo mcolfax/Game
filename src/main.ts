@@ -41,6 +41,7 @@ import { lockedContent, isUnlocked, KIND_LABEL } from './game/unlocks';
 import { rackFx } from './ui/rack-fx';
 import { luckyFx, ironFx, rootFx } from './ui/tile-fx';
 import { evolveFx } from './ui/evolve-fx';
+import { artIcon } from './ui/art';
 import { halfHeld } from './game/evolutions';
 import { sfx, setMuted, preloadMusic, startMusic, ensureAudio, stopMusic, setMood, duckMusic, musicState, soundTest } from './ui/audio';
 import { scaleSet, scaleStrain, scaleBreak } from './ui/icons';
@@ -220,7 +221,7 @@ function announceUnlocks(list: UnlockNote[]) {
 function announceAchievements(list: AchDef[]) {
   for (const a of list) {
     sfx.unlock();
-    toast(`<span class="ach-glyph">${a.glyph}\uFE0E</span><b>Achievement: ${a.name}</b><br><small>${a.desc}</small>`, 'achievement', 6000);
+    toast(`<span class="ach-glyph">${artIcon('achievement', a.id, `${a.glyph}\uFE0E`)}</span><b>Achievement: ${a.name}</b><br><small>${a.desc}</small>`, 'achievement', 6000);
   }
 }
 
