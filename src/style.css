@@ -1295,8 +1295,15 @@ body:has(#app .overlay) #toast-root { visibility: hidden; }
 .bs { display: inline-flex; align-items: center; gap: 4px; background: var(--panel); border-radius: 8px; padding: 2px 8px 2px 6px; font-family: var(--mono); font-size: 0.85rem; }
 .bs b { color: var(--ink); font-variant-numeric: tabular-nums; }
 .bs.suit-coin { color: #e0a838; } .bs.suit-moon { color: #8fb0ff; } .bs.suit-knot { color: #ff7a63; } .bs.suit-omen, .bs.bs-spirit { color: var(--gold2); }
-.patterns-sheet { max-width: 560px; }
-.patterns-sheet .patterns { margin: 12px 0 16px; }
+.patterns-sheet { max-width: 860px; }
+.patterns-sheet .patterns { margin: 10px 0 14px; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px; }
+.patterns-sheet .patterns.secret { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.patterns-sheet .patterns.secret .pr { font-size: 0.68rem; }
+@media (max-width: 640px) { .patterns-sheet .patterns, .patterns-sheet .patterns.secret { grid-template-columns: minmax(0, 1fr); } }
+.patterns-sheet .secret-h { margin: 4px 0 2px; }
+.patterns .x { color: var(--gold2); font-style: normal; font-weight: 700; }
+.patterns li.unknown .pn { color: var(--muted); letter-spacing: 0.1em; }
+.patterns li.unknown .pr { font-style: italic; }
 .bag-tabs { margin: 6px 0 4px; }
 .bag-grid-wrap { overflow-x: auto; margin: 8px 0 4px; }
 .bag-grid { border-collapse: collapse; font-family: var(--mono); font-variant-numeric: tabular-nums; width: 100%; min-width: 360px; }

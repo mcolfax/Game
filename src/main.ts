@@ -25,6 +25,7 @@ import { collectorSaysFor } from './ui/collector-lines';
 import { FORTUNE_BY_ID, FORTUNES } from './game/fortunes';
 import { TRINKET_BY_ID } from './game/trinkets';
 import { scoreTally, projectTally, fmt, type ScoreResult } from './game/scoring';
+import { LOOM_PATTERN_BY_ID, type LoomPatternId } from './game/loom-patterns';
 import { PATTERNS, patternValue } from './game/patterns';
 import { randomSeedText } from './game/rng';
 import { dailyKey, dailySeed, dailyLocked, prevDailyKey, nextDailyAt, dailyNow } from './game/daily';
@@ -241,6 +242,16 @@ function syncRun(r: RunState) {
   for (const t of r.grid) seeTile(t ?? undefined);
   for (const t of r.trinkets) { see('trinkets', t.id); if (t.edition !== 'base') see('editions', t.edition); }
   for (const f of r.fortunes) see('fortunes', f);
+  // A secret Loom pattern made for the first time is named in the Patterns list from now on.
+  for (const f of r.stats.feats ?? []) {
+    if (!f.startsWith('loom:')) continue;
+    const id = f.slice(5) as LoomPatternId;
+    if (markSeen(S.profile, 'loom', id)) {
+      changed = true;
+      sfx.unlock();
+      toast(`<b>Secret pattern: ${LOOM_PATTERN_BY_ID[id].name}</b><br><small>${LOOM_PATTERN_BY_ID[id].rule}. It is in your Patterns list now.</small>`, 'unlock', 7000);
+    }
+  }
 
   if (r.phase === 'gameover' || r.phase === 'victory') {
     const key = `${r.seedText}|${r.phase}|${r.endless}|${r.night}|${!!r.reckoning}`;
@@ -888,7 +899,17 @@ function specialFx(ev: ScoreEvent, target: Element | null, chipsEl: Element | nu
 function playEvent(ev: ScoreEvent, i: number) {
   const chipsEl = $('#chips');
   const multEl = $('#mult');
-  if (ev.tone === 'pattern' && ev.lineId) {
+  if (ev.tone === 'pattern' && ev.loom) {
+    // A secret Loom pattern: the whole Loom lights at once.
+    document.querySelectorAll('.lit').forEach((e) => e.classList.remove('lit'));
+    document.querySelectorAll('[data-lcell]').forEach((e) => e.classList.add('lit'));
+    const lp = LOOM_PATTERN_BY_ID[ev.loom];
+    const banner = $('#banner');
+    if (banner) { banner.innerHTML = `<b>${lp.name}</b> <span class="c">+${lp.chips}</span> <span class="m">+${lp.mult}</span>`; bump(banner, 'show'); }
+    shake(7);
+    coinBurst($('.loom') ?? $('#banner'), 18);
+    sfx.paid();
+  } else if (ev.tone === 'pattern' && ev.lineId) {
     document.querySelectorAll('.lit').forEach((e) => e.classList.remove('lit'));
     $(`[data-line="${ev.lineId}"]`)?.classList.add('lit');
     for (const c of LINE_CELLS[ev.lineId]) $(`[data-lcell="${c}"]`)?.classList.add('lit');

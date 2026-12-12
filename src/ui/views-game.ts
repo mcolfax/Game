@@ -11,6 +11,7 @@ import { FORTUNE_BY_ID } from '../game/fortunes';
 import { SEALS, SEAL_IDS } from '../game/seals';
 import { previewLines, fmt, projectTally } from '../game/scoring';
 import { PATTERNS, PATTERN_ORDER, patternValue } from '../game/patterns';
+import { LOOM_PATTERNS } from '../game/loom-patterns';
 import { TRINKET_BY_ID } from '../game/trinkets';
 import { SPIRIT_BY_ID } from '../game/spirits';
 import { BOSS_BY_ID, BOSS_TIPS, RECKONING_IDS } from '../game/bosses';
@@ -343,8 +344,19 @@ function patternsModal(r: RunState): string {
     <h2>Patterns</h2>
     <p class="sub">Each full line scores its best pattern, best first. All scoring lines pool into one Chips × Mult, and every tile in a line adds its number in Chips.</p>
     <ul class="patterns">${rows}</ul>
+    <h3 class="secret-h">Secret patterns</h3>
+    <p class="sub">Read across the whole Loom after its lines: each adds its Chips and Mult, then multiplies the Mult.</p>
+    <ul class="patterns secret">${secretRows()}</ul>
     <button class="btn" data-act="close">Close</button>
   </div></div>`;
+}
+
+/** Secret Loom patterns: named once found (profile.seen.loom), otherwise ??? with a hint. */
+function secretRows(): string {
+  const found = S.profile.seen.loom ?? [];
+  return LOOM_PATTERNS.map((p) => found.includes(p.id)
+    ? `<li><span class="pn">${p.name}</span><span class="pv"><i class="c">+${p.chips}</i> <i class="m">+${p.mult}</i> <i class="x">×${p.x}</i></span><span class="pr">${p.rule}</span></li>`
+    : `<li class="unknown"><span class="pn">???</span><span class="pv"><i class="x">×${p.x}</i></span><span class="pr">${p.hint}</span></li>`).join('');
 }
 
 /** Counts of tiles by suit (rows) and number (columns). */

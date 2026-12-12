@@ -1,3 +1,4 @@
+import type { LoomPatternId } from './loom-patterns';
 import type { Rng } from './rng';
 
 export type RealSuit = 'coin' | 'moon' | 'knot';
@@ -81,6 +82,8 @@ export interface ScoreEvent extends Src {
   mult: number;
   gold: number;
   pattern?: PatternId;
+  /** A secret Loom pattern the whole Loom made (loom-patterns.ts). */
+  loom?: LoomPatternId;
 }
 
 export interface ScoreCtx {

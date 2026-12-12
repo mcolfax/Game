@@ -54,6 +54,8 @@ export interface RunRecord {
   lineScan?: Array<{ night: number; hour: number; target: number; cum: number[]; same: boolean }>;
   /** Every wager Glim posted (playRun's `log` mode), as the round ended: its kind, and how it stood (never offered:
    *  'waiting'; passed; won; lost). `pay` is what a win paid and `stake` what a loss (or a Second Wind) cost. */
+  /** Feats the run recorded (run.stats.feats): achievements' one-offs and secret Loom patterns ('loom:tapestry'). */
+  feats?: string[];
   bets?: Array<{ id: WagerId; night: number; hour: number; state: WagerPost['state']; pay: number; stake: number }>;
   /** `log` mode: each Call Your Shot taken: the Loom's projection it was made on, and the Tally that decided it. */
   shots?: Array<{ night: number; tiles: number; base: number; total: number; target: number; left: number }>;
@@ -61,9 +63,11 @@ export interface RunRecord {
   ridden?: number[];
 }
 
-/** Score the grid without leaving side effects on the run. */
-function evalGrid(run: RunState): number {
-  return projectTally(run).total;
+/** Score the grid without leaving side effects on the run. `secret: false` for a Loom padded with wild tiles: the bot
+ *  plays like a newcomer who has not heard of the secret Loom patterns, so it takes one it lands on but never chases
+ *  one (wild tiles in every gap make a Lo Shu look close on almost any Loom). */
+function evalGrid(run: RunState, secret = true): number {
+  return projectTally(run, { secret }).total;
 }
 
 let ghostId = -1;
@@ -75,7 +79,7 @@ function valueOf(run: RunState): number {
   const open = openCells(run);
   if (!open.length) return now;
   for (const c of open) run.grid[c] = ghost();
-  const hope = evalGrid(run);
+  const hope = evalGrid(run, false);
   for (const c of open) run.grid[c] = null;
   return now + 0.5 * hope;
 }
@@ -411,5 +415,6 @@ export function playRun(seed: string, satchelId: string, debt: number, botSeed =
   rec.hour = run.hour;
   rec.spirits = spirits(run).map((t) => t.spirit!.id);
   rec.trinkets = run.trinkets.map((t) => t.id);
+  rec.feats = [...(run.stats.feats ?? [])];
   return rec;
 }

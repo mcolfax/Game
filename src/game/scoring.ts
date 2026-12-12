@@ -5,6 +5,7 @@ import { SPIRIT_BY_ID, type SpiritDef } from './spirits';
 import { chance } from './rng';
 import { activeBoss, activeTrinkets, copyRun, isSealed } from './run';
 import { challengeOf } from './challenges';
+import { LOOM_PATTERN_BY_ID, findLoomPatterns, type LoomPatternId } from './loom-patterns';
 
 export interface ScoreResult {
   events: ScoreEvent[];
@@ -16,6 +17,8 @@ export interface ScoreResult {
   /** Complete lines the Tally read, scoring or not (a line the Collector blanks is not read). */
   read: number;
   shattered: number[]; // tile ids of glass tiles that broke
+  /** Secret Loom patterns this Tally made. */
+  loom: LoomPatternId[];
 }
 
 export function tileChips(t: Tile): number {
@@ -65,7 +68,8 @@ interface OnBoard {
  * (number, enhancement, edition, its own ability, spirit auras, trinkets) → line
  * reactions → spirits held in hand → spirits on the Loom → trinkets (edition first).
  */
-export function scoreTally(run: RunState): ScoreResult {
+/** `secret: false` leaves out the secret Loom patterns (the bot's optimistic look at a Loom filled with wild tiles). */
+export function scoreTally(run: RunState, opts: { secret?: boolean } = {}): ScoreResult {
   const boss = activeBoss(run);
   const trinkets = activeTrinkets(run).map((t) => ({ t, def: TRINKET_BY_ID[t.id] }));
   const spirits: OnBoard[] = [];
@@ -179,6 +183,16 @@ export function scoreTally(run: RunState): ScoreResult {
     res.mult = ctx.mult - before.mult;
   }
 
+  // Secret Loom patterns: the whole Loom, read once the lines are done.
+  const loom = opts.secret === false ? [] : findLoomPatterns(run.grid, ctx.lines, tileFaces);
+  for (const id of loom) {
+    const lp = LOOM_PATTERN_BY_ID[id];
+    ctx.chips += lp.chips;
+    ctx.mult += lp.mult;
+    events.push({ text: lp.name, tone: 'pattern', chips: ctx.chips, mult: ctx.mult, gold: ctx.gold, loom: id });
+    ctx.xMult(lp.x, {});
+  }
+
   for (const h of held) SPIRIT_BY_ID[h.spirit!.id].onHeld?.(ctx, h);
   for (const s of spirits) s.def.onEnd?.(ctx, s.tile, s.cell);
 
@@ -206,7 +220,7 @@ export function scoreTally(run: RunState): ScoreResult {
 
   const total = Math.floor(ctx.chips * Math.max(ctx.mult, ctx.lines.length ? 1 : 0));
   if (boss?.miser) ctx.gold = 0;
-  return { events, chips: ctx.chips, mult: ctx.mult, total, gold: ctx.gold, lines: ctx.lines, read, shattered };
+  return { events, chips: ctx.chips, mult: ctx.mult, total, gold: ctx.gold, lines: ctx.lines, read, shattered, loom };
 }
 
 /** The pattern with the highest level (the first in pattern order on a tie), if any is above 1. */
@@ -235,8 +249,8 @@ export function fmt(n: number): string {
  * Random effects (Loaded Die, Ghost Gambler, glass) use the same RNG draw the real Tally would
  * make next, so the projection matches unless something else consumes randomness first.
  */
-export function projectTally(run: RunState): ScoreResult {
+export function projectTally(run: RunState, opts: { secret?: boolean } = {}): ScoreResult {
   // Scored on a copy, so nothing a Tally changes (growing Spirits and trinkets, pattern levels, the RNG, Fortunes) can
   // leak into the real run, whatever new effect is added later (copyRun keeps shared tiles shared).
-  return scoreTally(copyRun(run));
+  return scoreTally(copyRun(run), opts);
 }

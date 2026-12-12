@@ -493,6 +493,7 @@ function noteFeats(run: RunState, res: ScoreResult): void {
   const echoes = res.lines.filter((l) => l.pattern === 'echo').length;
   if (echoes) add('echo');
   if (echoes >= 3) add('echo3');
+  for (const id of res.loom ?? []) add(`loom:${id}`);
   if (res.total >= 10 * run.target) add('overkill');
   const pays = run.score < run.target && run.score + res.total >= run.target;
   if (pays && run.hour === 2 && run.score === 0 && !run.reckoning) add('oneTallyBoss');

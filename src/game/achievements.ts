@@ -69,6 +69,7 @@ export const ACHIEVEMENTS: AchDef[] = [
   { id: 'ACH_TALLY_1M', name: 'To the Moon', desc: 'Score 1,000,000 in one Tally.', glyph: '✹', group: 'Scoring', check: (c) => c.p.bestTally >= 1e6 || R(c, (r) => r.stats.bestTally >= 1e6) },
   { id: 'ACH_ALL_LINES', name: 'Full Loom', desc: 'Score all 8 lines in one Tally.', glyph: '⊞', group: 'Scoring', check: (c) => R(c, (r) => r.stats.bestLines >= 8) },
   { id: 'ACH_ECHO', name: 'Perfect Echo', desc: 'Score an Echo (three identical tiles).', glyph: '≡', group: 'Scoring', check: (c) => feat(c, 'echo') },
+  { id: 'ACH_SECRET_PATTERN', secret: true, name: 'Hidden in the Weave', desc: 'Make a secret Loom pattern.', glyph: '⌗', group: 'Scoring', check: (c) => R(c, (r) => (r.stats.feats ?? []).some((f) => f.startsWith('loom:'))) },
   { id: 'ACH_ECHO_3', secret: true, name: 'Hall of Mirrors', desc: 'Score 3 Echoes in one Tally.', glyph: '⧉', group: 'Scoring', check: (c) => feat(c, 'echo3') },
   { id: 'ACH_OVERKILL', secret: true, name: 'Overpaid', desc: "Score 10× a round's whole debt in one Tally.", glyph: '⇈', group: 'Scoring', check: (c) => feat(c, 'overkill') },
   { id: 'ACH_ONE_TALLY', secret: true, name: 'One and Done', desc: 'Pay a Collector round with your first Tally.', glyph: '①', group: 'Scoring', check: (c) => feat(c, 'oneTallyBoss') },
