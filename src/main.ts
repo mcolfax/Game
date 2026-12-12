@@ -45,7 +45,7 @@ import { COLOR_ORDER } from './ui/colorblind';
 import { applyA11y, markRarity } from './ui/a11y';
 import { SPIRIT_BY_ID } from './game/spirits';
 import { S, saveSettings, type CollectionTab, type RecordsTab, type Screen } from './ui/store';
-import { playView, shopView, endView, modalHtml, projectionHtml, scaleGainHtml, merchantBubble } from './ui/views-game';
+import { playView, shopView, endView, modalHtml, projectionHtml, scaleGainHtml, merchantBubble, topbar } from './ui/views-game';
 import { menuView, setupView, trainingView, collectionView, recordsView, challengesView } from './ui/views-menu';
 import { coachHtml, tutAdvance, tutEvent, tutNext, tutHighlight, startLesson } from './ui/tutorial';
 import { tipContent, esc } from './ui/components';
@@ -114,6 +114,23 @@ function mk(id: string): HTMLElement {
 
 const $ = <T extends Element = HTMLElement>(sel: string) => document.querySelector(sel) as T | null;
 const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));
+/** The Game speed as it stands now (Settings › Game speed, or the speed button on the top bar). */
+const speed = () => S.ui.speed || 1;
+/** Waits `ms` of Tally time: milliseconds at Normal speed, played at the Game speed as it stands each moment, so a
+ *  speed changed while a Tally plays takes hold at once, even partway through a beat. */
+function beatSleep(ms: number): Promise<void> {
+  return new Promise((done) => {
+    let left = ms, last = performance.now();
+    const tick = () => {
+      const now = performance.now();
+      left -= (now - last) * speed();
+      last = now;
+      if (left <= 0) done();
+      else setTimeout(tick, Math.min(50, left / speed()));
+    };
+    tick();
+  });
+}
 /** A pause to read something, which a click or a key cuts short. */
 function readPause(ms: number): Promise<void> {
   if (ms <= 0) return Promise.resolve();
@@ -964,12 +981,14 @@ function playEvent(ev: ScoreEvent, i: number) {
   }
 }
 
+/** Counts `el` up from `from` to `to` over `ms` of Tally time (at Normal speed; it follows the Game speed live, like beatSleep). */
 async function countUp(el: HTMLElement | null, from: number, to: number, ms: number, onStep?: (v: number) => void) {
   if (!el) return;
-  const start = performance.now();
+  let k = 0, last = performance.now();
   return new Promise<void>((res) => {
     const step = (now: number) => {
-      const k = Math.min(1, (now - start) / ms);
+      k = Math.min(1, k + (Math.max(0, now - last) * speed()) / ms);
+      last = now;
       const e = 1 - Math.pow(1 - k, 3);
       const v = Math.floor(from + (to - from) * e);
       el.textContent = fmt(v);
@@ -1189,6 +1208,18 @@ function glimChats(): void {
   Object.assign(o, pickGlimLine(pool, glimCtx(r)));
 }
 
+/** The top bar's speed, sound and music buttons. While a Tally plays only the buttons are brought up to date: a full
+ *  redraw would put the board back as the run's state has it, wiping the Tally's running Chips × Mult, lit lines and
+ *  scale back to nothing mid-count. The Tally's own redraw at its end catches up the rest. */
+function renderToggles(): void {
+  const bar = $('.topbar .settings');
+  if (!S.ui.animating || !bar) return render();
+  const fresh = document.createElement('template');
+  fresh.innerHTML = topbar(S.run, false);
+  const next = fresh.content.querySelector('.settings');
+  if (next) morphChildren(bar, next);
+}
+
 async function doTally() {
   const r = S.run;
   if (!r || S.ui.animating || r.phase !== 'play') return;
@@ -1202,7 +1233,6 @@ async function doTally() {
   holdRects(); // nothing is redrawn until the Tally ends: measure the targets once
   prepareTallyFx();
   const res: ScoreResult = scoreTally(r);
-  const sp = S.ui.speed;
   tallyFx.called.clear();
   tallyFx.trinkets.clear();
   tallyFx.ablaze = false;
@@ -1216,7 +1246,7 @@ async function doTally() {
     const banner = $('#banner');
     if (banner) { banner.innerHTML = '<b>Nothing woven…</b>'; bump(banner, 'show'); }
     sfx.error();
-    await sleep(700 / sp);
+    await beatSleep(700);
   }
   // Pacing like Balatro: the first beats are slow enough to read, then each one comes a little
   // quicker, so long chains build up speed. After the tiles and lines, the end-of-Tally effects
@@ -1225,16 +1255,16 @@ async function doTally() {
   res.events.forEach((ev, k) => { if (ev.cell !== undefined || ev.tone === 'pattern') endStart = k + 1; });
   let i = 0;
   for (const ev of res.events) {
-    if (i === endStart && i > 0) await sleep(450 / sp);
+    if (i === endStart && i > 0) await beatSleep(450);
     playEvent(ev, i);
     const special = ev.tone === 'xmult' || (i >= endStart && ev.trinketUid !== undefined);
     i++;
     // Opening beats are slow enough to follow tile by tile; each one after comes about 6% quicker, down to a floor.
     const base = ev.tone === 'pattern' ? 950 : special ? 800 : 700;
     const floor = ev.tone === 'pattern' ? 360 : special ? 420 : 170;
-    await sleep(Math.max(floor, base * Math.pow(0.94, i)) / sp);
+    await beatSleep(Math.max(floor, base * Math.pow(0.94, i)));
     // Hit-stop: let big multipliers land.
-    if (ev.tone === 'xmult') await sleep(160 / sp);
+    if (ev.tone === 'xmult') await beatSleep(160);
   }
   document.querySelectorAll('.lit').forEach((e) => e.classList.remove('lit'));
   // The compact stage writes the total on the scale, as what it adds ("+N"); the larger layouts, under the plates.
@@ -1244,23 +1274,23 @@ async function doTally() {
   // Chips and Mult collide, and the total rolls out of the join on digit reels.
   if (res.events.length) { await collidePlates(); sfx.collide(); }
   if (totalEl) {
-    rollText(totalEl, onScale ? '+' : '= ', res.total, 450 / sp);
+    rollText(totalEl, onScale ? '+' : '= ', res.total, 450 / speed());
     if (onScale) totalEl.classList.toggle('nil', !res.total); // a Tally that adds nothing rolls the same grey "+0" the scale showed
     totalEl.classList.toggle('big', ratio >= 1);
     totalEl.classList.toggle('huge', ratio >= 3);
     bump(totalEl, 'show');
   }
-  const landed = performance.now() + 450 / sp; // when the reels have settled on the total
+  const landed = performance.now() + 450 / speed(); // when the reels have settled on the total
   sfx.total();
   if (ratio >= 1) shake(ratio >= 3 ? 9 : 5);
-  await sleep(350 / sp);
+  await beatSleep(350);
   // A longer count-up for bigger Tallies builds anticipation.
   // Paying far more than the round needs (SCALE_BREAK, 1.6x, or more) overloads the scale: it trembles harder as the count climbs, strains, then breaks.
   // (Riding Let It Ride, the round was paid by the Tally before: the scale stays paid, and breaks only if this one
   // takes it past 1.6x for the first time.)
   const already = r.score >= r.target;
   const over = r.score < r.target * SCALE_BREAK && r.score + res.total >= r.target * SCALE_BREAK;
-  await countUp($<HTMLElement>('#score'), r.score, r.score + res.total, Math.min(1400, 600 + 250 * Math.log2(1 + ratio)) / sp, (v) => {
+  await countUp($<HTMLElement>('#score'), r.score, r.score + res.total, Math.min(1400, 600 + 250 * Math.log2(1 + ratio)), (v) => {
     if (!already) scaleSet(v / Math.max(1, r.target));
     if (over) scaleStrain(Math.max(0, Math.min(1, (v / Math.max(1, r.target) - 0.9) / 1.1)));
   });
@@ -1268,11 +1298,11 @@ async function doTally() {
   if (!already) scaleSet((r.score + res.total) / Math.max(1, r.target), paid && !over);
   if (over) {
     scaleStrain(1.5);
-    await sleep(900 / sp);
+    await beatSleep(900);
     scaleBreak();
     shake(14);
     coinBurst($('.pscale') ?? $('#score'), 30);
-    await sleep(500 / sp);
+    await beatSleep(500);
   }
   if (paid) {
     paidStamp();
@@ -1280,7 +1310,7 @@ async function doTally() {
     sfx.paid();
   }
   const coinMs = res.gold ? coinsToPurse(totalEl, $('#gold'), r.gold, res.gold) : 0;
-  await sleep(Math.max((paid ? 900 : 450) / sp, coinMs));
+  await Promise.all([beatSleep(paid ? 900 : 450), sleep(coinMs)]);
   duckMusic(false);
   releaseRects();
   endFire();
@@ -1307,7 +1337,7 @@ async function doTally() {
   // The total stays up long enough to read. If the round is over (paid, or out of Tallies), the payout sheet or the
   // end of the run waits for it; a click or a key cuts the wait short. If the round goes on, you can play at once and
   // the total stays on show a while longer (at least 1.5s after the redraw), until you place a tile.
-  const readUntil = landed + readMs(sp);
+  const readUntil = landed + readMs(speed());
   if (after.phase !== 'play') await readPause(readUntil - performance.now());
   else keepScored(res.total, Math.max(readUntil, performance.now() + 1500));
   tutEvent('tally');
@@ -1674,9 +1704,9 @@ function act(name: string, el: HTMLElement, e: Event) {
     }
     case 'copy-seed': copySeed(el.dataset.code || (r ? runShareCode(r) : null)); break;
     case 'close-bg': if (e.target === el) { S.ui.modal = null; render(); } break;
-    case 'speed': S.ui.speed = S.ui.speed >= 4 ? 1 : S.ui.speed * 2; saveSettings(); render(); break;
-    case 'mute': S.ui.muted = !S.ui.muted; setMuted(S.ui.muted); saveSettings(); render(); break;
-    case 'music': S.ui.music = !S.ui.music; if (S.ui.music) startMusic(); else stopMusic(); saveSettings(); render(); break;
+    case 'speed': S.ui.speed = S.ui.speed >= 4 ? 1 : S.ui.speed * 2; saveSettings(); renderToggles(); break;
+    case 'mute': S.ui.muted = !S.ui.muted; setMuted(S.ui.muted); saveSettings(); renderToggles(); break;
+    case 'music': S.ui.music = !S.ui.music; if (S.ui.music) startMusic(); else stopMusic(); saveSettings(); renderToggles(); break;
     case 'shake': S.ui.shake = !S.ui.shake; saveSettings(); render(); break;
     case 'fullscreen': void setFullscreen(!S.ui.fullscreen).then(syncFullscreen); break;
     case 'portrait': S.ui.portrait = !S.ui.portrait; saveSettings(); refitStage(); render(); break;
