@@ -14,7 +14,8 @@
 
 ## The leaderboard
 
-Code: `src/ui/leaderboard.ts`. Records › Daily leaderboard (Today / Yesterday), and the end screen of a Daily.
+Code: `src/ui/leaderboard.ts`. Records › Daily leaderboard (Today / Yesterday), and the end screen of a Daily. The
+desktop app has had the server board since v0.15.1.
 
 | Where the game runs | Board |
 |---|---|
