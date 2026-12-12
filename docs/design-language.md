@@ -1,6 +1,6 @@
 # Debt to the Moon: Design Language (one page)
 
-Status: v2, last brought in line with **v0.9.29** (2026-12-05). The live release is v0.15.0, and the releases since then reworked the Tally's effects and the payout sheet, so the gaps in section 8 need a fresh look.
+Status: v2, last brought in line with **v0.9.29** (2026-12-05). The live release is v0.15.1, and the releases since then reworked the Tally's effects and the payout sheet, so the gaps in section 8 need a fresh look.
 The art section of DESIGN.md summarises this page, and `art/market-style.md` now points here (its old glossy-painted pilot did not ship).
 
 ## 1. Principle

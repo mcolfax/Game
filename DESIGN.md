@@ -2,7 +2,7 @@
 
 > *A night-market roguelike of tiles, lines and lunar debt.*
 
-**Status:** this document describes the live release, **v0.15.0** (2026-12-11). Counts below are checked against the code: 65 trinkets, 82 Spirit Tiles, 22 Fortunes, 26 Charters, 10 Skip Tags, 6 Challenges, 31 Collectors (25 regular, 3 finales and the Moon's 3 Reckoning rounds), 41 achievements. For how the game *looks*, see [docs/design-language.md](docs/design-language.md).
+**Status:** this document describes the live release, **v0.15.1** (2026-12-12). Counts below are checked against the code: 66 trinkets, 82 Spirit Tiles, 23 Fortunes, 26 Charters, 10 Skip Tags, 6 Challenges, 31 Collectors (25 regular, 3 finales and the Moon's 3 Reckoning rounds), 41 achievements. For how the game *looks*, see [docs/design-language.md](docs/design-language.md).
 
 ## Pitch
 
@@ -939,7 +939,7 @@ Balance is tested with a bot that plays complete runs: `npm run balance`, about 
    - **Done in v0.7:** touch drag-and-drop with a ghost tile and live preview, a Fortune cast animation, the Moon ledger, queued toasts.
    - **Next:** recorded music.
 2. **Content:** ~~seals, Fortunes, booster packs~~ (done in v0.5, along with 16 spirits, 5 Collectors and 6 trinkets). ~~About 60 trinkets, a final Collector~~ (done in v0.6: 62 trinkets, 3 final Collectors). ~~More spirits~~ (done in v0.7: 80). ~~Charters~~ (done in v0.8: 22; 24 since v0.9.28 added the Spirit Shelf and Grand Shelf).
-3. **Meta:** ~~run save/resume, unlockable satchels, Debts, run history~~ (done in v0.2). ~~Daily seeded run~~ (done in v0.6). ~~Achievements~~ (done in v0.7, 37 as of v0.9). ~~Shared daily leaderboard~~ (done in v0.9 on the hosted playtest page; and, from the release after v0.15.0, for the desktop app on the developer's server; a Steam build would use Steam leaderboards).
+3. **Meta:** ~~run save/resume, unlockable satchels, Debts, run history~~ (done in v0.2). ~~Daily seeded run~~ (done in v0.6). ~~Achievements~~ (done in v0.7, 37 as of v0.9). ~~Shared daily leaderboard~~ (done in v0.9 on the hosted playtest page; and, since v0.15.1, for the desktop app on the developer's server; a Steam build would use Steam leaderboards).
 4. **Art:** ~~tile, trinket, spirit, Collector and pack art~~ (done in the v0.9.x pixel pass, generated with Recraft and hand-checked). **Open:** redraw the booster packs to the same pixel size as the other item art, a pixel pass on the Tally payout sheet and the mid-round scoring effects, final art for the Moon ledger, and a commissioned art pass before a Steam launch.
 5. **Ship:** wrap the web build with **Tauri** (small binaries) or **Electron + steamworks.js** (simplest
    Steam API path for achievements and cloud saves). The Vite build uses relative paths for this reason.
