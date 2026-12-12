@@ -13,6 +13,7 @@ import { SPIRIT_BY_ID } from '../src/game/spirits';
 import { TRINKET_BY_ID } from '../src/game/trinkets';
 import { makeRng, next, type Rng } from '../src/game/rng';
 import { WAGER_BY_ID, passWager, takeWager, wagerNow, wagerOnOffer, wagerPay, wagerRoundOk, wagerStake } from '../src/game/wagers';
+import { flipToss, tossOnOffer } from '../src/game/toss';
 import type { PatternId, RunState, Tile, WagerId, WagerPost } from '../src/game/types';
 
 export interface RunRecord {
@@ -38,6 +39,8 @@ export interface RunRecord {
   reck?: { paid: number; won: boolean; ratio: number[] };
   /** Second Winds taken (playRun's `wind` mode). */
   winds?: number;
+  /** Toss coins flipped (playRun's `toss` mode). */
+  tosses?: number;
   /** Each Over the Line taken (playRun's `over` mode): where, whether it was won, and the Tallies spent chasing the line
    *  after the debt was paid (each one $1 off the receipt). */
   overs?: Array<{ night: number; hour: number; won: boolean; chased: number; paid: boolean }>;
@@ -301,9 +304,11 @@ function shop(run: RunState, r: Rng, favPatterns: PatternId[], rec: RunRecord) {
  *  score after each). `tallies`: record every Tally. `top`: take every Top That (scripts/top-probe.ts).
  *  `every`: take every wager Glim offers, and always keep going to Over the Line's line (scripts/bet-probe.ts). `log`:
  *  record every wager posted (rec.bets). Every other wager is passed. `true` is `{ wind: true }`.
+ *  `toss`: flip every Toss Glim offers before the Collector (otherwise the bot never answers it, and the tithe stands).
+ *  On the Hook (run.mustBet) plays as `every` and `toss` whatever is asked, since it allows nothing else.
  *  `noKit`: Glim's kit (the wager items) is locked, as on a profile that has not won a wager yet. `give`: items the bot
  *  holds from the start (trinket, Spirit Tile or Charter ids: scripts/kit-probe.ts). */
-export interface BotBets { wind?: boolean; over?: boolean; overEvery?: boolean; overX?: number; overScan?: boolean; tallies?: boolean; top?: boolean; every?: boolean; log?: boolean; noKit?: boolean; give?: string[] }
+export interface BotBets { wind?: boolean; over?: boolean; overEvery?: boolean; overX?: number; overScan?: boolean; tallies?: boolean; top?: boolean; every?: boolean; toss?: boolean; log?: boolean; noKit?: boolean; give?: string[] }
 
 /** `forceBoss`: every night before the last brings this Collector (scripts/collector-probe.ts). `bets`: Glim's offers
  *  are on, and the bot answers them as BotBets says; off, the run has no wagers at all. */
@@ -341,7 +346,8 @@ export function playRun(seed: string, satchelId: string, debt: number, botSeed =
     }
     if (wagerOnOffer(run)) {
       const id = wagerNow(run)!.id;
-      if (b.every) { if (id === 'secondWind') rec.winds = (rec.winds ?? 0) + 1; takeWager(run); }
+      // (On the Hook takes every wager: Pass does nothing there.)
+      if (b.every || run.mustBet) { if (id === 'secondWind') rec.winds = (rec.winds ?? 0) + 1; takeWager(run); }
       else if (id === 'secondWind' && b.wind) { takeWager(run); rec.winds = (rec.winds ?? 0) + 1; }
       else if (id === 'topThat' && b.top) takeWager(run);
       else if (id === 'overTheLine' && b.over) { if (!wagerNow(run)!.ask) paidAt = -1; else if (paidAt < 0) paidAt = run.talliesLeft; takeWager(run); }
@@ -350,7 +356,7 @@ export function playRun(seed: string, satchelId: string, debt: number, botSeed =
     }
     if (run.phase === 'play') {
       const scan = b.overScan && run.hour < 2 && run.night > 1 && !run.reckoning ? copyRun(run) : null;
-      const res = playTally(run, !!b.every);
+      const res = playTally(run, !!b.every || !!run.mustBet);
       const cs = wagerNow(run);
       if (b.log && cs?.id === 'callYourShot' && (cs.state === 'won' || cs.state === 'lost') && !(rec.shots ?? []).some((x) => x.night === run.night && x.base === cs.base)) {
         (rec.shots ??= []).push({ night: run.night, tiles: shotTiles, base: cs.base ?? 0, total: res.total, target: run.target, left: run.target - (run.score - res.total) });
@@ -399,6 +405,7 @@ export function playRun(seed: string, satchelId: string, debt: number, botSeed =
       }
       void tithe;
     } else if (run.phase === 'shop') {
+      if ((b.toss || run.mustBet) && tossOnOffer(run)) { flipToss(run); rec.tosses = (rec.tosses ?? 0) + 1; }
       rec.gold.push(run.gold);
       const fav = (Object.entries(patternCount) as [PatternId, number][]).sort((a, b) => b[1] - a[1]).map(([p]) => p);
       shop(run, r, fav, rec);

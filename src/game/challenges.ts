@@ -2,6 +2,7 @@
 // system hard so the run plays differently. Unlocked once the player reaches Night 4.
 import type { PackKind, RunMods, RunState } from './types';
 import { gainFortune } from './fortunes';
+import { CHARTER_BY_ID } from './charters';
 
 export interface ChallengeDef {
   id: string;
@@ -31,6 +32,8 @@ export interface ChallengeDef {
   glassBreak?: number;
   /** Glim stays away all run: no wagers, no Toss, and none of his kit (kit.ts) is offered. Settings cannot change it. */
   noGlim?: boolean;
+  /** Every wager Glim posts must be taken and every Toss flipped (mustTake, wagers.ts). Settings cannot send him away. */
+  mustBet?: boolean;
   /** Runs after the bag is built, before the first hand is drawn. */
   setup?(run: RunState): void;
 }
@@ -83,6 +86,15 @@ export const CHALLENGES: ChallengeDef[] = [
     blurb: 'Glim has shut his book. No side bets and no coin: just you and the Moon’s debts.',
     rules: ['Glim never turns up: no wagers on any round.', 'No Toss before the Collector, so no tithe is waived or doubled.', 'Glim’s wager items and Charters are never offered.'],
     satchelId: 'plain', noGlim: true,
+  },
+  {
+    // Closed Book's opposite. It starts with Glim's Book, so the Charter Office can offer Glim's Favour (its tier 2).
+    // By the bot, forced wagers and a forced Toss cost about as much as Ashless or Spirits Only (see DESIGN.md).
+    id: 'on_the_hook', name: 'On the Hook', glyph: '⚓',
+    blurb: 'Glim posts, you take. No Pass, and no “Not tonight”.',
+    rules: ['Start with Glim’s Book: he posts a wager every Night from Night 2.', 'Every wager he posts must be taken.', 'His Toss before the Collector must be flipped.'],
+    satchelId: 'plain', mustBet: true,
+    setup: (run) => { run.charters.push('glims_book'); CHARTER_BY_ID.glims_book.apply(run.mods); },
   },
 ];
 

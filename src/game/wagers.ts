@@ -37,7 +37,8 @@
 //   at dawn, the moment the wager is lost; Glim's Toss before the Collector then doubles or waives that too.
 // - Taking a wager gives up the round's Skip: the slip takes its place.
 // - The player can turn Glim's offers off in Settings (the run carries that as `wagersOff`). The Closed Book challenge
-//   keeps him away for the whole run (`noGlim`), whatever Settings say.
+//   keeps him away for the whole run (`noGlim`), whatever Settings say; On the Hook (`mustBet`) brings him every Night
+//   and takes Pass away (mustTake): every wager he posts is taken, and every Toss flipped.
 //
 // Glim's kit (kit.ts), the items that care about wagers, hooks in here: a trinket's `onWager` hears each wager decided
 // (the Notched Stick), `wagerRides` tells the Hand Warmer and the Slip Runner a wager is riding, a Marked Coin marks the
@@ -475,11 +476,17 @@ export function takeWager(run: RunState): boolean {
   return true;
 }
 
+/** On the Hook: Glim's offer is up and must be taken (no Pass). Only his ask on a paid round (Over the Line: keep going
+ *  or stop) is still the player's to answer, since that wager is already taken. */
+export function mustTake(run: RunState): boolean {
+  return !!run.mustBet && wagerOnOffer(run) && !wagerAsking(run);
+}
+
 /** Pass on Glim's wager: the round plays as usual, Skip included. Passed on the paying Tally, the round pays now;
  *  passed on the Tally that lost it (Second Wind), it is lost now. Passed when Glim asks (Over the Line), it is "Stop
  *  here": the wager is lost and the round pays now. */
 export function passWager(run: RunState): boolean {
-  if (!wagerOnOffer(run)) return false;
+  if (!wagerOnOffer(run) || mustTake(run)) return false;
   const c = wagerNow(run)!;
   if (c.ask) {
     delete c.ask;

@@ -366,6 +366,9 @@ export interface RunState {
   /** A challenge keeps Glim away for the whole run (Closed Book): no wagers, no Toss, and none of his kit on offer.
    *  Set when the run starts; unlike `wagersOff`, the Settings toggle cannot bring him back. */
   noGlim?: boolean;
+  /** A challenge makes every offer of Glim's a must (On the Hook): each wager he posts has to be taken and each Toss
+   *  flipped. Set when the run starts; the Settings toggle cannot send him away. */
+  mustBet?: boolean;
 }
 
 /** Glim's wagers so far (see wagers.ts). */

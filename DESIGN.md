@@ -92,7 +92,7 @@ bets on a round, **One and Done**, **Cold Hands** and **Over the Line** (offered
 (offered during the round), **Top That** (offered after a big Tally that leaves the round unpaid) and **Let It Ride**
 (offered on the Tally that pays the round); two stake wagers, **Spirit's Due** and **Trade Up**, that put up an item instead of money; **Second Wind**, posted the same way but a Tally
 bought on credit rather than a bet (offered on the last Tally when it leaves the round unpaid); and the **Toss** before
-the Collector. Settings › Game › Glim's wagers turns all of Glim's offers off, and the Closed Book challenge keeps him away for a whole run. The design is the "Wagers: how it all works" canvas (see `docs/artifacts.md`).
+the Collector. Settings › Game › Glim's wagers turns all of Glim's offers off, the Closed Book challenge keeps him away for a whole run, and the On the Hook challenge brings him every Night and makes every offer binding. The design is the "Wagers: how it all works" canvas (see `docs/artifacts.md`).
 
 
 He is drawn as a gambler on tilt: he sets the Moon's odds and bets his wages back to her every night. A cracked green
@@ -333,7 +333,8 @@ and 38% of the time, and run wins do not move (32% → 32%, 9% → 8%, 1% → 2%
 Picked from the "Wager items" board and resized for the rarer wagers. They unlock together, once, the first time the
 player wins one of Glim's wagers (Collection › Unlocks lists them as "Wager items · Glim's kit"; the Daily keeps them
 locked, like every unlock). A run offers them only while Glim's offers are on: never with Glim's wagers off in
-Settings, in the Closed Book challenge, in a tutorial or in a practice fight (`glimAway` in `src/game/kit.ts`). The rest
+Settings (unless the run is On the Hook, which brings Glim whatever Settings say), in the Closed Book challenge, in a
+tutorial or in a practice fight (`glimAway` in `src/game/kit.ts`). The rest
 of the market is untouched. These seven are the only items that need Glim: every other item works the same without
 him, including the ones with a gambler's look (Coin Toss, Dice Boy, Ghost Gambler, Gambler's Pouch), which roll the
 run's own dice.
@@ -418,6 +419,8 @@ Rules in `src/game/toss.ts`, screen in `src/ui/toss.ts`. On about one Night in f
 never on Night 1 or the last Night (nor in tutorials, practice fights, Endless, the Reckoning or Closed Book), Glim waits in the Night
 Market before the Collector with a two-sided coin: heads is the Moon, tails is Glim. One flip at even odds: heads waives
 tonight's tithe, tails doubles it. "Not tonight" turns it down. The offer shows tonight's tithe both ways and the purse.
+In the On the Hook challenge there is no "Not tonight" (a dashed "On the Hook" note sits in its place, and Esc does
+nothing): the coin must be flipped, and the Toss comes even with Glim's wagers off in Settings.
 
 - Whether Glim turns up and how the coin lands both come from the seed, each on its own stream: a Toss never changes the
   shop, the bag or the Collector, and reloading never changes the coin. The tithe changes in `titheFor()`, so every
@@ -687,18 +690,36 @@ Challenges are fixed-rule runs, like Balatro's challenge decks. Each one bends o
 | Glass Loom | every starting tile, and every market tile, is Glass; Glass shatters 1 in 5 instead of 1 in 4; debts 30% heavier | Plain |
 | Fortune's Fool | +2 Fortune slots, start with 2 Fortunes and gain one every Night; hand size −1; debts 25% heavier | Plain |
 | Closed Book | Glim never turns up: no wagers and no Toss, whatever Settings say; none of Glim's kit is offered (its trinkets, Spirit Tile, Fortune and the Glim's Book and Glim's Favour Charters) | Plain |
+| On the Hook | start with the Glim's Book Charter, so Glim posts a wager every Night from Night 2; every wager he posts must be taken; every Toss must be flipped; Glim comes, and his kit is offered, whatever Settings say | Plain |
 
 Closed Book takes away what Glim gives: the extra pay from won wagers, the chance of a waived tithe and the seven kit
 items. It takes away what he costs too (lost stakes, a doubled tithe), so its debts are the plain run's. The run
 carries it as `noGlim`, set when the run starts, so turning Glim's wagers back on in Settings mid-run changes nothing
 (the Settings row says so in a Closed Book run). The Challenges screen shows its cards in four columns on the stage, so
-all seven fit without scrolling.
+all eight fit without scrolling (`viewports.e2e.ts` checks that no card runs past the bottom of the screen).
 
 By the bot it is the easiest challenge: as hard as a plain run, and no harder. `challenge-probe.ts` (60 runs) gives
 Closed Book 35% against the plain run's 30%, which is seed noise: on the same 120 seeds it plays exactly like a plain
 Debt 1 run with Glim's wagers off (34% wins, 20.2 rounds cleared of 24, no wager offered even to a bot that would take
 every one), while a bot that takes every wager Glim offers wins 28% (19.3 rounds). What it takes from a player is the
 wagers a good bettor picks and the kit, not difficulty the bot can measure.
+
+On the Hook is Closed Book's opposite: Glim's offers stop being offers. The run starts with the Glim's Book Charter (so
+Glim posts every Night from Night 2, and the Charter Office can offer Glim's Favour), carries `mustBet`, and while a
+wager is up `mustTake()` refuses Pass: the wager window shows a dashed "On the Hook" note where Pass would be, and Esc
+does nothing. The Toss loses "Not tonight" the same way. Two answers stay the player's: Over the Line's ask on a paid
+round ("Keep going" or "Stop here"), since that wager was already taken, and every choice of tiles. Second Wind is
+taken too, but passing it would lose the run on the spot, so the rule only helps there; the ones that bite are Let It
+Ride (the round's pay rides on the next Tally), Spirit's Due and Trade Up (an item is staked whether the player likes
+the odds or not), and a Toss that doubles a tithe the purse cannot cover. Like Closed Book, Settings cannot undo it:
+Glim comes, and his kit is offered, with Glim's wagers off. The Glim's Book it starts with is given, not offered, so a
+profile that has not unlocked Glim's kit still gets it (Glim's Favour stays locked there).
+
+By the bot (`scripts/hook-probe.ts`, the same 120 seeds at Debt 1): no Glim wins 34% (20.2 rounds cleared of 24);
+taking every wager Glim offers, 28% (19.3, 3.2 wagers a run, 43% of them won); flipping every Toss as well, 22% (18.2,
+11 runs lost to the tithe); and with Glim every Night on top, as the challenge plays, 24% (18.1, 5.3 wagers a run, 45%
+won, one Toss). Glim every Night costs little more than Glim half the time, because more wagers also means more won
+pay. That puts On the Hook among Ashless, Spirits Only and Penny Pincher, so it needs no softer debts.
 
 `scripts/challenge-probe.ts` compares the bot's win rate on each challenge with a plain Debt 1 run. The aim is that each challenge is about as hard as a plain run or a little harder, while feeling different.
 

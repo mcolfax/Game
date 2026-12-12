@@ -535,6 +535,8 @@ export function settingsModal(): string {
       ${setRow('Game speed', 'How fast scoring plays out.', 'speed', [['1', 'Normal'], ['2', 'Fast'], ['4', 'Fastest']], String(S.ui.speed))}
       ${setRow('Glim’s wagers', S.screen === 'game' && S.run?.noGlim
         ? 'This is a Closed Book run: Glim stays away until it ends, whichever you pick here.'
+        : S.screen === 'game' && S.run?.mustBet
+        ? 'This is an On the Hook run: Glim comes every Night until it ends, whichever you pick here.'
         : 'On about half the Nights, Glim turns up with a side bet, and now and then the Toss before the Collector. Off: no offers, and no wager items in the market.', 'wagers', onOff, b(S.ui.wagers))}
       ${setRow('Swap X / Y buttons', 'Controller: Y should Burn and X should Tally. Turn this on if yours are the other way round.', 'swapXY', onOff, b(S.ui.swapXY))}`,
     display: `${canFullscreen() && !isPhone() && !isHandheld() ? setRow('Fullscreen', 'Fill the screen.', 'fullscreen', onOff, b(S.ui.fullscreen)) : ''}

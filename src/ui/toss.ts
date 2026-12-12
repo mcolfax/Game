@@ -34,7 +34,7 @@ const k = () => 1 / Math.max(1, S.ui.speed || 1);
 export function tossShowing(r: RunState): boolean {
   if (r.phase !== 'shop' || r.pack) return false;
   if (cur && cur.key === keyOf(r)) return true;
-  return S.ui.wagers && tossOnOffer(r);
+  return (S.ui.wagers || !!r.mustBet) && tossOnOffer(r); // On the Hook brings it whatever Settings say
 }
 
 /** The flip is still in the air (a click skips it). */
@@ -143,7 +143,9 @@ export function tossOverlay(r: RunState): string {
         ${terms}
         <div class="ts-btns">
           <button class="btn primary big ts-flip" data-act="toss-flip" ${flip ? 'tabindex="-1" disabled' : ''}>Flip the coin ${kbd('Enter')}</button>
-          <button class="btn big ts-pass" data-act="toss-pass" ${flip ? 'tabindex="-1" disabled' : ''}>Not tonight ${kbd('Esc')}</button>
+          ${r.mustBet // On the Hook: the coin must be flipped
+            ? '<span class="ts-hooked">On the Hook<small>the coin must be flipped</small></span>'
+            : `<button class="btn big ts-pass" data-act="toss-pass" ${flip ? 'tabindex="-1" disabled' : ''}>Not tonight ${kbd('Esc')}</button>`}
         </div>
         <p class="ts-foot">At most twice a run · never on Night 1 or the last Night</p>
       </div>

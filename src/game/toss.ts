@@ -56,9 +56,9 @@ export function flipToss(run: RunState): 'heads' | 'tails' | null {
   return face;
 }
 
-/** "Not tonight": Glim packs the coin away until another Night. */
+/** "Not tonight": Glim packs the coin away until another Night. Not in On the Hook, where the coin must be flipped. */
 export function passToss(run: RunState): boolean {
-  if (!tossOnOffer(run)) return false;
+  if (!tossOnOffer(run) || run.mustBet) return false;
   run.toss!.calls[run.night] = 'pass';
   return true;
 }

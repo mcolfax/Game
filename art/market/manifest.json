@@ -1484,6 +1484,12 @@
    "subject": "a closed brown leather bookmaker's betting ledger, tied shut with red string and locked with a small brass padlock"
   },
   {
+   "kind": "challenge",
+   "id": "on_the_hook",
+   "name": "On the Hook",
+   "subject": "a classic J-shaped fishing hook, thick and silver, standing upright with a small eye loop at the top and a sharp barbed point curling up at the bottom, a large gold coin speared on the point"
+  },
+  {
    "kind": "achievement",
    "id": "ACH_FIRST_TALLY",
    "name": "First Thread",
