@@ -1,0 +1,617 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Animations for the yeses</title>
+<meta name="claude:search" content="A review board of animation options for nine new features in a pixel-art night-market roguelike about owing the Moon: compounding ×Mult trinkets, item evolutions, a shareable Tally card, Rooted tiles that stay on the 3×3 Loom, trinkets that copy and eat, Lucky and Iron tiles, Pawned Borrowed and Bound stickers, secret Loom patterns like the Lo Shu magic square, and win stickers. Each feature has two to four live, replayable demos; reviewers pick one per feature, add notes and copy their picks.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,600;9..144,800&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: the game's design-doc voice, wry and exact. IDEA: each new feature gets one moment worth watching.
+   PICTURE: small stages with the game's own tiles and item art, replayable.
+   COLOUR: indigo night, ivory tiles, gold for money and picks, jade for chips, violet for mult, red for debt. */
+:root{color-scheme:dark;--bg:#0e0c1d;--bg2:#17142c;--panel:#1f1a39;--panel2:#282247;--line:#3b3466;--ink:#efe6d2;--muted:#b0aacb;--gold:#e8b04a;--gold2:#ffd98a;--chips:#4cc7a0;--mult:#c98cf2;--danger:#e5533a;--k:#06040e;--ivory:#f3ead6;--ivory2:#c9b68c}
+:root[data-theme=light],:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:70px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Fraunces,Georgia,serif;overflow-x:clip}
+.band{padding:clamp(26px,4vw,48px) max(4vw,14px)}
+.alt{background:var(--bg2);border-block:2px solid var(--line)}
+.wrap{max-width:1280px;margin:0 auto}
+h1{font-size:clamp(32px,5vw,50px);line-height:1.05;margin:0 0 12px;font-weight:800;letter-spacing:-.02em;text-wrap:balance}
+h2{font-size:clamp(24px,3vw,32px);line-height:1.1;margin:0 0 6px;text-wrap:balance}
+h2 .k{font:700 .6em 'JetBrains Mono';color:var(--gold);margin-right:.4em;vertical-align:.15em}
+p{margin:0 0 10px}
+.lede{font-size:18px;max-width:68ch}
+.muted{color:var(--muted)}
+.sm{font-size:14px}
+header.band{background:linear-gradient(#0b0a1f,#141238 70%,var(--bg))}
+.n{background:var(--panel);border:2px solid var(--k);box-shadow:inset 2px 2px 0 #ffffff10,inset -2px -2px 0 #0004,0 4px 0 var(--k)}
+.btn{font:700 14px 'JetBrains Mono',monospace;color:var(--ink);background:var(--panel2);border:2px solid var(--k);box-shadow:0 3px 0 var(--k);padding:8px 12px;cursor:pointer;min-height:40px}
+.btn:hover{background:#342c5c}
+.btn:active{transform:translateY(2px);box-shadow:0 1px 0 var(--k)}
+.btn.gold{background:var(--gold);color:#1a1530;box-shadow:0 4px 0 #8a5a12}
+.btn[aria-pressed=true]{background:var(--chips);color:#06140e;box-shadow:0 3px 0 #1d6b52}
+.btn:focus-visible,a:focus-visible,textarea:focus-visible{outline:3px solid var(--gold2);outline-offset:3px}
+.scroll{display:flex;gap:6px;overflow-x:auto;padding:8px max(4vw,14px);background:var(--bg2);border-bottom:2px solid var(--line);position:relative;z-index:5}
+.scroll a{flex:none;color:var(--ink);text-decoration:none;padding:7px 10px;border:2px solid var(--line);white-space:nowrap;font-size:14px}
+.scroll a:hover{border-color:var(--gold)}
+.scroll a.done{border-color:var(--chips)}
+@media(min-width:900px){.scroll{position:sticky;top:0}}
+.feat{padding-top:clamp(26px,3.4vw,40px)}
+.feat>.wrap>p{max-width:76ch}
+.opts{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,290px),1fr));gap:14px;margin-top:14px}
+.opt{display:flex;flex-direction:column}
+.opt.picked{outline:3px solid var(--chips);outline-offset:2px}
+.oh{display:flex;gap:8px;align-items:baseline;padding:10px 12px 6px}
+.oh b{font:700 15px 'JetBrains Mono';color:var(--gold)}
+.oh h3{margin:0;font-size:19px;line-height:1.2}
+.oh .now{font:700 11px 'JetBrains Mono';color:#06140e;background:var(--chips);padding:1px 6px;margin-left:auto;white-space:nowrap}
+.stage{position:relative;height:230px;margin:0 10px;background:radial-gradient(120% 90% at 50% 30%,#2a2352,#120f26);border:2px solid var(--k);overflow:hidden}
+.od{padding:8px 12px 4px;font-size:15px;flex:1}
+.ob{display:flex;gap:8px;padding:6px 12px 12px;flex-wrap:wrap}
+.notes{display:block;margin-top:12px;max-width:760px}
+.notes span{display:block;font-size:14px;color:var(--muted);margin-bottom:4px}
+textarea{width:100%;min-height:58px;background:#120f26;color:var(--ink);border:2px solid var(--line);padding:8px 10px;font:15px/1.4 Fraunces,Georgia,serif;resize:vertical}
+.foot{display:flex;gap:12px;align-items:center;flex-wrap:wrap}
+#out{font-size:14px;color:var(--muted)}
+/* scene pieces */
+.sc{position:absolute;inset:0}
+.stage .sc>*{position:absolute}
+.cap{left:0;right:0;top:8px;text-align:center;font:700 12px 'JetBrains Mono';color:var(--muted);letter-spacing:.04em}
+.t{width:38px;height:44px;background:var(--ivory);border:2px solid var(--k);box-shadow:inset 0 -6px 0 var(--ivory2),inset 2px 2px 0 #fff8;display:grid;place-items:center;padding-bottom:6px;position:relative;border-radius:2px}
+.t b{font:800 20px/1 'JetBrains Mono';color:var(--c)}
+.t i{position:absolute;bottom:0;left:0;right:0;text-align:center;font:700 9px/12px 'JetBrains Mono';color:var(--c);font-style:normal}
+.t.lit{outline:3px solid var(--gold2);outline-offset:1px;box-shadow:inset 0 -6px 0 var(--ivory2),0 0 14px #ffd98a99}
+.t.glass{background:linear-gradient(135deg,#d8f2f6,#9fd3df);box-shadow:inset 0 -6px 0 #6fa9b8,inset 2px 2px 0 #fffb}
+.t.iron{background:linear-gradient(#d9dde6,#a6adbd);box-shadow:inset 0 -6px 0 #6d7487,inset 2px 2px 0 #fff9}
+.t.lucky::after{content:'♣';position:absolute;top:1px;right:3px;font-size:11px;color:#2f9e5e}
+.t.root{box-shadow:inset 0 -6px 0 #6a9a4a,inset 2px 2px 0 #fff8}
+.loom{width:148px;height:166px;padding:8px;display:grid;grid-template-columns:repeat(3,38px);grid-auto-rows:44px;gap:6px;background:#5a1a12;border:3px solid var(--k);box-shadow:inset 0 0 0 3px #a3301f,inset 0 0 0 5px #3a0f09,0 5px 0 var(--k)}
+.ov{position:absolute;left:8px;top:8px;width:126px;height:144px;overflow:visible;pointer-events:none}
+.card{width:78px;height:100px;background:#2b2450;border:2px solid var(--k);border-radius:5px;box-shadow:inset 2px 2px 0 #ffffff14,0 4px 0 var(--k);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;text-align:center}
+.card img{width:44px;height:44px;image-rendering:pixelated}
+.card .nm{font:600 11px/1.1 Fraunces,serif;color:var(--ink);padding:0 3px}
+.card .val{font:700 12px 'JetBrains Mono';color:var(--mult)}
+.card .val.c{color:var(--chips)}
+.card.evo{border-color:var(--gold);box-shadow:0 0 0 2px var(--k),0 0 22px #e8b04a88,0 4px 0 var(--k);background:linear-gradient(#3a2f63,#2b2450)}
+.card .duo{position:relative;width:44px;height:44px}
+.card .duo img{position:absolute;left:0;top:0}
+.card .duo img+img{width:26px;height:26px;left:auto;top:auto;right:-10px;bottom:-6px}
+.float{font:800 16px 'JetBrains Mono';white-space:nowrap;text-shadow:0 2px 0 var(--k)}
+.gold{color:var(--gold2)}.mul{color:var(--mult)}.chp{color:var(--chips)}.red{color:var(--danger)}
+.banner{font:800 22px Fraunces,serif;color:var(--gold2);text-shadow:0 2px 0 var(--k);white-space:nowrap}
+.banner small{font:700 13px 'JetBrains Mono';color:var(--ink);margin-left:6px}
+.dot{width:7px;height:7px;border-radius:50%;background:var(--gold2)}
+.ring{width:60px;height:60px;border-radius:50%;border:3px solid var(--gold2)}
+.flash{inset:0;background:#fff8e6}
+.rays{width:260px;height:260px;border-radius:50%;background:repeating-conic-gradient(#ffd98a33 0 10deg,transparent 10deg 22deg);-webkit-mask:radial-gradient(circle,#000 30%,transparent 70%);mask:radial-gradient(circle,#000 30%,transparent 70%)}
+.stamp{font:800 18px 'JetBrains Mono';letter-spacing:.06em;padding:3px 8px;border:3px solid currentColor;border-radius:4px;white-space:nowrap}
+.tag{font:700 10px 'JetBrains Mono';background:var(--ivory);color:#1a1530;padding:1px 5px;border:2px solid var(--k);white-space:nowrap}
+.sticker{font:800 12px 'JetBrains Mono';color:#1a1530;background:radial-gradient(circle at 35% 30%,#fff7da,#e8d39a);border:2px solid var(--k);border-radius:50%;width:32px;height:32px;display:grid;place-items:center}
+.flap{display:inline-flex;gap:2px}
+.flap span{display:inline-block;width:12px;background:#120f26;border:1px solid var(--k);border-radius:2px;color:var(--mult);line-height:18px}
+.gauge{width:78px;height:10px;background:#120f26;border:2px solid var(--k);display:grid;grid-template-columns:repeat(3,1fr);gap:2px;padding:1px}
+.gauge i{background:var(--mult);transform-origin:left;transform:scaleX(0)}
+.slip{width:170px;background:var(--ivory);color:#1a1530;padding:10px 10px 14px;font:700 11px/1.35 'JetBrains Mono';text-align:center;clip-path:polygon(0 0,100% 0,100% 100%,92% 96%,84% 100%,76% 96%,68% 100%,60% 96%,52% 100%,44% 96%,36% 100%,28% 96%,20% 100%,12% 96%,4% 100%,0 96%)}
+.slip .big{font:800 22px 'JetBrains Mono';color:#7a1f12;margin:4px 0}
+.slip .mg{display:grid;grid-template-columns:repeat(3,14px);gap:3px;justify-content:center;margin:6px 0}
+.slip .mg i{height:14px;border:1px solid #1a1530}
+.polar{background:#f6f0e0;padding:8px 8px 32px;border:2px solid var(--k);box-shadow:0 6px 0 #0008}
+.polar{width:146px;display:flex;justify-content:center}
+.polar .cp{position:absolute;bottom:8px;left:0;right:0;text-align:center;font:italic 700 13px Fraunces,serif;color:#1a1530;white-space:nowrap}
+.die{width:28px;height:28px;background:#fff;border:2px solid var(--k);border-radius:6px;display:grid;place-items:center;font:800 15px 'JetBrains Mono';color:#1a1530}
+.reel{width:30px;height:30px;overflow:hidden;background:#fff;border:2px solid var(--k);border-radius:4px}
+.reel div{display:flex;flex-direction:column}
+.reel span{height:26px;display:grid;place-items:center;font:800 16px 'JetBrains Mono';color:#1a1530}
+.coin{width:30px;height:30px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#ffe9a8,#d99a1e 70%);border:2px solid var(--k);display:grid;place-items:center;font:800 14px Fraunces;color:#6a420a}
+.kiln{width:120px;height:78px;background:#6b3b2a;border:3px solid var(--k);border-radius:60px 60px 4px 4px;box-shadow:inset 0 -8px 0 #4a2619}
+.kiln i{position:absolute;left:32px;right:32px;top:24px;bottom:0;border-radius:28px 28px 0 0;background:#1a0e0a;border:2px solid var(--k);border-bottom:0}
+.hammer{width:46px;height:70px}
+.hammer:before{content:'';position:absolute;left:19px;top:14px;width:8px;height:56px;background:#8a5a32;border:2px solid var(--k)}
+.hammer:after{content:'';position:absolute;left:0;top:0;width:46px;height:20px;background:linear-gradient(#cfd4de,#7b8294);border:2px solid var(--k);border-radius:3px}
+.lock{width:24px;height:22px;background:linear-gradient(#ffd98a,#b47a1c);border:2px solid var(--k);border-radius:3px}
+.lock:before{content:'';position:absolute;left:3px;top:-14px;width:14px;height:14px;border:3px solid #9aa0ae;border-bottom:0;border-radius:9px 9px 0 0;box-sizing:border-box}
+.lock:after{content:'';position:absolute;left:9px;top:6px;width:4px;height:7px;background:var(--k);border-radius:2px}
+.bite{width:30px;height:30px;border-radius:50%;background:#2a2352}
+.seal{width:44px;height:44px;border-radius:50%;background:radial-gradient(circle at 40% 35%,#e0503c,#8f1d12 70%);border:2px solid var(--k);display:grid;place-items:center;font:800 13px 'JetBrains Mono';color:#ffd0c4;box-shadow:inset 0 0 0 4px #b32a1a}
+.stamper{width:44px;height:64px}
+.stamper:before{content:'';position:absolute;left:14px;top:0;width:16px;height:34px;background:#8a5a32;border:2px solid var(--k);border-radius:8px 8px 2px 2px}
+.stamper:after{content:'';position:absolute;left:0;top:32px;width:44px;height:16px;background:#3a2f63;border:2px solid var(--k);border-bottom:6px solid #c0392b}
+.needle{width:6px;height:120px;background:linear-gradient(90deg,#9aa0ae,#eef0f4,#9aa0ae);border-radius:3px 3px 0 0;clip-path:polygon(0 0,100% 0,100% 90%,50% 100%,0 90%)}
+.needle:before{content:'';position:absolute;left:1.5px;top:6px;width:3px;height:12px;border-radius:2px;background:#120f26}
+.badge{font:700 10px 'JetBrains Mono';background:#6a9a4a;color:#06140e;padding:1px 5px;border:2px solid var(--k);white-space:nowrap}
+.rm{display:none}
+@media (prefers-reduced-motion:reduce){.rm{display:block}}
+@media(max-width:520px){.stage{height:240px}}
+</style>
+</head>
+<body>
+<header class="band">
+ <div class="wrap">
+  <h1>Animations for the yeses</h1>
+  <p class="lede">Nine features made it through. Each gets one moment the player will see over and over, so here are two to four takes on that moment for each, live, with the game's own tiles and art. Pick one per feature; add a note if you want a mix of two.</p>
+  <p class="muted sm">Every stage plays once as it scrolls into view. <b>Replay</b> runs it again. Items not yet in the game borrow art from existing ones. Secret patterns and win stickers are built already, with simple placeholders; option A on each is what is in the game now.</p>
+  <p class="muted sm rm">Reduced motion is on, so each stage shows its end state. The game would do the same.</p>
+ </div>
+</header>
+<nav class="scroll" id="nav" aria-label="Features"></nav>
+<main id="main"></main>
+<section class="band alt">
+ <div class="wrap">
+  <h2>Your picks</h2>
+  <p class="muted">Copy them and paste into the chat. Picks are kept in this browser until you clear them.</p>
+  <div class="foot"><button class="btn gold" id="copy" type="button">Copy my picks</button><button class="btn" id="clear" type="button">Clear</button><span id="out" role="status"></span></div>
+ </div>
+</section>
+<script>
+const ART={"spirit/ox_driver": "data:image/webp;base64,UklGRgQGAABXRUJQVlA4TPcFAAAv/8A/ELegoG0bNqjp/8EZhilqJEkNLh8zfM/EKQ0AgrFXknym+/8J8x/9JqsQLzATdsyC8yN8GMkMHVN2PQM0hIRiALsiofB6yCQ1rbaXc38ZKMi2rbqNxMwKzH+s0rnvyRDwa9g7ov+OGMmqop7j2yiLycuHB3r++dvX//7zP9z8eFnjGZtaqetuLYH6GYxdcu4mwBLYh76Hjuo34LtK6KjugLU6AfIuY5Wcq7n6NM9N7dWVegPuwDfg3tRVPap7tb7L+CTjqv753gFX9f6muqgrdQE8TF///PpsGUslF/Vhu6j3br3Ns1Bdqw/TeER1rbZ9bd9834CDmnnYNmSpE3AD+nzwXH2Yvv759dkuatt2UFfqXM16zCqU+RXAAsj4re+eWZ/9+ufXZTuqte0ErNQfpXLMO+Co1vWVvEvmW20ffAbSNO5QXQKv+9vMldpz9GCjHkJJjitrt+mnL+oNuKoZg2UtZtxxUZNcPz0BbVv/uLfAgxOQ1GPLe67VKXACzqE7MA74dVwh86QboLoA3oarWtNnerBSD2qa9uq4o722ugMuaq6PZE61BX6o/ZyAmtfyu3yWqg9uQJq+/vncV3jqpwgd1Lm6BfI57IC+mCrHW//kBf8cWqtz9YnQFHiYxhlHtc619mrWRHJe1upRzXnNHKw9/py7CdBfmzkDJ2ALLENb4Ko+2AFjiv4cqK63XNQTUPz/0EzdqLVpo/5QX6Mda+XzPKoLYK1u1CWQF6jrNmOK9lzcgWSl5tzk2mqOMefpBLTv2U/DFsp11lyLeZB9GQ8u6lodY+yAurc6458zkOQ463nKXox8PlOgj7RlTNXusci921nXyfFt1HFF/X/vQJJ+L3up++smfXlY9lVlHFWvrWQ81f8sl8BGzeeTsVf2Yo0p0h/mPuma/toqQF8Mln1WT+suob06U3Nd9aLWtpqsu6zUE5CmcUZe4KAmr9c92jnTQb03dVRzTLWtzRRYqw+yLjveuKiZN52Bp30TLwsg71nvych11RxHvbfyNTJuG3NkvfWp5tGlbbce1HsnlkCu3aTpqTbbrWQJLIAlcFRPwAIYb+R66vnNtFIvas7vFrgD+V+S3Htd1Ga6lee7HdXxxQK4qG0KX/smyp7JJNdt2mSfdfrU3HOVddscS57pelDHGLlPqh13zd9EM3UCnICs1Wb9dQds1GQJvN1Pxhs5Zyeg6Hl4Ez3I2mvGYXX9JNdPFsDr9ZvMu7JOO9bIWOigvrbvoe8MldyXcVT787L8D29Xdz2qY408N/WJ0Ez9ofaPN/OujZo+M021D+47p6m/7yI5qOOBj117fXo/UuhtyPrJXs2a6gSYqwvAUNZgjmquob7GEsj/VO87GVus1AfZI5VsgdfOVsg4ba7m3O2Ap37LUH1WQ18fd+ZuKzWp52CMUfu6XEPt3x+VfrS9L6se/xlYAPWzyL7rNNXk88kxpj9fAmOMCVD/37VaX6CxdzLU3pNdU/RZhtKnZk5Xm+px5flrGQNOgXHA58i9knp+69oJQPu8lX7/nX3W7bwqx70D6vpNUW8NAYw16l7H9tlKeR5K9kn1nYfQH3e187s8yzXfsZD7rXNMSX3u4tc+n/D9yqGNmmQN9KDWZy6/Tt+zyfHXuVWdb+U5rGkba2T/VMZeJ6C+QF0HeTv6z2vJM1ba/hZgAYwz+uYle6az/7E+Z/l9aZ/fWvjbUPu9LmOOCVD7xeynTtP7xV0539mfNQUyz8t4K/dsjDf6Y6OnemgoTe21GNV+2ucqZOyW/rZtq68w5mj7yDRlXbS97jIFsjezb92l3k+V71reAelv63irrrN+/fNrMhnK9Zh8f0Lus8x5TT+dz2RV6thU7vWovztlPPBriMFqU+Nc5FJP32JUKt/Pegi15ztjrfp7U77++bWZnvojQjmGIhdrKt+p2G/L9dba345LABrfTROq46x6Xs/AoUt5BlPf91eOAX6dd5mGsn765JNLrbqVay3t704dqwDYpXmpKTAp1f8N1mOB38uzeH2ev+D57et///l/bgAA", "trinket/empty_bowl": "data:image/webp;base64,UklGRooEAABXRUJQVlA4TH4EAAAv/8A/EL+gNgCAIv7/Yptt94aaSJKUqbr4/It7A4wR/yuKJKm5O0AAP/xbwkPO/DLzH/v2902A7wMgn48LMw23VYmCbUbJjOuRdgNRyzWnV4mihKnlYfVrtMUhsv8vLIJBgiRJjttI9PDAge7/X+XV7MJQbiOE6oj+S4IkN2yj3SdcIri4QhEgpNz787fPm/+4+Y+b//gvNl4vznGKft22F2d/PMYf+vVdJXkq+ajeX4SC9R4Wan88xhm4zyO4Ap+TFFqdzOduvjQ5i1uTjOMC3CR5T8JVxhW4r0OSrboEv6BKrVRrP1ZJXpIs1KW6UBknVfrY9oU+1HGg1s9J6pz+U31KsknCVcYSXtVJ3amrJGtwn+SQZJ+EetK0T0KtnpMs1XUSavkF7qHWl3tSrc9bjEsdD/pfr7JQeS4bQ3hVZ3qD+ySqB1B1UpOEOZMa13Ggxqq1L/SPD2j7x70wHvSF+X4BMk5fpvskzMH//nEd+ZZaUGNi5gdY5+W+3Em8JDnNF/r8VJI5/jkJbfW+WIfRr0f1h0rT2AF7qTtwn6StNUG/6MsmySpJrRXzJX9CP07zhRqz1prtA6Qf3NNTkqX6hVWSMYRDEmob8ENNEsai9okx4nmq7pE8qHddvD+ZzME8sy1U+rMGGQf2cAcRwA91UmudjypX2XeTNRR7JTwnnQd33WSfdaHWfdokqXuzkzoOcFnTJgkfkCRH9R18S3JeE1d5VM/zk06U5IwGbesk7SeMHxySsM6Z2UrWq6jO8nI3V0naJurXb1LtQBfZx+EsxlEdQ1DlnBX7KDyH9a3CHHw5U72KZ2F9L1trwnvnf/+4LtN7Eq7Cemerzn4C0gee0c5oOpn1POdzkk2SrUofdir/LXDubCzgumaQ2G/ZqowBc98GZK+m6Nc2yVqM9dhjF2eagpzLbOfYSf0A6z7LuMKkcq7yWJJ7Z5+WWs1icVEWGoPs+zDPc79Hdazg8ncx7HHuQOa/dhyKeJyds7vdkm9J2n7MtAZr279/fA8T6y7OVnA2krPZB7COB+9qeR5r+9SOXe0TfeVP6vnP2jbOMKmcd+CsI/1oz0228zNXoWZ92qrWvZta69o35uDxhvck7IW2Zx7q96h5H0o/lmo9j1FryxjQL1WizrGsu+q7nnGA73f2qmeg+uajaeMsJGNSv3+5U2tdA/b50bbV9yzjDZPKO9N6duJBrecnzvctplnN1k3m5XrOiwuMA3xP01OSPtyfhYzNHcj6rV2z8dxVa91+wrjDVq0fQNuZUJLzk21bXYO1bR/q+MH1vJdVv095f3aebpvUutZqP2H84Hrezaq/jXKe76qzP9O2Ue++Pku71ho/uL53s9p/e+GxySSp9a7nN+oaq56tZK5tf19+LEL1tWR9Z7I7mfWdSl1f1bPVbb3HAH59Majfhyp86GZKsqfC2cta7/GAX2se5jsVxUxFF9vfd6VtPOH7zWhasv4ba30116TW303694/fhKnktouT2vc358cwVC/zf0z4B4/fPm/+4+Y/bv7jf90Q", "trinket/loaded_die": "data:image/webp;base64,UklGRrQFAABXRUJQVlA4TKcFAAAv/8A/EL/AJgCANDih6H+QwCO4z1dDiW3b1L3pPcx/TDpZpf0lT1Ab2TZ13nuoSP+RHmQiI6KAv/kPQHIJ2mnCLGRLdM3U7vyrjnI9eYtpe8IgYgQBQECIn4AQFNj3+O357MPf7D4ZPEqS7Lq1bVsKooOahOjz/3+VyGqtg8oMbc61IiL6DwmS3LjN7BORbUFVCAjw0PufP1//95//8c1DaLzzELoN5beMb9K/j+pGXYce1bNvKTWOqX25AzbqCvgIvQJv6gswqe1ncP3nb8itdkDG2FXozBb6tD2rAEd1Uts52RjlAaj9/aiugLavP4AzX5dK8vc8qVu1Lye7/vP71VHqGPtR6i30aUpfP5U6M5V6U9/VrboDbkL5Ldd/fpE6SqjP1+/qW6kirnYpf9NrqffQHjipj2o7JxtrPJRSndT+GPteKkkfP5baAZ+2NDXo0gxkHG7nZGOLzK1ugOyb5JiqiLPdyvpKjqVWpbL3MgOZc6Wtj4zfc6k6Fo8pHoB6TNWfYy3z1QxM6gq4awpgBxzVN3XZ8yt6NaWO6gyk6frP97Q1aqihrJ8sz5UyTu6Au259MgPv6nLatdp9qDaNIXJ81Y6zec/1/Sf9f5I91Y1639QamNTL/UndozmpM3BWnw2laQxxC9yrH8AUOql176Q9Xmp/S7uHsmkq7yV9+r5IeY8zkP6uaziTegOMKU7qpGbNdQYOwFupZXlT5kxTUwCXqbk8qznGymeYPtiqkzqwCO2Bo5r3nfd8VPdA3WdZPh5TpVQ/ByDzq0mt4+xWnYGTOsZ4airjXfrgFHpSsz76ehHVH1D3adPfGWPzWdf3eAyNObLu2c6DMhZmPL0c2VfpG1cVMb6pcUZ77DUDZ7XSUI6J6jicY7M98FKqz5bzK/MZ9uVW6WOA/D3jjJxnWfdLturZvMlQPb8yvyV7qmlqf0v2TPN3ZpzdqunrA5D+zd9X12zHGDtAtT1fIuNmOx97U+u11JmP5e+qayn9Y6oDUNty3mbe/72a/wPGHO0P6DPVNZqz8VOpOrdKfx9K1eQeDnnfyS0wxtiqayBNddxrcwDSlzNQz9HKfKzdtzks1icrYNARyrUT7TUT9Xrq9ME6tFG3as7RrudgndVlQmOUk9qOm+1PSJ/eq+3ncwBegGXsQ23q+0kbQNZdxhjvavY90mf9ZHxs10eWse9Sh6lU9mHHGu01FWe+DuUcjP4a7WVYbppKHdWxRr3/QW2r87CcE7EC6j/5Yro13qjnSKf/Nmo9vkp/Zo+0Xlu9B9rUtjFKvedJ1lfvSmWdNXu12Wt9VjNXW1Z36TeNQer+SsbPSe3rxS5bZ/k1fZd+01ijXgeVPtsBffStoe7su15U44601fumZd+jvZ/aCpjUej+2ZdT+G5v091KyF1LXXp/U1y71c2zqsrYxR9+8yzl0VGs/v6nLaPvxNjQDY5G6xto3xqprMntgUtN/7bXWNR3zKkO5t+M44fdYd5F52L3a7rlmz6amXlPdnqv9qF7GdlLHFRs1mYG+dRfPpXLedf/67DaqN0DmdG3avm5T77mc5y6MA76P6aTm2Sv1Pe+B+tzUfrJOe1Qvz7FbM7DMdv3n+5lyj4TcQ61/r5V6/NQ37/oyZL62A5btsVrv1VafO3nd5/ufu1zvsb4Hnro0qZcDoH5WeR5zva6q/n21r9MX9bnT131+1nsX1Psm5SfUddc8s7Heo7Vv3UXt28ydsubal1vlb+t774TrPj/7PYvqPdDrd6iY1NxDOc9N7OcA1L1bgDq3Wv7eKdd/fvYzuAm1e6X1uamXoa6nXMbf44SfmZNlLK7PVlvGVq39vey908YGv887idVnKTyp7XlX/flVn6+v+/z+719Z11KS9Pey3Go88PvH4V0pQ33+Hg/8LXF4Wd/k+s/f9y39vr7S8+fr//7zv70BAA==", "trinket/paper_charm": "data:image/webp;base64,UklGRloFAABXRUJQVlA4TE4FAAAv/8A/ELegOJKk5A53/fGkyD8/Jw0FkWwl33DNQAIS0L+RM8M4AIBC2da3Hdp/Lx7mP/afOXdUYcgQ0RD3mEiYRo7qH+lMq8oc0LBWmYCJvx+p+qvctCoHO4kJUTdDVI2BgiTbrttGInJiFKj9r5U4538wVuE5zET0HxLbNpIk5+lBV3VqEdzV+/7748v//uM/vrGpMt6hula36grIVcY4VPfAC/CkntQ9sFBzlXEN1ZN6Vv8AzxcCj+pJ3QHdDt/+8TPZ27P6qr7hAXhSc5W0w1v1Ts1Vbv/4ebiOg3pUqfKo7i4E1uobdfvH98/9AV7Vs/qkAqStfcNBTTwDD8BJTTucNvj2j++d60h727l+Do8qVfbAEshVxiZUs7bS46wn9Xwhmn5Wj73SzqZdzj2+AJmf2QM9NzMWkbrYV3lUU39pUzPO6nnX1Hfa6F9Vzmra4L5K98du//ge9J167j7WG+6BtKO5Zre1D8AL0PU9A7Mk8zO9ZjvWkO+6VU9q+lip19zHC3BSAbrOHoCz2vV9Ba6Se6DnaMcWrLIHTuprlUTmVnoMdVLvgQcguV9XS8Zsz1fLUe39W2MKqktgoT6q8+qoPcfaqVf1Uc24K/fy8dyTmtxaHQf4vP7VozpdR5lfT+lc32/uo/tq78/lGaa/dXchmr8YR0h974Fp/yr13Gskpb5SpXBVMh4r+dYLgfexsw9A6nuhTv9iHCFrp6m37mfN65/MJ2SPVXK91tr3nvmU0m91laSdTv9qCcz7xXjCnbpWM8fyqL4A56skz2Oa6+fReyq6Pc1+q+lZjOJfTUqvt9z+8XmpFbADlsBazTpL1k7TJndb27mMw17Vfgbz6iknNfMyE3FVldTDVl2oYwGfO9/a33UFbNUd0G1yLpC+1UFNf6vPWiZ3UKep6+zsxXtW2QHZjz0G8PmpfO+8M2lR5U6dnrNIf0o1Y7PMr8xD2tvOFd9vUg5qj8U26ljA583D5Dun3eurLIE3qvtiR3U+1+9dSLu9VVPfedap68ztXPRwVOnzGGMBn7cOk+897f9kXJQ92H3NXo/NWcvruBXQuWldd+SaYwGfPxeTelDtvU8AqYfSf30h+lBlOreas9XpZ72Pvuc/YGwBYLr3OnMl2Zu1AjJP0nOw8+cm0m53P+uoXqfrPPODugM6NwbwdVb5DWzVvCspZyF7zuSkzuMegD0wzV2v77TTPT+b3G0fX/9+pWcg66V3auozqY/nVHu+Z/q+9nGH9K+6XrIu2/dxVD+Gy7O8Tt9jD5knyfxL6vKgpt5yldRx6i+5+Xa213nn3cc+BrFVUz9Zg8299LsWMkeSsxO9b+u6uGredxrHInI266T2GmyPt57UTnVuvp2dl08ZE/geci6J6buRl0DWYDPmyv6LefWTfn9K/mJs4qTm3WrdX9qo0zXannNNbtoXm9b3bR/f5xNegHmY7tXKvgzV7mPN+3sbo9gB/d6k9J+yB3r+/W09pzL9Tbkxioyn0ud6VfPbSdfPQjop+T3VMYt7IO9Pz56rfMD79UGPE3w/fRbT31N/VPtM9ljGdP4kqZyrfFJz9vEFGGP4ujNWqjlT+QfIeuo01uo4hmrWRrKn8qCe1XsgY67+f5P0/5Vg7CLtbO+jyjmr7J3ImKt/E/2kLtQxjN+AVQ7qRk0u71LLJyyB8YDvn+rzlbmHPiuRflfeuzKW0XMtfZU3qCalugISS2AMA6DHXXnXatrYPTCNXne5/eNnoVK/+X8Tdzucudbub93+8TNR/buniXnceMDP44PlHrqfldxYwM96DgA3fPz48r//+G91AA==", "trinket/paper_lantern": "data:image/webp;base64,UklGRo4DAABXRUJQVlA4TIEDAAAv/8A/EL/AJgCANLg7AeC0Wf9AC+E1GAcAoOK6uwM72M3KdvCjJgCQhg0XXBSwioHsfwjzHwCc1DlByHWA/H3nZWQYqKJ/rz+v7x9MCtaUOQKQINfgrFhBKm9pIVXZKr325zluY6AoSZLsthGuB4gPvEnI//+rDz37fAERGB9VEf1nxLaRlPRZFtAgrWZv3r/dff3vP/+xzf4PU0+zBzZ/iLbqYvUye2CnXtQP4Fv9Aj6AX6FLaKem1cuk9wl8hxaurKF6mkn9BfyOS0r1MfuQ6u53awNYKi2AfiXjtQEu6ll9DT2rR/WsvoRUj+pJ/Rk6qvk9FqtPyXhP6hx6K3VRa6+2JvWszmo+5aTu1MXqUy7q2yqd1StvtbJOflbzBpOa77BYj39uY//Km/oJvKuE8g4Z41fgTQWorStCs1pb+cyeZA+ovgA5pmKppPCGGt8AIK0DcApln2xPclTf1fRqMobpvZdKq6Zujz0Bi5U36EvOasYyyZxrVs9qxjhzsg8grVegzr0Asg1Wt796gNuUcz2r43q17nN5VmvvK/QJ5Duu5ym0kLlXLzKpi3dR17WrLuo6b2y9Aus4hmZ1p/YsdT/s91BfQOZgF7XmCehhPoCsZ8fkDX4/P4He5RPoa67iFHod6o/Ju7Lv5aT2KwcgY3U1bjqUat3vMu57yfGZdXOvctz1KdST/ABmdeGkruMVKKyhVMfrsma1jnX2v26AHuA2zbtayDHYJL9F5mPvoQ9gPOaa5FjrmEnNeWf9yE6dQ+Mb5PsA1NbYy7o1vXGbawP0Jjk2mrlT/cxJrd/jNVSvsZjUk5qXqOacywPQC9wuK+OW+yjU/THFnKqhso6tqd8j92FJrw+4bc9MK3OuOo5nte5bHedX9VzLSa33Ynzcc3v3XrpaKznUSV3/Pkd1/I7jXKtHAcj9VvMslUkd96Mk9brqrKvzneu9Vx/73P59lzd/qNbFuy+4rXuRrj934TJUfe7MY577f+5UT6NaX/IJrLskz5roAe7/udO9DMB+qF1o3X8n9AH36xvUjGP970XuUz/sWU2rv7hN+zT1PVu1/ueCPmcP1GuvplBaPc6sPqv5vxX9zjl0Ci3s1H5nUuvcq8/JNdcntedRzf+smtWep25zPQG9zkWt69tZ7QXuZ9/LpNb7tPc7eTZDvd7y8c99tcbxfuBz9/W///y3NwAA", "trinket/snowball": "data:image/webp;base64,UklGRmIFAABXRUJQVlA4TFYFAAAv/8A/EL+gNpKtBMvovz/XyCHivzbURrKVfNz7b4gmICcjdFcbyVbyGyCkDvpvhNQ1dJf5jzfq06rXOjxA6PrneaPiKiMX9MEoO0xKLaS0Er296UyYpESP2eiZYOE9+AD/w0UMFCRJUiRJzcxU+/+vVrtHZDaJVO7euUf0nxHbtnHkZ4a164CgOXa8//x8/e8//5FN9zK1YTpJ15epN7VZOirkltad6mEb5yBJsR9uo3SSHqFOto+gdbEWoKOku+3YD7dNOkkI96W43ivbC6qZpGlaa0l8/ogktUk6SbiXOodagnC95yBc45GksSTO0wmozrbxunpTWySOrQ6gve2NpN5W5m/HVHwuI6qF7TgmG/75Lraz7RNoC+J7rTlVz9I2nmBiG9d5SjWh6jlTYRzW7uA5VcytoL8lORQqXOPeNpe0s72y3dv4GZZFkiTug9E0/PO5tVT0t2hDMM7KxVgr2xtJfIAJlSTtUtraxvszl7SWhLFYb2pndJI4aOMsqHL51K3tkaQNCP2tJG1t9ygl3M9NbI8kYW0GTcM/n+9vt7Y3know5pqmxPdd3B9zH8tjMczL4rx4Hhfzs7gHa1d0kpC7bfS3edBHxmDstZa0tB2Dc3/Ku4Za2cb58bk91WhBWJsd/nlff3uRhLYy0DfyHOpTLjUU34/1SBKpu6SFoG/GMePabHviYbvnQLUDBVBNqHJ7qTzxHHM+GOeJ8+vBXq92xh4Uw3OtmFfZ2l7aJoAmtpGtbYzHcF7tkLttZG97ZxttObiN11meTFQcNM0lPdVkqfKgT29TdJI4PO5CWzlYMxlJ4nPgY/K8K8+vcvg8OXh9MZI0/PNG+RZQLu9S7xDcU80kjULxuiuHn4Dv03JIEu/LxFpM2wHfjdCD11Qf3leBe67yfArWZeeS8DpMlcvT8prOHdR+sO0EoDJ4TxXmUUfFQr86Az354LRy12TbCPZjtSvq9V3Ug/vN+uA8sQ+jLfB++y6+96rfd1Fmw7oM78VcUvG8LOZusV8L54t+m+87GxOh8nVXXKu5JE4uf4o2XL+4HzPXl81tkrSRxOeLPGy3HbDeUg72XeE8+HPX+J4FXD8O5lC3tuO6TO5ZDbyfeB18vrjPa2ugH0STbcegKe69NBX3n/xZ7GmxcL647+KHPGy3J+IzVCalXF8mfw8D97fclO/nFKgd8N5xV+65C0mqS963cvA9LE/vaC4Sr8u2JTB+ycVdfK055J2LID7KDBSbcD/GaykbKszntBfer+8yR1kPVjwm+lE08b7KGJw7zmFlm7+7cZES9l5i3aUN8D7PXeT6L/PwWIyPubKNa5n47kKo3L4LydlwvW+S+HMnbQdJKsO2y0jUYVLisVbuHU28fhv7W8y95vgjqS3wfv0XfMzYxsHnI7A2sqDCe4G9FypWPGfszUQettsUd9ucnCmRi6XCE3Byz1HF88r7WOzt5NfT/ogPyflizMXE32HFQxZFwhiM3INQwz+fue+qE4MlajJUy5eJ92lx8HtMbQlJiv+h4iKprinwwaGe6itp8bXFtT6EOtl+2I6/zd6WkKQ8dUfZ2U5STeWgbdjns767VndM7M/mJlVVbr35+9XQ1k54v36s/Ci8DhvXZMr3ZmU2fL8i//Zqu+Bz4rC6o9Tp2crbbpLi78y1C75AHEZV5k9z9yVP/A827YDPHfNGdS7SKa24blu21vE/WLU9JKkur6vZ2nbuH+zaAd9hzPi/6/A+XCTVvQc8pxKvNfe3bYDvNAraYuqZOBjXxf+dOdzzff+79rX/XZz779xhn9//39nDPL//v/MHfn6+/vef/8dG", "trinket/tin_crown": "data:image/webp;base64,UklGRsAEAABXRUJQVlA4TLQEAAAv/8A/EL+gJgDQBIe5XevfkxxqAwAoMie7vf/Ps6JGkpQs45GL82/uXpfMfyiTCAAhpIy5UaFVnq2G5+Rhz2kZ58M8pmiIlAAhaJRtqQ5I3X9KAH4g6/jwMlC0bVt12whMApPAyv//qrTPvdfh3NF6rYj+u0EgN2zuR4XElsFIstzu3377+vKfL//58p///PIQmvOoPoWuph9rnVT//fNrtF2AI7ABxn2leg/cAWNjVF2rV9OcRHUDXEIf6rua3xxbpwOwV8fGtwUuQO7ncxHVBfBR6gRc2QAL4EHt22/fS6VP+9fzBDyr98DVNM+wVD8r9QCk7QBsgdpHfTyrV+ox9r3hCLypG+AOmFf0+2cL5HzHXnABzuqz+qiu1LGxPqp79VEdj7vaT8wlxvzyrh6BvToW8xjaqVfqHGmMXKPx9amfmEeojtdF3kKvQPryc9Zqp6Y/+2O1q+0IqI7FZ0/qWp1LqC6BBTBuegF2aj3vsXGe1Td1py6BB7V/TXOMGaPVY7sDNkA99nlD37w/1Mx7xk17dfwcZaVm7pW1kqQv3joAGdft1D62wEqdP7Tnneejb+q4P++AKzs1859xTsARqGuqGUft1RfgTT2G6vyrPnO5B+YUB+BZ3QCfU/fYAHu1rpO0OQC5nvmCzNdy/94CWZt5AfIref7yqOZcn9Q65pozjPky/ZA9kv25WcY+T+qVoq5aKjmr2Xv5HkrTo7pWc7433wy9hnZq1lpWoXnAj2m68gKkSbXvHsUCuAPym2m6C2XfZcZd7+op9KbmOFdqziHnvVOTJ3UDtGtC//b5Ofoqslcq86ocU+Y+SyD9lXtm+moDHIDadgSSrMHkGB/VZWit5vxyP16rC2A+MdYzlabMq2rbAkg/1d/chfK+1U3fZbduCD2rOd5V6B7YqRkHXk3ziv78aq9egC2QvQ7Lbi2AeyD7py9A29Z+5MbU1EtTue4LYKXOKcbPVx/UZ3Wv1n7uQ/U0rKy9qLZN6etkpy6A+cDPZToCdS21zpXSJ3kW27fHtnOuV6B+pN5j2998UnON5xyPavZDpums3nyl1Nh+eyyVb+jba6+012HO0X/XOXug0nT6VF05AP15VsZ1adqred6StntgntHXF50v6EN1nFcgTZlb9dVZ8o5W1lpVc3/PF841VupOPQDJqVTdVwnQzrcy3srfX+tnp2Zf9RK4OXcNZZ43F/j56i/vapJ9VOdQXWPpO2Op6yxtX+c+e9PP3aWs7cw9sg/iXe2Psfptr13KHGsfelcz5toC2cNZ2/IF84363mP6LffY/nPV9Lehmz7MLuU+vFfzm9mDnWPIOx73wNxi/H8OPkKXT9O72v7t9VyTjLs2QPo0ezu3TeW46r7Lf//8vI+kL25ipVJ5x7Kuv+zVbZfyPLWda2UO1qb9WwvzjpVa1ElKtf33FMqxtMnfWenrvc5crM696lhz/tHeb+tYat/U2BjzLqZqnXvVd63S32mbF/ycfZgHoO65OAD1GWxde22Po67H7tR6v14Cff6eK/wc97LzbnZ7n+3cY0sB1LHZze86lGr7ez4CYLfugcdhfZ6P5wC//vX4PB//Y+e3ry//+fKfL//5v24A"};
+const RM=matchMedia('(prefers-reduced-motion: reduce)').matches;
+const EZ='cubic-bezier(.2,.8,.2,1)',POP='cubic-bezier(.3,1.6,.5,1)';
+function A(el,kf,o){o=typeof o==='number'?{duration:o}:o;o={fill:'both',easing:EZ,...o};if(RM){o.duration=1;o.delay=0;o.iterations=1}return el.animate(kf,o)}
+function h(s){const t=document.createElement('template');t.innerHTML=s.trim();return t.content.firstElementChild}
+function add(sc,s,dx=0,dy=0){const el=h(s);sc.appendChild(el);el.style.left=`calc(50% + ${dx}px)`;el.style.top=`calc(50% + ${dy}px)`;el.style.translate='-50% -50%';return el}
+const SU={coin:['#9a6410','●'],moon:['#2d4c9c','☾'],knot:['#b4321f','◆']};
+const tile=(n,s,c='')=>`<div class="t ${c}" style="--c:${SU[s][0]}"><b>${n}</b><i>${SU[s][1]}</i></div>`;
+const SUITS=['coin','moon','knot'];
+function loom(sc,nums,cls={},dx=0,dy=0){const l=add(sc,`<div class="loom">${nums.map((n,i)=>n?tile(n,SUITS[(i*2+Math.floor(i/3))%3],cls[i]||''):'<div></div>').join('')}</div>`,dx,dy);return l}
+const card=(art,nm,val,c='',vc='')=>`<div class="card ${c}"><img src="${ART[art]}" alt=""><span class="nm">${nm}</span><span class="val ${vc}">${val}</span></div>`;
+const CX=[19,63,107],CY=[22,72,122];
+const ctr=i=>[CX[i%3],CY[Math.floor(i/3)]];
+const LINES=[[0,1,2],[3,4,5],[6,7,8],[0,3,6],[1,4,7],[2,5,8],[0,4,8],[2,4,6]];
+const LOSHU=[4,9,2,3,5,7,8,1,6];
+function svg(parent,inner,vb='0 0 126 144',cls='ov'){const s=document.createElementNS('http://www.w3.org/2000/svg','svg');s.setAttribute('viewBox',vb);s.setAttribute('class',cls);s.innerHTML=inner;parent.appendChild(s);return s}
+function draw(p,ms,delay=0){p.setAttribute('pathLength','1');p.style.strokeDasharray='1';return A(p,[{strokeDashoffset:1},{strokeDashoffset:0}],{duration:ms,delay,easing:'ease-out'})}
+function float(sc,txt,cls,dx,dy,rise=50,ms=900){const f=add(sc,`<div class="float ${cls}">${txt}</div>`,dx,dy);A(f,[{transform:'translateY(8px) scale(.6)',opacity:0},{transform:'translateY(-10px) scale(1.15)',opacity:1,offset:.25},{transform:`translateY(-${rise}px) scale(1)`,opacity:0}],{duration:ms,easing:'ease-out'});return f}
+function burst(sc,n,dx,dy,col='#ffd98a',dist=70,size=7){for(let i=0;i<n;i++){const d=add(sc,`<div class="dot" style="background:${col};width:${size}px;height:${size}px"></div>`,dx,dy);const a=Math.random()*Math.PI*2,r=dist*(.5+Math.random()*.6);A(d,[{transform:'translate(0,0) scale(1)',opacity:1},{transform:`translate(${Math.cos(a)*r}px,${Math.sin(a)*r+20}px) scale(.3)`,opacity:0}],{duration:600+Math.random()*300,easing:'cubic-bezier(.1,.7,.3,1)'})}}
+function ring(sc,dx,dy,col='#ffd98a'){const r=add(sc,`<div class="ring" style="border-color:${col}"></div>`,dx,dy);A(r,[{transform:'scale(.4)',opacity:1},{transform:'scale(2)',opacity:0}],500)}
+function flash(sc,ms=380){const f=h('<div class="flash"></div>');sc.appendChild(f);A(f,[{opacity:0},{opacity:.95,offset:.25},{opacity:0}],ms);return f}
+function shake(sc,amp=6,ms=360){A(sc,[0,1,2,3,4,5,6].map(i=>({transform:i===6?'none':`translate(${(i%2?-1:1)*amp*(1-i/6)}px,${(i%3-1)*amp*.4}px)`})),{duration:ms,easing:'linear',fill:'none'})}
+function tween(el,from,to,ms,fmt=v=>Math.round(v).toLocaleString('en-US')){if(RM){el.textContent=fmt(to);return}const t0=performance.now();return new Promise(res=>{const f=t=>{const k=Math.min(1,(t-t0)/ms),e=1-Math.pow(1-k,3);el.textContent=fmt(from+(to-from)*e);k<1?requestAnimationFrame(f):res()};requestAnimationFrame(f)})}
+function cap(sc,txt){let c=sc.querySelector('.cap');if(!c){c=h('<div class="cap"></div>');sc.appendChild(c)}c.textContent=txt;A(c,[{opacity:0},{opacity:1}],200)}
+
+/* ---------- feature 1: engines ---------- */
+async function glassFeed(sc,w,dx=-95){
+ cap(sc,'A Glass tile shatters');
+ const g=add(sc,tile(6,'moon','glass'),dx,10);
+ A(g,[{transform:'scale(.6)',opacity:0},{transform:'scale(1)',opacity:1}],200);
+ await w(450);
+ A(g,[{transform:'scale(1) rotate(0)'},{transform:'scale(1.1) rotate(-6deg)',offset:.4},{transform:'scale(.2) rotate(20deg)',opacity:0}],260);
+ burst(sc,10,dx,10,'#bfe9f1',60,6);
+ await w(200);
+}
+const ENG=[
+ {k:'A',n:'Counter pop',d:'The growth flies off the cause and into the card; the number swells and settles. Plain, quick, readable at speed.',
+  run:async(sc,w)=>{
+   const c=add(sc,card('trinket/paper_lantern','Shard Lamp','×1.0'),40,12),v=c.querySelector('.val');
+   for(const nv of ['×1.2','×1.4']){
+    await glassFeed(sc,w);
+        const f=add(sc,'<div class="float mul">+×0.2</div>',-95,10);
+    await A(f,[{transform:'translate(0,0) scale(.8)'},{transform:'translate(66px,-40px) scale(1.2)',offset:.5},{transform:'translate(135px,26px) scale(.6)',opacity:.2}],{duration:520,easing:'ease-in-out'}).finished;
+    f.remove();v.textContent=nv;
+    A(v,[{transform:'scale(1.9)',color:'#ffd98a'},{transform:'scale(1)',color:'#c98cf2'}],{duration:450,easing:POP});
+    A(c,[{transform:'translateY(-6px)'},{transform:'none'}],{duration:300,easing:POP,fill:'none'});
+    ring(sc,40,12,'#c98cf2');
+    await w(500);
+   }
+   cap(sc,'Shard Lamp: +×0.2 for good, per shatter');
+  }},
+ {k:'B',n:'Split-flap',d:'The ×Mult sits in a little departures board that flips digit by digit, with a tick sound per flap. Says "this number keeps changing".',
+  run:async(sc,w)=>{
+   const c=add(sc,`<div class="card"><img src="${ART['trinket/paper_lantern']}" alt=""><span class="nm">Shard Lamp</span><span class="val flap"></span></div>`,40,12);
+   const fl=c.querySelector('.flap');const set=s=>{fl.innerHTML=[...s].map(ch=>`<span>${ch}</span>`).join('')};set('×1.0');
+   for(const nv of ['×1.2','×1.4']){
+    await glassFeed(sc,w);
+    const sp=[...fl.children];
+    for(let i=0;i<nv.length;i++){if(sp[i].textContent===nv[i])continue;
+     for(let s=0;s<3;s++){await A(sp[i],[{transform:'perspective(60px) rotateX(0)'},{transform:'perspective(60px) rotateX(90deg)'}],{duration:70,easing:'ease-in'}).finished;
+      sp[i].textContent=s<2?String((+sp[i].textContent+1+s)%10):nv[i];
+      await A(sp[i],[{transform:'perspective(60px) rotateX(-90deg)'},{transform:'perspective(60px) rotateX(0)'}],{duration:70,easing:'ease-out'}).finished}}
+    A(fl,[{filter:'drop-shadow(0 0 6px #c98cf2)'},{filter:'none'}],500);
+    await w(500);
+   }
+   cap(sc,'Shard Lamp: +×0.2 for good, per shatter');
+  }},
+ {k:'C',n:'Growth gauge',d:'A three-notch bar under the card fills toward its next step; the full bar drains into the number. Best for engines that grow every few events.',
+  run:async(sc,w)=>{
+   const c=add(sc,card('trinket/paper_lantern','Shard Lamp','×1.0'),40,4),v=c.querySelector('.val');
+   const g=add(sc,'<div class="gauge"><i></i><i></i><i></i></div>',40,66);const ii=[...g.children];
+   let val=1;
+   for(let step=0;step<2;step++){
+    for(let k=0;k<3;k++){await glassFeed(sc,w);A(ii[k],[{transform:'scaleX(0)'},{transform:'scaleX(1)'}],{duration:260,easing:POP});await w(260)}
+    A(g,[{boxShadow:'0 0 0 2px #ffd98a,0 0 16px #c98cf2'},{boxShadow:'none'}],500);
+    ii.forEach(i=>A(i,[{transform:'scaleX(1)'},{transform:'scaleX(0)'}],{duration:300,delay:150}));
+    val+=.6;v.textContent='×'+val.toFixed(1);A(v,[{transform:'scale(1.8)',color:'#ffd98a'},{transform:'scale(1)',color:'#c98cf2'}],{duration:450,easing:POP});
+    await w(500);
+   }
+   cap(sc,'Gauge: +×0.6 every third shatter');
+  }},
+];
+
+/* ---------- feature 2: evolutions ---------- */
+const evoCard=()=>`<div class="card evo"><div class="duo"><img src="${ART['spirit/ox_driver']}" alt=""><img src="${ART['trinket/snowball']}" alt=""></div><span class="nm">Avalanche Cart</span><span class="val">grows ×2</span></div>`;
+async function evoBanner(sc,w){const c=sc.querySelector('.cap');if(c)A(c,[{opacity:1},{opacity:0}],200);const b=add(sc,'<div class="banner">Evolved!</div>',0,-88);A(b,[{transform:'scale(2.4)',opacity:0},{transform:'scale(1)',opacity:1}],{duration:380,easing:POP})}
+const EVO=[
+ {k:'A',n:'Slam and flash',d:'Both halves slide in, collide, white-out, and the new item lands with a sunburst behind it. Loud; fits a once-a-run moment.',
+  run:async(sc,w)=>{
+   cap(sc,'Dawn: Ox-Cart Driver lv 3 + Snowball');
+   const L=add(sc,card('spirit/ox_driver','Ox-Cart Driver','lv 3','','c'),-70,14),R=add(sc,card('trinket/snowball','Snowball','×1.5'),70,14);
+   await w(700);
+   A(L,[{transform:'translateX(0)'},{transform:'translateX(-14px) rotate(-4deg)',offset:.35},{transform:'translateX(70px)'}],{duration:480,easing:'ease-in'});
+   await A(R,[{transform:'translateX(0)'},{transform:'translateX(14px) rotate(4deg)',offset:.35},{transform:'translateX(-70px)'}],{duration:480,easing:'ease-in'}).finished;
+   shake(sc,7);flash(sc,500);await w(120);L.remove();R.remove();
+   const r=add(sc,'<div class="rays"></div>',0,14);A(r,[{transform:'rotate(0) scale(.4)',opacity:0},{transform:'rotate(40deg) scale(1)',opacity:1,offset:.3},{transform:'rotate(120deg) scale(1)',opacity:.7}],{duration:2400,easing:'linear'});
+   const e=add(sc,evoCard(),0,14);A(e,[{transform:'scale(.3)'},{transform:'scale(1)'}],{duration:520,easing:POP});
+   burst(sc,14,0,14);evoBanner(sc,w);
+  }},
+ {k:'B',n:'The kiln',d:'Both halves drop into a kiln that glows three times, then the new item rises out with sparks. Slower, a bit of suspense, fits "fuse".',
+  run:async(sc,w)=>{
+   cap(sc,'Dawn: Ox-Cart Driver lv 3 + Snowball');
+   const k=add(sc,'<div class="kiln"><i></i></div>',0,76);
+   const L=add(sc,card('spirit/ox_driver','Ox-Cart Driver','lv 3','','c'),-80,-16),R=add(sc,card('trinket/snowball','Snowball','×1.5'),80,-16);
+   await w(600);
+   A(L,[{transform:'none'},{transform:'translate(40px,-30px) rotate(-10deg)',offset:.4},{transform:'translate(80px,80px) scale(.25) rotate(20deg)',opacity:0}],{duration:620,easing:'ease-in'});
+   await A(R,[{transform:'none'},{transform:'translate(-40px,-30px) rotate(10deg)',offset:.4},{transform:'translate(-80px,80px) scale(.25) rotate(-20deg)',opacity:0}],{duration:620,delay:120,easing:'ease-in'}).finished;
+   const m=k.querySelector('i');
+   await A(m,[{background:'#1a0e0a'},{background:'#ff9a3a',boxShadow:'0 0 24px #ff9a3a'},{background:'#4a1d0a'},{background:'#ffc24a',boxShadow:'0 0 30px #ffc24a'},{background:'#4a1d0a'},{background:'#fff1b8',boxShadow:'0 0 40px #ffd98a'}],{duration:1100,easing:'ease-in-out'}).finished;
+   shake(sc,4);burst(sc,12,0,60,'#ff9a3a',80,5);
+   const e=add(sc,evoCard(),0,-6);A(e,[{transform:'translateY(70px) scale(.3)',opacity:0},{transform:'translateY(-8px) scale(1.05)',opacity:1,offset:.7},{transform:'none'}],{duration:700,easing:'ease-out'});
+   await w(500);evoBanner(sc,w);
+  }},
+ {k:'C',n:'Red thread',d:'A red thread loops round both and pulls them into a knot, and the knot unties as the new item. Quiet, on-theme with the Loom and weaving.',
+  run:async(sc,w)=>{
+   cap(sc,'Dawn: Ox-Cart Driver lv 3 + Snowball');
+   const L=add(sc,card('spirit/ox_driver','Ox-Cart Driver','lv 3','','c'),-66,14),R=add(sc,card('trinket/snowball','Snowball','×1.5'),66,14);
+   const box=add(sc,'<div style="width:280px;height:200px"></div>',0,14);
+   const s=svg(box,'<path d="M140,100 C120,30 40,20 40,100 C40,180 120,170 140,100 C160,30 240,20 240,100 C240,180 160,170 140,100" fill="none" stroke="#d23a26" stroke-width="4" stroke-linecap="round"/>','0 0 280 200','');s.style.cssText='position:absolute;inset:0;width:100%;height:100%';
+   await w(400);await draw(s.querySelector('path'),900).finished;
+   A(L,[{transform:'none'},{transform:'translateX(62px) scale(.5)',opacity:.2}],{duration:600,easing:'ease-in'});
+   A(R,[{transform:'none'},{transform:'translateX(-62px) scale(.5)',opacity:.2}],{duration:600,easing:'ease-in'});
+   await A(s,[{transform:'scale(1)'},{transform:'scaleX(.12) scaleY(.3)'}],{duration:600,easing:'ease-in'}).finished;
+   L.remove();R.remove();
+   const kn=add(sc,'<div style="width:18px;height:18px;border-radius:50%;background:#d23a26;border:2px solid #06040e"></div>',0,14);
+   await A(kn,[{transform:'scale(.5)'},{transform:'scale(1.6)'},{transform:'scale(1)'}],{duration:400,easing:POP}).finished;
+   await w(250);A(kn,[{opacity:1},{opacity:0,transform:'scale(3)'}],300);A(s,[{opacity:1},{opacity:0}],300);
+   const e=add(sc,evoCard(),0,14);A(e,[{transform:'scale(.2) rotate(-30deg)',opacity:0},{transform:'none',opacity:1}],{duration:520,easing:POP});
+   evoBanner(sc,w);
+  }},
+];
+
+/* ---------- feature 3: a number worth posting ---------- */
+const BIG=1284000;
+const MG=[['#d99a1e'],['#3b63c4'],['#d23a26'],['#3b63c4'],['#d23a26'],['#d99a1e'],['#d23a26'],['#d99a1e'],['#3b63c4']];
+const POST=[
+ {k:'A',n:'Printed Tally card',d:'A card prints out of a slot in steps, like a receipt: seed, Debt, the Loom and the number. Then it is the thing you save or post.',
+  run:async(sc,w)=>{
+   const slot=add(sc,'<div style="width:196px;height:10px;background:#06040e;border-radius:5px;box-shadow:0 2px 0 #3b3466"></div>',0,-100);
+   const wr=add(sc,'<div style="width:180px;height:200px;overflow:hidden;top:20px;translate:-50% 0"></div>',0,0);wr.style.top='20px';wr.style.translate='-50% 0';
+   const sl=h(`<div class="slip" style="position:absolute;left:5px;top:0"><div>DEBT TO THE MOON</div><div>MOON-4417 · Debt 5</div><div class="mg">${MG.map(c=>`<i style="background:${c}"></i>`).join('')}</div><div>Night 6 · Lo Shu ×3</div><div class="big">1,284,000</div><div>best single Tally</div></div>`);
+   wr.appendChild(sl);
+   await A(sl,[{transform:'translateY(-102%)'},{transform:'translateY(0)'}],{duration:1500,easing:'steps(9,end)'}).finished;
+   A(sl,[{transform:'none'},{transform:'rotate(-3deg) translateY(4px)'}],{duration:300,easing:POP});
+  }},
+ {k:'B',n:'New best stamp',d:'The number rolls up, the old best gets struck through, and a red NEW BEST stamp slams down with a shake and coins.',
+  run:async(sc,w)=>{
+   cap(sc,'Tally');
+   const n=add(sc,'<div class="banner num" style="font:800 38px JetBrains Mono,monospace;color:#ffd98a">0</div>',0,-26);
+   const o=add(sc,'<div class="muted" style="font:700 14px JetBrains Mono,monospace;white-space:nowrap">best 640,500<span style="position:absolute;left:-4px;right:-4px;top:50%;height:3px;background:#e5533a;transform-origin:left;transform:scaleX(0)"></span></div>',0,22);
+   await tween(n,0,BIG,1300);
+   await A(o.querySelector('span'),[{transform:'scaleX(0)'},{transform:'scaleX(1)'}],{duration:280}).finished;
+   const s=add(sc,'<div class="stamp red" style="font-size:24px">NEW BEST</div>',0,68);s.style.rotate='-8deg';
+   await A(s,[{transform:'scale(3)',opacity:0},{transform:'scale(1)',opacity:1}],{duration:260,easing:'cubic-bezier(.5,0,.75,0)'}).finished;
+   shake(sc,7);burst(sc,16,0,-26);
+  }},
+ {k:'C',n:'Photo flash',d:'A camera flash freezes the Loom, and it drops in as a tilted instant photo with the number written under it.',
+  run:async(sc,w)=>{
+   cap(sc,'Tally');
+   const l=loom(sc,LOSHU,Object.fromEntries(LOSHU.map((_,i)=>[i,'lit'])),0,10);
+   await w(700);flash(sc,500);await w(160);l.remove();
+   const p=add(sc,'<div class="polar"></div>',0,14);const l2=h(l.outerHTML);l2.style.cssText='position:relative;zoom:.75';
+   p.appendChild(l2);p.insertAdjacentHTML('beforeend','<div class="cp">1,284,000 · Night 6</div>');p.style.rotate='-5deg';
+   A(p,[{transform:'translateY(-30px) scale(1.15)',opacity:0,filter:'brightness(2.5)'},{transform:'none',opacity:1,filter:'brightness(1)'}],{duration:700,easing:'ease-out'});
+  }},
+];
+
+/* ---------- feature 4: rooted ---------- */
+const RN=[3,8,1,6,5,2,7,4,9];
+async function rootTally(sc,w,l){
+ const ts=[...l.children];ts.forEach(t=>t.classList&&t.classList.add('lit'));await w(500);
+ ts.forEach((t,i)=>{if(i===4)return;t.classList.remove('lit');A(t,[{transform:'none',opacity:1},{transform:`translateY(70px) rotate(${(i%2?1:-1)*15}deg)`,opacity:0}],{duration:420,delay:i*40,easing:'ease-in'})});
+ ts[4].classList.remove('lit');await w(700);
+}
+const ROOT=[
+ {k:'A',n:'Roots grow',d:'The rest of the Loom clears; roots creep out of the tile into the empty cells. Reads as "this one lives here now".',
+  run:async(sc,w)=>{
+   cap(sc,'Tally');const l=loom(sc,RN,{4:'root'},0,12);await w(400);await rootTally(sc,w,l);
+   cap(sc,'Rooted: stays, +10 Chips');
+   const s=svg(l,`<g fill="none" stroke="#7fb257" stroke-width="2.5" stroke-linecap="round">${['M63,94 C60,110 40,112 30,130','M63,94 C66,112 84,116 98,134','M63,94 C62,108 64,120 62,140','M44,72 C30,70 20,60 10,64','M82,72 C96,68 108,78 118,74','M63,50 C60,36 52,28 46,14','M63,50 C68,34 78,30 84,12'].map(d=>`<path d="${d}"/>`).join('')}</g>`);
+   [...s.querySelectorAll('path')].forEach((p,i)=>draw(p,700,i*90));
+   const b=add(sc,'<div class="badge">+10 Chips</div>',0,-74);A(b,[{transform:'scale(0)'},{transform:'scale(1)'}],{duration:300,delay:600,easing:POP});
+  }},
+ {k:'B',n:'Pinned by a needle',d:'A long needle drops through the tile and holds it while the rest are swept away, thread trailing off the Loom.',
+  run:async(sc,w)=>{
+   cap(sc,'Tally');const l=loom(sc,RN,{4:'root'},0,12);
+   const n=add(sc,'<div class="needle"></div>',14,-60);n.style.rotate='18deg';
+   await A(n,[{transform:'translateY(-200px)',opacity:0},{transform:'translateY(0)',opacity:1}],{duration:300,easing:'cubic-bezier(.6,0,.9,.4)'}).finished;
+   shake(sc,4,240);A(l.children[4],[{transform:'scale(.92)'},{transform:'none'}],{duration:240,easing:POP,fill:'none'});
+   const s=svg(sc,'<path d="M60,40 C90,20 130,60 200,10" fill="none" stroke="#d23a26" stroke-width="2"/>','0 0 200 100','');s.style.cssText='position:absolute;left:50%;top:0;width:200px;height:100px;overflow:visible';
+   draw(s.querySelector('path'),500);
+   await w(300);await rootTally(sc,w,l);
+   cap(sc,'Rooted: stays, +10 Chips');
+   const b=add(sc,'<div class="badge">+10 Chips</div>',0,-74);A(b,[{transform:'scale(0)'},{transform:'scale(1)'}],{duration:300,easing:POP});
+  }},
+ {k:'C',n:'Glow and count',d:'No new props: the tile keeps a soft green glow and a badge that ticks up each Tally it survives. Shows the value growing over two Tallies.',
+  run:async(sc,w)=>{
+   cap(sc,'Tally 1');const l=loom(sc,RN,{4:'root'},0,12);await w(400);await rootTally(sc,w,l);
+   const c=l.children[4];A(c,[{boxShadow:'inset 0 -6px 0 #6a9a4a,0 0 0 #7fb25700'},{boxShadow:'inset 0 -6px 0 #6a9a4a,0 0 18px #7fb257'}],{duration:800,direction:'alternate',iterations:RM?1:Infinity,fill:'none'});
+   const b=add(sc,'<div class="badge">+10</div>',0,-74);A(b,[{transform:'scale(0)'},{transform:'scale(1)'}],{duration:300,easing:POP});float(sc,'+10 Chips','chp',0,10);
+   await w(900);cap(sc,'Tally 2');
+   [...l.children].forEach((t,i)=>{if(i!==4)A(t,[{opacity:0,transform:'translateY(-20px)'},{opacity:1,transform:'none'}],{duration:300,delay:i*40})});
+   await w(700);await rootTally(sc,w,l);
+   b.textContent='+20';A(b,[{transform:'scale(1.6)'},{transform:'scale(1)'}],{duration:400,easing:POP});float(sc,'+20 Chips','chp',0,10);
+  }},
+];
+
+/* ---------- feature 5: trinkets that act ---------- */
+const X3=[-92,0,92];
+const actRow=sc=>[add(sc,card('trinket/paper_charm','Rubbing Paper','copies →'),X3[0],18),add(sc,card('trinket/empty_bowl','Hungry Ghost','+0 Mult'),X3[1],18),add(sc,card('trinket/tin_crown','Tin Crown','sells $4','','gold'),X3[2],18)];
+function setVal(c,t){const v=c.querySelector('.val');v.textContent=t;A(v,[{transform:'scale(1.8)',color:'#ffd98a'},{transform:'scale(1)',color:'#c98cf2'}],{duration:450,easing:POP})}
+const ACT=[
+ {k:'A',n:'Hop and point',d:'The acting trinket hops; a chevron points at its target, which flinches. Same grammar for copy, eat, decay and sell growth.',
+  run:async(sc,w)=>{
+   const [P,G,C]=actRow(sc);cap(sc,'Rubbing Paper copies its right neighbour');await w(600);
+   const hop=el=>A(el,[{transform:'none'},{transform:'translateY(-14px)',offset:.4},{transform:'none'}],{duration:320,easing:'ease-out',iterations:2,fill:'none'});
+   const pt=(dx)=>{const a=add(sc,'<div class="float gold" style="font-size:20px">›</div>',dx,18);A(a,[{transform:'translateX(-6px)',opacity:0},{transform:'translateX(6px)',opacity:1}],{duration:260,iterations:3,direction:'alternate'});return a};
+   hop(P);const a1=pt(-46);await w(500);A(G,[{transform:'rotate(0)'},{transform:'rotate(-6deg)'},{transform:'rotate(6deg)'},{transform:'rotate(0)'}],{duration:300,fill:'none'});
+   await w(400);a1.remove();setVal(P,'= Hungry Ghost');
+   await w(900);cap(sc,'Dusk: Hungry Ghost eats its right neighbour');
+   hop(G);const a2=pt(46);await w(600);a2.remove();
+   await A(C,[{transform:'none'},{transform:'translateX(-30px) scale(.2)',opacity:0}],{duration:400,easing:'ease-in'}).finished;
+   setVal(G,'+8 Mult');await w(200);setVal(P,'+8 Mult');
+  }},
+ {k:'B',n:'Red thread',d:'A thread arcs from actor to target and a bead carries what is taken back along it. Shows the link, so rack order explains itself.',
+  run:async(sc,w)=>{
+   const [P,G,C]=actRow(sc);cap(sc,'Rubbing Paper copies its right neighbour');await w(600);
+   const box=add(sc,'<div style="width:300px;height:140px"></div>',0,0);
+   const arc=(x1,x2,col)=>{const s=svg(box,`<path d="M${x1},46 Q${(x1+x2)/2},-8 ${x2},46" fill="none" stroke="${col}" stroke-width="3" stroke-linecap="round"/>`,'0 0 300 140','');s.style.cssText='position:absolute;inset:0;width:100%;height:100%;overflow:visible';return s};
+   const bead=(x1,x2,col)=>{const b=h(`<div style="position:absolute;left:0;top:0;width:12px;height:12px;margin:-6px 0 0 -6px;border-radius:50%;background:${col};border:2px solid #06040e;offset-path:path('M${x2},46 Q${(x1+x2)/2},-8 ${x1},46');offset-rotate:0deg"></div>`);box.appendChild(b);return A(b,[{offsetDistance:'0%'},{offsetDistance:'100%'}],{duration:600,easing:'ease-in-out'})};
+   const s1=arc(58,150,'#d23a26');await draw(s1.querySelector('path'),450).finished;await bead(58,150,'#ffd98a').finished;setVal(P,'= Hungry Ghost');
+   await w(800);cap(sc,'Dusk: Hungry Ghost eats its right neighbour');
+   const s2=arc(150,242,'#d23a26');await draw(s2.querySelector('path'),450).finished;
+   A(C,[{transform:'none'},{transform:'scale(.2)',opacity:0}],{duration:400,easing:'ease-in'});
+   await bead(150,242,'#c98cf2').finished;setVal(G,'+8 Mult');
+   A(s1.querySelector('path'),[{stroke:'#d23a26'},{stroke:'#ffd98a'},{stroke:'#d23a26'}],400);await w(250);setVal(P,'+8 Mult');
+  }},
+ {k:'C',n:'Literal',d:'It does what it says: a ghost of the target peels off and pins onto the copier; the eater takes bites out of its neighbour, crumbs and all.',
+  run:async(sc,w)=>{
+   const [P,G,C]=actRow(sc);cap(sc,'Rubbing Paper copies its right neighbour');await w(600);
+   const gi=G.querySelector('img').cloneNode();gi.style.cssText='position:absolute;width:44px;height:44px;image-rendering:pixelated;opacity:.6;filter:sepia(1) brightness(1.4)';
+   sc.appendChild(gi);gi.style.left='calc(50% - 22px)';gi.style.top='calc(50% - 15px)';
+   await A(gi,[{transform:'none'},{transform:'translate(-50px,-40px) rotate(-12deg) scale(1.1)',offset:.5},{transform:'translate(-74px,-38px) scale(.55)'}],{duration:800,easing:'ease-in-out'}).finished;
+   A(gi,[{opacity:.6},{opacity:1}],200);setVal(P,'= Hungry Ghost');
+   await w(800);cap(sc,'Dusk: Hungry Ghost eats its right neighbour');
+   A(G,[{transform:'none'},{transform:'translateX(10px) scale(1.08)'},{transform:'none'}],{duration:240,iterations:3,fill:'none'});
+   for(const [x,y] of [[30,-24],[18,6],[34,34]]){await w(240);const b=h('<div class="bite" style="position:absolute"></div>');C.appendChild(b);b.style.left=x+'px';b.style.top=y+'px';A(b,[{transform:'scale(0)'},{transform:'scale(1.2)'},{transform:'scale(1)'}],{duration:180,easing:POP});burst(sc,4,X3[2]+20,18,'#c9b68c',30,4)}
+   C.style.overflow='hidden';await w(200);
+   await A(C,[{transform:'none',opacity:1},{transform:'translateY(20px)',opacity:0}],400).finished;
+   setVal(G,'+8 Mult');await w(200);setVal(P,'+8 Mult');
+  }},
+];
+
+/* ---------- feature 6: lucky and iron ---------- */
+function luckyIron(sc){
+ const l=add(sc,tile(7,'knot','lucky'),-72,6),ir=add(sc,tile(3,'moon','iron'),72,6);
+ add(sc,'<div class="tag">Lucky, on the Loom</div>',-72,48);add(sc,'<div class="tag">Iron, in hand</div>',72,48);return [l,ir];
+}
+const hit=(sc,dx)=>{float(sc,'+20 Mult','mul',dx,-30,40,1100);ring(sc,dx,6,'#4cc7a0');burst(sc,8,dx,6,'#4cc7a0',50,5)};
+const ironHit=(sc,dx)=>{float(sc,'×1.5 Mult','mul',dx,-30,40,1100)};
+const LUCK=[
+ {k:'A',n:'Dice and clang',d:'Lucky rolls a little die over the tile (a 1 hits). Iron rings like a bell in your hand: a quick shudder and a grey shock ring.',
+  run:async(sc,w)=>{
+   cap(sc,'Tally');const [l,ir]=luckyIron(sc);await w(500);
+   const d=add(sc,'<div class="die">5</div>',-72,-50);
+   const roll=A(d,[{transform:'translateY(-30px) rotate(0)'},{transform:'translateY(0) rotate(540deg)'}],{duration:800,easing:'cubic-bezier(.3,1.3,.6,1)'});
+   for(let i=0;i<9&&!RM;i++){await w(85);d.textContent=1+((i*3)%5)}
+   await roll.finished;d.textContent='1';A(d,[{transform:'scale(1.4)'},{transform:'scale(1)'}],{duration:300,easing:POP});hit(sc,-72);
+   await w(700);
+   A(ir,[0,1,2,3,4,5,6,7].map(i=>({transform:`translateX(${i===7?0:(i%2?-3:3)}px)`})),{duration:400,fill:'none',easing:'linear'});
+   ring(sc,72,6,'#cfd4de');setTimeout(()=>ring(sc,72,6,'#cfd4de'),RM?0:140);ironHit(sc,72);
+  }},
+ {k:'B',n:'Reel and sheen',d:'Lucky spins a one-reel slot that lands on the clover. Iron catches a cold metal glint across its face. Glim-ish, a little casino.',
+  run:async(sc,w)=>{
+   cap(sc,'Tally');const [l,ir]=luckyIron(sc);await w(500);
+   const r=add(sc,`<div class="reel"><div>${'7☾◆●♣'.repeat(4).split('').map(c=>`<span style="${c==='♣'?'color:#2f9e5e':''}">${c}</span>`).join('')}</div></div>`,-72,-50);
+   const col=r.firstChild;
+   await A(col,[{transform:'translateY(0)'},{transform:`translateY(-${26*19-2}px)`}],{duration:1100,easing:'cubic-bezier(.2,.6,.3,1.04)'}).finished;
+   A(r,[{boxShadow:'0 0 0 0 #4cc7a0'},{boxShadow:'0 0 0 6px #4cc7a000'}],{duration:500,iterations:2});hit(sc,-72);
+   await w(700);
+   const sh=h('<div style="position:absolute;inset:-4px;background:linear-gradient(100deg,transparent 30%,#fff 48%,transparent 62%);mix-blend-mode:screen"></div>');ir.style.overflow='hidden';ir.appendChild(sh);
+   A(sh,[{transform:'translateX(-60px)'},{transform:'translateX(60px)'}],{duration:600,easing:'ease-in-out'});
+   A(ir,[{filter:'brightness(1)'},{filter:'brightness(1.3)'},{filter:'brightness(1)'}],{duration:600,fill:'none'});ironHit(sc,72);
+  }},
+ {k:'C',n:'Coin flip and hammer',d:'Lucky flips a moon coin high over the tile and it lands moon up. Iron is struck by a small hammer and throws sparks. The most physical pair.',
+  run:async(sc,w)=>{
+   cap(sc,'Tally');const [l,ir]=luckyIron(sc);await w(500);
+   const c=add(sc,'<div class="coin">☾</div>',-72,-40);
+   await A(c,[{transform:'translateY(0) rotateX(0)'},{transform:'translateY(-50px) rotateX(900deg)',offset:.5},{transform:'translateY(0) rotateX(1800deg)'}],{duration:1000,easing:'linear'}).finished;
+   A(c,[{transform:'scale(1.4)'},{transform:'scale(1)'}],{duration:300,easing:POP});hit(sc,-72);
+   await w(700);
+   const hm=add(sc,'<div class="hammer"></div>',96,-40);hm.style.transformOrigin='85% 95%';
+   await A(hm,[{transform:'rotate(50deg)'},{transform:'rotate(70deg)',offset:.5},{transform:'rotate(-28deg)'}],{duration:420,easing:'cubic-bezier(.6,0,.9,.5)'}).finished;
+   burst(sc,10,72,-16,'#ffb347',55,4);shake(sc,4,220);A(ir,[{transform:'scale(.9)'},{transform:'none'}],{duration:260,easing:POP,fill:'none'});
+   ironHit(sc,72);A(hm,[{transform:'rotate(-28deg)',opacity:1},{transform:'rotate(30deg)',opacity:0}],{duration:400,delay:200});
+  }},
+];
+
+/* ---------- feature 7: pawned, borrowed, bound ---------- */
+const pbRow=sc=>[add(sc,card('trinket/snowball','Snowball','×1.5'),X3[0],10),add(sc,card('trinket/loaded_die','Loaded Die','+6 Mult'),X3[1],10),add(sc,card('trinket/tin_crown','Tin Crown','+$2','','gold'),X3[2],10)];
+const nightCap=async(sc,w)=>{await w(900);cap(sc,'A round passes')};
+const PB=[['Pawned','#e8b04a','#1a1530'],['5 left','#7fa8ff','#06040e'],['Bound','#e5533a','#1a0a06']];
+const tickBorrow=(el,txt)=>{A(el,[{transform:'scale(1)'},{transform:'scale(.2)',opacity:0}],{duration:140,fill:'none'});setTimeout(()=>{el.textContent=txt;A(el,[{transform:'scale(1.6)'},{transform:'scale(1)'}],{duration:320,easing:POP})},RM?0:140)};
+const PAWN=[
+ {k:'D',n:'Corner chips',d:'A small coloured chip on each card corner, the same shape as the win sticker. A round passing only changes what it has to: $1 drops off Pawned, Borrowed counts down.',
+  run:async(sc,w)=>{
+   cap(sc,'Debt 3 market');pbRow(sc);await w(500);
+   const ch=PB.map(([t,bg,fg],i)=>{const c=add(sc,`<div class="tag" style="background:${bg};color:${fg};font-size:11px">${t}</div>`,X3[i]+18,-40);A(c,[{transform:'scale(0)'},{transform:'scale(1)'}],{duration:260,delay:i*120,easing:POP});return c});
+   await nightCap(sc,w);
+   float(sc,'−$1','red',X3[0],-40,36);await w(300);tickBorrow(ch[1],'4 left');
+  }},
+ {k:'E',n:'Coloured frame',d:'No new pieces: the card frame takes the deal’s colour and the line under the name says the deal. A round passing pulses the frame once.',
+  run:async(sc,w)=>{
+   cap(sc,'Debt 3 market');const cs=pbRow(sc);await w(500);
+   const vs=['Pawned $1','Borrowed 5','No sale'];
+   cs.forEach((c,i)=>{const v=c.querySelector('.val');v.style.fontSize='10px';v.textContent=vs[i];v.style.color=PB[i][1];A(c,[{borderColor:'#06040e'},{borderColor:PB[i][1]}],{duration:300,delay:i*120})});
+   await nightCap(sc,w);
+   A(cs[0],[{boxShadow:`0 0 0 0 ${PB[0][1]},0 4px 0 #06040e`},{boxShadow:`0 0 14px 2px ${PB[0][1]},0 4px 0 #06040e`},{boxShadow:`0 0 0 0 ${PB[0][1]},0 4px 0 #06040e`}],{duration:500,fill:'none'});float(sc,'−$1','red',X3[0],-40,36);
+   await w(300);const v=cs[1].querySelector('.val');A(cs[1],[{boxShadow:`0 0 14px 2px ${PB[1][1]},0 4px 0 #06040e`},{boxShadow:'0 4px 0 #06040e'}],{duration:500,fill:'none'});v.textContent='Borrowed 4';
+  }},
+ {k:'F',n:'Ribbon',d:'A ribbon across the card’s top corner, like a price tag in a shop window. Readable from across the market; a round passing just rewrites it.',
+  run:async(sc,w)=>{
+   cap(sc,'Debt 3 market');const cs=pbRow(sc);await w(500);
+   const rb=cs.map((c,i)=>{c.style.overflow='hidden';const r=h(`<div style="position:absolute;right:-26px;top:10px;width:96px;text-align:center;rotate:40deg;background:${PB[i][1]};color:${PB[i][2]};font:700 9px/14px JetBrains Mono,monospace;border-block:2px solid #06040e">${PB[i][0].toUpperCase()}</div>`);c.appendChild(r);A(r,[{opacity:0,transform:'translateX(30px)'},{opacity:1,transform:'none'}],{duration:260,delay:i*120});return r});
+   await nightCap(sc,w);
+   float(sc,'−$1','red',X3[0],-40,36);await w(300);tickBorrow(rb[1],'4 LEFT');
+  }},
+];
+
+/* ---------- feature 8: secret patterns ---------- */
+const lsLoom=sc=>loom(sc,LOSHU,{},0,8);
+async function placeLoShu(sc,w,l){const ts=[...l.children];ts.forEach((t,i)=>A(t,[{transform:'translateY(-30px)',opacity:0},{transform:'none',opacity:1}],{duration:220,delay:i*50,easing:POP}));await w(800)}
+const name=(sc,dy=-98)=>{const b=add(sc,'<div class="banner">Lo Shu<small>+40 +4 ×3</small></div>',0,dy);A(b,[{transform:'scale(2.2)',opacity:0},{transform:'scale(1)',opacity:1}],{duration:380,easing:POP});return b};
+const SEC=[
+ {k:'A',n:'Whole Loom lights',now:1,d:'What is in the game now: every tile lights at once, a hard shake, coins burst and the banner names it. Same beat as a big line, only bigger.',
+  run:async(sc,w)=>{
+   const l=lsLoom(sc);await placeLoShu(sc,w,l);
+   [...l.children].forEach(t=>t.classList.add('lit'));shake(sc,7);burst(sc,18,0,8);name(sc);
+  }},
+ {k:'B',n:'Every line adds to 15',d:'The eight lines draw in gold one after another, each landing a 15 at its end, then the name stamps on. Teaches the rule while it pays.',
+  run:async(sc,w)=>{
+   const l=lsLoom(sc);await placeLoShu(sc,w,l);
+   const s=svg(l,'');const ext=(a,b,k)=>a+(b-a)*k;
+   for(const [i,ln] of LINES.entries()){const [x1,y1]=ctr(ln[0]),[x2,y2]=ctr(ln[2]);
+    const p=document.createElementNS('http://www.w3.org/2000/svg','path');p.setAttribute('d',`M${ext(x2,x1,1.18)},${ext(y2,y1,1.18)} L${ext(x1,x2,1.18)},${ext(y1,y2,1.18)}`);p.setAttribute('stroke','#ffd98a');p.setAttribute('stroke-width','3');p.setAttribute('stroke-linecap','round');p.setAttribute('opacity','.85');s.appendChild(p);
+    draw(p,220);ln.forEach(c=>A(l.children[c],[{filter:'brightness(1.25)'},{filter:'none'}],{duration:300,fill:'none'}));
+    const [ex,ey]=[ext(x1,x2,1.34),ext(y1,y2,1.34)];const lab=add(sc,'<div class="float gold" style="font-size:12px">15</div>',ex-63,ey-72+8);A(lab,[{transform:'scale(0)'},{transform:'scale(1)'}],{duration:200,easing:POP});
+    await w(200)}
+   [...l.children].forEach(t=>t.classList.add('lit'));shake(sc,5);name(sc);
+  }},
+ {k:'C',n:'The turtle walks',d:'The Loom dims and a gold path visits 1, 2, 3 … 9 in order, tracing the old Lo Shu sigil, then the shell lights. Slow, a little ritual.',
+  run:async(sc,w)=>{
+   const l=lsLoom(sc);await placeLoShu(sc,w,l);
+   const ts=[...l.children];ts.forEach(t=>A(t,[{filter:'none'},{filter:'brightness(.45)'}],300));await w(300);
+   const order=[1,2,3,4,5,6,7,8,9].map(n=>LOSHU.indexOf(n));const pts=order.map(ctr);
+   const s=svg(l,`<path d="M${pts.map(p=>p.join(',')).join(' L')}" fill="none" stroke="#ffd98a" stroke-width="3" stroke-linejoin="round"/>`);draw(s.firstChild,1800);
+   for(const i of order){A(ts[i],[{filter:'brightness(.45)'},{filter:'brightness(1.3)'},{filter:'none'}],{duration:400});ts[i].classList.add('lit');await w(200)}
+   A(l,[{boxShadow:'inset 0 0 0 3px #a3301f,0 5px 0 #06040e'},{boxShadow:'inset 0 0 0 3px #ffd98a,0 0 30px #ffd98a,0 5px 0 #06040e'}],{duration:500,fill:'forwards'});
+   name(sc);
+  }},
+ {k:'D',n:'Constellation',d:'The tiles fall dark and become stars, joined like a constellation with the pattern’s name in italic, then turn back into tiles. Ties into the Constellation it unlocks.',
+  run:async(sc,w)=>{
+   const l=lsLoom(sc);await placeLoShu(sc,w,l);
+   const dk=h('<div style="position:absolute;inset:0;background:#05040c"></div>');sc.insertBefore(dk,sc.firstChild);A(dk,[{opacity:0},{opacity:1}],500);
+   const ts=[...l.children];ts.forEach(t=>A(t,[{opacity:1,transform:'none'},{opacity:.1,transform:'scale(.5)'}],500));A(l,[{background:'#5a1a12'},{background:'#05040c',borderColor:'#05040c',boxShadow:'none'}],500);
+   await w(500);
+   const s=svg(l,ts.map((_,i)=>{const [x,y]=ctr(i);return `<circle cx="${x}" cy="${y}" r="3.5" fill="#fff4c8"/>`}).join('')+LINES.map(([a,,b])=>{const [x1,y1]=ctr(a),[x2,y2]=ctr(b);return `<path d="M${x1},${y1} L${x2},${y2}" stroke="#ffd98a" stroke-width="1.2" opacity=".7"/>`}).join(''));
+   s.querySelectorAll('circle').forEach((c,i)=>A(c,[{opacity:0,transform:'scale(3)',transformOrigin:`${c.getAttribute('cx')}px ${c.getAttribute('cy')}px`},{opacity:1,transform:'scale(1)',transformOrigin:`${c.getAttribute('cx')}px ${c.getAttribute('cy')}px`}],{duration:300,delay:i*70}));
+   s.querySelectorAll('path').forEach((p,i)=>draw(p,400,700+i*90));
+   await w(1500);const it=add(sc,'<div style="font:italic 600 22px Fraunces,serif;color:#fff4c8;white-space:nowrap;text-shadow:0 0 12px #ffd98a">Lo Shu, the turtle</div>',0,-98);A(it,[{opacity:0,letterSpacing:'.3em'},{opacity:1,letterSpacing:'0em'}],700);
+   await w(1100);A(dk,[{opacity:1},{opacity:0}],500);ts.forEach(t=>{t.classList.add('lit');A(t,[{opacity:.1,transform:'scale(.5)'},{opacity:1,transform:'none'}],{duration:400,easing:POP})});A(s,[{opacity:1},{opacity:0}],400);
+   A(l,[{background:'#05040c'},{background:'#5a1a12'}],400);
+   await w(300);it.remove();name(sc);burst(sc,10,0,8);
+  }},
+];
+
+/* ---------- feature 9: win stickers ---------- */
+const winCard=sc=>add(sc,card('trinket/snowball','Snowball','×1.5'),0,18);
+const SV='☾︎ 5';
+const STK=[
+ {k:'A',n:'Drop-in chip',now:1,d:'What is in the game now: the ☾ chip appears beside the item name, and the win screen lists new stickers. No animation beyond a pop.',
+  run:async(sc,w)=>{
+   cap(sc,'Run won at Debt 5');const c=winCard(sc);await w(600);
+   const s=add(sc,`<div class="sticker" style="border-radius:4px;width:auto;height:auto;padding:1px 5px">${SV}</div>`,30,-36);A(s,[{transform:'scale(0)'},{transform:'scale(1)'}],{duration:260,easing:POP});
+  }},
+ {k:'B',n:'Rubber stamp',d:'A stamp comes down hard on the card corner, a jolt, and lifts away leaving the ☾ 5 in ink. Matches the market’s receipts and the debt ledger.',
+  run:async(sc,w)=>{
+   cap(sc,'Run won at Debt 5');const c=winCard(sc);await w(600);
+   const st=add(sc,'<div class="stamper"></div>',30,-60);
+   await A(st,[{transform:'translateY(-120px)'},{transform:'translateY(-30px)',offset:.6},{transform:'translateY(0)'}],{duration:420,easing:'cubic-bezier(.6,0,.9,.4)'}).finished;
+   shake(sc,5,220);A(c,[{transform:'scale(.96)'},{transform:'none'}],{duration:240,fill:'none'});
+   const ink=add(sc,`<div class="stamp" style="color:#e5533a;font-size:13px;padding:1px 5px;background:#2b2450">${SV}</div>`,30,-30);ink.style.rotate='-10deg';A(ink,[{opacity:0},{opacity:1}],80);
+   await w(200);A(st,[{transform:'none'},{transform:'translateY(-140px)',opacity:0}],{duration:400,easing:'ease-in'});
+  }},
+ {k:'C',n:'Peel-on sticker',d:'A round moon sticker swoops in with a curled corner, slaps on, flattens, and catches a glint. Playful, collectible.',
+  run:async(sc,w)=>{
+   cap(sc,'Run won at Debt 5');const c=winCard(sc);await w(600);
+   const s=add(sc,`<div class="sticker">${SV}</div>`,32,-32);
+   await A(s,[{transform:'translate(90px,-80px) rotate(80deg) scale(1.6)',opacity:0},{transform:'translate(0,0) rotate(-14deg) scale(1.15)',opacity:1,offset:.7},{transform:'rotate(-14deg) scale(1)'}],{duration:620,easing:'ease-out'}).finished;
+   s.style.overflow='hidden';const g=h('<div style="position:absolute;inset:0;background:linear-gradient(110deg,transparent 35%,#fff 50%,transparent 65%)"></div>');s.appendChild(g);A(g,[{transform:'translateX(-40px)'},{transform:'translateX(40px)'}],{duration:500,delay:100});
+   burst(sc,6,32,-32,'#fff7da',36,4);
+  }},
+ {k:'D',n:'Wax seal',d:'A drop of red wax lands on the corner and a seal presses the ☾ 5 into it. Weightier; suits Debt 7 and 8 wins in gold wax.',
+  run:async(sc,w)=>{
+   cap(sc,'Run won at Debt 5');const c=winCard(sc);await w(600);
+   const d=add(sc,'<div style="width:16px;height:20px;border-radius:50% 50% 50% 50%/60% 60% 40% 40%;background:#c0392b;border:2px solid #06040e"></div>',30,-34);
+   await A(d,[{transform:'translateY(-90px)'},{transform:'translateY(0)'}],{duration:360,easing:'cubic-bezier(.6,0,.9,.4)'}).finished;d.remove();
+   const se=add(sc,`<div class="seal" style="color:transparent">${SV}</div>`,30,-34);A(se,[{transform:'scale(.4,.3)'},{transform:'scale(1.1,.9)'},{transform:'scale(1)'}],{duration:300,easing:POP});
+   const pr=add(sc,'<div style="width:36px;height:46px;background:#8a5a32;border:2px solid #06040e;border-radius:6px 6px 14px 14px"></div>',30,-62);
+   await A(pr,[{transform:'translateY(-80px)'},{transform:'translateY(0)'}],{duration:400,easing:'cubic-bezier(.6,0,.9,.4)'}).finished;
+   shake(sc,3,200);await w(260);A(pr,[{transform:'none'},{transform:'translateY(-90px)',opacity:0}],{duration:400});se.style.color='#ffd0c4';A(se,[{filter:'brightness(1.4)'},{filter:'none'}],500);
+  }},
+];
+
+const FEATS=[
+ {id:'engines',n:'Engines that compound',w:'The tick when a ×Mult trinket grows. Seen many times a run, so it must be quick and must not hide the Tally.',o:ENG},
+ {id:'evolve',n:'Evolutions',w:'Two items fuse at dawn. Rare, so it can take a second or two and be loud.',o:EVO},
+ {id:'chase',n:'A number worth posting',w:'The moment a Tally becomes a thing to keep: the card, the record, the post.',o:POST},
+ {id:'rooted',n:'Tiles that stay',w:'A Rooted tile holding its cell while the rest of the Loom clears, and the +10 Chips it builds each Tally.',o:ROOT},
+ {id:'verbs',n:'Trinkets that act',w:'Trinkets that copy, eat, decay or grow in value. Shown with the copy and eat pair; decay and sell growth would use the same language.',o:ACT},
+ {id:'tiles',n:'Lucky and Iron tiles',w:'A Lucky tile rolling its 1 in 5, and an Iron tile paying ×1.5 from your hand. Each option pairs one of each.',o:LUCK},
+ {id:'stickers',n:'Pawned, Borrowed, Bound',w:'Debt 3+ market items that carry a deal: Pawned pays $1 a round, Borrowed crumbles after five rounds, Bound can never be sold. Round two: simpler takes, after A to C were all too busy.',o:PAWN},
+ {id:'secret',n:'Secret Loom patterns',w:'The reveal when the whole Loom makes a Lo Shu, Tapestry or Full Echo. Rare and worth a screenshot.',o:SEC},
+ {id:'gold',n:'Win stickers on every item',w:'The ☾ Debt sticker landing on an item after a win.',o:STK},
+];
+
+const KEY='dttm-yes-anim-1';
+let ST={};try{ST=JSON.parse(localStorage.getItem(KEY)||'{}')}catch(e){}
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(ST))}catch(e){}};
+const main=document.getElementById('main'),nav=document.getElementById('nav');
+const RUNNERS=new Map();
+FEATS.forEach((f,fi)=>{
+ nav.insertAdjacentHTML('beforeend',`<a href="#${f.id}" data-f="${f.id}">${fi+1}. ${f.n}</a>`);
+ const sec=h(`<section class="band feat${fi%2?' alt':''}" id="${f.id}"><div class="wrap"><h2><span class="k">${fi+1}</span>${f.n}</h2><p class="muted">${f.w}</p><div class="opts"></div><label class="notes"><span>Notes on ${f.n}</span><textarea data-f="${f.id}" placeholder="Optional: mix two, change timing, a sound…"></textarea></label></div></section>`);
+ main.appendChild(sec);
+ const opts=sec.querySelector('.opts');
+ f.o.forEach(o=>{
+  const el=h(`<article class="opt n"><div class="oh"><b>${o.k}</b><h3>${o.n}</h3>${o.now?'<span class="now">in game now</span>':''}</div><div class="stage" role="img" aria-label="${o.n}: ${o.d.replace(/"/g,'')}"></div><p class="od">${o.d}</p><div class="ob"><button class="btn" type="button" data-play>Replay</button><button class="btn" type="button" data-pick aria-pressed="false">Pick ${o.k}</button></div></article>`);
+  opts.appendChild(el);
+  const stage=el.querySelector('.stage');
+  const play=async()=>{const id=(stage._run||0)+1;stage._run=id;stage.getAnimations({subtree:true}).forEach(a=>a.cancel());stage.innerHTML='<div class="sc"></div>';const sc=stage.firstChild;
+   const w=ms=>new Promise(r=>setTimeout(r,RM?0:ms)).then(()=>{if(stage._run!==id)throw 0});
+   try{await o.run(sc,w)}catch(e){if(e!==0&&!(e&&e.name==='AbortError'))console.error(e)}};
+  RUNNERS.set(stage,play);
+  el.querySelector('[data-play]').addEventListener('click',play);
+  el.querySelector('[data-pick]').addEventListener('click',()=>{ST[f.id]=ST[f.id]||{};ST[f.id].pick=ST[f.id].pick===o.k?null:o.k;save();sync()});
+  el.dataset.f=f.id;el.dataset.k=o.k;
+ });
+ const ta=sec.querySelector('textarea');ta.value=(ST[f.id]||{}).notes||'';
+ ta.addEventListener('input',()=>{ST[f.id]=ST[f.id]||{};ST[f.id].notes=ta.value;save()});
+});
+function sync(){
+ document.querySelectorAll('.opt').forEach(el=>{const on=(ST[el.dataset.f]||{}).pick===el.dataset.k;el.classList.toggle('picked',on);el.querySelector('[data-pick]').setAttribute('aria-pressed',on)});
+ nav.querySelectorAll('a').forEach(a=>a.classList.toggle('done',!!(ST[a.dataset.f]||{}).pick));
+}
+sync();
+const io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting&&!e.target._seen){e.target._seen=1;RUNNERS.get(e.target)()}}),{threshold:.45});
+RUNNERS.forEach((_,s)=>io.observe(s));
+const out=document.getElementById('out');
+document.getElementById('copy').addEventListener('click',async()=>{
+ const lines=['Animations for the yeses, my picks'];
+ FEATS.forEach((f,i)=>{const s=ST[f.id]||{};const o=f.o.find(x=>x.k===s.pick);lines.push(`${i+1}. ${f.n}: ${o?o.k+' '+o.n:'no pick'}${s.notes?' (notes: '+s.notes.trim()+')':''}`)});
+ const txt=lines.join('\n');
+ try{await navigator.clipboard.writeText(txt);out.textContent='Copied. Paste it into the chat.'}catch(e){out.textContent='Copy was blocked here: select and copy this instead. '+lines.join(' · ')}
+});
+document.getElementById('clear').addEventListener('click',()=>{ST={};save();document.querySelectorAll('textarea').forEach(t=>t.value='');sync();out.textContent='Cleared.'});
+</script>
+</body>
+</html>
