@@ -129,6 +129,8 @@ export function newRun(opts: NewRunOptions | string): RunState {
     seedText: o.seedText,
     daily: o.daily,
     challenge: ch?.id,
+    ...(ch?.noGlim ? { noGlim: true } : {}),
+    ...(ch?.mustBet ? { mustBet: true } : {}),
     rng: makeRng(seedFromString(o.seedText)),
     satchelId: satchel.id,
     debt,

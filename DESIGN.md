@@ -92,7 +92,7 @@ bets on a round, **One and Done**, **Cold Hands** and **Over the Line** (offered
 (offered during the round), **Top That** (offered after a big Tally that leaves the round unpaid) and **Let It Ride**
 (offered on the Tally that pays the round); two stake wagers, **Spirit's Due** and **Trade Up**, that put up an item instead of money; **Second Wind**, posted the same way but a Tally
 bought on credit rather than a bet (offered on the last Tally when it leaves the round unpaid); and the **Toss** before
-the Collector. Settings › Game › Glim's wagers turns all of Glim's offers off. The design is the "Wagers: how it all works" canvas (see `docs/artifacts.md`).
+the Collector. Settings › Game › Glim's wagers turns all of Glim's offers off, the Closed Book challenge keeps him away for a whole run, and the On the Hook challenge brings him every Night and makes every offer binding. The design is the "Wagers: how it all works" canvas (see `docs/artifacts.md`).
 
 
 He is drawn as a gambler on tilt: he sets the Moon's odds and bets his wages back to her every night. A cracked green
@@ -355,7 +355,11 @@ and 38% of the time, and run wins do not move (32% → 32%, 9% → 8%, 1% → 2%
 Picked from the "Wager items" board and resized for the rarer wagers. They unlock together, once, the first time the
 player wins one of Glim's wagers (Collection › Unlocks lists them as "Wager items · Glim's kit"; the Daily keeps them
 locked, like every unlock). A run offers them only while Glim's offers are on: never with Glim's wagers off in
-Settings, in a tutorial or in a practice fight (`src/game/kit.ts`). The rest of the market is untouched.
+Settings (unless the run is On the Hook, which brings Glim whatever Settings say), in the Closed Book challenge, in a
+tutorial or in a practice fight (`glimAway` in `src/game/kit.ts`). The rest
+of the market is untouched. These nine are the only items that need Glim: every other item works the same without
+him, including the ones with a gambler's look (Coin Toss, Dice Boy, Ghost Gambler, Gambler's Pouch), which roll the
+run's own dice.
 
 - **Notched Stick** (trinket, uncommon, $6): gains +6 Mult for good for every one of Glim's wagers you win. (The board's
   +2 was sized for a bettor winning eight wagers a run; with Glim on half the Nights it is one or two.)
@@ -374,7 +378,7 @@ Settings, in a tutorial or in a practice fight (`src/game/kit.ts`). The rest of 
   with nothing riding the button reads "No wager riding".
 - **Bookie's Whistle** (Fortune, Omen): Glim owes an extra visit (`owe`, as for a wager whose moment never came), made
   on the next Night he was not already coming, so it never lands on a Night he was coming anyway and never gives away
-  which Nights those are. Two owed at most; blocked with Glim's wagers off.
+  which Nights those are. Two owed at most; blocked with Glim's wagers off, unless the run is On the Hook.
 - **Glim's Book, then Glim's Favour** (Charter pair, $10 then $12): the Book brings Glim every Night from Night 2, on
   the round the seed already names, so a player who wants wagers opts into them; the Favour doubles what a won wager
   pays. They replace the board's "+$2 a win" and "a lost bet costs $1": with rare wagers, the Book's job is to make them
@@ -440,9 +444,11 @@ debt; taken in every round there, it lifted Debt 1 run wins from 31% to 56-63%. 
 
 #### The Toss
 Rules in `src/game/toss.ts`, screen in `src/ui/toss.ts`. On about one Night in four, at most twice a run, and
-never on Night 1 or the last Night (nor in tutorials, practice fights, Endless or the Reckoning), Glim waits in the Night
+never on Night 1 or the last Night (nor in tutorials, practice fights, Endless, the Reckoning or Closed Book), Glim waits in the Night
 Market before the Collector with a two-sided coin: heads is the Moon, tails is Glim. One flip at even odds: heads waives
 tonight's tithe, tails doubles it. "Not tonight" turns it down. The offer shows tonight's tithe both ways and the purse.
+In the On the Hook challenge there is no "Not tonight" (a dashed "On the Hook" note sits in its place, and Esc does
+nothing): the coin must be flipped, and the Toss comes even with Glim's wagers off in Settings.
 
 - Whether Glim turns up and how the coin lands both come from the seed, each on its own stream: a Toss never changes the
   shop, the bag or the Collector, and reloading never changes the coin. The tithe changes in `titheFor()`, so every
@@ -711,12 +717,47 @@ Challenges are fixed-rule runs, like Balatro's challenge decks. Each one bends o
 | Penny Pincher | start with $0; no interest; rounds pay $1 more | Plain |
 | Glass Loom | every starting tile, and every market tile, is Glass; Glass shatters 1 in 5 instead of 1 in 4; debts 30% heavier | Plain |
 | Fortune's Fool | +2 Fortune slots, start with 2 Fortunes and gain one every Night; hand size −1; debts 25% heavier | Plain |
+| Closed Book | Glim never turns up: no wagers and no Toss, whatever Settings say; none of Glim's kit is offered (its trinkets, Spirit Tile, Fortunes and the Glim's Book and Glim's Favour Charters) | Plain |
+| On the Hook | start with the Glim's Book Charter, so Glim posts a wager every Night from Night 2; every wager he posts must be taken; every Toss must be flipped; Glim comes, and his kit is offered, whatever Settings say | Plain |
+
+Closed Book takes away what Glim gives: the extra pay from won wagers, the chance of a waived tithe and the nine kit
+items. It takes away what he costs too (lost stakes, a doubled tithe), so its debts are the plain run's. The run
+carries it as `noGlim`, set when the run starts, so turning Glim's wagers back on in Settings mid-run changes nothing
+(the Settings row says so in a Closed Book run). The Challenges screen shows its cards in four columns on the stage, so
+all eight fit without scrolling (`viewports.e2e.ts` checks that no card runs past the bottom of the screen).
+
+By the bot it is the easiest challenge: as hard as a plain run, and no harder. `challenge-probe.ts` (60 runs) gives
+Closed Book 35% against the plain run's 30%, which is seed noise: on the same 120 seeds it plays exactly like a plain
+Debt 1 run with Glim's wagers off (34% wins, 20.2 rounds cleared of 24, no wager offered even to a bot that would take
+every one). On `hook-probe.ts`'s 400 seeds a bot that takes every wager Glim offers wins 28% against 34% with no Glim.
+What Closed Book takes from a player is the wagers a good bettor picks and the kit, not difficulty the bot can measure.
+
+On the Hook is Closed Book's opposite: Glim's offers stop being offers. The run starts with the Glim's Book Charter (so
+Glim posts every Night from Night 2, and the Charter Office can offer Glim's Favour), carries `mustBet`, and while a
+wager is up `mustTake()` refuses Pass: the wager window shows a dashed "On the Hook" note where Pass would be, and Esc
+does nothing. The Toss loses "Not tonight" the same way. Two answers stay the player's: Over the Line's ask on a paid
+round ("Keep going" or "Stop here"), since that wager was already taken, and every choice of tiles. Second Wind is
+taken too, but passing it would lose the run on the spot, so the rule only helps there; the ones that bite are Let It
+Ride (the round's pay rides on the next Tally), Spirit's Due and Trade Up (an item is staked whether the player likes
+the odds or not), and a Toss that doubles a tithe the purse cannot cover. Like Closed Book, Settings cannot undo it:
+Glim comes, and his kit is offered, with Glim's wagers off. The Glim's Book it starts with is given, not offered, so a
+profile that has not unlocked Glim's kit still gets it (Glim's Favour stays locked there).
+
+By the bot (`scripts/hook-probe.ts`, the same 400 seeds at Debt 1, with v0.15.1's Glim Nights): no Glim wins 34% (20.4
+rounds cleared of 24); taking every wager Glim offers, 28% (19.1 rounds, 4.4 wagers a run, 46% of them won); On the
+Hook, 26% (18.5 rounds, 5.6 wagers a run, 47% won, about one Toss, 7% of runs lost to the tithe). On the first 120 of
+those seeds On the Hook plays exactly like a bot holding Glim's Book that takes every wager and flips every Toss, so the
+challenge forces nothing beyond that. It sits below a plain run and above the hardest challenges (Glass Loom 17%,
+Ashless and Spirits Only 18%, Penny Pincher 23% by `challenge-probe.ts`), so its debts are the plain run's;
+`challenge-probe.ts` (60 runs, its own seeds) gives it 30% against the plain run's 30%. These seeds and bet-probe's
+(above) disagree on whether taking every wager helps the bot at all, by about as much as the effect, so read the 28%
+against 34% as "taking everything is no free money", not as a measured cost.
 
 `scripts/challenge-probe.ts` compares the bot's win rate on each challenge with a plain Debt 1 run. The aim is that each challenge is about as hard as a plain run or a little harder, while feeling different.
 
 ## Achievements (v0.7)
 
-41 achievements: 37 in five groups, plus four secret ones for beating the Moon (see [The Reckoning](#the-reckoning-v010)). The five groups: **Progress** (first Tally, surviving Nights, wins on Debt 3, 6 and 8, Endless, 5 satchels, 7 Daily Moons, all Training lessons, a Challenge win, all six Challenges, skipping 3 rounds in a run), **Scoring** (10k / 100k / 1M Tallies, all 8 lines, Echoes, Overpaid, paying a Collector on the first or last Tally), **Building** (5 spirits, a legendary, level 3 spirits, full trinket rack, level 5 patterns, 10 Fortunes, all 4 seals, $50, 5 Charters, small and large bags), **Collectors** (meet every Collector, beat all three finales) and **Collection** (see every Spirit Tile). They are checked after every Tally and at run end, stored in the profile, and shown in the Collection's Achievements tab. Each maps one-to-one to a future Steam achievement.
+41 achievements: 37 in five groups, plus four secret ones for beating the Moon (see [The Reckoning](#the-reckoning-v010)). The five groups: **Progress** (first Tally, surviving Nights, wins on Debt 3, 6 and 8, Endless, 5 satchels, 7 Daily Moons, all Training lessons, a Challenge win, every Challenge, skipping 3 rounds in a run), **Scoring** (10k / 100k / 1M Tallies, all 8 lines, Echoes, Overpaid, paying a Collector on the first or last Tally), **Building** (5 spirits, a legendary, level 3 spirits, full trinket rack, level 5 patterns, 10 Fortunes, all 4 seals, $50, 5 Charters, small and large bags), **Collectors** (meet every Collector, beat all three finales) and **Collection** (see every Spirit Tile). They are checked after every Tally and at run end, stored in the profile, and shown in the Collection's Achievements tab. Each maps one-to-one to a future Steam achievement.
 
 ## The Moon ledger (v0.7)
 

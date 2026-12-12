@@ -1699,17 +1699,18 @@ body:has(#app .overlay) #toast-root { visibility: hidden; }
 .mkt-shelf:has(.ware-pop), .mkt-lower:has(.ware-pop), .mkt-main > :has(.ware-pop) { z-index: 40; }
 
 /* ---- Challenges screen */
-.challenges .challenge { align-items: flex-start; }
-.challenge .ch-glyph { font-size: 1.8rem; width: 48px; height: 48px; display: grid; place-items: center; border-radius: 12px; background: #0003; border: 1px solid var(--line); flex: none; }
-.challenge .ch-body { flex: 1; min-width: 0; }
+/* Each card: a header row (icon, name, Play), then the blurb, the rules and the satchel at the card's full width. */
+.lessons.challenges { display: grid; grid-template-columns: repeat(auto-fill, minmax(320px, 1fr)); gap: 12px; list-style: none; padding: 0; }
+.lesson.challenge { display: flex; flex-direction: column; align-items: stretch; gap: 6px; }
+.challenge .ch-head { display: flex; align-items: center; gap: 10px; }
+.challenge .ch-head b { flex: 1; min-width: 0; line-height: 1.15; }
+.challenge .ch-head .btn { flex: none; }
+.challenge .ch-glyph { font-size: 1.5rem; width: 44px; height: 44px; display: grid; place-items: center; border-radius: 12px; background: #0003; border: 1px solid var(--line); flex: none; }
+.challenge .ch-body { min-width: 0; }
 .challenge .ch-body ul { margin: 6px 0; padding-left: 18px; font-size: 0.88rem; color: var(--muted); }
 .challenge.won .ch-glyph { border-color: var(--gold); color: var(--gold2); }
-.ch-won { font-size: 0.75rem; color: var(--gold2); font-family: var(--mono); }
-.lessons.challenges { display: grid; grid-template-columns: repeat(auto-fill, minmax(320px, 1fr)); gap: 12px; list-style: none; padding: 0; }
-.lesson.challenge { grid-template-columns: 44px 1fr; align-items: start; }
-.lesson.challenge .ch-glyph { width: 44px; height: 44px; font-size: 1.5rem; }
-.lesson.challenge .btn { grid-column: 1 / -1; justify-self: end; }
-.lesson.challenge .ch-body p { margin: 2px 0 4px; }
+.ch-won { font-size: 0.75rem; color: var(--gold2); font-family: var(--mono); white-space: nowrap; }
+.lesson.challenge .ch-body p { margin: 0 0 4px; }
 
 /* ---- Market look (visuals session). Live pixel-swirl background (src/ui/swirl.ts), cream picture
    windows for everyday wares (common/uncommon trinkets and Spirits), pixel-art icons with a soft shadow. */
@@ -2159,9 +2160,9 @@ html.staged .training-screen, html.staged .setup-screen { overflow: hidden; }
 .quick-ref-sheet .ref { margin-top: 0; }
 .quick-ref-sheet .ref-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); }
 @media (max-width: 760px) { .quick-ref-sheet .ref-grid { grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); } }
-/* Challenges on the stage: three columns, all six on one screen. */
+/* Challenges on the stage: four columns, all seven on one screen. */
 html.staged .challenges-screen { overflow: hidden; }
-html.staged .lessons.challenges { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; }
+html.staged .lessons.challenges { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; }
 .won-v2 .st-rows .short dd { color: var(--chips); }
 /* End of a run on the stage, continued: unlocks as one row of chips, the Daily Moon as one line, a tighter sent-home card. */
 html.staged .screen.end .unlocks { flex-direction: row; flex-wrap: nowrap; gap: 10px; padding: 6px 10px; margin-top: 8px; }
@@ -2213,10 +2214,12 @@ html.stage-small .lost-hero .lost-moon { width: 64px; height: 64px; }
 html.stage-small .lost-bubble { min-height: 56px; padding: 6px 14px; }
 html.stage-small .lost-board { margin-top: 8px; }
 html.stage-small .screen.end .sheet { padding-top: 12px; padding-bottom: 12px; }
-html.staged .lesson.challenge { position: relative; padding: 10px 12px 50px; gap: 10px; }
+html.staged .lesson.challenge { padding: 10px 12px; gap: 6px; }
+html.staged .lesson.challenge .ch-head { gap: 8px; }
+html.staged .lesson.challenge .ch-glyph { width: 36px; height: 36px; font-size: 1.2rem; border-radius: 10px; }
 html.staged .lesson.challenge .ch-body p { font-size: 0.84rem; }
 html.staged .challenge .ch-body ul { font-size: 0.8rem; margin: 4px 0; padding-left: 16px; }
-html.staged .lesson.challenge .btn { position: absolute; right: 10px; bottom: 10px; padding: 6px 16px; }
+html.staged .lesson.challenge .btn { padding: 5px 14px; }
 html.staged .lesson.challenge small { display: block; }
 html.stage-small .challenges-screen .training > .sub { display: none; }
 html.stage-small .challenge .ch-body ul li { line-height: 1.3; }
@@ -2962,6 +2965,9 @@ html[data-motion="full"] .wager button.wg-por.more { animation: wg-nudge 1.6s ea
 .wager .wg-btns { display: flex; gap: 12px; }
 .wager .wg-btns .btn { flex: 1; display: flex; align-items: center; justify-content: center; gap: 10px; white-space: nowrap; }
 .wager .wg-btns .btn.primary { flex: 1.5; }
+/* On the Hook: where Pass (or "Not tonight") would be, a note that there is no saying no. */
+.wg-hooked, .ts-hooked { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; font-family: var(--mono); font-weight: 700; font-size: 0.8rem; letter-spacing: 0.04em; color: var(--gold2); text-transform: uppercase; border: 2px dashed #e8b04a66; padding: 4px 10px; line-height: 1.2; }
+.wg-hooked small, .ts-hooked small { font-family: var(--display); font-weight: 400; font-size: 0.72rem; letter-spacing: 0; text-transform: none; color: var(--muted); }
 .wager .btn kbd { font-family: var(--mono); font-size: 0.7rem; font-weight: 500; border: 1px solid currentColor; padding: 1px 5px; opacity: 0.75; line-height: 1.3; }
 /* 1C·B: the box rises from the hand (350ms) and settles (120ms); an answer sinks it back (270ms). */
 .wager.wg-rise { animation: wg-rise calc(var(--k, 1) * 470ms) linear var(--el, 0ms) both; }

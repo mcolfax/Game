@@ -1451,7 +1451,7 @@
    "kind": "challenge",
    "id": "spirits_only",
    "name": "Spirits Only",
-   "subject": "a glowing ghostly white spirit wisp with a small game tile inside it"
+   "subject": "a square ivory game tile with a glowing white ghost spirit rising out of it in a curl of pale blue flame"
   },
   {
    "kind": "challenge",
@@ -1476,6 +1476,18 @@
    "id": "fortunes_fool",
    "name": "Fortune's Fool",
    "subject": "a jester's hat with bells, with three paper fortune talismans tucked into it"
+  },
+  {
+   "kind": "challenge",
+   "id": "closed_book",
+   "name": "Closed Book",
+   "subject": "a closed red ledger book with a gold crescent moon on its cover and a leather strap across it locked with a brass padlock"
+  },
+  {
+   "kind": "challenge",
+   "id": "on_the_hook",
+   "name": "On the Hook",
+   "subject": "a steel fishing hook with a gold coin caught on its point and a paper betting slip dangling from the line"
   },
   {
    "kind": "achievement",
