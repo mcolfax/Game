@@ -30,11 +30,17 @@ let baseFont = 16;
 let shrinks: Record<string, number> = {};
 let fitKey = '';
 const screenKind = (): string => {
+  // Each payout counts as a screen of its own: a long receipt steps its text down without shrinking the board, and
+  // without leaving every later receipt small.
+  const pay = document.querySelector<HTMLElement>(PAYOUT);
+  if (pay) return `payout:${pay.dataset.key ?? ''}`;
   const el = document.querySelector('#app > .screen');
   return el ? (['play', 'shop', 'title', 'end', 'menu-screen'].find((k) => el.classList.contains(k)) ?? 'other') : 'none';
 };
 const SHRINK_STEP = 0.03;
 const SHRINK_MIN = 0.85;
+/** The payout sheet (ui/views-game.ts rewardOverlay). Its receipt has a line per Trinket and Spirit that paid. */
+const PAYOUT = '#app .overlay > .sheet.reward';
 
 /**
  * Pixel-crisp scaling. A fractional scale (say 1.25) smears every 1px and 2px line of the pixel art and the panel
@@ -148,7 +154,9 @@ export function fitText(): void {
   let shrink = shrinks[kind] ?? 1;
   const size = `${(baseFont * shrink).toFixed(2)}px`;
   if (root.style.fontSize !== size) root.style.fontSize = size; // a different screen than last time: its own size
-  const over = () => Array.from(document.querySelectorAll<HTMLElement>(NO_SCROLL)).some((el) => el.scrollHeight > el.clientHeight + 1);
+  // While the payout is open only its sheet is measured: the board behind it is not on show.
+  const sel = kind.startsWith('payout:') ? PAYOUT : NO_SCROLL;
+  const over = () => Array.from(document.querySelectorAll<HTMLElement>(sel)).some((el) => el.scrollHeight > el.clientHeight + 1);
   while (shrink > SHRINK_MIN && over()) {
     shrink = Math.max(SHRINK_MIN, shrink - SHRINK_STEP);
     root.style.fontSize = `${(baseFont * shrink).toFixed(2)}px`;
