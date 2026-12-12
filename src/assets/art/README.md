@@ -16,7 +16,7 @@ Images here replace an item's symbol in the game. One file per item, named by it
     art/glim/<mood>.webp              Glim, the Moon's bookie: open, wry, sour, glad
     art/coin/heads.png, tails.png     Glim's Toss coin (drawn by art/tools/coin_art.py)
     art/challenge/closed_book.webp    drawn in code by art/tools/closed_book_art.py (Recraft was out of credits)
-    art/challenge/on_the_hook.webp    drawn in code by art/tools/on_the_hook_art.py (bolder at card size than Recraft's)
+    art/challenge/on_the_hook.webp    Recraft, the first of three takes (picked over a bolder hook drawn in code)
 
 Style (v0.9.29): pixel art, dark pixel outline, soft cel shading, warm limited palette. The generator prompt is the
 `style` field in `art/market/manifest.json`. Booster packs are the one set that is still chunkier than the rest.
