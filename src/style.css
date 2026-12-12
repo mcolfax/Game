@@ -812,7 +812,12 @@ html.staged .sheet.help { width: min(920px, 92%); }
   background-image: linear-gradient(115deg, color-mix(in srgb, var(--legendary) 50%, transparent), #7aa2ff80, #6effc380, #ffe27a80, color-mix(in srgb, var(--legendary) 50%, transparent)); mix-blend-mode: color; opacity: 0.55;
 }
 .tile.ed-lacquer, .trinket.ed-lacquer { box-shadow: 0 4px 0 #8c2a1b, 0 6px 0 #4a120a, 0 10px 14px #0009, inset 0 0 0 2px #e5533a, inset 0 -18px 24px -14px #e5533a88; }
-.tile.ed-eclipse, .trinket.ed-eclipse { filter: invert(0.88) hue-rotate(180deg); box-shadow: 0 0 0 2px #b38cff, 0 0 18px #8a5cff; }
+.tile.ed-eclipse { filter: invert(0.88) hue-rotate(180deg); box-shadow: 0 0 0 2px #b38cff, 0 0 18px #8a5cff; }
+/* Eclipse trinket: the slot stays dark (inverting the whole slot turned it pale, and it read as selected). A deep-violet
+   night inside the violet rim the Eclipse tile wears, with only the art drawn in negative. The rim comes through the
+   slots' pixel outline (--ol, in the chrome block below), whose box-shadow wins over this one. */
+.trinket.ed-eclipse { --ol: #b38cff; background: radial-gradient(circle at 50% 42%, #3a2668, #1a1033 70%); }
+.trinket.ed-eclipse .tg { filter: invert(0.88) hue-rotate(180deg) drop-shadow(0 0 5px #b38cffaa); }
 .tile.ed-eclipse .sg, .tile.ed-eclipse .glyph { filter: none; }
 @keyframes sheen { from { background-position: 200% 0; } to { background-position: -100% 0; } }
 /* Editions and Glass as living shaders on the tile (design: "Tally effects, round 3"). They sit in ::after (editions) and ::before

@@ -1,0 +1,135 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Eclipse trinket: before and after</title>
+<meta name="claude:search" content="A before-and-after board for how an Eclipse-edition trinket looks in the trinket rack of a pixel-art roguelike. Real game screenshots of the live build, where the whole slot is inverted and turns pale like a selected slot, and of a branch that keeps the slot dark with a violet rim and only the art in negative. Switch between the market strip, an opened trinket and every edition side by side. Dark indigo, gold and violet.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,600;9..144,800&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: the game's own pitch board: plain, exact, short.
+   IDEA: a proof sheet: the same rack from the live build and the branch, under one switch.
+   PICTURE: real screenshots, live above branch, the branch framed in violet as the candidate.
+   COLOUR: the game's tokens: indigo ground, gold ink for headings, the Eclipse violet for the candidate.
+   TYPE: Fraunces for words, JetBrains Mono for names and figures, as in the game.
+   LAYOUT: title, finding and scene switch; the shots; what changes; the choice. One column under 900px. */
+:root{color-scheme:dark;--bg:#0e0c1d;--bg2:#17142c;--panel:#1f1a39;--line:#3b3466;--ink:#efe6d2;--muted:#a9a2c6;--gold:#e8b04a;--gold2:#ffd98a;--k:#06040e;--vio:#b38cff;--vio2:#8a5cff;--bad:#ff8a6e;--good:#7be0b0}
+:root[data-theme=light],:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{background:var(--bg)}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Fraunces,Georgia,serif;overflow-x:clip}
+.band{padding:clamp(24px,4vw,44px) max(4vw,16px)}
+.wrap{max-width:1240px;margin:0 auto}
+h1{font-size:clamp(32px,5vw,48px);line-height:1.05;margin:0 0 12px;font-weight:800;letter-spacing:-.01em;text-wrap:balance}
+h2{font-size:clamp(23px,3vw,30px);line-height:1.1;margin:0 0 14px}
+h3{font-size:19px;line-height:1.2;margin:0}
+p{margin:0 0 10px}
+.lede{font-size:18px;max-width:70ch}
+.muted{color:var(--muted)}
+.mono{font-family:'JetBrains Mono',ui-monospace,monospace}
+header.band{background:linear-gradient(#0b0a1f,#141238 70%,var(--bg));border-bottom:2px solid var(--line)}
+.seg{display:flex;flex-wrap:wrap;gap:8px;margin-top:18px}
+.seg button{font:600 15px/1 Fraunces,Georgia,serif;color:var(--ink);background:var(--panel);border:2px solid var(--line);border-radius:10px;padding:12px 16px;min-height:44px;cursor:pointer}
+.seg button:hover{border-color:var(--muted)}
+.seg button[aria-pressed=true]{background:var(--gold);color:var(--k);border-color:var(--gold2)}
+.seg button:focus-visible{outline:3px solid var(--gold2);outline-offset:2px}
+.shots{display:grid;grid-template-columns:minmax(0,1fr);gap:clamp(12px,2vw,24px);align-items:start}
+.shots.side{grid-template-columns:repeat(2,minmax(0,1fr))}
+.shot{margin:0;background:var(--bg2);border:2px solid var(--line);border-radius:14px;padding:14px;display:flex;flex-direction:column;gap:10px}
+.shot.pick{border-color:var(--vio);box-shadow:0 0 0 2px #8a5cff33,0 0 24px #8a5cff22}
+.shot .head{display:flex;justify-content:space-between;align-items:baseline;gap:8px;flex-wrap:wrap}
+.shot .ver{font-size:13px;color:var(--muted)}
+.facts{display:flex;flex-wrap:wrap;gap:6px}
+.fact{font:500 13px/1 'JetBrains Mono',ui-monospace,monospace;padding:6px 8px;border-radius:6px;background:var(--panel);color:var(--ink);white-space:nowrap}
+.fact.yes{background:#1d3a32;color:var(--good)}
+.fact.no{background:#3d1f1d;color:var(--bad)}
+.frame{background:#090716;border-radius:10px;overflow:hidden;display:grid;place-items:start center}
+.frame img{display:block;width:100%;height:auto}
+.cap{font-size:14px;color:var(--muted);margin:0}
+.grid2{display:grid;grid-template-columns:minmax(0,3fr) minmax(0,2fr);gap:clamp(18px,3vw,40px);align-items:start}
+ol.changes{margin:0;padding-left:1.3em;display:grid;gap:10px}
+ol.changes b{color:var(--gold2)}
+.choice{display:grid;gap:12px}
+.opt{border:2px solid var(--line);border-radius:14px;padding:16px;background:var(--bg2)}
+.opt.pick{border-color:var(--vio)}
+.opt h3{margin-bottom:6px}
+.opt p{margin:0;color:var(--muted)}
+footer.band{border-top:2px solid var(--line);color:var(--muted);font-size:14px}
+@media(max-width:900px){.grid2{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:620px){.shots.side{grid-template-columns:minmax(0,1fr)}}
+</style>
+</head>
+<body>
+<header class="band">
+  <div class="wrap">
+    <h1>Eclipse trinkets stop looking selected</h1>
+    <p class="lede">Live, an Eclipse trinket inverts its whole slot, so the dark slot turns pale and looks picked out. The branch keeps the slot dark: a violet rim and night inside it, with only the art drawn in negative.</p>
+    <div class="seg" role="group" aria-label="Which view">
+      <button type="button" id="sc-market" data-s="market" aria-pressed="true">Market top bar</button>
+      <button type="button" id="sc-open" data-s="rack-open" aria-pressed="false">Opened</button>
+      <button type="button" id="sc-editions" data-s="editions" aria-pressed="false">Every edition</button>
+    </div>
+  </div>
+</header>
+
+<main>
+  <section class="band">
+    <div class="wrap shots" id="shots"></div>
+    <p class="cap wrap" id="scene-cap" style="margin-top:14px"></p>
+  </section>
+
+  <section class="band" style="padding-top:0">
+    <div class="wrap grid2">
+      <div>
+        <h2>One rule changes, for trinkets only</h2>
+        <ol class="changes">
+          <li><b>The slot stays dark.</b> The invert filter moves off the slot and onto the art, so the panel keeps its night colours and nothing reads as a selection.</li>
+          <li><b>A violet rim and night.</b> The slot's pixel outline turns the Eclipse violet (<span class="mono">#b38cff</span>), the colour of the <span class="mono">ECLIPSE</span> tag and the Eclipse tile's rim, over a deep-violet fill with a soft glow behind the art.</li>
+          <li><b>The art is still in negative,</b> so Eclipse still looks like the "inverted" edition, now without washing out the slot.</li>
+          <li><b>Tiles are untouched.</b> Eclipse tiles already moved to the dark-moon look; only the trinket rack still used the old filter.</li>
+          <li><b>A stolen trinket greys out again.</b> The slot's own filter is free, so the Thief's grey-out also works on an Eclipse trinket.</li>
+        </ol>
+      </div>
+      <div class="choice">
+        <h2>The choice</h2>
+        <div class="opt pick"><h3>Ship it</h3><p>Dark slot, violet rim, art in negative.</p></div>
+        <div class="opt"><h3>Keep it live</h3><p>The whole slot stays inverted and pale.</p></div>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer class="band"><div class="wrap">Screenshots from the real game at 2×, live v0.15.2 and the branch, with the same trinkets in each: Blank Domino, an Eclipse Stray Cat and Pawn Ticket, as in the report. "Every edition" shows the Stray Cat as base, Gilt, Lacquered, Moonlit and Eclipse, then a Lucky Red Envelope and an Ember Pot in Eclipse.</div></footer>
+
+<script>
+{
+  const SCENES = {
+    market: { cap: 'The Night Market\'s top bar: the rack holds three trinkets, the Stray Cat in Eclipse. Eclipse adds a slot, so it reads 3/6.', side: false },
+    'rack-open': { cap: 'The Eclipse Stray Cat opened from the rack, with its Eclipse line.', side: true },
+    editions: { cap: 'The Stray Cat in each edition (base, Gilt, Lacquered, Moonlit, Eclipse), then two colourful trinkets in Eclipse.', side: false },
+  };
+  const BUILDS = [
+    { id: 'before', name: 'Live now', ver: 'v0.15.2', facts: [['Pale slot', 'no'], ['Reads as selected', 'no']], cls: '' },
+    { id: 'after', name: 'This branch', ver: 'claude/keen-babbage-pp2ixe', facts: [['Dark slot', 'yes'], ['Violet rim', 'yes'], ['Art in negative', 'yes']], cls: 'pick' },
+  ];
+  const shots = document.getElementById('shots');
+  const cap = document.getElementById('scene-cap');
+  const show = (s) => {
+    shots.classList.toggle('side', SCENES[s].side);
+    shots.innerHTML = BUILDS.map((b) => `<figure class="shot ${b.cls}">
+      <div class="head"><h3>${b.name}</h3><span class="ver mono">${b.ver}</span></div>
+      <div class="facts">${b.facts.map(([t, c]) => `<span class="fact ${c}">${t}</span>`).join('')}</div>
+      <div class="frame"><img src="${s}-${b.id}.webp" alt="${b.name}: ${SCENES[s].cap}" loading="eager"></div>
+    </figure>`).join('');
+    cap.textContent = SCENES[s].cap;
+    for (const btn of document.querySelectorAll('.seg button')) btn.setAttribute('aria-pressed', String(btn.dataset.s === s));
+  };
+  for (const btn of document.querySelectorAll('.seg button')) btn.addEventListener('click', () => show(btn.dataset.s));
+  // Preload every scene so switching never waits.
+  for (const s of Object.keys(SCENES)) for (const b of BUILDS) { const i = new Image(); i.src = `${s}-${b.id}.webp`; }
+  show('market');
+}
+</script>
+</body>
+</html>
