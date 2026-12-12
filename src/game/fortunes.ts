@@ -172,8 +172,8 @@ export const FORTUNES: FortuneDef[] = [
   },
   {
     id: 'bookies_whistle', name: 'Bookie’s Whistle', glyph: '♪', group: 'Omen',
-    desc: 'Whistle for Glim: he makes an extra visit, on the next Night he was not already coming.',
-    blocked: (run) => (run.wagersOff ? 'Glim’s wagers are off' : (run.wager?.owe ?? 0) >= 2 ? 'Glim is already owed two visits' : false),
+    desc: 'Whistle for Glim: he pays you an extra visit on a coming Night.',
+    blocked: (run) => (run.wagersOff ? 'Glim’s wagers are off' : (run.wager?.owe ?? 0) >= 2 ? 'Glim is already on his way' : false),
     use: (run) => {
       if (run.wagersOff || (run.wager?.owe ?? 0) >= 2) return false; // (checked here too: the market skips `blocked`)
       const w = (run.wager ??= { cur: null, tithe: {} });

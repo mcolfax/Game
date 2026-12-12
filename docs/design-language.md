@@ -54,6 +54,10 @@ Rule: at most **one gold element and one red element per screen region** pulls t
 ## 6. Voice
 Wry folk tale. The Moon is a sleepy creditor; Collectors are odd market characters. Short sentences,
 concrete nouns, one joke per line at most. Rules text is plain and exact: it never uses the joke voice.
+Player text says what a thing does, costs and pays, never how the game schedules it: no "at most twice a run", "never on
+Night 1", "from Night 2" or base chances for when Glim, the Toss or a Collector turns up. An item that changes how often
+something comes says so loosely ("Glim turns up on more Nights"); the exact rules live in DESIGN.md. An item's own odds
+("1 in 4 chance for ×2 Mult") are what it does, and stay.
 
 ## 7. Per-screen checklist (before a screen is called done)
 1. Uses only roles from section 3 and tokens from section 4.

@@ -370,7 +370,7 @@ export const TRINKETS: TrinketDef[] = [
   },
   {
     id: 'calling_card', name: 'Calling Card', glyph: '✉', rarity: 'uncommon', cost: 5,
-    desc: 'Glim is more likely to turn up each Night: +15% to his chance.',
+    desc: 'Glim turns up on more Nights.',
   },
 ];
 
