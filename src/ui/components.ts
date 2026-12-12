@@ -27,6 +27,7 @@ export const ENH_INFO: Record<Enh, { label: string; desc: string }> = {
   ember: { label: 'Ember', desc: '+4 Mult each time it scores.' },
   lucky: { label: 'Lucky', desc: 'Each time it scores: 1 in 5 for +20 Mult, and 1 in 15 for $8.' },
   iron: { label: 'Iron', desc: '×1.5 Mult while it stays in your hand when you Tally.' },
+  rooted: { label: 'Rooted', desc: 'Stays on the Loom after a Tally until the round ends. +10 Chips when it scores, and +10 more for each Tally it has stayed.' },
   glass: { label: 'Glass', desc: '×1.5 Mult each time it scores. 1 in 4 chance to shatter after the Tally.' },
 };
 

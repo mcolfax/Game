@@ -57,6 +57,7 @@ export const FORTUNES: FortuneDef[] = [
   { id: 'glass_bead', name: 'Glass Bead', glyph: '◇', group: 'Brush', desc: '1 selected tile becomes Glass (×1.5 Mult, may shatter).', target: { min: 1, max: 1 }, use: enhance('glass', 'Glass') },
   { id: 'dice_brush', name: 'Dice Brush', glyph: '⚂', group: 'Brush', desc: 'Up to 2 selected tiles become Lucky (1 in 5 for +20 Mult, 1 in 15 for $8).', target: { min: 1, max: 2 }, use: enhance('lucky', 'Lucky') },
   { id: 'iron_filings', name: 'Iron Filings', glyph: '⛓', group: 'Brush', desc: 'Up to 2 selected tiles become Iron (×1.5 Mult while held in hand at the Tally).', target: { min: 1, max: 2 }, use: enhance('iron', 'Iron') },
+  { id: 'root_water', name: 'Root Water', glyph: '⚘', group: 'Brush', desc: 'Up to 2 selected tiles become Rooted (stay on the Loom after a Tally, +10 Chips more each Tally they stay).', target: { min: 1, max: 2 }, use: enhance('rooted', 'Rooted') },
   { id: 'gold_leaf', name: 'Gold Leaf', glyph: '❂', group: 'Brush', desc: 'Up to 2 selected tiles become Gilded (+$1 when scored).', target: { min: 1, max: 2 }, use: enhance('gilded', 'Gilded') },
   // ---- Dyes: change suits
   { id: 'moon_dye', name: 'Moon Dye', glyph: '☾', group: 'Dye', desc: 'Up to 3 selected tiles become Moons.', target: { min: 1, max: 3 }, use: dye('moon', 'Moons') },

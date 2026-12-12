@@ -1922,6 +1922,12 @@
    "id": "ACH_SECRET_PATTERN",
    "name": "Hidden in the Weave",
    "subject": "a woven square with a glowing hidden pattern of threads"
+  },
+  {
+   "kind": "fortune",
+   "id": "root_water",
+   "name": "Root Water",
+   "subject": "a small clay watering pot pouring water onto a sprouting root"
   }
  ],
  "model": "recraftv4",

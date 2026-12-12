@@ -22,6 +22,9 @@ export interface ScoreResult {
 }
 
 /** Lucky: 1 in 5 for +20 Mult, 1 in 15 for $8, each time it scores. Iron: ×1.5 Mult while held at the Tally. */
+export const ROOT_STEP = 10;
+/** What a Rooted tile adds each time it scores this Tally. */
+export const rootChips = (t: Tile): number => ROOT_STEP * ((t.rootN ?? 0) + 1);
 export const LUCKY_MULT = 20;
 export const LUCKY_MULT_ODDS = 1 / 5;
 export const LUCKY_GOLD = 8;
@@ -129,6 +132,8 @@ export function scoreTally(run: RunState, opts: { secret?: boolean } = {}): Scor
       case 'inked': ctx.addChips(20, { cell }); break;
       case 'ember': ctx.addMult(4, { cell }); break;
       case 'glass': ctx.xMult(1.5, { cell, fx: 'glass' }); glassScored.add(tile.id); break;
+      // Rooted: +10 Chips for this Tally and +10 more for each Tally it has already stayed on the Loom this round.
+      case 'rooted': ctx.addChips(rootChips(tile), { cell, fx: 'root' }); break;
       // Lucky: two rolls each time it scores (the RNG is the run's, so the live projection shows what the Tally will roll).
       case 'lucky':
         if (chance(run.rng, LUCKY_MULT_ODDS)) ctx.addMult(LUCKY_MULT, { cell, fx: 'lucky' });

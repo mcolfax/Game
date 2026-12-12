@@ -22,6 +22,27 @@ function ring(target: Element, color: string, delay = 0) {
   el.animate([{ transform: 'translate(-50%,-50%) scale(.5)', opacity: 1 }, { transform: 'translate(-50%,-50%) scale(2.2)', opacity: 0 }], { duration: 480, delay, easing: 'ease-out', fill: 'both' }).onfinish = () => el.remove();
 }
 
+/** Rooted tiles after each render: when a badge's value rises (the tile stayed through a Tally), it pops and the tile
+ *  throws a green ring. The first call only records values, so loading a saved run plays nothing. */
+const rootSeen = new Map<string, number>();
+let rootPrimed = false;
+export function rootFx() {
+  const live = new Set<string>();
+  document.querySelectorAll<HTMLElement>('.rootbadge[data-id]').forEach((b) => {
+    const id = b.dataset.id!, v = Number(b.dataset.v);
+    live.add(id);
+    const was = rootSeen.get(id);
+    rootSeen.set(id, v);
+    if (!rootPrimed || (was !== undefined && v <= was)) return;
+    sfx.root();
+    if (reduced()) return;
+    b.animate([{ transform: 'scale(1.7)', background: '#c8f0a0' }, { transform: 'scale(1)' }], { duration: 420, easing: 'cubic-bezier(.3,1.6,.5,1)' });
+    ring(b.closest('.cell') ?? b, '#7fb257');
+  });
+  for (const id of [...rootSeen.keys()]) if (!live.has(id)) rootSeen.delete(id);
+  rootPrimed = true;
+}
+
 /** q: how much of the effect to play (the Tally compresses later beats). */
 export function luckyFx(target: Element | null, q: number) {
   if (!target) return;

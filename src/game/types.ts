@@ -3,7 +3,7 @@ import type { Rng } from './rng';
 
 export type RealSuit = 'coin' | 'moon' | 'knot';
 export type Suit = RealSuit | 'omen';
-export type Enh = 'none' | 'gilded' | 'inked' | 'ember' | 'glass' | 'lucky' | 'iron';
+export type Enh = 'none' | 'gilded' | 'inked' | 'ember' | 'glass' | 'lucky' | 'iron' | 'rooted';
 /** Variants that can appear on any tile or trinket (Balatro-style editions). */
 export type Edition = 'base' | 'gilt' | 'lacquer' | 'moonlit' | 'eclipse';
 export type Rarity = 'common' | 'uncommon' | 'rare' | 'legendary';
@@ -24,6 +24,8 @@ export interface Tile {
   edition: Edition;
   seal?: Seal;
   spirit?: SpiritState;
+  /** Rooted: how many Tallies this tile has stayed on the Loom this round. */
+  rootN?: number;
 }
 
 /** What a tile "counts as" after wild resolution. */

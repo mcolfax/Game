@@ -9,7 +9,7 @@ import {
 } from '../game/run';
 import { FORTUNE_BY_ID } from '../game/fortunes';
 import { SEALS, SEAL_IDS } from '../game/seals';
-import { previewLines, fmt, projectTally } from '../game/scoring';
+import { previewLines, fmt, projectTally, rootChips } from '../game/scoring';
 import { PATTERNS, PATTERN_ORDER, patternValue } from '../game/patterns';
 import { LOOM_PATTERNS } from '../game/loom-patterns';
 import { TRINKET_BY_ID } from '../game/trinkets';
@@ -398,7 +398,9 @@ function boardHtml(r: RunState): string {
     const sealed = isSealed(r, L);
     const inner = t ? tileHtml(t, { cls: 'placed' }) : sealed ? '<span class="seal">⊘</span>' : '';
     const key = 'QWEASDZXC'[i];
-    return `<div class="cell ${sealed ? 'sealed' : ''} ${t ? 'filled' : ''}" data-cell="${i}" data-lcell="${L}" data-act="cell" data-i="${i}" style="grid-area:g${i}">${inner}${!t && !sealed ? `<span class="key">${key}</span>` : ''}</div>`;
+    // A Rooted tile that has stayed through a Tally glows, with a badge of what it adds at the next one.
+    const root = t?.enh === 'rooted' && t.rootN ? `<span class="rootbadge" data-id="${t.id}" data-v="${rootChips(t)}" title="Rooted: +${rootChips(t)} Chips at the next Tally">+${rootChips(t)}</span>` : '';
+    return `<div class="cell ${sealed ? 'sealed' : ''} ${t ? 'filled' : ''} ${root ? 'rooted' : ''}" data-cell="${i}" data-lcell="${L}" data-act="cell" data-i="${i}" style="grid-area:g${i}">${inner}${root}${!t && !sealed ? `<span class="key">${key}</span>` : ''}</div>`;
   }).join('');
   return `<main class="board">
     <div class="loom ${boss ? 'boss-loom' : ''} ${boss?.mirrorLoom ? 'mirrored' : ''}">

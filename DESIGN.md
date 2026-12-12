@@ -2,7 +2,7 @@
 
 > *A night-market roguelike of tiles, lines and lunar debt.*
 
-**Status:** this document describes the live release, **v0.15.2** (2026-12-12). Counts below are checked against the code: 74 trinkets, 82 Spirit Tiles, 25 Fortunes, 26 Charters, 10 Skip Tags, 6 Challenges, 31 Collectors (25 regular, 3 finales and the Moon's 3 Reckoning rounds), 3 secret Loom patterns, 42 achievements. For how the game *looks*, see [docs/design-language.md](docs/design-language.md).
+**Status:** this document describes the live release, **v0.15.2** (2026-12-12). Counts below are checked against the code: 74 trinkets, 82 Spirit Tiles, 26 Fortunes, 26 Charters, 10 Skip Tags, 6 Challenges, 31 Collectors (25 regular, 3 finales and the Moon's 3 Reckoning rounds), 3 secret Loom patterns, 42 achievements. For how the game *looks*, see [docs/design-language.md](docs/design-language.md).
 
 ## Pitch
 
@@ -106,6 +106,11 @@ runs it made none by accident; its win rate is unchanged at 29% on Debt 1, Plain
   jackpot, because rounds only pay $3 to $6. A die rolls over the tile when either hits.
 - **Iron** (v0.16): does nothing on the Loom. ×1.5 Mult for each Iron tile still in your hand when you Tally, applied
   before held Spirits, so it rewards keeping a tile back. The tile clangs and shudders when it fires.
+- **Rooted** (v0.16): stays on the Loom after a Tally instead of going to the discard pile, until the round ends. When
+  it scores it adds +10 Chips, and +10 more for each Tally it has already stayed (+10, +20, +30...). It holds its cell,
+  so the next Loom is planned around it, and a fully rooted Loom can be Tallied with nothing new placed. On the Loom it
+  glows green with a badge of what it adds next, and the badge pops when it ticks up. The Ink Thief's plain round
+  stops it staying. The count resets when a new round starts.
 - **Omen** (special tile): wild. It counts as whatever makes each line best, and can count as a different tile in each line.
 
 ### Economy and the Tithe
@@ -681,8 +686,8 @@ Three systems that give the Night Market more decisions and let you reshape your
 
 **Fortunes** are one-shot consumables. You hold 2 (more with the Cookie Jar or the Nine-Tailed Fox) and can
 use them during an round or in the market. Unused ones sell for $1. Most target tiles you select, and the
-change is permanent because tiles in your hand are the same tiles as in your bag. There are 25:
-- **Brushes** (enhancements): Ink Brush, Ember Coal, Glass Bead, Dice Brush (Lucky), Iron Filings (Iron), Gold Leaf.
+change is permanent because tiles in your hand are the same tiles as in your bag. There are 26:
+- **Brushes** (enhancements): Ink Brush, Ember Coal, Glass Bead, Dice Brush (Lucky), Iron Filings (Iron), Root Water (Rooted), Gold Leaf.
 - **Dyes** (suits): Moon, Coin and Knot Dye.
 - **Stamps** (seals): one per seal.
 - **Crafts:** Chisel (+1 number), Bronze Mirror (copy a tile), Moonlight (random Edition), Pinch of Ash (destroy tiles).

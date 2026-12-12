@@ -39,7 +39,7 @@ import { answerWager, betTarget, leaveWagerCard, placeWagerFx, resetWager, wager
 import { saveProfile, saveRun, loadRun, clearRun, recordRunEnd, markSeen, noteProgress, defaultProfile, checkProfileUnlocks, type UnlockNote } from './game/profile';
 import { lockedContent, isUnlocked, KIND_LABEL } from './game/unlocks';
 import { rackFx } from './ui/rack-fx';
-import { luckyFx, ironFx } from './ui/tile-fx';
+import { luckyFx, ironFx, rootFx } from './ui/tile-fx';
 import { sfx, setMuted, preloadMusic, startMusic, ensureAudio, stopMusic, setMood, duckMusic, musicState, soundTest } from './ui/audio';
 import { scaleSet, scaleStrain, scaleBreak } from './ui/icons';
 import { shake, scaleFeed, traceLine, callout, calloutBelow, coinBurst, paidStamp, hitPulse, spiritFx, trinketFx, editionFx, sealFx, wildFx, transformFx, growFx, tollFx, goldSwipeFx, ghostFx, glassFx, xmultFx, fortuneCast, playMoonLedger, LINE_CELLS } from './ui/juice';
@@ -454,6 +454,7 @@ function render() {
   placeWagerFx();
   markRarity(app);
   rackFx();
+  rootFx();
   playTally();
   renderCoach();
 }

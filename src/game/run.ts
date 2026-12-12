@@ -293,6 +293,7 @@ export function startHour(run: RunState): void {
   run.talliesMax = run.talliesLeft;
   run.burnsMax = run.burnsLeft;
   run.grid = Array(9).fill(null);
+  for (const t of run.bag) delete t.rootN;
   run.hand = [];
   run.discard = [];
   run.drawPile = shuffle(run.rng, [...run.bag]);
@@ -443,9 +444,14 @@ export function applyTally(run: RunState, res: ScoreResult): void {
   run.stats.bestTally = Math.max(run.stats.bestTally, res.total);
   run.stats.bestLines = Math.max(run.stats.bestLines, res.lines.length);
   const broken = new Set(res.shattered);
-  for (const t of run.grid) if (t && !broken.has(t.id)) run.discard.push(t);
+  // Rooted tiles stay on the Loom for the rest of the round, one Tally older; the rest go to the discard pile.
+  run.grid = run.grid.map((t) => {
+    if (!t || broken.has(t.id)) return null;
+    if (t.enh === 'rooted' && !activeBoss(run)?.plainTiles) { t.rootN = (t.rootN ?? 0) + 1; return t; }
+    run.discard.push(t);
+    return null;
+  });
   run.bag = run.bag.filter((t) => !broken.has(t.id));
-  run.grid = Array(9).fill(null);
   if (broken.size) {
     for (const t of run.trinkets) TRINKET_BY_ID[t.id].onShatter?.(run, t, broken.size);
     tilesGone(run, broken.size);
@@ -700,7 +706,7 @@ function rollTileOffer(run: RunState): ShopItem {
   if (chance(run.rng, 0.1)) {
     return { kind: 'tile', tile: makeTile(run, 'omen', 0), cost: price(run, 6), sold: false };
   }
-  const enhs: Enh[] = ['gilded', 'inked', 'ember', 'glass', 'lucky', 'iron'];
+  const enhs: Enh[] = ['gilded', 'inked', 'ember', 'glass', 'lucky', 'iron', 'rooted'];
   let enh: Enh = chance(run.rng, 0.3) ? 'none' : enhs[int(run.rng, enhs.length)];
   if (run.challenge === 'glass_loom') enh = 'glass';
   const edition = rollEdition(run.rng, 1.5 * run.mods.editionBoost);
@@ -922,7 +928,7 @@ function rollPackOffer(run: RunState): ShopItem {
 }
 
 function packTile(run: RunState): Tile {
-  const enhs: Enh[] = ['gilded', 'inked', 'ember', 'glass', 'lucky', 'iron'];
+  const enhs: Enh[] = ['gilded', 'inked', 'ember', 'glass', 'lucky', 'iron', 'rooted'];
   const enh: Enh = run.challenge === 'glass_loom' ? 'glass' : chance(run.rng, 0.4) ? 'none' : enhs[int(run.rng, enhs.length)];
   const t = makeTile(run, pick(run.rng, REAL_SUITS), 1 + int(run.rng, 9), enh, rollEdition(run.rng, run.mods.editionBoost));
   if (chance(run.rng, 0.3)) t.seal = pick(run.rng, SEAL_IDS) as Seal;

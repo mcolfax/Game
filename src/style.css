@@ -3340,3 +3340,10 @@ html.stage-small .wg-card .wg-keep { font-size: 1.2rem; }
 .tfx-die { position: fixed; z-index: 70; pointer-events: none; transform: translate(-50%,-50%); width: 32px; height: 32px; display: grid; place-items: center; background: #fff; border: 2px solid #06040e; border-radius: 7px; box-shadow: 0 3px 0 #06040e; }
 .tfx-die b { font: 800 18px/1 var(--mono); color: #1a1530; }
 .tfx-ring { position: fixed; z-index: 69; pointer-events: none; width: 54px; height: 54px; border: 3px solid; border-radius: 50%; transform: translate(-50%,-50%); }
+
+/* Rooted tiles ("Glow and count"): a soft green glow while it stays on the Loom, and a badge of its next +Chips. */
+.cell.rooted { position: relative; }
+.cell.rooted .tile { animation: root-glow 1.6s ease-in-out infinite alternate; }
+@keyframes root-glow { from { filter: drop-shadow(0 0 0 #7fb25700); } to { filter: drop-shadow(0 0 7px #7fb257); } }
+.rootbadge { position: absolute; top: -6px; right: -6px; z-index: 3; padding: 1px 5px; border: 2px solid #06040e; border-radius: 8px; background: #a8d97f; color: #14260a; font: 800 11px/1.2 var(--mono); box-shadow: 0 2px 0 #06040e; pointer-events: none; }
+@media (prefers-reduced-motion: reduce) { .cell.rooted .tile { animation: none; filter: drop-shadow(0 0 5px #7fb257); } }
