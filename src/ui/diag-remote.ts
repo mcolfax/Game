@@ -3,9 +3,9 @@
 // meant to ship in apps: the table's row-level security lets it INSERT and nothing else, so anyone holding it can add rows
 // but never read anyone's. Reading needs the developer's own login (see docs/diagnostics.md).
 import { fitRecord, type DiagRecord } from './diag';
+import { SUPABASE_URL, SUPABASE_KEY as KEY } from './supabase';
 
-const URL_BASE = 'https://nkcsamdyftkpkyatovbr.supabase.co/rest/v1/diagnostics';
-const KEY = 'sb_publishable_Hy2wo8PRM2sxrmrFCmHtKg_0R4pUfYi';
+const URL_BASE = `${SUPABASE_URL}/rest/v1/diagnostics`;
 
 /** The table row for a record (exported for tests). */
 export function toRow(rec: DiagRecord) {

@@ -773,13 +773,18 @@ Each round has its own animated Loom background (`reckon` field in `src/ui/loom-
 - **Collection:** a compendium of spirits, trinkets, Collectors, editions and satchels.
   - Spirits, trinkets and Collectors stay greyed out until you've seen them in a run.
   - Spirits can be previewed at any level.
-- **Seeds:** you can enter a seed to replay a run with the same draws.
-- **Daily Moon (v0.6):** one seed per calendar day, the same for every player. It always uses the Plain Satchel,
-  Debt 1 and the starting collection (no unlocks), so everyone faces the same run. Your best result each day is
-  kept: furthest round first, then total debt paid, then best Tally. Records lists the last two weeks. Daily runs
-  still count toward unlocks. On the hosted playtest page (v0.9) each player's best result per day also goes to a
-  shared **leaderboard**, shown on Records and on a Daily Moon's end screen, ranked by the same three numbers.
-  Each player writes only their own row (`daily/<their id>`); names are looked up when shown, never stored.
+- **Seeds:** you can enter a seed to replay a run with the same draws. A run's **share code** (`K7P2QXM-AABAUN`)
+  also carries its Satchel, Debt, Challenge and which unlockables could turn up, so a friend who pastes it plays the
+  same run: exactly, if they have unlocked at least what the sharer had (a code never opens anything locked). Copy it
+  from Run details, the pause menu or Records › Recent runs. See [docs/leaderboard.md](docs/leaderboard.md#shared-seeds).
+- **Daily Moon (v0.6):** one seed per day, the same for every player. The day is the UTC day, so everyone in the world
+  is on the same Daily at once and a new one rises at 00:00 UTC (the menu shows when, on the player's clock). It
+  always uses the Plain Satchel, Debt 1 and the starting collection (no unlocks), so everyone faces the same run.
+  Your best result each day is kept: furthest round first, then total debt paid, then best Tally. Records lists the
+  last two weeks. Daily runs still count toward unlocks. Each player's best result per day also goes to a shared
+  **leaderboard** (Records, Today and Yesterday, and a Daily Moon's end screen), ranked by the same three numbers: the
+  desktop app's is on the developer's server, under a name the player picks; the hosted playtest page keeps its own
+  (`daily/<their id>`, names from claude.ai). See [docs/leaderboard.md](docs/leaderboard.md).
 - **Run recap:** the end screen charts each round's score against its debt, breaks the best Tally down by line,
   shows the final bag, and says in plain words why the run ended.
 
@@ -934,7 +939,7 @@ Balance is tested with a bot that plays complete runs: `npm run balance`, about 
    - **Done in v0.7:** touch drag-and-drop with a ghost tile and live preview, a Fortune cast animation, the Moon ledger, queued toasts.
    - **Next:** recorded music.
 2. **Content:** ~~seals, Fortunes, booster packs~~ (done in v0.5, along with 16 spirits, 5 Collectors and 6 trinkets). ~~About 60 trinkets, a final Collector~~ (done in v0.6: 62 trinkets, 3 final Collectors). ~~More spirits~~ (done in v0.7: 80). ~~Charters~~ (done in v0.8: 22; 24 since v0.9.28 added the Spirit Shelf and Grand Shelf).
-3. **Meta:** ~~run save/resume, unlockable satchels, Debts, run history~~ (done in v0.2). ~~Daily seeded run~~ (done in v0.6). ~~Achievements~~ (done in v0.7, 37 as of v0.9). ~~Shared daily leaderboard~~ (done in v0.9 on the hosted playtest page; a Steam build would use Steam leaderboards).
+3. **Meta:** ~~run save/resume, unlockable satchels, Debts, run history~~ (done in v0.2). ~~Daily seeded run~~ (done in v0.6). ~~Achievements~~ (done in v0.7, 37 as of v0.9). ~~Shared daily leaderboard~~ (done in v0.9 on the hosted playtest page; and, from the release after v0.15.0, for the desktop app on the developer's server; a Steam build would use Steam leaderboards).
 4. **Art:** ~~tile, trinket, spirit, Collector and pack art~~ (done in the v0.9.x pixel pass, generated with Recraft and hand-checked). **Open:** redraw the booster packs to the same pixel size as the other item art, a pixel pass on the Tally payout sheet and the mid-round scoring effects, final art for the Moon ledger, and a commissioned art pass before a Steam launch.
 5. **Ship:** wrap the web build with **Tauri** (small binaries) or **Electron + steamworks.js** (simplest
    Steam API path for achievements and cloud saves). The Vite build uses relative paths for this reason.
