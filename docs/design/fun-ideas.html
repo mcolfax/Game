@@ -1,0 +1,331 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Ideas for one more run</title>
+<meta name="claude:search" content="A review board of seventeen game design ideas to make a pixel-art night-market roguelike about owing the Moon more replayable, each a spin on a mechanic from another game (Vampire Survivors evolutions, Into the Breach telegraphs, Rogue Legacy heirs, sliding puzzles, mahjong yaku) or new to the game's 3×3 tile Loom. It opens on a Lo Shu magic square drawn as tiles and a chart of how far bot builds outscore the debt. Reviewers vote yes, maybe or skip on each idea and copy their picks.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,600;9..144,800&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: the game's design-doc voice, wry and exact. IDEA: the Loom has more in it than eight lines.
+   PICTURE: the Lo Shu magic square laid out in the game's own tiles, every line adding to 15.
+   COLOUR: the game's tokens: indigo night, ivory tiles, gold for money and picks, jade for chips, violet for mult, red for debt.
+   TYPE: Fraunces for words, JetBrains Mono for numbers. */
+:root{color-scheme:dark;--bg:#0e0c1d;--bg2:#17142c;--panel:#1f1a39;--panel2:#282247;--line:#3b3466;--ink:#efe6d2;--muted:#b0aacb;--gold:#e8b04a;--gold2:#ffd98a;--chips:#4cc7a0;--mult:#c98cf2;--danger:#e5533a;--k:#06040e;--ivory:#f3ead6;--ivory2:#c9b68c;--coin:#9a6410;--moon:#2d4c9c;--knot:#b4321f}
+:root[data-theme=light],:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:80px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Fraunces,Georgia,serif;overflow-x:clip}
+.band{padding:clamp(28px,4vw,56px) max(5vw,16px)}
+.alt{background:var(--bg2);border-block:2px solid var(--line)}
+.wrap{max-width:1240px;margin:0 auto}
+h1{font-size:clamp(34px,5vw,52px);line-height:1.05;margin:0 0 14px;font-weight:800;letter-spacing:-.02em;text-wrap:balance}
+h2{font-size:clamp(26px,3vw,34px);line-height:1.1;margin:0 0 8px;text-wrap:balance}
+h3{font-size:22px;line-height:1.2;margin:0}
+p{margin:0 0 10px}
+.lede{font-size:18px;max-width:66ch}
+.muted{color:var(--muted)}
+.sm{font-size:14px}
+.num{font-family:'JetBrains Mono',ui-monospace,monospace}
+header.band{background:linear-gradient(#0b0a1f,#141238 70%,var(--bg));border-bottom:2px solid var(--line)}
+.n{background:var(--panel);border:2px solid var(--k);box-shadow:inset 2px 2px 0 #ffffff10,inset -2px -2px 0 #0004,0 4px 0 var(--k)}
+.btn{font:700 14px/1 'JetBrains Mono',monospace;min-height:44px;padding:0 14px;background:var(--panel2);color:var(--ink);border:2px solid var(--k);box-shadow:0 4px 0 var(--k);cursor:pointer;position:relative;top:0}
+.btn:active{top:4px;box-shadow:none}
+.btn.gold{background:var(--gold);color:#1a1530;box-shadow:0 4px 0 #8a5a12}
+.btn:focus-visible,a:focus-visible,textarea:focus-visible{outline:3px solid var(--gold2);outline-offset:3px}
+.btn[aria-pressed=true][data-v=yes]{background:var(--chips);color:#06140e;box-shadow:0 4px 0 #1d6b52}
+.btn[aria-pressed=true][data-v=maybe]{background:var(--gold2);color:#1a1530;box-shadow:0 4px 0 #8a5a12}
+.btn[aria-pressed=true][data-v=skip]{background:var(--danger);color:#1a0a06;box-shadow:0 4px 0 #6e1d14}
+.scroll{display:flex;gap:8px;overflow-x:auto;padding:10px max(5vw,16px);background:var(--bg2);border-bottom:2px solid var(--line);position:relative;z-index:5}
+.scroll a{flex:none;color:var(--ink);text-decoration:none;padding:9px 12px;border:2px solid var(--line);white-space:nowrap;font-size:15px}
+.scroll a:hover{border-color:var(--gold)}
+@media(min-width:900px){.scroll{position:sticky;top:0}}
+/* hero */
+.hero{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(20px,4vw,48px);align-items:center}
+.order{list-style:none;margin:18px 0 0;padding:0;display:grid;gap:8px;counter-reset:o}
+.order li{counter-increment:o;display:grid;grid-template-columns:2.2em minmax(0,1fr);gap:10px;align-items:baseline;padding:10px 12px}
+.order li::before{content:counter(o);font:700 18px 'JetBrains Mono';color:var(--gold)}
+.order a{color:var(--ink);font-weight:700;text-decoration-color:var(--gold)}
+.order span{display:block;color:var(--muted);font-size:15px}
+/* Loom drawing */
+.shu{justify-self:center;width:min(100%,460px)}
+.shu .g{display:grid;grid-template-columns:repeat(3,minmax(0,1fr)) minmax(0,.7fr);gap:clamp(6px,1.2vw,12px);padding:clamp(14px,2.4vw,24px);background:#5a1a12;border:3px solid var(--k);box-shadow:inset 0 0 0 4px #a3301f,inset 0 0 0 7px #3a0f09,0 6px 0 var(--k)}
+.sum{display:grid;place-items:center;font:700 clamp(15px,2.2vw,20px) 'JetBrains Mono';color:var(--gold2)}
+.sum.d{color:var(--chips)}
+.cap{font-size:15px;color:var(--muted);text-align:center;margin-top:12px}
+.t{aspect-ratio:28/30;background:var(--ivory);border:2px solid var(--k);box-shadow:inset 0 -6px 0 var(--ivory2),inset 2px 2px 0 #fff8;display:grid;grid-template-rows:1fr auto;place-items:center;padding:6% 0 14%;position:relative}
+.t b{font:800 clamp(18px,3.6vw,34px)/1 'JetBrains Mono';color:var(--c)}
+.t svg{width:42%;height:auto}
+.t.e{background:#120f26;box-shadow:inset 0 0 0 2px var(--line);border-style:dashed;border-color:var(--line)}
+.t.hl{outline:3px solid var(--gold);outline-offset:1px}
+.t.red{outline:3px solid var(--danger);outline-offset:1px}
+.t.root{box-shadow:inset 0 -6px 0 #6a9a4a,inset 2px 2px 0 #fff8}
+.t i{position:absolute;inset:auto 0 -2px 0;font:700 10px 'JetBrains Mono';color:#1a1530;text-align:center;font-style:normal}
+.mini{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:5px;padding:8px;background:#3a120c;border:2px solid var(--k);box-shadow:inset 0 0 0 3px #a3301f;width:150px;max-width:100%;flex:none}
+.mini .t{padding:0 0 4px;display:grid;place-items:center;grid-template-rows:1fr;box-shadow:inset 0 -4px 0 var(--ivory2)}
+.mini .t b{font-size:20px}
+.mini .t svg{display:none}
+.mini .t.e{box-shadow:inset 0 0 0 2px var(--line)}
+.mini .t.root{box-shadow:inset 0 -4px 0 #6a9a4a}
+.pair .mini{width:calc(50% - 20px);max-width:150px}
+.pair{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.arrow{font:700 20px 'JetBrains Mono';color:var(--gold)}
+/* finding */
+.find{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:clamp(20px,4vw,48px);align-items:start}
+.chart{padding:16px 18px}
+.cr{display:grid;grid-template-columns:4.4em minmax(0,1fr);gap:4px 10px;align-items:center;margin-bottom:8px}
+.cr>span{font:700 14px 'JetBrains Mono';color:var(--muted)}
+.bars{display:grid;gap:3px;position:relative}
+.bar{height:16px;display:flex;align-items:center;justify-content:flex-end;padding-right:6px;font:700 12px 'JetBrains Mono';color:#06040e;min-width:3.2em}
+.bar.m{background:var(--mult)}.bar.p{background:var(--chips)}
+.key{display:flex;gap:16px;flex-wrap:wrap;font-size:14px;margin:4px 0 12px}
+.key i{display:inline-block;width:14px;height:14px;border:2px solid var(--k);vertical-align:-2px;margin-right:6px}
+.facts{display:grid;gap:12px}
+.facts div{padding:14px 16px}
+.facts b{display:block;font:800 30px/1.1 'JetBrains Mono';color:var(--gold2);margin-bottom:4px}
+/* ideas */
+.grp{margin-top:8px}
+.grp>p{max-width:70ch}
+.ideas{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px;margin-top:18px}
+.idea{padding:18px 20px;display:grid;gap:10px;align-content:start}
+.idea.top{box-shadow:inset 0 0 0 2px var(--gold),0 4px 0 var(--k)}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chip{font:700 12px/1.35 'JetBrains Mono';padding:4px 8px;border:2px solid var(--k);background:var(--panel2)}
+.chip.spin{background:#2c1d44;color:#eedcff}
+.chip.hook{background:#12352b;color:#c9f5e4}
+.chip.cost{background:#3a2c10;color:var(--gold2)}
+.chip.pick{background:var(--gold);color:#1a1530}
+.idea ul{margin:0;padding-left:1.1em;display:grid;gap:4px}
+.idea li::marker{color:var(--gold)}
+.why{border-left:3px solid var(--chips);padding-left:12px;font-size:15px;color:#d8f3e8}
+.ex{display:flex;gap:14px;align-items:flex-start;flex-wrap:wrap}
+.ex ul{flex:1 1 240px}
+.vote{display:flex;flex-wrap:wrap;gap:8px;margin-top:4px}
+.vote .btn{min-width:80px}
+/* picks */
+.picks{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;margin:16px 0}
+.picks>div{padding:14px 16px}
+.picks h3{font-size:18px;margin-bottom:6px}
+.picks ol{margin:0;padding-left:1.2em;font-size:15px}
+textarea{width:100%;min-height:96px;font:16px/1.5 Fraunces,Georgia,serif;background:#120f26;color:var(--ink);border:2px solid var(--line);padding:10px}
+footer{color:var(--muted);font-size:14px}
+@media(max-width:860px){.hero,.find,.ideas,.picks{grid-template-columns:minmax(0,1fr)}.shu{width:min(100%,400px)}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+</style>
+</head>
+<body>
+<header class="band">
+ <div class="wrap hero">
+  <div>
+   <h1>Seventeen ideas for one more run</h1>
+   <p class="lede">Debt to the Moon already has most of what makes a roguelike stick: items, upgrades, bosses, stakes, a daily run. What's missing is the run that goes off the rails, the thing you discover by accident, and the Loom changing shape. Each idea below is a spin on another game, or something only a 3×3 Loom can do.</p>
+   <p class="muted sm">Vote on each idea, then copy your picks at the bottom.</p>
+   <ol class="order" id="order"></ol>
+  </div>
+  <figure class="shu" style="margin:0">
+   <div class="g" id="shu" aria-label="The Lo Shu magic square laid out as tiles: every row, column and diagonal adds to 15"></div>
+   <figcaption class="cap">The Lo Shu, the oldest magic square: 1 to 9 on a 3×3 grid, every line adding to 15. The Loom's tiles are already 1 to 9. It could be a secret pattern (idea 10).</figcaption>
+  </figure>
+ </div>
+</header>
+<nav class="scroll" aria-label="Sections">
+ <a href="#finding">The flat curve</a><a href="#g-break">Break away</a><a href="#g-loom">Bend the Loom</a><a href="#g-verbs">New verbs</a><a href="#g-secret">Secrets</a><a href="#g-debt">Debt</a><a href="#g-back">Come back</a><a href="#picks">Your picks</a>
+</nav>
+
+<section class="band alt" id="finding">
+ <div class="wrap find">
+  <div>
+   <h2>Even the best builds never take off</h2>
+   <p class="lede">Each run's best Tally on each Night, divided by that Night's base debt. The typical build sinks toward the debt. The best tenth sit between 5 and 7× all run, a little lower on Night 8 than on Night 1. Nothing climbs.</p>
+   <div class="key"><span><i style="background:var(--mult)"></i>Median run</span><span><i style="background:var(--chips)"></i>Best tenth of runs</span></div>
+   <div class="chart n" id="chart"></div>
+   <p class="muted sm">Balance bot, 150 runs, Plain Satchel, Debt 1 (a competent beginner; good players do better). Ideas 1 to 3 go at this directly.</p>
+  </div>
+  <div class="facts">
+   <div class="n"><b>13 of 66</b>trinkets multiply the score, and none of those multipliers grow over a run. Growth comes from a few Spirits and pattern levels.</div>
+   <div class="n"><b>8 lines</b>on every Loom, in every run. No trinket changes which cells make a line; only Collectors take lines away.</div>
+   <div class="n"><b>7 patterns</b>are all visible from the first Tally, so there's nothing yet to stumble on.</div>
+  </div>
+ </div>
+</section>
+
+<main id="groups"></main>
+
+<section class="band alt" id="picks">
+ <div class="wrap">
+  <h2>Your picks</h2>
+  <p class="muted">Kept in this browser only. Copy them and paste them back into the chat to start on the yeses.</p>
+  <div class="picks" id="tally"></div>
+  <label for="notes" class="sm muted">Notes</label>
+  <textarea id="notes" placeholder="Anything to change, combine or add"></textarea>
+  <div class="row" style="display:flex;gap:10px;flex-wrap:wrap;margin-top:12px;align-items:center">
+   <button class="btn gold" id="copy" type="button">Copy my picks</button>
+   <button class="btn" id="clear" type="button">Clear votes</button>
+   <span id="copied" class="sm muted" role="status"></span>
+  </div>
+ </div>
+</section>
+<footer class="band"><div class="wrap">Ideas board for Debt to the Moon v0.15.2. Counts are from the code; the chart is from the balance bot.</div></footer>
+
+<script>
+{
+const SUIT={
+ coin:'<svg viewBox="0 0 14 14" aria-hidden="true"><circle cx="7" cy="7" r="5" fill="none" stroke="#d99a1e" stroke-width="3"/><circle cx="7" cy="7" r="6.5" fill="none" stroke="#3a2306" stroke-width="1"/></svg>',
+ moon:'<svg viewBox="0 0 14 14" aria-hidden="true"><path d="M9.5 1.5A6 6 0 1 0 12.5 10 4.8 4.8 0 0 1 9.5 1.5Z" fill="#3b63c4" stroke="#101a46" stroke-width="1"/></svg>',
+ knot:'<svg viewBox="0 0 14 14" aria-hidden="true"><g fill="#d23a26" stroke="#3d0c06" stroke-width="1"><circle cx="7" cy="3.6" r="2.6"/><circle cx="7" cy="10.4" r="2.6"/><circle cx="3.6" cy="7" r="2.6"/><circle cx="10.4" cy="7" r="2.6"/></g></svg>'};
+const tile=(s,n,cls='',tag='')=>s?`<div class="t ${cls}" style="--c:var(--${s})"><b>${n}</b>${SUIT[s]}${tag?`<i>${tag}</i>`:''}</div>`:`<div class="t e ${cls}"></div>`;
+const T=(spec,marks={})=>spec.map((c,i)=>c?tile(c[0],c[1],marks[i]||'',(marks.tag||{})[i]):tile(null,0,marks[i]||'')).join('');
+const mini=(spec,marks)=>`<div class="mini">${T(spec,marks)}</div>`;
+
+/* hero: Lo Shu */
+const shu=[['coin',4],['moon',9],['knot',2],['knot',3],['coin',5],['moon',7],['moon',8],['knot',1],['coin',6]];
+const s15='<div class="sum">15</div>';
+document.getElementById('shu').innerHTML=
+ '<div></div><div></div><div></div><div class="sum d" title="rising diagonal">15 ↗</div>'+
+ [0,1,2].map(r=>shu.slice(r*3,r*3+3).map(c=>tile(c[0],c[1])).join('')+s15).join('')+
+ s15+s15+s15+'<div class="sum d" title="falling diagonal">15 ↘</div>';
+
+/* finding chart */
+const NIGHTS=[[1,3.35,7.04],[2,2.85,5.99],[3,2.06,6.36],[4,1.81,5.66],[5,1.68,5.35],[6,1.48,5.87],[7,1.35,5.13],[8,1.29,5.60]];
+const MAX=7;
+document.getElementById('chart').innerHTML=NIGHTS.filter(r=>r[1]).map(([n,m,p])=>`<div class="cr"><span>Night ${n}</span><div class="bars"><div class="bar m" style="width:${m/MAX*100}%">${m.toFixed(1)}×</div><div class="bar p" style="width:${p/MAX*100}%">${p.toFixed(1)}×</div></div></div>`).join('');
+
+/* diagrams */
+const D={
+ engines:`<div class="mini" style="grid-template-columns:1fr;width:170px;gap:6px;padding:10px">${[['Night 2','×1.2',18],['Night 4','×1.9',38],['Night 6','×3.1',62],['Night 8','×4.6',92]].map(([a,b,w])=>`<div style="display:grid;grid-template-columns:4.2em 1fr;gap:6px;align-items:center;font:700 11px 'JetBrains Mono';color:var(--ink)"><span>${a}</span><span style="background:var(--mult);color:#06040e;width:${w}%;padding:2px 4px;min-width:3em">${b}</span></div>`).join('')}</div>`,
+ benders:mini([null,['moon',4],null,null,null,['moon',5],['moon',6],null,null],{1:'hl',5:'hl',6:'hl'}),
+ slide:`<div class="pair">${mini([['coin',3],['knot',7],['moon',5],null,null,null,null,null,null])}<span class="arrow">→</span>${mini([['moon',5],['coin',3],['knot',7],null,null,null,null,null,null],{0:'hl',1:'hl',2:'hl'})}</div>`,
+ rooted:mini([null,null,null,null,['knot',5],null,null,null,null],{4:'root',tag:{4:'+30'}}),
+ telegraph:mini([null,null,['coin',2],null,['moon',6],null,null,null,null],{2:'red',6:'red'}),
+ secret:mini([['coin',4],['coin',5],['coin',6],['moon',4],['moon',5],['moon',6],['knot',4],['knot',5],['knot',6]]),
+};
+
+/* ideas */
+const GROUPS=[
+ {id:'g-break',h:'Let a great build break away',p:'The chart says the curve is flat. In the games people binge, a committed build gets steeper every Night until the numbers stop fitting on screen. That runaway is the moment players chase.',ideas:[
+  {id:'engines',n:'Engines that compound',spin:'scaling jokers, Vampire Survivors growth',hook:'Power',cost:'Small',pick:3,
+   p:'Trinkets whose ×Mult grows over the run, each fed by a system the game already has, so committing to one makes every Night steeper instead of flatter.',
+   ex:['Shard Lamp: +×0.2 for good each time a Glass tile shatters.','Pawned Watch: +×0.25 each time you sell a trinket; back to ×1 when the tithe is paid.','Dawn Register: +×0.15 for each Collector paid with its first Tally.','Ash Urn: +×0.1 for every tile destroyed with Pinch of Ash this run.'],
+   why:'A Night 8 build should look nothing like the Night 2 one. Retune Nights 7 and 8 afterwards, so engines meet them, not flat bonuses.'},
+  {id:'evolve',n:'Evolutions',spin:'Vampire Survivors weapon evolutions',hook:'Discovery',cost:'Medium',pick:4,
+   p:'A level 3 Spirit Tile and the right trinket, both held at dawn, fuse into one named item with a much bigger effect, freeing a slot. Recipes aren\'t listed: the Collection shows a silhouette once you\'ve owned both halves, and Wilbur drops hints.',
+   ex:['Ox-Cart Driver + Snowball → Avalanche Cart: grows on every Tally, and doubles at each Collector.','Lady of Lanterns + Paper Lantern → Lantern Festival: every tile scores again, the center three times.','Ghost Gambler + Stray Cat → Lucky Ghost: its 1 in 3 becomes 1 in 2.'],
+   why:'A recipe gives a build a destination, and recipes get traded online.'},
+  {id:'chase',n:'A number worth posting',spin:'arcade high-score tables',hook:'Return',cost:'Medium',
+   p:'Endless gets a weekly seeded Best Tally board beside the Daily Moon\'s, and any Tally can be saved as a card showing the Loom, its lines and the number, sized for a post.',
+   ex:['Weekly board: one seed, one week, best single Tally.','Tally card from the run recap (the desktop app saves a PNG).','Records keeps your five biggest Tallies with their Looms.'],
+   why:'People replay to beat a number and to show it off, and every post they make advertises the game.'},
+ ]},
+ {id:'g-loom',h:'Bend the Loom',p:'The Loom is the one thing no other game has, yet it\'s the same eight lines in every run. Let it change shape from run to run, and let tiles move and stay.',ideas:[
+  {id:'benders',n:'Rule-benders',spin:'Balatro\'s Four Fingers and Shortcut, for space',hook:'Variety',cost:'Medium',pick:2,d:'benders',
+   p:'Rare trinkets that change what counts as a line or a pattern, so the same bag asks for a different Loom.',
+   ex:['Bent Needle: the Loom wraps, so the four broken diagonals score too (lit): 12 lines, every cell in four, and the center loses its crown.','Skipping Stone: Stairs and Chains may skip one number (2-4-6).','Muddy Water: Moons and Knots count as one suit.','Loose Weave: an unfinished line still adds its tiles\' numbers as Chips.'],
+   why:'A run that finds one plays differently from the first Tally. Collectors that cut lines would need a word on the new ones.'},
+  {id:'slide',n:'Slide a row',spin:'sliding puzzles, Loopover',hook:'Puzzle',cost:'Medium',d:'slide',
+   p:'A Spirit or Fortune lets you slide one row or column along by one cell, wrapping, before you Tally. The row keeps its pattern, but all three columns and both diagonals change: a full Loom becomes a new puzzle.',
+   ex:['The Bobbin Girl (Spirit): one slide per Tally while she\'s on the Loom.','Turn of the Wheel (Fortune): two slides this round.','A Collector, the Drift, slides a row of its own after each placement.'],
+   why:'Spotting the one slide that completes three lines is the best moment a 3×3 grid can give, and no other game has it.'},
+  {id:'rooted',n:'Tiles that stay',spin:'Dorfromantik, Backpack Hero',hook:'Planning',cost:'Medium',d:'rooted',
+   p:'A new enhancement, Rooted: the tile stays on the Loom after a Tally and gains +10 Chips each Tally it stays, until the round ends. It holds a cell, so you plan the next Loom around it.',
+   ex:['Root Water (Fortune): roots up to 2 tiles.','Old Banyan (Spirit): its whole row stays.','With the secret patterns below, a Lo Shu could be built over two Tallies.'],
+   why:'Today every Tally starts from an empty Loom. Carrying something over turns three Tallies into one plan.'},
+  {id:'telegraph',n:'Collectors who show their hand',spin:'Into the Breach telegraphs',hook:'Tension',cost:'Large',d:'telegraph',
+   p:'A new family of Collectors that mark their next move on the Loom before you place, so you read it and play around it.',
+   ex:['The Landlord: marks the cell he\'ll seal next Tally, a different one each time.','The Arsonist: marks two tiles in your hand that burn away if still held when you Tally.','The Surveyor: strings a mark through one line; it scores nothing now and double next Tally.'],
+   why:'A fixed rule is solved once. A Collector who moves is a back-and-forth.'},
+ ]},
+ {id:'g-verbs',h:'New verbs',p:'Most items do the same thing: add Chips or Mult when something scores. A few that act differently make every market a fresh puzzle.',ideas:[
+  {id:'verbs',n:'Trinkets that act',spin:'Blueprint, Ceremonial Dagger, Luck be a Landlord',hook:'Combos',cost:'Small',
+   p:'Trinkets that copy, eat or grow in value, so rack order and empty slots matter in every market, not only for ×Mult order.',
+   ex:['Rubbing Paper: copies the trinket to its right.','Hungry Ghost: each Dusk, eats the trinket to its right and gains +Mult equal to twice its sell price.','Sealed Bond: sells for $3 more every Night.','Mooncake: +120 Chips, 15 fewer every Tally, then gone.'],
+   why:'Copying and eating make combos you find yourself rather than ones the game hands you.'},
+  {id:'tiles',n:'Lucky and Iron tiles',spin:'Balatro\'s Lucky and Steel cards',hook:'Decisions',cost:'Small',
+   p:'Two enhancements unlike the four there are. Lucky: 1 in 5 for +20 Mult, 1 in 15 for $20, Glim\'s kind of tile. Iron: ×1.5 Mult while it stays in your hand at Tally, which gives plain tiles a hold-or-place choice that only Spirits have now.',
+   ex:['Dice Brush and Iron Filings (Fortunes).','Lucky Knot (trinket): every chance in the game is doubled, and Glass shatters twice as often too.','A Satchel of all Iron tiles, with a bigger hand.'],
+   why:'More to decide each round with almost nothing new to learn.'},
+ ]},
+ {id:'g-secret',h:'Secrets and surprises',p:'Everything is visible from the first Tally. Give players something to stumble on and something to hope for.',ideas:[
+  {id:'secret',n:'Secret Loom patterns',spin:'mahjong yaku, Balatro\'s secret hands',hook:'Discovery',cost:'Small',pick:1,d:'secret',
+   p:'Whole-Loom patterns, listed as ??? in Patterns until you make one. Each pays a big ×Mult on top of its lines and has its own rare Constellation.',
+   ex:['Lo Shu: every row, column and diagonal adds to 15 (1 to 9 once each, the 5 in the center). The turtle-shell legend; Old Tortoise could hint at it.','Tapestry (pictured): three Chains in three suits stacked so every column is a Triad and all eight lines score.','Full Echo: nine identical tiles. Only Bronze Mirrors and Omens get you there.'],
+   why:'A goal you can see coming for three Nights, and a moment people screenshot. The tiles are already 1 to 9 on a 3×3 grid.'},
+  {id:'strangers',n:'Strangers at the market',spin:'Slay the Spire\'s ? rooms',hook:'Variety',cost:'Medium',
+   p:'Glim shows that a visitor with an offer works. A few more, rarer, each with a choice that changes the shape of the run.',
+   ex:['The Bone Reader: look at the next nine tiles in your bag and put them back in any order.','The Lantern Festival: tonight everything is half price, but no rerolls.','The Fixer: swap tonight\'s Collector for one of two others.'],
+   why:'Two runs on the same Satchel stop feeling alike by Night 3.'},
+ ]},
+ {id:'g-debt',h:'Lean on the debt',p:'The theme is owing. Loans, liens and inheritance are mechanics most games can\'t dress up this well.',ideas:[
+  {id:'notes',n:'Moon Notes',spin:'Balatro\'s Spectral cards, written as loans',hook:'Big swings',cost:'Medium',
+   p:'A rare kind of consumable that does something huge and bills you for it, mostly on the tithe. Found in a new Note Pack, or rarely in a Fortune Pack.',
+   ex:['Lien: take any one item from the stall free; the tithe goes up $3 every Night after.','Refinance: tonight\'s tithe is waived; next Night\'s is 1.5× plus tonight\'s.','Forgery: copy one trinket and destroy all the others.','The Moon\'s Favour: a random Legendary Spirit Tile.'],
+   why:'The big swing a run turns on, and it says what the game is about.'},
+  {id:'stickers',n:'Pawned, Borrowed, Bound',spin:'Balatro\'s stake stickers',hook:'Decisions',cost:'Medium',
+   p:'From Debt 3 up, some market items carry a sticker that changes the deal. Pawned: $1 now, then $1 a round to keep. Borrowed: works for five rounds, then crumbles. Bound: can never be sold.',
+   ex:['Higher Debts change which items you want, not only how big the numbers are.','The Collection marks which items you\'ve won with while Pawned.'],
+   why:'Debts 1 to 8 today change numbers: debts, Burns, the tithe, interest, prices. Stickers add choices.'},
+  {id:'heirloom',n:'Inherited debt',spin:'Rogue Legacy\'s heirs',hook:'Return',cost:'Small',
+   p:'When a run is lost, pick one trinket or Spirit Tile from it as an heirloom. Your next run may start with it if you accept a heavier first tithe. Never in the Daily, a Challenge or a shared code.',
+   ex:['The run-lost screen gains one choice: "Pass it on".','Heirloom runs are marked in Records.'],
+   why:'A lost run hands you a reason to start the next one, right at the moment players usually quit.'},
+ ]},
+ {id:'g-back',h:'Reasons to come back',p:'Long-tail goals and something new each week.',ideas:[
+  {id:'gold',n:'Win stickers on every item',spin:'Balatro\'s joker stickers, Hades\' keepsake ranks',hook:'Completion',cost:'Small',pick:5,
+   p:'Each trinket and Spirit Tile shows the highest Debt you\'ve won a run holding it, like the ☾ sticker Satchels already carry.',
+   ex:['66 trinkets and 82 Spirits: a long list that keeps nudging you toward the odd build.','Collection filter: "not yet won with".'],
+   why:'Small to build, and it\'s what keeps completionists playing for hundreds of hours.'},
+  {id:'rocket',n:'Fund the Mark Five',spin:'Hades\' Mirror, Cult of the Lamb\'s camp',hook:'Return',cost:'Medium',
+   p:'Wilbur is secretly building the Mark Five. Gold left at the end of any run, won or lost, goes into it. Milestones unlock sidegrades (a new Satchel, a Loom finish, a seventh market stall), and the last one launches him, with an ending of its own.',
+   ex:['Sidegrades, not raw power, so the Debts stay honest.','His story beats already set this up.'],
+   why:'Every run moves something forward, even a bad one, and the story you\'ve written gets a finish.'},
+  {id:'weekly',n:'The Weekly Moon',spin:'Spelunky and Slay the Spire dailies',hook:'Return',cost:'Small',
+   p:'A weekly seed with two or three rules drawn from a pool, with its own leaderboard. The pool is mostly Collectors and Challenges the game already has.',
+   ex:['Example week: the Funhouse Loom all run, every market tile is Glass, Glim comes every Night.','Shares the Daily\'s board code and its name picker.'],
+   why:'A new puzzle every week for little work, and something to talk about.'},
+ ]},
+];
+
+let num=0;const ALL=[];
+for(const g of GROUPS)for(const i of g.ideas){i.k=++num;ALL.push(i)}
+const KEY='dttm-fun-ideas-1';
+let S={};try{S=JSON.parse(localStorage.getItem(KEY)||'{}')}catch(e){}
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
+
+const card=i=>`<article class="idea n${i.pick?' top':''}" id="i-${i.id}">
+ <div class="chips">${i.pick?`<span class="chip pick">My pick ${i.pick}</span>`:''}<span class="chip spin">Spin on: ${i.spin}</span><span class="chip hook">${i.hook}</span><span class="chip cost">${i.cost} build</span></div>
+ <h3><span class="num" style="color:var(--gold)">${i.k}</span> ${i.n}</h3>
+ <p style="margin:0">${i.p}</p>
+ <div class="ex"><ul>${i.ex.map(x=>`<li>${x}</li>`).join('')}</ul>${D[i.d||i.id]||''}</div>
+ <p class="why" style="margin:0">${i.why}</p>
+ <div class="vote" role="group" aria-label="Vote on ${i.n}">${['yes','maybe','skip'].map(v=>`<button class="btn" type="button" data-id="${i.id}" data-v="${v}" aria-pressed="${S[i.id]===v}">${v[0].toUpperCase()+v.slice(1)}</button>`).join('')}</div>
+</article>`;
+document.getElementById('groups').innerHTML=GROUPS.map((g,n)=>`<section class="band${n%2?' alt':''}" id="${g.id}"><div class="wrap grp"><h2>${g.h}</h2><p class="muted">${g.p}</p><div class="ideas">${g.ideas.map(card).join('')}</div></div></section>`).join('');
+
+const top=ALL.filter(i=>i.pick).sort((a,b)=>a.pick-b.pick);
+const reason={secret:'Small to build, built on the Loom, and it gives players something to find.',benders:'Every run plays differently; it uses the twist only this game has.',engines:'Goes straight at the flat curve in the chart.',evolve:'Gives builds a goal and gets players trading recipes.',gold:'Small, and it rewards trying every item.'};
+document.getElementById('order').innerHTML=top.map(i=>`<li class="n"><div><a href="#i-${i.id}">${i.n}</a><span>${reason[i.id]}</span></div></li>`).join('');
+
+const notes=document.getElementById('notes');
+notes.value=S._notes||'';
+notes.addEventListener('input',()=>{S._notes=notes.value;save()});
+const render=()=>{
+ for(const b of document.querySelectorAll('.vote .btn'))b.setAttribute('aria-pressed',String(S[b.dataset.id]===b.dataset.v));
+ const col=v=>ALL.filter(i=>S[i.id]===v);
+ document.getElementById('tally').innerHTML=[['yes','Yes'],['maybe','Maybe'],['skip','Skip']].map(([v,h])=>{const l=col(v);return `<div class="n"><h3>${h} <span class="num muted">${l.length}</span></h3>${l.length?`<ol>${l.map(i=>`<li>${i.n}</li>`).join('')}</ol>`:'<p class="muted sm" style="margin:0">None yet</p>'}</div>`}).join('');
+};
+document.getElementById('groups').addEventListener('click',e=>{
+ const b=e.target.closest('.vote .btn');if(!b)return;
+ S[b.dataset.id]=S[b.dataset.id]===b.dataset.v?undefined:b.dataset.v;save();render();
+});
+document.getElementById('clear').addEventListener('click',()=>{const n=S._notes;S={_notes:n};save();render()});
+document.getElementById('copy').addEventListener('click',async()=>{
+ const l=v=>ALL.filter(i=>S[i.id]===v).map(i=>`${i.k}. ${i.n}`).join('; ')||'none';
+ const txt=`Ideas for one more run, my picks\nYes: ${l('yes')}\nMaybe: ${l('maybe')}\nSkip: ${l('skip')}${S._notes?`\nNotes: ${S._notes}`:''}`;
+ const out=document.getElementById('copied');
+ try{await navigator.clipboard.writeText(txt);out.textContent='Copied. Paste it into the chat.'}catch(e){out.textContent='Copy was blocked here: select and copy this instead. '+txt.replace(/\n/g,' · ')}
+});
+render();
+}
+</script>
+</body>
+</html>
