@@ -92,7 +92,7 @@ export const CHALLENGES: ChallengeDef[] = [
     // By the bot, forced wagers and a forced Toss cost about as much as Ashless or Spirits Only (see DESIGN.md).
     id: 'on_the_hook', name: 'On the Hook', glyph: '⚓',
     blurb: 'Glim posts, you take. No Pass, and no “Not tonight”.',
-    rules: ['Start with Glim’s Book: he posts a wager every Night from Night 2.', 'Every wager he posts must be taken.', 'His Toss before the Collector must be flipped.'],
+    rules: ['Start with Glim’s Book: Glim posts a wager every Night.', 'Every wager he posts must be taken.', 'His Toss before the Collector must be flipped.'],
     satchelId: 'plain', mustBet: true,
     setup: (run) => { run.charters.push('glims_book'); CHARTER_BY_ID.glims_book.apply(run.mods); },
   },
