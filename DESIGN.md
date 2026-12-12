@@ -719,7 +719,9 @@ By the bot (`scripts/hook-probe.ts`, the same 120 seeds at Debt 1): no Glim wins
 taking every wager Glim offers, 28% (19.3, 3.2 wagers a run, 43% of them won); flipping every Toss as well, 22% (18.2,
 11 runs lost to the tithe); and with Glim every Night on top, as the challenge plays, 24% (18.1, 5.3 wagers a run, 45%
 won, one Toss). Glim every Night costs little more than Glim half the time, because more wagers also means more won
-pay. That puts On the Hook among Ashless, Spirits Only and Penny Pincher, so it needs no softer debts.
+pay. That puts On the Hook among Ashless, Spirits Only and Penny Pincher, so it needs no softer debts. Played as the
+challenge itself, it matches that last row on the same seeds (24%, 18.1 rounds); `challenge-probe.ts` (60 runs, its own
+seeds) gives it 28% against the plain run's 30%, within that probe's seed noise.
 
 `scripts/challenge-probe.ts` compares the bot's win rate on each challenge with a plain Debt 1 run. The aim is that each challenge is about as hard as a plain run or a little harder, while feeling different.
 
