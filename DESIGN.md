@@ -809,8 +809,14 @@ patterns made, and the number in red (`src/ui/tally-card.ts`). It prints out of 
 clack each, settles at a tilt with the register's ca-ching, and offers Save image, Copy (where the clipboard takes
 images) and Share (where the system share sheet takes files).
 
-Not built yet: the weekly seeded Endless board for the best single Tally. It needs new server functions next to the
-Daily Moon's (`docs/leaderboard.sql`) and a store on the hosted page.
+## Endless Week (v0.16)
+The other half of "a number worth posting": one seed per week (Monday 00:00 UTC to the next Monday), the same run for
+everyone, ranked by the **biggest single Tally**. It deals like the Daily Moon (Plain Satchel, Debt 1, the starting
+collection), but a win offers Keep Weaving first and no Reckoning, because Endless is where the big Tallies are made.
+Play it as often as you like; your best Tally of the week (and the Night it reached) is what posts. The title screen
+has it under the Daily Moon; Records › Leaderboards switches between the two boards (this week and last week);
+the end screen shows the week's best and opens the board. Code: `src/game/weekly.ts`, `src/ui/leaderboard.ts`;
+server: [`docs/leaderboard-weekly.sql`](docs/leaderboard-weekly.sql); see [docs/leaderboard.md](docs/leaderboard.md).
 
 ## Pawned, Borrowed, Bound (v0.16)
 From Debt 3 up, three in ten market trinkets come with a deal (`src/game/stickers.ts`). Each Debt adds one:

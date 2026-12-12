@@ -14,7 +14,7 @@
 
 ## The leaderboard
 
-Code: `src/ui/leaderboard.ts`. Records › Daily leaderboard (Today / Yesterday), and the end screen of a Daily. The
+Code: `src/ui/leaderboard.ts`. Records › Leaderboards › Daily Moon (Today / Yesterday), and the end screen of a Daily. The
 desktop app has had the server board since v0.15.1.
 
 | Where the game runs | Board |
@@ -36,7 +36,7 @@ diagnostics. Schema and functions: [`docs/leaderboard.sql`](leaderboard.sql) (mi
 - `daily_board` returns the top 10 and the asking player's own row, with places (ties share one), the number of players,
   and the server's clock. Player ids are never returned.
 - **Players:** each install makes a random id (`localStorage` `dttm.player`) and a name such as "Gilded Moth". Players
-  can change the name (24 characters) or stop posting (Records › Daily leaderboard). Two devices are two players.
+  can change the name (24 characters) or stop posting (Records › Leaderboards). Two devices are two players.
 - **Sending:** a result is sent when a Daily ends. One that could not be sent (offline) is sent on the next launch or
   the next time the board is opened, while its day is still open. `localStorage` `dttm.dailySent` remembers what the
   server already has.
@@ -58,6 +58,28 @@ delete from daily_players where player = '…';
 - Results are reported by the game, not replayed on the server, so a determined player could post a made-up score with
   the public key. The server checks ranges and days only. Replaying a submitted run's actions would be the full fix.
 - Names are not filtered; hide one with the `update` above.
+
+## Endless Week
+
+One seed per **week** (`WEEKLY-<Monday>`, `src/game/weekly.ts`), Monday 00:00 UTC to the next Monday, the same run for
+everyone (Plain Satchel, Debt 1, the starting collection, as the Daily). Ranked by the **best single Tally**, ties to the
+further Night. Winning offers Endless (no Reckoning); a run's best Tally counts whenever it ends, and a won run that goes
+on into Endless is one try. This week's seed cannot be typed into New Run.
+
+- **Server:** table `weekly_scores (week, player, best_tally, night, attempts, version, submitted_at)` and functions
+  `weekly_submit(player, name, week, best_tally, night, attempts, version)` and `weekly_board(week, player, limit)`
+  ([`leaderboard-weekly.sql`](leaderboard-weekly.sql), migration `weekly_leaderboard`). Players are the Daily's
+  (`daily_players`: one id, one name, one Stop posting switch for both boards). This week and last week take posts.
+- **Hosted page:** each player's `daily/<id>` row keeps `weeks` next to `days` (the last 6 weeks), so the page's rules
+  did not change.
+- **Sending:** as the Daily: at run end, and anything waiting is sent at launch or when the board opens
+  (`localStorage` `dttm.weeklySent`).
+
+```sql
+-- This week's board
+select p.name, s.* from weekly_scores s join daily_players p using (player)
+where s.week = date_trunc('week', (now() at time zone 'utc'))::date order by best_tally desc, night desc;
+```
 
 ## Shared seeds
 
@@ -86,5 +108,5 @@ K7P2QXM-AABAUN
 
 ## Tests
 
-`tests/share.test.ts`, `tests/daily.test.ts` (unit) and `tests/e2e/daily-share.e2e.ts` (the real build against a stand-in
+`tests/share.test.ts`, `tests/daily.test.ts`, `tests/weekly.test.ts` (unit) and `tests/e2e/daily-share.e2e.ts` (the real build against a stand-in
 server: posting, retrying after being offline, ranking, renaming, opting out, copying and pasting a code).

@@ -541,7 +541,7 @@
       "kind": "page",
       "about": "Seventeen ideas to make runs more replayable, each a spin on another game or new to the Loom (compounding ×Mult engines, evolutions, Loom rule-benders, sliding rows, secret Loom patterns such as the Lo Shu, debt-themed Moon Notes, win stickers and more), with a bot chart showing even the best builds never pull away from the debt, and Yes, Maybe or Skip votes.",
       "repo": "docs/design/fun-ideas.html",
-      "outcome": "Yes: Engines that compound, Evolutions, A number worth posting, Tiles that stay, Trinkets that act, Lucky and Iron tiles, Secret Loom patterns, Pawned/Borrowed/Bound, Win stickers on every item. Maybe (after the yeses): Rule-benders (but not Bent Needle), Slide a row, Collectors who show their hand, Strangers at the market, Moon Notes, Fund the Mark Five, The Weekly Moon. Skip: Inherited debt. Secret Loom patterns built first (Tapestry, Lo Shu, Full Echo; DESIGN.md, Secret Loom patterns). Shipped since: Engines that compound and Trinkets that act, Lucky and Iron tiles, Tiles that stay (Rooted), Evolutions (DESIGN.md, Evolutions), A number worth posting as the printed Tally card (DESIGN.md, The Tally card; the weekly Endless board is deferred because it needs new server functions) and Pawned/Borrowed/Bound (DESIGN.md, Pawned, Borrowed, Bound). Win stickers were already built. All the yeses are in."
+      "outcome": "Yes: Engines that compound, Evolutions, A number worth posting, Tiles that stay, Trinkets that act, Lucky and Iron tiles, Secret Loom patterns, Pawned/Borrowed/Bound, Win stickers on every item. Maybe (after the yeses): Rule-benders (but not Bent Needle), Slide a row, Collectors who show their hand, Strangers at the market, Moon Notes, Fund the Mark Five, The Weekly Moon. Skip: Inherited debt. Secret Loom patterns built first (Tapestry, Lo Shu, Full Echo; DESIGN.md, Secret Loom patterns). Shipped since: Engines that compound and Trinkets that act, Lucky and Iron tiles, Tiles that stay (Rooted), Evolutions (DESIGN.md, Evolutions), A number worth posting as the printed Tally card and the Endless Week board (DESIGN.md, The Tally card and Endless Week) and Pawned/Borrowed/Bound, with the Collection marking trinkets won while Pawned (DESIGN.md, Pawned, Borrowed, Bound). Win stickers were already built. All the yeses are in."
     },
     {
       "title": "Animations for the yeses",
@@ -553,6 +553,16 @@
       "about": "Two to four live animation options for each of the nine yes features (engines, evolutions, Tally card, Rooted tiles, trinkets that act, Lucky and Iron, Pawned/Borrowed/Bound, secret patterns, win stickers), with a pick per feature.",
       "repo": "docs/design/yes-animations.html",
       "outcome": "Picks: engines B Split-flap; evolutions A Slam and flash; Tally card A Printed card; Rooted C Glow and count; trinkets that act C Literal; Lucky/Iron A Dice and clang; secret patterns B Every line adds to 15; win stickers A Drop-in chip (as built). Pawned/Borrowed/Bound: E Coloured frame (from a simpler second round, D-F)."
+    },
+    {
+      "title": "Eclipse trinket: before and after",
+      "slug": "55d50e08-e3fc-4551-bda9-f0b608bbd484",
+      "url": "https://claude.ai/artifact/BbjojtJ2JsxQ6AGdvxuqaT",
+      "date": "2026-12-12",
+      "area": "look",
+      "kind": "page",
+      "about": "An Eclipse trinket in the rack, live (the whole slot inverted, so it turns pale and looks selected) against the branch (a dark slot with a violet rim and only the art in negative), in the market top bar, opened, and beside every other edition.",
+      "repo": "docs/design/eclipse-trinket/"
     }
   ]
 }

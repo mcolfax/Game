@@ -1559,6 +1559,9 @@ body:has(#app .overlay) #toast-root { visibility: hidden; }
 @media (max-width: 520px) {
   .mkt-lower { grid-template-columns: minmax(0, 1fr); }
   .mkt-lower .charter-shelf .ware-row { grid-template-columns: minmax(0, 150px); grid-auto-flow: row; justify-content: center; }
+  /* Packs two to a row, so a "Big Fortune Pack" has room for its name. */
+  .mkt-lower .mkt-shelf:not(.charter-shelf) .ware-row { display: flex; flex-wrap: wrap; justify-content: center; }
+  .mkt-lower .mkt-shelf:not(.charter-shelf) .ware-row > .ware-slot { flex: 0 1 calc(50% - 4px); max-width: 160px; }
 }
 
 /* ---- Booster pack sheet: cards in a row, details for the chosen one underneath. */
@@ -3421,3 +3424,7 @@ html.stage-small .wg-card .wg-keep { font-size: 1.2rem; }
 /* Won with while Pawned: a pawn-gold ticket chip in the details, and a gold dashed frame on the Collection card. */
 .sticker.inline.pawn-won { background: #3b2a12; color: var(--stk-pawned); border: 1px dashed var(--stk-pawned); }
 .binder .pawn-won, .binder-grid .pawn-won { outline: 2px dashed var(--stk-pawned); outline-offset: -3px; }
+/* Records › Leaderboards: Daily Moon or Endless Week. */
+.board-kind { display: flex; gap: 6px; margin: 0 0 10px; flex-wrap: wrap; }
+.board-kind .mini { font-size: 0.85rem; padding: 4px 12px; }
+.board-kind .mini.on { background: var(--gold); color: #14102a; border-color: var(--gold); }

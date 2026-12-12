@@ -15,7 +15,7 @@ import { MOON_LINES_MORE } from './moon-lines-more';
 import { sfx } from './audio';
 
 export type TalkKey =
-  | 'continue' | 'new' | 'daily' | 'challengesLocked' | 'challengesOpen'
+  | 'continue' | 'new' | 'daily' | 'weekly' | 'challengesLocked' | 'challengesOpen'
   | 'training' | 'collection' | 'records' | 'rules'
   // The Moon's parting words when a run is lost (see failQuip): by how it ended, plus early and late falls.
   | 'failCollector' | 'failHour' | 'failTithe' | 'failBag' | 'failEarly' | 'failLate'
@@ -75,6 +75,14 @@ const BASE_MOON_LINES: Record<TalkKey, string[]> = {
     'Ready to owe me something new?',
     "I'll deal the tiles. You deal with the consequences.",
     "Start the night. I'll warm up the ledger.",
+  ],
+  weekly: [
+    'One seed for the whole week. Weave past the eighth night and keep going. I only count your biggest Tally.',
+    'Endless Week. Pay me eight nights, then show me how large a number you can make before it ends you.',
+    'The same tiles all week, for everyone. Someone will make a very big number. Probably not you.',
+    'A week is long enough to learn a seed by heart. I have learned every one.',
+    'Only one Tally counts here. Make it obscene.',
+    'Monday brings a new seed. Until then, try again. And again.',
   ],
   daily: [
     'Everyone gets the same bad deal today. How fair of me.',
@@ -386,7 +394,7 @@ export function _forgetBagCache(): void { bags = null; }
 /** Set by the menu: the Moon has been paid, so her chatter sometimes turns grudging. */
 let reckoningPaid = false;
 export const setReckoningPaid = (v: boolean): void => { reckoningPaid = v; };
-const PAID_KEYS = new Set<TalkKey>(['continue', 'new', 'daily', 'records', 'collection', 'rules']);
+const PAID_KEYS = new Set<TalkKey>(['continue', 'new', 'daily', 'weekly', 'records', 'collection', 'rules']);
 
 export function pickLine(key: TalkKey, ctx: { night?: number; boss?: string; short?: string; debt?: number } = {}, rnd: () => number = Math.random): string {
   const pool = MOON_LINES[key];

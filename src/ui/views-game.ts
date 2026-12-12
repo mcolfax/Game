@@ -33,7 +33,7 @@ import { moonArt, moonPath, moonPhaseSvg, scaleHtml, type MoonMood } from './ico
 import { failCause, failQuip, winQuip } from './moon-talk';
 import { ledgerStatus } from '../game/ledger';
 import { collectorExit, collectorSaysFor } from './collector-lines';
-import { ledgerSummary, dailyReach, prettyDay, boardHtml as dailyBoardHtml, pauseModal, settingsModal, quickRefHtml, inboxModal } from './views-menu';
+import { ledgerSummary, dailyReach, prettyDay, prettyWeek, weekReach, boardHtml as dailyBoardHtml, pauseModal, settingsModal, quickRefHtml, inboxModal } from './views-menu';
 import { touchUI } from './input';
 import { playtestMode } from './playtest';
 import { esc } from './components';
@@ -328,7 +328,7 @@ function runInfoCard(r: RunState): string {
     ${r.challenge ? `<div><span>Challenge</span><b data-tip="challenge:${r.challenge}">${CHALLENGE_BY_ID[r.challenge]?.name ?? ''}</b></div>` : ''}
     <div><span>Satchel</span><b>${sat.name}</b></div>
     <div title="${esc2(DEBTS[r.debt - 1].desc)}"><span>Debt</span><b>${r.debt}</b></div>
-    <div><span>Seed</span><b class="mono">${r.daily ? `<span class="daily-tag">Daily · ${prettyDay(r.daily)}</span>` : esc(r.seedText)}</b></div>
+    <div><span>Seed</span><b class="mono">${r.daily ? `<span class="daily-tag">Daily · ${prettyDay(r.daily)}</span>` : r.weekly ? `<span class="daily-tag">Endless Week · ${prettyWeek(r.weekly)}</span>` : esc(r.seedText)}</b></div>
     ${r.charters.length ? `<div><span>Charters</span><b class="charter-row">${charterChips(r.charters)}</b></div>` : ''}
     ${r.tags.length ? `<div><span>Tags waiting</span><b class="charter-row">${tagChips(r.tags)}</b></div>` : ''}
   </section>`;
@@ -590,8 +590,10 @@ function wareFace(item: ShopItem, r: RunState): { art: string; name: string; kin
   }
   if (item.kind === 'tile') {
     const t = item.tile!;
-    const name = `${tileName(t)}${t.enh !== 'none' ? ` · ${ENH_INFO[t.enh].label}` : ''}`;
-    return { art: tileHtml(t), name, kind: 'Tile for your bag', cls: 'tile-card', tip: '', detail: `<div class="info"><b>${name}</b><p>${tileDesc(t)}</p></div>` };
+    // The enhancement goes on the second line, so a long name ("4 of Knots · Ember") never runs out of the card.
+    const full = `${tileName(t)}${t.enh !== 'none' ? ` · ${ENH_INFO[t.enh].label}` : ''}`;
+    const kind = t.enh !== 'none' ? `${ENH_INFO[t.enh].label} tile` : 'Tile for your bag';
+    return { art: tileHtml(t), name: tileName(t), kind, cls: 'tile-card', tip: '', detail: `<div class="info"><b>${full}</b><p>${tileDesc(t)}</p></div>` };
   }
   const p = PATTERNS[item.pattern!];
   const lv = r.levels[item.pattern!];
@@ -669,8 +671,9 @@ function packFace(r: RunState, o: PackOption): { art: string; name: string; kind
   }
   if (o.kind === 'tile') {
     const t = o.tile!;
-    const name = `${tileName(t)}${t.enh !== 'none' ? ` · ${ENH_INFO[t.enh].label}` : ''}`;
-    return { art: tileHtml(t), name, kind: 'Tile for your bag', cls: 'tile-card', detail: `<div class="info"><b>${name}</b><p>${tileDesc(t)}</p></div>` };
+    const full = `${tileName(t)}${t.enh !== 'none' ? ` · ${ENH_INFO[t.enh].label}` : ''}`;
+    const kind = t.enh !== 'none' ? `${ENH_INFO[t.enh].label} tile` : 'Tile for your bag';
+    return { art: tileHtml(t), name: tileName(t), kind, cls: 'tile-card', detail: `<div class="info"><b>${full}</b><p>${tileDesc(t)}</p></div>` };
   }
   if (o.kind === 'star') {
     const pt = PATTERNS[o.pattern!];
@@ -913,6 +916,17 @@ function finalBagHtml(r: RunState): string {
   </section>`;
 }
 
+/** The end of an Endless Week run: this week's best Tally, and the board. Winning the eight nights is only the start. */
+function weeklyEndHtml(r: RunState): string {
+  const best = S.profile.weekly?.[r.weekly!];
+  const won = r.phase === 'victory' && !r.endless;
+  return `<div class="daily-end weekly-end ${r.weeklyNewBest ? 'new' : ''}">
+    <b>Endless Week · ${prettyWeek(r.weekly!)}${boardAvailable() ? ' <button class="mini" data-act="weekly-board">Leaderboard</button>' : ''}</b>
+    <span>${r.weeklyNewBest ? `New best Tally this week: ${fmt(best?.bestTally ?? r.stats.bestTally)}!` : best ? `This week's best Tally: ${fmt(best.bestTally)} · ${weekReach(best.night)}` : ''}</span>
+    <small>${won ? 'Keep Weaving: only your biggest single Tally counts, and Endless is where they grow.' : best ? `${best.attempts} ${best.attempts === 1 ? 'try' : 'tries'} this week · Retry plays this week's seed again` : ''}</small>
+  </div>`;
+}
+
 function dailyEndHtml(r: RunState): string {
   const best = S.profile.daily?.[r.daily!];
   return `<div class="daily-end ${r.dailyNewBest ? 'new' : ''}">
@@ -1022,7 +1036,7 @@ function winEndView(r: RunState): string {
         <div class="lost-bubble" role="status"><div class="who">The Moon</div><p>${esc(r.stats.quip)}</p></div>
       </div>
       <h1>Dawn, Debt-Free</h1>
-      <p class="lost-reach">Eight nights paid · ${sat.name}, Debt ${r.debt}${r.daily ? ` · Daily Moon ${prettyDay(r.daily)}` : ''}</p>
+      <p class="lost-reach">Eight nights paid · ${sat.name}, Debt ${r.debt}${r.daily ? ` · Daily Moon ${prettyDay(r.daily)}` : r.weekly ? ` · Endless Week ${prettyWeek(r.weekly)}` : ''}</p>
       <div class="lost-board">
         <section class="stmt paid-stmt" aria-label="Statement of account">
           <div class="st-head"><h2>Statement of account<br>Paid in full</h2><div class="stamp">PAID IN FULL</div></div>
@@ -1044,7 +1058,7 @@ function winEndView(r: RunState): string {
           <p class="tip lifted"><b>Now lifted:</b> ${exit.lifted}</p>
         </aside>` : ''}
       </div>
-      ${r.daily ? dailyEndHtml(r) : ''}
+      ${r.daily ? dailyEndHtml(r) : ''}${r.weekly ? weeklyEndHtml(r) : ''}
       ${S.unlockedNow.length ? unlockedNowHtml(stickerChip(r)) : stickersHtml(r)}
       ${canReckon(r) && !S.profile.reckoningWon ? `<p class="muted ledger-note">${ledgerSummary()}</p>` : ''}
       <div class="title-actions">
@@ -1084,6 +1098,7 @@ export function runDetailsHtml(r: RunState): string {
 /** The run's seed, with its share code and a Copy button where the run can be shared. */
 function seedRow(r: RunState): string {
   if (r.daily) return `<span>Seed</span><b>Daily Moon · ${prettyDay(r.daily)}</b>`;
+  if (r.weekly) return `<span>Seed</span><b>Endless Week · ${prettyWeek(r.weekly)}</b>`;
   const code = runShareCode(r);
   if (!code) return `<span>Seed</span><b>${esc(r.seedText)}</b>`;
   return `<span>Seed code</span><b class="seed-cell"><code class="seed-code" title="Seed ${esc(r.seedText)}, with this run's Satchel, Debt and collection">${esc(code)}</code> <button class="mini" data-act="copy-seed" data-code="${esc(code)}">Copy</button></b>`;
@@ -1142,7 +1157,7 @@ function lostEndView(r: RunState): string {
           <p class="tip"><b>${boss ? `How to beat ${boss.name}:` : 'Next time:'}</b> ${tip}</p>
         </aside>
       </div>
-      ${r.daily ? dailyEndHtml(r) : ''}
+      ${r.daily ? dailyEndHtml(r) : ''}${r.weekly ? weeklyEndHtml(r) : ''}
       <div class="title-actions">
         <button class="btn primary big" data-act="new-run">New Run</button>
         <button class="btn" data-act="retry">Retry Seed</button>

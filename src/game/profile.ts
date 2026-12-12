@@ -222,6 +222,8 @@ export function recordRunEnd(p: Profile, run: RunState): UnlockNote[] {
     p.bestTally = Math.max(p.bestTally, run.stats.bestTally);
     const h = p.history[0];
     if (h && h.seed === run.seedText) Object.assign(h, { night: run.night, hour: run.hour, bestTally: run.stats.bestTally, endless: true });
+    // The Endless Week is ranked by the biggest Tally, and Endless is where those are made.
+    if (run.weekly) run.weeklyNewBest = recordWeekly(p, run);
     const fresh = evaluateUnlocks({ p, run }).map(toNote);
     saveProfile(p);
     return fresh;

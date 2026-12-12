@@ -75,7 +75,8 @@ import { startMarketTextFit, fit as fitMarketText, fitBubble } from './ui/fit';
 import { sendRemote } from './ui/diag-remote';
 import { initDiag, crumb, noteRender, diagReport } from './ui/diag';
 import { initPlaytest, sendDiag, loadDiagSummary, runContext, GAME_VERSION, isPlaytestOwner, loadInbox, noteRunStart, sendFeedback, sendRunSummary } from './ui/playtest';
-import { boardAvailable, submitDailyResult, flushDailyResults, loadBoard, syncDailyClock, renameBoardPlayer, setBoardPosting, boardPlayer } from './ui/leaderboard';
+import { boardAvailable, submitDailyResult, flushDailyResults, loadBoard, syncDailyClock, renameBoardPlayer, setBoardPosting, boardPlayer, submitWeeklyResult, flushWeeklyResults, loadWeekBoard } from './ui/leaderboard';
+import { weekKey, prevWeekKey, weeklySeed, isUpcomingWeeklySeed } from './game/weekly';
 import { shareFor, seedHintHtml, copyText } from './ui/seed-share';
 
 // Automatic diagnostics (errors, stutters, flickers, crashes): started first so that nothing below goes unseen.
@@ -272,6 +273,10 @@ function syncRun(r: RunState) {
       if (r.daily && S.profile.daily[r.daily]) {
         const day = r.daily;
         void submitDailyResult(day, S.profile.daily[day]).then(() => refreshBoard(day));
+      }
+      if (r.weekly && S.profile.weekly?.[r.weekly]) {
+        const week = r.weekly;
+        void submitWeeklyResult(week, S.profile.weekly[week]).then(() => { if (S.ui.boardKind === 'weekly') refreshWeekBoard(week); });
       }
       announceAchievements(evaluateAchievements({ p: S.profile, run: r }));
       saveProfile(S.profile);
@@ -740,9 +745,14 @@ function doUseFortune(idx: number) {
   render();
 }
 
-function startRun(seed?: string, daily?: string, challenge?: string) {
+function startRun(seed?: string, daily?: string, challenge?: string, weekly?: string) {
   let text = (seed ?? S.ui.seedInput).trim().toUpperCase() || randomSeedText();
   // Tomorrow's Daily Moon is not to be practised ahead of time, nor today's played outside the Daily (where it would not count).
+  if (!daily && !weekly && isUpcomingWeeklySeed(text, weekKey())) {
+    sfx.error();
+    toast('<b>That is an Endless Week seed.</b> Play it from Endless Week on the main menu.', 'hint', 5000);
+    return;
+  }
   if (!daily && isUpcomingDailySeed(text, dailyKey())) {
     sfx.error();
     toast('<b>That is a Daily Moon seed.</b> Play it from Daily Moon on the main menu.', 'hint', 5000);
@@ -750,7 +760,7 @@ function startRun(seed?: string, daily?: string, challenge?: string) {
   }
   // A share code (seed plus Satchel, Debt, Challenge and collection; see game/share.ts) plays the sharer's run, as far as
   // this player's own unlocks allow: nothing locked is ever opened by a code.
-  const fit = !daily && !challenge ? shareFor(S.profile, text) : null;
+  const fit = !daily && !weekly && !challenge ? shareFor(S.profile, text) : null;
   let locked = lockedContent(S.profile);
   if (fit) {
     text = fit.share.seed;
@@ -764,10 +774,12 @@ function startRun(seed?: string, daily?: string, challenge?: string) {
   S.ui.seedInput = '';
   clearRun();
   if (!isUnlocked(S.profile, 'satchel', S.ui.setup.satchelId)) S.ui.setup.satchelId = 'plain';
+  // The Endless Week deals like the Daily: Plain Satchel, Debt 1 and the starting collection, the same for everyone.
   S.run = daily
     ? newRun({ seedText: dailySeed(daily), satchelId: 'plain', debt: 1, locked: dailyLocked(), daily })
+    : weekly ? newRun({ seedText: weeklySeed(weekly), satchelId: 'plain', debt: 1, locked: dailyLocked(), weekly })
     : newRun({ seedText: text, satchelId: S.ui.setup.satchelId, debt: S.ui.setup.debt, locked, challenge });
-  const target = !daily && !challenge ? practiceTarget(text) : null;
+  const target = !daily && !weekly && !challenge ? practiceTarget(text) : null;
   if (target) { beginPractice(S.run, target); toast(`<b>Practice</b> ${BOSS_BY_ID[target].name}. Nothing from this run is recorded.`, 'hint', 6000); }
   S.tut = null;
   S.unlockedNow = [];
@@ -1408,6 +1420,22 @@ function refreshBoard(day = dailyKey()) {
     .finally(() => { if (ask === boardAsk) render(); });
 }
 
+/** Load the shared Endless Week board for a week (its Monday). */
+let wboardAsk = 0;
+function refreshWeekBoard(week = weekKey()) {
+  if (!boardAvailable()) return;
+  const ask = ++wboardAsk;
+  S.ui.wboard = 'loading';
+  S.ui.wboardWeek = week;
+  render();
+  void flushWeeklyResults(S.profile.weekly ?? {}).catch(() => [])
+    .then(() => loadWeekBoard(week))
+    .then((b) => { if (ask === wboardAsk) { S.ui.wboard = b ? b.rows : 'error'; S.ui.wboardTotal = b?.total ?? 0; } }, () => { if (ask === wboardAsk) S.ui.wboard = 'error'; })
+    .finally(() => { if (ask === wboardAsk) render(); });
+}
+/** Refresh whichever board Records › Leaderboards is showing. */
+const refreshShownBoard = () => (S.ui.boardKind === 'weekly' ? refreshWeekBoard(S.ui.wboardWeek || weekKey()) : refreshBoard(S.ui.boardDay || dailyKey()));
+
 /** The New Run seed box changed: keep the text, and when it is a share code, pick its Satchel and Debt (if unlocked). */
 let seedHintFor = '';
 function onSeedInput(input: HTMLInputElement) {
@@ -1439,7 +1467,7 @@ function copySeed(code: string | null | undefined) {
 function go(screen: Screen) {
   crumb(`go ${screen}`);
   resetMenuTalk(); // the Moon starts quiet each time the menu opens
-  if (screen === 'records' && S.screen !== 'records') queueMicrotask(() => { refreshInbox(); refreshBoard(); });
+  if (screen === 'records' && S.screen !== 'records') queueMicrotask(() => { refreshInbox(); if (S.ui.boardKind === 'weekly') refreshWeekBoard(); else refreshBoard(); });
   S.screen = screen;
   window.scrollTo(0, 0);
   S.ui.modal = null;
@@ -1515,10 +1543,12 @@ function act(name: string, el: HTMLElement, e: Event) {
     case 'new-run': S.run = null; go('setup'); break;
     case 'retry':
       if (r?.daily) startRun(undefined, r.daily === dailyKey() ? r.daily : dailyKey());
+      else if (r?.weekly) startRun(undefined, undefined, undefined, weekKey());
       // The same run again: its share code keeps the Satchel, Debt, Challenge and collection it was played with.
       else if (r) { S.ui.setup = { satchelId: r.satchelId, debt: r.debt }; startRun(runShareCode(r) ?? r.seedText); }
       break;
     case 'daily': startRun(undefined, dailyKey()); break;
+    case 'weekly': startRun(undefined, undefined, undefined, weekKey()); break;
     case 'endless': if (r) { continueEndless(r); sfx.buy(); render(); } break;
     case 'reckoning': if (r && beginReckoning(r)) { moonSay(r, 'open'); sfx.buy(); render(); } break;
     case 'reset-profile': S.ui.confirmReset = true; render(); break;
@@ -1714,7 +1744,16 @@ function act(name: string, el: HTMLElement, e: Event) {
       break;
     }
     case 'inbox-refresh': refreshInbox(); break;
-    case 'board-refresh': refreshBoard(S.ui.boardDay || dailyKey()); break;
+    case 'board-refresh': refreshShownBoard(); break;
+    case 'board-kind': S.ui.boardKind = el.dataset.kind === 'weekly' ? 'weekly' : 'daily'; refreshShownBoard(); break;
+    case 'wboard-week': refreshWeekBoard(el.dataset.week === 'prev' ? prevWeekKey(weekKey()) : weekKey()); break;
+    case 'weekly-board': {
+      const week = r?.weekly ?? weekKey();
+      S.ui.recordsTab = 'leaderboard'; S.ui.recordsPage = 0; S.ui.boardKind = 'weekly';
+      go('records');
+      if (week !== weekKey()) queueMicrotask(() => refreshWeekBoard(week));
+      break;
+    }
     case 'board-day': refreshBoard(el.dataset.day === 'prev' ? prevDailyKey(dailyKey()) : dailyKey()); break;
     case 'board-name': S.ui.nameEdit = boardPlayer().name; render(); $<HTMLInputElement>('#boardName')?.select(); break;
     case 'board-name-cancel': S.ui.nameEdit = null; render(); break;
@@ -1723,12 +1762,12 @@ function act(name: string, el: HTMLElement, e: Event) {
       S.ui.nameEdit = null;
       void renameBoardPlayer(name).then((ok) => {
         if (!ok) toast('Your new name is saved here and goes to the board with your next Daily Moon.', 'hint', 5000);
-        refreshBoard(S.ui.boardDay || dailyKey());
+        refreshShownBoard();
       });
       render();
       break;
     }
-    case 'board-post': setBoardPosting(el.dataset.on === '1'); if (el.dataset.on === '1') refreshBoard(S.ui.boardDay || dailyKey()); else render(); break;
+    case 'board-post': setBoardPosting(el.dataset.on === '1'); if (el.dataset.on === '1') refreshShownBoard(); else render(); break;
     case 'daily-board': {
       // Records › Daily leaderboard, on this Daily's day (going to Records loads today's first; the later ask wins).
       const day = r?.daily ?? dailyKey();
@@ -1747,7 +1786,7 @@ function act(name: string, el: HTMLElement, e: Event) {
     case 'portrait': S.ui.portrait = !S.ui.portrait; saveSettings(); refitStage(); render(); break;
     case 'text-size': S.ui.textSize = S.ui.textSize === 'auto' ? 'large' : S.ui.textSize === 'large' ? 'normal' : 'auto'; saveSettings(); refitStage(); render(); break;
     case 'quit': void quitApp(); break;
-    case 'rec-tab': S.ui.recordsTab = el.dataset.id as RecordsTab; S.ui.recordsPage = 0; if (S.ui.recordsTab === 'leaderboard') refreshBoard(S.ui.boardDay || dailyKey()); render(); break;
+    case 'rec-tab': S.ui.recordsTab = el.dataset.id as RecordsTab; S.ui.recordsPage = 0; if (S.ui.recordsTab === 'leaderboard') refreshShownBoard(); render(); break;
     case 'rec-page': S.ui.recordsPage = Math.max(0, Number(el.dataset.n)); render(); break;
     case 'inbox': S.ui.modal = 'inbox'; refreshInbox(); render(); break;
     case 'quick-ref': S.ui.modal = 'quick-ref'; render(); break;
@@ -1954,12 +1993,12 @@ initPlaytest(render);
 // the next Daily rises at 00:00 UTC.
 void syncDailyClock().then((synced) => {
   if (synced && (S.screen === 'menu' || S.screen === 'records')) render();
-  return flushDailyResults(S.profile.daily ?? {});
+  return Promise.all([flushDailyResults(S.profile.daily ?? {}), flushWeeklyResults(S.profile.weekly ?? {})]);
 }).catch(() => undefined);
 (function dailyRollover() {
   const wait = Math.min(2 ** 31 - 1, Math.max(1000, nextDailyAt() - dailyNow() + 1500));
   setTimeout(() => {
-    if (S.screen === 'records' && S.ui.recordsTab === 'leaderboard') refreshBoard(dailyKey());
+    if (S.screen === 'records' && S.ui.recordsTab === 'leaderboard') { if (S.ui.boardKind === 'weekly') refreshWeekBoard(weekKey()); else refreshBoard(dailyKey()); }
     else if (S.screen === 'menu' || S.screen === 'records') render();
     dailyRollover();
   }, wait);

@@ -118,7 +118,13 @@ describe.each(VIEWPORTS)('new features fit at $name $w x $h', (vp) => {
     await dttm(page, `(d) => { const r = d.S.run; r.gold = 99; r.shop = d.rollShop(r);
       const ts = r.shop.filter((x) => x.kind === 'trinket');
       ['pawned', 'borrowed', 'bound'].forEach((k, i) => { if (ts[i]) ts[i].sticker = k; });
-      r.shop.push({ kind: 'pack', packKind: 'fortune', big: false, cost: 4, sold: false }, { kind: 'pack', packKind: 'tile', big: true, cost: 6, sold: false });
+      for (const x of r.shop) if (x.kind === 'tile') { x.tile.suit = 'knot'; x.tile.enh = 'rooted'; }
+      // The longest names in the game, so the label check covers the worst case whatever the market rolled.
+      const sp = ['celestial_weaver', 'sleeping_dragon'], tr = ['collectors_ledger', 'lucky_envelope'];
+      for (const x of r.shop) if (x.kind === 'spirit' && x.tile?.spirit) x.tile.spirit.id = sp.shift() ?? x.tile.spirit.id;
+      for (const x of ts.slice(3)) x.trinketId = tr.shift() ?? x.trinketId;
+      if (ts[0]) ts[0].trinketId = 'collectors_ledger';
+      r.shop.push({ kind: 'pack', packKind: 'fortune', big: true, cost: 6, sold: false }, { kind: 'pack', packKind: 'spirit', big: true, cost: 6, sold: false }, { kind: 'pack', packKind: 'tile', big: true, cost: 6, sold: false });
       r.phase = 'shop'; d.render(); }`);
     await page.waitForSelector('.screen.shop');
     await check('market', { oneLine: ['.screen.shop .mkt .ware-kind', '.screen.shop .mkt .ware-name'], boxes: ['.ware.stk-pawned', '.ware.stk-borrowed', '.ware.stk-bound'] });
@@ -150,7 +156,9 @@ describe.each(VIEWPORTS)('new features fit at $name $w x $h', (vp) => {
     await dttm(page, `(d) => { const p = d.S.profile; p.seen.evolutions = ['avalanche_cart', 'lucky_ghost']; p.seen.owned = ['dice_boy', 'loaded_die']; d.S.screen = 'collection'; d.S.ui.collectionTab = 'spirits'; d.render(); }`);
     await check('collection');
     // A trinket won with while Pawned: the dashed pawn frame on its card and the Pawned ☾ chip in its details.
-    const pawnId = await dttm(page, `(d) => { const p = d.S.profile; const id = 'coin_purse'; if (!p.seen.trinkets.includes(id)) p.seen.trinkets.push(id); p.itemWins.trinkets[id] = 5; p.itemWins.pawned = { [id]: 5 }; d.S.ui.collectionTab = 'trinkets'; d.S.ui.collectionPick = id; d.render(); return id; }`);
+    await dttm(page, `(d) => { d.S.ui.collectionTab = 'trinkets'; d.S.ui.collectionPage = 0; d.render(); }`);
+    const pawnId = await page.getAttribute('.binder-item:not(.locked)', 'data-id');
+    await dttm(page, `(d) => { const p = d.S.profile; const id = ${JSON.stringify(pawnId)}; if (!p.seen.trinkets.includes(id)) p.seen.trinkets.push(id); p.itemWins.trinkets[id] = 5; p.itemWins.pawned = { [id]: 5 }; d.S.ui.collectionPick = id; d.render(); }`);
     expect(pawnId).toBeTruthy();
     expect(await page.$('.binder-item.pawn-won')).not.toBeNull();
     expect(await page.$('.sticker.pawn-won')).not.toBeNull();
@@ -159,6 +167,17 @@ describe.each(VIEWPORTS)('new features fit at $name $w x $h', (vp) => {
     // The run's end, with the Best Tally and its Print card button, and an achievement toast with its art.
     await dttm(page, `(d) => { const r = d.S.run; d.S.screen = 'game'; r.phase = 'gameover'; r.gameOverReason = 'Test'; r.stats.death = 'Test'; d.render(); }`);
     await check('run-end', { oneLine: ['.best-tally h3 .bt-card-btn'] });
+
+    // An Endless Week run won: its panel on the win screen, with Keep Weaving first.
+    await dttm(page, `(d) => { const r = d.S.run; r.weekly = '2026-12-07'; r.night = 8; r.phase = 'victory'; r.stats.bestTally = 1234567; d.S.profile.weekly = { '2026-12-07': { bestTally: 1234567, night: 8, attempts: 3 } }; d.render(); }`);
+    await page.waitForSelector('.weekly-end');
+    await page.locator('.weekly-end').scrollIntoViewIfNeeded();
+    await check('weekly-win', { boxes: ['.weekly-end b'] });
+
+    // The title screen now has nine items: all of them on screen, none wrapping.
+    await dttm(page, `(d) => { d.S.run = null; d.S.screen = 'menu'; d.render(); }`);
+    await page.waitForSelector('[data-act="weekly"]');
+    await check('menu', { boxes: ['.dawn-item'], oneLine: ['.dawn-item b'] });
 
     expect(errors, errors.join('\n')).toEqual([]);
     expect(problems, problems.join('\n')).toEqual([]);
