@@ -1290,8 +1290,9 @@ async function doTally() {
   // takes it past 1.6x for the first time.)
   const already = r.score >= r.target;
   const over = r.score < r.target * SCALE_BREAK && r.score + res.total >= r.target * SCALE_BREAK;
+  // The scale already levelled as the Tally built (playEvent), so the count-up only counts the number: moving the beam
+  // with it too sent the beam and the pile back to where the round stood before the Tally, then filled them again.
   await countUp($<HTMLElement>('#score'), r.score, r.score + res.total, Math.min(1400, 600 + 250 * Math.log2(1 + ratio)), (v) => {
-    if (!already) scaleSet(v / Math.max(1, r.target));
     if (over) scaleStrain(Math.max(0, Math.min(1, (v / Math.max(1, r.target) - 0.9) / 1.1)));
   });
   const paid = !already && r.score + res.total >= r.target;
