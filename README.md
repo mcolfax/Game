@@ -105,7 +105,12 @@ tile placement where one tile can count toward up to four scoring lines at once.
 - **v0.15.2, the payout fits the window:** in a windowed Mac app the payout sheet no longer scrolls: receipt lines stay on one row, and on the compact stage the Collector's sheet sits beside its receipt. The Toss offer drops its line of rules, and Glim's Book, the Calling Card and the Bookie's Whistle say what they do without the rules for when Glim comes.
 - **v0.15.3, two challenges about Glim:** **Closed Book** (Glim never turns up: no wagers, no Toss and none of his kit) and **On the Hook** (start with Glim's Book; every wager he posts must be taken and every Toss flipped, with no Pass and no "Not tonight"). The Challenges screen fits all eight without scrolling, and On the Hook, Spirits Only and Closed Book have new icons.
 
-**v0.16 adds** (the live release is **v0.16.0**, 2026-12-13), the "one more run" update:
+**v0.17 adds** (2026-12-13), the Collector rules update: eleven Collectors play differently, each with its debt re-measured so the bot pays about 95% of their rounds.
+
+- **New rules:** the Ferryman takes the highest tile on the Loom as his fare each Tally; the Masked Guest slips two impostors into your draw (blanks on the Loom) and gives Spirits in hand a false face; the Tax Man's seal moves after every Tally; the Thief and the Blood Moon mark a random trinket each Tally; the Toll Keeper's toll rises ($2, $3, $4) and an unpaid Tally scores half; the Parrot pays half for each repeat of a pattern across the round; the Miser's debt grows 4% for every $5 you hold; the Funhouse turns the Loom over every Tally; the Tide also takes a tile from your hand; the Ink Thief only comes for a bag with special tiles.
+- **On screen:** the Collector card says what the rule is doing right now (the seal, the marked trinket, the fare, the toll, impostors unmasked), the fare tile sits under an anchor, and the Parrot's markers show the share a repeat pays.
+
+**v0.16 adds** (2026-12-13), the "one more run" update:
 
 - **Evolutions:** hold a level 3 Spirit Tile and the right trinket at dawn and they fuse into one of six evolved Spirits (Avalanche Cart, Lantern Festival, Lucky Ghost, High Roller, Counting House, Tea House), with a slam-and-flash reveal. Wilbur drops hints, and the Collection shows a silhouette once you have owned both halves.
 - **Engines that compound and trinkets that act:** eight new trinkets. Shard Lamp, Pocket Watch, Dawn Register and Ash Urn grow their ×Mult as the run goes (a split-flap badge on the rack counts up); Rubbing Paper copies its neighbour, Hungry Ghost eats it at dawn, Sealed Bond gains sell value, and Mooncake shrinks each Tally until it is gone.
