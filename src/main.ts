@@ -604,7 +604,9 @@ function setProjection(cell: number, tileId?: number) {
   const id = tileId ?? S.ui.selected[S.ui.selected.length - 1];
   const tile = r.hand.find((t) => t.id === id);
   const picked = cell;
-  if (cell >= 0) cell = landingCell(r, cell); // The Funhouse: the Loom is shown turned round, so the logical cell is the opposite one
+  // The Funhouse: the Loom is shown turned round, so the logical cell is the opposite one. The Hawker: the tile lands in the
+  // next cell in reading order, wherever it is held.
+  if (cell >= 0) cell = landingCell(r, cell);
   if (cell < 0 || !tile || r.grid[cell] !== null || (id === undefined)) {
     previewCell = -1;
     wrap.outerHTML = projectionHtml(r);
@@ -624,7 +626,9 @@ function setProjection(cell: number, tileId?: number) {
   const tag = document.createElement('span');
   tag.className = `cell-proj ${gain > 0 ? 'up' : ''}`;
   tag.textContent = gain > 0 ? `+${fmt(gain)}` : '+0';
-  $(`[data-cell="${picked}"]`)?.appendChild(tag);
+  const land = $(`[data-lcell="${cell}"]`); // where the tile would land (the Funhouse shows it under the pointer)
+  land?.appendChild(tag);
+  if (activeBoss(r)?.inOrder && cell !== picked) land?.classList.add('landing');
 }
 document.addEventListener('mouseover', (e) => {
   if (!S.run || S.run.phase !== 'play' || S.ui.selected.length === 0) return;
@@ -792,12 +796,13 @@ function placeAt(cell: number, tileId?: number) {
   const handIdx = r.hand.findIndex((t) => t.id === id);
   const before = r.grid.map((t) => (t ? { id: t.id, suit: t.suit, enh: t.enh, seal: t.seal } : null));
   const waiting = wagerNow(r)?.state === 'waiting';
+  const at = landingCell(r, cell); // (before placing: in reading order it moves on to the next cell once the tile is down)
   if (!place(r, handIdx, cell)) {
     sfx.error();
     return;
   }
   if (waiting && wagerOnOffer(r)) wagerOffered(r, render); // Call Your Shot: Glim's box comes up as this tile lands
-  cell = landingCell(r, cell);
+  cell = at;
   S.ui.selected = S.ui.selected.filter((s) => s !== id && r.hand.some((t) => t.id === s));
   tutEvent('place');
   if (r.grid[cell]?.spirit) sfx.gold(); else sfx.place();
@@ -1223,7 +1228,7 @@ function renderToggles(): void {
 async function doTally() {
   const r = S.run;
   if (!r || S.ui.animating || r.phase !== 'play') return;
-  if (!canTally(r)) { if (activeBoss(r)?.fullLoom && r.grid.some((g) => g)) toast('The Hawker only takes a full Loom.', 'info', 1800); return; }
+  if (!canTally(r)) return;
   S.ui.animating = true;
   S.ui.selected = [];
   // While the Tally plays the Loom's animated backdrop holds still (loom-bg.ts): its per-frame redraw competes
@@ -1782,7 +1787,7 @@ document.addEventListener('pointermove', (e) => {
   const cell = r && picked >= 0 && canPlace(r, r.hand.findIndex((t) => t.id === d.id), picked) ? picked : -1;
   if (cell !== d.cell) {
     document.querySelectorAll('.cell.drag-over').forEach((c) => c.classList.remove('drag-over'));
-    if (cell >= 0 && r) $(`[data-cell="${cell}"]`)?.classList.add('drag-over');
+    if (cell >= 0 && r) $(`[data-lcell="${landingCell(r, cell)}"]`)?.classList.add('drag-over'); // where it would land
     d.cell = cell;
     setProjection(cell, d.id);
   }

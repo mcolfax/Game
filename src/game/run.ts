@@ -349,8 +349,11 @@ export function openCells(run: RunState): number[] {
   return run.grid.map((g, i) => (g === null && !isSealed(run, i) ? i : -1)).filter((i) => i >= 0);
 }
 
-/** Where a tile placed on `cell` actually lands (The Funhouse mirrors the Loom). Its own inverse. */
+/** Where a tile placed on `cell` actually lands: The Funhouse mirrors the Loom (its own inverse), and the Hawker and the
+ *  Principal fill it in reading order (the first open cell, whichever you pick). Work it out before placing: once the
+ *  tile is down, reading order points at the next cell. */
 export function landingCell(run: RunState, cell: number): number {
+  if (activeBoss(run)?.inOrder) return openCells(run)[0] ?? cell;
   return activeBoss(run)?.mirrorLoom ? 8 - cell : cell;
 }
 
@@ -414,10 +417,9 @@ export function burn(run: RunState, handIdxs: number[]): boolean {
   return true;
 }
 
-/** The Loom can be scored: something is placed (and, against the Hawker, it is full or the hand is empty). */
+/** The Loom can be scored: something is placed. */
 export function canTally(run: RunState): boolean {
-  if (run.phase !== 'play' || wagerOnOffer(run) || !run.grid.some((g) => g !== null)) return false;
-  return !activeBoss(run)?.fullLoom || gridFull(run) || run.hand.length === 0;
+  return run.phase === 'play' && !wagerOnOffer(run) && run.grid.some((g) => g !== null);
 }
 
 export function gridFull(run: RunState): boolean {

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { newRun, place, canTally, computeReward, handSize, startHour } from '../src/game/run';
+import { newRun, place, canTally, computeReward, handSize, landingCell, startHour } from '../src/game/run';
 import { scoreTally, topPattern } from '../src/game/scoring';
 import { BOSS_BY_ID, BOSS_TIPS } from '../src/game/bosses';
 import type { RunState, Tile } from '../src/game/types';
@@ -31,13 +31,25 @@ describe('New Collectors', () => {
     for (const n of counts.values()) expect(n).toBe(1);
   });
 
-  it('the Hawker only takes a full Loom', () => {
+  it('the Hawker fills the Loom in reading order', () => {
     const r = bossRun('hawker');
-    expect(handSize(r)).toBe(6);
-    place(r, 0, 0);
-    expect(canTally(r)).toBe(false);
-    for (let c = 1; c < 9; c++) place(r, 0, c);
+    expect(handSize(r)).toBe(5); // (no extra tile in hand any more)
+    // Whichever cell is picked, the tile lands in the first open one: the last cell, then the center, then the corner.
+    const a = r.hand[0].id;
+    expect(landingCell(r, 8)).toBe(0);
+    expect(place(r, 0, 8)).toBe(true);
+    expect(r.grid[0]?.id).toBe(a);
+    expect(r.grid[8]).toBeNull();
+    const b = r.hand[0].id;
+    place(r, 0, 4);
+    expect(r.grid[1]?.id).toBe(b);
+    expect(r.grid[4]).toBeNull();
+    place(r, 0, 0); // a filled cell picked: still the next open one
+    expect(r.grid[2]).not.toBeNull();
+    // A part-filled Loom can still be tallied.
     expect(canTally(r)).toBe(true);
+    for (let c = 3; c < 9; c++) place(r, 0, 8);
+    expect(r.grid.every((t) => t)).toBe(true);
   });
 
   it('the Miser pays no interest', () => {

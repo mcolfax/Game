@@ -380,13 +380,15 @@ function boardHtml(r: RunState): string {
   };
   // The Funhouse turns the Loom 180 degrees: the cell you see at position i holds logical cell 8 - i, so a tile lands where you click.
   const flip = !!boss?.mirrorLoom;
+  // The Hawker (and the Principal) fill the Loom in reading order: the next cell glows, and a tile played anywhere lands there.
+  const next = boss?.inOrder && r.phase === 'play' ? openCells(r)[0] ?? -1 : -1;
   const cells = r.grid.map((_, i) => {
     const L = flip ? 8 - i : i;
     const t = r.grid[L];
     const sealed = isSealed(r, L);
     const inner = t ? tileHtml(t, { cls: 'placed' }) : sealed ? '<span class="seal">⊘</span>' : '';
     const key = 'QWEASDZXC'[i];
-    return `<div class="cell ${sealed ? 'sealed' : ''} ${t ? 'filled' : ''}" data-cell="${i}" data-lcell="${L}" data-act="cell" data-i="${i}" style="grid-area:g${i}">${inner}${!t && !sealed ? `<span class="key">${key}</span>` : ''}</div>`;
+    return `<div class="cell ${sealed ? 'sealed' : ''} ${t ? 'filled' : ''} ${L === next ? 'next' : ''} ${next >= 0 && !t && L !== next ? 'later' : ''}" data-cell="${i}" data-lcell="${L}" data-act="cell" data-i="${i}" style="grid-area:g${i}"${L === next ? ' title="Tiles go in reading order: the next one lands here"' : ''}>${inner}${!t && !sealed ? `<span class="key">${key}</span>` : ''}</div>`;
   }).join('');
   return `<main class="board">
     <div class="loom ${boss ? 'boss-loom' : ''} ${boss?.mirrorLoom ? 'mirrored' : ''}">

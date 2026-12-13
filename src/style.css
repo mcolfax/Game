@@ -1919,8 +1919,16 @@ html.staged .mkt-lower { grid-template-columns: auto minmax(0, 1fr); align-items
 /* A backdrop blur inside the scaled stage smears mirrored copies of the panels at the edges, so the stage dims instead. */
 html.staged .overlay { backdrop-filter: none; background: #070510c4; }
 
-/* The Funhouse: the cell a tile will land in (opposite the one under the pointer). */
+/* The cell a tile will land in when it is not the one under the pointer (the Hawker: the next cell in reading order). */
 .cell.landing { border-color: var(--gold); box-shadow: 0 0 0 2px var(--gold) inset, 0 0 18px #e8b04a55; background: #3a2f5a; }
+/* The Hawker fills the Loom in reading order: the next cell glows softly, the empty cells after it are dimmed, and their
+   key hints are hidden (any key places the tile in the next cell). */
+/* (the gold frames themselves are drawn with the pixel slots below, which would otherwise paint over them) */
+.cell.next::after { content: ''; position: absolute; inset: 0; pointer-events: none; box-shadow: inset 0 0 14px #e8b04a66; }
+html[data-motion="full"] .cell.next::after { animation: next-cell 1.6s ease-in-out infinite; }
+@keyframes next-cell { 50% { opacity: 0.35; } }
+.cell.later { opacity: 0.5; }
+.cell.later .key { visibility: hidden; }
 .loom.mirrored .cell:not(.sealed) { cursor: pointer; }
 
 /* ---------- phones held upright: ask to turn sideways (see stage.ts) ---------- */
@@ -2345,6 +2353,11 @@ html[data-contrast] :focus-visible { outline: 3px solid #fff; outline-offset: 2p
 }
 .cell:not(.filled):not(.sealed) { background: #241d45 !important; }
 .cell.lit { box-shadow: 0 -3px 0 var(--gold2), 0 3px 0 var(--gold2), -3px 0 0 var(--gold2), 3px 0 0 var(--gold2) !important; }
+/* Where a tile goes: the cell it is dragged over, the cell it will land in (the Hawker, reading order), and the Hawker's
+   next cell. A gold pixel frame, since the slot frame above would otherwise draw over their own styles. */
+.cell.next, .cell.landing, .cell.drag-over { box-shadow: 0 -2px 0 #e8b04a, 0 2px 0 #e8b04a, -2px 0 0 #e8b04a, 2px 0 0 #e8b04a, inset 2px 2px 0 #120e26, inset -2px -2px 0 #3a3270 !important; }
+.cell.next:not(.filled):not(.sealed) { background: #2c2350 !important; }
+.cell.landing:not(.filled):not(.sealed), .cell.drag-over:not(.filled):not(.sealed) { background: #3a2f5a !important; }
 .trinket.empty, .fortune.empty { background: #14102a !important; }
 /* cards in the market */
 .ware { border: 0 !important; border-radius: 0 !important; background: var(--fill2) !important;

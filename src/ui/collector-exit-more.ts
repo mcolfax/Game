@@ -231,10 +231,10 @@ export const COLLECTOR_EXIT_MORE: Record<string, string[]> = {
     `Go. Spend it. I cannot bear to watch.`,
   ],
   hawker: [
-    `Ladies and gentlemen: this debtor has done it! Half Looms, half Tallies, all applause.`,
+    `Ladies and gentlemen: this debtor has done it! Left to right, row by row, all applause.`,
     `Step away, step away: the showman's tent is closing. Go. And thank you.`,
     `A bargain for the ages. And the ages say: you were good.`,
-    `The full Loom is a fine rule. A better one is leaving when the crowd cheers.`,
+    `Wares in a row is a fine rule. A better one is leaving when the crowd cheers.`,
     `I could sell you your own win. You do not need to buy it.`,
     `Hurry, hurry! The next show starts at dusk, and you are not on the bill.`,
     `I will see you at the end of the street. Bring friends. Bring coins.`,

@@ -175,8 +175,8 @@ export interface BossDef {
   uniquePatterns?: boolean;
   /** No interest after this round, and nothing pays gold while scoring. */
   miser?: boolean;
-  /** You can only Tally a full Loom (or when your hand is empty). */
-  fullLoom?: boolean;
+  /** Tiles fill the Loom in reading order: whichever cell you pick, the tile lands in the first open one. */
+  inOrder?: boolean;
   /** Your highest-level pattern scores at level 1. */
   eatsTopPattern?: boolean;
   /** One of the Moon's own three rounds in the Reckoning (never drawn as a normal Collector). */

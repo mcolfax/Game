@@ -27,7 +27,7 @@ export const COLLECTOR_EXIT: Record<string, CollectorExit> = {
   toll_keeper: { say: 'Toll waived. Do not tell the others.', lifted: 'Tallies cost nothing again.' },
   parrot: { say: 'Squawk. Paid. Paid. Paid.', lifted: 'Patterns can score more than once a Tally again.' },
   miser: { say: 'You kept the interest? Impossible.', lifted: 'Interest and scoring gold pay out again.' },
-  hawker: { say: 'A full Loom, and you filled it. Fine. Take your coin.', lifted: 'You can Tally before the Loom is full again.' },
+  hawker: { say: 'Every cell in its turn, and still you found the bargain. Fine. Take your coin.', lifted: 'You choose the cell again.' },
   juggler: { say: 'Too many tiles, too few Tallies. You juggled well.', lifted: 'Your hand and your Tallies are back to normal.' },
   funhouse: { say: 'Up is down, left is right. And still you won.', lifted: 'The Loom is the right way round again.' },
   masked_guest: { say: 'Behind the mask, the same old tiles.', lifted: 'Spirit Tiles show their faces again.' },

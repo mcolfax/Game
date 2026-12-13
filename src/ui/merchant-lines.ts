@@ -306,8 +306,8 @@ const BASE_COLLECTOR_LINES: Record<string, string[]> = {
     `The Miser pays you nothing, so spend what you have. Here, for example. I mean, wisely. Primarily here.`,
   ],
   hawker: [
-    `The Hawker, my rival! He only takes a full Loom. A showman. He once outsold me with a banana. A banana!`,
-    `A full Loom only, tonight. No half measures. A fine philosophy. I have never once held to it.`,
+    `The Hawker, my rival! He lays his wares out in a row and you take each cell in turn. A showman. He once outsold me with a banana. A banana!`,
+    `In order only, tonight. Left to right, top to bottom, no skipping ahead. A fine philosophy. I have never once held to it.`,
   ],
   juggler: [
     `The Juggler! Two more tiles in hand, one fewer Tally. A restless sort. I tried juggling once. The Admiral took the shortest ball. It was alive.`,

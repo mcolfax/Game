@@ -490,7 +490,11 @@ Later versions add The Spider (only lines through the center), The Tide (hand wa
 **v0.9 Collectors** each bend a different habit:
 - **The Parrot:** each pattern scores only once per Tally; repeated patterns score nothing (the Loom shows them as dead lines). Punishes a Loom of three Pairs. Debt ×0.6.
 - **The Miser:** no interest after this round and nothing pays gold while scoring. An economy squeeze right before the tithe.
-- **The Hawker:** only a full Loom can be tallied (or an empty hand), with +1 hand size to help fill it.
+- **The Hawker:** tiles fill the Loom in reading order, left to right and top to bottom: you choose the tile, not the
+  cell. The next cell glows, and a tile played or dragged anywhere lands there. Debt ×0.95.
+  *(Changed after v0.15.3: it began as "only a full Loom can be tallied, hand size +1". That never bit: the hand refills after every
+  placement and a full Loom always scores most, so everyone filled it anyway, and the extra tile made a Hawker round
+  score 1.08× a normal one, the only Collector that helped. Reading order scores 0.90×, the bite of the Juggler.)*
 - **The Juggler:** +2 hand size, one fewer Tally. Debt ×0.9.
 - **The Star Eater:** your highest-level pattern scores at level 1. Punishes a single-pattern Constellation build. Debt ×0.85.
 
@@ -513,6 +517,7 @@ each rule:
 | The Weaver | 63% | ×0.7 |
 | The Ox | 70% | ×0.85 |
 | The Glutton | 74% | ×0.85 |
+| The Hawker | 90% (reading order) | ×0.95 |
 | The Gatekeeper | same shape as the Crooked Mirror | ×0.5 |
 | The Ink Thief | build counter (tuned from bot deaths) | ×0.7 |
 | The Sleeper | build counter (tuned from bot deaths) | ×0.75 |

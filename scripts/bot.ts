@@ -102,7 +102,7 @@ function bestMove(run: RunState): [number, number] | null {
     const key = t.spirit ? `s${t.id}` : `${t.suit}${t.rank}${t.enh}${t.edition}`;
     if (tried.has(key)) continue;
     tried.add(key);
-    for (const c of open) {
+    for (const c of activeBoss(run)?.inOrder ? open.slice(0, 1) : open) { // the Hawker: only the next cell in reading order
       run.grid[c] = t;
       const v = valueOf(run);
       run.grid[c] = null;

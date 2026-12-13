@@ -21,7 +21,7 @@ const RAW: BossDef[] = [
   { id: 'toll_keeper', name: 'The Toll Keeper', glyph: '⚖', desc: 'Pay $2 every Tally (if you can).', tallyToll: 2 },
   { id: 'parrot', name: 'The Parrot', glyph: '❧', desc: 'Each pattern scores only once per Tally: repeats score nothing.', uniquePatterns: true },
   { id: 'miser', name: 'The Miser', glyph: '⛀', desc: 'No interest after this round, and nothing pays gold while scoring.', miser: true },
-  { id: 'hawker', name: 'The Hawker', glyph: '⚑', desc: 'You can only Tally a full Loom. Hand size +1.', fullLoom: true, handSizeMod: 1 },
+  { id: 'hawker', name: 'The Hawker', glyph: '⚑', desc: 'Tiles fill the Loom in reading order: you choose the tile, not the cell.', inOrder: true },
   { id: 'juggler', name: 'The Juggler', glyph: '◎', desc: 'Hand size +2, but one fewer Tally.', handSizeMod: 2, talliesMod: -1 },
   { id: 'funhouse', name: 'The Funhouse', glyph: '⟲', desc: 'The Loom is turned upside down: patterns read backwards, left for right and top for bottom.', mirrorLoom: true },
   { id: 'masked_guest', name: 'The Masked Guest', glyph: '☺', desc: 'Spirit Tiles in your hand look like plain tiles until placed.', maskSpirits: true },
@@ -35,7 +35,7 @@ const RAW: BossDef[] = [
   { id: 'eclipse', name: 'The Eclipse', glyph: '●', finale: true, desc: 'The center cell is sealed and the suits in your hand are hidden.', sealedCells: [4], hideSuits: true },
   { id: 'blood_moon', name: 'The Blood Moon', glyph: '◉', finale: true, desc: 'Every pattern scores at level 1 and your leftmost trinket does nothing.', flatLevels: true, disableFirstTrinket: true },
   // The Moon's own three rounds (the Reckoning). Never drawn as a normal Collector.
-  { id: 'reck_principal', name: 'The Principal', glyph: '◍', reckoning: true, desc: 'Pay in full: you can only Tally a full Loom. Hand size +1.', fullLoom: true, handSizeMod: 1 },
+  { id: 'reck_principal', name: 'The Principal', glyph: '◍', reckoning: true, desc: 'Pay in order: tiles fill the Loom in reading order. You choose the tile, not the cell.', inOrder: true },
   { id: 'reck_interest', name: 'The Vig', glyph: '◔', reckoning: true, desc: 'Every Tally that leaves you short raises the debt by 12%.', compound: 0.12 },
   {
     id: 'reck_penalty', name: 'The Penalty', glyph: '◕', reckoning: true, restLines: true, burnsMod: -1,
@@ -60,6 +60,7 @@ const TARGET_MULT: Record<string, number> = {
   gate: 0.5, // same shape as the Crooked Mirror
   parrot: 0.6, // probe: 0.47× (the bot never avoids repeats; people can)
   juggler: 0.9, // probe: 0.86×
+  hawker: 0.95, // probe: 0.90× (reading order; the old full-Loom rule scored 1.08×, a gift)
   star_eater: 0.85, // build counter: the probe's fresh runs have no levels to eat (1.00×)
   funhouse: 0.95, // collector-probe: 1.8% of its rounds lost at 0.85 (easiest); the bot never misreads the mirror, people will
   masked_guest: 0.95, // collector-probe with a blind bot: 2.5% at 0.85, vs 3.9% for the Fog at full debt
@@ -107,12 +108,12 @@ export const BOSS_TIPS: Record<string, string> = {
   wanderer: 'One fewer tile in hand and one fewer Burn. Hand size and Burn Charters (Deep Pocket, Kindling) cancel it out; otherwise fill lines from what you are dealt.',
   parrot: 'Repeated patterns score nothing, so a Loom of three Pairs pays for one. Mix patterns: a Triad, a Stair and a Thread beat three of the same.',
   miser: 'No interest and no gold while scoring this round. Spend before it, not after: arrive with the tithe covered and little else banked.',
-  hawker: 'Every Tally needs a full Loom. Fill all nine cells, use the extra tile in hand to plan, and Burn early for tiles that complete lines.',
+  hawker: 'Tiles fill the Loom left to right, row by row, so the center is the fifth tile and the corners come first and last. Plan a few cells ahead, keep a strong tile for the center, and Burn when nothing in hand fits the next cell.',
   juggler: 'A bigger hand but one fewer Tally: take time to build each Loom, since each Tally has to count.',
   star_eater: 'Your best-levelled pattern drops to level 1. Keep a second pattern levelled as a backup, or lean on flat Chips and ×Mult this round.',
   funhouse: 'The Loom is turned 180°, so every pattern reads backwards: a row left to right now scores right to left, and the top row is at the bottom. Tiles land where you click.',
   masked_guest: 'Your Spirits hide among plain tiles in hand. Count them before the round (the right panel lists them), and play tiles whose number and suit you need, since each one still shows those.',
-  reck_principal: 'Only a full Loom can Tally, but your hand is a tile bigger. Plan the whole grid, then fill it: partial Tallies are not allowed.',
+  reck_principal: 'Tiles fill the Loom left to right, row by row: you choose the tile, never the cell. The center is the fifth tile, so hold your best one for it, and Burn when nothing fits the next cell.',
   reck_interest: 'Each Tally that leaves you short makes the debt bigger, so waiting costs you. Save your biggest ×Mult for a Tally that can finish the round, and do not spend early Tallies on small scores.',
   reck_penalty: 'Lines that scored rest for the next Tally. Alternate two sets of lines, and keep your biggest scorers for a fresh Tally.',
   corners: 'One corner is sealed. Corners sit on three lines each, so do not hinge the round on corner-only effects; the edges and center still connect.',
