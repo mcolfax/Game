@@ -1135,6 +1135,7 @@ body:has(#app .overlay) #toast-root { visibility: hidden; }
 .sticker.d2 { background: #3b2a12; color: #f1c46c; border-color: #8a6420; }
 .sticker.d3, .sticker.d4 { background: #4a1e1a; color: #ff9d86; border-color: #a5432f; }
 .sticker.inline { position: static; display: inline-block; margin-left: 8px; vertical-align: 2px; font-size: 0.66rem; padding: 1px 6px; }
+.unlock-card .sticker.inline { margin: 0; white-space: nowrap; }
 .sticker.d7, .sticker.d8 { background: linear-gradient(135deg, #f6d067, #9a6410); color: #2a1b05; border-color: #ffe9a8; box-shadow: 0 0 10px #f6d06788; }
 .sticker.d5, .sticker.d6 { background: linear-gradient(135deg, #6d1622, #2c0a2f); color: #ffd6d6; border-color: #e0475c; box-shadow: 0 0 10px #e0475c55; }
 .u-prog { display: block; height: 5px; border-radius: 3px; background: #ffffff14; margin-top: 8px; overflow: hidden; }
@@ -2214,6 +2215,8 @@ html.staged .screen.end .unlock-cards { flex-wrap: nowrap; gap: 6px; min-width: 
 html.staged .screen.end .unlock-card { width: auto; flex: 0 1 auto; min-width: 0; flex-direction: row; gap: 6px; padding: 4px 10px 4px 6px; border-radius: 999px; }
 html.staged .screen.end .unlock-card .u-glyph { font-size: 1.05rem; width: 22px; height: 22px; display: grid; place-items: center; flex: none; }
 html.staged .screen.end .unlock-card .u-glyph img { width: 22px; height: 22px; }
+/* The win-stickers chip shows its ☾ badge where the others show an icon: the slot widens to hold it. */
+html.staged .screen.end .unlock-card.k-sticker .u-glyph { width: auto; }
 html.staged .screen.end .unlock-card small, html.staged .screen.end .unlock-card p { display: none; }
 html.staged .screen.end .unlock-card b { font-size: 0.82rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 html.staged .screen.end .daily-end { flex-direction: row; flex-wrap: wrap; justify-content: center; gap: 4px 10px; margin-top: 8px; padding: 6px 12px; max-width: none; }
