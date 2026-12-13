@@ -7,7 +7,8 @@
 // The bot sees through hidden suits and masks and never reorders trinkets, so the Fog, the Masked Guest and the
 // Thief read softer here than for a person who plays them blind (and harder for the Thief: a person can move a dud
 // trinket to the left).
-// Usage: npx tsx scripts/collector-bite.ts [runs] [first run]   (prints one JSON line per Collector at the end)
+// Usage: npx tsx scripts/collector-bite.ts [runs] [first run] [finales]   (prints one JSON line per Collector at the end)
+// With `finales`, the same for the three Night 8 Collectors, at the door of Night 8.
 import { playRun, playTally } from './bot';
 import { BOSSES, BOSS_BY_ID } from '../src/game/bosses';
 import { copyRun, leaveShop, collectReward } from '../src/game/run';
@@ -17,7 +18,8 @@ const N = Number(process.argv[2] ?? 40);
 const FROM = Number(process.argv[3] ?? 0);
 const NONE = '__none';
 BOSS_BY_ID[NONE] = { id: NONE, name: 'No rule', glyph: '', desc: '' };
-const ids = [NONE, ...BOSSES.filter((b) => !b.finale && !b.reckoning).map((b) => b.id)];
+const FINALES = process.argv[4] === 'finales';
+const ids = [NONE, ...BOSSES.filter((b) => !!b.finale === FINALES && !b.reckoning).map((b) => b.id)];
 
 type Row = { raw: number[]; paid: number; rounds: number; gold: number[]; ratio: number[] };
 const rows: Record<string, Row> = Object.fromEntries(ids.map((id) => [id, { raw: [], paid: 0, rounds: 0, gold: [], ratio: [] }]));
@@ -29,7 +31,7 @@ function playRound(run: RunState) {
 for (let i = FROM; i < FROM + N; i++) {
   playRun(`B${i}`, 'plain', 1, i + 1, undefined, undefined, false, {
     atCollector(run) {
-      if (run.night >= 8) return;
+      if ((run.night === 8) !== FINALES) return;
       for (const id of ids) {
         // The whole round, with the debt out of reach: how much it scores.
         const a = copyRun(run);
