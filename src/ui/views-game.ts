@@ -86,6 +86,10 @@ export function moonMood(r: RunState | null): MoonMood {
   return r.night <= 2 ? 'smug' : r.night <= 4 ? 'greedy' : r.night <= 6 ? 'impatient' : 'furious';
 }
 
+/** A pixel speaker (9×9, two screen pixels to one) for the sound-effects toggle. It stays the same when sound is off:
+ *  the button dims instead, the way the music button does. */
+const SPEAKER = '<svg class="speaker" viewBox="0 0 9 9" shape-rendering="crispEdges" aria-hidden="true"><path d="M0 3h2v3h-2zM2 2h1v5h-1zM3 1h1v7h-1zM4 0h1v9h-1zM6 3h1v3h-1zM7 1h1v1h-1zM8 2h1v5h-1zM7 7h1v1h-1z"/></svg>';
+
 /** The racks on the left, the icons (☰ menu last) on the right. No title mark: the window and the menus carry the name,
  *  and the round's place in the run is in the left panel and on each reward screen. */
 export function topbar(r: RunState | null, inShop: boolean): string {
@@ -94,8 +98,8 @@ export function topbar(r: RunState | null, inShop: boolean): string {
     ${r ? spiritRackHtml(r, inShop) : ''}
     <div class="settings">
       <button class="icon-btn" data-act="speed" title="Scoring speed">${S.ui.speed}×</button>
-      <button class="icon-btn" data-act="mute" title="Sound effects">${S.ui.muted ? '✕' : '♪'}</button>
-      <button class="icon-btn ${S.ui.music ? '' : 'off'}" data-act="music" title="Music">♫</button>
+      <button class="icon-btn ${S.ui.muted ? 'off' : ''}" data-act="mute" title="Sound effects" aria-label="Sound effects" aria-pressed="${!S.ui.muted}">${SPEAKER}</button>
+      <button class="icon-btn ${S.ui.music ? '' : 'off'}" data-act="music" title="Music" aria-label="Music" aria-pressed="${S.ui.music}">♫</button>
       <button class="icon-btn" data-act="help" title="Rules">?</button>
       ${playtestMode() === 'on' ? '<button class="icon-btn fb-btn" data-act="feedback" title="Send feedback to the developer">✎</button>' : ''}
       <button class="icon-btn menu-btn" data-act="pause" title="Menu (Esc)" aria-label="Menu">☰</button>

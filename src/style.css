@@ -1208,6 +1208,7 @@ body:has(#app .overlay) #toast-root { visibility: hidden; }
 .cm-total.big { font-size: 1.7rem; color: #ffd27a; text-shadow: 0 0 14px #e8b04a; }
 .cm-total.huge { font-size: 2.1rem; color: #fff1c9; text-shadow: 0 0 18px #ff9a3c, 0 0 30px #e0475c; }
 .icon-btn.off { opacity: 0.45; }
+.icon-btn .speaker { display: block; width: 18px; height: 18px; margin: auto; fill: currentColor; }
 .icon-btn.menu-btn { font-size: 1.05rem; }
 .toggles { display: flex; gap: 6px; justify-content: center; flex-wrap: wrap; margin-top: 14px; }
 @media (prefers-reduced-motion: reduce) {
