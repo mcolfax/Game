@@ -1,0 +1,272 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Rarity in the trinket rack</title>
+<meta name="claude:search" content="An options board for showing a trinket's rarity in the trinket rack of a pixel-art roguelike, where today nothing shows it. Real game screenshots of the rack with four looks (a coloured rim, one to three pips, a coloured ledge, a glow under the art) against the live build, across a desktop stage, trinkets with editions, trinkets with stickers and badges, a laptop, a phone, a simulated red-green colour-blind view and the Rarity marks setting. A comparison table, the pick (the ledge) and what shipping it changes. Dark indigo, gold and violet.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,600;9..144,800&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: the game's own pitch board: plain, exact, short.
+   IDEA: a proof sheet: one rack, five looks, under one scene switch, so the eye compares down a column.
+   PICTURE: real screenshots of the game, the same trinkets in every row.
+   COLOUR: the game's tokens: indigo ground, gold ink, violet for the recommended row.
+   TYPE: Fraunces for words, JetBrains Mono for names and figures, as in the game.
+   LAYOUT: title and scene switch; the five rows; the market in context; the table; the choice. One column under 760px. */
+:root{color-scheme:dark;--bg:#0e0c1d;--bg2:#17142c;--panel:#1f1a39;--line:#3b3466;--ink:#efe6d2;--muted:#a9a2c6;--gold:#e8b04a;--gold2:#ffd98a;--k:#06040e;--vio:#b38cff;--bad:#ff8a6e;--good:#7be0b0;--meh:#e8c86a}
+:root[data-theme=light],:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{background:var(--bg)}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Fraunces,Georgia,serif;overflow-x:clip}
+.band{padding:clamp(24px,4vw,44px) max(4vw,16px)}
+.wrap{max-width:1240px;margin:0 auto}
+h1{font-size:clamp(32px,5vw,48px);line-height:1.05;margin:0 0 12px;font-weight:800;letter-spacing:-.01em;text-wrap:balance}
+h2{font-size:clamp(23px,3vw,30px);line-height:1.1;margin:0 0 14px}
+h3{font-size:20px;line-height:1.2;margin:0}
+p{margin:0 0 10px}
+.lede{font-size:18px;max-width:72ch}
+.muted{color:var(--muted)}
+.mono{font-family:'JetBrains Mono',ui-monospace,monospace}
+header.band{background:linear-gradient(#0b0a1f,#141238 70%,var(--bg));border-bottom:2px solid var(--line)}
+.seg{display:flex;flex-wrap:wrap;gap:8px;margin-top:18px}
+.seg button{font:600 15px/1 Fraunces,Georgia,serif;color:var(--ink);background:var(--panel);border:2px solid var(--line);border-radius:10px;padding:12px 16px;min-height:44px;cursor:pointer}
+.seg button:hover{border-color:var(--muted)}
+.seg button[aria-pressed=true]{background:var(--gold);color:var(--k);border-color:var(--gold2)}
+button:focus-visible{outline:3px solid var(--gold2);outline-offset:2px}
+.cap{font-size:15px;color:var(--muted);margin:14px 0 0;max-width:90ch}
+.rows{display:grid;gap:14px}
+.row{display:grid;grid-template-columns:minmax(0,280px) minmax(0,1fr);grid-template-areas:'say frame' 'btn frame';grid-template-rows:auto 1fr;gap:12px 18px;align-items:center;background:var(--bg2);border:2px solid var(--line);border-radius:14px;padding:16px}
+.row.rec{border-color:var(--vio);box-shadow:0 0 0 2px #8a5cff33,0 0 24px #8a5cff22}
+.row.picked{border-color:var(--gold2)}
+.row .say{grid-area:say;display:grid;gap:8px;align-content:start}
+.row .frame{grid-area:frame}
+.row .pickbtn{grid-area:btn;align-self:start}
+.row .say p{margin:0;color:var(--muted);font-size:15px}
+.tag{font:700 12px/1 'JetBrains Mono',ui-monospace,monospace;letter-spacing:.06em;text-transform:uppercase;color:var(--vio)}
+.facts{display:flex;flex-wrap:wrap;gap:6px}
+.fact{font:500 12.5px/1.2 'JetBrains Mono',ui-monospace,monospace;padding:6px 8px;border-radius:6px;background:var(--panel);color:var(--ink)}
+.fact.yes{background:#1d3a32;color:var(--good)}
+.fact.no{background:#3d1f1d;color:var(--bad)}
+.fact.some{background:#3a3218;color:var(--meh)}
+.fact::before{font-weight:700;margin-right:5px}
+.fact.yes::before{content:'✓'}
+.fact.no::before{content:'✗'}
+.fact.some::before{content:'~'}
+.frame{background:#090716;border-radius:10px;overflow:hidden;display:grid;place-items:center;padding:6px}
+.frame img{display:block;max-width:100%;height:auto;image-rendering:auto}
+.pickbtn{justify-self:start;font:600 14px/1 Fraunces,Georgia,serif;color:var(--ink);background:var(--panel);border:2px solid var(--line);border-radius:10px;padding:10px 14px;min-height:44px;cursor:pointer}
+.pickbtn:hover{border-color:var(--muted)}
+.pickbtn[aria-pressed=true]{background:var(--gold);color:var(--k);border-color:var(--gold2)}
+.ctx{background:#090716;border:2px solid var(--line);border-radius:14px;overflow:hidden}
+.ctx img{display:block;width:100%;height:auto}
+.tablewrap{overflow-x:auto;border:2px solid var(--line);border-radius:14px;background:var(--bg2)}
+table{border-collapse:collapse;width:100%;min-width:640px;font-size:15px}
+th,td{text-align:left;padding:12px 14px;border-bottom:1px solid var(--line);vertical-align:top}
+thead th{font:700 12px/1.2 'JetBrains Mono',ui-monospace,monospace;letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}
+tbody th{font-weight:600;white-space:nowrap}
+tbody tr:last-child th,tbody tr:last-child td{border-bottom:0}
+tr.rec th{color:var(--vio)}
+td.yes{color:var(--good)} td.no{color:var(--bad)} td.some{color:var(--meh)}
+.grid2{display:grid;grid-template-columns:minmax(0,3fr) minmax(0,2fr);gap:clamp(18px,3vw,40px);align-items:start}
+ol.changes{margin:0;padding-left:1.3em;display:grid;gap:10px}
+ol.changes b{color:var(--gold2)}
+.choice{display:grid;gap:12px;background:var(--bg2);border:2px solid var(--line);border-radius:14px;padding:18px}
+.choice .now{font-size:20px;margin:0}
+.choice .now b{color:var(--gold2)}
+.btn{font:600 15px/1 Fraunces,Georgia,serif;color:var(--k);background:var(--gold);border:2px solid var(--gold2);border-radius:10px;padding:12px 16px;min-height:44px;cursor:pointer;justify-self:start}
+.btn[disabled]{opacity:.5;cursor:default}
+footer.band{border-top:2px solid var(--line);color:var(--muted);font-size:14px}
+@media(max-width:900px){.grid2{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:760px){.row{grid-template-columns:minmax(0,1fr);grid-template-areas:'say' 'frame' 'btn';grid-template-rows:auto}}
+</style>
+</head>
+<body>
+<header class="band">
+  <div class="wrap">
+    <h1>Rarity in the trinket rack</h1>
+    <p class="lede">In the market a trinket card says its rarity in words. Once it's in the rack, nothing does: the slot's old rarity border is hidden under the pixel outline every slot draws now. Here are four ways to bring it back, each tried in the real game (v0.16.0) with the same trinkets. <b style="color:var(--gold2)">You picked the ledge.</b></p>
+    <div class="seg" role="group" aria-label="Which scene">
+      <button type="button" data-s="desk" aria-pressed="true">Desktop</button>
+      <button type="button" data-s="editions" aria-pressed="false">With editions</button>
+      <button type="button" data-s="extras" aria-pressed="false">Stickers and badges</button>
+      <button type="button" data-s="laptop" aria-pressed="false">Laptop</button>
+      <button type="button" data-s="phone" aria-pressed="false">Phone</button>
+      <button type="button" data-s="cvd" aria-pressed="false">Red–green colour blind</button>
+      <button type="button" data-s="marks" aria-pressed="false">Rarity marks on</button>
+    </div>
+    <p class="cap" id="scene-cap"></p>
+  </div>
+</header>
+
+<main>
+  <section class="band">
+    <div class="wrap rows" id="rows"></div>
+  </section>
+
+  <section class="band" style="padding-top:0">
+    <div class="wrap">
+      <h2>In the market</h2>
+      <p class="muted" style="max-width:72ch">The top of the Night Market at 1440 × 900, as you would see it between nights. The trinket cards on the shelf say "Trinket · Common" in words; the rack is the only place you see the whole set at once.</p>
+      <div class="seg" role="group" aria-label="Which look in the market" id="ctx-seg"></div>
+      <div class="ctx" style="margin-top:14px"><img id="ctx-img" alt="" width="1440" height="500"></div>
+    </div>
+  </section>
+
+  <section class="band" style="padding-top:0">
+    <div class="wrap">
+      <h2>How they compare</h2>
+      <div class="tablewrap">
+        <table>
+          <thead><tr><th scope="col">Look</th><th scope="col">On editions and stickers</th><th scope="col">Without colour</th><th scope="col">Phone (34 px slot)</th><th scope="col">Room it takes</th></tr></thead>
+          <tbody id="tbody"></tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+
+  <section class="band" style="padding-top:0">
+    <div class="wrap grid2">
+      <div>
+        <h2>Your pick: the ledge</h2>
+        <p>A bar along the bottom of each rack slot, grey, teal or gold, like the shelf the trinket stands on. It shows on every edition and under every sticker, it is clear at phone size, and v0.16's badges sit on top of it.</p>
+        <p class="muted">It is colour only. In the game's red–green mode with red–green colour blindness, the teal and grey bars look much alike, so the Rarity marks setting stays the non-colour cue in the rack: its ◆ badge keeps showing on rack slots. Pips could be added later for that setting.</p>
+        <h3 style="margin:22px 0 10px">What shipping the ledge changes</h3>
+        <ol class="changes">
+          <li><b>Two dead rules go.</b> <span class="mono">.trinket.rarity-uncommon</span> and <span class="mono">.trinket.rarity-rare</span> set a border colour the pixel outline hides. The ledge rules take their place, coloured by the <span class="mono">--rar-*</span> tokens, so the colour-blind modes still swap them.</li>
+          <li><b>Badges stay on top.</b> The Borrowed count, the value badge and the copied trinket draw over the bar.</li>
+          <li><b>Greyed-out slots grey out their ledge too.</b> A disabled, stolen or staked trinket is filtered as a whole.</li>
+          <li><b>Every rack slot with a trinket gets one,</b> commons included, in the grey the market uses for common. Empty slots stay plain.</li>
+        </ol>
+      </div>
+      <div class="choice">
+        <h2 style="margin:0">Your pick</h2>
+        <p class="now" id="now">Nothing picked yet.</p>
+        <p class="muted" style="margin:0">Pick a look with its button above. The pick stays in this browser. Copy it and paste it into the chat to have it built.</p>
+        <button type="button" class="btn" id="copy" disabled>Copy my pick</button>
+        <p class="muted" id="copied" role="status" style="margin:0;min-height:1.5em"></p>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer class="band"><div class="wrap">Screenshots from the real game (v0.16.0) at 2×, in the Night Market, with each look added as a stylesheet over the live one. The rack holds Stray Cat and Abacus (common), Paper Lantern and Night Owl (uncommon) and Full Moon (rare). The colour-blind scene turns on the game's red–green mode, then runs the page through a deuteranopia simulation (Machado, Oliveira and Fernandes 2009, full strength). Animations are paused.</div></footer>
+
+<script>
+{
+  const SCENES = {
+    desk: '1440 × 900, the full stage with 58 px slots. Stray Cat and Abacus are common, Paper Lantern and Night Owl uncommon, Full Moon rare.',
+    editions: 'With editions: a Gilt Lucky Red Envelope (rare), an Eclipse Stray Cat (common), a Lacquered Night Owl (uncommon), a Moonlit Full Moon (rare), a Gilt Abacus (common) and an Eclipse Paper Lantern (uncommon). The rim gives way to the edition, so the Gilt rare and the Gilt common look the same.',
+    extras: 'v0.16 puts more in a slot: a Borrowed Stray Cat with 3 nights left (blue outline, count in the bottom-left corner), a Tide Jar with its +3 badge on the bottom edge, a Rubbing Paper (rare) showing the trinket it copies in the top-right corner, a Pawned Lacquered Night Owl (gold outline), a Sealed Bond with its $2 badge, and a Bound Eclipse Full Moon (red outline). Sticker outlines cover the rim; the ledge runs under the badges; the pips take the one free corner.',
+    laptop: '1280 × 800: the compact stage, with 46 px slots drawn a quarter larger.',
+    phone: '390 px wide and upright: the narrow layout, with 34 px slots.',
+    cvd: 'The game\'s red–green mode on, seen with deuteranopia: Stray Cat (common), Paper Lantern (uncommon), Full Moon (rare), a Gilt Lucky Red Envelope (rare) and an Eclipse Night Owl (uncommon). The teal of uncommon turns grey next to the grey of common; only the pip count stays plain.',
+    marks: 'With the Rarity marks setting on. Live, its ◆ badge covers the top of the art in a rack slot. With pips the rack drops the badge, since the pips say the same.',
+  };
+  const OPTS = [
+    { id: 'live', name: 'Live now', tag: 'v0.16.0', say: 'No rarity in the rack. Every slot has the same dark outline.',
+      facts: [['Shows nothing', 'no']] },
+    { id: 'rim', name: 'Rim', tag: 'Option A', say: 'The slot\'s outline wears the rarity colour: grey, teal or gold. This is what the old border rule meant to do.',
+      facts: [['Hidden by editions', 'no'], ['Covered by stickers', 'no'], ['Colour only', 'no'], ['Rare looks Gilt', 'no']] },
+    { id: 'pips', name: 'Pips', tag: 'Option B', say: 'One, two or three square pips in the top-left corner, the one corner v0.16 leaves free, in the rarity colour.',
+      facts: [['Works on editions', 'yes'], ['Count, not just colour', 'yes'], ['Small on a phone', 'some']] },
+    { id: 'ledge', name: 'Ledge', tag: 'Option C · your pick', say: 'A bar along the bottom of the slot, like a shelf in the rarity colour. Badges sit on top of it.',
+      facts: [['Works on editions', 'yes'], ['Works with stickers', 'yes'], ['Colour only', 'no']] },
+    { id: 'glow', name: 'Glow', tag: 'Option D', say: 'A pool of rarity light under the trinket. Commons stay unlit; rare is brightest.',
+      facts: [['Lost on edition fills', 'no'], ['Colour only', 'no'], ['Faint on a phone', 'some']] },
+  ];
+  const TABLE = {
+    live: [['Nothing shows', 'no'], ['Nothing shows', 'no'], ['Nothing shows', 'no'], ['None', '']],
+    rim: [['Hidden on Eclipse, Gilt and Lacquered, and under sticker outlines', 'no'], ['Colour only', 'no'], ['Clear', 'yes'], ['None: it reuses the outline', 'yes']],
+    pips: [['Shows on every edition and sticker', 'yes'], ['1, 2 or 3 pips', 'yes'], ['2 px pips: small but there', 'some'], ['The top-left corner', '']],
+    ledge: [['Shows on every edition and sticker', 'yes'], ['Colour only; the Rarity marks setting adds ◆', 'no'], ['Clear', 'yes'], ['A 3 px strip along the bottom, under the badges', '']],
+    glow: [['Lost on the Gilt, Lacquered and Eclipse fills', 'no'], ['Colour only; commons unlit', 'no'], ['Faint', 'some'], ['Behind the art', 'yes']],
+  };
+  const KEY = 'rarityrack.pick';
+  let scene = 'desk';
+  let pick = null;
+  try { pick = localStorage.getItem(KEY); } catch {}
+  if (!OPTS.some((o) => o.id === pick)) pick = null;
+  let ctxOpt = pick || 'pips';
+
+  const rows = document.getElementById('rows');
+  const cap = document.getElementById('scene-cap');
+  const esc = (s) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;');
+
+  function drawRows() {
+    rows.innerHTML = OPTS.map((o) => `<article class="row ${o.id === 'ledge' ? 'rec' : ''} ${o.id === pick ? 'picked' : ''}">
+      <div class="say">
+        <span class="tag">${esc(o.tag)}</span>
+        <h3>${esc(o.name)}</h3>
+        <p>${esc(o.say)}</p>
+        <div class="facts">${o.facts.map(([t, c]) => `<span class="fact ${c}">${esc(t)}</span>`).join('')}</div>
+      </div>
+      <div class="frame"><img src="${scene}-${o.id}.webp" alt="${esc(o.name)}: the trinket rack. ${esc(SCENES[scene])}"></div>
+      ${o.id === 'live' ? '' : `<button type="button" class="pickbtn" data-pick="${o.id}" aria-pressed="${o.id === pick}">${o.id === pick ? 'Picked' : 'Pick ' + esc(o.name.toLowerCase())}</button>`}
+    </article>`).join('');
+    // Show each shot at its real 2x pixel width or smaller, never stretched.
+    rows.querySelectorAll('img').forEach((img) => {
+      const fit = () => { img.style.width = img.naturalWidth + 'px'; };
+      if (img.complete && img.naturalWidth) fit(); else img.addEventListener('load', fit, { once: true });
+    });
+    cap.textContent = SCENES[scene];
+    for (const b of document.querySelectorAll('header .seg button')) b.setAttribute('aria-pressed', String(b.dataset.s === scene));
+  }
+
+  const ctxSeg = document.getElementById('ctx-seg');
+  const ctxImg = document.getElementById('ctx-img');
+  function drawCtx() {
+    ctxSeg.innerHTML = OPTS.map((o) => `<button type="button" data-c="${o.id}" aria-pressed="${o.id === ctxOpt}">${esc(o.name)}</button>`).join('');
+    const o = OPTS.find((x) => x.id === ctxOpt);
+    ctxImg.src = `context-${o.id}.webp`;
+    ctxImg.alt = `The top of the Night Market with the ${o.name} look on the trinket rack.`;
+  }
+
+  const TEXT = {
+    rim: 'Rim: the slot outline in the rarity colour',
+    pips: 'Pips: one, two or three pips in the top-left corner',
+    ledge: 'Ledge: a rarity-coloured bar along the bottom of the slot',
+    glow: 'Glow: rarity light under the trinket',
+  };
+  const now = document.getElementById('now');
+  const copy = document.getElementById('copy');
+  const copied = document.getElementById('copied');
+  function drawPick() {
+    if (pick) { const o = OPTS.find((x) => x.id === pick); now.innerHTML = `You picked <b>${esc(o.name)}</b>.`; copy.disabled = false; }
+    else { now.textContent = 'Nothing picked yet.'; copy.disabled = true; }
+  }
+
+  function drawTable() {
+    document.getElementById('tbody').innerHTML = OPTS.map((o) => `<tr class="${o.id === 'ledge' ? 'rec' : ''}"><th scope="row">${esc(o.name)}</th>${TABLE[o.id].map(([t, c]) => `<td class="${c}">${esc(t)}</td>`).join('')}</tr>`).join('');
+  }
+
+  document.querySelector('header .seg').addEventListener('click', (e) => {
+    const b = e.target.closest('button[data-s]'); if (!b) return;
+    scene = b.dataset.s; drawRows();
+  });
+  rows.addEventListener('click', (e) => {
+    const b = e.target.closest('button[data-pick]'); if (!b) return;
+    pick = pick === b.dataset.pick ? null : b.dataset.pick;
+    try { pick ? localStorage.setItem(KEY, pick) : localStorage.removeItem(KEY); } catch {}
+    if (pick) { ctxOpt = pick; drawCtx(); }
+    drawRows(); drawPick(); copied.textContent = '';
+    const again = rows.querySelector(`button[data-pick="${b.dataset.pick}"]`); if (again) again.focus();
+  });
+  ctxSeg.addEventListener('click', (e) => {
+    const b = e.target.closest('button[data-c]'); if (!b) return;
+    ctxOpt = b.dataset.c; drawCtx();
+  });
+  copy.addEventListener('click', async () => {
+    if (!pick) return;
+    const text = `Rarity in the trinket rack: ${TEXT[pick]}.`;
+    try { await navigator.clipboard.writeText(text); copied.textContent = 'Copied: ' + text; }
+    catch { copied.textContent = 'Copy this: ' + text; }
+  });
+
+  // Preload every shot so switching scenes never waits.
+  for (const s of Object.keys(SCENES)) for (const o of OPTS) { const i = new Image(); i.src = `${s}-${o.id}.webp`; }
+  drawRows(); drawCtx(); drawTable(); drawPick();
+}
+</script>
+</body>
+</html>
