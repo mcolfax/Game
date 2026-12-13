@@ -60,7 +60,7 @@ const TARGET_MULT: Record<string, number> = {
   ox: 0.85, // 0.70×
   glutton: 0.85, // 0.74×
   gate: 0.5, // same shape as the Crooked Mirror
-  parrot: 0.85, // repeats pay half, then a quarter: 0.71× score, 95.0% paid (repeats scoring nothing was 0.31× at 0.6)
+  parrot: 0.55, // repeats pay half, then a quarter, across the round: 0.51× score, 94.7% paid (within a Tally only: 0.71× at 0.85)
   juggler: 0.9, // probe: 0.86×
   hawker: 0.95, // probe: 0.90× (reading order; the old full-Loom rule scored 1.08×, a gift)
   star_eater: 0.85, // build counter: the probe's fresh runs have no levels to eat (1.00×)

@@ -525,7 +525,7 @@ each rule:
 | The Hawker | 90% (reading order) | ×0.95 |
 | The Gatekeeper | same shape as the Crooked Mirror | ×0.5 |
 | The Ink Thief | 59% of the rounds it can come to (a bag with special tiles) | ×0.7 |
-| The Parrot | 71% (repeats pay half, then a quarter) | ×0.85 (was ×0.6 when repeats scored nothing) |
+| The Parrot | 51% (repeats pay half, then a quarter, across the round) | ×0.55 (×0.6 when repeats scored nothing; ×0.85 for halving within a Tally only) |
 | The Masked Guest | 80% for a bot that trusts the false faces | ×0.9 (was ×0.95) |
 | The Sleeper | build counter (tuned from bot deaths) | ×0.75 |
 
@@ -544,7 +544,8 @@ middle of the regular pack. Decided on the Collector rules board (`docs/design/c
 - **The Toll Keeper's** toll rises: $2, then $1 more each Tally, paid from the purse before the Tally; a Tally you
   cannot pay for scores half (the projection shows it). It costs gold more than score (0.97×, 97.6% paid at full debt,
   about $4 a round in tolls), so it asks for 10% more: ×1.1, 96.2% paid.
-- **The Parrot** pays half for each repeat of a pattern in a Tally, then a quarter: 0.71× score, ×0.85, 95.0% paid.
+- **The Parrot** pays half for each repeat of a pattern, then a quarter, counted across the whole round: 0.51× score, ×0.55,
+  94.7% paid. (Counted within one Tally only, as first shipped, it was 0.71× at ×0.85.)
 - **The Miser** makes the debt 4% bigger for every $5 held when the round starts (shown live in the market; the old
   no-interest, no-gold rule is gone): 96.6% paid for a bot that never spends down for it.
 - **The Funhouse** turns the Loom over after every Tally (upside down for the first). The bot never misreads it, so it
