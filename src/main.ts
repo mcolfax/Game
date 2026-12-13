@@ -333,6 +333,8 @@ function setOption(key: string, val: string): void {
 
 /** The last screen drawn, without its windows (see render()). */
 let lastBase = '';
+/** The run whose Tally is playing out on the board, from the Tally's first redraw until its scoring animation ends. */
+let tallyRun: RunState | null = null;
 let lastBubble = ''; // Wilbur's speech bubble as it is in `lastBase` (patchMerchantBubble keeps the two in step)
 
 function render() {
@@ -395,7 +397,19 @@ function render() {
   holes.forEach((putBack) => putBack());
   const oldOverlays = Array.from(app.querySelectorAll('.overlay'));
   const oldTrays = Array.from(app.querySelectorAll('.fortune-tray')).filter((el) => !el.closest('.overlay'));
-  if (lastBase === baseKey && oldTrays.length === nextTrays.length && oldOverlays.length === nextOverlays.length && (oldOverlays.length || oldTrays.length)) {
+  const midTally = !!tallyRun && tallyRun === r && S.screen === 'game' && r.phase === 'play' && lastScreenKind === 'game:play';
+  if (midTally) {
+    // A Tally is playing: the board is drawn by the Tally itself (the running Chips × Mult, the lit lines, the scale,
+    // the fire), none of which is in the run's state, so patching the page would put it all back to 0 mid-count. Only
+    // the windows (the pause menu, Settings, the rules) and the top bar's buttons are brought up to date; the Tally's
+    // own redraw at its end patches the rest.
+    const topOld = Array.from(app.querySelectorAll<HTMLElement>(':scope > .overlay'));
+    const topNew = nextOverlays.filter((el) => el.parentNode === next.content) as HTMLElement[];
+    if (topOld.length === topNew.length) topOld.forEach((el, i) => { if (!morphOverlay(el, topNew[i])) el.replaceWith(topNew[i]); });
+    else { topOld.forEach((el) => el.remove()); app.append(...topNew); }
+    const bar = app.querySelector('.topbar .settings'), nextBar = next.content.querySelector('.topbar .settings');
+    if (bar && nextBar) morphChildren(bar, nextBar);
+  } else if (lastBase === baseKey && oldTrays.length === nextTrays.length && oldOverlays.length === nextOverlays.length && (oldOverlays.length || oldTrays.length)) {
     oldOverlays.forEach((el, i) => { if (!morphOverlay(el as HTMLElement, nextOverlays[i] as HTMLElement)) el.replaceWith(nextOverlays[i]); });
     // (a Fortune's details box is lifted out of its tray by popfit, so it is not swapped with it: take it away here)
     app.querySelectorAll(':scope > .fortune-panel').forEach((el) => el.remove());
@@ -420,7 +434,7 @@ function render() {
     if (focused instanceof HTMLElement && focused.isConnected && app.contains(focused)) focused.blur();
   }
   lastScreenKind = S.screen === 'game' && r ? `game:${r.phase}` : S.screen;
-  lastBase = baseKey;
+  lastBase = midTally ? '' : baseKey; // (after a redraw mid-Tally the page is not what baseKey says: the next one patches it all)
   lastBubble = bubbleKey;
   app.querySelectorAll('.overlay > .sheet').forEach((el) => {
     const top = openSheets.get(sheetKey(el));
@@ -1235,6 +1249,7 @@ async function doTally() {
   // with the score animation for the same thread.
   document.documentElement.classList.add('tallying');
   render();
+  tallyRun = r; // from here a redraw (a menu opened, a setting changed) leaves the board to the Tally (see render)
   holdRects(); // nothing is redrawn until the Tally ends: measure the targets once
   prepareTallyFx();
   const res: ScoreResult = scoreTally(r);
@@ -1318,6 +1333,7 @@ async function doTally() {
   const coinMs = res.gold ? coinsToPurse(totalEl, $('#gold'), r.gold, res.gold) : 0;
   await Promise.all([beatSleep(paid ? 900 : 450), sleep(coinMs)]);
   duckMusic(false);
+  tallyRun = null;
   releaseRects();
   endFire();
   document.documentElement.classList.remove('tallying');
