@@ -39,7 +39,7 @@ import { saveProfile, saveRun, loadRun, clearRun, recordRunEnd, markSeen, notePr
 import { lockedContent, isUnlocked, KIND_LABEL } from './game/unlocks';
 import { sfx, setMuted, preloadMusic, startMusic, ensureAudio, stopMusic, setMood, duckMusic, musicState, soundTest } from './ui/audio';
 import { scaleSet, scaleStrain, scaleBreak } from './ui/icons';
-import { shake, scaleFeed, traceLine, callout, calloutBelow, coinBurst, paidStamp, hitPulse, spiritFx, trinketFx, editionFx, sealFx, wildFx, transformFx, growFx, tollFx, goldSwipeFx, ghostFx, glassFx, xmultFx, fortuneCast, playMoonLedger, LINE_CELLS } from './ui/juice';
+import { shake, scaleFeed, traceLine, addFx, callout, calloutBelow, coinBurst, paidStamp, hitPulse, spiritFx, trinketFx, editionFx, sealFx, wildFx, transformFx, growFx, tollFx, goldSwipeFx, ghostFx, glassFx, xmultFx, fortuneCast, playMoonLedger, LINE_CELLS } from './ui/juice';
 import { startReveal, skipReveal, placeRevealFx } from './ui/pack-reveal';
 import { COLOR_ORDER } from './ui/colorblind';
 import { applyA11y, markRarity } from './ui/a11y';
@@ -872,7 +872,7 @@ function popup(el: Element | null, text: string, tone: string) {
   p.style.left = `${r.left + r.width / 2 + (Math.random() * 24 - 12)}px`;
   // Elements near the top edge (the trinket rack) get their popup below instead.
   p.style.top = `${r.top < 110 ? r.bottom + 64 : r.top + r.height * 0.3}px`;
-  document.body.appendChild(p);
+  addFx(p);
   setTimeout(() => p.remove(), 1100);
 }
 

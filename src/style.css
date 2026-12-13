@@ -1093,6 +1093,9 @@ html.stage-small .moon-ledger.no-moon .ml-text { display: none; }
 #toast-root { position: fixed; left: 16px; bottom: 16px; z-index: 250; display: flex; flex-direction: column; gap: 8px; max-width: 360px; }
 /* A sheet (rules, pause menu, bag) covers the tips while it is open. */
 body:has(#app .overlay) #toast-root { visibility: hidden; }
+/* The Tally's effects (.fx: popups, name tags, coins, glows, sparks) are added over the stage, so a window opened
+   mid-Tally would sit under them. While one is open they are hidden; the Tally plays on underneath (juice.ts addFx). */
+html.tallying body:has(#app .overlay) .fx { visibility: hidden; }
 .toast { display: flex; gap: 10px; align-items: flex-start; background: #1a1531f2; border: 1px solid var(--line); border-left: 4px solid var(--chips); border-radius: 12px; padding: 10px 12px; box-shadow: 0 10px 24px #000a; animation: slide-in 0.25s; font-size: 0.9rem; transition: opacity 0.4s, transform 0.4s; }
 .toast.t-hint { border-left-color: var(--gold); }
 .toast.t-ability { border-left-color: var(--uncommon); }
