@@ -1,0 +1,501 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>New debt scales</title>
+<meta name="claude:search" content="An options board for the balance scale that shows how much of a round's debt is repaid in a pixel-art roguelike. The live brass scale beside five new pixel-art scales (pawnbroker's brass with dragon heads, a jade pagoda, a red-lacquer lantern stall, a bronze crane, a silver crescent moon), each built from the same four moving parts. A whole round plays on its own (empty, filling, paid, straining, breaking, broken), a grid shows every state of every scale at once, and the break and paid animations can be switched. Pick a scale and the animations, then copy the picks. Dark indigo and gold.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,600;9..144,800&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: the game's own pitch board: plain, exact, short.
+   IDEA: working scales on the game's ledger panels: a whole round plays on its own, then every state sits side by side.
+   PICTURE: the six scales themselves, moving.
+   COLOUR: the game's tokens: indigo ground, gold for the picked option and the current stage, ivory ink.
+   TYPE: Fraunces for words, JetBrains Mono for figures, as in the game.
+   LAYOUT: title; the round (stage strip, six scales); every state (a grid, a row per scale); break and paid styles; picks. */
+:root{color-scheme:dark;--bg:#0e0c1d;--bg2:#17142c;--panel:#1f1a39;--fill:#241d45;--line:#3b3466;--ol:#3d3578;--ink:#efe6d2;--muted:#a9a2c6;--gold:#e8b04a;--gold2:#ffd98a;--k:#06040e;--red:#ff8a6e}
+:root[data-theme=light],:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{background:var(--bg)}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Fraunces,Georgia,serif;overflow-x:clip}
+.band{padding:clamp(22px,3.5vw,40px) max(4vw,16px)}
+.wrap{max-width:1240px;margin:0 auto}
+h1{font-size:clamp(32px,5vw,48px);line-height:1.05;margin:0 0 10px;font-weight:800;letter-spacing:-.01em}
+h2{font-size:clamp(22px,3vw,28px);line-height:1.1;margin:0 0 12px}
+h3{font-size:19px;line-height:1.2;margin:0}
+p{margin:0 0 10px}
+.lede{font-size:18px;max-width:72ch}
+.muted{color:var(--muted)}
+.mono{font-family:'JetBrains Mono',ui-monospace,monospace}
+header.band{background:linear-gradient(#0b0a1f,#141238 70%,var(--bg));border-bottom:2px solid var(--line)}
+.stagebar{position:sticky;top:0;z-index:5;padding:0 max(4vw,16px);background:#0e0c1df2;border-bottom:2px solid var(--line);backdrop-filter:blur(4px)}
+.stagebar .wrap{display:grid;gap:8px;padding:12px 0}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.lab{font:500 13px/1 'JetBrains Mono',ui-monospace,monospace;color:var(--muted)}
+button{font:600 15px/1 Fraunces,Georgia,serif;color:var(--ink);background:var(--panel);border:2px solid var(--line);border-radius:10px;padding:11px 14px;min-height:44px;cursor:pointer}
+button:hover{border-color:var(--muted)}
+button:focus-visible,input:focus-visible{outline:3px solid var(--gold2);outline-offset:2px}
+.chips button{display:flex;gap:7px;align-items:center}
+.chips button .n{font:700 12px/1 'JetBrains Mono',ui-monospace,monospace;color:var(--muted)}
+.chips button[aria-pressed=true]{background:var(--gold);color:var(--k);border-color:var(--gold2)}
+.chips button[aria-pressed=true] .n{color:var(--k)}
+.chips .arrow{color:var(--line);font-size:18px}
+#play{min-width:96px}
+#cap{margin:0;font-size:16px;min-height:2.6em;max-width:90ch}
+input[type=range]{width:min(200px,50vw);accent-color:var(--gold);height:44px}
+.grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(12px,2vw,22px)}
+.card{margin:0;background:var(--bg2);border:2px solid var(--line);border-radius:14px;padding:12px;display:flex;flex-direction:column;gap:10px}
+.card.pick{border-color:var(--gold);box-shadow:0 0 0 2px #e8b04a33}
+.card .head{display:flex;justify-content:space-between;align-items:baseline;gap:8px;flex-wrap:wrap}
+.tag{font:500 12px/1 'JetBrains Mono',ui-monospace,monospace;padding:5px 7px;border-radius:6px;background:var(--panel);color:var(--muted)}
+.tag.live{background:#1d3a32;color:#7be0b0}
+.ledger{background:var(--fill);border-radius:2px;box-shadow:0 -2px 0 var(--ol),0 2px 0 var(--ol),-2px 0 0 var(--ol),2px 0 0 var(--ol),inset 2px 2px 0 #2c2656,inset -2px -2px 0 #100c22;padding:14px 8px 10px;display:grid;justify-items:center;gap:4px;overflow:hidden}
+.score{font:700 clamp(22px,2.6vw,30px)/1 'JetBrains Mono',ui-monospace,monospace;letter-spacing:.02em}
+.score small{font-size:.62em;color:var(--red)}
+.score.over b{color:var(--gold2)}
+.rig{position:relative;image-rendering:pixelated;flex:none}
+.rig img{position:absolute;display:block;image-rendering:pixelated;pointer-events:none;user-select:none;max-width:none}
+.rig .abs{position:absolute;left:0;top:0;width:0;height:0}
+.rig .coin{position:absolute;width:calc(var(--u)*6);height:calc(var(--u)*4);border-radius:var(--u);background:linear-gradient(#ffe39a,#e8b04a 60%,#9a6a1c);box-shadow:0 0 0 1px #4a2e08}
+.rig .spark{position:absolute;width:calc(var(--u)*3);height:calc(var(--u)*3);background:#fff4c2;box-shadow:0 0 6px #ffd98a;border-radius:1px}
+.rig.glow{filter:drop-shadow(0 0 6px #ffd98acc) brightness(1.1)}
+.card .pickb[aria-pressed=true]{background:var(--gold);color:var(--k);border-color:var(--gold2)}
+.scroll{overflow-x:auto}
+table.states{border-collapse:separate;border-spacing:8px;margin:0 -8px;min-width:1040px}
+.states th{font-weight:600;text-align:left;vertical-align:bottom;padding:0 4px 2px}
+.states thead th{font-size:17px}
+.states thead th small{display:block;font:400 13px/1.35 Fraunces,Georgia,serif;color:var(--muted);margin-top:3px}
+.states tbody th{position:sticky;left:0;z-index:2;background:var(--bg);width:190px;vertical-align:middle;padding-right:10px}
+.states tbody th b{display:block;font-size:16px}
+.states tbody th .parts{display:flex;gap:5px;align-items:flex-end;margin-top:6px}
+.states tbody th .parts img{image-rendering:pixelated;display:block}
+.states td{padding:0}
+.cell{background:var(--fill);border-radius:2px;box-shadow:0 0 0 2px var(--ol),inset 2px 2px 0 #2c2656,inset -2px -2px 0 #100c22;height:118px;display:grid;place-items:center;overflow:hidden}
+.styles{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:clamp(14px,2.5vw,30px)}
+.opt{border:2px solid var(--line);border-radius:12px;padding:12px 14px;background:var(--bg2);display:grid;grid-template-columns:auto minmax(0,1fr);gap:4px 12px;align-items:start;cursor:pointer;margin-bottom:10px}
+.opt input{width:22px;height:22px;margin:2px 0 0;accent-color:var(--gold)}
+.opt b{color:var(--gold2)}
+.opt span{grid-column:2;font-size:15px;color:var(--muted)}
+.opt:has(input:checked){border-color:var(--gold)}
+.picks{display:flex;flex-wrap:wrap;gap:12px;align-items:center;background:var(--panel);border:2px solid var(--gold);border-radius:12px;padding:14px 16px}
+.picks output{font-size:17px;flex:1 1 320px}
+footer.band{border-top:2px solid var(--line);color:var(--muted);font-size:14px}
+@media(max-width:1000px){.grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:700px){.styles{grid-template-columns:minmax(0,1fr)}.chips .arrow{display:none}.states tbody th{width:130px}.states tbody th .parts{display:none}}
+@media(max-width:620px){.grid{grid-template-columns:minmax(0,1fr)}}
+</style>
+</head>
+<body>
+<header class="band">
+  <div class="wrap">
+    <h1>New debt scales</h1>
+    <p class="lede">Five new scales drawn with Recraft, beside the live one. Each is the same four moving parts the game animates (post, beam, pan, debt weight), so any of them drops into the left panel. A whole round plays below on its own; under it, every state of every scale side by side.</p>
+  </div>
+</header>
+
+<div class="stagebar">
+  <div class="wrap">
+    <div class="row">
+      <button type="button" id="play" aria-pressed="true">Pause</button>
+      <div class="row chips" id="chips" role="group" aria-label="Stage of the round"></div>
+    </div>
+    <p id="cap" aria-live="polite"></p>
+  </div>
+</div>
+
+<main>
+  <section class="band">
+    <div class="wrap grid" id="hero"></div>
+    <div class="wrap row" style="margin-top:14px">
+      <label class="lab" for="paid">Or set it by hand</label><input type="range" id="paid" min="0" max="160" value="45"><span class="mono" id="paidv">45%</span>
+      <span class="muted" style="font-size:14px">Past 100% it overpays; at 160% it breaks.</span>
+    </div>
+  </section>
+
+  <section class="band" style="padding-top:0">
+    <div class="wrap">
+      <h2>Every state, side by side</h2>
+      <p class="muted" style="max-width:80ch">Each cell plays its state on a loop, at the compact panel's size. Breaking and Broken use the break picked below; Paid uses the paid swing picked below.</p>
+      <div class="scroll"><table class="states" id="states"></table></div>
+    </div>
+  </section>
+
+  <section class="band" style="padding-top:0">
+    <div class="wrap styles">
+      <div>
+        <h2>How it breaks</h2>
+        <div id="breaks"></div>
+      </div>
+      <div>
+        <h2>When the round is paid</h2>
+        <div id="paids"></div>
+        <h2 style="margin-top:20px">Your picks</h2>
+        <div class="picks"><output id="sum"></output><button type="button" id="copy">Copy picks</button></div>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer class="band"><div class="wrap">Parts drawn with Recraft V4 (art/tools/scale_options.py), each cut out and snapped to a pixel grid with a 1px dark outline. The live scale is src/assets/art/scale with the floating-pin fix from this branch. Timings follow the game at normal speed: the paid swing is 1.2s, the strain climbs over the count-up, and the break is 1.5s.</div></footer>
+
+<script>
+{
+  // Rig geometry in grid pixels (rig.json from the art tool). The live sprites are half the density, so they are doubled (k: 2).
+  const RIGS = {"brass_dragon":{"post":{"w":38,"h":74,"pivot":[19.0,0]},"beam":{"w":86,"h":26,"hub":[43.0,13.5],"tip":[3.0,25]},"pan":{"w":23,"h":42,"ring":[11.5,1],"dish":30},"weight":{"w":16,"h":22}},"jade_pagoda":{"post":{"w":38,"h":74,"pivot":[19.0,0]},"beam":{"w":86,"h":15,"hub":[43.0,8.5],"tip":[7.2,11]},"pan":{"w":30,"h":42,"ring":[15.0,1],"dish":29},"weight":{"w":20,"h":13}},"red_lantern":{"post":{"w":22,"h":74,"pivot":[11.5,0]},"beam":{"w":86,"h":17,"hub":[43.0,5.5],"tip":[4.5,16]},"pan":{"w":24,"h":42,"ring":[12.0,1],"dish":28},"weight":{"w":16,"h":19}},"crane":{"post":{"w":26,"h":74,"pivot":[13.0,0]},"beam":{"w":86,"h":23,"hub":[43.0,7.5],"tip":[8.5,22]},"pan":{"w":27,"h":42,"ring":[13.5,1],"dish":31},"weight":{"w":18,"h":23}},"moon_silver":{"post":{"w":29,"h":74,"pivot":[13.5,0]},"beam":{"w":86,"h":14,"hub":[43.0,5.0],"tip":[4.0,13]},"pan":{"w":36,"h":42,"ring":[18.0,1],"dish":24},"weight":{"w":24,"h":23}}};
+  RIGS.live = { k: 2, post: { w: 56, h: 34, pivot: [28, 7] }, beam: { w: 40, h: 9, hub: [20, 4.5], tip: [2, 4.5] }, pan: { w: 20, h: 19, ring: [10, 1], rest: 12 }, weight: { w: 20, h: 19, at: [0, 0] }, pin: 7 };
+  const DESIGNS = [
+    { id: 'live', name: 'Brass (live)', idea: 'The scale in the game today.' },
+    { id: 'brass_dragon', name: "Pawnbroker's brass", idea: 'Stepped base, dragon-headed beam, bell weight.' },
+    { id: 'jade_pagoda', name: 'Jade pagoda', idea: 'Jade pagoda post, gold beam, red silk cords, iron ingot.' },
+    { id: 'red_lantern', name: 'Lantern stall', idea: 'Red lacquer, a paper lantern on the post, bamboo baskets.' },
+    { id: 'crane', name: 'Bronze crane', idea: 'A bronze crane holds the beam in its beak.' },
+    { id: 'moon_silver', name: "The Moon's own", idea: 'Silver crescent, star-tipped beam, a scowling moon weight.' },
+  ];
+  const BREAKS = [
+    { id: 'snap', name: 'Snap', live: true, desc: 'As live (with the pin fix): the beam cracks, swings up, then falls off the post with both pans.' },
+    { id: 'split', name: 'Split', desc: 'The beam breaks in two at the hub; each half falls its own way with its pan, and the coins spray out.' },
+    { id: 'buckle', name: 'Buckle', desc: 'The post gives way halfway up: the top topples over with the beam, leaving a stump.' },
+    { id: 'burst', name: 'Burst', desc: 'The coins erupt from the pan in a fountain, the pans fly off outward and the beam spins away.' },
+  ];
+  const PAIDS = [
+    { id: 'rock', name: 'Rock', live: true, desc: 'As live: the beam swings past level, rocks twice and settles coin side down, with a flash.' },
+    { id: 'shine', name: 'Bob and shine', desc: 'A short dip and settle; the pans bob, a glint runs along the beam and sparks rise from the coins.' },
+  ];
+  const DEBT = 1800, MAXA = 13, PAIDA = -5, BREAK_AT = 1.6;
+  const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const store = { get(k, d) { try { return JSON.parse(localStorage.getItem('scaleopts.' + k)) ?? d; } catch { return d; } }, set(k, v) { try { localStorage.setItem('scaleopts.' + k, JSON.stringify(v)); } catch {} } };
+  const pick = { scale: store.get('scale', null), brk: store.get('brk', 'snap'), paid: store.get('paid', 'rock') };
+  const L = (n) => `calc(var(--u) * ${+n.toFixed(2)})`;
+  const src = (d, p) => `${d}/${p}.png`;
+  const fmt = (n) => Math.round(n).toLocaleString('en-US');
+  let INSTANT = false; // while true, animations jump to their end (a state shown already finished)
+  const ALL = [];
+
+  // One scale: the post's lower half, then an "upper" group (the post's top and the arm) that can topple at the split.
+  // The arm holds two halves (each a clipped copy of the beam with its pan), so the beam can also break in two.
+  function build(d, u) {
+    const g = RIGS[d.id], k = g.k || 1, live = !!g.k;
+    const P = [g.post.pivot[0] * k, g.post.pivot[1] * k + (live ? 0 : 3)];
+    const hub = [g.beam.hub[0] * k, g.beam.hub[1] * k], tip = [g.beam.tip[0] * k, g.beam.tip[1] * k];
+    const dx = hub[0] - tip[0], dy = tip[1] - hub[1];
+    const pw = g.pan.w * k, ring = [g.pan.ring[0] * k, g.pan.ring[1] * k];
+    const rest = live ? g.pan.rest * k : g.pan.dish + 2;
+    const top = Math.max(0, hub[1] - P[1]) + 4;
+    const W = Math.max(g.post.w * k, 2 * dx + pw) + 24, H = g.post.h * k + top + 4;
+    const ox = W / 2 - P[0], oy = top, ph = g.post.h * k;
+    const split = Math.round(ph * 0.46);
+    const postImg = (part, clip) => `<img class="${part}" src="${src(d.id, 'post')}" alt="" style="left:${L(ox)};top:${L(oy)};width:${L(g.post.w * k)};clip-path:${clip}">`;
+    const wgt = live ? g.weight.at : [ring[0] - g.weight.w / 2, rest + 1 - g.weight.h];
+    const half = (side) => `<div class="abs half ${side}">
+        <img src="${src(d.id, 'beam')}" alt="" style="left:${L(-hub[0])};top:${L(-hub[1])};width:${L(g.beam.w * k)};clip-path:${side === 'l' ? 'inset(0 50% 0 0)' : 'inset(0 0 0 50%)'}">
+        <div class="abs pan ${side}" style="left:${L(side === 'l' ? -dx : dx)};top:${L(dy)}">
+          <img src="${src(d.id, 'pan')}" alt="" style="left:${L(-ring[0])};top:${L(-ring[1])};width:${L(pw)}">
+          ${side === 'r' ? `<img src="${src(d.id, 'weight')}" alt="" style="left:${L(wgt[0] - ring[0])};top:${L(wgt[1] - ring[1])};width:${L(g.weight.w * k)}">` : '<div class="abs pile"></div>'}
+        </div></div>`;
+    const el = document.createElement('div');
+    el.className = 'rig';
+    el.setAttribute('role', 'img'); el.setAttribute('aria-label', `${d.name} scale`);
+    el.style.setProperty('--u', `${u}px`);
+    el.style.width = L(W); el.style.height = L(H);
+    const lowClip = `inset(${(split / ph * 100).toFixed(2)}% 0 0 0)`, highClip = `inset(0 0 ${(100 - split / ph * 100).toFixed(2)}% 0)`;
+    el.innerHTML = `${postImg('low', lowClip)}
+      <div class="abs upper" style="transform-origin:${L(W / 2)} ${L(oy + split)}">
+        ${postImg('high', highClip)}
+        ${live ? `<div class="abs pin" style="left:${L(ox + 26 * k)};top:${L(oy)};width:${L(4 * k)};height:${L(g.pin * k)};overflow:hidden"><img src="${src(d.id, 'post')}" alt="" style="left:${L(-26 * k)};top:0;width:${L(g.post.w * k)}"></div>` : ''}
+        <div class="abs arm" style="left:${L(ox + P[0])};top:${L(oy + P[1])}">${half('l')}${half('r')}</div>
+      </div>
+      <div class="abs fx"></div>`;
+    const q = (s) => el.querySelector(s);
+    const r = { d, el, g, k, live, t: 0, a: MAXA, paid: false, broken: false, strain: null, timers: [], rest, ring, oy, ox, P, dx, dy, split, ph, highClip,
+      upper: q('.upper'), high: q('.high'), pin: q('.pin'), arm: q('.arm'), hl: q('.half.l'), hr: q('.half.r'), pl: q('.pan.l'), pr: q('.pan.r'), pile: q('.pile'), fx: q('.fx') };
+    // Coins: rows that fit the dish, widest at the bottom.
+    const n0 = live ? 6 : Math.max(3, Math.floor(pw * 0.9 / 6.4));
+    r.slots = [];
+    for (let row = 0, n = n0; n > 0; row++, n--) for (let i = 0; i < n; i++) r.slots.push([(i - (n - 1) / 2) * 6.4 - 3, rest - ring[1] - 4 * (row + 1)]);
+    ALL.push(r);
+    return r;
+  }
+
+  // ---- what a scale can do ----
+  const anim = (el, frames, ms, ease = 'ease-out', delay = 0) => { const now = reduce || INSTANT; return el.animate(frames, { duration: now ? 0 : ms, easing: ease, delay: now ? 0 : delay, fill: 'forwards' }); };
+  const later = (r, ms, fn) => r.timers.push(setTimeout(fn, reduce ? 0 : ms));
+  const angle = (r) => r.paid ? PAIDA : (1 - Math.min(1, r.t)) * MAXA;
+  function setAngle(r, a, ms = 800) {
+    for (const e of [r.arm, r.pl, r.pr]) e.style.transition = ms && !reduce ? `rotate ${ms}ms cubic-bezier(.3,.9,.3,1)` : 'none';
+    r.a = a; r.arm.style.rotate = `${a}deg`; r.pl.style.rotate = r.pr.style.rotate = `${-a}deg`;
+  }
+  function score(r) {
+    if (!r.score) return;
+    r.score.classList.toggle('over', r.t > 1);
+    r.score.innerHTML = `<b>${fmt(r.t * DEBT)}</b> <small>/ ${fmt(DEBT)}</small>`;
+  }
+  function coins(r, drop = true) {
+    const want = Math.round(Math.min(1, r.t) * r.slots.length), have = r.pile.children.length;
+    for (let i = have; i > want; i--) r.pile.lastElementChild.remove();
+    for (let i = have; i < want; i++) {
+      const c = document.createElement('i'); c.className = 'coin';
+      c.style.left = L(r.slots[i][0]); c.style.top = L(r.slots[i][1]);
+      r.pile.append(c);
+      if (drop && !reduce) c.animate([{ translate: '0 -14px', opacity: 0 }, { translate: '0 0', opacity: 1 }], { duration: 200, easing: 'ease-out', delay: (i - have) * 45, fill: 'backwards' });
+    }
+  }
+  // Back to a still state: t repaid, paid or not, nothing broken or moving.
+  function resetRig(r, t = 0, paid = false) {
+    for (const id of r.timers) clearTimeout(id);
+    r.timers = []; r.strain = null;
+    for (const a of r.el.getAnimations({ subtree: true })) a.cancel();
+    r.pile.replaceChildren(); r.fx.replaceChildren();
+    for (const e of r.el.querySelectorAll('.fxi')) e.remove();
+    r.el.style.translate = ''; r.el.style.filter = ''; r.el.classList.remove('glow');
+    if (r.live) r.high.style.clipPath = r.highClip;
+    r.broken = false; r.paid = paid; r.t = t;
+    setAngle(r, angle(r), 0); coins(r, false); score(r);
+  }
+  // A Tally feeding the scale: the running total climbs in steps, gold lands, the beam eases; reaching the debt pays it.
+  function fill(r, to, ms) {
+    const from = r.t, n = 7;
+    for (let i = 1; i <= n; i++) later(r, ms * i / n, () => {
+      r.t = i === n ? to : from + (to - from) * i / n;
+      if (r.t >= 1 && !r.paid) { coins(r); paidFx(r); }
+      else if (r.t < 1) { setAngle(r, angle(r), 350); coins(r); }
+      score(r);
+    });
+  }
+  const world = (r, x, y) => { const a = r.a * Math.PI / 180; return [r.ox + r.P[0] + x * Math.cos(a) - y * Math.sin(a), r.oy + r.P[1] + x * Math.sin(a) + y * Math.cos(a)]; };
+  function particles(r, n, at, fn, cls = 'coin') {
+    if (INSTANT || reduce) return;
+    for (let i = 0; i < n; i++) {
+      const p = document.createElement('i'); p.className = cls;
+      p.style.left = L(at[0] - 3); p.style.top = L(at[1] - 2);
+      r.fx.append(p);
+      const [x, y, ms, rot] = fn(i);
+      p.animate([{ translate: '0 0', rotate: '0deg', opacity: 1 }, { translate: `${L(x * 0.45)} ${L(y * 0.5 - 16)}`, rotate: `${rot / 2}deg`, opacity: 1, offset: 0.4 }, { translate: `${L(x)} ${L(y)}`, rotate: `${rot}deg`, opacity: 0 }], { duration: ms, easing: 'cubic-bezier(.3,.1,.7,1)', delay: i * 12, fill: 'forwards' }).finished.then(() => p.remove()).catch(() => {});
+    }
+  }
+  function paidFx(r) {
+    const from = r.a;
+    r.paid = true; r.t = Math.max(1, r.t);
+    setAngle(r, PAIDA, 0);
+    r.el.classList.add('glow');
+    if (pick.paid === 'rock') {
+      const seq = [from, -9, -2, -6.5, PAIDA];
+      anim(r.arm, seq.map((a) => ({ rotate: `${a}deg` })), 1200);
+      for (const p of [r.pl, r.pr]) anim(p, seq.map((a) => ({ rotate: `${-a}deg` })), 1200);
+    } else {
+      anim(r.arm, [{ rotate: `${from}deg` }, { rotate: '-7deg' }, { rotate: `${PAIDA}deg` }], 650, 'cubic-bezier(.3,.9,.3,1)');
+      for (const p of [r.pl, r.pr]) anim(p, [{ rotate: `${-from}deg`, translate: '0 0' }, { rotate: '7deg', translate: `0 ${L(3)}` }, { rotate: `${-PAIDA}deg`, translate: '0 0' }], 650, 'cubic-bezier(.3,.9,.3,1)');
+      // A glint along the beam, then sparks from the coins.
+      const gl = document.createElement('i'); gl.className = 'fxi';
+      gl.style.cssText = `position:absolute;left:${L(-r.dx - 4)};top:${L(-4)};width:${L(10)};height:${L(8)};background:linear-gradient(90deg,transparent,#fff8,transparent);mix-blend-mode:screen;opacity:0`;
+      r.hl.append(gl);
+      anim(gl, [{ translate: '0 0', opacity: 0 }, { opacity: 1, offset: 0.2 }, { translate: `${L(r.dx * 2)} 0`, opacity: 0 }], 700, 'ease-in-out', 250);
+      particles(r, 7, world(r, -r.dx, r.dy + r.rest - r.ring[1] - 6), (i) => [(i - 3) * 4, -26 - (i % 3) * 6, 900, 0], 'spark');
+    }
+    later(r, 1300, () => r.el.classList.remove('glow'));
+  }
+  // Overpaying: the count climbs toward 1.6x and the scale trembles harder (ramp ms), or keeps trembling (ramp 0).
+  function startStrain(r, ramp, then) { r.strain = { t0: performance.now(), ramp, then }; }
+  function stopStrain(r) { r.strain = null; r.el.style.translate = ''; r.el.style.filter = ''; }
+  setInterval(() => {
+    const now = performance.now();
+    for (const r of ALL) {
+      const s = r.strain; if (!s) continue;
+      let amp;
+      if (s.ramp) {
+        const f = reduce ? 1 : Math.min(1, (now - s.t0) / s.ramp);
+        amp = 0.15 + f * 1.25; r.t = 1 + (BREAK_AT - 1) * f; score(r);
+        if (f >= 1) { stopStrain(r); s.then?.(); continue; }
+      } else amp = 0.75 + 0.45 * Math.sin(now / 240);
+      if (!reduce) r.el.style.translate = `${L((Math.random() - 0.5) * 2.4 * amp)} ${L((Math.random() - 0.5) * 1.4 * amp)}`;
+      r.el.style.filter = `drop-shadow(0 0 ${3 + amp * 4}px #ffd98acc) brightness(${1 + amp * 0.2})`;
+    }
+  }, 45);
+  function breakFx(r, instant = false) {
+    if (r.broken) return;
+    INSTANT = instant;
+    r.broken = true;
+    for (const t of r.timers) clearTimeout(t);
+    r.timers = [];
+    stopStrain(r);
+    for (const a of r.el.getAnimations({ subtree: true })) a.cancel();
+    r.el.classList.remove('glow');
+    const a = r.a;
+    setAngle(r, a, 0);
+    if (!instant && !reduce) {
+      const flash = document.createElement('i'); flash.className = 'fxi';
+      flash.style.cssText = 'position:absolute;inset:-30px;background:radial-gradient(closest-side,#fffbe6cc,transparent);pointer-events:none';
+      r.el.append(flash);
+      flash.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 700, fill: 'forwards' });
+    }
+    // The live post's pin sits apart from the column: once broken it is clipped away and tumbles off (the fix on this branch).
+    if (r.live) {
+      const pinPct = (r.g.pin * r.k / r.ph * 100).toFixed(2), splitPct = (r.split / r.ph * 100).toFixed(2);
+      r.high.style.clipPath = `polygon(0 ${pinPct}%, 100% ${pinPct}%, 100% ${splitPct}%, 0 ${splitPct}%)`;
+      if (pick.brk !== 'buckle') anim(r.pin, [{ rotate: '0deg', translate: '0 0', opacity: 1 }, { rotate: '40deg', translate: `${L(8)} ${L(-14)}`, opacity: 1, offset: 0.14 }, { rotate: '330deg', translate: `${L(32)} ${L(84)}`, opacity: 0 }], 1100, 'ease-in');
+    }
+    const panAt = world(r, -r.dx, r.dy + r.rest - r.ring[1] - 4);
+    const nCoins = Math.max(4, r.pile.children.length);
+    if (pick.brk === 'snap') {
+      anim(r.arm, [{ rotate: `${a}deg`, translate: '0 0', opacity: 1 }, { rotate: '-25deg', translate: '0 0', opacity: 1, offset: 0.16 }, { rotate: '-190deg', translate: `${L(-52)} ${L(92)}`, opacity: 0 }], 1500, 'ease-in');
+      for (const p of [r.pl, r.pr]) anim(p, [{ rotate: `${-a}deg` }, { rotate: '25deg', offset: 0.16 }, { rotate: '190deg' }], 1500, 'ease-in');
+    } else if (pick.brk === 'split') {
+      anim(r.hl, [{ rotate: '0deg', translate: '0 0', opacity: 1 }, { rotate: '-14deg', translate: `${L(-3)} ${L(2)}`, opacity: 1, offset: 0.15 }, { rotate: '-115deg', translate: `${L(-40)} ${L(100)}`, opacity: 0 }], 1300, 'ease-in');
+      anim(r.hr, [{ rotate: '0deg', translate: '0 0', opacity: 1 }, { rotate: '18deg', translate: `${L(3)} ${L(3)}`, opacity: 1, offset: 0.12 }, { rotate: '140deg', translate: `${L(36)} ${L(110)}`, opacity: 0 }], 1150, 'ease-in');
+      anim(r.pl, [{ rotate: `${-a}deg` }, { rotate: '60deg' }], 1300, 'ease-in');
+      anim(r.pr, [{ rotate: `${-a}deg` }, { rotate: '-50deg' }], 1150, 'ease-in');
+      r.pile.replaceChildren();
+      particles(r, nCoins, panAt, () => [(Math.random() - 0.5) * 70 - 10, 40 + Math.random() * 60, 900 + Math.random() * 400, (Math.random() - 0.5) * 720]);
+    } else if (pick.brk === 'buckle') {
+      anim(r.upper, [{ rotate: '0deg', translate: '0 0', opacity: 1 }, { rotate: '-6deg', translate: '0 0', opacity: 1, offset: 0.18 }, { rotate: '-3deg', translate: '0 0', opacity: 1, offset: 0.26 }, { rotate: '96deg', translate: `${L(20)} ${L(70)}`, opacity: 0 }], 1600, 'cubic-bezier(.5,0,.9,.6)');
+      anim(r.pl, [{ rotate: `${-a}deg` }, { rotate: '-60deg' }], 1600, 'ease-in');
+      anim(r.pr, [{ rotate: `${-a}deg` }, { rotate: '-80deg' }], 1600, 'ease-in');
+    } else {
+      r.pile.replaceChildren();
+      particles(r, nCoins + 10, panAt, () => [(Math.random() - 0.5) * 120, -30 - Math.random() * 40 + 160 * Math.random(), 1100 + Math.random() * 500, (Math.random() - 0.5) * 900]);
+      anim(r.pl, [{ translate: '0 0', rotate: `${-a}deg`, opacity: 1 }, { translate: `${L(-34)} ${L(-30)}`, rotate: '-140deg', opacity: 1, offset: 0.3 }, { translate: `${L(-70)} ${L(110)}`, rotate: '-420deg', opacity: 0 }], 1300, 'ease-in');
+      anim(r.pr, [{ translate: '0 0', rotate: `${-a}deg`, opacity: 1 }, { translate: `${L(30)} ${L(-22)}`, rotate: '120deg', opacity: 1, offset: 0.3 }, { translate: `${L(64)} ${L(110)}`, rotate: '380deg', opacity: 0 }], 1200, 'ease-in');
+      anim(r.arm, [{ rotate: `${a}deg`, translate: '0 0', opacity: 1 }, { rotate: `${a + 200}deg`, translate: `0 ${L(-12)}`, opacity: 1, offset: 0.35 }, { rotate: `${a + 540}deg`, translate: `0 ${L(100)}`, opacity: 0 }], 1500, 'ease-in');
+    }
+    INSTANT = false;
+  }
+
+  // ---- the round: six stages, each with the state it starts from (prep) and what plays (play) ----
+  const STAGES = [
+    { id: 'empty', name: 'Empty', ms: 1300, cap: "Nothing paid yet: the debt's iron weight holds its pan down and the beam tips 13°.",
+      prep: (r) => resetRig(r, 0), play: (r) => resetRig(r, 0) },
+    { id: 'fill', name: 'Filling', ms: 3000, cap: 'Two Tallies: each feeds the scale as its running total builds, gold landing in the left pan as the beam eases toward level.',
+      prep: (r) => resetRig(r, 0), play: (r) => { fill(r, 0.3, 800); later(r, 1500, () => fill(r, 0.62, 800)); } },
+    { id: 'paid', name: 'Paid', ms: 2400, cap: 'The Tally that pays the round swings the beam past level; it settles coin side down. Riding on with Let It Ride or Over the Line, it stays like this.',
+      prep: (r) => resetRig(r, 0.62), play: (r) => fill(r, 1, 700) },
+    { id: 'strain', name: 'Straining', ms: 1800, cap: 'A Tally that pays far more than the round needs: as the count climbs toward 1.6× the debt, the scale trembles harder and glows.',
+      prep: (r) => resetRig(r, 1, true), play: (r) => startStrain(r, 1700) },
+    { id: 'break', name: 'Breaking', ms: 1900, cap: 'At 1.6× it gives way, with a screen shake and a burst of coins in the game. The style is picked below.',
+      prep: (r) => resetRig(r, BREAK_AT, true), play: (r) => { stopStrain(r); r.t = BREAK_AT; score(r); breakFx(r); } },
+    { id: 'broken', name: 'Broken', ms: 2000, cap: 'What stays for the rest of the round, also when the panel is redrawn.',
+      prep: (r) => { resetRig(r, BREAK_AT, true); breakFx(r, true); }, play: (r) => { if (!r.broken) breakFx(r, true); } },
+  ];
+
+  const hero = document.getElementById('hero');
+  const HERO = DESIGNS.map((d) => {
+    const card = document.createElement('figure');
+    card.className = 'card';
+    card.innerHTML = `<div class="head"><h3>${d.name}</h3><span class="tag ${d.id === 'live' ? 'live' : ''}">${d.id === 'live' ? 'live now' : 'Recraft'}</span></div>
+      <div class="ledger"><div class="slot"></div><div class="score"></div></div>
+      <button type="button" class="pickb" id="pick-${d.id}" data-id="${d.id}" aria-pressed="false">Pick this scale</button>`;
+    const r = build(d, 2);
+    card.querySelector('.slot').replaceWith(r.el);
+    r.score = card.querySelector('.score'); r.card = card;
+    hero.append(card);
+    return r;
+  });
+
+  const chips = document.getElementById('chips'), cap = document.getElementById('cap'), playB = document.getElementById('play');
+  chips.innerHTML = STAGES.map((s, i) => `${i ? '<span class="arrow" aria-hidden="true">→</span>' : ''}<button type="button" id="st-${s.id}" data-i="${i}" aria-pressed="false"><span class="n">${i + 1}</span>${s.name}</button>`).join('');
+  const round = { i: 0, playing: !reduce, timer: null };
+  function stage(i, jump) {
+    clearTimeout(round.timer);
+    round.i = i;
+    const st = STAGES[i];
+    for (const r of HERO) { if (jump) st.prep(r); st.play(r); }
+    for (const b of chips.querySelectorAll('button')) b.setAttribute('aria-pressed', String(+b.dataset.i === i));
+    cap.textContent = st.cap;
+    if (st.id !== 'strain' && st.id !== 'break') { slider.value = Math.round(Math.min(1.6, HERO[0].t) * 100); sv.textContent = `${slider.value}%`; }
+    if (round.playing) round.timer = setTimeout(() => stage((i + 1) % STAGES.length, i + 1 === STAGES.length), st.ms);
+  }
+  function setPlaying(on) {
+    round.playing = on;
+    playB.textContent = on ? 'Pause' : 'Play';
+    playB.setAttribute('aria-pressed', String(on));
+    clearTimeout(round.timer);
+    if (on) round.timer = setTimeout(() => stage((round.i + 1) % STAGES.length, true), 600);
+  }
+  playB.addEventListener('click', () => setPlaying(!round.playing));
+  chips.addEventListener('click', (e) => { const b = e.target.closest('button'); if (b) stage(+b.dataset.i, true); });
+
+  // By hand: pauses the round. Up to 100% fills or empties; past it, the scale strains; at 160% it breaks.
+  const slider = document.getElementById('paid'), sv = document.getElementById('paidv');
+  slider.addEventListener('input', () => {
+    if (round.playing) setPlaying(false);
+    clearTimeout(round.timer);
+    const t = +slider.value / 100;
+    sv.textContent = `${slider.value}%`;
+    for (const r of HERO) {
+      if (r.broken && t < BREAK_AT) resetRig(r, Math.min(1, t), t >= 1);
+      if (t >= BREAK_AT) { r.t = t; score(r); breakFx(r); continue; }
+      if (t > 1) { if (!r.paid) resetRig(r, 1, true); r.t = t; score(r); if (!r.strain) startStrain(r, 0); continue; }
+      stopStrain(r);
+      if (t >= 1) { if (!r.paid) { r.t = 1; coins(r); paidFx(r); } score(r); continue; }
+      if (r.paid) { for (const el of [r.arm, r.pl, r.pr]) for (const a of el.getAnimations()) a.cancel(); r.paid = false; }
+      r.t = t; setAngle(r, angle(r), 350); coins(r); score(r);
+    }
+    for (const b of chips.querySelectorAll('button')) b.setAttribute('aria-pressed', 'false');
+    cap.textContent = t >= BREAK_AT ? 'Set by hand: 160% or more breaks it.' : t > 1 ? 'Set by hand: overpaid, straining.' : t >= 1 ? 'Set by hand: paid.' : `Set by hand: ${slider.value}% repaid.`;
+  });
+
+  // ---- every state: a row per scale, a column per state, each cell on its own loop ----
+  const CELLS = [
+    { id: 'empty', loop: 0, run: (r) => resetRig(r, 0) },
+    { id: 'fill', loop: 4600, run: (r) => { resetRig(r, 0); fill(r, 0.3, 600); later(r, 1300, () => fill(r, 0.62, 600)); later(r, 2600, () => fill(r, 0.92, 600)); } },
+    { id: 'paid', loop: 3400, run: (r) => { resetRig(r, 0.62); later(r, 300, () => fill(r, 1, 500)); } },
+    { id: 'strain', loop: 0, run: (r) => { resetRig(r, 1, true); r.t = 1.3; startStrain(r, 0); } },
+    { id: 'break', loop: 3800, run: (r) => { resetRig(r, 1, true); later(r, 350, () => startStrain(r, 900, () => breakFx(r))); } },
+    { id: 'broken', loop: 0, run: (r) => { resetRig(r, BREAK_AT, true); breakFx(r, true); } },
+  ];
+  const SHORT = { empty: 'Nothing paid: the weight wins.', fill: 'Gold lands as each Tally builds.', paid: 'Swings past level, settles.', strain: 'Overpaying: it trembles.', break: 'At 1.6× it gives way.', broken: 'What stays for the round.' };
+  const table = document.getElementById('states');
+  table.innerHTML = `<thead><tr><th>Scale</th>${STAGES.map((s) => `<th>${s.name}<small>${SHORT[s.id]}</small></th>`).join('')}</tr></thead><tbody></tbody>`;
+  const tbody = table.querySelector('tbody');
+  const CELLRIGS = [];
+  for (const d of DESIGNS) {
+    const tr = document.createElement('tr');
+    const g = RIGS[d.id], k = g.k || 1;
+    tr.innerHTML = `<th><b>${d.name}</b><span class="muted" style="font-size:13px;font-weight:400">${d.idea}</span><span class="parts">${['post', 'beam', 'pan', 'weight'].map((p) => `<img src="${src(d.id, p)}" alt="${d.name}: ${p}" style="width:${g[p].w * k * 0.75}px">`).join('')}</span></th>${CELLS.map(() => '<td><div class="cell"></div></td>').join('')}`;
+    tbody.append(tr);
+    tr.querySelectorAll('.cell').forEach((cell, i) => {
+      const r = build(d, 1);
+      r.state = CELLS[i];
+      cell.append(r.el);
+      CELLRIGS.push(r);
+    });
+  }
+  function runCell(r) {
+    clearTimeout(r.loopT);
+    r.state.run(r);
+    if (r.state.loop && !reduce) r.loopT = setTimeout(() => runCell(r), r.state.loop);
+  }
+  CELLRIGS.forEach((r, i) => setTimeout(() => runCell(r), (i % 6) * 60));
+
+  // ---- styles and picks ----
+  const optList = (host, list, key) => {
+    host.innerHTML = list.map((o) => `<label class="opt" for="${key}-${o.id}"><input type="radio" name="${key}" id="${key}-${o.id}" value="${o.id}" ${pick[key] === o.id ? 'checked' : ''}><b>${o.name}${o.live ? ' (live)' : ''}</b><span>${o.desc}</span></label>`).join('');
+    host.addEventListener('change', (e) => {
+      pick[key] = e.target.value; store.set(key, pick[key]); summary();
+      // Cells that show the changed animation start again with it.
+      for (const r of CELLRIGS) if (key === 'brk' ? r.state.id === 'break' || r.state.id === 'broken' : r.state.id === 'paid') runCell(r);
+    });
+  };
+  optList(document.getElementById('breaks'), BREAKS, 'brk');
+  optList(document.getElementById('paids'), PAIDS, 'paid');
+  hero.addEventListener('click', (e) => {
+    const b = e.target.closest('.pickb'); if (!b) return;
+    pick.scale = pick.scale === b.dataset.id ? null : b.dataset.id; store.set('scale', pick.scale); summary();
+  });
+  const sum = document.getElementById('sum');
+  function summary() {
+    for (const r of HERO) { const on = pick.scale === r.d.id; const b = r.card.querySelector('.pickb'); r.card.classList.toggle('pick', on); b.setAttribute('aria-pressed', String(on)); b.textContent = on ? 'Picked' : 'Pick this scale'; }
+    const s = DESIGNS.find((d) => d.id === pick.scale);
+    sum.textContent = `Scale: ${s ? s.name : 'none picked yet'} · Break: ${BREAKS.find((b) => b.id === pick.brk).name} · Paid: ${PAIDS.find((p) => p.id === pick.paid).name}`;
+  }
+  document.getElementById('copy').addEventListener('click', async (e) => {
+    try { await navigator.clipboard.writeText(sum.textContent); e.target.textContent = 'Copied'; } catch { e.target.textContent = 'Select the text to copy'; }
+    setTimeout(() => { e.target.textContent = 'Copy picks'; }, 1600);
+  });
+  summary();
+  stage(0, true);
+  playB.textContent = round.playing ? 'Pause' : 'Play';
+  playB.setAttribute('aria-pressed', String(round.playing));
+}
+</script>
+</body>
+</html>
