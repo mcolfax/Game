@@ -12,12 +12,17 @@ afterAll(async () => { await s?.close(); });
 /* eslint-disable @typescript-eslint/no-explicit-any */
 interface Score { name: string; won: boolean; night: number; hour: number; paid: number; bestTally: number; attempts: number }
 const utcToday = () => new Date().toISOString().slice(0, 10);
+/** This week's Monday (UTC), as the Endless Week keys it. */
+const utcMonday = () => { const d = new Date(); d.setUTCDate(d.getUTCDate() - ((d.getUTCDay() + 6) % 7)); return d.toISOString().slice(0, 10); };
+interface WeekScore { name: string; bestTally: number; night: number; attempts: number }
 
 /** The server board, in memory: the same rules as docs/leaderboard.sql. */
 function fakeServer() {
   const names = new Map<string, string>();
   const scores = new Map<string, Map<string, Score>>(); // day -> player -> best
   const calls: { fn: string; args: any }[] = [];
+  const weeks = new Map<string, Map<string, WeekScore>>(); // week -> player -> best (docs/leaderboard-weekly.sql)
+  const wbetter = (a: WeekScore, b: WeekScore) => (a.bestTally !== b.bestTally ? a.bestTally > b.bestTally : a.night > b.night);
   let offline = false;
   const rounds = (r: Score) => (r.won ? 24 : (r.night - 1) * 3 + r.hour);
   const key = (r: Score) => [rounds(r), r.paid, r.bestTally];
@@ -37,6 +42,23 @@ function fakeServer() {
       else prev.attempts = Math.max(prev.attempts, next.attempts);
       return [200, { ok: true }];
     },
+    weekly_submit: (a) => {
+      if (a.p_week !== utcMonday()) return [200, { ok: false, reason: 'week_closed' }];
+      names.set(a.p_player, a.p_name);
+      const w = weeks.get(a.p_week) ?? new Map();
+      weeks.set(a.p_week, w);
+      const next: WeekScore = { name: a.p_name, bestTally: a.p_best_tally, night: a.p_night, attempts: a.p_attempts };
+      const prev = w.get(a.p_player);
+      if (!prev || wbetter(next, prev)) w.set(a.p_player, { ...next, attempts: Math.max(next.attempts, prev?.attempts ?? 0) });
+      else prev.attempts = Math.max(prev.attempts, next.attempts);
+      return [200, { ok: true }];
+    },
+    weekly_board: (a) => {
+      const all = [...(weeks.get(a.p_week) ?? new Map()).entries()].map(([player, r]) => ({ player, ...r, name: names.get(player) ?? r.name }));
+      all.sort((x, y) => (wbetter(x, y) ? -1 : wbetter(y, x) ? 1 : 0));
+      const rows = all.map((r, i) => ({ ...r, rank: i + 1, you: r.player === a.p_player })).filter((r, i) => i < a.p_limit || r.you).map(({ player: _p, ...r }) => r);
+      return [200, { week: a.p_week, total: all.length, rows }];
+    },
     daily_rename: (a) => { if (names.has(a.p_player)) names.set(a.p_player, a.p_name); return [200, { ok: true }]; },
     daily_board: (a) => {
       const day = [...(scores.get(a.p_day) ?? new Map()).entries()].map(([player, r]) => ({ player, ...r, name: names.get(player) ?? r.name }));
@@ -46,7 +68,8 @@ function fakeServer() {
     },
   };
   return {
-    calls, names, scores,
+    calls, names, scores, weeks,
+    seedWeek(week: string, player: string, r: WeekScore) { names.set(player, r.name); weeks.set(week, weeks.get(week) ?? new Map()); weeks.get(week)!.set(player, r); },
     /** While offline every call fails, as with no network. */
     setOffline(on: boolean) { offline = on; },
     seed(day: string, player: string, r: Score) { names.set(player, r.name); scores.set(day, scores.get(day) ?? new Map()); scores.get(day)!.set(player, r); },
@@ -167,6 +190,55 @@ describe('Daily Moon leaderboard', () => {
     await page.waitForTimeout(300);
     expect(server.calls.filter((c) => c.fn === 'daily_submit')).toHaveLength(0);
     await page.context().close();
+  });
+});
+
+describe('Endless Week leaderboard', () => {
+  it('plays the week\'s seed past Night 8 and posts the biggest Tally, ranked by it', async () => {
+    const server = fakeServer();
+    const week = utcMonday();
+    server.seedWeek(week, 'p-big', { name: 'Velvet Carp', bestTally: 9_000_000, night: 14, attempts: 6 });
+    server.seedWeek(week, 'p-small', { name: 'Paper Hare', bestTally: 20_000, night: 8, attempts: 1 });
+    const page = await open(server);
+    expect(await page.locator('[data-act="weekly"] small').innerText()).toMatch(/biggest Tally wins · \d+ days? left/);
+
+    // The week's run: the same deal as the Daily (Plain Satchel, Debt 1), on the week's own seed.
+    await page.click('[data-act="weekly"]');
+    await page.waitForSelector('.handbar');
+    const run = await page.evaluate(() => { const r = (window as any).__dttm.S.run; return { seed: r.seedText, satchel: r.satchelId, debt: r.debt, weekly: r.weekly }; });
+    expect(run).toEqual({ seed: `WEEKLY-${week}`, satchel: 'plain', debt: 1, weekly: week });
+
+    // Win the eight nights: the win screen sends Endless first (no Reckoning), and posts the Tally so far.
+    await page.evaluate(() => { const d = (window as any).__dttm; Object.assign(d.S.run, { night: 8, hour: 2, phase: 'victory' }); d.S.run.stats.bestTally = 150_000; d.render(); });
+    await page.waitForSelector('.weekly-end');
+    expect(await page.$('[data-act="reckoning"]')).toBeNull();
+    await expect.poll(() => server.calls.filter((c) => c.fn === 'weekly_submit').at(-1)?.args.p_best_tally).toBe(150_000);
+
+    // Keep weaving, make a bigger Tally, and fall on Night 11: the bigger one goes up, still as one try.
+    await page.click('[data-act="endless"]');
+    await page.evaluate(() => { const d = (window as any).__dttm; Object.assign(d.S.run, { night: 11, hour: 1, phase: 'gameover', gameOverReason: 'e2e' }); d.S.run.stats.bestTally = 2_500_000; d.render(); });
+    await page.waitForSelector('.weekly-end');
+    await expect.poll(() => server.calls.filter((c) => c.fn === 'weekly_submit').at(-1)?.args).toMatchObject({ p_week: week, p_best_tally: 2_500_000, p_night: 11, p_attempts: 1 });
+    expect(await page.locator('.weekly-end').innerText()).toContain('2,500,000');
+
+    // Its board, from the end screen: this player second, between the two others.
+    await page.click('.weekly-end [data-act="weekly-board"]');
+    await page.waitForSelector('.board-kind [data-kind="weekly"].on');
+    await page.waitForSelector('table.lb-table tbody tr:nth-child(3)');
+    const rows = await page.locator('table.lb-table tbody tr').allInnerTexts();
+    expect(rows[0]).toContain('Velvet Carp');
+    expect(rows[1]).toContain('(you)');
+    expect(rows[1]).toContain('2,500,000');
+    expect(rows[1]).toContain('Endless · N11');
+    expect(rows[2]).toContain('Paper Hare');
+    expect(await page.locator('.board-head').innerText()).toContain('3 players');
+
+    // The Daily board is one click away, and the week's seed can't be typed into New Run.
+    await page.click('.board-kind [data-kind="daily"]');
+    await page.waitForSelector('.board-kind [data-kind="daily"].on');
+    await page.evaluate((w) => { const d = (window as any).__dttm; d.S.ui.seedInput = `WEEKLY-${w}`; d.S.screen = 'setup'; d.render(); }, week);
+    await page.click('[data-act="start"]');
+    expect(await page.evaluate(() => (window as any).__dttm.S.screen)).toBe('setup');
   });
 });
 

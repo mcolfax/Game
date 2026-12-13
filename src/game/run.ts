@@ -4,6 +4,8 @@ import { makeRng, seedFromString, shuffle, pick, int, chance, weighted } from '.
 import { PATTERNS, PATTERN_ORDER, REAL_SUITS } from './patterns';
 import { TRINKETS, TRINKET_BY_ID } from './trinkets';
 import { BOSSES, BOSS_BY_ID, RECKONING_IDS } from './bosses';
+import { evolveAtDawn } from './evolutions';
+import { applySticker, pawnLines, rollSticker, tickBorrowed } from './stickers';
 import { SPIRITS, SPIRIT_BY_ID, spiritSellPrice, spiritUpgradeCost } from './spirits';
 import { EDITIONS, rollEdition } from './editions';
 import { DEBTS, SATCHEL_BY_ID, baseMods } from './satchels';
@@ -103,6 +105,8 @@ export interface NewRunOptions {
   locked?: string[];
   /** Marks a Daily Moon run (its date). */
   daily?: string;
+  /** Marks an Endless Week run (its Monday's date; see weekly.ts). */
+  weekly?: string;
   /** A challenge run (fixes the satchel and Debt 1). */
   challenge?: string;
 }
@@ -128,6 +132,7 @@ export function newRun(opts: NewRunOptions | string): RunState {
     version: RUN_VERSION,
     seedText: o.seedText,
     daily: o.daily,
+    weekly: o.weekly,
     challenge: ch?.id,
     ...(ch?.noGlim ? { noGlim: true } : {}),
     ...(ch?.mustBet ? { mustBet: true } : {}),
@@ -295,6 +300,7 @@ export function startHour(run: RunState): void {
   run.talliesMax = run.talliesLeft;
   run.burnsMax = run.burnsLeft;
   run.grid = Array(9).fill(null);
+  for (const t of run.bag) delete t.rootN;
   run.hand = [];
   run.discard = [];
   run.drawPile = shuffle(run.rng, [...run.bag]);
@@ -427,6 +433,7 @@ export function gridFull(run: RunState): boolean {
 /** Apply a computed tally to the run and advance phase. */
 export function applyTally(run: RunState, res: ScoreResult): void {
   noteFeats(run, res);
+  const firstTally = run.roundFresh;
   run.roundFresh = false;
   run.score += res.total;
   run.gold += res.gold;
@@ -444,9 +451,24 @@ export function applyTally(run: RunState, res: ScoreResult): void {
   run.stats.bestTally = Math.max(run.stats.bestTally, res.total);
   run.stats.bestLines = Math.max(run.stats.bestLines, res.lines.length);
   const broken = new Set(res.shattered);
-  for (const t of run.grid) if (t && !broken.has(t.id)) run.discard.push(t);
+  // Rooted tiles stay on the Loom for the rest of the round, one Tally older; the rest go to the discard pile.
+  run.grid = run.grid.map((t) => {
+    if (!t || broken.has(t.id)) return null;
+    if (t.enh === 'rooted' && !activeBoss(run)?.plainTiles) { t.rootN = (t.rootN ?? 0) + 1; return t; }
+    run.discard.push(t);
+    return null;
+  });
   run.bag = run.bag.filter((t) => !broken.has(t.id));
-  run.grid = Array(9).fill(null);
+  if (broken.size) {
+    for (const t of run.trinkets) TRINKET_BY_ID[t.id].onShatter?.(run, t, broken.size);
+    tilesGone(run, broken.size);
+  }
+  // Used-up trinkets (a Mooncake all eaten) leave the rack.
+  const spent = run.trinkets.filter((t) => TRINKET_BY_ID[t.id].spent?.(t));
+  if (spent.length) {
+    run.trinkets = run.trinkets.filter((t) => !spent.includes(t));
+    for (const t of spent) run.log.push(`${TRINKET_BY_ID[t.id].name} is all eaten`);
+  }
   run.bonusHand = 0;
   // A temporary hand bonus has ended: extra tiles go back to the discard pile.
   while (run.hand.length > handSize(run)) run.discard.push(run.hand.pop()!);
@@ -462,6 +484,9 @@ export function applyTally(run: RunState, res: ScoreResult): void {
     run.log.push(`The Vig compounds: the debt is now ${run.target}`);
   }
   settleWager(run, res.total, res);
+  if (firstTally && run.score >= run.target && run.hour === 2 && !run.reckoning) {
+    for (const t of run.trinkets) TRINKET_BY_ID[t.id].onQuickCollector?.(run, t);
+  }
   if (run.score >= run.target) {
     // Over the Line, riding short of its line: Glim holds the paid round and asks, keep going or stop. Let It Ride:
     // Glim's offer on the paying Tally holds the round open until it is answered (wagers.ts).
@@ -495,6 +520,7 @@ function noteFeats(run: RunState, res: ScoreResult): void {
   const echoes = res.lines.filter((l) => l.pattern === 'echo').length;
   if (echoes) add('echo');
   if (echoes >= 3) add('echo3');
+  for (const id of res.loom ?? []) add(`loom:${id}`);
   if (res.total >= 10 * run.target) add('overkill');
   const pays = run.score < run.target && run.score + res.total >= run.target;
   if (pays && run.hour === 2 && run.score === 0 && !run.reckoning) add('oneTallyBoss');
@@ -524,6 +550,7 @@ function logTally(run: RunState, res: ScoreResult): void {
 /** The round is paid: its receipt is drawn up and the round ends. */
 export function payRound(run: RunState): void {
   run.reward = computeReward(run);
+  tickBorrowed(run);
   takeStake(run); // a stake wager lost: Glim takes the item now, after it has counted for this round (wagers.ts)
   run.phase = 'reward';
 }
@@ -540,6 +567,7 @@ export function computeReward(run: RunState): Reward {
     const g = def.onRoundEnd?.(run, t) ?? 0;
     if (g) lines.push({ label: def.name, amount: g });
   }
+  lines.push(...pawnLines(run));
   for (const t of spirits(run)) {
     const def = SPIRIT_BY_ID[t.spirit!.id];
     const g = def.onHourEnd?.(run, t) ?? 0;
@@ -588,7 +616,7 @@ export function collectReward(run: RunState): void {
 
 /** Win the final Collector's night, then take the Moon's offer: three more rounds against the Moon herself. */
 export function canReckon(run: RunState): boolean {
-  return run.phase === 'victory' && !run.endless && !run.reckoning && !run.daily && !run.challenge && !run.tutorial;
+  return run.phase === 'victory' && !run.endless && !run.reckoning && !run.daily && !run.weekly && !run.challenge && !run.tutorial;
 }
 
 export function beginReckoning(run: RunState): boolean {
@@ -605,11 +633,14 @@ export function beginReckoning(run: RunState): boolean {
 
 function nextNight(run: RunState) {
   run.night++;
-  for (const t of run.trinkets) {
+  // (a copy: a Hungry Ghost eats from the rack as it goes; an eaten trinket does nothing more)
+  for (const t of [...run.trinkets]) {
+    if (!run.trinkets.includes(t)) continue;
     const def = TRINKET_BY_ID[t.id];
     def.onNightEnd?.(run, t);
     if (def.resetEachNight) t.n = 0;
   }
+  evolveAtDawn(run);
   for (let i = 0; i < run.mods.nightFortune; i++) if (gainFortune(run)) run.log.push('Crystal Ball: a new Fortune for the Night');
   run.hour = 0;
   run.bossId = pickBoss(run);
@@ -668,7 +699,9 @@ function rollTrinketOffer(run: RunState, exclude: Set<string>): ShopItem | null 
   const def = weighted(run.rng, pool, (t) => TRINKET_WEIGHT[t.rarity]);
   exclude.add(def.id);
   const edition = rollEdition(run.rng, run.mods.editionBoost);
-  return { kind: 'trinket', trinketId: def.id, edition, cost: price(run, def.cost + EDITIONS[edition].costAdd), sold: false };
+  const item: ShopItem = { kind: 'trinket', trinketId: def.id, edition, cost: price(run, def.cost + EDITIONS[edition].costAdd), sold: false };
+  rollSticker(run, item);
+  return item;
 }
 
 function rollSpiritOffer(run: RunState, exclude: Set<string>): ShopItem {
@@ -685,8 +718,8 @@ function rollTileOffer(run: RunState): ShopItem {
   if (chance(run.rng, 0.1)) {
     return { kind: 'tile', tile: makeTile(run, 'omen', 0), cost: price(run, 6), sold: false };
   }
-  const enhs: Enh[] = ['gilded', 'inked', 'ember', 'glass'];
-  let enh: Enh = chance(run.rng, 0.3) ? 'none' : enhs[int(run.rng, 4)];
+  const enhs: Enh[] = ['gilded', 'inked', 'ember', 'glass', 'lucky', 'iron', 'rooted'];
+  let enh: Enh = chance(run.rng, 0.3) ? 'none' : enhs[int(run.rng, enhs.length)];
   if (run.challenge === 'glass_loom') enh = 'glass';
   const edition = rollEdition(run.rng, 1.5 * run.mods.editionBoost);
   const tile = makeTile(run, pick(run.rng, REAL_SUITS), 1 + int(run.rng, 9), enh, edition);
@@ -753,7 +786,9 @@ export function buy(run: RunState, idx: number): boolean {
   if (run.phase !== 'shop' || !checkBuy(run, idx).ok) return false;
   const item = run.shop[idx];
   if (item.kind === 'trinket') {
-    run.trinkets.push(makeTrinket(run, item.trinketId!, item.edition ?? 'base'));
+    const t = makeTrinket(run, item.trinketId!, item.edition ?? 'base');
+    applySticker(t, item);
+    run.trinkets.push(t);
   } else if (item.kind === 'tile') {
     run.bag.push(item.tile!);
   } else if (item.kind === 'spirit') {
@@ -775,13 +810,20 @@ export function buy(run: RunState, idx: number): boolean {
   return true;
 }
 
+/** Tiles left the bag for good: the Ash Urn counts them. */
+function tilesGone(run: RunState, n: number): void {
+  for (const t of run.trinkets) TRINKET_BY_ID[t.id].onTilesGone?.(run, t, n);
+}
+
 export function sellPrice(t: TrinketInst): number {
-  return Math.max(1, Math.floor((TRINKET_BY_ID[t.id].cost + EDITIONS[t.edition].costAdd) / 2));
+  const d = TRINKET_BY_ID[t.id];
+  if (t.sticker === 'pawned' || t.sticker === 'borrowed') return 0;
+  return Math.max(1, Math.floor((d.cost + EDITIONS[t.edition].costAdd) / 2)) + (d.sellBonus?.(t) ?? 0);
 }
 
 export function canSell(run: RunState, uid: number): boolean {
   const t = run.trinkets.find((x) => x.uid === uid);
-  if (!t) return false;
+  if (!t || t.sticker === 'bound') return false;
   // Selling an Eclipse trinket removes a slot; it must still fit the others.
   return t.edition !== 'eclipse' || run.trinkets.length - 1 <= trinketSlots(run) - 1;
 }
@@ -791,6 +833,7 @@ export function sell(run: RunState, uid: number): boolean {
   if (i < 0 || run.phase !== 'shop' || !canSell(run, uid)) return false;
   run.gold += sellPrice(run.trinkets[i]);
   run.trinkets.splice(i, 1);
+  for (const t of run.trinkets) TRINKET_BY_ID[t.id].onSell?.(run, t);
   return true;
 }
 
@@ -841,6 +884,7 @@ export function eraseTile(run: RunState, tileId: number): boolean {
   run.bag.splice(i, 1);
   run.gold -= cost;
   run.eraserUsed = true;
+  tilesGone(run, 1);
   return true;
 }
 
@@ -899,8 +943,8 @@ function rollPackOffer(run: RunState): ShopItem {
 }
 
 function packTile(run: RunState): Tile {
-  const enhs: Enh[] = ['gilded', 'inked', 'ember', 'glass'];
-  const enh: Enh = run.challenge === 'glass_loom' ? 'glass' : chance(run.rng, 0.4) ? 'none' : enhs[int(run.rng, 4)];
+  const enhs: Enh[] = ['gilded', 'inked', 'ember', 'glass', 'lucky', 'iron', 'rooted'];
+  const enh: Enh = run.challenge === 'glass_loom' ? 'glass' : chance(run.rng, 0.4) ? 'none' : enhs[int(run.rng, enhs.length)];
   const t = makeTile(run, pick(run.rng, REAL_SUITS), 1 + int(run.rng, 9), enh, rollEdition(run.rng, run.mods.editionBoost));
   if (chance(run.rng, 0.3)) t.seal = pick(run.rng, SEAL_IDS) as Seal;
   return t;
@@ -1000,8 +1044,10 @@ export function closePack(run: RunState): void {
 function applyFortune(run: RunState, id: string, tiles: Tile[]): string | false {
   const f = FORTUNE_BY_ID[id];
   if (!f || !canTarget(f, tiles.length)) return false;
+  const bagBefore = run.bag.length;
   const msg = f.use(run, f.target ? tiles : []);
   if (msg === false) return false;
+  if (run.bag.length < bagBefore) tilesGone(run, bagBefore - run.bag.length);
   run.stats.fortunesUsed++;
   let extra = 0;
   for (const t of run.trinkets) extra += TRINKET_BY_ID[t.id].onFortune?.(run, t) ?? 0;

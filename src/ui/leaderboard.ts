@@ -12,7 +12,8 @@
 // time the board is opened, as long as its day is still open (today or yesterday, UTC).
 import type { DailyResult } from '../game/daily';
 import { dailyKey, prevDailyKey, setClockSkew } from '../game/daily';
-import { hasBoard as pageBoard, submitDaily as pageSubmit, loadDailyBoard as pageLoad, playtestMode, GAME_VERSION, type BoardRow } from './playtest';
+import { hasBoard as pageBoard, submitDaily as pageSubmit, loadDailyBoard as pageLoad, submitWeekly as pageSubmitWeek, loadWeeklyBoard as pageLoadWeek, playtestMode, GAME_VERSION, type BoardRow, type WeekRow } from './playtest';
+import { weekKey, prevWeekKey, type WeeklyResult } from '../game/weekly';
 import { rpc } from './supabase';
 import { inApp } from './native';
 
@@ -202,4 +203,76 @@ export async function syncDailyClock(): Promise<boolean> {
   } catch {
     return false;
   }
+}
+
+// ---------------------------------------------------------------- Endless Week (best single Tally of the week's seed)
+// The same two stores and the same player as the Daily. The server functions are weekly_submit and weekly_board
+// (docs/leaderboard-weekly.sql); this week and last week take posts.
+
+const WSENT_KEY = 'dttm.weeklySent';
+function wsentMap(): Sent {
+  try { return JSON.parse(localStorage.getItem(WSENT_KEY) ?? '{}') ?? {}; } catch { return {}; }
+}
+function markWeekSent(week: string, sig: string) {
+  const m = wsentMap();
+  m[week] = sig;
+  for (const k of Object.keys(m).sort().reverse().slice(4)) delete m[k];
+  try { localStorage.setItem(WSENT_KEY, JSON.stringify(m)); } catch { /* ignore */ }
+}
+const wsigOf = (r: WeeklyResult, name: string) => JSON.stringify([r.bestTally, r.night, r.attempts, name]);
+
+/** Send this player's best Tally for a week to the board. */
+export async function submitWeeklyResult(week: string, res: WeeklyResult): Promise<SubmitOutcome> {
+  const src = boardSource();
+  if (src === 'page') return (await pageSubmitWeek(week, res)) ? 'sent' : 'failed';
+  if (src !== 'remote') return 'off';
+  const me = boardPlayer();
+  if (!me.post) return 'off';
+  try {
+    const out = await rpc<{ ok: boolean }>('weekly_submit', {
+      p_player: me.id, p_name: me.name, p_week: week,
+      p_best_tally: Math.max(0, Math.floor(res.bestTally)), p_night: Math.max(1, Math.min(1000, Math.floor(res.night))),
+      p_attempts: Math.max(1, res.attempts), p_version: GAME_VERSION.slice(0, 64),
+    });
+    markWeekSent(week, wsigOf(res, me.name));
+    return out?.ok ? 'sent' : 'closed';
+  } catch {
+    return 'failed';
+  }
+}
+
+/** Send this week's and last week's results that have not reached the server board yet. */
+let wflushing: Promise<string[]> | null = null;
+export function flushWeeklyResults(weekly: Record<string, WeeklyResult>): Promise<string[]> {
+  wflushing ??= (async () => {
+    if (boardSource() !== 'remote' || !boardPlayer().post) return [];
+    const now = weekKey();
+    const sent = wsentMap();
+    const done: string[] = [];
+    for (const week of [now, prevWeekKey(now)]) {
+      const r = weekly[week];
+      if (!r || sent[week] === wsigOf(r, boardPlayer().name)) continue;
+      if ((await submitWeeklyResult(week, r)) === 'sent') done.push(week);
+    }
+    return done;
+  })().finally(() => { wflushing = null; });
+  return wflushing;
+}
+
+export interface WeekBoard { rows: WeekRow[]; total: number }
+
+/** Everyone's best Tally for a week, best first: the top `limit`, plus this player's own row. Null when there is no board here. */
+export async function loadWeekBoard(week: string, limit = 10): Promise<WeekBoard | null> {
+  const src = boardSource();
+  if (src === 'page') {
+    const rows = await pageLoadWeek(week);
+    return rows ? { rows, total: rows.length } : null;
+  }
+  if (src !== 'remote') return null;
+  const out = await rpc<{ total: number; rows: any[] }>('weekly_board', { p_week: week, p_player: boardPlayer().id, p_limit: limit });
+  const rows: WeekRow[] = (Array.isArray(out?.rows) ? out.rows : []).map((r) => ({
+    uid: '', rank: Number(r.rank) || undefined, name: String(r.name ?? 'A player'), you: !!r.you,
+    bestTally: Number(r.bestTally) || 0, night: Number(r.night) || 1, attempts: Number(r.attempts) || 1,
+  }));
+  return { rows, total: Number(out?.total) || rows.length };
 }

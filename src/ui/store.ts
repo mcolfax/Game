@@ -1,6 +1,6 @@
 import type { RunState } from '../game/types';
 import { loadProfile, type Profile, type UnlockNote } from '../game/profile';
-import type { Inbox, BoardRow } from './playtest';
+import type { Inbox, BoardRow, WeekRow } from './playtest';
 import type { ColorMode } from './colorblind';
 import type { FxLevel } from './pack-fx';
 
@@ -123,6 +123,12 @@ export const S = {
     boardDay: '',
     /** How many players are on that board (it shows the top 10 and your own row). */
     boardTotal: 0,
+    /** Which board Records › Leaderboards shows: the Daily Moon's or the Endless Week's. */
+    boardKind: 'daily' as 'daily' | 'weekly',
+    /** The Endless Week board for `wboardWeek` (its Monday), and how many players are on it. */
+    wboard: null as null | 'loading' | 'error' | WeekRow[],
+    wboardWeek: '',
+    wboardTotal: 0,
     /** Your leaderboard name while it is being changed (null: not changing it). */
     nameEdit: null as string | null,
   },

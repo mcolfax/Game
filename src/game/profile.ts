@@ -1,8 +1,9 @@
 // Persistent player profile (unlocks, collection, history) and run save/resume.
 // Everything is wrapped so the game still works when storage is unavailable.
-import type { RunState } from './types';
+import type { BestTally, RunState } from './types';
 import { BOSS_BY_ID } from './bosses';
 import { betterDaily, dailyResult, type DailyResult } from './daily';
+import { betterWeekly, weeklyResult, type WeeklyResult } from './weekly';
 import { runShareCode } from './share';
 import { RUN_VERSION, relinkTiles } from './run';
 import { DEBTS, baseMods } from './satchels';
@@ -46,6 +47,8 @@ export interface Profile {
   maxDebtWon: number;
   /** Highest Debt won with each satchel (only satchels with a win appear). */
   satchelWins: Record<string, number>;
+  /** Win stickers: for each trinket and Spirit Tile, the highest Debt of a won run that ended holding it (no Challenges). */
+  itemWins: { trinkets: Record<string, number>; spirits: Record<string, number>; /** The same, for trinkets held while Pawned. */ pawned?: Record<string, number> };
   /** Spirit Tiles bought across all finished runs. */
   spiritsBought: number;
   /** Fortunes used across all finished runs. */
@@ -53,11 +56,13 @@ export interface Profile {
   /** Permanent unlock keys, e.g. "satchel:tide" or "spirit:kirin". */
   unlocks: string[];
   bestTally: number;
+  /** The five biggest single Tallies across all runs, each with its Loom, for Records and the Tally card. */
+  topTallies?: TallyRecord[];
   onboarded: boolean; // saw the first-launch welcome
   lessonsDone: string[];
   hintsSeen: string[];
   /** What the player has come across (collection entries stay hidden until then). */
-  seen: { spirits: string[]; trinkets: string[]; bosses: string[]; fortunes: string[]; seals: string[]; editions: string[]; enhancements: string[] };
+  seen: { spirits: string[]; trinkets: string[]; bosses: string[]; fortunes: string[]; seals: string[]; editions: string[]; enhancements: string[]; loom: string[]; evolutions: string[]; owned: string[] };
   /** Highest debt level unlocked for new runs. */
   maxDebt: number;
   history: RunSummary[];
@@ -67,6 +72,8 @@ export interface Profile {
   finalesBeaten: string[];
   /** Personal best on each day's Daily Moon (most recent 60 days). */
   daily: Record<string, DailyResult>;
+  /** Personal best on each Endless Week (by its Monday; most recent 26 weeks). */
+  weekly: Record<string, WeeklyResult>;
   /** Challenge runs won (ids). */
   challengesWon: string[];
   /** The Moon's ledger (see ledger.ts): interest accrued by wins, Satchels that have won, and whether the Moon has been beaten. */
@@ -116,8 +123,8 @@ const RUN_KEY = 'dttm.run';
 
 export function defaultProfile(): Profile {
   return {
-    version: 1, runs: 0, wins: 0, bestTally: 0, furthestNight: 0, maxDebtWon: 0, maxDebt: 1, satchelWins: {}, spiritsBought: 0, fortunesUsed: 0, unlocks: [],
-    onboarded: false, lessonsDone: [], hintsSeen: [], seen: { spirits: [], trinkets: [], bosses: [], fortunes: [], seals: [], editions: [], enhancements: [] }, history: [], daily: {}, achievements: [], finalesBeaten: [], challengesWon: [], interest: 0, stamps: [], reckoningWon: false, reckoningLosses: 0, wilbur: freshWilbur(), glim: freshGlim(),
+    version: 1, runs: 0, wins: 0, bestTally: 0, furthestNight: 0, maxDebtWon: 0, maxDebt: 1, satchelWins: {}, itemWins: { trinkets: {}, spirits: {}, pawned: {} }, spiritsBought: 0, fortunesUsed: 0, unlocks: [],
+    onboarded: false, lessonsDone: [], hintsSeen: [], seen: { spirits: [], trinkets: [], bosses: [], fortunes: [], seals: [], editions: [], enhancements: [], loom: [], evolutions: [], owned: [] }, history: [], daily: {}, weekly: {}, achievements: [], finalesBeaten: [], challengesWon: [], interest: 0, stamps: [], reckoningWon: false, reckoningLosses: 0, wilbur: freshWilbur(), glim: freshGlim(),
   };
 }
 
@@ -128,8 +135,10 @@ export function loadProfile(): Profile {
     const p = { ...defaultProfile(), ...JSON.parse(raw) } as Profile;
     p.seen = { ...defaultProfile().seen, ...p.seen };
     p.satchelWins ??= {};
+    p.itemWins = { trinkets: p.itemWins?.trinkets ?? {}, spirits: p.itemWins?.spirits ?? {}, pawned: p.itemWins?.pawned ?? {} };
     p.unlocks ??= [];
     p.daily ??= {};
+    p.weekly ??= {};
     p.achievements ??= [];
     p.finalesBeaten ??= [];
     p.challengesWon ??= [];
@@ -181,14 +190,40 @@ export function noteProgress(p: Profile, run: RunState): UnlockNote[] {
 }
 
 /** Returns everything newly unlocked by this result. */
+/** A best Tally kept in the profile: the Tally, and which run it came from. */
+export interface TallyRecord extends BestTally {
+  seed: string; debt: number; satchelId: string; date: string;
+  daily?: boolean; weekly?: boolean; endless?: boolean; won?: boolean;
+}
+export const TOP_TALLIES = 5;
+
+/** Keep the run's best Tally if it is among the profile's five biggest. Returns its place (0-4), or -1. */
+export function keepTopTally(p: Profile, run: RunState): number {
+  const b = run.stats.best;
+  if (!b || run.tutorial || run.practice) return -1;
+  const list = (p.topTallies ??= []);
+  if (list.some((t) => t.seed === run.seedText && t.total === b.total)) return list.findIndex((t) => t.seed === run.seedText && t.total === b.total);
+  const rec: TallyRecord = {
+    ...b, seed: run.seedText, debt: run.debt, satchelId: run.satchelId, date: new Date().toISOString().slice(0, 10),
+    daily: !!run.daily || undefined, weekly: !!run.weekly || undefined, endless: !!run.endless || undefined, won: run.phase === 'victory' || undefined,
+  };
+  list.push(rec);
+  list.sort((a, c) => c.total - a.total);
+  list.length = Math.min(list.length, TOP_TALLIES);
+  return list.indexOf(rec);
+}
+
 export function recordRunEnd(p: Profile, run: RunState): UnlockNote[] {
   const beforeDebt = p.maxDebt;
+  keepTopTally(p, run);
   if (run.endless) {
     // The win was recorded at victory; an endless run only extends that entry.
     p.furthestNight = Math.max(p.furthestNight, run.night);
     p.bestTally = Math.max(p.bestTally, run.stats.bestTally);
     const h = p.history[0];
     if (h && h.seed === run.seedText) Object.assign(h, { night: run.night, hour: run.hour, bestTally: run.stats.bestTally, endless: true });
+    // The Endless Week is ranked by the biggest Tally, and Endless is where those are made.
+    if (run.weekly) run.weeklyNewBest = recordWeekly(p, run);
     const fresh = evaluateUnlocks({ p, run }).map(toNote);
     saveProfile(p);
     return fresh;
@@ -205,6 +240,7 @@ export function recordRunEnd(p: Profile, run: RunState): UnlockNote[] {
     return fresh;
   }
   if (run.daily) run.dailyNewBest = recordDaily(p, run);
+  if (run.weekly) run.weeklyNewBest = recordWeekly(p, run);
   p.runs++;
   p.furthestNight = Math.max(p.furthestNight, run.night);
   p.bestTally = Math.max(p.bestTally, run.stats.bestTally);
@@ -219,6 +255,7 @@ export function recordRunEnd(p: Profile, run: RunState): UnlockNote[] {
     } else {
       p.maxDebtWon = Math.max(p.maxDebtWon, run.debt);
       p.satchelWins[run.satchelId] = Math.max(p.satchelWins[run.satchelId] ?? 0, run.debt);
+      run.stats.stickers = recordItemWins(p, run);
       p.maxDebt = Math.min(DEBTS.length, Math.max(p.maxDebt, run.debt + 1));
     }
   }
@@ -277,6 +314,19 @@ export function clearRun(): void {
   try { localStorage.removeItem(RUN_KEY); } catch { /* ignore */ }
 }
 
+/** Keep the best result for this run's week. A won run is recorded twice (at the win and when its Endless ends): only
+ *  the first counts as a try. Returns true when it is a new personal best. */
+export function recordWeekly(p: Profile, run: RunState): boolean {
+  if (!run.weekly) return false;
+  const res = weeklyResult(run);
+  const prev = p.weekly[run.weekly];
+  const best = betterWeekly(res, prev);
+  p.weekly[run.weekly] = { ...(best ? res : prev!), attempts: (prev?.attempts ?? 0) + (run.endless ? 0 : 1) };
+  if (!p.weekly[run.weekly].attempts) p.weekly[run.weekly].attempts = 1;
+  for (const k of Object.keys(p.weekly).sort().reverse().slice(26)) delete p.weekly[k];
+  return best;
+}
+
 /** Keep the best result for this run's day. Returns true when it is a new personal best. */
 export function recordDaily(p: Profile, run: RunState): boolean {
   if (!run.daily) return false;
@@ -287,4 +337,21 @@ export function recordDaily(p: Profile, run: RunState): boolean {
   const keys = Object.keys(p.daily).sort().reverse();
   for (const k of keys.slice(60)) delete p.daily[k];
   return best;
+}
+
+/** Win stickers: raise each held trinket's and Spirit Tile's sticker to this run's Debt. Returns the items whose
+ *  sticker went up, for the win screen (t:abacus, s:kirin). */
+export function recordItemWins(p: Profile, run: RunState): string[] {
+  const up: string[] = [];
+  const raise = (book: Record<string, number>, key: string, id: string) => {
+    if ((book[id] ?? 0) >= run.debt) return;
+    book[id] = run.debt;
+    if (!up.includes(`${key}:${id}`)) up.push(`${key}:${id}`);
+  };
+  for (const t of run.trinkets) raise(p.itemWins.trinkets, 't', t.id);
+  for (const t of run.bag) if (t.spirit) raise(p.itemWins.spirits, 's', t.spirit.id);
+  // Won while Pawned: the Collection marks these (no win-screen card of their own; the ☾ above covers it).
+  const pawned = (p.itemWins.pawned ??= {});
+  for (const t of run.trinkets) if (t.sticker === 'pawned' && (pawned[t.id] ?? 0) < run.debt) pawned[t.id] = run.debt;
+  return up;
 }

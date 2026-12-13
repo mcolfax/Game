@@ -11,9 +11,12 @@ import { appendFileSync, readdirSync, readFileSync, statSync, existsSync } from 
 import { join, relative, extname } from 'node:path';
 import { gzipSync } from 'node:zlib';
 
-/** Budgets, in bytes. Set at v0.13.4 with room to grow (then: script 207 KB gzipped, styles 34 KB, everything 4.5 MB). */
+/** Budgets, in bytes. Set at v0.13.4 with room to grow (then: script 207 KB gzipped, styles 34 KB, everything 4.5 MB).
+ *  Script raised from 260 KB to 300 KB at v0.16.0, when it reached 272 KB. The 17 KB that v0.16 added is spread over about
+ *  thirty modules of new features (the Tally card, evolutions, trinkets that act, tile and rack effects, stickers, Loom
+ *  patterns, Endless Week), none of them over 3 KB; the build holds no inlined data, and terser would save only 1.8 KB. */
 const BUDGET = {
-  script: 260 * 1024, // gzipped: the whole game is in here; inlined art or a heavy library shows up at once
+  script: 300 * 1024, // gzipped: the whole game is in here; inlined art or a heavy library shows up at once
   styles: 45 * 1024,  // gzipped
   total: 6 * 1024 * 1024, // everything as stored (the web build; the desktop app bundles the same files)
 };

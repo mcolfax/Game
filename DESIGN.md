@@ -2,7 +2,7 @@
 
 > *A night-market roguelike of tiles, lines and lunar debt.*
 
-**Status:** this document describes the live release, **v0.15.3** (2026-12-12). Counts below are checked against the code: 66 trinkets, 82 Spirit Tiles, 23 Fortunes, 26 Charters, 10 Skip Tags, 8 Challenges, 31 Collectors (25 regular, 3 finales and the Moon's 3 Reckoning rounds), 41 achievements. For how the game *looks*, see [docs/design-language.md](docs/design-language.md).
+**Status:** this document describes the live release, **v0.16.0** (2026-12-13). Counts below are checked against the code: 74 trinkets, 82 Spirit Tiles, 26 Fortunes, 26 Charters, 10 Skip Tags, 8 Challenges, 31 Collectors (25 regular, 3 finales and the Moon's 3 Reckoning rounds), 3 secret Loom patterns, 43 achievements. For how the game *looks*, see [docs/design-language.md](docs/design-language.md).
 
 ## Pitch
 
@@ -73,11 +73,44 @@ on, you can play at once and the total stays on show for that time, until you pl
 
 The starting bag has 27 tiles: Coins, Moons and Knots numbered 1–9. Echo needs bought duplicates or Omens.
 
+### Secret Loom patterns
+Patterns read across the whole Loom once its lines have scored (`src/game/loom-patterns.ts`). Each adds its Chips and
+Mult to the pool and then multiplies the Mult, after the lines and before held Spirits, Spirits on the Loom and trinkets
+(so later ×Mult trinkets multiply it again). The Patterns sheet lists them as **???** with a hint until the player first
+makes one (`profile.seen.loom`). When one is made, its eight lines trace in gold one after another, each tagged at its
+end (15 on every line of a Lo Shu; the line's pattern on a Tapestry or Full Echo), then the whole Loom lights and the
+name lands (picked from the animation board, option B). A toast names it the first time, and it stays named from then on. Making any of them earns the secret achievement **Hidden in the Weave**.
+
+| Pattern | Rule | Adds | Hint while secret |
+|---|---|---|---|
+| Tapestry | every row a Chain and every column a Triad (or Echo), or turned on its side | +80 Chips, +8 Mult, ×2 | Three runs, stacked so they agree |
+| Lo Shu | 1 to 9 once each, every row, column and diagonal adding to 15 (any of the 8 turns and mirrors; an Omen or wild Spirit can stand in) | +40 Chips, +4 Mult, ×3 | The old turtle carried it on his shell |
+| Full Echo | nine identical tiles: all eight lines Echoes | +200 Chips, +20 Mult, ×3 | One tile, nine times over |
+
+A pattern needs every line it is made of to score, so a Collector that blanks rows, columns or diagonals rules it out,
+and a sealed cell rules out the Lo Shu. Nine 5s add to 15 on every line but are not a Lo Shu.
+
+Sizing (no trinkets, level 1 patterns): a typical full Loom of Pairs and Stairs scores about 3,700. A Lo Shu in mixed
+suits is mostly Prisms (6,900 without its bonus would have been 1.8×); with it, 10,350, about 2.8×. A Tapestry scores
+44,000 against 15,000 for the same lines without it. The Lo Shu is the one a player can aim for: it asks for numbers,
+not suits, in any of eight orientations. The balance bot never aims for them (its look-ahead fills empty cells with wild
+tiles, which made a Lo Shu look close on almost any Loom, so that look-ahead leaves secret patterns out), and in 150
+runs it made none by accident; its win rate is unchanged at 29% on Debt 1, Plain Satchel.
+
 ### Tiles and enhancements
 - **Gilded**: +$1 when it scores (once per Tally). Builds your economy.
 - **Inked**: +20 Chips every time it scores.
 - **Ember**: +4 Mult every time it scores.
 - **Glass**: ×1.5 Mult every time it scores, but has a 1 in 4 chance to shatter after the Tally.
+- **Lucky** (v0.16): each time it scores, 1 in 5 for +20 Mult and 1 in 15 for $8. The money roll is $8, not a bigger
+  jackpot, because rounds only pay $3 to $6. A die rolls over the tile when either hits.
+- **Iron** (v0.16): does nothing on the Loom. ×1.5 Mult for each Iron tile still in your hand when you Tally, applied
+  before held Spirits, so it rewards keeping a tile back. The tile clangs and shudders when it fires.
+- **Rooted** (v0.16): stays on the Loom after a Tally instead of going to the discard pile, until the round ends. When
+  it scores it adds +10 Chips, and +10 more for each Tally it has already stayed (+10, +20, +30...). It holds its cell,
+  so the next Loom is planned around it, and a fully rooted Loom can be Tallied with nothing new placed. On the Loom it
+  glows green with a badge of what it adds next, and the badge pops when it ticks up. The Ink Thief's plain round
+  stops it staying. The count resets when a new round starts.
 - **Omen** (special tile): wild. It counts as whatever makes each line best, and can count as a different tile in each line.
 
 ### Economy and the Tithe
@@ -538,6 +571,38 @@ v0.6 adds 28 more:
 - **Bag size:** Magpie (+4 Chips per tile above 27), Pruning Shears (+2 Mult per tile below 27)
 - **Burns and gold:** Teacup ($1 per Burn), Tip Jar ($1 per unused Burn at round end), Clay Pig (interest cap +$2), Rabbit's Mortar (+3 Chips per tile Burned this Night)
 
+v0.16 adds 8 that grow or act, from the "one more run" ideas board:
+- **Engines that compound** (×1 Mult to start, growing from something the game already has): Shard Lamp (+×0.2 for good
+  per Glass tile shattered), Pocket Watch (+×0.25 per trinket sold, back to ×1 when the tithe is paid), Dawn Register
+  (+×0.25 for good per Collector paid with the first Tally), Ash Urn (+×0.15 for good per tile that leaves the bag:
+  shattered, erased or destroyed). Growing trinkets show their value on the rack as a small split-flap board that turns
+  over digit by digit, with a clack (`ui/rack-fx.ts`); Snowball, Tide Jar, Rabbit's Mortar and Notched Stick show theirs too.
+- **Trinkets that act:** Rubbing Paper (copies the scoring of the trinket to its right, past other Papers; the copy
+  scores on a throwaway copy of the counters, so a copied Snowball does not grow twice; a rubbing of what it copies is
+  pinned to its corner, and peels over from its new neighbour when that changes), Hungry Ghost (each Dawn eats the
+  trinket to its right for +Mult for good equal to twice its sell price; the eaten trinket reappears beside it, takes
+  three bites and crumbles), Sealed Bond (does nothing on the Loom; sells for $3 more every Night), Mooncake (+120 Chips,
+  15 fewer each Tally, gone after its eighth).
+
+Bot check (120 runs each, Debt 1, Plain, the trinket handed over on Night 1; the bot never aims for any of them):
+| Handed over | Won | Note |
+|---|---|---|
+| nothing | 23% | |
+| Night Owl (control) | 38% | an ordinary uncommon |
+| Shard Lamp | 32% | |
+| Ash Urn | 32% | |
+| Mooncake | 28% | |
+| Pocket Watch | 23% | the bot never sells a trinket |
+| Sealed Bond | 23% | the bot never sells it either |
+| Dawn Register | 19% | the bot seldom pays a Collector with its first Tally |
+| Rubbing Paper + Night Owl | 56% | copying a ×2 is strong; it is a rare at $8 |
+| Hungry Ghost | 10% | the bot never moves it, so it eats the bot's best trinket every Dawn |
+
+Watch, Bond, Register and Ghost ask the player to play toward them (sell, pay early, keep a cheap trinket to its right),
+which the bot does not do; the Ghost's number is the bot feeding it its build, not the Ghost's strength.
+None of them need art to work; their art subjects are in `art/market/manifest.json`, to be drawn when Recraft has
+credits again (they show their glyphs meanwhile).
+
 ## Spirit Tiles (the Joker layer)
 Spirit Tiles are named tiles with abilities. They go into your bag and get drawn like any other tile, so
 *where* and *whether* you play them is part of the puzzle. Every spirit still has its own suit and number,
@@ -603,6 +668,27 @@ After all lines have scored:
 - Trinkets fire in rack order, left to right.
 - Glass tiles may shatter.
 
+### Evolutions (v0.16)
+A level 3 Spirit Tile and the right trinket, both held at dawn (when the tithe is paid and the next Night starts), fuse
+into one evolved Spirit. The trinket leaves the rack, freeing its slot, and the tile keeps its number, suit, Edition and
+Seal. Evolved Spirits are never offered in the market or in packs. Recipes live in `src/game/evolutions.ts`, the six
+evolved Spirits at the end of `src/game/spirits.ts` (`EVOLVED`).
+
+| Spirit (level 3) | Trinket | Evolves into | What it does |
+|---|---|---|---|
+| Ox-Cart Driver | Snowball | Avalanche Cart | +3 Mult a score, gives its Mult; doubles when you pay a Collector (keeps the Driver's Mult) |
+| Lady of Lanterns | Paper Lantern | Lantern Festival | Every tile scores two more times and +2 Mult; the centre three more times |
+| Ghost Gambler | Stray Cat | Lucky Ghost | 1 in 2 for ×4 Mult, otherwise +$2 |
+| Dice Boy | Loaded Die | High Roller | +12 to +24 Mult at random; ×1.5 more on a 24 |
+| Moneylender | Coin Purse | Counting House | $5 every round, +$1 per $10 held (up to +$5) |
+| Tea Auntie | Teacup | Tea House | +120 Chips a score; $1 each Burn |
+
+Recipes are not listed. The Collection's Spirit Tiles tab ends with the six Evolutions: unknown, then a silhouette and a
+clue once you have owned both halves (in any runs), then the full card once fused. Wilbur sometimes hints at the other
+half when you hold one (30% of greetings that would otherwise be ordinary). At dawn the fusion plays "Slam and flash"
+(the halves slide in, slam, white-out and shake, and the evolved Spirit lands on a turning sunburst under "Evolved!");
+a tap or key skips to the end.
+
 ## Editions
 Editions are rare cosmetic finishes that also add power. They appear on Tiles, Spirit Tiles and Trinkets.
 
@@ -627,8 +713,8 @@ Three systems that give the Night Market more decisions and let you reshape your
 
 **Fortunes** are one-shot consumables. You hold 2 (more with the Cookie Jar or the Nine-Tailed Fox) and can
 use them during an round or in the market. Unused ones sell for $1. Most target tiles you select, and the
-change is permanent because tiles in your hand are the same tiles as in your bag. There are 21:
-- **Brushes** (enhancements): Ink Brush, Ember Coal, Glass Bead, Gold Leaf.
+change is permanent because tiles in your hand are the same tiles as in your bag. There are 26:
+- **Brushes** (enhancements): Ink Brush, Ember Coal, Glass Bead, Dice Brush (Lucky), Iron Filings (Iron), Root Water (Rooted), Gold Leaf.
 - **Dyes** (suits): Moon, Coin and Knot Dye.
 - **Stamps** (seals): one per seal.
 - **Crafts:** Chisel (+1 number), Bronze Mirror (copy a tile), Moonlight (random Edition), Pinch of Ash (destroy tiles).
@@ -755,9 +841,44 @@ against 34% as "taking everything is no free money", not as a measured cost.
 
 `scripts/challenge-probe.ts` compares the bot's win rate on each challenge with a plain Debt 1 run. The aim is that each challenge is about as hard as a plain run or a little harder, while feeling different.
 
+## The Tally card (v0.16)
+"A number worth posting": the profile keeps the five biggest single Tallies across all runs (`topTallies`, with each
+one's Loom, lines, seed, Debt and Satchel; practice and tutorial runs are not kept). Records' Overview lists them, each
+with **Print card**, and the end-of-run screen's Best Tally has the same button. The card is a 1080 × 1350 PNG, sized
+for a post: a torn ivory slip with the seed and Debt, the Loom with its scoring lines struck through in gold, the
+patterns made, and the number in red (`src/ui/tally-card.ts`). It prints out of a slot in nine steps with a receipt
+clack each, settles at a tilt with the register's ca-ching, and offers Save image, Copy (where the clipboard takes
+images) and Share (where the system share sheet takes files).
+
+## Endless Week (v0.16)
+The other half of "a number worth posting": one seed per week (Monday 00:00 UTC to the next Monday), the same run for
+everyone, ranked by the **biggest single Tally**. It deals like the Daily Moon (Plain Satchel, Debt 1, the starting
+collection), but a win offers Keep Weaving first and no Reckoning, because Endless is where the big Tallies are made.
+Play it as often as you like; your best Tally of the week (and the Night it reached) is what posts. The title screen
+has it under the Daily Moon; Records › Leaderboards switches between the two boards (this week and last week);
+the end screen shows the week's best and opens the board. Code: `src/game/weekly.ts`, `src/ui/leaderboard.ts`;
+server: [`docs/leaderboard-weekly.sql`](docs/leaderboard-weekly.sql); see [docs/leaderboard.md](docs/leaderboard.md).
+
+## Pawned, Borrowed, Bound (v0.16)
+From Debt 3 up, three in ten market trinkets come with a deal (`src/game/stickers.ts`). Each Debt adds one:
+
+- **Bound** (Debt 3+): full price, and it can never be sold. A Hungry Ghost will not eat it.
+- **Borrowed** (Debt 4+): half price. It works for five rounds, then crumbles at the end of the fifth. It sells for
+  nothing.
+- **Pawned** (Debt 5+): $1 now, then a $1 pawn fee on every round's pay receipt while you keep it. It sells for
+  nothing.
+
+Look: a coloured frame on the ware and on the rack slot (gold for Pawned, blue for Borrowed, red for Bound), the
+deal in small caps under the name (`Bound · no sale`, `Borrowed · 3 left`, `Pawned · $1`), and a round counter on a
+Borrowed trinket. The frames pulse once at the start of each Hour; a toast names any trinket that crumbles.
+The satchel screen's Debt 3, 4 and 5 descriptions say which sticker each one adds.
+Winning a run while holding a Pawned trinket marks it in the Collection: a dashed pawn-gold frame on its card,
+"pawned" on its line, and a **Pawned ☾ N** chip beside its win sticker (N is the highest Debt won that way;
+`itemWins.pawned` in the profile).
+
 ## Achievements (v0.7)
 
-41 achievements: 37 in five groups, plus four secret ones for beating the Moon (see [The Reckoning](#the-reckoning-v010)). The five groups: **Progress** (first Tally, surviving Nights, wins on Debt 3, 6 and 8, Endless, 5 satchels, 7 Daily Moons, all Training lessons, a Challenge win, every Challenge, skipping 3 rounds in a run), **Scoring** (10k / 100k / 1M Tallies, all 8 lines, Echoes, Overpaid, paying a Collector on the first or last Tally), **Building** (5 spirits, a legendary, level 3 spirits, full trinket rack, level 5 patterns, 10 Fortunes, all 4 seals, $50, 5 Charters, small and large bags), **Collectors** (meet every Collector, beat all three finales) and **Collection** (see every Spirit Tile). They are checked after every Tally and at run end, stored in the profile, and shown in the Collection's Achievements tab. Each maps one-to-one to a future Steam achievement.
+43 achievements: 38 in five groups, plus four secret ones for beating the Moon and Hidden in the Weave (make a secret Loom pattern; see [Secret Loom patterns](#secret-loom-patterns)) (see [The Reckoning](#the-reckoning-v010)). The five groups: **Progress** (first Tally, surviving Nights, wins on Debt 3, 6 and 8, Endless, 5 satchels, 7 Daily Moons, all Training lessons, a Challenge win, every Challenge, skipping 3 rounds in a run), **Scoring** (10k / 100k / 1M Tallies, all 8 lines, Echoes, Overpaid, paying a Collector on the first or last Tally), **Building** (5 spirits, a legendary, level 3 spirits, full trinket rack, level 5 patterns, 10 Fortunes, all 4 seals, $50, 5 Charters, small and large bags, evolving a Spirit Tile), **Collectors** (meet every Collector, beat all three finales) and **Collection** (see every Spirit Tile). They are checked after every Tally and at run end, stored in the profile, and shown in the Collection's Achievements tab. Each maps one-to-one to a future Steam achievement.
 
 ## The Moon ledger (v0.7)
 
@@ -855,6 +976,14 @@ appear as cards on the end screen, or as a toast the moment they happen mid-run.
 
 **Debt stickers.** Each satchel card shows a ☾ sticker with the highest Debt you have won with it, like
 Balatro's stake stickers. The sticker changes colour as the Debt rises.
+
+**Win stickers on every item.** Every trinket and Spirit Tile carries the same ☾ sticker: the highest Debt of a won run
+that ended holding it (in the trinket rack, or in the bag for a Spirit Tile), like Balatro's joker stickers. Challenge
+wins do not count (the same rule as Satchel stickers); the Daily Moon does. Kept in `profile.itemWins`, raised by
+`recordItemWins` when a won run is recorded, never lowered. It shows beside the item's name in every description (the
+Night Market, the rack, the Collection) and on its Collection card ("Trinket · ☾ 3"). The run-won screen lists the
+stickers the run raised: a strip of item icons with their new ☾, or, when the run also unlocked something, one card in
+the Unlocked strip (the sheet never scrolls). Debts 7 and 8 have a gold sticker, Satchels' included.
 
 **Spirit Tiles (13 locked at the start)**
 

@@ -5,6 +5,7 @@
 History: an earlier glossy, painted pilot (`art/inspiration/market-target.webp`) was replaced by the chunky sticker look (`market-chosen.webp`) and then by the pixel style above. None of the painted-look rules (specular highlights, bloom, jewel colours) apply any more.
 
 ## Rules that still hold
+- No human characters as items. Draw the object, animal, spirit creature or scene instead (Glim, Wilbur and the Moon are characters, not items, and are the exception).
 - Must read at 120×92 px (market card) and 40–60 px (the Spirit window in the top bar). Big shapes, high contrast against the background, at most two focal details.
 - No text, frame, card border or ground plane in the art.
 - Setting: an East-Asian night market under the moon: lanterns, jade, lacquer, brass, paper, mahjong-like tiles. Original designs only; never copy another game's art.
