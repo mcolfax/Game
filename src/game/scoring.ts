@@ -1,5 +1,5 @@
 import type { Face, LineDef, LineResult, PatternId, RunState, ScoreCtx, ScoreEvent, Src, Tile, Tone } from './types';
-import { LINES, PATTERNS, PATTERN_ORDER, evaluateLine, patternValue, plainFaces } from './patterns';
+import { LINES, PATTERNS, PATTERN_ORDER, evaluateLine, patternValue, plainFaces, type LineRules } from './patterns';
 import { TRINKET_BY_ID, copyTarget } from './trinkets';
 import { SPIRIT_BY_ID, type SpiritDef } from './spirits';
 import { chance } from './rng';
@@ -41,6 +41,16 @@ export function tileFaces(t: Tile): Face[] {
   return def?.faces ? def.faces(t.spirit!.level) : plainFaces(t);
 }
 
+/** The rule-benders on the rack (a copy by Rubbing Paper does not bend: the rule is the trinket's, not its scoring). */
+export function lineRules(run: RunState): LineRules & { loose?: boolean } {
+  const r: LineRules & { loose?: boolean } = {};
+  for (const t of activeTrinkets(run)) {
+    const b = TRINKET_BY_ID[t.id]?.bend;
+    if (b) r[b] = true;
+  }
+  return r;
+}
+
 export interface LinePreview {
   line: LineDef;
   disabled: boolean;
@@ -51,12 +61,13 @@ export interface LinePreview {
 /** Cheap, side-effect free look at what each line currently makes. */
 export function previewLines(run: RunState): LinePreview[] {
   const boss = activeBoss(run);
+  const rules = lineRules(run);
   const seen = new Set<PatternId>();
   return LINES.map((line) => {
     const tiles = line.cells.map((c) => run.grid[c]);
     const full = tiles.every((t) => t !== null);
     let disabled = !!boss?.lineDisabled?.(line, run);
-    const ev = full ? evaluateLine(tiles as Tile[], tileFaces) : null;
+    const ev = full ? evaluateLine(tiles as Tile[], tileFaces, rules) : null;
     // The Parrot: a repeated pattern scores nothing.
     if (boss?.uniquePatterns && ev && !disabled) { if (seen.has(ev.pattern)) disabled = true; else seen.add(ev.pattern); }
     return { line, disabled, full, pattern: ev?.pattern ?? null };
@@ -153,16 +164,29 @@ export function scoreTally(run: RunState, opts: { secret?: boolean } = {}): Scor
     for (const { t, def } of trinkets) def.onTile?.(ctx, t, tile, face, cell);
   };
 
+  const rules = lineRules(run);
   const seenPatterns = new Set<PatternId>();
   const flatAll = !!(boss?.flatLevels || challengeOf(run)?.flatLevels);
   const eaten = boss?.eatsTopPattern ? topPattern(run) : null;
   let read = 0;
+  let loose = 0;
   for (const line of LINES) {
     if (boss?.lineDisabled?.(line, run)) continue;
     const tiles = line.cells.map((c) => run.grid[c]);
-    if (tiles.some((t) => t === null)) continue;
+    if (tiles.some((t) => t === null)) {
+      // Loose Weave: a line with one or two tiles adds their numbers as Chips (nothing else about them scores).
+      const placed = tiles.filter((t): t is Tile => t !== null);
+      if (rules.loose && placed.length) {
+        const n = placed.reduce((a, t) => a + tileChips(t), 0);
+        ctx.chips += n;
+        loose += n;
+        const weave = rack.find((t) => TRINKET_BY_ID[t.id].bend === 'loose');
+        push(`+${fmt(n)}`, 'chips', { lineId: line.id, trinketUid: weave?.uid, fx: 'loose' });
+      }
+      continue;
+    }
     read++;
-    const ev = evaluateLine(tiles as Tile[], tileFaces);
+    const ev = evaluateLine(tiles as Tile[], tileFaces, rules);
     if (!ev) continue;
     if (boss?.uniquePatterns) {
       if (seenPatterns.has(ev.pattern)) { push(`${PATTERNS[ev.pattern].name} again: nothing`, 'info', { lineId: line.id }); continue; }
@@ -245,7 +269,7 @@ export function scoreTally(run: RunState, opts: { secret?: boolean } = {}): Scor
     }
   }
 
-  const total = Math.floor(ctx.chips * Math.max(ctx.mult, ctx.lines.length ? 1 : 0));
+  const total = Math.floor(ctx.chips * Math.max(ctx.mult, ctx.lines.length || loose ? 1 : 0));
   if (boss?.miser) ctx.gold = 0;
   return { events, chips: ctx.chips, mult: ctx.mult, total, gold: ctx.gold, lines: ctx.lines, read, shattered, loom };
 }

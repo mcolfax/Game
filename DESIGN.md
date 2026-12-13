@@ -2,7 +2,7 @@
 
 > *A night-market roguelike of tiles, lines and lunar debt.*
 
-**Status:** this document describes the live release, **v0.16.0** (2026-12-13). Counts below are checked against the code: 74 trinkets, 82 Spirit Tiles, 26 Fortunes, 26 Charters, 10 Skip Tags, 8 Challenges, 31 Collectors (25 regular, 3 finales and the Moon's 3 Reckoning rounds), 3 secret Loom patterns, 43 achievements. For how the game *looks*, see [docs/design-language.md](docs/design-language.md).
+**Status:** this document describes the live release, **v0.16.0** (2026-12-13). Counts below are checked against the code: 77 trinkets, 82 Spirit Tiles, 26 Fortunes, 26 Charters, 10 Skip Tags, 8 Challenges, 31 Collectors (25 regular, 3 finales and the Moon's 3 Reckoning rounds), 3 secret Loom patterns, 43 achievements. For how the game *looks*, see [docs/design-language.md](docs/design-language.md).
 
 ## Pitch
 
@@ -597,6 +597,21 @@ Bot check (120 runs each, Debt 1, Plain, the trinket handed over on Night 1; the
 | Dawn Register | 19% | the bot seldom pays a Collector with its first Tally |
 | Rubbing Paper + Night Owl | 56% | copying a ×2 is strong; it is a rare at $8 |
 | Hungry Ghost | 10% | the bot never moves it, so it eats the bot's best trinket every Dawn |
+
+**Rule-benders** (after v0.16.0, from the same board; its Bent Needle was skipped) change what counts as a pattern
+rather than adding Chips or Mult. They work through `bend` on the trinket and `lineRules(run)` in `scoring.ts`, which
+both the Tally and the live line preview read, so the pattern shown on a line is the one that scores.
+- **Skipping Stone** (rare, $8): Stairs and Chains may skip one number, so 2-4-6 and 3-4-6 count; a step of three
+  does not, and a repeated number never does.
+- **Muddy Water** (rare, $7): Moons and Knots count as one suit for Threads, Chains and Echoes. A Prism still reads
+  the printed suits, so the trinket never costs one.
+- **Loose Weave** (uncommon, $5): a line with one or two tiles adds their numbers as Chips. Nothing else about them
+  scores, but the Chips are multiplied like any others, and a Tally of only unfinished lines still scores at ×1.
+  The unfinished line traces faintly as it pays.
+
+Bot check (same setup, 120 runs each, seeds RB-0 to RB-119): nothing 28%, Night Owl 42%, Skipping Stone 50%, Muddy
+Water 38%, Loose Weave 31%. The bot fills the Loom every Tally, so it never has an unfinished line and cannot value
+Loose Weave (tripling what it pays changed nothing); that is why it is an uncommon.
 
 Watch, Bond, Register and Ghost ask the player to play toward them (sell, pay early, keep a cheap trinket to its right),
 which the bot does not do; the Ghost's number is the bot feeding it its build, not the Ghost's strength.

@@ -145,6 +145,8 @@ export interface TrinketDef {
   liveDesc?(t: TrinketInst, run: RunState): string;
   /** A short live value for the rack (×1.4, +12, $7): engines show it so the player sees them grow. */
   badge?(t: TrinketInst, run: RunState): string;
+  /** Rule-benders: change what counts as a pattern (skip, muddy) or let unfinished lines score their numbers (loose). */
+  bend?: 'skip' | 'muddy' | 'loose';
   /** Rubbing Paper: scores as the trinket to its right (its scoring only; the copy's counters are not its own). */
   copies?: boolean;
   /** Glass tiles shattered by the last Tally. */
