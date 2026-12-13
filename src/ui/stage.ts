@@ -138,8 +138,9 @@ export function fitStage(app: HTMLElement): void {
   app.style.cssText = `width:${w}px;height:${h}px;transform:scale(${scale});`;
 }
 
-/** The parts of a screen that must never scroll on the stage (lists inside windows may; these may not). */
-const NO_SCROLL = '.screen.title, .screen.play, .screen.shop, .screen.play > .panel, .screen.shop .panel, .screen.shop .market';
+/** The parts of a screen that must never scroll on the stage (lists inside windows may; these may not). The end of a
+ *  run's summary sheet clips rather than scrolls, so anything past its foot (the action buttons) would be cut off. */
+const NO_SCROLL = '.screen.title, .screen.play, .screen.shop, .screen.play > .panel, .screen.shop .panel, .screen.shop .market, .screen.end > .sheet';
 
 /**
  * After a redraw: if anything that must not scroll would, step the text down a little until it fits (or the floor

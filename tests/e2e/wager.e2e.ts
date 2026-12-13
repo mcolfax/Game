@@ -60,6 +60,10 @@ async function tally(page: Page, target: number) {
 }
 
 const settle = (page: Page) => page.waitForFunction(() => !(window as unknown as { __dttm: Dttm }).__dttm.S.ui.animating, null, { timeout: 20_000 });
+/** The payout receipt prints one row every TALLY_STEP, each hidden until its turn, and a stake wager's row comes last.
+ *  Wait for that row to read `text`, rather than a fixed time a slow runner can outlast (its innerText is '' till then). */
+const printed = (page: Page, sel: string, text: RegExp) => page.waitForFunction(([s, src]) =>
+  new RegExp(src).test((document.querySelector(s) as HTMLElement | null)?.innerText ?? ''), [sel, text.source] as const, { timeout: 15_000 });
 
 describe("Glim's wagers: One and Done", () => {
   it('holds the round with the hand face down until it is answered; Enter takes it and the slip takes the Skip row', async () => {
@@ -740,7 +744,7 @@ describe("Glim's wagers: the stake wagers", () => {
     expect(await page.locator('.wg-card .wg-stk-lv').innerText()).toBe('Level 3');
     expect(await page.evaluate(() => (window as unknown as { __dttm: Dttm }).__dttm.S.run.bag.find((t: { spirit?: { id: string } }) => t.spirit?.id === 'fortune_teller').spirit.level)).toBe(3);
     await page.keyboard.press('Enter');
-    await page.waitForTimeout(3500);
+    await printed(page, '.tally .tr.wg-line', /Fortune Teller → Lv 3/);
     await shot(page, '6-due-receipt');
     expect(await page.locator('.tally .tr.wg-line').innerText()).toMatch(/Fortune Teller → Lv 3/);
   }, 120_000);
@@ -763,7 +767,7 @@ describe("Glim's wagers: the stake wagers", () => {
     await page.keyboard.press('Enter');
     await page.waitForTimeout(500);
     expect(await page.locator('.sp-slot.wg-gone').count()).toBe(0);
-    await page.waitForTimeout(5000);
+    await printed(page, '.tally .tr.wg-lost', /Glim keeps the Fortune Teller/);
     await shot(page, '9-due-receipt');
     expect(await page.locator('.tally .tr.wg-lost').innerText()).toMatch(/Glim keeps the Fortune Teller/);
   }, 120_000);

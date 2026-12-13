@@ -110,7 +110,7 @@ tile placement where one tile can count toward up to four scoring lines at once.
 - **New rules:** the Ferryman takes the highest tile on the Loom as his fare each Tally; the Masked Guest slips two impostors into your draw (blanks on the Loom) and gives Spirits in hand a false face; the Tax Man's seal moves after every Tally; the Thief and the Blood Moon mark a random trinket each Tally; the Toll Keeper's toll rises ($2, $3, $4) and an unpaid Tally scores half; the Parrot pays half for each repeat of a pattern across the round; the Miser's debt grows 4% for every $5 you hold; the Funhouse turns the Loom over every Tally; the Tide also takes a tile from your hand; the Ink Thief only comes for a bag with special tiles.
 - **On screen:** the Collector card says what the rule is doing right now (the seal, the marked trinket, the fare, the toll, impostors unmasked), the fare tile sits under an anchor, and the Parrot's markers show the share a repeat pays.
 
-**v0.16 adds** (2026-12-13), the "one more run" update:
+**v0.16 adds** (up to v0.16.1, 2026-12-13), the "one more run" update:
 
 - **Evolutions:** hold a level 3 Spirit Tile and the right trinket at dawn and they fuse into one of six evolved Spirits (Avalanche Cart, Lantern Festival, Lucky Ghost, High Roller, Counting House, Tea House), with a slam-and-flash reveal. Wilbur drops hints, and the Collection shows a silhouette once you have owned both halves.
 - **Engines that compound and trinkets that act:** eight new trinkets. Shard Lamp, Pocket Watch, Dawn Register and Ash Urn grow their ×Mult as the run goes (a split-flap badge on the rack counts up); Rubbing Paper copies its neighbour, Hungry Ghost eats it at dawn, Sealed Bond gains sell value, and Mooncake shrinks each Tally until it is gone.
@@ -122,6 +122,7 @@ tile placement where one tile can count toward up to four scoring lines at once.
 - **Achievements:** Fused at Dawn (evolve a Spirit Tile) and Hidden in the Weave (make a secret pattern), 43 in all. Every achievement has art, and the unlock toast shows it.
 - **Art:** 19 items that were glyphs now have art, and no item shows a person (Lantern Festival, High Roller, Puppet Master, Shadow Puppeteer, Masked Guest and the Juggler redrawn).
 - **Fits every screen:** the market's labels no longer cut off on an upright phone (each stall sizes to its cards, packs two to a row), and the new windows (Evolution, Tally card, Records) fit from a 390-wide phone to a 2560 monitor.
+- **v0.16.1, a new debt scale, rarity in the rack and tidier end screens:** the debt scale is a pawnbroker's brass scale (a stepped post, a dragon-headed beam and a bell weight) whose pan fills with up to 21 gold bars, and it breaks a different way each time, never twice running: Snap, Split, Buckle or Burst. Each trinket in the rack shows its rarity as a coloured ledge along the bottom of its slot (the colour-blind modes recolour it). The sound-effects button is a pixel speaker that dims when sound is off, like the music button. On the win screen the Moon is no longer hidden behind her speech bubble, the action buttons stay on one row (Run details moves to the foot of the statement on every end screen) and the win-stickers badge fits inside its chip.
 
 The full design doc is in **[DESIGN.md](DESIGN.md)**.
 
