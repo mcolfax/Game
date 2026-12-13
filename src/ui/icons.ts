@@ -77,13 +77,22 @@ export function moonPath(f: number, cx = 50, cy = 50, r = 40): string {
  *  when the sprites are missing (the caller falls back to the Moon). Pixel art lives in src/assets/art/scale/. */
 let scaleAngle = 13;
 let scalePaidShown = false;
-const PILE_MAX = 15;
-/** Where loose coin i sits in the left pan, in sprite pixels from the pan's hanging ring: rows of 5, 4, 3, 2, 1 stacked on
- *  the dish (the Moon's pan: its dish starts 24 rows down, so a coin's 4 rows sit from row 25 up). */
+/** How the scale gave way (style.css .brk-*): a different one each time it breaks, kept while the panel redraws. */
+export const BREAKS = ['snap', 'split', 'buckle', 'burst'] as const;
+export type ScaleBreak = (typeof BREAKS)[number];
+let breakKind: ScaleBreak = BREAKS[Math.floor(Math.random() * BREAKS.length)];
+/** A break style at random, never the same as the last one. */
+export function nextBreak(last: ScaleBreak, rnd: () => number = Math.random): ScaleBreak {
+  const others = BREAKS.filter((b) => b !== last);
+  return others[Math.min(others.length - 1, Math.floor(rnd() * others.length))];
+}
+const PILE_MAX = 21;
+/** Where gold bar i sits in the left pan, in sprite pixels from the pan's hanging ring: rows of 6, 5, 4, 3, 2, 1 stacked on
+ *  the dish (Pawnbroker's brass: the dish's rim is row 30, so the bottom row rests just inside it, behind the chains). */
 function pileXY(i: number): [number, number] {
-  let r = 0, n = 5, rest = i;
+  let r = 0, n = 6, rest = i;
   while (rest >= n && n > 1) { rest -= n; n--; r++; }
-  return [Math.round(((rest - (n - 1) / 2) * 6.4 - 3) * 10) / 10, 25 - 4 * (r + 1)];
+  return [Math.round(((rest - (n - 1) / 2) * 3.2 - 2) * 10) / 10, 30 - 2 * (r + 1)];
 }
 const pileCount = (t: number, paid: boolean) => paid ? PILE_MAX : t <= 0.004 ? 0 : Math.min(PILE_MAX, Math.ceil(t * PILE_MAX));
 const pileCoin = (i: number, delay = -1) => { const [x, y] = pileXY(i); return `<i class="ps-c${delay >= 0 ? ' new' : ''}" style="--x:${x};--y:${y}${delay > 0 ? `;--d:${delay}ms` : ''}"></i>`; };
@@ -102,12 +111,14 @@ export function scaleHtml(f: number, paid: boolean, broken = false): string {
   const rock = paid && !scalePaidShown;   // the swing past level plays once, not again on the redraw after it
   if (rock) scalePaidShown = true;
   const moving = Math.abs(a0 - a1) > 0.05 || rock;
-  return `<span class="pscale ${paid ? 'is-paid' : ''} ${moving && !broken ? 'moving' : ''} ${broken ? 'broke settled' : ''}" style="--a0:${a0}deg;--a1:${a1}deg" role="img" aria-label="${Math.round(t * 100)}% of the debt repaid">
-    <img class="ps-post" src="${u('post')}" alt="" draggable="false">
-    <span class="ps-arm"><img class="ps-beam" src="${u('beam')}" alt="" draggable="false">
-      <span class="ps-pan l" data-n="${n}"><img src="${u('pan')}" alt="" draggable="false"><span class="ps-pile">${coins}</span></span>
-      <span class="ps-pan r"><img src="${u('pan')}" alt="" draggable="false"><img class="ps-w" src="${u('weight')}" alt="" draggable="false"></span>
-    </span></span>`;
+  // The post is two clipped copies (a Buckle topples the top one) and the beam two halves (a Split breaks it at the hub),
+  // drawn as one piece until the scale breaks. The weight and the gold sit behind the pans' chains, on the dish.
+  const half = (side: 'l' | 'r') => `<span class="ps-half ${side}"><img class="ps-beam" src="${u('beam')}" alt="" draggable="false">${side === 'l'
+    ? `<span class="ps-pan l" data-n="${n}"><span class="ps-pile">${coins}</span><img src="${u('pan')}" alt="" draggable="false"></span>`
+    : `<span class="ps-pan r"><img class="ps-w" src="${u('weight')}" alt="" draggable="false"><img src="${u('pan')}" alt="" draggable="false"></span>`}</span>`;
+  return `<span class="pscale ${paid ? 'is-paid' : ''} ${moving && !broken ? 'moving' : ''} ${broken ? `broke settled brk-${breakKind}` : ''}" style="--a0:${a0}deg;--a1:${a1}deg" role="img" aria-label="${Math.round(t * 100)}% of the debt repaid">
+    <img class="ps-post lo" src="${u('post')}" alt="" draggable="false">
+    <span class="ps-up"><img class="ps-post hi" src="${u('post')}" alt="" draggable="false"><span class="ps-arm">${half('l')}${half('r')}</span></span></span>`;
 }
 
 /** Move the scale on screen to f (0..1 of the debt repaid) without redrawing the panel: the beam eases to its new angle and loose
@@ -151,14 +162,38 @@ export function scaleStrain(amp: number): void {
   el.classList.toggle('strain', a > 0.02);
 }
 
-/** The scale gives way: the beam cracks, snaps off the post and falls with both pans, leaving the crescent standing. */
-export function scaleBreak(): void {
+/** The scale gives way, a different way each time (nextBreak): Snap (the beam cracks and falls off the post with both pans),
+ *  Split (the beam breaks in two at the hub and the gold sprays out), Buckle (the post folds halfway up and the top topples)
+ *  or Burst (the gold erupts from the pan, the pans fly off and the beam spins away). */
+export function scaleBreak(kind: ScaleBreak = nextBreak(breakKind)): void {
   const el = document.querySelector<HTMLElement>('.pscale');
   if (!el) return;
-  el.classList.remove('strain', 'is-paid', 'moving');
+  breakKind = kind;
+  el.classList.remove('strain', 'is-paid', 'moving', ...BREAKS.map((b) => `brk-${b}`));
+  el.classList.add(`brk-${kind}`);
+  if ((kind === 'split' || kind === 'burst') && document.documentElement.dataset.motion === 'full') scaleBits(el, kind === 'burst');
   void el.offsetWidth;
   el.classList.add('broke');
   el.setAttribute('aria-label', 'The debt scale broke: the round is overpaid');
+}
+
+/** Gold flying out of the left pan as the scale breaks: the pile's bars (a Burst throws more, higher). */
+function scaleBits(el: HTMLElement, burst: boolean): void {
+  const pan = el.querySelector<HTMLElement>('.ps-pan.l img');
+  const pile = el.querySelector<HTMLElement>('.ps-pile');
+  if (!pan) return;
+  const box = el.getBoundingClientRect(), p = pan.getBoundingClientRect();
+  const x = p.left + p.width / 2 - box.left, y = p.top + p.height * 0.7 - box.top;
+  const n = Math.max(5, pile?.children.length ?? 0) + (burst ? 10 : 0);
+  pile?.replaceChildren();
+  const bits = Array.from({ length: n }, (_, i) => {
+    const dx = burst ? (Math.random() - 0.5) * 120 : (Math.random() - 0.5) * 70 - 10;
+    const dy = burst ? -30 - Math.random() * 40 + 160 * Math.random() : 40 + Math.random() * 60;
+    const ms = Math.round((burst ? 1100 : 900) + Math.random() * 450);
+    return `<i class="ps-bit" style="left:${x.toFixed(1)}px;top:${y.toFixed(1)}px;--dx:${dx.toFixed(1)};--dy:${dy.toFixed(1)};--r:${Math.round((Math.random() - 0.5) * 800)};animation-duration:${ms}ms;animation-delay:${i * 12}ms"></i>`;
+  }).join('');
+  el.insertAdjacentHTML('beforeend', `<span class="ps-fx">${bits}</span>`);
+  setTimeout(() => el.querySelector('.ps-fx')?.remove(), 2400);
 }
 
 let moonUid = 0;

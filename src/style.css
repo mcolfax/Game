@@ -2634,18 +2634,26 @@ html[data-motion="full"] .merchant-bubble.more .merchant-pic { animation: mercha
 /* The debt scale (pixel art, src/assets/art/scale): the beam levels as the round is repaid and swings past level when it is paid.
    One pixel of the sprites is --u screen pixels; the pans hang from the beam ends and stay level by turning against it. */
 .ledger-scale { flex: none; display: grid; justify-items: center; overflow: clip; overflow-clip-margin: 44px; }
-/* The Moon's own: a silver crescent post, a star-tipped beam and a scowling moon for the weight (src/assets/art/scale, from
-   art/scale-options/moon_silver). Units are the sprites' pixels: the beam pivots 3 rows down the post, 15 from the box top. */
-.pscale { --u: 1px; position: relative; display: block; width: calc(116 * var(--u)); height: calc(88 * var(--u)); filter: drop-shadow(0 0 8px #e8b04a22); transition: filter 0.5s; }
+/* Pawnbroker's brass: a stepped brass post, a dragon-headed beam and a bell weight (src/assets/art/scale, from
+   art/scale-options/brass_dragon). Units are the sprites' pixels: the beam pivots 3 rows down the post, 24 from the box top
+   (room for the beam's high end at full tilt). The post is two clipped copies and the beam two halves, so it can break apart. */
+.pscale { --u: 1px; position: relative; display: block; width: calc(104 * var(--u)); height: calc(96 * var(--u)); filter: drop-shadow(0 0 8px #e8b04a22); transition: filter 0.5s; }
 .pscale img { position: absolute; display: block; image-rendering: pixelated; pointer-events: none; user-select: none; }
-.pscale .ps-post { left: calc(44 * var(--u)); top: calc(12 * var(--u)); width: calc(29 * var(--u)); }
-.pscale .ps-arm { position: absolute; left: calc(58 * var(--u)); top: calc(15 * var(--u)); width: 0; height: 0; rotate: var(--a1); }
-.pscale .ps-beam { left: calc(-43 * var(--u)); top: calc(-5 * var(--u)); width: calc(86 * var(--u)); }
-.pscale .ps-pan { position: absolute; top: calc(8 * var(--u)); width: 0; height: 0; rotate: calc(var(--a1) * -1); }
-.pscale .ps-pan.l { left: calc(-39 * var(--u)); }
-.pscale .ps-pan.r { left: calc(39 * var(--u)); }
-.pscale .ps-pan img { left: calc(-18 * var(--u)); top: calc(-1 * var(--u)); width: calc(36 * var(--u)); }
-.pscale .ps-pan .ps-w { left: calc(-12 * var(--u)); top: calc(3 * var(--u)); width: calc(24 * var(--u)); }
+.pscale .ps-post { left: calc(33 * var(--u)); top: calc(21 * var(--u)); width: calc(38 * var(--u)); }
+.pscale .ps-post.lo { clip-path: inset(46% 0 0 0); }
+.pscale .ps-post.hi { clip-path: inset(0 0 54% 0); }
+.pscale .ps-up { position: absolute; inset: 0; transform-origin: calc(52 * var(--u)) calc(55 * var(--u)); }
+.pscale .ps-half { position: absolute; left: 0; top: 0; width: 0; height: 0; }
+.pscale .ps-half.l .ps-beam { clip-path: inset(0 50% 0 0); }
+.pscale .ps-half.r .ps-beam { clip-path: inset(0 0 0 50%); }
+.pscale .ps-arm { position: absolute; left: calc(52 * var(--u)); top: calc(24 * var(--u)); width: 0; height: 0; rotate: var(--a1); }
+.pscale .ps-beam { left: calc(-43 * var(--u)); top: calc(-14 * var(--u)); width: calc(86 * var(--u)); }
+.pscale .ps-pan { position: absolute; top: calc(11 * var(--u)); width: 0; height: 0; rotate: calc(var(--a1) * -1); }
+/* The weight and the gold are drawn before the pan, so the chains pass in front of them and the dish's rim holds them. */
+.pscale .ps-pan.l { left: calc(-40 * var(--u)); }
+.pscale .ps-pan.r { left: calc(40 * var(--u)); }
+.pscale .ps-pan img { left: calc(-12 * var(--u)); top: calc(-1 * var(--u)); width: calc(23 * var(--u)); }
+.pscale .ps-pan .ps-w { left: calc(-8 * var(--u)); top: calc(9 * var(--u)); width: calc(16 * var(--u)); }
 .pscale.moving .ps-arm { animation: ps-arm 0.8s cubic-bezier(.3, .9, .3, 1) both; }
 .pscale.moving .ps-pan { animation: ps-pan 0.8s cubic-bezier(.3, .9, .3, 1) both; }
 .pscale.is-paid { filter: drop-shadow(0 0 5px #ffd98acc) brightness(1.1); }
@@ -2668,7 +2676,7 @@ html.stage-small .panel.left .ledger { display: flex; flex-direction: row; justi
 
 /* Loose gold piling up in the debt scale's left pan, and the scale breaking under a huge overpayment. */
 .pscale .ps-pile { position: absolute; left: 0; top: 0; width: 0; height: 0; }
-.pscale .ps-c { position: absolute; left: calc(var(--x) * var(--u)); top: calc(var(--y) * var(--u)); width: calc(6 * var(--u)); height: calc(4 * var(--u)); border-radius: var(--u); background: linear-gradient(#ffe39a, #e8b04a 60%, #9a6a1c); box-shadow: 0 0 0 1px #4a2e08; }
+.pscale .ps-c { position: absolute; left: calc(var(--x) * var(--u)); top: calc(var(--y) * var(--u)); width: calc(4 * var(--u)); height: calc(2 * var(--u)); border-radius: calc(var(--u) * 0.5); background: linear-gradient(#ffe39a, #e8b04a 60%, #9a6a1c); box-shadow: 0 0 0 1px #4a2e08; }
 .pscale .ps-c.new { animation: ps-drop 0.18s ease-out backwards; animation-delay: var(--d, 0ms); }
 @keyframes ps-drop { 0% { opacity: 0; transform: translateY(calc(var(--u) * -5)); } 100% { opacity: 1; transform: none; } }
 .pscale.strain { will-change: transform; --amp: 0; filter: drop-shadow(0 0 calc(3px + var(--amp) * 4px) #ffd98acc) brightness(calc(1 + var(--amp) * 0.25)); animation: ps-strain 0.09s linear infinite alternate; }
@@ -2677,8 +2685,36 @@ html.stage-small .panel.left .ledger { display: flex; flex-direction: row; justi
   50% { translate: calc(var(--u) * 0.9 * var(--amp)) calc(var(--u) * -0.6 * var(--amp)); }
   100% { translate: calc(var(--u) * 1.2 * var(--amp)) calc(var(--u) * 0.3 * var(--amp)); }
 }
-.pscale.broke .ps-arm { animation: ps-snap 1.5s ease-in both; }
-.pscale.broke .ps-pan { animation: ps-snap-pan 1.5s ease-in both; }
+.pscale.broke.brk-snap .ps-arm { animation: ps-snap 1.5s ease-in both; }
+.pscale.broke.brk-snap .ps-pan { animation: ps-snap-pan 1.5s ease-in both; }
+/* Split: the beam breaks at the hub and each half falls its own way with its pan; the gold sprays out (.ps-bit). */
+.pscale.broke.brk-split .ps-half.l { animation: ps-split-l 1.3s ease-in both; }
+.pscale.broke.brk-split .ps-half.r { animation: ps-split-r 1.15s ease-in both; }
+.pscale.broke.brk-split .ps-pan.l { animation: ps-split-pl 1.3s ease-in both; }
+.pscale.broke.brk-split .ps-pan.r { animation: ps-split-pr 1.15s ease-in both; }
+@keyframes ps-split-l { 0% { rotate: 0deg; translate: 0 0; opacity: 1; } 15% { rotate: -14deg; translate: calc(var(--u) * -3) calc(var(--u) * 2); opacity: 1; } 100% { rotate: -115deg; translate: calc(var(--u) * -40) calc(var(--u) * 100); opacity: 0; } }
+@keyframes ps-split-r { 0% { rotate: 0deg; translate: 0 0; opacity: 1; } 12% { rotate: 18deg; translate: calc(var(--u) * 3) calc(var(--u) * 3); opacity: 1; } 100% { rotate: 140deg; translate: calc(var(--u) * 36) calc(var(--u) * 110); opacity: 0; } }
+@keyframes ps-split-pl { from { rotate: calc(var(--a1) * -1); } to { rotate: 60deg; } }
+@keyframes ps-split-pr { from { rotate: calc(var(--a1) * -1); } to { rotate: -50deg; } }
+/* Buckle: the post folds halfway up and the top topples over with the beam, leaving a stump. */
+.pscale.broke.brk-buckle .ps-up { animation: ps-buckle 1.6s cubic-bezier(.5, 0, .9, .6) both; }
+.pscale.broke.brk-buckle .ps-pan.l { animation: ps-buckle-pl 1.6s ease-in both; }
+.pscale.broke.brk-buckle .ps-pan.r { animation: ps-buckle-pr 1.6s ease-in both; }
+@keyframes ps-buckle { 0% { rotate: 0deg; translate: 0 0; opacity: 1; } 18% { rotate: -6deg; translate: 0 0; opacity: 1; } 26% { rotate: -3deg; translate: 0 0; opacity: 1; } 100% { rotate: 96deg; translate: calc(var(--u) * 20) calc(var(--u) * 70); opacity: 0; } }
+@keyframes ps-buckle-pl { from { rotate: calc(var(--a1) * -1); } to { rotate: -60deg; } }
+@keyframes ps-buckle-pr { from { rotate: calc(var(--a1) * -1); } to { rotate: -80deg; } }
+.pscale.broke.brk-buckle.settled .ps-up, html:not([data-motion="full"]) .pscale.broke.brk-buckle .ps-post.hi { display: none; }
+/* Burst: the gold erupts from the pan (.ps-bit), the pans fly off outward and the beam spins away. */
+.pscale.broke.brk-burst .ps-arm { animation: ps-burst 1.5s ease-in both; }
+.pscale.broke.brk-burst .ps-pan.l { animation: ps-burst-pl 1.3s ease-in both; }
+.pscale.broke.brk-burst .ps-pan.r { animation: ps-burst-pr 1.2s ease-in both; }
+@keyframes ps-burst { 0% { rotate: var(--a1); translate: 0 0; opacity: 1; } 35% { rotate: calc(var(--a1) + 200deg); translate: 0 calc(var(--u) * -12); opacity: 1; } 100% { rotate: calc(var(--a1) + 540deg); translate: 0 calc(var(--u) * 100); opacity: 0; } }
+@keyframes ps-burst-pl { 0% { translate: 0 0; rotate: calc(var(--a1) * -1); opacity: 1; } 30% { translate: calc(var(--u) * -34) calc(var(--u) * -30); rotate: -140deg; opacity: 1; } 100% { translate: calc(var(--u) * -70) calc(var(--u) * 110); rotate: -420deg; opacity: 0; } }
+@keyframes ps-burst-pr { 0% { translate: 0 0; rotate: calc(var(--a1) * -1); opacity: 1; } 30% { translate: calc(var(--u) * 30) calc(var(--u) * -22); rotate: 120deg; opacity: 1; } 100% { translate: calc(var(--u) * 64) calc(var(--u) * 110); rotate: 380deg; opacity: 0; } }
+/* Gold bars thrown out of the pan by a Split or a Burst (scaleBits in icons.ts): up and out, then down and gone. */
+.pscale .ps-fx { position: absolute; inset: 0; pointer-events: none; }
+.pscale .ps-bit { position: absolute; width: calc(4 * var(--u)); height: calc(2 * var(--u)); margin: calc(var(--u) * -1) 0 0 calc(var(--u) * -2); background: linear-gradient(#ffe39a, #e8b04a 60%, #9a6a1c); box-shadow: 0 0 0 1px #4a2e08; animation: ps-bit 1s cubic-bezier(.3, .1, .7, 1) both; }
+@keyframes ps-bit { 0% { translate: 0 0; rotate: 0deg; opacity: 1; } 40% { translate: calc(var(--dx) * 0.45 * var(--u)) calc((var(--dy) * 0.5 - 16) * var(--u)); rotate: calc(var(--r) * 0.5deg); opacity: 1; } 100% { translate: calc(var(--dx) * var(--u)) calc(var(--dy) * var(--u)); rotate: calc(var(--r) * 1deg); opacity: 0; } }
 .pscale.broke::after { content: ''; position: absolute; inset: -22px; background: radial-gradient(closest-side, #fffbe6cc, transparent); animation: ps-flash 0.7s ease-out both; pointer-events: none; }
 @keyframes ps-snap {
   0% { rotate: var(--a1); translate: 0 0; opacity: 1; }
@@ -2703,11 +2739,11 @@ html.stage-small .panel.left .hour-card { padding-top: 6px; padding-bottom: 6px;
    whatever the scale is doing (white break flash included). Layers: scale + glow, floor, figures. */
 @media (min-width: 641px) {
   .panel.left .ledger {
-    display: block; position: relative; flex: none; align-self: stretch; width: auto; margin: 0; max-width: none; height: 184px; padding: 0; overflow: hidden; container-type: inline-size;
+    display: block; position: relative; flex: none; align-self: stretch; width: auto; margin: 0; max-width: none; height: 192px; padding: 0; overflow: hidden; container-type: inline-size;
     background: var(--bg2); border: 1px solid var(--line); border-radius: 12px; text-align: center;
   }
   .panel.left .ledger .ledger-scale { position: absolute; left: 50%; top: 4px; translate: -50% 0; z-index: 0; overflow: visible; }
-  .panel.left .ledger .pscale { --u: 2px; }
+  .panel.left .ledger .pscale { --u: 1.5px; }
   .panel.left .ledger::after {
     content: ''; position: absolute; left: 0; right: 0; bottom: 0; height: 68px; z-index: 1; pointer-events: none;
     background: linear-gradient(to bottom, #0e0c1d00, #0e0c1de6 24px, #0e0c1dee 40px);
@@ -2719,19 +2755,23 @@ html.stage-small .panel.left .hour-card { padding-top: 6px; padding-bottom: 6px;
   .panel.left .ledger .of { color: #c9c2e0; font-size: 0.7em; }
   .panel.left .ledger .target { color: #ff7a62; font-size: clamp(14px, calc(0.7 * 92cqw / (var(--len) * 0.62 + 2.5)), 1.4rem); }
 }
-html.stage-small .panel.left .ledger { display: block; margin: 0; max-width: none; height: 94px; }
+/* Compact stage: no height for the scale to stand behind the figures, so it stands beside them, pans in full view. */
+html.stage-small .panel.left .ledger { display: block; margin: 0; max-width: none; height: 100px; }
+html.stage-small .panel.left .ledger .ledger-scale { left: 12px; top: 2px; translate: none; }
 html.stage-small .panel.left .ledger .pscale { --u: 1px; }
-html.stage-small .panel.left .ledger::after { height: 48px; }
-html.stage-small .panel.left .ledger .score { font-size: clamp(16px, calc(92cqw / (var(--len) * 0.62 + 2.5)), 1.6rem); }
+html.stage-small .panel.left .ledger::after { display: none; }
+html.stage-small .panel.left .ledger .ledger-nums { left: 120px; right: 6px; top: 50%; bottom: auto; translate: 0 -50%; }
+html.stage-small .panel.left .ledger .score { font-size: clamp(14px, calc(55cqw / (var(--len) * 0.62 + 2.5)), 1.5rem); }
+html.stage-small .panel.left .ledger .target { font-size: clamp(12px, calc(0.7 * 55cqw / (var(--len) * 0.62 + 2.5)), 1.05rem); }
 @media (forced-colors: active), (prefers-contrast: more) {
   .panel.left .ledger::after { background: #0e0c1d; }
   .panel.left .ledger .score { color: #fff; }
 }
 @media (min-width: 641px) and (max-height: 660px) {
   html.stage-small .panel.left .ledger { height: 70px; }
-  html.stage-small .panel.left .ledger .pscale { --u: 0.75px; }
-  html.stage-small .panel.left .ledger::after { height: 40px; }
-  html.stage-small .panel.left .ledger .score { font-size: clamp(14px, calc(92cqw / (var(--len) * 0.62 + 2.5)), 1.35rem); }
+  html.stage-small .panel.left .ledger .pscale { --u: 0.68px; }
+  html.stage-small .panel.left .ledger .ledger-nums { left: 82px; }
+  html.stage-small .panel.left .ledger .score { font-size: clamp(14px, calc(55cqw / (var(--len) * 0.62 + 2.5)), 1.3rem); }
 }
 /* The PAID stamp sits in the debt box's top-right corner, never over the figures. */
 .panel.left .ledger .paid-stamp { left: auto; right: 8px; top: 6px; translate: none; font-size: 0.85rem; padding: 0 7px; border-width: 2px; z-index: 3; }
