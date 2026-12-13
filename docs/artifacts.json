@@ -551,7 +551,8 @@
       "area": "loom",
       "kind": "page",
       "about": "The live debt scale beside five new ones drawn with Recraft (pawnbroker's brass, jade pagoda, lantern stall, bronze crane, the Moon's own), each built from the same four moving parts: a whole round plays on its own (empty, filling, paid, straining, breaking, broken), a grid loops every state of every scale, and four breaks (snap, split, buckle, burst) and two paid swings can be picked and copied.",
-      "repo": "docs/design/scale-options/"
+      "repo": "docs/design/scale-options/",
+      "outcome": "Pawnbroker's brass was picked and ships in mcolfax/Game#57 with Rock when paid and all four breaks (Snap, Split, Buckle, Burst), a different one each time; the gold and the weight sit behind the pans' chains."
     },
     {
       "title": "Ideas for one more run",
