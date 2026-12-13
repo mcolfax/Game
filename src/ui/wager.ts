@@ -28,7 +28,7 @@
 // asks how far through its moment it is when drawn and CSS carries on from there (--el, a negative delay). --k scales
 // it all with the Game speed setting. Reduced motion fades in place; Off shows each end state at once.
 import type { RunState, Tile, WagerPost } from '../game/types';
-import { ODDS_WORD, WAGER_BY_ID, WIND_PRICES, prizeName, stakeName, wagerBet, wagerNow, wagerOnOffer, wagerPay, wagerSlipWords, wagerStake, windPrice } from '../game/wagers';
+import { ODDS_WORD, WAGER_BY_ID, WIND_PRICES, mustTake, prizeName, stakeName, wagerBet, wagerNow, wagerOnOffer, wagerPay, wagerSlipWords, wagerStake, windPrice } from '../game/wagers';
 import { titheFor } from '../game/run';
 import { SPIRIT_BY_ID } from '../game/spirits';
 import { TRINKET_BY_ID } from '../game/trinkets';
@@ -286,7 +286,9 @@ export function wagerOverlay(r: RunState): string {
     </div>`}${ladder}
     <div class="wg-btns">
       <button class="btn primary" data-act="wager-take" ${hold ? 'disabled' : ''}>${ask ? 'Keep going' : 'Take it'} ${S.ui.kbdHints ? kbd('Enter') : ''}</button>
-      <button class="btn" data-act="wager-pass" ${hold ? 'disabled' : ''}>${ask ? 'Stop here' : def.at === 'short' ? 'Lose the round' : 'Pass'} ${S.ui.kbdHints ? kbd('Esc') : ''}</button>
+      ${mustTake(r) // On the Hook: no Pass, only a note where it would be
+        ? '<span class="wg-hooked">On the Hook<small>every wager is taken</small></span>'
+        : `<button class="btn" data-act="wager-pass" ${hold ? 'disabled' : ''}>${ask ? 'Stop here' : def.at === 'short' ? 'Lose the round' : 'Pass'} ${S.ui.kbdHints ? kbd('Esc') : ''}</button>`}
     </div>
   </div></div>`;
 }
