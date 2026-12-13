@@ -308,7 +308,11 @@ function shop(run: RunState, r: Rng, favPatterns: PatternId[], rec: RunRecord) {
  *  On the Hook (run.mustBet) plays as `every` and `toss` whatever is asked, since it allows nothing else.
  *  `noKit`: Glim's kit (the wager items) is locked, as on a profile that has not won a wager yet. `give`: items the bot
  *  holds from the start (trinket, Spirit Tile or Charter ids: scripts/kit-probe.ts). */
-export interface BotBets { wind?: boolean; over?: boolean; overEvery?: boolean; overX?: number; overScan?: boolean; tallies?: boolean; top?: boolean; every?: boolean; toss?: boolean; log?: boolean; noKit?: boolean; give?: string[] }
+export interface BotBets {
+  wind?: boolean; over?: boolean; overEvery?: boolean; overX?: number; overScan?: boolean; tallies?: boolean; top?: boolean; every?: boolean; toss?: boolean; log?: boolean; noKit?: boolean; give?: string[];
+  /** Called as the bot leaves each market that leads to a Collector round, before the round starts (scripts/collector-bite.ts). */
+  atCollector?: (run: RunState) => void;
+}
 
 /** `forceBoss`: every night before the last brings this Collector (scripts/collector-probe.ts). `bets`: Glim's offers
  *  are on, and the bot answers them as BotBets says; off, the run has no wagers at all. */
@@ -409,6 +413,7 @@ export function playRun(seed: string, satchelId: string, debt: number, botSeed =
       rec.gold.push(run.gold);
       const fav = (Object.entries(patternCount) as [PatternId, number][]).sort((a, b) => b[1] - a[1]).map(([p]) => p);
       shop(run, r, fav, rec);
+      if (b.atCollector && run.hour === 2 && !run.reckoning) b.atCollector(run);
       leaveShop(run);
     } else break;
   }
