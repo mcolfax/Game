@@ -818,6 +818,12 @@ html.staged .sheet.help { width: min(920px, 92%); }
    slots' pixel outline (--ol, in the chrome block below), whose box-shadow wins over this one. */
 .trinket.ed-eclipse { --ol: #b38cff; background: radial-gradient(circle at 50% 42%, #3a2668, #1a1033 70%); }
 .trinket.ed-eclipse .tg { filter: invert(0.88) hue-rotate(180deg) drop-shadow(0 0 5px #b38cffaa); }
+/* Gilt and Lacquered trinkets: their box-shadow rims above lose to the slots' pixel outline, so in the rack they looked
+   like base trinkets. Their rim comes through --ol too, round a fill in the edition's colour (the glow goes on the art, so
+   the slot's own filter stays free for the Thief's grey-out). */
+.trinket.ed-gilt { --ol: #e8b04a; background: radial-gradient(circle at 50% 42%, #5a4420, #241a0e 72%); }
+.trinket.ed-gilt .tg { filter: drop-shadow(0 0 4px #ffd98a88); }
+.trinket.ed-lacquer { --ol: #e5533a; background: radial-gradient(circle at 50% 42%, #6a1e16, #2a0c0a 72%); }
 .tile.ed-eclipse .sg, .tile.ed-eclipse .glyph { filter: none; }
 @keyframes sheen { from { background-position: 200% 0; } to { background-position: -100% 0; } }
 /* Editions and Glass as living shaders on the tile (design: "Tally effects, round 3"). They sit in ::after (editions) and ::before

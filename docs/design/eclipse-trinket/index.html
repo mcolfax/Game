@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Eclipse trinket: before and after</title>
-<meta name="claude:search" content="A before-and-after board for how an Eclipse-edition trinket looks in the trinket rack of a pixel-art roguelike. Real game screenshots of the live build, where the whole slot is inverted and turns pale like a selected slot, and of a branch that keeps the slot dark with a violet rim and only the art in negative. Switch between the market strip, an opened trinket and every edition side by side. Dark indigo, gold and violet.">
+<meta name="claude:search" content="A before-and-after board for how an Eclipse-edition trinket looks in the trinket rack of a pixel-art roguelike. Real game screenshots of the live build, where the whole slot is inverted and turns pale like a selected slot, and of a branch that keeps the slot dark with a violet rim and only the art in negative, and gives Gilt and Lacquered trinkets back their gold and red rims. Switch between the market strip, an opened trinket and every edition side by side. Dark indigo, gold and violet.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,600;9..144,800&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
 <style>
@@ -82,13 +82,14 @@ footer.band{border-top:2px solid var(--line);color:var(--muted);font-size:14px}
   <section class="band" style="padding-top:0">
     <div class="wrap grid2">
       <div>
-        <h2>One rule changes, for trinkets only</h2>
+        <h2>Trinket slots only: tiles and cards are untouched</h2>
         <ol class="changes">
           <li><b>The slot stays dark.</b> The invert filter moves off the slot and onto the art, so the panel keeps its night colours and nothing reads as a selection.</li>
           <li><b>A violet rim and night.</b> The slot's pixel outline turns the Eclipse violet (<span class="mono">#b38cff</span>), the colour of the <span class="mono">ECLIPSE</span> tag and the Eclipse tile's rim, over a deep-violet fill with a soft glow behind the art.</li>
           <li><b>The art is still in negative,</b> so Eclipse still looks like the "inverted" edition, now without washing out the slot.</li>
           <li><b>Tiles are untouched.</b> Eclipse tiles already moved to the dark-moon look; only the trinket rack still used the old filter.</li>
           <li><b>A stolen trinket greys out again.</b> The slot's own filter is free, so the Thief's grey-out also works on an Eclipse trinket.</li>
+          <li><b>Gilt and Lacquered show again.</b> In the rack they looked exactly like base trinkets: the slots' pixel outline replaced their rims. Gilt now has a gold rim on a warm fill with a soft glow on the art, and Lacquered a red rim on deep red lacquer (see "Every edition").</li>
         </ol>
       </div>
       <div class="choice">
@@ -107,7 +108,7 @@ footer.band{border-top:2px solid var(--line);color:var(--muted);font-size:14px}
   const SCENES = {
     market: { cap: 'The Night Market\'s top bar: the rack holds three trinkets, the Stray Cat in Eclipse. Eclipse adds a slot, so it reads 3/6.', side: false },
     'rack-open': { cap: 'The Eclipse Stray Cat opened from the rack, with its Eclipse line.', side: true },
-    editions: { cap: 'The Stray Cat in each edition (base, Gilt, Lacquered, Moonlit, Eclipse), then two colourful trinkets in Eclipse.', side: false },
+    editions: { cap: 'The Stray Cat in each edition (base, Gilt, Lacquered, Moonlit, Eclipse), then two colourful trinkets in Eclipse. Live, Gilt and Lacquered look like base; the branch gives them their rims.', side: false },
   };
   const BUILDS = [
     { id: 'before', name: 'Live now', ver: 'v0.15.2', facts: [['Pale slot', 'no'], ['Reads as selected', 'no']], cls: '' },
