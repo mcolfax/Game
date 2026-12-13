@@ -92,7 +92,7 @@ export function rollText(el: HTMLElement | null, prefix: string, value: number, 
   let d = 0;
   for (const ch of text) {
     if (ch < '0' || ch > '9') { const s = document.createElement('span'); s.textContent = ch; el.append(s); continue; }
-    const turns = Math.min(3, digits - 1 - d++), n = Number(ch) + 10 * turns;
+    const turns = Math.min(2, digits - 1 - d++), n = Number(ch) + 10 * turns;
     const reel = document.createElement('span');
     reel.className = 'reel';
     const strip = document.createElement('span');
@@ -104,7 +104,9 @@ export function rollText(el: HTMLElement | null, prefix: string, value: number, 
     const end = `translateY(${-n}em)`;
     const roll = strip.animate([{ transform: 'translateY(0)' }, { transform: end }], { duration: ms + d * 70, easing: `steps(${Math.max(1, n)}, end)`, fill: 'forwards' });
     // Commit the last digit outright, so an engine that stops a stepped animation one step short can't show the wrong number.
-    roll.onfinish = () => { strip.style.transform = end; roll.cancel(); };
+    // Then collapse the tall strip to the one digit it landed on: a 30-line strip left sitting in a layer can drop out of
+    // the paint (the leading digits of the total went blank and "+47,351" read "+ ,351" until the stamp).
+    roll.onfinish = () => { roll.cancel(); strip.style.transform = ''; strip.textContent = ch; };
   }
   el.setAttribute('aria-label', prefix + text);
 }
