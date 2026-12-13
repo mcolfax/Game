@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Rarity in the trinket rack</title>
-<meta name="claude:search" content="An options board for showing a trinket's rarity in the trinket rack of a pixel-art roguelike, where today nothing shows it. Real game screenshots of the rack with four looks (a coloured rim, one to three pips, a coloured ledge, a glow under the art) against the live build, across a desktop stage, trinkets with editions, a laptop, a phone, a simulated red-green colour-blind view and the Rarity marks setting. A comparison table, a recommendation and a pick to copy. Dark indigo, gold and violet.">
+<meta name="claude:search" content="An options board for showing a trinket's rarity in the trinket rack of a pixel-art roguelike, where today nothing shows it. Real game screenshots of the rack with four looks (a coloured rim, one to three pips, a coloured ledge, a glow under the art) against the live build, across a desktop stage, trinkets with editions, trinkets with stickers and badges, a laptop, a phone, a simulated red-green colour-blind view and the Rarity marks setting. A comparison table, the pick (the ledge) and what shipping it changes. Dark indigo, gold and violet.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,600;9..144,800&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
 <style>
@@ -85,10 +85,11 @@ footer.band{border-top:2px solid var(--line);color:var(--muted);font-size:14px}
 <header class="band">
   <div class="wrap">
     <h1>Rarity in the trinket rack</h1>
-    <p class="lede">In the market a trinket card says its rarity in words. Once it's in the rack, nothing does: the slot's old rarity border is hidden under the pixel outline every slot draws now. Here are four ways to bring it back, each tried in the real game with the same trinkets.</p>
+    <p class="lede">In the market a trinket card says its rarity in words. Once it's in the rack, nothing does: the slot's old rarity border is hidden under the pixel outline every slot draws now. Here are four ways to bring it back, each tried in the real game (v0.16.0) with the same trinkets. <b style="color:var(--gold2)">You picked the ledge.</b></p>
     <div class="seg" role="group" aria-label="Which scene">
       <button type="button" data-s="desk" aria-pressed="true">Desktop</button>
       <button type="button" data-s="editions" aria-pressed="false">With editions</button>
+      <button type="button" data-s="extras" aria-pressed="false">Stickers and badges</button>
       <button type="button" data-s="laptop" aria-pressed="false">Laptop</button>
       <button type="button" data-s="phone" aria-pressed="false">Phone</button>
       <button type="button" data-s="cvd" aria-pressed="false">Red–green colour blind</button>
@@ -117,7 +118,7 @@ footer.band{border-top:2px solid var(--line);color:var(--muted);font-size:14px}
       <h2>How they compare</h2>
       <div class="tablewrap">
         <table>
-          <thead><tr><th scope="col">Look</th><th scope="col">On edition trinkets</th><th scope="col">Without colour</th><th scope="col">Phone (34 px slot)</th><th scope="col">Room it takes</th></tr></thead>
+          <thead><tr><th scope="col">Look</th><th scope="col">On editions and stickers</th><th scope="col">Without colour</th><th scope="col">Phone (34 px slot)</th><th scope="col">Room it takes</th></tr></thead>
           <tbody id="tbody"></tbody>
         </table>
       </div>
@@ -127,15 +128,15 @@ footer.band{border-top:2px solid var(--line);color:var(--muted);font-size:14px}
   <section class="band" style="padding-top:0">
     <div class="wrap grid2">
       <div>
-        <h2>The recommendation: pips</h2>
-        <p>Pips are the only look that still works when colour doesn't: one, two or three, the same count as the Rarity marks setting's ◆, ◆◆ and ◆◆◆. They sit in a corner the editions don't use, so a Gilt common and a Gilt rare stay different. The cost is size: on a phone they are 2 px squares.</p>
-        <p class="muted">Runner-up: the ledge. It is calmer and reads well on every edition, but it is colour only, and for red–green colour blindness its teal and grey bars look almost the same.</p>
-        <h3 style="margin:22px 0 10px">What shipping pips would change</h3>
+        <h2>Your pick: the ledge</h2>
+        <p>A bar along the bottom of each rack slot, grey, teal or gold, like the shelf the trinket stands on. It shows on every edition and under every sticker, it is clear at phone size, and v0.16's badges sit on top of it.</p>
+        <p class="muted">It is colour only. In the game's red–green mode with red–green colour blindness, the teal and grey bars look much alike, so the Rarity marks setting stays the non-colour cue in the rack: its ◆ badge keeps showing on rack slots. Pips could be added later for that setting.</p>
+        <h3 style="margin:22px 0 10px">What shipping the ledge changes</h3>
         <ol class="changes">
-          <li><b>Two dead rules go.</b> <span class="mono">.trinket.rarity-uncommon</span> and <span class="mono">.trinket.rarity-rare</span> set a border colour the pixel outline hides. The pip rules take their place, coloured by the <span class="mono">--rar-*</span> tokens, so the colour-blind modes still swap them.</li>
-          <li><b>The rack drops the Rarity marks badge.</b> The pips say the same thing, and live the badge covers the top of the art in a rack slot. Market cards, Spirits and tooltips keep their badge.</li>
-          <li><b>Greyed-out slots grey out their pips too.</b> A disabled or stolen trinket is filtered as a whole, pips included.</li>
-          <li><b>A test.</b> A check in <span class="mono">tests/a11y.test.ts</span> that each rarity has a different pip count, so rarity in the rack is never colour alone.</li>
+          <li><b>Two dead rules go.</b> <span class="mono">.trinket.rarity-uncommon</span> and <span class="mono">.trinket.rarity-rare</span> set a border colour the pixel outline hides. The ledge rules take their place, coloured by the <span class="mono">--rar-*</span> tokens, so the colour-blind modes still swap them.</li>
+          <li><b>Badges stay on top.</b> The Borrowed count, the value badge and the copied trinket draw over the bar.</li>
+          <li><b>Greyed-out slots grey out their ledge too.</b> A disabled, stolen or staked trinket is filtered as a whole.</li>
+          <li><b>Every rack slot with a trinket gets one,</b> commons included, in the grey the market uses for common. Empty slots stay plain.</li>
         </ol>
       </div>
       <div class="choice">
@@ -149,35 +150,36 @@ footer.band{border-top:2px solid var(--line);color:var(--muted);font-size:14px}
   </section>
 </main>
 
-<footer class="band"><div class="wrap">Screenshots from the real game (v0.15.3 plus the Eclipse rack fix) at 2×, in the Night Market, with each look added as a stylesheet over the live one. The rack holds Stray Cat and Abacus (common), Paper Lantern and Night Owl (uncommon) and Full Moon (rare). The colour-blind scene turns on the game's red–green mode, then runs the page through a deuteranopia simulation (Machado, Oliveira and Fernandes 2009, full strength). Animations are paused.</div></footer>
+<footer class="band"><div class="wrap">Screenshots from the real game (v0.16.0) at 2×, in the Night Market, with each look added as a stylesheet over the live one. The rack holds Stray Cat and Abacus (common), Paper Lantern and Night Owl (uncommon) and Full Moon (rare). The colour-blind scene turns on the game's red–green mode, then runs the page through a deuteranopia simulation (Machado, Oliveira and Fernandes 2009, full strength). Animations are paused.</div></footer>
 
 <script>
 {
   const SCENES = {
     desk: '1440 × 900, the full stage with 58 px slots. Stray Cat and Abacus are common, Paper Lantern and Night Owl uncommon, Full Moon rare.',
     editions: 'With editions: a Gilt Lucky Red Envelope (rare), an Eclipse Stray Cat (common), a Lacquered Night Owl (uncommon), a Moonlit Full Moon (rare), a Gilt Abacus (common) and an Eclipse Paper Lantern (uncommon). The rim gives way to the edition, so the Gilt rare and the Gilt common look the same.',
+    extras: 'v0.16 puts more in a slot: a Borrowed Stray Cat with 3 nights left (blue outline, count in the bottom-left corner), a Tide Jar with its +3 badge on the bottom edge, a Rubbing Paper (rare) showing the trinket it copies in the top-right corner, a Pawned Lacquered Night Owl (gold outline), a Sealed Bond with its $2 badge, and a Bound Eclipse Full Moon (red outline). Sticker outlines cover the rim; the ledge runs under the badges; the pips take the one free corner.',
     laptop: '1280 × 800: the compact stage, with 46 px slots drawn a quarter larger.',
     phone: '390 px wide and upright: the narrow layout, with 34 px slots.',
     cvd: 'The game\'s red–green mode on, seen with deuteranopia: Stray Cat (common), Paper Lantern (uncommon), Full Moon (rare), a Gilt Lucky Red Envelope (rare) and an Eclipse Night Owl (uncommon). The teal of uncommon turns grey next to the grey of common; only the pip count stays plain.',
     marks: 'With the Rarity marks setting on. Live, its ◆ badge covers the top of the art in a rack slot. With pips the rack drops the badge, since the pips say the same.',
   };
   const OPTS = [
-    { id: 'live', name: 'Live now', tag: 'v0.15.3', say: 'No rarity in the rack. Every slot has the same dark outline.',
+    { id: 'live', name: 'Live now', tag: 'v0.16.0', say: 'No rarity in the rack. Every slot has the same dark outline.',
       facts: [['Shows nothing', 'no']] },
     { id: 'rim', name: 'Rim', tag: 'Option A', say: 'The slot\'s outline wears the rarity colour: grey, teal or gold. This is what the old border rule meant to do.',
-      facts: [['Hidden by editions', 'no'], ['Colour only', 'no'], ['Rare looks Gilt', 'no']] },
-    { id: 'pips', name: 'Pips', tag: 'Option B · recommended', say: 'One, two or three square pips in the bottom-left corner, in the rarity colour.',
+      facts: [['Hidden by editions', 'no'], ['Covered by stickers', 'no'], ['Colour only', 'no'], ['Rare looks Gilt', 'no']] },
+    { id: 'pips', name: 'Pips', tag: 'Option B', say: 'One, two or three square pips in the top-left corner, the one corner v0.16 leaves free, in the rarity colour.',
       facts: [['Works on editions', 'yes'], ['Count, not just colour', 'yes'], ['Small on a phone', 'some']] },
-    { id: 'ledge', name: 'Ledge', tag: 'Option C', say: 'A bar along the bottom of the slot, like a shelf in the rarity colour.',
-      facts: [['Works on editions', 'yes'], ['Colour only', 'no']] },
+    { id: 'ledge', name: 'Ledge', tag: 'Option C · your pick', say: 'A bar along the bottom of the slot, like a shelf in the rarity colour. Badges sit on top of it.',
+      facts: [['Works on editions', 'yes'], ['Works with stickers', 'yes'], ['Colour only', 'no']] },
     { id: 'glow', name: 'Glow', tag: 'Option D', say: 'A pool of rarity light under the trinket. Commons stay unlit; rare is brightest.',
       facts: [['Lost on edition fills', 'no'], ['Colour only', 'no'], ['Faint on a phone', 'some']] },
   ];
   const TABLE = {
     live: [['Nothing shows', 'no'], ['Nothing shows', 'no'], ['Nothing shows', 'no'], ['None', '']],
-    rim: [['Hidden on Eclipse, Gilt and Lacquered: they keep their own rim', 'no'], ['Colour only', 'no'], ['Clear', 'yes'], ['None: it reuses the outline', 'yes']],
-    pips: [['Shows on every edition', 'yes'], ['1, 2 or 3 pips', 'yes'], ['2 px pips: small but there', 'some'], ['A corner, under the art', '']],
-    ledge: [['Shows on every edition', 'yes'], ['Colour only', 'no'], ['Clear', 'yes'], ['A 3 px strip along the bottom', '']],
+    rim: [['Hidden on Eclipse, Gilt and Lacquered, and under sticker outlines', 'no'], ['Colour only', 'no'], ['Clear', 'yes'], ['None: it reuses the outline', 'yes']],
+    pips: [['Shows on every edition and sticker', 'yes'], ['1, 2 or 3 pips', 'yes'], ['2 px pips: small but there', 'some'], ['The top-left corner', '']],
+    ledge: [['Shows on every edition and sticker', 'yes'], ['Colour only; the Rarity marks setting adds ◆', 'no'], ['Clear', 'yes'], ['A 3 px strip along the bottom, under the badges', '']],
     glow: [['Lost on the Gilt, Lacquered and Eclipse fills', 'no'], ['Colour only; commons unlit', 'no'], ['Faint', 'some'], ['Behind the art', 'yes']],
   };
   const KEY = 'rarityrack.pick';
@@ -192,7 +194,7 @@ footer.band{border-top:2px solid var(--line);color:var(--muted);font-size:14px}
   const esc = (s) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;');
 
   function drawRows() {
-    rows.innerHTML = OPTS.map((o) => `<article class="row ${o.id === 'pips' ? 'rec' : ''} ${o.id === pick ? 'picked' : ''}">
+    rows.innerHTML = OPTS.map((o) => `<article class="row ${o.id === 'ledge' ? 'rec' : ''} ${o.id === pick ? 'picked' : ''}">
       <div class="say">
         <span class="tag">${esc(o.tag)}</span>
         <h3>${esc(o.name)}</h3>
@@ -222,7 +224,7 @@ footer.band{border-top:2px solid var(--line);color:var(--muted);font-size:14px}
 
   const TEXT = {
     rim: 'Rim: the slot outline in the rarity colour',
-    pips: 'Pips: one, two or three pips in the bottom-left corner',
+    pips: 'Pips: one, two or three pips in the top-left corner',
     ledge: 'Ledge: a rarity-coloured bar along the bottom of the slot',
     glow: 'Glow: rarity light under the trinket',
   };
@@ -235,7 +237,7 @@ footer.band{border-top:2px solid var(--line);color:var(--muted);font-size:14px}
   }
 
   function drawTable() {
-    document.getElementById('tbody').innerHTML = OPTS.map((o) => `<tr class="${o.id === 'pips' ? 'rec' : ''}"><th scope="row">${esc(o.name)}</th>${TABLE[o.id].map(([t, c]) => `<td class="${c}">${esc(t)}</td>`).join('')}</tr>`).join('');
+    document.getElementById('tbody').innerHTML = OPTS.map((o) => `<tr class="${o.id === 'ledge' ? 'rec' : ''}"><th scope="row">${esc(o.name)}</th>${TABLE[o.id].map(([t, c]) => `<td class="${c}">${esc(t)}</td>`).join('')}</tr>`).join('');
   }
 
   document.querySelector('header .seg').addEventListener('click', (e) => {
