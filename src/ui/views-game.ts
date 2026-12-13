@@ -185,8 +185,8 @@ export function projectionHtml(r: RunState, res?: { chips: number; mult: number;
     </div>${total}</div>`;
 }
 
-/** The compact stage has no room for a total beside the plates, so what the Loom would score is written on the scale,
- *  above what is owed: "+N", green once it pays the round. Empty until a line is complete, and a grey "+0" while the
+/** The compact stage has no room for a total beside the plates, so what the Loom would score is written in the debt
+ *  box, on the score's own line between the score and what is owed ("0 +6,785 / 25,000"), green once it pays the round. Empty until a line is complete, and a grey "+0" while the
  *  complete lines make no pattern; a Tally rolls its total here, and it stays on show a moment after. */
 export function scaleGainHtml(r: RunState, res?: { total: number; lines: unknown[]; read: number }, previewing = false): string {
   const live = r.phase === 'play' && !S.ui.animating;
@@ -235,7 +235,7 @@ function leftPanel(r: RunState): string {
     <div class="ledger" title="Pay the round's debt before your Tallies run out. The scale levels as you pay.">
       ${(() => { const sc = scaleHtml(f, r.score >= r.target, r.score >= r.target * SCALE_BREAK); return sc ? `<span class="ledger-scale">${sc}</span>` : `<span class="ledger-moon">${moonPhaseSvg(f, { size: 54, mood: moonMood(r) })}</span>`; })()}
       <div class="ledger-nums" style="--len:${fmt(Math.max(r.score, line ?? r.target)).length * 2 + 3}"><label ${line != null ? 'class="wg-line-lbl" title="The debt is paid. Over the Line: reach Glim’s line, or stop"' : ''}>${line != null ? 'Glim’s line' : 'Owed this round'}</label>
-        <div class="ledger-line"><b id="score" class="score">${fmt(r.score)}</b><span class="of">/</span><b class="target ${line != null ? 'wg-line' : ''}">${fmt(line ?? r.target)}</b></div>${scaleGainHtml(r, proj)}</div>
+        <div class="ledger-line"><b id="score" class="score">${fmt(r.score)}</b>${scaleGainHtml(r, proj)}<span class="of">/</span><b class="target ${line != null ? 'wg-line' : ''}">${fmt(line ?? r.target)}</b></div></div>
     </div>
     ${projectionHtml(r, proj)}
     <div class="counters ledger-rows">
