@@ -68,7 +68,8 @@ const TARGET_MULT: Record<string, number> = {
   // Left at full debt: the Thief (0.86×, 96.3% paid), the Miser (the debt's own growth: 96.6%) and the Tide (hand size −1
   // with the wash: 0.91×, 96.7% paid; the wash alone helped, 1.11× and 98.0%).
   toll_keeper: 1.1, // the rising toll costs gold more than score (0.97×, 97.6% paid at full debt): asks for 10% more, 96.2%
-  masked_guest: 0.9, // false faces: a bot that trusts them scores 0.80×, 95.4% paid
+  masked_guest: 0.65, // two impostors and false faces: 0.55× score, 95.1% paid (false faces alone: 0.80× at 0.9)
+  ferryman: 0.6, // the fare (highest tile lifted each Tally): 0.46× score, 95.4% paid (the old $2 Burn toll barely bit)
   // Build counters: tuned from deaths in docs/balance-report.md (the probe's starting bag has no build).
   ink_thief: 0.7, // only for a bag with special tiles: 0.59× score in those rounds, 95.8% paid
   sleeper: 0.75,
