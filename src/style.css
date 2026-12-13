@@ -2164,13 +2164,15 @@ html.staged .lesson p { font-size: 0.82rem; }
 html.stage-small .training > .sub { font-size: 0.85rem; }
 
 /* ---------- End of a run on the stage: the summary fits one screen; chart, stats and bag open in "Run details" ---------- */
-.end-details-btn { display: none; }
+.end-details-btn, .st-foot { display: none; }
+/* "Run details" sits at the foot of the statement card, bottom right, using the room left beside a taller Collector card. */
+html.staged .stmt { display: flex; flex-direction: column; }
+html.staged .stmt .st-foot { display: flex; justify-content: flex-end; margin-top: auto; padding-top: 10px; }
 html.staged .end-details { display: none; }
 html.staged .end-details-btn { display: inline-flex; }
 html.staged .screen.end { overflow: hidden; padding: 10px 16px; }
 html.staged .screen.end .sheet { margin: 0; padding: 16px 22px; max-height: 100%; overflow: hidden; }
 html.staged .screen.end .title-actions { margin: 10px 0 0; }
-html.staged .screen.end.won .moon-art { width: 120px; height: 120px; }
 html.staged .lost-hero { grid-template-columns: 96px minmax(0, 1fr); gap: 14px; }
 html.staged .lost-hero .lost-moon { width: 96px; height: 96px; }
 html.staged .lost-bubble { height: auto; min-height: 72px; padding: 8px 16px; }
@@ -2190,7 +2192,6 @@ html.stage-small .screen.end.lost-v2 h1 { font-size: 1.8rem; }
 html.stage-small .lost-hero .lost-moon { width: 76px; height: 76px; }
 html.stage-small .lost-hero { grid-template-columns: 76px minmax(0, 1fr); }
 html.stage-small .lost-bubble p { font-size: 1rem; }
-html.stage-small .screen.end.won .moon-art { width: 90px; height: 90px; }
 .run-details-sheet { max-width: 900px; }
 /* Training's Quick Reference: inline on a scrolling page, a window on the stage. */
 .quick-ref-btn { display: none; }
