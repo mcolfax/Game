@@ -11,6 +11,7 @@
     "sim": "tsx scripts/sim.ts",
     "balance": "tsx scripts/balance.ts",
     "build:single": "npm run build && node scripts/single-file.mjs",
+    "hosted": "node scripts/hosted-build.mjs",
     "size": "vite build --logLevel warn && node scripts/bundle-size.mjs",
     "desktop": "tauri dev",
     "desktop:build": "tauri build",
