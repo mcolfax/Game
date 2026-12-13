@@ -1,3 +1,5 @@
+import { STICKER_INFO, stickerLine } from '../game/stickers';
+import type { Sticker } from '../game/types';
 import { tileClass } from './pixel-tiles';
 import { artImg, artIcon, collectorPic } from './art';
 import { wagerInfoHtml } from './wager';
@@ -6,19 +8,31 @@ import { handFace } from '../game/run';
 import { CHALLENGE_BY_ID } from '../game/challenges';
 // Shared HTML building blocks: tiles, spirit/trinket cards and tooltip content.
 import type { Edition, Enh, RunState, Seal, Tile, TrinketInst } from '../game/types';
-import { TRINKET_BY_ID } from '../game/trinkets';
+import { TRINKET_BY_ID, copyTarget } from '../game/trinkets';
 import { SPIRIT_BY_ID, type SpiritDef } from '../game/spirits';
 import { EDITIONS } from '../game/editions';
 import { SEALS } from '../game/seals';
 import { FORTUNE_BY_ID, type FortuneDef } from '../game/fortunes';
 import { CHARTER_BY_ID, type CharterDef } from '../game/charters';
 import { TAG_BY_ID, type TagDef } from '../game/tags';
+import { S } from './store';
+
+/** Win sticker: the highest Debt you have won a run holding this trinket or Spirit Tile (Satchels carry the same ☾). */
+export function winSticker(kind: 'trinkets' | 'spirits', id: string): string {
+  const won = S.profile?.itemWins?.[kind]?.[id] ?? 0;
+  const pawned = kind === 'trinkets' ? S.profile?.itemWins?.pawned?.[id] ?? 0 : 0;
+  return (won ? `<span class="sticker inline d${won}" title="Won a run holding it, up to Debt ${won}">☾︎ ${won}</span>` : '')
+    + (pawned ? `<span class="sticker inline pawn-won" title="Won a run while it was Pawned, up to Debt ${pawned}">Pawned ☾︎ ${pawned}</span>` : '');
+}
 
 export const ENH_INFO: Record<Enh, { label: string; desc: string }> = {
   none: { label: '', desc: '' },
   gilded: { label: 'Gilded', desc: 'Earns $1 when it scores (once per Tally).' },
   inked: { label: 'Inked', desc: '+20 Chips each time it scores.' },
   ember: { label: 'Ember', desc: '+4 Mult each time it scores.' },
+  lucky: { label: 'Lucky', desc: 'Each time it scores: 1 in 5 for +20 Mult, and 1 in 15 for $8.' },
+  iron: { label: 'Iron', desc: '×1.5 Mult while it stays in your hand when you Tally.' },
+  rooted: { label: 'Rooted', desc: 'Stays on the Loom after a Tally until the round ends. +10 Chips when it scores, and +10 more for each Tally it has stayed.' },
   glass: { label: 'Glass', desc: '×1.5 Mult each time it scores. 1 in 4 chance to shatter after the Tally.' },
 };
 
@@ -135,7 +149,7 @@ export function editionTag(e: Edition): string {
 
 export function spiritInfoHtml(d: SpiritDef, level: number, edition: Edition, n = 0): string {
   return `<div class="info spirit-info">
-    <div class="info-head"><div><b>${d.name}</b><small>${d.rarity} spirit · Lv ${level}</small></div></div>
+    <div class="info-head"><div><b>${d.name}</b>${winSticker('spirits', d.id)}<small>${d.rarity} spirit · Lv ${level}</small></div></div>
     <div class="tags"><span class="tag">${d.trigger}</span><span class="tag imp">${d.impact}</span>${editionTag(edition)}</div>
     <p>${d.desc(level, n)}</p>
     ${edition !== 'base' ? `<p class="ed-line">${EDITIONS[edition].name}: ${EDITIONS[edition].tileDesc}</p>` : ''}
@@ -151,14 +165,15 @@ export function spiritTileInfo(t: Tile): string {
   return t.seal ? html.replace(/<\/div>\s*$/, `${sealLine(t)}</div>`) : html;
 }
 
-export function trinketInfoHtml(t: { id: string; edition: Edition; n?: number }, run: RunState | null): string {
+export function trinketInfoHtml(t: { id: string; edition: Edition; n?: number; uid?: number; sticker?: Sticker; left?: number }, run: RunState | null): string {
   const d = TRINKET_BY_ID[t.id];
-  const desc = d.liveDesc && run ? d.liveDesc({ uid: 0, id: t.id, n: t.n ?? 0, edition: t.edition }, run) : d.desc;
+  const desc = d.liveDesc && run ? d.liveDesc({ uid: t.uid ?? 0, id: t.id, n: t.n ?? 0, edition: t.edition }, run) : d.desc;
   return `<div class="info">
-    <div class="info-head"><div><b>${d.name}</b><small>${d.rarity} trinket</small></div></div>
+    <div class="info-head"><div><b>${d.name}</b>${winSticker('trinkets', t.id)}<small>${d.rarity} trinket</small></div></div>
     ${t.edition !== 'base' ? `<div class="tags">${editionTag(t.edition)}</div>` : ''}
     <p>${desc}</p>
     ${t.edition !== 'base' ? `<p class="ed-line">${EDITIONS[t.edition].name}: ${EDITIONS[t.edition].trinketDesc}</p>` : ''}
+    ${t.sticker ? `<p class="stk-line stk-${t.sticker}"><b>${stickerLine(t)}</b> ${STICKER_INFO[t.sticker].desc}</p>` : ''}
   </div>`;
 }
 
@@ -212,12 +227,28 @@ export function tipContent(key: string, run: RunState | null): string | null {
   return null;
 }
 
+/** On the rack: an engine's live value (each character its own cell, for the split-flap; see rack-fx.ts) and, on a
+ *  Rubbing Paper, a faint rubbing of what it copies. */
+function rackExtras(t: TrinketInst): string {
+  const run = S.run;
+  if (!run) return '';
+  const d = TRINKET_BY_ID[t.id];
+  let out = '';
+  const v = d.badge?.(t, run);
+  if (v) out += `<span class="tval" data-uid="${t.uid}" data-v="${esc(v)}">${[...v].map((c) => `<i>${esc(c)}</i>`).join('')}</span>`;
+  if (d.copies) {
+    const src = copyTarget(run.trinkets, t.uid);
+    if (src) out += `<span class="rub" data-uid="${t.uid}" data-src="${src.uid}">${artIcon('trinket', src.id, g(TRINKET_BY_ID[src.id].glyph))}</span>`;
+  }
+  return out;
+}
+
 export function trinketSlotHtml(t: TrinketInst, opts: { disabled?: boolean; open?: boolean; body: string }): string {
   const d = TRINKET_BY_ID[t.id];
   // Same details box as a Spirit's or a market ware's (.ware-pop: arrow notch, kept on screen by popfit.ts).
   // Closed, hovering shows the plain tooltip instead.
-  return `<div class="trinket rarity-${d.rarity} ed-${t.edition} ${opts.disabled ? 'disabled' : ''} ${opts.open ? 'open' : ''}" data-trinket="${t.uid}" data-act="trinket" data-uid="${t.uid}" ${opts.open ? '' : `data-tip="trinket:${t.uid}"`}>
-    <span class="tg">${artIcon('trinket', d.id, g(d.glyph))}</span>
+  return `<div class="trinket rarity-${d.rarity} ed-${t.edition} ${t.sticker ? `stk-${t.sticker}` : ''} ${opts.disabled ? 'disabled' : ''} ${opts.open ? 'open' : ''}" data-trinket="${t.uid}" data-act="trinket" data-uid="${t.uid}" ${opts.open ? '' : `data-tip="trinket:${t.uid}"`}>
+    <span class="tg">${artIcon('trinket', d.id, g(d.glyph))}</span>${rackExtras(t)}${t.sticker === 'borrowed' ? `<span class="stk-n" title="${stickerLine(t)}">${t.left}</span>` : ''}
     ${opts.open ? `<div class="ware-pop tr-pop">${opts.body}</div>` : ''}
   </div>`;
 }

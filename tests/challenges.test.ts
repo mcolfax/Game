@@ -200,7 +200,7 @@ describe('On the Hook', () => {
     r.wagersOff = true;
     return r;
   };
-  const tally = (total: number): ScoreResult => ({ events: [], chips: total, mult: 1, total, gold: 0, lines: [], shattered: [], read: 0 });
+  const tally = (total: number): ScoreResult => ({ events: [], chips: total, mult: 1, total, gold: 0, lines: [], shattered: [], read: 0, loom: [] });
 
   it("starts with Glim's Book and brings Glim every Night from Night 2, whatever Settings say", () => {
     for (let i = 0; i < 30; i++) {

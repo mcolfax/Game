@@ -10,8 +10,9 @@ import { boardAvailable, boardConnecting, boardSource, boardPlayer, NAME_MAX } f
 import { seedHintHtml } from './seed-share';
 import { runShareCode } from '../game/share';
 import { BOSS_BY_ID as BOSSES_BY_ID } from '../game/bosses';
-import { SPIRITS } from '../game/spirits';
-import { TRINKETS } from '../game/trinkets';
+import { SPIRITS, SPIRIT_BY_ID } from '../game/spirits';
+import { RECIPES } from '../game/evolutions';
+import { TRINKETS, TRINKET_BY_ID } from '../game/trinkets';
 import { BOSSES, BOSS_TIPS } from '../game/bosses';
 import { FORTUNES } from '../game/fortunes';
 import { SEALS, SEAL_IDS } from '../game/seals';
@@ -19,6 +20,7 @@ import { EDITIONS } from '../game/editions';
 import { HOUR_NAMES, RECKONING_NAMES, NIGHTS } from '../game/run';
 import { ledgerStatus } from '../game/ledger';
 import { dailyKey, prevDailyKey, nextDailyAt, type DailyResult } from '../game/daily';
+import { weekKey, prevWeekKey, nextWeekAt } from '../game/weekly';
 import { ACHIEVEMENTS } from '../game/achievements';
 import { fmt } from '../game/scoring';
 import { loadRun, type Profile } from '../game/profile';
@@ -107,6 +109,7 @@ export function menuView(): string {
     saved ? dawnItem(i++, 'continue', 'continue', 'Continue', saved.reckoning ? `The Reckoning · ${RECKONING_NAMES[saved.hour]}` : `Night ${saved.night} · ${HOUR_NAMES[saved.hour]}`, { primary: true }) : '',
     dawnItem(i++, 'setup', 'new', 'New Run', 'satchel & Debt', { primary: !saved }),
     dawnItem(i++, 'daily', 'daily', 'Daily Moon', dailyNote(p)),
+    dawnItem(i++, 'weekly', 'weekly', 'Endless Week', weeklyNote(p)),
     dawnItem(i++, 'challenges', chOpen ? 'challengesOpen' : 'challengesLocked', 'Challenges', chOpen ? `${p.challengesWon.length}/${CHALLENGES.length} won` : `reach Night ${CHALLENGE_UNLOCK_NIGHT} to unlock`, { disabled: !chOpen }),
     dawnItem(i++, 'training', 'training', 'Training', lessonsLeft > 0 ? `${lessonsLeft} lesson${lessonsLeft > 1 ? 's' : ''} to go` : 'all lessons complete ✓'),
     dawnItem(i++, 'collection', 'collection', 'Collection', `${unlocked}/${UNLOCKS.length} unlocked`),
@@ -238,7 +241,7 @@ export function quickRefHtml(): string {
             <li>Pattern Chips & Mult added</li>
             <li>Each tile: number, enhancement, edition, its ability, nearby spirits, trinkets</li>
             <li>Spirits held in hand</li><li>Spirits on the Loom</li><li>Trinkets, left to right</li></ol></div>
-          <div><h4>Enhancements</h4><ul class="small">${(['gilded', 'inked', 'ember', 'glass'] as const).map((e) => `<li><b>${ENH_INFO[e].label}</b> — ${ENH_INFO[e].desc}</li>`).join('')}</ul></div>
+          <div><h4>Enhancements</h4><ul class="small">${(['gilded', 'inked', 'ember', 'glass', 'lucky', 'iron', 'rooted'] as const).map((e) => `<li><b>${ENH_INFO[e].label}</b> — ${ENH_INFO[e].desc}</li>`).join('')}</ul></div>
           <div><h4>Editions</h4><ul class="small">${(['gilt', 'lacquer', 'moonlit', 'eclipse'] as Edition[]).map((e) => `<li><b>${EDITIONS[e].name}</b> — tile: ${EDITIONS[e].tileDesc} trinket: ${EDITIONS[e].trinketDesc}</li>`).join('')}</ul></div>
           <div><h4>Economy</h4><ul class="small"><li>Rounds pay $3 / $4 / $6</li><li>+$1 per unused Tally</li><li>Interest: $1 per $5 held, max $5</li><li>Tithe due after every Collector</li></ul></div>
         </div>
@@ -284,8 +287,19 @@ function pager(page: number, pages: number): string {
   </nav>`;
 }
 
+/** A Collection card's second line, with its win sticker once it has one. */
+const wonSub = (label: string, won = 0) => (won ? `${label} · ☾︎ ${won}` : label);
+
 const mysteryDetail = (label: string, hint = 'Not yet found. Come across it in a run to add it here.') =>
   `<div class="info mystery-info"><div class="info-head"><span class="info-glyph">?</span><div><b>???</b><small>${label}</small></div></div><p>${hint}</p></div>`;
+
+/** Records: the five biggest Tallies, each with a button that prints its card (ui/tally-card.ts). */
+function topTalliesHtml(p: Profile): string {
+  const list = p.topTallies ?? [];
+  if (!list.length) return '';
+  const rows = list.map((t, i) => `<tr><td>${i + 1}</td><td class="num">${fmt(t.total)}</td><td>Night ${t.night}</td><td>${t.daily ? 'Daily Moon' : t.weekly ? 'Endless Week' : `Debt ${t.debt}`}</td><td>${t.date}</td><td><button class="btn bt-card-btn" data-act="tally-card" data-i="${i}">Print card</button></td></tr>`).join('');
+  return `<section class="top-tallies"><h3>Biggest Tallies</h3><div class="tt-wrap"><table class="rec-table"><tr><th>#</th><th>Tally</th><th>When</th><th>Run</th><th>Date</th><th></th></tr>${rows}</table></div></section>`;
+}
 
 function collectionEntries(tab: CollectionTab, p: Profile): BinderEntry[] {
   const demoTile = (cls: string, seal = '') => `<div class="tile suit-moon ${cls}"><span class="rank">5</span><span class="glyph">${suitInked('moon')}</span>${seal ? sealMark(seal as Seal) : ''}</div>`;
@@ -294,14 +308,22 @@ function collectionEntries(tab: CollectionTab, p: Profile): BinderEntry[] {
       const label = `${rar[0].toUpperCase()}${rar.slice(1)} Spirit Tile`;
       if (!isUnlocked(p, 'spirit', s.id)) { const u = unlockFor('spirit', s.id)!; return { key: s.id, icon: '⊘', name: 'Locked', sub: label, cls: 'locked', detail: () => lockedCard(u, p) }; }
       if (!p.seen.spirits.includes(s.id)) return { key: s.id, icon: artIcon('spirit', s.id, '?'), name: '???', sub: rar, cls: 'mystery', detail: () => mysteryDetail(label) };
-      return { key: s.id, icon: artIcon('spirit', s.id, g(s.glyph)), name: s.name, sub: rar, cls: `rar-${rar}`, detail: () => `<div class="lv-toggle">Level: ${[1, 2, 3].map((l) => `<button class="mini ${l === S.ui.collectionLevel ? 'on' : ''}" data-act="col-level" data-lv="${l}">Lv ${l}</button>`).join('')}</div>${spiritInfoHtml(s, S.ui.collectionLevel, 'base')}` };
+      return { key: s.id, icon: artIcon('spirit', s.id, g(s.glyph)), name: s.name, sub: wonSub(rar, p.itemWins.spirits[s.id]), cls: `rar-${rar}`, detail: () => `<div class="lv-toggle">Level: ${[1, 2, 3].map((l) => `<button class="mini ${l === S.ui.collectionLevel ? 'on' : ''}" data-act="col-level" data-lv="${l}">Lv ${l}</button>`).join('')}</div>${spiritInfoHtml(s, S.ui.collectionLevel, 'base')}` };
+    })).concat(RECIPES.map((r): BinderEntry => {
+      // Evolutions sit after the legendaries: found, a silhouette with a clue (both halves owned), or unknown.
+      const d = SPIRIT_BY_ID[r.into];
+      const halves = `${SPIRIT_BY_ID[r.spirit].name} (level 3) + ${TRINKET_BY_ID[r.trinket].name}, held at dawn`;
+      if (p.seen.evolutions.includes(r.into)) return { key: r.into, icon: artIcon('spirit', r.into, g(d.glyph)), name: d.name, sub: 'Evolution', cls: 'rar-evolved', detail: () => `${spiritInfoHtml(d, 3, 'base')}<p class="evo-recipe">${halves}</p>` };
+      if (p.seen.owned.includes(r.spirit) && p.seen.owned.includes(r.trinket)) return { key: r.into, icon: artIcon('spirit', r.into, '?'), name: '???', sub: 'Evolution', cls: 'mystery evo-shadow', detail: () => mysteryDetail('Evolution', `You have owned both halves of this one: ${r.hint}. Hold both at dawn, with the Spirit at level 3.`) };
+      return { key: r.into, icon: '?', name: '???', sub: 'Evolution', cls: 'mystery', detail: () => mysteryDetail('Evolution', 'A level 3 Spirit Tile and the right trinket, both held at dawn, fuse into this. Own both halves to see a clue.') };
     }));
   }
   if (tab === 'trinkets') {
     return TRINKETS.map((t): BinderEntry => {
       if (!isUnlocked(p, 'trinket', t.id)) { const u = unlockFor('trinket', t.id)!; return { key: t.id, icon: '⊘', name: 'Locked', sub: 'Trinket', cls: 'locked', detail: () => lockedCard(u, p) }; }
       if (!p.seen.trinkets.includes(t.id)) return { key: t.id, icon: artIcon('trinket', t.id, '?'), name: '???', sub: 'Trinket', cls: 'mystery', detail: () => mysteryDetail('Trinket') };
-      return { key: t.id, icon: artIcon('trinket', t.id, g(t.glyph)), name: t.name, sub: 'Trinket', cls: '', detail: () => trinketInfoHtml({ id: t.id, edition: 'base' }, null) };
+      const pw = p.itemWins.pawned?.[t.id];
+      return { key: t.id, icon: artIcon('trinket', t.id, g(t.glyph)), name: t.name, sub: wonSub('Trinket', p.itemWins.trinkets[t.id]) + (pw ? ' · pawned' : ''), cls: pw ? 'pawn-won' : '', detail: () => trinketInfoHtml({ id: t.id, edition: 'base' }, null) };
     });
   }
   if (tab === 'collectors') {
@@ -325,7 +347,7 @@ function collectionEntries(tab: CollectionTab, p: Profile): BinderEntry[] {
     const eds = (['gilt', 'lacquer', 'moonlit', 'eclipse'] as Edition[]).map((e): BinderEntry => p.seen.editions.includes(e)
       ? { key: `ed-${e}`, icon: demoTile(`mini-tile ed-${e}`), name: EDITIONS[e].name, sub: 'Edition', cls: '', detail: () => `<div class="info"><div class="variant-demo">${demoTile(`ed-${e}`)}</div><b>${EDITIONS[e].name}</b><small class="kind">Edition</small><p>On a tile: ${EDITIONS[e].tileDesc}</p><p>On a trinket: ${EDITIONS[e].trinketDesc}</p></div>` }
       : { key: `ed-${e}`, icon: '?', name: '???', sub: 'Edition', cls: 'mystery', detail: () => mysteryDetail('Edition') });
-    const enhs = (['gilded', 'inked', 'ember', 'glass'] as const).map((e): BinderEntry => p.seen.enhancements.includes(e)
+    const enhs = (['gilded', 'inked', 'ember', 'glass', 'lucky', 'iron', 'rooted'] as const).map((e): BinderEntry => p.seen.enhancements.includes(e)
       ? { key: `enh-${e}`, icon: demoTile(`mini-tile enh-${e}`), name: ENH_INFO[e].label, sub: 'Enhancement', cls: '', detail: () => `<div class="info"><div class="variant-demo">${demoTile(`enh-${e}`)}</div><b>${ENH_INFO[e].label}</b><small class="kind">Enhancement</small><p>${ENH_INFO[e].desc}</p></div>` }
       : { key: `enh-${e}`, icon: '?', name: '???', sub: 'Enhancement', cls: 'mystery', detail: () => mysteryDetail('Enhancement') });
     return [...eds, ...enhs];
@@ -343,7 +365,7 @@ export function collectionView(): string {
   const tab = S.ui.collectionTab;
   const unlockedCount = UNLOCKS.filter((u) => p.unlocks.includes(unlockKey(u))).length;
   const achCount = ACHIEVEMENTS.filter((a) => (p.achievements ?? []).includes(a.id)).length;
-  const tabs: [CollectionTab, string][] = [['unlocks', `Unlocks ${unlockedCount}/${UNLOCKS.length}`], ['achievements', `Achievements ${achCount}/${ACHIEVEMENTS.length}`], ['spirits', `Spirit Tiles ${p.seen.spirits.length}/${SPIRITS.length}`], ['trinkets', `Trinkets ${p.seen.trinkets.length}/${TRINKETS.length}`], ['collectors', `Collectors ${p.seen.bosses.length}/${BOSSES.length}`], ['fortunes', `Fortunes & Seals ${p.seen.fortunes.filter((id) => FORTUNES.some((f) => f.id === id)).length + p.seen.seals.length}/${FORTUNES.length + SEAL_IDS.length}`], ['variants', `Editions & Enhancements ${p.seen.editions.length + p.seen.enhancements.length}/8`], ['satchels', `Satchels ${SATCHELS.filter((s) => isUnlocked(p, 'satchel', s.id)).length}/${SATCHELS.length}`]];
+  const tabs: [CollectionTab, string][] = [['unlocks', `Unlocks ${unlockedCount}/${UNLOCKS.length}`], ['achievements', `Achievements ${achCount}/${ACHIEVEMENTS.length}`], ['spirits', `Spirit Tiles ${p.seen.spirits.length}/${SPIRITS.length}`], ['trinkets', `Trinkets ${p.seen.trinkets.length}/${TRINKETS.length}`], ['collectors', `Collectors ${p.seen.bosses.length}/${BOSSES.length}`], ['fortunes', `Fortunes & Seals ${p.seen.fortunes.filter((id) => FORTUNES.some((f) => f.id === id)).length + p.seen.seals.length}/${FORTUNES.length + SEAL_IDS.length}`], ['variants', `Editions & Enhancements ${p.seen.editions.length + p.seen.enhancements.length}/11`], ['satchels', `Satchels ${SATCHELS.filter((s) => isUnlocked(p, 'satchel', s.id)).length}/${SATCHELS.length}`]];
   let body = '';
   if (tab === 'achievements' || tab === 'unlocks') {
     // Lists: one page of rows at a time.
@@ -414,6 +436,57 @@ function dailyNote(p: Profile): string {
   return best ? `${prettyDay(key)} · best ${dailyReach(best)} · ${best.attempts} ${best.attempts === 1 ? 'try' : 'tries'}` : `${prettyDay(key)} · same seed for all · new at ${nextDailyTime()}`;
 }
 
+/** The Endless Week's line on the title screen: your best Tally this week, or when the week turns over. */
+function weeklyNote(p: Profile): string {
+  const best = p.weekly?.[weekKey()];
+  if (best) return `best Tally ${fmt(best.bestTally)} · ${best.attempts} ${best.attempts === 1 ? 'try' : 'tries'}`;
+  const days = Math.max(1, Math.ceil((nextWeekAt() - Date.now()) / 864e5));
+  return `biggest Tally wins · ${days} ${days === 1 ? 'day' : 'days'} left`;
+}
+
+/** "Dec 7 – 13": a week, by its Monday. */
+export function prettyWeek(key: string): string {
+  const [y, m, d] = key.split('-').map(Number);
+  const a = new Date(y, m - 1, d), b = new Date(y, m - 1, d + 6);
+  const mon = (x: Date) => x.toLocaleDateString(undefined, { month: 'short' });
+  return mon(a) === mon(b) ? `${mon(a)} ${a.getDate()} – ${b.getDate()}` : `${prettyDay(key)} – ${mon(b)} ${b.getDate()}`;
+}
+
+/** How far an Endless Week run got: "Night 6", or "Endless · Night 11". */
+export const weekReach = (night: number) => (night > NIGHTS ? `Endless · N${night}` : `Night&nbsp;${night}`);
+
+/** Records › Leaderboards: the Daily Moon or the Endless Week. */
+function boardKindPick(): string {
+  const k = S.ui.boardKind;
+  return `<nav class="board-kind" aria-label="Which leaderboard">
+    <button class="mini ${k === 'daily' ? 'on' : ''}" data-act="board-kind" data-kind="daily" aria-pressed="${k === 'daily'}">Daily Moon</button>
+    <button class="mini ${k === 'weekly' ? 'on' : ''}" data-act="board-kind" data-kind="weekly" aria-pressed="${k === 'weekly'}">Endless Week</button>
+  </nav>`;
+}
+
+/** The shared Endless Week board for S.ui.wboardWeek: top 10, plus your own row if you are further down. */
+export function weekBoardHtml(weeks = false): string {
+  if (!boardAvailable()) return '';
+  const b = S.ui.wboard;
+  const now = weekKey();
+  const week = S.ui.wboardWeek || now;
+  const isNow = week === now;
+  const count = Array.isArray(b) && S.ui.wboardTotal ? ` · ${S.ui.wboardTotal} ${S.ui.wboardTotal === 1 ? 'player' : 'players'}` : '';
+  const pick = weeks ? `<span class="board-days">
+      <button class="mini ${isNow ? 'on' : ''}" data-act="wboard-week" data-week="now" aria-pressed="${isNow}">This week</button>
+      <button class="mini ${week === prevWeekKey(now) ? 'on' : ''}" data-act="wboard-week" data-week="prev" aria-pressed="${week === prevWeekKey(now)}">Last week</button>
+    </span>` : '';
+  const head = `<h3 class="board-head">Endless Week · ${prettyWeek(week)}${count} ${pick}<button class="mini" data-act="board-refresh">Refresh</button></h3>`;
+  if (!b || b === 'loading') return `${head}<p class="muted">Loading…</p>`;
+  if (b === 'error') return `${head}<p class="muted">Couldn't reach the leaderboard right now. Your result is kept and sent when it can be.</p>`;
+  if (!b.length) return `${head}<p class="muted">${isNow ? 'No one has posted a Tally this week yet. One seed all week: win the eight nights, keep weaving, and your biggest Tally goes here.' : 'No one played that week.'}</p>`;
+  const row = (r: (typeof b)[number], i: number) => `<tr class="${r.you ? 'you' : ''}"><td>${r.rank ?? i + 1}</td><td>${escHtml(r.name)}${r.you && boardSource() === 'remote' ? ' <small class="muted">(you)</small>' : ''}</td><td class="num">${fmt(r.bestTally)}</td><td>${weekReach(r.night)}</td><td>${r.attempts}</td></tr>`;
+  const top = b.slice(0, 10).map(row);
+  const mine = b.findIndex((r) => r.you);
+  if (mine >= 10) top.push(row(b[mine], mine));
+  return `${head}<div class="table-scroll"><table class="history lb-table"><thead><tr><th>#</th><th>Player</th><th>Best Tally</th><th>Reached</th><th>Tries</th></tr></thead><tbody>${top.join('')}</tbody></table></div>`;
+}
+
 export function recordsView(): string {
   const p = S.profile;
   const tab = S.ui.recordsTab;
@@ -427,7 +500,7 @@ export function recordsView(): string {
   };
   let body = '';
   if (tab === 'leaderboard') {
-    body = boardAvailable() ? `${boardHtml(true)}${boardMeHtml()}`
+    body = boardAvailable() ? `${boardKindPick()}${S.ui.boardKind === 'weekly' ? weekBoardHtml(true) : boardHtml(true)}${boardMeHtml()}`
       : boardConnecting() ? '<p class="muted">Connecting to the leaderboard…</p>'
       : '<p class="muted">The leaderboard is not available in this copy of the game. Your own Daily Moons are under Your Daily Moons.</p>';
   } else if (tab === 'daily') {
@@ -446,6 +519,7 @@ export function recordsView(): string {
         <div><label>Highest Debt won</label><b>${p.maxDebtWon || '—'}</b></div><div><label>Lessons</label><b>${p.lessonsDone.length}/${LESSONS.length}</b></div>
         <div><label>Achievements</label><b>${(p.achievements ?? []).length}/${ACHIEVEMENTS.length}</b></div>
       </div>
+      ${topTalliesHtml(p)}
       <section class="rec-ledger"><h3>The Moon's ledger</h3>${S.profile.reckoningWon ? '<div class="stamp-paid">PAID IN FULL</div>' : ''}${ledgerHtml()}<p class="muted">${ledgerNote()}</p></section>
       ${isPlaytestOwner() ? '<p><button class="btn" data-act="inbox">Playtest inbox</button></p>' : ''}
       <div class="danger">${S.ui.confirmReset
@@ -454,7 +528,7 @@ export function recordsView(): string {
            <button class="btn" data-act="reset-profile-no">Cancel</button>`
         : '<button class="btn" data-act="reset-profile">Reset all progress…</button>'}</div>`;
   }
-  const tabs: [RecordsTab, string][] = [['overview', 'Overview'], ['leaderboard', 'Daily leaderboard'], ['daily', 'Your Daily Moons'], ['runs', 'Recent runs']];
+  const tabs: [RecordsTab, string][] = [['overview', 'Overview'], ['leaderboard', 'Leaderboards'], ['daily', 'Your Daily Moons'], ['runs', 'Recent runs']];
   return `<div class="screen menu-screen records-screen">
     ${backBar('Records')}
     <nav class="tabs">${tabs.map(([id, label]) => `<button class="tab ${tab === id ? 'on' : ''}" data-act="rec-tab" data-id="${id}">${label}</button>`).join('')}</nav>
@@ -508,7 +582,7 @@ function boardMeHtml(): string {
   return `<div class="board-me">
     ${me.post
       ? `<span>You appear as <b>${escHtml(me.name)}</b>.</span> <button class="btn mini-btn" data-act="board-name">Change name</button> <button class="btn mini-btn" data-act="board-post" data-on="0">Stop posting my results</button>`
-      : '<span>Your Daily Moon results are not posted to the leaderboard.</span> <button class="btn mini-btn" data-act="board-post" data-on="1">Post my results</button>'}
+      : '<span>Your Daily Moon and Endless Week results are not posted to the leaderboards.</span> <button class="btn mini-btn" data-act="board-post" data-on="1">Post my results</button>'}
   </div>`;
 }
 

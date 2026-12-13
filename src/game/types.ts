@@ -1,8 +1,9 @@
+import type { LoomPatternId } from './loom-patterns';
 import type { Rng } from './rng';
 
 export type RealSuit = 'coin' | 'moon' | 'knot';
 export type Suit = RealSuit | 'omen';
-export type Enh = 'none' | 'gilded' | 'inked' | 'ember' | 'glass';
+export type Enh = 'none' | 'gilded' | 'inked' | 'ember' | 'glass' | 'lucky' | 'iron' | 'rooted';
 /** Variants that can appear on any tile or trinket (Balatro-style editions). */
 export type Edition = 'base' | 'gilt' | 'lacquer' | 'moonlit' | 'eclipse';
 export type Rarity = 'common' | 'uncommon' | 'rare' | 'legendary';
@@ -26,6 +27,8 @@ export interface Tile {
   /** The Masked Guest's impostor: wears this suit and number in hand, unmasks as a blank on the Loom (scores nothing,
    *  its lines cannot score). Only ever in the round's draw pile, hand, Loom and discard; never in the bag. */
   impostor?: boolean;
+  /** Rooted: how many Tallies this tile has stayed on the Loom this round. */
+  rootN?: number;
 }
 
 /** What a tile "counts as" after wild resolution. */
@@ -53,11 +56,17 @@ export interface LineResult {
   mult?: number;
 }
 
+/** A deal a market trinket can come with from Debt 3 up (stickers.ts): Bound (Debt 3+), Borrowed (4+), Pawned (5+). */
+export type Sticker = 'bound' | 'borrowed' | 'pawned';
+
 export interface TrinketInst {
   uid: number;
   id: string;
   n: number;
   edition: Edition;
+  sticker?: Sticker;
+  /** Borrowed: rounds left before it crumbles. */
+  left?: number;
 }
 
 export type Tone = 'chips' | 'mult' | 'xmult' | 'gold' | 'info' | 'pattern';
@@ -84,6 +93,8 @@ export interface ScoreEvent extends Src {
   mult: number;
   gold: number;
   pattern?: PatternId;
+  /** A secret Loom pattern the whole Loom made (loom-patterns.ts). */
+  loom?: LoomPatternId;
 }
 
 export interface ScoreCtx {
@@ -135,6 +146,22 @@ export interface TrinketDef {
   /** Raises the interest cap. */
   interestCap?: number;
   liveDesc?(t: TrinketInst, run: RunState): string;
+  /** A short live value for the rack (×1.4, +12, $7): engines show it so the player sees them grow. */
+  badge?(t: TrinketInst, run: RunState): string;
+  /** Rubbing Paper: scores as the trinket to its right (its scoring only; the copy's counters are not its own). */
+  copies?: boolean;
+  /** Glass tiles shattered by the last Tally. */
+  onShatter?(run: RunState, t: TrinketInst, n: number): void;
+  /** Tiles that left the bag for good (shattered, erased, destroyed by a Fortune). */
+  onTilesGone?(run: RunState, t: TrinketInst, n: number): void;
+  /** Another trinket was sold. */
+  onSell?(run: RunState, t: TrinketInst): void;
+  /** A Collector round paid with its first Tally. */
+  onQuickCollector?(run: RunState, t: TrinketInst): void;
+  /** Extra sell value. */
+  sellBonus?(t: TrinketInst): number;
+  /** True once the trinket is used up: it leaves the rack after the Tally. */
+  spent?(t: TrinketInst): boolean;
 }
 
 export interface BossDef {
@@ -228,6 +255,7 @@ export interface ShopItem {
   big?: boolean;
   trinketId?: string;
   edition?: Edition;
+  sticker?: Sticker;
   tile?: Tile;
   pattern?: PatternId;
   cost: number;
@@ -348,6 +376,12 @@ export interface RunState {
   gameOverReason: string;
   /** Messages from abilities that fire outside scoring (e.g. on place), drained by the UI. */
   log: string[];
+  /** The last thing a Hungry Ghost ate, for the rack's animation (night it happened, ghost uid, the eaten trinket). */
+  /** Borrowed trinkets that crumbled at the last round's end, for the UI to say so. */
+  crumbled?: string[];
+  /** Evolutions that fused at the last dawn, waiting for the UI to play them (evolutions.ts). */
+  evolvedNow?: { spirit: string; trinket: string; into: string; tileId: number }[];
+  eaten?: { night: number; ghost: number; id: string; edition: Edition };
   tutorial?: string;
   stats: RunStats;
   /** A practice run (seed "@FOG" etc.): jumped to one fight, and nothing is recorded. */
@@ -356,6 +390,10 @@ export interface RunState {
   daily?: string;
   /** Set when a finished daily run beat the player's best for that day. */
   dailyNewBest?: boolean;
+  /** The Endless Week's Monday (YYYY-MM-DD), when this is a weekly run (see weekly.ts). */
+  weekly?: string;
+  /** Set when a finished weekly run beat the player's best Tally for that week. */
+  weeklyNewBest?: boolean;
   /** Lines resting this Tally (the Moon Herself). */
   restLines?: string[];
   /** Charters bought this run (ids, in order). */
@@ -440,6 +478,8 @@ export interface RunStats {
   quip?: string;
   /** One-off feats for achievements (e.g. 'echo3', 'clutch'). */
   feats?: string[];
+  /** Win stickers this run raised (t:abacus, s:kirin), set when a won run is recorded. */
+  stickers?: string[];
   /** Rounds skipped for Tags. */
   skips?: number;
 }

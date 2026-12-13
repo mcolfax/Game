@@ -12,7 +12,7 @@
 // and Wilbur stays quiet.
 
 import {
-  BUY_CHARTER, BUY_RARE, BUY_STREAK, CHAT_TIERS, COLLECTOR_LINES, GREET_AFTER_LOSS, GREET_AFTER_WIN, GREET_DAILY, GREET_FIRST,
+  EVO_LINES, BUY_CHARTER, BUY_RARE, BUY_STREAK, CHAT_TIERS, COLLECTOR_LINES, GREET_AFTER_LOSS, GREET_AFTER_WIN, GREET_DAILY, GREET_FIRST,
   GREET_FRIEND, GREET_REGULAR, GREET_WAGER_LOST, GREET_WAGER_WON, PACK_PICK, PACK_SKIP, SATCHEL_LINES, TOSS_HEADS, TOSS_PASS,
   TOSS_TAILS,
 } from './merchant-lines';
@@ -31,7 +31,7 @@ export type MerchantKey =
   | 'chatDone' | 'buyLegend' | 'spentOut' | 'soldOut' | 'buyback' | 'lostLegend' | 'leaveEmpty'
   | 'chat0' | 'chat1' | 'chat2' | 'chat3' | 'chat4'
   | 'greetWagerWon' | 'greetWagerLost' | 'tossHeads' | 'tossTails' | 'tossPass';
-export type PoolId = MerchantKey | `boss:${string}` | `sat:${string}`;
+export type PoolId = MerchantKey | `boss:${string}` | `sat:${string}` | `evo:${string}`;
 
 export interface MerchantSay { say: string; mood: MerchantMood }
 
@@ -276,6 +276,7 @@ let bags: Record<string, Bag> | null = null;
 /** The lines of a pool, and the mood they are said in. */
 function poolOf(id: string): { lines: string[]; mood: MerchantMood } | null {
   if (id.startsWith('boss:')) { const l = COLLECTOR_LINES[id.slice(5)]; return l ? { lines: l, mood: 'wry' } : null; }
+  if (id.startsWith('evo:')) { const l = EVO_LINES[id.slice(4)]; return l ? { lines: l, mood: 'wry' } : null; }
   if (id.startsWith('sat:')) { const l = SATCHEL_LINES[id.slice(4)]; return l ? { lines: l, mood: 'open' } : null; }
   const l = MERCHANT_LINES[id as MerchantKey];
   return l ? { lines: l, mood: MOOD[id as MerchantKey] } : null;
@@ -351,6 +352,8 @@ export interface GreetCtx {
   lastRun?: 'won' | 'lost';
   /** How a wager of Glim's went in the round just played, when there was one (for the player). */
   wager?: 'won' | 'lost';
+  /** An Evolution the player holds one half of (what it becomes), for Wilbur to hint at. */
+  evo?: string;
 }
 
 /** Which pool a plain greeting comes from. Special occasions (a new run, Glim's wager just settled, a Collector next, a fat or empty purse) often win; otherwise how well he knows you. */
@@ -363,6 +366,7 @@ export function greetKey(c: GreetCtx, rnd: () => number = Math.random): PoolId {
     return 'greetFirst';
   }
   if (c.wager && roll < 0.5) return c.wager === 'won' ? 'greetWagerWon' : 'greetWagerLost';
+  if (c.evo && hasPool(`evo:${c.evo}`) && roll < 0.3) return `evo:${c.evo}`;
   if (c.hour === 2) return c.bossId && hasPool(`boss:${c.bossId}`) && roll < 0.75 ? `boss:${c.bossId}` : 'greetBoss';
   if (c.gold >= 25 && roll < 0.6) return 'greetRich';
   if (c.gold <= 2 && roll < 0.6) return 'greetBroke';

@@ -533,6 +533,49 @@
       "outcome": "Shipped in commit 948ee54 with the picks 1B (Spirit's Due: the Spirit must score before the round is paid; Trade Up: clear it within two Tallies, later cut to one), 2A (Glim names the item), 3B (both outcomes side by side), 4C (Glim names the rare, one that fits the trinket where it can), 5A (a slip in the Skip row), 6A (Glim's card) and 7A (Glim keeps it). Animation picks: 5A·A (the item drops onto the slip), 6A·C for Spirit's Due (a twin merges in), 6A·B for Trade Up (swapped across through Glim) and 7A·C (Glim pockets it). The bot won Trade Up 86–87% of the time at two Tallies, so it now asks for the round to be cleared with its first Tally: won 36–49%, with Spirit's Due 53–61% (scripts/bet-probe.ts). See DESIGN.md, \"Stake wagers: Spirit's Due and Trade Up\"."
     },
     {
+      "title": "Eclipse trinket: before and after",
+      "slug": "55d50e08-e3fc-4551-bda9-f0b608bbd484",
+      "url": "https://claude.ai/artifact/BbjojtJ2JsxQ6AGdvxuqaT",
+      "date": "2026-12-12",
+      "area": "look",
+      "kind": "page",
+      "about": "An Eclipse trinket in the rack, live (the whole slot inverted, so it turns pale and looks selected) against the branch (a dark slot with a violet rim and only the art in negative), in the market top bar, opened, and beside every other edition, where Gilt and Lacquered also get back the rims the rack had lost.",
+      "repo": "docs/design/eclipse-trinket/",
+      "outcome": "Shipped as proposed in mcolfax/Game#52: the dark slot with a violet rim and only the art in negative, and Gilt and Lacquered given back their gold and red rims (src/style.css, the trinket edition rules)."
+    },
+    {
+      "title": "New debt scales",
+      "slug": "3bee285d-f375-44b7-b19e-65cc76bbb428",
+      "url": "https://claude.ai/artifact/8QE7Uf8efyptiNdEfM8Egf",
+      "date": "2026-12-12",
+      "area": "loom",
+      "kind": "page",
+      "about": "The live debt scale beside five new ones drawn with Recraft (pawnbroker's brass, jade pagoda, lantern stall, bronze crane, the Moon's own), each built from the same four moving parts: a whole round plays on its own (empty, filling, paid, straining, breaking, broken), a grid loops every state of every scale, and four breaks (snap, split, buckle, burst) and two paid swings can be picked and copied.",
+      "repo": "docs/design/scale-options/"
+    },
+    {
+      "title": "Ideas for one more run",
+      "slug": "34649d79-1070-452d-9797-e21130c54a90",
+      "url": "https://claude.ai/artifact/7UF7vbxFJcxVSUeyUxcg4X",
+      "date": "2026-12-12",
+      "area": "game",
+      "kind": "page",
+      "about": "Seventeen ideas to make runs more replayable, each a spin on another game or new to the Loom (compounding ×Mult engines, evolutions, Loom rule-benders, sliding rows, secret Loom patterns such as the Lo Shu, debt-themed Moon Notes, win stickers and more), with a bot chart showing even the best builds never pull away from the debt, and Yes, Maybe or Skip votes.",
+      "repo": "docs/design/fun-ideas.html",
+      "outcome": "Yes: Engines that compound, Evolutions, A number worth posting, Tiles that stay, Trinkets that act, Lucky and Iron tiles, Secret Loom patterns, Pawned/Borrowed/Bound, Win stickers on every item. Maybe (after the yeses): Rule-benders (but not Bent Needle), Slide a row, Collectors who show their hand, Strangers at the market, Moon Notes, Fund the Mark Five, The Weekly Moon. Skip: Inherited debt. Secret Loom patterns built first (Tapestry, Lo Shu, Full Echo; DESIGN.md, Secret Loom patterns). Shipped since: Engines that compound and Trinkets that act, Lucky and Iron tiles, Tiles that stay (Rooted), Evolutions (DESIGN.md, Evolutions), A number worth posting as the printed Tally card and the Endless Week board (DESIGN.md, The Tally card and Endless Week) and Pawned/Borrowed/Bound, with the Collection marking trinkets won while Pawned (DESIGN.md, Pawned, Borrowed, Bound). Win stickers were already built. All the yeses are in."
+    },
+    {
+      "title": "Animations for the yeses",
+      "slug": "83f11ed4-8717-4c78-8cdf-012f17b698d3",
+      "url": "https://claude.ai/artifact/HHyo9VxFn3fPYZmhhDaUEn",
+      "date": "2026-12-12",
+      "area": "sound",
+      "kind": "page",
+      "about": "Two to four live animation options for each of the nine yes features (engines, evolutions, Tally card, Rooted tiles, trinkets that act, Lucky and Iron, Pawned/Borrowed/Bound, secret patterns, win stickers), with a pick per feature.",
+      "repo": "docs/design/yes-animations.html",
+      "outcome": "Picks: engines B Split-flap; evolutions A Slam and flash; Tally card A Printed card; Rooted C Glow and count; trinkets that act C Literal; Lucky/Iron A Dice and clang; secret patterns B Every line adds to 15; win stickers A Drop-in chip (as built). Pawned/Borrowed/Bound: E Coloured frame (from a simpler second round, D-F)."
+    },
+    {
       "title": "Collector rules",
       "slug": "acb14578-eb7a-490a-92bc-1f681cbcbea8",
       "url": "https://claude.ai/artifact/NKqdmAv1HzmccLZYS2L7VH",

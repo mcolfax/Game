@@ -1,10 +1,11 @@
 import type { Face, LineDef, LineResult, PatternId, RunState, ScoreCtx, ScoreEvent, Src, Tile, Tone } from './types';
 import { LINES, PATTERNS, PATTERN_ORDER, evaluateLine, patternValue, plainFaces } from './patterns';
-import { TRINKET_BY_ID } from './trinkets';
+import { TRINKET_BY_ID, copyTarget } from './trinkets';
 import { SPIRIT_BY_ID, type SpiritDef } from './spirits';
 import { chance } from './rng';
 import { activeBoss, activeTrinkets, copyRun, deadCells, isSealed, playedThisRound, tollFor } from './run';
 import { challengeOf } from './challenges';
+import { LOOM_PATTERN_BY_ID, findLoomPatterns, type LoomPatternId } from './loom-patterns';
 
 export interface ScoreResult {
   events: ScoreEvent[];
@@ -18,12 +19,24 @@ export interface ScoreResult {
   shattered: number[]; // tile ids of glass tiles that broke
   /** The Toll Keeper's toll this Tally pays (0 when it could not be paid, and the Tally scored half). */
   toll?: number;
+  /** Secret Loom patterns this Tally made. */
+  loom: LoomPatternId[];
 }
 
 /** The Parrot: what share of its bonus a pattern pays when `before` lines of this round have already made it. */
 export function repeatShare(before: number): number {
   return 0.5 ** before;
 }
+
+/** Lucky: 1 in 5 for +20 Mult, 1 in 15 for $8, each time it scores. Iron: ×1.5 Mult while held at the Tally. */
+export const ROOT_STEP = 10;
+/** What a Rooted tile adds each time it scores this Tally. */
+export const rootChips = (t: Tile): number => ROOT_STEP * ((t.rootN ?? 0) + 1);
+export const LUCKY_MULT = 20;
+export const LUCKY_MULT_ODDS = 1 / 5;
+export const LUCKY_GOLD = 8;
+export const LUCKY_GOLD_ODDS = 1 / 15;
+export const IRON_X = 1.5;
 
 export function tileChips(t: Tile): number {
   return t.suit === 'omen' ? 5 : t.rank;
@@ -76,9 +89,18 @@ interface OnBoard {
  * (number, enhancement, edition, its own ability, spirit auras, trinkets) → line
  * reactions → spirits held in hand → spirits on the Loom → trinkets (edition first).
  */
-export function scoreTally(run: RunState): ScoreResult {
+/** `secret: false` leaves out the secret Loom patterns (the bot's optimistic look at a Loom filled with wild tiles). */
+export function scoreTally(run: RunState, opts: { secret?: boolean } = {}): ScoreResult {
   const boss = activeBoss(run);
-  const trinkets = activeTrinkets(run).map((t) => ({ t, def: TRINKET_BY_ID[t.id] }));
+  // Rubbing Paper scores as the trinket to its right: that trinket's scoring on a throwaway copy of its counters (so a
+  // copied Snowball does not grow twice), under the Paper's own uid and edition.
+  const rack = activeTrinkets(run);
+  const trinkets = rack.map((t) => {
+    const def = TRINKET_BY_ID[t.id];
+    if (!def.copies) return { t, def };
+    const src = copyTarget(rack, t.uid);
+    return src ? { t: { ...src, uid: t.uid, edition: t.edition }, def: TRINKET_BY_ID[src.id] } : { t, def };
+  });
   const spirits: OnBoard[] = [];
   // The Ferryman's fare and the Masked Guest's impostors score nothing: their lines read as open.
   const dead = deadCells(run);
@@ -123,6 +145,13 @@ export function scoreTally(run: RunState): ScoreResult {
       case 'inked': ctx.addChips(20, { cell }); break;
       case 'ember': ctx.addMult(4, { cell }); break;
       case 'glass': ctx.xMult(1.5, { cell, fx: 'glass' }); glassScored.add(tile.id); break;
+      // Rooted: +10 Chips for this Tally and +10 more for each Tally it has already stayed on the Loom this round.
+      case 'rooted': ctx.addChips(rootChips(tile), { cell, fx: 'root' }); break;
+      // Lucky: two rolls each time it scores (the RNG is the run's, so the live projection shows what the Tally will roll).
+      case 'lucky':
+        if (chance(run.rng, LUCKY_MULT_ODDS)) ctx.addMult(LUCKY_MULT, { cell, fx: 'lucky' });
+        if (chance(run.rng, LUCKY_GOLD_ODDS)) ctx.addGold(LUCKY_GOLD, { cell, fx: 'lucky' });
+        break;
       case 'gilded':
         if (!ctx.paidOnce.has(`g${tile.id}`)) { ctx.paidOnce.add(`g${tile.id}`); ctx.addGold(1, { cell }); }
         break;
@@ -195,6 +224,18 @@ export function scoreTally(run: RunState): ScoreResult {
     res.mult = ctx.mult - before.mult;
   }
 
+  // Secret Loom patterns: the whole Loom, read once the lines are done.
+  const loom = opts.secret === false ? [] : findLoomPatterns(run.grid.map((t, c) => (dead.has(c) ? null : t)), ctx.lines, tileFaces);
+  for (const id of loom) {
+    const lp = LOOM_PATTERN_BY_ID[id];
+    ctx.chips += lp.chips;
+    ctx.mult += lp.mult;
+    events.push({ text: lp.name, tone: 'pattern', chips: ctx.chips, mult: ctx.mult, gold: ctx.gold, loom: id });
+    ctx.xMult(lp.x, {});
+  }
+
+  // Iron tiles kept in hand: ×1.5 each, before held Spirits.
+  if (!plain) for (const h of run.hand) if (h.enh === 'iron') ctx.xMult(IRON_X, { handTileId: h.id, fx: 'iron' });
   for (const h of held) SPIRIT_BY_ID[h.spirit!.id].onHeld?.(ctx, h);
   for (const s of spirits) s.def.onEnd?.(ctx, s.tile, s.cell);
 
@@ -228,7 +269,7 @@ export function scoreTally(run: RunState): ScoreResult {
   }
 
   const total = Math.floor(ctx.chips * Math.max(ctx.mult, ctx.lines.length ? 1 : 0));
-  return { events, chips: ctx.chips, mult: ctx.mult, total, gold: ctx.gold, lines: ctx.lines, read, shattered, toll: tollPaid };
+  return { events, chips: ctx.chips, mult: ctx.mult, total, gold: ctx.gold, lines: ctx.lines, read, shattered, toll: tollPaid, loom };
 }
 
 /** The pattern with the highest level (the first in pattern order on a tie), if any is above 1. */
@@ -257,8 +298,8 @@ export function fmt(n: number): string {
  * Random effects (Loaded Die, Ghost Gambler, glass) use the same RNG draw the real Tally would
  * make next, so the projection matches unless something else consumes randomness first.
  */
-export function projectTally(run: RunState): ScoreResult {
+export function projectTally(run: RunState, opts: { secret?: boolean } = {}): ScoreResult {
   // Scored on a copy, so nothing a Tally changes (growing Spirits and trinkets, pattern levels, the RNG, Fortunes) can
   // leak into the real run, whatever new effect is added later (copyRun keeps shared tiles shared).
-  return scoreTally(copyRun(run));
+  return scoreTally(copyRun(run), opts);
 }

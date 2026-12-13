@@ -150,11 +150,14 @@ export function scaleStrain(amp: number): void {
   el.classList.toggle('strain', a > 0.02);
 }
 
-/** The scale gives way: the beam cracks, snaps off the post and falls with both pans. */
+/** The scale gives way: the beam cracks, snaps off the post and falls with both pans, and the post's pin flies off. */
 export function scaleBreak(): void {
   const el = document.querySelector<HTMLElement>('.pscale');
   if (!el) return;
   el.classList.remove('strain', 'is-paid', 'moving');
+  // The pin is a copy of the post sprite cut to its top rows (the post itself is clipped below the pin once broken).
+  const post = el.querySelector<HTMLImageElement>('.ps-post');
+  if (post && !el.querySelector('.ps-pin')) el.insertAdjacentHTML('beforeend', `<span class="ps-pin"><img src="${post.src}" alt="" draggable="false"></span>`);
   void el.offsetWidth;
   el.classList.add('broke');
   el.setAttribute('aria-label', 'The debt scale broke: the round is overpaid');

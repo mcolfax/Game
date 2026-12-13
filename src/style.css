@@ -396,6 +396,14 @@ html.stage-small .sheet.rw-collector h2 { font-size: 1.35rem; margin: 2px 0; }
 .tip-actions { display: flex; gap: 6px; }
 .trinket.jiggle { animation: jiggle 0.35s; }
 @keyframes jiggle { 25% { transform: rotate(-10deg) scale(1.12); } 60% { transform: rotate(8deg) scale(1.08); } }
+/* An engine's live value: a little split-flap board on the rack (each character turns over on its own, rack-fx.ts). */
+.trinket .tval { position: absolute; left: 50%; bottom: -7px; transform: translateX(-50%); display: flex; gap: 1px; padding: 1px; background: #0c0a1a; border: 1px solid #000; border-radius: 3px; pointer-events: none; z-index: 1; }
+.trinket .tval i { font: 700 10px/13px var(--mono); font-style: normal; color: var(--mult); min-width: 7px; text-align: center; background: #1d1838; border-radius: 1px; box-shadow: inset 0 -6px 0 #0006; backface-visibility: hidden; }
+/* A Rubbing Paper's rubbing of what it copies, pinned to its corner. */
+.trinket .rub { position: absolute; right: -6px; top: -6px; width: 26px; height: 26px; display: grid; place-items: center; font-size: 14px; color: #6a4a1a; background: #f3ead6; border: 1px solid #000; border-radius: 4px; transform-origin: 50% 50%; pointer-events: none; z-index: 1; }
+.trinket .rub .art-icon { width: 22px; height: 22px; filter: sepia(1) saturate(0.6) contrast(1.4); mix-blend-mode: multiply; }
+.eat-fx .bite { position: absolute; width: 22px; height: 22px; border-radius: 50%; background: var(--bg); }
+.crumb { position: fixed; width: 4px; height: 4px; background: #c9b68c; z-index: 61; pointer-events: none; }
 
 /* ---------- side panels ---------- */
 .panel { background: linear-gradient(180deg, var(--panel), var(--bg2)); border: 1px solid var(--line); border-radius: 18px; padding: 14px; display: flex; flex-direction: column; gap: 12px; }
@@ -819,7 +827,18 @@ html.staged .sheet.help { width: min(920px, 92%); }
   background-image: linear-gradient(115deg, color-mix(in srgb, var(--legendary) 50%, transparent), #7aa2ff80, #6effc380, #ffe27a80, color-mix(in srgb, var(--legendary) 50%, transparent)); mix-blend-mode: color; opacity: 0.55;
 }
 .tile.ed-lacquer, .trinket.ed-lacquer { box-shadow: 0 4px 0 #8c2a1b, 0 6px 0 #4a120a, 0 10px 14px #0009, inset 0 0 0 2px #e5533a, inset 0 -18px 24px -14px #e5533a88; }
-.tile.ed-eclipse, .trinket.ed-eclipse { filter: invert(0.88) hue-rotate(180deg); box-shadow: 0 0 0 2px #b38cff, 0 0 18px #8a5cff; }
+.tile.ed-eclipse { filter: invert(0.88) hue-rotate(180deg); box-shadow: 0 0 0 2px #b38cff, 0 0 18px #8a5cff; }
+/* Eclipse trinket: the slot stays dark (inverting the whole slot turned it pale, and it read as selected). A deep-violet
+   night inside the violet rim the Eclipse tile wears, with only the art drawn in negative. The rim comes through the
+   slots' pixel outline (--ol, in the chrome block below), whose box-shadow wins over this one. */
+.trinket.ed-eclipse { --ol: #b38cff; background: radial-gradient(circle at 50% 42%, #3a2668, #1a1033 70%); }
+.trinket.ed-eclipse .tg { filter: invert(0.88) hue-rotate(180deg) drop-shadow(0 0 5px #b38cffaa); }
+/* Gilt and Lacquered trinkets: their box-shadow rims above lose to the slots' pixel outline, so in the rack they looked
+   like base trinkets. Their rim comes through --ol too, round a fill in the edition's colour (the glow goes on the art, so
+   the slot's own filter stays free for the Thief's grey-out). */
+.trinket.ed-gilt { --ol: #e8b04a; background: radial-gradient(circle at 50% 42%, #5a4420, #241a0e 72%); }
+.trinket.ed-gilt .tg { filter: drop-shadow(0 0 4px #ffd98a88); }
+.trinket.ed-lacquer { --ol: #e5533a; background: radial-gradient(circle at 50% 42%, #6a1e16, #2a0c0a 72%); }
 .tile.ed-eclipse .sg, .tile.ed-eclipse .glyph { filter: none; }
 @keyframes sheen { from { background-position: 200% 0; } to { background-position: -100% 0; } }
 /* Editions and Glass as living shaders on the tile (design: "Tally effects, round 3"). They sit in ::after (editions) and ::before
@@ -908,6 +927,7 @@ html:not([data-motion="full"]) .tile.ed-lacquer::after, html:not([data-motion="f
 .toast.t-achievement { border-color: var(--gold); background: linear-gradient(135deg, #3a2a10, #1e1830); }
 .toast.t-achievement b { color: var(--gold2); }
 .toast .ach-glyph { float: left; font-size: 1.6rem; line-height: 1; margin: 2px 10px 0 0; color: var(--gold2); }
+.toast .ach-glyph .art-icon { width: 40px; height: 40px; image-rendering: pixelated; }
 .u-prog { display: block; height: 4px; border-radius: 2px; background: var(--bg2); margin: 4px 0 2px; overflow: hidden; }
 .u-prog i { display: block; height: 100%; background: var(--gold); }
 .ach-row:not(.done) .u-glyph { opacity: 0.35; filter: grayscale(1); }
@@ -1124,6 +1144,8 @@ html.tallying body:has(#app .overlay) .fx { visibility: hidden; }
 .sticker { position: absolute; top: 10px; right: 10px; font-family: var(--mono); font-size: 0.7rem; font-weight: 700; padding: 2px 7px; border-radius: 999px; background: #2b2550; color: #cfd2ff; border: 1px solid #5a54a0; }
 .sticker.d2 { background: #3b2a12; color: #f1c46c; border-color: #8a6420; }
 .sticker.d3, .sticker.d4 { background: #4a1e1a; color: #ff9d86; border-color: #a5432f; }
+.sticker.inline { position: static; display: inline-block; margin-left: 8px; vertical-align: 2px; font-size: 0.66rem; padding: 1px 6px; }
+.sticker.d7, .sticker.d8 { background: linear-gradient(135deg, #f6d067, #9a6410); color: #2a1b05; border-color: #ffe9a8; box-shadow: 0 0 10px #f6d06788; }
 .sticker.d5, .sticker.d6 { background: linear-gradient(135deg, #6d1622, #2c0a2f); color: #ffd6d6; border-color: #e0475c; box-shadow: 0 0 10px #e0475c55; }
 .u-prog { display: block; height: 5px; border-radius: 3px; background: #ffffff14; margin-top: 8px; overflow: hidden; }
 .u-prog i { display: block; height: 100%; background: linear-gradient(90deg, var(--gold), var(--gold2)); }
@@ -1305,8 +1327,15 @@ html.tallying body:has(#app .overlay) .fx { visibility: hidden; }
 .bs { display: inline-flex; align-items: center; gap: 4px; background: var(--panel); border-radius: 8px; padding: 2px 8px 2px 6px; font-family: var(--mono); font-size: 0.85rem; }
 .bs b { color: var(--ink); font-variant-numeric: tabular-nums; }
 .bs.suit-coin { color: #e0a838; } .bs.suit-moon { color: #8fb0ff; } .bs.suit-knot { color: #ff7a63; } .bs.suit-omen, .bs.bs-spirit { color: var(--gold2); }
-.patterns-sheet { max-width: 560px; }
-.patterns-sheet .patterns { margin: 12px 0 16px; }
+.patterns-sheet { max-width: 860px; }
+.patterns-sheet .patterns { margin: 10px 0 14px; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px; }
+.patterns-sheet .patterns.secret { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.patterns-sheet .patterns.secret .pr { font-size: 0.68rem; }
+@media (max-width: 640px) { .patterns-sheet .patterns, .patterns-sheet .patterns.secret { grid-template-columns: minmax(0, 1fr); } }
+.patterns-sheet .secret-h { margin: 4px 0 2px; }
+.patterns .x { color: var(--gold2); font-style: normal; font-weight: 700; }
+.patterns li.unknown .pn { color: var(--muted); letter-spacing: 0.1em; }
+.patterns li.unknown .pr { font-style: italic; }
 .bag-tabs { margin: 6px 0 4px; }
 .bag-grid-wrap { overflow-x: auto; margin: 8px 0 4px; }
 .bag-grid { border-collapse: collapse; font-family: var(--mono); font-variant-numeric: tabular-nums; width: 100%; min-width: 360px; }
@@ -1542,6 +1571,18 @@ html.tallying body:has(#app .overlay) .fx { visibility: hidden; }
   .mkt-lower .mkt-shelf { padding: 8px 8px 10px; }
   .mkt-lower .ware-row { grid-template-columns: none; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); }
   .mkt-shelf .charter-owned { margin-left: 0; }
+}
+/* A stall's row has as many columns as it has cards (a lone Tile or Constellation would otherwise get a third of
+   the width); on a phone held upright the Charter sits above the packs, so four packs share the full width. */
+@media (max-width: 640px) {
+  .stall-group > .ware-row { grid-template-columns: repeat(var(--n, 3), minmax(0, 150px)); justify-content: center; width: 100%; }
+}
+@media (max-width: 520px) {
+  .mkt-lower { grid-template-columns: minmax(0, 1fr); }
+  .mkt-lower .charter-shelf .ware-row { grid-template-columns: minmax(0, 150px); grid-auto-flow: row; justify-content: center; }
+  /* Packs two to a row, so a "Big Fortune Pack" has room for its name. */
+  .mkt-lower .mkt-shelf:not(.charter-shelf) .ware-row { display: flex; flex-wrap: wrap; justify-content: center; }
+  .mkt-lower .mkt-shelf:not(.charter-shelf) .ware-row > .ware-slot { flex: 0 1 calc(50% - 4px); max-width: 160px; }
 }
 
 /* ---- Booster pack sheet: cards in a row, details for the chosen one underneath. */
@@ -2670,7 +2711,18 @@ html.stage-small .panel.left .ledger { display: flex; flex-direction: row; justi
   16% { rotate: 25deg; }
   100% { rotate: 190deg; }
 }
-html:not([data-motion="full"]) .pscale.broke .ps-arm { display: none; }
+/* The post's pin (its top 7 rows, apart from the column) hides its gap behind the beam's hub. With the beam gone it would
+   float over the bare post, so a broken post is clipped below it, and the pin snaps off and tumbles away (scaleBreak). */
+.pscale.broke .ps-post { clip-path: inset(calc(7 * var(--u)) 0 0 0); }
+.pscale .ps-pin { position: absolute; left: calc(26 * var(--u)); top: 0; width: calc(4 * var(--u)); height: calc(7 * var(--u)); overflow: hidden; display: none; }
+.pscale .ps-pin img { left: calc(-26 * var(--u)); top: 0; width: calc(56 * var(--u)); }
+.pscale.broke:not(.settled) .ps-pin { display: block; animation: ps-pin 1.1s ease-in both; }
+@keyframes ps-pin {
+  0% { rotate: 0deg; translate: 0 0; opacity: 1; }
+  14% { rotate: 40deg; translate: calc(var(--u) * 4) calc(var(--u) * -7); opacity: 1; }
+  100% { rotate: 330deg; translate: calc(var(--u) * 16) calc(var(--u) * 42); opacity: 0; }
+}
+html:not([data-motion="full"]) .pscale.broke .ps-arm, html:not([data-motion="full"]) .pscale .ps-pin { display: none; }
 html:not([data-motion="full"]) .pscale.strain { animation: none; }
 
 /* A big Tally total must not push the left panel into scrolling: its pop-in scales past the panel edge. */
@@ -3343,3 +3395,92 @@ html.stage-small .wg-card .wg-keep { font-size: 1.2rem; }
 /* A Tally's total, still on show after it while you play on, fades when its time is up. */
 .just-scored { transition: opacity 0.4s; }
 .just-scored.gone { opacity: 0; }
+
+/* Win stickers earned this run, on the run-won screen: one strip, like the Unlocked one */
+.win-stickers { margin: 8px auto 0; display: flex; align-items: center; justify-content: center; gap: 10px; flex-wrap: wrap; background: var(--bg2); border: 1px solid #5a54a0; border-radius: 12px; padding: 6px 10px; }
+.win-stickers h3 { margin: 0; font-size: 0.72rem; color: #cfd2ff; text-transform: uppercase; letter-spacing: 0.08em; font-family: var(--mono); white-space: nowrap; }
+.win-stickers ul { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 6px 10px; justify-content: center; }
+.win-stickers li { display: flex; align-items: center; gap: 3px; }
+.win-stickers .ws-icon { width: 30px; height: 30px; display: grid; place-items: center; font-size: 1.2rem; }
+.win-stickers .ws-icon img { width: 30px; height: 30px; image-rendering: pixelated; }
+.win-stickers .sticker.inline { margin: 0; }
+
+/* Lucky and Iron at the Tally (ui/tile-fx.ts) */
+.tfx-die { position: fixed; z-index: 70; pointer-events: none; transform: translate(-50%,-50%); width: 32px; height: 32px; display: grid; place-items: center; background: #fff; border: 2px solid #06040e; border-radius: 7px; box-shadow: 0 3px 0 #06040e; }
+.tfx-die b { font: 800 18px/1 var(--mono); color: #1a1530; }
+.tfx-ring { position: fixed; z-index: 69; pointer-events: none; width: 54px; height: 54px; border: 3px solid; border-radius: 50%; transform: translate(-50%,-50%); }
+
+/* Rooted tiles ("Glow and count"): a soft green glow while it stays on the Loom, and a badge of its next +Chips. */
+.cell.rooted { position: relative; }
+.cell.rooted .tile { animation: root-glow 1.6s ease-in-out infinite alternate; }
+@keyframes root-glow { from { filter: drop-shadow(0 0 0 #7fb25700); } to { filter: drop-shadow(0 0 7px #7fb257); } }
+.rootbadge { position: absolute; top: -6px; right: -6px; z-index: 3; padding: 1px 5px; border: 2px solid #06040e; border-radius: 8px; background: #a8d97f; color: #14260a; font: 800 11px/1.2 var(--mono); box-shadow: 0 2px 0 #06040e; pointer-events: none; }
+@media (prefers-reduced-motion: reduce) { .cell.rooted .tile { animation: none; filter: drop-shadow(0 0 5px #7fb257); } }
+
+/* Evolutions at dawn ("Slam and flash"), ui/evolve-fx.ts. */
+.evo-fx { position: fixed; inset: 0; z-index: 260; display: grid; place-items: center; background: rgba(8, 6, 18, 0.82); cursor: pointer; }
+.evo-stage { position: absolute; left: 50%; top: 50%; width: 560px; height: 430px; transform: translate(-50%, -50%); }
+.evo-cap { position: absolute; top: 22px; left: 0; right: 0; text-align: center; font: 700 15px/1.3 var(--mono); color: var(--muted, #b0aacb); }
+.evo-card { position: absolute; left: 50%; top: 150px; width: 132px; margin-left: -66px; padding: 10px 8px 8px; display: grid; justify-items: center; gap: 2px; background: #282247; border: 3px solid #06040e; border-radius: 10px; box-shadow: 0 4px 0 #06040e; text-align: center; }
+.evo-card .pic { width: 84px; height: 84px; display: grid; place-items: center; }
+.evo-card .pic img { width: 84px; height: 84px; image-rendering: pixelated; }
+.evo-card .pic .g { font-size: 48px; color: #ffd98a; }
+.evo-card b { font: 800 14px/1.2 var(--display, inherit); color: #efe6d2; }
+.evo-card small { font: 600 11px/1.2 var(--mono); color: #b0aacb; }
+.evo-card.l { margin-left: -146px; }
+.evo-card.r { margin-left: 14px; }
+.evo-card.new { top: 130px; width: 170px; margin-left: -85px; z-index: 2; opacity: 0; border-color: #e8b04a; box-shadow: 0 4px 0 #06040e, 0 0 28px #e8b04a88; }
+.evo-card.new .pic, .evo-card.new .pic img { width: 112px; height: 112px; }
+.evo-card.new b { font-size: 17px; color: #ffd98a; }
+.evo-rays { position: absolute; left: 50%; top: 215px; width: 440px; height: 440px; opacity: 0; pointer-events: none; transform: translate(-50%,-50%);
+  background: repeating-conic-gradient(from 0deg, #e8b04a55 0 10deg, transparent 10deg 30deg); -webkit-mask: radial-gradient(circle, #000 25%, transparent 68%); mask: radial-gradient(circle, #000 25%, transparent 68%); }
+.evo-banner { position: absolute; left: 50%; top: 64px; transform: translateX(-50%); opacity: 0; padding: 4px 18px; font: 900 30px/1.1 var(--display, inherit); color: #1a1530; background: #ffd98a; border: 3px solid #06040e; border-radius: 8px; box-shadow: 0 4px 0 #06040e; white-space: nowrap; z-index: 3; }
+.evo-desc { position: absolute; left: 0; right: 0; top: 330px; margin: 0; padding: 0 12px; text-align: center; font: 600 14px/1.4 var(--body, inherit); color: #efe6d2; opacity: 0; }
+.evo-ok { position: absolute; left: 50%; top: 382px; transform: translateX(-50%); opacity: 0; }
+.evo-flash { position: fixed; inset: 0; background: #fff; opacity: 0; pointer-events: none; }
+.evo-fx.done .evo-card.l, .evo-fx.done .evo-card.r, .evo-fx.done .evo-cap { visibility: hidden; }
+.evo-fx.done .evo-card.new, .evo-fx.done .evo-banner, .evo-fx.done .evo-desc, .evo-fx.done .evo-ok { opacity: 1; }
+.evo-fx.still .evo-rays { opacity: 0.7; }
+/* Collection: an Evolution whose halves you have owned shows as a silhouette. */
+.evo-shadow .art-icon { filter: brightness(0) opacity(.75); }
+.evo-recipe { color: var(--muted, #b0aacb); font-size: 13px; }
+
+/* The Tally card (ui/tally-card.ts): a slip that prints out of a slot. */
+.tcard-fx { position: fixed; inset: 0; z-index: 260; display: grid; place-items: center; background: rgba(8, 6, 18, 0.86); }
+.tcard-box { display: grid; justify-items: center; gap: 12px; }
+.tcard-slot { width: min(380px, 80vw); height: 12px; background: #06040e; border-radius: 6px; box-shadow: 0 2px 0 #3b3466; position: relative; z-index: 2; }
+.tcard-feed { margin-top: -10px; overflow: hidden; padding: 0 10px 14px; }
+.tcard-img { display: block; width: min(88vw, calc(min(64vh, 540px) * 0.8)); height: auto; aspect-ratio: 1080 / 1350; filter: drop-shadow(0 6px 10px #000a); }
+.tcard-actions { display: flex; gap: 8px; flex-wrap: wrap; justify-content: center; }
+.tcard-note { margin: 0; min-height: 1.3em; font: 600 13px/1.3 var(--mono); color: var(--muted, #b0aacb); }
+.bt-card-btn { margin-left: 8px; font-size: 12px; padding: 2px 8px; }
+.top-tallies td.num { font-family: var(--mono); text-align: right; }
+.top-tallies .tt-wrap { max-width: 100%; overflow-x: auto; }
+.top-tallies table { border-collapse: collapse; }
+.top-tallies th, .top-tallies td { padding: 4px 14px 4px 0; text-align: left; }
+
+/* Pawned, Borrowed, Bound ("Coloured frame"): the card frame takes the deal's colour; game/stickers.ts. */
+:root { --stk-pawned: #e8b04a; --stk-borrowed: #7fa8ff; --stk-bound: #e5533a; }
+.ware.stk-pawned { border-color: var(--stk-pawned) !important; }
+.ware.stk-borrowed { border-color: var(--stk-borrowed) !important; }
+.ware.stk-bound { border-color: var(--stk-bound) !important; }
+/* The rack's slots draw no border in every layout, so the deal's frame is an outline there. */
+.trinket.stk-pawned { outline: 3px solid var(--stk-pawned); outline-offset: -1px; }
+.trinket.stk-borrowed { outline: 3px solid var(--stk-borrowed); outline-offset: -1px; }
+.trinket.stk-bound { outline: 3px solid var(--stk-bound); outline-offset: -1px; }
+.ware.stk-pawned .stk-say, .stk-line.stk-pawned b { color: var(--stk-pawned); }
+.ware.stk-borrowed .stk-say, .stk-line.stk-borrowed b { color: var(--stk-borrowed); }
+.ware.stk-bound .stk-say, .stk-line.stk-bound b { color: var(--stk-bound); }
+.stk-say { font-weight: 700; }
+.trinket { position: relative; }
+.trinket .stk-n { position: absolute; left: -5px; bottom: -5px; min-width: 16px; height: 16px; padding: 0 3px; border: 2px solid #06040e; border-radius: 8px; background: var(--stk-borrowed); color: #06040e; font: 800 10px/12px var(--mono); text-align: center; pointer-events: none; }
+/* Full-screen moments sit above the toast stack (250) so a toast never covers the card. */
+.top-tallies td, .top-tallies th, .top-tallies .bt-card-btn { white-space: nowrap; }
+@media (max-width: 520px) { .top-tallies th:nth-child(5), .top-tallies td:nth-child(5) { display: none; } .top-tallies table { font-size: 0.85rem; } .top-tallies th, .top-tallies td { padding: 4px 6px 4px 0; } .top-tallies .bt-card-btn { padding: 4px 8px; font-size: 0.8rem; } }
+/* Won with while Pawned: a pawn-gold ticket chip in the details, and a gold dashed frame on the Collection card. */
+.sticker.inline.pawn-won { background: #3b2a12; color: var(--stk-pawned); border: 1px dashed var(--stk-pawned); }
+.binder .pawn-won, .binder-grid .pawn-won { outline: 2px dashed var(--stk-pawned); outline-offset: -3px; }
+/* Records › Leaderboards: Daily Moon or Endless Week. */
+.board-kind { display: flex; gap: 6px; margin: 0 0 10px; flex-wrap: wrap; }
+.board-kind .mini { font-size: 0.85rem; padding: 4px 12px; }
+.board-kind .mini.on { background: var(--gold); color: #14102a; border-color: var(--gold); }

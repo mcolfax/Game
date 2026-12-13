@@ -24,7 +24,8 @@ import { reckKey, reckLine, roundOpenKey, tallyKey, type ReckKey } from './ui/re
 import { collectorSaysFor } from './ui/collector-lines';
 import { FORTUNE_BY_ID, FORTUNES } from './game/fortunes';
 import { TRINKET_BY_ID } from './game/trinkets';
-import { scoreTally, projectTally, fmt, type ScoreResult } from './game/scoring';
+import { scoreTally, projectTally, previewLines, fmt, type ScoreResult } from './game/scoring';
+import { LOOM_PATTERN_BY_ID, type LoomPatternId } from './game/loom-patterns';
 import { PATTERNS, patternValue } from './game/patterns';
 import { randomSeedText } from './game/rng';
 import { dailyKey, dailySeed, dailyLocked, prevDailyKey, nextDailyAt, dailyNow } from './game/daily';
@@ -37,13 +38,19 @@ import { WAGER_BY_ID, passWager, takeWager, wagerAsking, wagerNow, wagerOnOffer 
 import { answerWager, betTarget, leaveWagerCard, placeWagerFx, resetWager, wagerBoxShowing, wagerCardShowing, wagerOffered, wagerSettled } from './ui/wager';
 import { saveProfile, saveRun, loadRun, clearRun, recordRunEnd, markSeen, noteProgress, defaultProfile, checkProfileUnlocks, type UnlockNote } from './game/profile';
 import { lockedContent, isUnlocked, KIND_LABEL } from './game/unlocks';
+import { rackFx } from './ui/rack-fx';
+import { luckyFx, ironFx, rootFx, stickerFx } from './ui/tile-fx';
+import { evolveFx } from './ui/evolve-fx';
+import { artIcon } from './ui/art';
+import { showTallyCard } from './ui/tally-card';
+import { halfHeld } from './game/evolutions';
 import { sfx, setMuted, preloadMusic, startMusic, ensureAudio, stopMusic, setMood, duckMusic, musicState, soundTest } from './ui/audio';
 import { scaleSet, scaleStrain, scaleBreak } from './ui/icons';
 import { shake, scaleFeed, traceLine, addFx, callout, calloutBelow, coinBurst, paidStamp, hitPulse, spiritFx, trinketFx, editionFx, sealFx, wildFx, transformFx, growFx, tollFx, goldSwipeFx, ghostFx, glassFx, xmultFx, fortuneCast, playMoonLedger, LINE_CELLS } from './ui/juice';
 import { startReveal, skipReveal, placeRevealFx } from './ui/pack-reveal';
 import { COLOR_ORDER } from './ui/colorblind';
 import { applyA11y, markRarity } from './ui/a11y';
-import { SPIRIT_BY_ID } from './game/spirits';
+import { SPIRIT_BY_ID, isEvolved } from './game/spirits';
 import { S, saveSettings, type CollectionTab, type RecordsTab, type Screen } from './ui/store';
 import { playView, shopView, endView, modalHtml, projectionHtml, scaleGainHtml, merchantBubble, topbar } from './ui/views-game';
 import { menuView, setupView, trainingView, collectionView, recordsView, challengesView } from './ui/views-menu';
@@ -68,7 +75,8 @@ import { startMarketTextFit, fit as fitMarketText, fitBubble } from './ui/fit';
 import { sendRemote } from './ui/diag-remote';
 import { initDiag, crumb, noteRender, diagReport } from './ui/diag';
 import { initPlaytest, sendDiag, loadDiagSummary, runContext, GAME_VERSION, isPlaytestOwner, loadInbox, noteRunStart, sendFeedback, sendRunSummary } from './ui/playtest';
-import { boardAvailable, submitDailyResult, flushDailyResults, loadBoard, syncDailyClock, renameBoardPlayer, setBoardPosting, boardPlayer } from './ui/leaderboard';
+import { boardAvailable, submitDailyResult, flushDailyResults, loadBoard, syncDailyClock, renameBoardPlayer, setBoardPosting, boardPlayer, submitWeeklyResult, flushWeeklyResults, loadWeekBoard } from './ui/leaderboard';
+import { weekKey, prevWeekKey, weeklySeed, isUpcomingWeeklySeed } from './game/weekly';
 import { shareFor, seedHintHtml, copyText } from './ui/seed-share';
 
 // Automatic diagnostics (errors, stutters, flickers, crashes): started first so that nothing below goes unseen.
@@ -232,7 +240,7 @@ function announceUnlocks(list: UnlockNote[]) {
 function announceAchievements(list: AchDef[]) {
   for (const a of list) {
     sfx.unlock();
-    toast(`<span class="ach-glyph">${a.glyph}\uFE0E</span><b>Achievement: ${a.name}</b><br><small>${a.desc}</small>`, 'achievement', 6000);
+    toast(`<span class="ach-glyph">${artIcon('achievement', a.id, `${a.glyph}\uFE0E`)}</span><b>Achievement: ${a.name}</b><br><small>${a.desc}</small>`, 'achievement', 6000);
   }
 }
 
@@ -244,7 +252,8 @@ function syncRun(r: RunState) {
   // A tile shows its Spirit, Seal, Edition and Enhancement: seeing the tile counts as seeing each of them.
   const seeTile = (t: Tile | undefined) => {
     if (!t) return;
-    see('spirits', t.spirit?.id);
+    if (isEvolved(t.spirit?.id)) see('evolutions', t.spirit!.id);
+    else see('spirits', t.spirit?.id);
     see('seals', t.seal);
     if (t.edition !== 'base') see('editions', t.edition);
     if (t.enh !== 'none') see('enhancements', t.enh);
@@ -256,8 +265,21 @@ function syncRun(r: RunState) {
   for (const o of r.pack?.options ?? []) { see('fortunes', o.fortuneId); seeTile(o.tile); }
   for (const t of r.bag) seeTile(t);
   for (const t of r.grid) seeTile(t ?? undefined);
+  // Owning both halves of a recipe shows its silhouette in the Collection (evolutions.ts).
+  for (const t of r.bag) if (t.spirit && !isEvolved(t.spirit.id)) see('owned', t.spirit.id);
+  for (const t of r.trinkets) see('owned', t.id);
   for (const t of r.trinkets) { see('trinkets', t.id); if (t.edition !== 'base') see('editions', t.edition); }
   for (const f of r.fortunes) see('fortunes', f);
+  // A secret Loom pattern made for the first time is named in the Patterns list from now on.
+  for (const f of r.stats.feats ?? []) {
+    if (!f.startsWith('loom:')) continue;
+    const id = f.slice(5) as LoomPatternId;
+    if (markSeen(S.profile, 'loom', id)) {
+      changed = true;
+      sfx.unlock();
+      toast(`<b>Secret pattern: ${LOOM_PATTERN_BY_ID[id].name}</b><br><small>${LOOM_PATTERN_BY_ID[id].rule}. It is in your Patterns list now.</small>`, 'unlock', 7000);
+    }
+  }
 
   if (r.phase === 'gameover' || r.phase === 'victory') {
     const key = `${r.seedText}|${r.phase}|${r.endless}|${r.night}|${!!r.reckoning}`;
@@ -268,6 +290,10 @@ function syncRun(r: RunState) {
       if (r.daily && S.profile.daily[r.daily]) {
         const day = r.daily;
         void submitDailyResult(day, S.profile.daily[day]).then(() => refreshBoard(day));
+      }
+      if (r.weekly && S.profile.weekly?.[r.weekly]) {
+        const week = r.weekly;
+        void submitWeeklyResult(week, S.profile.weekly[week]).then(() => { if (S.ui.boardKind === 'weekly') refreshWeekBoard(week); });
       }
       announceAchievements(evaluateAchievements({ p: S.profile, run: r }));
       saveProfile(S.profile);
@@ -471,6 +497,10 @@ function render() {
   placeRevealFx();
   placeWagerFx();
   markRarity(app);
+  rackFx();
+  rootFx();
+  evolveFx(S.run);
+  stickerFx(S.run, (h) => toast(h, 'info', 3200));
   playTally();
   renderCoach();
 }
@@ -750,9 +780,14 @@ function doUseFortune(idx: number) {
   render();
 }
 
-function startRun(seed?: string, daily?: string, challenge?: string) {
+function startRun(seed?: string, daily?: string, challenge?: string, weekly?: string) {
   let text = (seed ?? S.ui.seedInput).trim().toUpperCase() || randomSeedText();
   // Tomorrow's Daily Moon is not to be practised ahead of time, nor today's played outside the Daily (where it would not count).
+  if (!daily && !weekly && isUpcomingWeeklySeed(text, weekKey())) {
+    sfx.error();
+    toast('<b>That is an Endless Week seed.</b> Play it from Endless Week on the main menu.', 'hint', 5000);
+    return;
+  }
   if (!daily && isUpcomingDailySeed(text, dailyKey())) {
     sfx.error();
     toast('<b>That is a Daily Moon seed.</b> Play it from Daily Moon on the main menu.', 'hint', 5000);
@@ -760,7 +795,7 @@ function startRun(seed?: string, daily?: string, challenge?: string) {
   }
   // A share code (seed plus Satchel, Debt, Challenge and collection; see game/share.ts) plays the sharer's run, as far as
   // this player's own unlocks allow: nothing locked is ever opened by a code.
-  const fit = !daily && !challenge ? shareFor(S.profile, text) : null;
+  const fit = !daily && !weekly && !challenge ? shareFor(S.profile, text) : null;
   let locked = lockedContent(S.profile);
   if (fit) {
     text = fit.share.seed;
@@ -774,10 +809,12 @@ function startRun(seed?: string, daily?: string, challenge?: string) {
   S.ui.seedInput = '';
   clearRun();
   if (!isUnlocked(S.profile, 'satchel', S.ui.setup.satchelId)) S.ui.setup.satchelId = 'plain';
+  // The Endless Week deals like the Daily: Plain Satchel, Debt 1 and the starting collection, the same for everyone.
   S.run = daily
     ? newRun({ seedText: dailySeed(daily), satchelId: 'plain', debt: 1, locked: dailyLocked(), daily })
+    : weekly ? newRun({ seedText: weeklySeed(weekly), satchelId: 'plain', debt: 1, locked: dailyLocked(), weekly })
     : newRun({ seedText: text, satchelId: S.ui.setup.satchelId, debt: S.ui.setup.debt, locked, challenge });
-  const target = !daily && !challenge ? practiceTarget(text) : null;
+  const target = !daily && !weekly && !challenge ? practiceTarget(text) : null;
   if (target) { beginPractice(S.run, target); toast(`<b>Practice</b> ${BOSS_BY_ID[target].name}. Nothing from this run is recorded.`, 'hint', 6000); }
   S.tut = null;
   S.unlockedNow = [];
@@ -905,7 +942,8 @@ function specialFx(ev: ScoreEvent, target: Element | null, chipsEl: Element | nu
   const money = ev.tone === 'gold' && ev.cell !== undefined && !seal && !spiritBeat;
   const wild = !!ev.wildAs && spiritBeat;
   const grow = ev.fx === 'grow';
-  const special = spiritBeat || wild || grow || trinketBeat || !!edition || !!seal || money || !!ev.again || ev.tone === 'xmult';
+  const lucky = ev.fx === 'lucky', iron = ev.fx === 'iron';
+  const special = spiritBeat || wild || grow || trinketBeat || !!edition || !!seal || money || !!ev.again || ev.tone === 'xmult' || lucky || iron;
   if (!special) return;
   const n = tallyFx.specials++;
   const q = n < 2 ? 1 : n < 12 ? 0.6 : 0;
@@ -917,14 +955,45 @@ function specialFx(ev: ScoreEvent, target: Element | null, chipsEl: Element | nu
   if (edition) editionFx(target, edition, q, multEl, chipsEl);
   if (seal) sealFx(target, seal, q);
   if (money) goldSwipeFx(target, q);
+  if (lucky) luckyFx(target, q);
+  if (iron) ironFx(target, q);
   if (ev.again) ghostFx(target?.querySelector('.tile') ?? target);
   if (ev.tone === 'xmult') xmultFx(multEl);
 }
 
+/** The secret-pattern reveal: one line every LOOM_STEP_MS, then the name. */
+const LOOM_STEP_MS = 150;
+const LOOM_REVEAL_MS = 8 * LOOM_STEP_MS + 500;
+
 function playEvent(ev: ScoreEvent, i: number) {
   const chipsEl = $('#chips');
   const multEl = $('#mult');
-  if (ev.tone === 'pattern' && ev.lineId) {
+  if (ev.tone === 'pattern' && ev.loom) {
+    // A secret Loom pattern: the eight lines trace in gold one after another, each tagged at its end (a Lo Shu's
+    // lines all add to 15), then the whole Loom lights and the name lands. doTally waits LOOM_REVEAL_MS for it.
+    document.querySelectorAll('.lit').forEach((e) => e.classList.remove('lit'));
+    const lp = LOOM_PATTERN_BY_ID[ev.loom];
+    const step = LOOM_STEP_MS / S.ui.speed;
+    const read = new Map(previewLines(S.run!).map((p) => [p.line.id, p.pattern]));
+    Object.keys(LINE_CELLS).forEach((id, k) => {
+      setTimeout(() => {
+        traceLine(id, 260 / S.ui.speed);
+        for (const c of LINE_CELLS[id]) $(`[data-lcell="${c}"]`)?.classList.add('lit');
+        const p = read.get(id);
+        const tagText = ev.loom === 'loshu' ? '15' : p ? PATTERNS[p].name : '';
+        if (tagText) popup($(`[data-lcell="${LINE_CELLS[id][2]}"]`), tagText, 'gold');
+        sfx.line(k + 4);
+      }, k * step);
+    });
+    setTimeout(() => {
+      document.querySelectorAll('[data-lcell]').forEach((e) => e.classList.add('lit'));
+      const banner = $('#banner');
+      if (banner) { banner.innerHTML = `<b>${lp.name}</b> <span class="c">+${lp.chips}</span> <span class="m">+${lp.mult}</span>`; bump(banner, 'show'); }
+      shake(7);
+      coinBurst($('.loom') ?? $('#banner'), 18);
+      sfx.paid();
+    }, 8 * step + 120 / S.ui.speed);
+  } else if (ev.tone === 'pattern' && ev.lineId) {
     document.querySelectorAll('.lit').forEach((e) => e.classList.remove('lit'));
     $(`[data-line="${ev.lineId}"]`)?.classList.add('lit');
     for (const c of LINE_CELLS[ev.lineId]) $(`[data-lcell="${c}"]`)?.classList.add('lit');
@@ -1082,7 +1151,7 @@ function wilburArrives(r: RunState): void {
     // The round just played (the market opens with the next round's hour): a wager of Glim's in it that was settled.
     const c = r.wager?.cur;
     const wager = c && c.night === r.night && c.hour === r.hour - 1 && (c.state === 'won' || c.state === 'lost') ? c.state : undefined;
-    const key = greetKey({ night: r.night, hour: r.hour, gold: r.gold, visits: w.visits, bossId: r.bossId, satchelId: r.satchelId, daily: !!r.daily, lastRun: last ? (last.won ? 'won' : 'lost') : undefined, wager });
+    const key = greetKey({ night: r.night, hour: r.hour, gold: r.gold, visits: w.visits, bossId: r.bossId, satchelId: r.satchelId, daily: !!r.daily, lastRun: last ? (last.won ? 'won' : 'lost') : undefined, wager, evo: halfHeld(r) });
     // A greeting about the Collector uses up his line about the Collector (otherwise it comes when a ware is opened).
     if (key === 'greetBoss' || key.startsWith('boss:')) S.ui.merchant = { say: '', mood: 'open', bought: 0, queue: [], once: ['collector'] };
     merchantSay(key, { bought: 0 });
@@ -1277,6 +1346,7 @@ async function doTally() {
   for (const ev of res.events) {
     if (i === endStart && i > 0) await beatSleep(450);
     playEvent(ev, i);
+    if (ev.loom) await sleep(LOOM_REVEAL_MS / speed());
     const special = ev.tone === 'xmult' || (i >= endStart && ev.trinketUid !== undefined);
     i++;
     // Opening beats are slow enough to follow tile by tile; each one after comes about 6% quicker, down to a floor.
@@ -1402,6 +1472,22 @@ function refreshBoard(day = dailyKey()) {
     .finally(() => { if (ask === boardAsk) render(); });
 }
 
+/** Load the shared Endless Week board for a week (its Monday). */
+let wboardAsk = 0;
+function refreshWeekBoard(week = weekKey()) {
+  if (!boardAvailable()) return;
+  const ask = ++wboardAsk;
+  S.ui.wboard = 'loading';
+  S.ui.wboardWeek = week;
+  render();
+  void flushWeeklyResults(S.profile.weekly ?? {}).catch(() => [])
+    .then(() => loadWeekBoard(week))
+    .then((b) => { if (ask === wboardAsk) { S.ui.wboard = b ? b.rows : 'error'; S.ui.wboardTotal = b?.total ?? 0; } }, () => { if (ask === wboardAsk) S.ui.wboard = 'error'; })
+    .finally(() => { if (ask === wboardAsk) render(); });
+}
+/** Refresh whichever board Records › Leaderboards is showing. */
+const refreshShownBoard = () => (S.ui.boardKind === 'weekly' ? refreshWeekBoard(S.ui.wboardWeek || weekKey()) : refreshBoard(S.ui.boardDay || dailyKey()));
+
 /** The New Run seed box changed: keep the text, and when it is a share code, pick its Satchel and Debt (if unlocked). */
 let seedHintFor = '';
 function onSeedInput(input: HTMLInputElement) {
@@ -1433,7 +1519,7 @@ function copySeed(code: string | null | undefined) {
 function go(screen: Screen) {
   crumb(`go ${screen}`);
   resetMenuTalk(); // the Moon starts quiet each time the menu opens
-  if (screen === 'records' && S.screen !== 'records') queueMicrotask(() => { refreshInbox(); refreshBoard(); });
+  if (screen === 'records' && S.screen !== 'records') queueMicrotask(() => { refreshInbox(); if (S.ui.boardKind === 'weekly') refreshWeekBoard(); else refreshBoard(); });
   S.screen = screen;
   window.scrollTo(0, 0);
   S.ui.modal = null;
@@ -1483,6 +1569,13 @@ function act(name: string, el: HTMLElement, e: Event) {
     case 'training': leaveLesson(); go('training'); break;
     case 'collection': S.ui.collectionTab = 'unlocks'; S.ui.collectionPage = 0; S.ui.collectionPick = null; go('collection'); break;
     case 'records': go('records'); break;
+    case 'tally-card': {
+      // The run's own best Tally, or one of the five kept in Records.
+      const r = S.run, i = el.dataset.i;
+      const rec = i === 'run' ? (r?.stats.best ? { ...r.stats.best, seed: r.seedText, debt: r.debt, satchelId: r.satchelId, date: new Date().toISOString().slice(0, 10), daily: !!r.daily } : null) : S.profile.topTallies?.[Number(i)];
+      if (rec) void showTallyCard(rec);
+      break;
+    }
     case 'challenges': leaveLesson(); go('challenges'); break;
     case 'start-challenge': {
       const saved = loadRun();
@@ -1502,10 +1595,12 @@ function act(name: string, el: HTMLElement, e: Event) {
     case 'new-run': S.run = null; go('setup'); break;
     case 'retry':
       if (r?.daily) startRun(undefined, r.daily === dailyKey() ? r.daily : dailyKey());
+      else if (r?.weekly) startRun(undefined, undefined, undefined, weekKey());
       // The same run again: its share code keeps the Satchel, Debt, Challenge and collection it was played with.
       else if (r) { S.ui.setup = { satchelId: r.satchelId, debt: r.debt }; startRun(runShareCode(r) ?? r.seedText); }
       break;
     case 'daily': startRun(undefined, dailyKey()); break;
+    case 'weekly': startRun(undefined, undefined, undefined, weekKey()); break;
     case 'endless': if (r) { continueEndless(r); sfx.buy(); render(); } break;
     case 'reckoning': if (r && beginReckoning(r)) { moonSay(r, 'open'); sfx.buy(); render(); } break;
     case 'reset-profile': S.ui.confirmReset = true; render(); break;
@@ -1701,7 +1796,16 @@ function act(name: string, el: HTMLElement, e: Event) {
       break;
     }
     case 'inbox-refresh': refreshInbox(); break;
-    case 'board-refresh': refreshBoard(S.ui.boardDay || dailyKey()); break;
+    case 'board-refresh': refreshShownBoard(); break;
+    case 'board-kind': S.ui.boardKind = el.dataset.kind === 'weekly' ? 'weekly' : 'daily'; refreshShownBoard(); break;
+    case 'wboard-week': refreshWeekBoard(el.dataset.week === 'prev' ? prevWeekKey(weekKey()) : weekKey()); break;
+    case 'weekly-board': {
+      const week = r?.weekly ?? weekKey();
+      S.ui.recordsTab = 'leaderboard'; S.ui.recordsPage = 0; S.ui.boardKind = 'weekly';
+      go('records');
+      if (week !== weekKey()) queueMicrotask(() => refreshWeekBoard(week));
+      break;
+    }
     case 'board-day': refreshBoard(el.dataset.day === 'prev' ? prevDailyKey(dailyKey()) : dailyKey()); break;
     case 'board-name': S.ui.nameEdit = boardPlayer().name; render(); $<HTMLInputElement>('#boardName')?.select(); break;
     case 'board-name-cancel': S.ui.nameEdit = null; render(); break;
@@ -1710,12 +1814,12 @@ function act(name: string, el: HTMLElement, e: Event) {
       S.ui.nameEdit = null;
       void renameBoardPlayer(name).then((ok) => {
         if (!ok) toast('Your new name is saved here and goes to the board with your next Daily Moon.', 'hint', 5000);
-        refreshBoard(S.ui.boardDay || dailyKey());
+        refreshShownBoard();
       });
       render();
       break;
     }
-    case 'board-post': setBoardPosting(el.dataset.on === '1'); if (el.dataset.on === '1') refreshBoard(S.ui.boardDay || dailyKey()); else render(); break;
+    case 'board-post': setBoardPosting(el.dataset.on === '1'); if (el.dataset.on === '1') refreshShownBoard(); else render(); break;
     case 'daily-board': {
       // Records › Daily leaderboard, on this Daily's day (going to Records loads today's first; the later ask wins).
       const day = r?.daily ?? dailyKey();
@@ -1734,7 +1838,7 @@ function act(name: string, el: HTMLElement, e: Event) {
     case 'portrait': S.ui.portrait = !S.ui.portrait; saveSettings(); refitStage(); render(); break;
     case 'text-size': S.ui.textSize = S.ui.textSize === 'auto' ? 'large' : S.ui.textSize === 'large' ? 'normal' : 'auto'; saveSettings(); refitStage(); render(); break;
     case 'quit': void quitApp(); break;
-    case 'rec-tab': S.ui.recordsTab = el.dataset.id as RecordsTab; S.ui.recordsPage = 0; if (S.ui.recordsTab === 'leaderboard') refreshBoard(S.ui.boardDay || dailyKey()); render(); break;
+    case 'rec-tab': S.ui.recordsTab = el.dataset.id as RecordsTab; S.ui.recordsPage = 0; if (S.ui.recordsTab === 'leaderboard') refreshShownBoard(); render(); break;
     case 'rec-page': S.ui.recordsPage = Math.max(0, Number(el.dataset.n)); render(); break;
     case 'inbox': S.ui.modal = 'inbox'; refreshInbox(); render(); break;
     case 'quick-ref': S.ui.modal = 'quick-ref'; render(); break;
@@ -1941,12 +2045,12 @@ initPlaytest(render);
 // the next Daily rises at 00:00 UTC.
 void syncDailyClock().then((synced) => {
   if (synced && (S.screen === 'menu' || S.screen === 'records')) render();
-  return flushDailyResults(S.profile.daily ?? {});
+  return Promise.all([flushDailyResults(S.profile.daily ?? {}), flushWeeklyResults(S.profile.weekly ?? {})]);
 }).catch(() => undefined);
 (function dailyRollover() {
   const wait = Math.min(2 ** 31 - 1, Math.max(1000, nextDailyAt() - dailyNow() + 1500));
   setTimeout(() => {
-    if (S.screen === 'records' && S.ui.recordsTab === 'leaderboard') refreshBoard(dailyKey());
+    if (S.screen === 'records' && S.ui.recordsTab === 'leaderboard') { if (S.ui.boardKind === 'weekly') refreshWeekBoard(weekKey()); else refreshBoard(dailyKey()); }
     else if (S.screen === 'menu' || S.screen === 'records') render();
     dailyRollover();
   }, wait);
@@ -1958,7 +2062,7 @@ if (!S.profile.onboarded) S.ui.modal = 'welcome';
 // Hook for automated play-testing from the browser console / Playwright: always in dev, and in any build opened
 // with ?e2e (the viewport suite in tests/e2e drives the production build this way).
 if (import.meta.env.DEV || new URLSearchParams(location.search).has('e2e')) {
-  (window as unknown as Record<string, unknown>).__dttm = { S, render, diagReport, musicState, newRun, startHour, rollShop, BOSS_BY_ID, makeSpiritTile, SPIRIT_BY_ID, FORTUNES,
+  (window as unknown as Record<string, unknown>).__dttm = { S, render, toast, diagReport, musicState, newRun, startHour, rollShop, BOSS_BY_ID, makeSpiritTile, SPIRIT_BY_ID, FORTUNES,
     // tests/e2e/backgrounds.e2e.ts: each backdrop scene drawn by the JS and the GPU renderer, side by side
     bg: { makeRenderer, makeGlBackground, sceneFor, COLLECTOR_SCENES, MARKET_SWIRL },
     // tests/e2e/patch.e2e.ts: real screens patched into one another must come out exactly as freshly built
