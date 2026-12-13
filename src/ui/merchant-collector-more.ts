@@ -159,7 +159,7 @@ export const COLLECTOR_LINES_MORE: Record<string, string[]> = {
     `Four lines only, and each through the middle. I shall be cheering from the corner. Where the lines are not.`,
   ],
   tide: [
-    `The Tide washes your hand away after every Tally. Do not grow attached to your tiles. I never do. It saves on heartbreak.`,
+    `The Tide shrinks your hand by one and washes it away after every Tally. Do not grow attached to your tiles. I never do. It saves on heartbreak.`,
     `A fresh hand each time! Think of it as a continuous baptism. Or a very clumsy waiter.`,
     `Whatever you hold, you will lose. It is the lesson of the sea. I learned it from a bucket.`,
     `Plan for a new hand each Tally. The old one has gone. Wave to it from the shore.`,

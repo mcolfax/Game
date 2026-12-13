@@ -16,7 +16,7 @@ const RAW: BossDef[] = [
   { id: 'gate', name: 'The Gatekeeper', glyph: '⛩', desc: 'Columns do not score.', lineDisabled: (l) => l.kind === 'col' },
   { id: 'sleeper', name: 'The Sleeper', glyph: '☽', desc: 'Every pattern scores at level 1.', flatLevels: true },
   { id: 'spider', name: 'The Spider', glyph: '✳', desc: 'Only the four lines through the center score.', lineDisabled: (l) => !l.cells.includes(4) },
-  { id: 'tide', name: 'The Tide', glyph: '〰', desc: 'After each Tally, your whole hand is washed away and redrawn.', washHand: true },
+  { id: 'tide', name: 'The Tide', glyph: '〰', desc: 'Hand size −1, and after each Tally your whole hand is washed away and redrawn.', washHand: true, handSizeMod: -1 },
   { id: 'ferryman', name: 'The Ferryman', glyph: '⚓\uFE0E', desc: 'Every Burn costs $2 (if you can pay).', burnToll: 2 },
   { id: 'wanderer', name: 'The Wanderer', glyph: '⇝', desc: 'Hand size −1 and one fewer Burn this round.', handSizeMod: -1, burnsMod: -1 },
   { id: 'toll_keeper', name: 'The Toll Keeper', glyph: '⚖', desc: 'Every Tally pays a toll: $2, then $1 more each Tally. A Tally you cannot pay for scores half.', tallyToll: 2 },
@@ -65,7 +65,8 @@ const TARGET_MULT: Record<string, number> = {
   hawker: 0.95, // probe: 0.90× (reading order; the old full-Loom rule scored 1.08×, a gift)
   star_eater: 0.85, // build counter: the probe's fresh runs have no levels to eat (1.00×)
   funhouse: 0.95, // the bot never misreads the turned Loom (1.00×, 98.4% paid), people will, and now it turns every Tally
-  // Left at full debt: the Thief (0.86×, 96.3% paid) and the Miser (the debt's own growth: 96.6%).
+  // Left at full debt: the Thief (0.86×, 96.3% paid), the Miser (the debt's own growth: 96.6%) and the Tide (hand size −1
+  // with the wash: 0.91×, 96.7% paid; the wash alone helped, 1.11× and 98.0%).
   toll_keeper: 1.1, // the rising toll costs gold more than score (0.97×, 97.6% paid at full debt): asks for 10% more, 96.2%
   masked_guest: 0.9, // false faces: a bot that trusts them scores 0.80×, 95.4% paid
   // Build counters: tuned from deaths in docs/balance-report.md (the probe's starting bag has no build).
@@ -107,7 +108,7 @@ export const BOSS_TIPS: Record<string, string> = {
   eclipse: 'The center is sealed and suits are hidden: outer lines and number patterns (Pairs, Triads, Stairs) are what is left. Plan for both well before Night 8.',
   blood_moon: 'Patterns drop to level 1 and a random trinket switches off each Tally (the rack shows which). Win on flat Chips and ×Mult from tiles and Spirits, not levels, and do not hang it all on one trinket.',
   spider: 'Only the middle row, middle column and both diagonals count, so the center tile is in every scoring line. Put your best tile or Spirit there, and ignore the corners of the edges.',
-  tide: 'Whatever you hold is washed away after each Tally, so held Spirits and saved pairs do not survive. Play what you have, and Burn freely: the next hand is fresh anyway.',
+  tide: 'One tile fewer in hand, and whatever you hold is washed away after each Tally, so held Spirits and saved pairs do not survive. Play what you have, and Burn freely: the next hand is fresh anyway. Hand size bonuses (Deep Pocket, the Juggler) cancel the lost tile.',
   ferryman: 'Burns cost $2 each. Keep a little gold spare, or plan to Burn less and lean on Fortunes and bigger hands this round.',
   wanderer: 'One fewer tile in hand and one fewer Burn. Hand size and Burn Charters (Deep Pocket, Kindling) cancel it out; otherwise fill lines from what you are dealt.',
   parrot: 'Every time a pattern scores this round, the next one pays half: a second Pair pays half its bonus, a third a quarter, across all your Tallies. Spread the round over many patterns: a Triad, a Stair and a Thread beat three Pairs.',

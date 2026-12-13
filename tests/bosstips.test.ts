@@ -8,7 +8,7 @@ describe('Collector tips', () => {
   });
 });
 
-import { newRun, startHour, burn, applyTally, place } from '../src/game/run';
+import { newRun, startHour, burn, applyTally, place, handSize } from '../src/game/run';
 import { scoreTally, previewLines } from '../src/game/scoring';
 
 function bossRun(id: string) {
@@ -26,8 +26,9 @@ describe('new Collectors', () => {
     expect(burn(run, [0])).toBe(true);
     expect(run.gold).toBe(3);
   });
-  it('The Tide washes the hand after a Tally', () => {
+  it('The Tide takes a tile from the hand and washes it after a Tally', () => {
     const run = bossRun('tide');
+    expect(handSize(run)).toBe(handSize(bossRun('ox')) - 1);
     const before = run.hand.map((t) => t.id);
     place(run, 0, 0);
     const kept = run.hand.map((t) => t.id);

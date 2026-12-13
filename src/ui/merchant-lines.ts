@@ -282,7 +282,7 @@ const BASE_COLLECTOR_LINES: Record<string, string[]> = {
     `Four lines count tonight, and every one goes through the middle. If you must buy something, buy something that loves the center.`,
   ],
   tide: [
-    `The Tide washes your hand away after each Tally. A restless soul. I tried to hold it back with a bucket once. It won.`,
+    `The Tide takes a tile from your hand and washes the rest away after each Tally. A restless soul. I tried to hold it back with a bucket once. It won.`,
     `Your hand will not stay put. Hold nothing dear. I do not. It is how I survived the crash.`,
   ],
   ferryman: [

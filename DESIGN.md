@@ -485,7 +485,7 @@ v0.5 adds five Collectors that each counter a build rather than the board: The H
 abilities do nothing), The Ink Thief (enhancements, Editions and Seals do nothing; it only comes for a bag that has
 some), The Gatekeeper (no columns), The Sleeper (every pattern scores at level 1) and The Toll Keeper (a toll every
 Tally: $2, then $1 more each Tally; a Tally you cannot pay for scores half). Tonight's Collector is shown from Dusk on, so you can plan for it.
-Later versions add The Spider (only lines through the center), The Tide (hand washed after each Tally), The Ferryman ($2 per Burn) and The Wanderer (−1 hand, −1 Burn).
+Later versions add The Spider (only lines through the center), The Tide (hand washed after each Tally; since December 2026 also hand size −1), The Ferryman ($2 per Burn) and The Wanderer (−1 hand, −1 Burn).
 
 **v0.9.x Collectors:** **The Funhouse** turns the Loom 180° for the first Tally and back over after every Tally (upside down, every pattern reads backwards, a row left to right scores right to left and the top row is at the bottom; tiles land where you click) and **The Masked Guest** dresses Spirit Tiles in hand as plain tiles with a false face, the wrong suit and the wrong number (its tooltip and the placement preview lie too), until you place them. That makes 25 regular Collectors and 3 finales.
 
@@ -552,6 +552,9 @@ middle of the regular pack. Decided on the Collector rules board (`docs/design/c
   stays at ×0.95.
 - **The Masked Guest's** Spirits show a false face in hand, a wrong suit and a wrong number, down to the tooltip and the
   placement preview: 0.80× score for a bot that trusts them, ×0.9, 95.4% paid.
+- **The Tide** also takes a tile from your hand (hand size −1). The wash alone helped the bot (1.11× score, 98.0% paid:
+  a fresh hand each Tally is a free Burn of everything); with one fewer tile it scores 0.91× and pays 96.7% at full debt.
+  One fewer Burn instead barely mattered (1.08×, 98.0%).
 - **The Blood Moon** keeps level 1 patterns and marks a random trinket each Tally like the Thief: 0.49× score on Night 8, the same bite as the old leftmost trinket, and 68.5% paid at ×0.55, beside the Moon Herself (65.7%; 108 Night 8 rounds from 300 runs, 81.5% with no rule).
 
 ### Trinkets (62 in the prototype)
