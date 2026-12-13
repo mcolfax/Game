@@ -105,7 +105,7 @@ tile placement where one tile can count toward up to four scoring lines at once.
 - **v0.15.2, the payout fits the window:** in a windowed Mac app the payout sheet no longer scrolls: receipt lines stay on one row, and on the compact stage the Collector's sheet sits beside its receipt. The Toss offer drops its line of rules, and Glim's Book, the Calling Card and the Bookie's Whistle say what they do without the rules for when Glim comes.
 - **v0.15.3, two challenges about Glim:** **Closed Book** (Glim never turns up: no wagers, no Toss and none of his kit) and **On the Hook** (start with Glim's Book; every wager he posts must be taken and every Toss flipped, with no Pass and no "Not tonight"). The Challenges screen fits all eight without scrolling, and On the Hook, Spirits Only and Closed Book have new icons.
 
-**v0.16 adds** (the live release is **v0.16.0**, 2026-12-13), the "one more run" update:
+**v0.16 adds** (the live release is **v0.16.1**, 2026-12-13), the "one more run" update:
 
 - **Evolutions:** hold a level 3 Spirit Tile and the right trinket at dawn and they fuse into one of six evolved Spirits (Avalanche Cart, Lantern Festival, Lucky Ghost, High Roller, Counting House, Tea House), with a slam-and-flash reveal. Wilbur drops hints, and the Collection shows a silhouette once you have owned both halves.
 - **Engines that compound and trinkets that act:** eight new trinkets. Shard Lamp, Pocket Watch, Dawn Register and Ash Urn grow their ×Mult as the run goes (a split-flap badge on the rack counts up); Rubbing Paper copies its neighbour, Hungry Ghost eats it at dawn, Sealed Bond gains sell value, and Mooncake shrinks each Tally until it is gone.
@@ -117,6 +117,7 @@ tile placement where one tile can count toward up to four scoring lines at once.
 - **Achievements:** Fused at Dawn (evolve a Spirit Tile) and Hidden in the Weave (make a secret pattern), 43 in all. Every achievement has art, and the unlock toast shows it.
 - **Art:** 19 items that were glyphs now have art, and no item shows a person (Lantern Festival, High Roller, Puppet Master, Shadow Puppeteer, Masked Guest and the Juggler redrawn).
 - **Fits every screen:** the market's labels no longer cut off on an upright phone (each stall sizes to its cards, packs two to a row), and the new windows (Evolution, Tally card, Records) fit from a 390-wide phone to a 2560 monitor.
+- **v0.16.1, tidier end screens:** the sound-effects button is a pixel speaker that dims when sound is off, like the music button. On the win screen the Moon is no longer hidden behind her speech bubble, the action buttons stay on one row (Run details moves to the foot of the statement on every end screen) and the win-stickers badge fits inside its chip.
 
 The full design doc is in **[DESIGN.md](DESIGN.md)**.
 
