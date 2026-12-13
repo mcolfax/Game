@@ -387,8 +387,16 @@ html.stage-small .sheet.rw-collector h2 { font-size: 1.35rem; margin: 2px 0; }
   box-shadow: 0 4px 0 #0008;
 }
 .trinket.empty { border: 2px dashed var(--line); background: transparent; box-shadow: none; cursor: default; }
-.trinket.rarity-uncommon { border-color: var(--uncommon); }
-.trinket.rarity-rare { border-color: var(--rare); box-shadow: 0 4px 0 #0008, 0 0 14px #e8b04a55; }
+/* Rarity: a ledge along the bottom of the slot, like the shelf the trinket stands on, in the rarity colour.
+   A border colour would not show (the pixel outline further down replaces every slot's border), and the rim
+   belongs to editions and stickers. The --rar-* tokens let the colour-blind modes swap it; the Rarity marks
+   setting adds its ◆ badge for a cue that is not colour. The slot's badges (.tval, .stk-n, .rub) draw over it. */
+.trinket { --lh: 3px; }
+.trinket.rarity-common { --ledge: var(--rar-common); }
+.trinket.rarity-uncommon { --ledge: var(--rar-uncommon); }
+.trinket.rarity-rare { --ledge: var(--rar-rare); }
+.trinket.rarity-legendary { --ledge: var(--rar-legendary); }
+.trinket:not(.empty)::before { content: ''; position: absolute; left: 2px; right: 2px; bottom: 2px; height: var(--lh); background: var(--ledge, transparent); box-shadow: 0 -1px 0 #06040e; pointer-events: none; }
 .trinket.disabled { filter: grayscale(1) brightness(0.6); }
 .trinket .tg { font-size: 28px; line-height: 1; color: var(--gold2); }
 .tr-pop .warn { color: var(--danger); }
@@ -1366,7 +1374,7 @@ body:has(#app .overlay) #toast-root { visibility: hidden; }
   .icon-btn { width: 30px; height: 30px; font-size: 0.78rem; }
   .rack { flex: 1; min-width: 0; justify-content: center; gap: 4px; }
   .rack .rack-count { display: none; }
-  .trinket { width: 34px; height: 34px; border-radius: 9px; }
+  .trinket { width: 34px; height: 34px; border-radius: 9px; --lh: 2px; }
   .trinket .tg { font-size: 17px; }
 
   /* Status strip */
