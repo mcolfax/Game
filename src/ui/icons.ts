@@ -77,12 +77,13 @@ export function moonPath(f: number, cx = 50, cy = 50, r = 40): string {
  *  when the sprites are missing (the caller falls back to the Moon). Pixel art lives in src/assets/art/scale/. */
 let scaleAngle = 13;
 let scalePaidShown = false;
-const PILE_MAX = 21;
-/** Where loose coin i sits in the left pan, in sprite pixels from the pan's apex: rows of 6, 5, 4, 3, 2, 1 stacked on the dish. */
+const PILE_MAX = 15;
+/** Where loose coin i sits in the left pan, in sprite pixels from the pan's hanging ring: rows of 5, 4, 3, 2, 1 stacked on
+ *  the dish (the Moon's pan: its dish starts 24 rows down, so a coin's 4 rows sit from row 25 up). */
 function pileXY(i: number): [number, number] {
-  let r = 0, n = 6, rest = i;
+  let r = 0, n = 5, rest = i;
   while (rest >= n && n > 1) { rest -= n; n--; r++; }
-  return [Math.round(((rest - (n - 1) / 2) * 3.2 - 1.5) * 10) / 10, 11 - 2 * (r + 1)];
+  return [Math.round(((rest - (n - 1) / 2) * 6.4 - 3) * 10) / 10, 25 - 4 * (r + 1)];
 }
 const pileCount = (t: number, paid: boolean) => paid ? PILE_MAX : t <= 0.004 ? 0 : Math.min(PILE_MAX, Math.ceil(t * PILE_MAX));
 const pileCoin = (i: number, delay = -1) => { const [x, y] = pileXY(i); return `<i class="ps-c${delay >= 0 ? ' new' : ''}" style="--x:${x};--y:${y}${delay > 0 ? `;--d:${delay}ms` : ''}"></i>`; };
@@ -105,7 +106,7 @@ export function scaleHtml(f: number, paid: boolean, broken = false): string {
     <img class="ps-post" src="${u('post')}" alt="" draggable="false">
     <span class="ps-arm"><img class="ps-beam" src="${u('beam')}" alt="" draggable="false">
       <span class="ps-pan l" data-n="${n}"><img src="${u('pan')}" alt="" draggable="false"><span class="ps-pile">${coins}</span></span>
-      <span class="ps-pan r"><img src="${u('pan')}" alt="" draggable="false"><img src="${u('weight')}" alt="" draggable="false"></span>
+      <span class="ps-pan r"><img src="${u('pan')}" alt="" draggable="false"><img class="ps-w" src="${u('weight')}" alt="" draggable="false"></span>
     </span></span>`;
 }
 
@@ -150,14 +151,11 @@ export function scaleStrain(amp: number): void {
   el.classList.toggle('strain', a > 0.02);
 }
 
-/** The scale gives way: the beam cracks, snaps off the post and falls with both pans, and the post's pin flies off. */
+/** The scale gives way: the beam cracks, snaps off the post and falls with both pans, leaving the crescent standing. */
 export function scaleBreak(): void {
   const el = document.querySelector<HTMLElement>('.pscale');
   if (!el) return;
   el.classList.remove('strain', 'is-paid', 'moving');
-  // The pin is a copy of the post sprite cut to its top rows (the post itself is clipped below the pin once broken).
-  const post = el.querySelector<HTMLImageElement>('.ps-post');
-  if (post && !el.querySelector('.ps-pin')) el.insertAdjacentHTML('beforeend', `<span class="ps-pin"><img src="${post.src}" alt="" draggable="false"></span>`);
   void el.offsetWidth;
   el.classList.add('broke');
   el.setAttribute('aria-label', 'The debt scale broke: the round is overpaid');
