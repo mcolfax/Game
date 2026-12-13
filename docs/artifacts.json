@@ -549,7 +549,7 @@
       "date": "2026-12-12",
       "area": "loom",
       "kind": "page",
-      "about": "The live debt scale beside five new ones drawn with Recraft (pawnbroker's brass, jade pagoda, lantern stall, bronze crane, the Moon's own), each built from the same four moving parts and driven together: pay, overpay until it strains, and break it four ways (snap, split, buckle, burst), with two paid swings, a pick for each and a Copy button.",
+      "about": "The live debt scale beside five new ones drawn with Recraft (pawnbroker's brass, jade pagoda, lantern stall, bronze crane, the Moon's own), each built from the same four moving parts: a whole round plays on its own (empty, filling, paid, straining, breaking, broken), a grid loops every state of every scale, and four breaks (snap, split, buckle, burst) and two paid swings can be picked and copied.",
       "repo": "docs/design/scale-options/"
     }
   ]
