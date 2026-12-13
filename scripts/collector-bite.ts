@@ -4,11 +4,13 @@
 //   bite:  the round's score (all its Tallies, debt out of reach) under the rule ÷ with no rule. 1.00 = toothless.
 //   paid:  share of those rounds the bot pays at the Collector's real debt (with its "asks for less").
 //   gold:  gold the round leaves you after its reward, against no rule (the Toll Keeper, Ferryman and Miser).
-// The bot sees through hidden suits and masks and never reorders trinkets, so the Fog, the Masked Guest and the
-// Thief read softer here than for a person who plays them blind (and harder for the Thief: a person can move a dud
-// trinket to the left).
-// Usage: npx tsx scripts/collector-bite.ts [runs] [first run] [finales]   (prints one JSON line per Collector at the end)
-// With `finales`, the same for the three Night 8 Collectors, at the door of Night 8.
+// The bot sees through hidden suits, so the Fog reads softer here than for a person who plays it blind. Masked Spirits
+// it judges by their false faces, as a person would who lost track of them.
+// Usage: npx tsx scripts/collector-bite.ts [runs] [first run] [finales|regular] [ids]   (one JSON line per Collector at the end)
+// With `finales`, the same for the three Night 8 Collectors, at the door of Night 8. `ids` (comma-separated) limits the
+// Collectors played. Each round also records its debt and the Collector's "asks for less" multiplier, so the share paid
+// at any other multiplier follows from the raw scores (paid when the round's whole score reaches the debt), and whether
+// the Collector could have come at all (its `needs`, e.g. the Ink Thief only for a bag with special tiles).
 import { playRun, playTally } from './bot';
 import { BOSSES, BOSS_BY_ID } from '../src/game/bosses';
 import { copyRun, leaveShop, collectReward } from '../src/game/run';
@@ -19,10 +21,11 @@ const FROM = Number(process.argv[3] ?? 0);
 const NONE = '__none';
 BOSS_BY_ID[NONE] = { id: NONE, name: 'No rule', glyph: '', desc: '' };
 const FINALES = process.argv[4] === 'finales';
-const ids = [NONE, ...BOSSES.filter((b) => !!b.finale === FINALES && !b.reckoning).map((b) => b.id)];
+const ONLY = process.argv[5]?.split(',');
+const ids = [NONE, ...BOSSES.filter((b) => !!b.finale === FINALES && !b.reckoning && (!ONLY || ONLY.includes(b.id))).map((b) => b.id)];
 
-type Row = { raw: number[]; paid: number; rounds: number; gold: number[]; ratio: number[] };
-const rows: Record<string, Row> = Object.fromEntries(ids.map((id) => [id, { raw: [], paid: 0, rounds: 0, gold: [], ratio: [] }]));
+type Row = { raw: number[]; paid: number; rounds: number; gold: number[]; ratio: number[]; target: number[]; mult: number; eligible: boolean[] };
+const rows: Record<string, Row> = Object.fromEntries(ids.map((id) => [id, { raw: [], paid: 0, rounds: 0, gold: [], ratio: [], target: [], mult: BOSS_BY_ID[id].targetMult ?? 1, eligible: [] }]));
 
 function playRound(run: RunState) {
   for (let g = 0; g < 40 && run.phase === 'play'; g++) playTally(run);
@@ -49,6 +52,8 @@ for (let i = FROM; i < FROM + N; i++) {
         row.raw.push(a.score);
         row.rounds++;
         row.ratio.push(b.score / b.target);
+        row.target.push(b.target);
+        row.eligible.push(!BOSS_BY_ID[id].needs || BOSS_BY_ID[id].needs!(run));
         if (b.phase === 'reward') { row.paid++; collectReward(b); row.gold.push(b.gold - gold0); } else row.gold.push(NaN);
       }
     },

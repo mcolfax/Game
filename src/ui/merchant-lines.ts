@@ -231,7 +231,7 @@ export const PACK_SKIP = [
 const BASE_COLLECTOR_LINES: Record<string, string[]> = {
   tax_man: [
     `The Tax Man is coming. He once audited my rocket. I said it was a loss. He said that is rather the point.`,
-    `The center cell will be sealed. I recommend not relying on the middle. In my experience the middle is always the first thing to go.`,
+    `The center cell is sealed first, then a new cell after every Tally. I recommend not relying on the middle. In my experience the middle is always the first thing to go.`,
   ],
   fog: [
     `The Fog tonight! You will not see the suits in your hand. I am used to it. I have been in a fog since the landing.`,
@@ -250,8 +250,8 @@ const BASE_COLLECTOR_LINES: Record<string, string[]> = {
     `A smaller hand tonight. Buy something that rewards a thin one. Dignity, for example. It costs nothing.`,
   ],
   thief: [
-    `The Thief! Guard your leftmost trinket. He once stole the first thing I ever invented. I have forgotten what it was. I assume it was valuable.`,
-    `Your leftmost trinket will do nothing. Put a decoy on the left. I keep my least favorite hat there. Nobody has ever wanted it.`,
+    `The Thief! He marks a different trinket every Tally. He once stole the first thing I ever invented. I have forgotten what it was. I assume it was valuable.`,
+    `One of your trinkets will do nothing each Tally, and you only learn which when he points. Do not lean on one alone. I lean on my least favorite hat. Nobody has ever wanted it.`,
   ],
   crooked: [
     `The Crooked Mirror stops your rows. I saw myself in it once. It showed me as a successful inventor. Cruel.`,
@@ -294,16 +294,16 @@ const BASE_COLLECTOR_LINES: Record<string, string[]> = {
     `A smaller hand and one Burn fewer. Make do. I made do with a rocket made of furniture. You will manage.`,
   ],
   toll_keeper: [
-    `The Toll Keeper! Two coins every Tally. I tried to haggle with him once. It was the longest hour of my life. He gave me a receipt for it.`,
-    `Every Tally will cost you. Bring coins, friend. I would lend you some, but I owe the Moon my coins, my cat, and a large amount of furniture.`,
+    `The Toll Keeper! Two coins for the first Tally, three for the next, and on it goes. I tried to haggle with him once. It was the longest hour of my life. He gave me a receipt for it.`,
+    `Every Tally costs more than the last, and a Tally you cannot pay for scores half. Bring coins, friend. I would lend you some, but I owe the Moon my coins, my cat, and a large amount of furniture.`,
   ],
   parrot: [
-    `The Parrot allows each pattern once. Squawk! He is an unbearable bore. He repeats himself. Like me.`,
-    `Each pattern counts only once tonight. Variety, friend! Diversify! I have failed in a dozen different ways.`,
+    `The Parrot pays half for a repeated pattern. Squawk! He is an unbearable bore. He repeats himself. Like me.`,
+    `A pattern pays less every time it repeats tonight. Variety, friend! Diversify! I have failed in a dozen different ways.`,
   ],
   miser: [
-    `The Miser! No interest tonight, nor gold from scoring. A terrible influence. I adore him.`,
-    `The Miser pays you nothing, so spend what you have. Here, for example. I mean, wisely. Primarily here.`,
+    `The Miser! The more gold you carry in, the bigger the debt. A terrible influence. I adore him.`,
+    `The Miser charges you for every coin you keep, so spend what you have. Here, for example. I mean, wisely. Primarily here.`,
   ],
   hawker: [
     `The Hawker, my rival! He lays his wares out in a row and you take each cell in turn. A showman. He once outsold me with a banana. A banana!`,
@@ -314,11 +314,11 @@ const BASE_COLLECTOR_LINES: Record<string, string[]> = {
     `A bigger hand, a Tally fewer. A bargain, in a way. I like bargains. I have never found one. But I like them.`,
   ],
   funhouse: [
-    `The Funhouse! The Loom turns around. I have been upside down since the landing. I find it quite natural.`,
-    `The Loom is mirrored tonight. Place with care, friend. Think the opposite. It is how I plan my business. It explains the business.`,
+    `The Funhouse! The Loom turns over after every Tally. I have been upside down since the landing. I find it quite natural.`,
+    `The Loom starts upside down tonight, then rights itself, then flips again. Place with care, friend. Think the opposite. It is how I plan my business. It explains the business.`,
   ],
   masked_guest: [
-    `The Masked Guest! Your Spirits will look like tiles. I know the feeling. I have looked like an inventor for years.`,
+    `The Masked Guest! Your Spirits will wear false faces, the wrong suit and number. I know the feeling. I have looked like an inventor for years.`,
     `Your Spirits go incognito. Do not lose track of which is which. I lost a cat that way once. He turned up on the stock.`,
   ],
   star_eater: [
@@ -338,7 +338,7 @@ const BASE_COLLECTOR_LINES: Record<string, string[]> = {
     `Tonight is dark. Buy things that work in the dark. I have a great deal of experience in the dark. Mostly with furniture.`,
   ],
   blood_moon: [
-    `The Blood Moon! The Moon in a temper. Every pattern drops to level one, and your first trinket goes numb. Patience, friend.`,
+    `The Blood Moon! The Moon in a temper. Every pattern drops to level one, and a different trinket goes numb each Tally. Patience, friend.`,
     `She is red tonight. I would stay quiet. Say little. Buy something modest. And do not, under any circumstances, mention the rocket.`,
   ],
 };

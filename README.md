@@ -54,7 +54,7 @@ tile placement where one tile can count toward up to four scoring lines at once.
 **v0.9 adds:**
 - **Challenges:** six fixed-rule runs, unlocked by reaching Night 4: Ashless (no Burns), Spirits Only (no trinkets), Paper Moon (patterns never level), Penny Pincher (no interest, start broke), Glass Loom (every tile is Glass) and Fortune's Fool (more Fortunes, smaller hand). Wins are kept in Records.
 - **Skip Tags:** skip Dusk or Midnight before doing anything in it, giving up that round's pay and market for a Tag (10 kinds: gold, Fortunes, pattern levels, Gilded tiles, seals, double interest, free market items, free rerolls, a cheaper Charter, a free Spirit Pack).
-- **5 new Collectors** (23 regular, 3 finales): the Parrot (each pattern scores once per Tally), the Miser (no interest, no gold while scoring), the Hawker (tiles fill the Loom in reading order: you choose the tile, not the cell), the Juggler (bigger hand, one fewer Tally) and the Star Eater (your best pattern drops to level 1).
+- **5 new Collectors** (23 regular, 3 finales): the Parrot (a repeated pattern pays half, then a quarter), the Miser (the debt grows with the gold you carry in), the Hawker (tiles fill the Loom in reading order: you choose the tile, not the cell), the Juggler (bigger hand, one fewer Tally) and the Star Eater (your best pattern drops to level 1).
 - **A gentler Debt 1:** Collector rounds on Debt 1 are 20% lighter. Debt 2 and up are unchanged.
 - **Night Market redesign:** select a card to see what it does, then buy. Trinkets and Spirits are framed by rarity, booster packs look like foil packs, the Charter is gilded, and your Spirit Tiles sit on a slate table.
 - **Pack opening:** choose a card, then use or keep it, with Fortune targets dealt underneath.
@@ -72,7 +72,7 @@ tile placement where one tile can count toward up to four scoring lines at once.
 - **Accessibility:** Motion (Full / Reduced / Off), colour-vision modes (red–green, blue–yellow), High contrast, a Plain font (Atkinson Hyperlegible), rarity marks on every rarity-coloured card, and "Tap first" inspecting.
 - **Booster packs** are lucky-bag packets with a shake-and-flash opening whose strength scales with the best rarity inside.
 - **Spirit Shelf and Grand Shelf Charters** (+1 Spirit slot each; 24 Charters in all). Spirit Tiles now sit in the **top bar** beside the Trinket rack on every screen.
-- **Two more Collectors:** the Funhouse (the Loom is mirrored) and the Masked Guest (Spirit Tiles look plain in hand until placed): 25 regular Collectors and 3 finales, 28 in all.
+- **Two more Collectors:** the Funhouse (the Loom turns over after every Tally) and the Masked Guest (Spirit Tiles wear false faces in hand until placed): 25 regular Collectors and 3 finales, 28 in all.
 - **Steam Deck and controller:** X and Y swap on controllers with a non-standard layout, the D-pad walks settings rows, the Night Market uses the extra room on a 1280×800 screen, and item descriptions show only while an item is held (touch) or selected with A.
 - **Touch and phones:** forgiving taps on tiles, tap or click a special tile to read it (it stays open until you click elsewhere), and a viewport test suite (`npm run test:e2e`) that drives the game at phone, tablet, desktop and Steam Deck sizes.
 - **Desktop app:** installers for Mac, Windows and Linux on the releases page; installed copies check for an update on launch and show download progress. See [docs/desktop.md](docs/desktop.md).

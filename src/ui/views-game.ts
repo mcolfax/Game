@@ -2,7 +2,7 @@ import { KIND_LABEL } from '../game/unlocks';
 import { CHALLENGE_BY_ID } from '../game/challenges';
 import type { BestTally, HourLog, PackOption, RunState, ShopItem, Tile } from '../game/types';
 import {
-  activeBoss, isSealed, openCells, handSize, titheFor, targetFor, sellPrice, canSell, trinketSlots, spirits, spiritSlots,
+  activeBoss, isSealed, openCells, markedTrinket, mirrored, tollFor, taxCell, handFace, hoardShare, handSize, titheFor, targetFor, sellPrice, canSell, trinketSlots, spirits, spiritSlots,
   checkBuy, price, spiritSellPrice, spiritUpgradeCost, MAX_SPIRIT_LEVEL, HOUR_NAMES, RECKONING_NAMES, hourName, canReckon, NIGHTS, ERASER_COST,
   checkFortune, checkPick, fortuneSlots, itemCost, interestCap, PACKS, FORTUNE_SELL, checkCharter, canSkip, charterCost,
   canTally, SCALE_BREAK,
@@ -40,15 +40,16 @@ import { boardAvailable } from './leaderboard';
 
 function rackHtml(r: RunState, inShop: boolean): string {
   const boss = activeBoss(r);
+  const marked = markedTrinket(r);
   const slots: string[] = [];
   const n = Math.max(trinketSlots(r), r.trinkets.length);
   const staked = stakedItem(r)?.uid;
   for (let i = 0; i < n; i++) {
     const t = r.trinkets[i];
     if (!t) { slots.push(`<div class="trinket empty"></div>`); continue; }
-    const disabled = i === 0 && !!boss?.disableFirstTrinket;
+    const disabled = t.uid === marked;
     const body = `${trinketInfoHtml(t, r)}
-      ${disabled ? '<p class="warn">Stolen by the Thief this round.</p>' : ''}
+      ${disabled ? `<p class="warn">Marked by ${boss?.name ?? 'the Thief'}: does nothing ${inShop ? 'in the first Tally' : 'this Tally'}.</p>` : ''}
       <div class="tip-actions">
         <button class="mini" data-act="move" data-uid="${t.uid}" data-dir="-1" ${i === 0 ? 'disabled' : ''} title="Move left">◀</button>
         <button class="mini" data-act="move" data-uid="${t.uid}" data-dir="1" ${i === r.trinkets.length - 1 ? 'disabled' : ''} title="Move right">▶</button>
@@ -122,7 +123,7 @@ function hourCard(r: RunState): string {
   const tonight = BOSS_BY_ID[r.bossId];
   // In the Collector's round its rule is the headline; before that, one quiet line (the rule is a hover away).
   const collector = r.tutorial && !boss ? '' : boss
-    ? `<div class="boss"><span class="bg">${collectorPic(boss.id, g(boss.glyph))}</span><div>${boss.finale ? '<small>The final Collector</small>' : ''}<b>${boss.name}</b><p>${boss.desc}</p></div></div>`
+    ? `<div class="boss"><span class="bg">${collectorPic(boss.id, g(boss.glyph))}</span><div>${boss.finale ? '<small>The final Collector</small>' : ''}<b>${boss.name}</b><p>${boss.desc}</p>${bossNow(r)}</div></div>`
     : `<div class="boss-next" data-tip="collector:${tonight.id}">${collectorPic(tonight.id, g(tonight.glyph), 'sm')}<span>${tonight.finale ? 'Final Collector' : 'Collector'}: <b>${tonight.name}</b></span></div>`;
   return `<div class="hour-card ${boss ? 'is-boss' : ''} ${tonight?.finale ? 'is-finale' : ''} ${r.reckoning ? 'is-reck' : ''}">
     <div class="hc-top"><span class="night">${r.reckoning ? 'The Reckoning' : `Night ${r.night}<span>/${r.endless ? '∞' : NIGHTS}</span>`}</span>
@@ -131,6 +132,29 @@ function hourCard(r: RunState): string {
     ${collector}
   </div>
   ${skipButton(r)}`;
+}
+
+const CELL_NAMES = ['top-left corner', 'top edge', 'top-right corner', 'left edge', 'center', 'right edge', 'bottom-left corner', 'bottom edge', 'bottom-right corner'];
+
+/** Where a Collector whose rule changes from Tally to Tally stands now (in the market: where it will start). */
+function bossNow(r: RunState): string {
+  const boss = activeBoss(r);
+  if (!boss || (r.phase !== 'play' && r.phase !== 'shop')) return '';
+  const when = r.phase === 'shop' ? 'First Tally' : 'This Tally';
+  const parts: string[] = [];
+  if (boss.movingSeal) parts.push(`${when}: the ${CELL_NAMES[taxCell(r)]} is sealed.`);
+  if (boss.mirrorLoom) parts.push(`${when}: the Loom is ${mirrored(r) ? 'upside down' : 'upright'}.`);
+  const toll = tollFor(r);
+  if (toll) parts.push(`${when}'s toll: $${toll}${r.phase === 'play' && r.gold < toll ? ', and you cannot pay it: half score' : ''}.`);
+  if (boss.stealTrinket) {
+    const m = r.trinkets.find((t) => t.uid === markedTrinket(r));
+    parts.push(m ? `${when}: ${TRINKET_BY_ID[m.id].name} is marked.` : 'No trinkets to mark.');
+  }
+  if (boss.hoardTax) {
+    const pct = Math.round(hoardShare(r) * 100);
+    parts.push(r.phase === 'shop' ? `Holding $${Math.max(0, r.gold)}: the debt is ${pct}% bigger.` : `You came in with $${r.hoardGold ?? 0}: the debt is ${pct}% bigger.`);
+  }
+  return parts.length ? `<em class="boss-now">${parts.join(' ')}</em>` : '';
 }
 
 /** Skip Dusk or Midnight for a Tag (only before anything has been done this round). Once the round is under way
@@ -369,17 +393,21 @@ function bagGrid(tiles: Tile[], all: Tile[], sumLabel = 'Left'): string {
 function boardHtml(r: RunState): string {
   const boss = activeBoss(r);
   const prev = previewLines(r);
-  const flipLine = (id: string) => (boss?.mirrorLoom && id[0] !== 'd' ? `${id[0]}${2 - Number(id[1])}` : id); // the rows and columns swap ends when the Loom is turned
+  const turned = mirrored(r);
+  const flipLine = (id: string) => (turned && id[0] !== 'd' ? `${id[0]}${2 - Number(id[1])}` : id); // the rows and columns swap ends when the Loom is turned
   const marker = (id0: string, pos: string) => {
     const id = flipLine(id0);
     const p = prev.find((x) => x.line.id === id)!;
     const state = p.disabled ? 'off' : p.pattern ? 'ready' : p.full ? 'dead' : '';
-    const text = p.disabled ? '✕' : p.pattern ? PATTERNS[p.pattern].name : p.full ? '—' : '';
+    // The Parrot: a repeated pattern shows the share of its bonus it still pays.
+    const share = p.repeat ? ` <i class="m-share">${['', '½', '¼', '⅛'][p.repeat] ?? `1/${2 ** p.repeat}`}</i>` : '';
+    const text = p.disabled ? '✕' : p.pattern ? PATTERNS[p.pattern].name + share : p.full ? '—' : '';
     const arrow = { r: '◂', c: '▾', d: id === 'd0' ? '↘' : '↙' }[id[0] as 'r' | 'c' | 'd'];
     return `<div class="marker ${state} ${pos}" data-line="${id}" title="${p.line.label}"><span class="ar">${arrow}</span><span class="mt">${text}</span></div>`;
   };
-  // The Funhouse turns the Loom 180 degrees: the cell you see at position i holds logical cell 8 - i, so a tile lands where you click.
-  const flip = !!boss?.mirrorLoom;
+  // The Funhouse turns the Loom 180 degrees (every other Tally): the cell you see at position i then holds logical cell
+  // 8 - i, so a tile lands where you click.
+  const flip = turned;
   // The Hawker (and the Principal) fill the Loom in reading order: the next cell glows, and a tile played anywhere lands there.
   const next = boss?.inOrder && r.phase === 'play' ? openCells(r)[0] ?? -1 : -1;
   const cells = r.grid.map((_, i) => {
@@ -391,7 +419,7 @@ function boardHtml(r: RunState): string {
     return `<div class="cell ${sealed ? 'sealed' : ''} ${t ? 'filled' : ''} ${L === next ? 'next' : ''} ${next >= 0 && !t && L !== next ? 'later' : ''}" data-cell="${i}" data-lcell="${L}" data-act="cell" data-i="${i}" style="grid-area:g${i}"${L === next ? ' title="Tiles go in reading order: the next one lands here"' : ''}>${inner}${!t && !sealed ? `<span class="key">${key}</span>` : ''}</div>`;
   }).join('');
   return `<main class="board">
-    <div class="loom ${boss ? 'boss-loom' : ''} ${boss?.mirrorLoom ? 'mirrored' : ''}">
+    <div class="loom ${boss ? 'boss-loom' : ''} ${turned ? 'mirrored' : ''}">
       ${marker('d0', 'm-d0')}${marker('c0', 'm-c0')}${marker('c1', 'm-c1')}${marker('c2', 'm-c2')}${marker('d1', 'm-d1')}
       ${marker('r0', 'm-r0')}${marker('r1', 'm-r1')}${marker('r2', 'm-r2')}
       ${cells}
@@ -418,7 +446,7 @@ function handBar(r: RunState): string {
     const fresh = dealt.has(t.id) ? '' : 'fresh';
     dealt.add(t.id);
     const turn = handTurn(r, i);
-    const html = tileHtml(t, { hidden: boss?.hideSuits, masked: boss?.maskSpirits, cls: `in-hand ${sel} ${held} ${fresh} ${turn.cls}`, attrs: `data-act="hand" data-id="${t.id}" data-hand-tile="${t.id}" draggable="false" data-i="${i}" style="--i:${i};${turn.style}"` });
+    const html = tileHtml(handFace(r, t), { hidden: boss?.hideSuits, cls: `in-hand ${sel} ${held} ${fresh} ${turn.cls}`, attrs: `data-act="hand" data-id="${t.id}" data-hand-tile="${t.id}" draggable="false" data-i="${i}" style="--i:${i};${turn.style}"` });
     return turn.lid ? html.replace(/<\/div>\s*$/, `${turn.lid}</div>`) : html;
   }).join('') + (handPeeked(r) ? heldCaption(true) : '');
   const placed = canTally(r);

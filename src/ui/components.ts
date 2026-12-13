@@ -2,6 +2,7 @@ import { tileClass } from './pixel-tiles';
 import { artImg, artIcon, collectorPic } from './art';
 import { wagerInfoHtml } from './wager';
 import { BOSS_BY_ID } from '../game/bosses';
+import { handFace } from '../game/run';
 import { CHALLENGE_BY_ID } from '../game/challenges';
 // Shared HTML building blocks: tiles, spirit/trinket cards and tooltip content.
 import type { Edition, Enh, RunState, Seal, Tile, TrinketInst } from '../game/types';
@@ -48,14 +49,12 @@ function levelPlate(level: number): string {
   return `<svg class="lvl lv${lv}" style="left:calc(var(--u) * ${left});width:calc(var(--u) * ${w})" viewBox="0 0 ${w} 5" shape-rendering="crispEdges" aria-hidden="true"><rect class="pl" width="${w}" height="5"/>${marks}</svg>`;
 }
 
-export function tileHtml(t: Tile, opts: { hidden?: boolean; masked?: boolean; cls?: string; attrs?: string } = {}): string {
+export function tileHtml(t: Tile, opts: { hidden?: boolean; cls?: string; attrs?: string } = {}): string {
   const hidden = !!opts.hidden && t.suit !== 'omen';
-  // The Masked Guest: a Spirit in hand passes for a plain tile (no art, no tooltip) until placed.
-  const masked = !!(opts.masked && t.spirit);
-  const sp = t.spirit && !masked ? SPIRIT_BY_ID[t.spirit.id] : null;
-  const ed = t.edition !== 'base' && !masked ? `ed-${t.edition}` : '';
-  const tip = masked ? '' : `data-tip="tile:${t.id}"`;
-  const enh = masked ? 'none' : t.enh;
+  const sp = t.spirit ? SPIRIT_BY_ID[t.spirit.id] : null;
+  const ed = t.edition !== 'base' ? `ed-${t.edition}` : '';
+  const tip = `data-tip="tile:${t.id}"`;
+  const enh = t.enh;
   // The face itself is a pixel sprite (src/ui/pixel-tiles.ts); this markup only adds what moves or changes colour.
   const px = tileClass({ suit: t.suit, rank: t.rank, enh, hidden, spirit: !!sp });
   if (sp) {
@@ -65,7 +64,7 @@ export function tileHtml(t: Tile, opts: { hidden?: boolean; masked?: boolean; cl
     </div>`;
   }
   const label = hidden ? `${t.rank}, suit hidden` : tileName(t) + (enh !== 'none' ? `, ${ENH_INFO[enh].label}` : '');
-  return `<div role="img" aria-label="${label}" class="tile suit-${hidden ? 'hidden' : t.suit} enh-${enh} ${px} ${ed} ${opts.cls ?? ''}" ${hidden ? '' : tip} ${opts.attrs ?? ''}>${masked ? '' : sealDot(t)}</div>`;
+  return `<div role="img" aria-label="${label}" class="tile suit-${hidden ? 'hidden' : t.suit} enh-${enh} ${px} ${ed} ${opts.cls ?? ''}" ${hidden ? '' : tip} ${opts.attrs ?? ''}>${sealDot(t)}</div>`;
 }
 
 /** A Wax Seal: a pressed wax disc, lit from the top left and shadowed bottom right, with a symbol for what it does pressed into it
@@ -188,8 +187,10 @@ export function findTile(run: RunState | null, id: number): Tile | undefined {
 export function tipContent(key: string, run: RunState | null): string | null {
   const [kind, a, b, c] = key.split(':');
   if (kind === 'tile') {
-    const t = findTile(run, Number(a));
-    if (!t) return null;
+    const real = findTile(run, Number(a));
+    if (!real) return null;
+    // The Masked Guest: a Spirit still in hand reads as the plain tile it pretends to be, down to its tooltip.
+    const t = run?.phase === 'play' && run.hand.some((h) => h.id === real.id) ? handFace(run, real) : real;
     return t.spirit ? spiritTileInfo(t) : plainTileInfo(t);
   }
   if (kind === 'fortune') return FORTUNE_BY_ID[a] ? fortuneInfoHtml(FORTUNE_BY_ID[a]) : null;

@@ -225,7 +225,7 @@ export const LESSONS: Lesson[] = [
       target: 700, hour: 2, bossId: 'tax_man', gold: 3,
     }),
     steps: [
-      { text: 'The last round of each night is a <b>Collector</b>. Each one breaks a rule. <b>The Tax Man</b> seals the center cell. You can see tonight\'s Collector from Dusk onward, so plan ahead.', hl: '.hour-card, [data-cell="4"]' },
+      { text: 'The last round of each night is a <b>Collector</b>. Each one breaks a rule. <b>The Tax Man</b> seals the center cell, then a new cell after every Tally. You can see tonight\'s Collector from Dusk onward, so plan ahead.', hl: '.hour-card, [data-cell="4"]' },
       { text: 'Without the center, corners matter most (3 lines each). Fill the Loom and Tally.', hl: '.loom', until: (c) => n(c, 'tally') >= 1 },
       { text: 'Clear the debt.', until: cleared },
       { text: 'After a Collector, you pay the <b>Moon\'s tithe</b>. If you cannot pay, the run ends — so never spend your last coins before a Collector. Press <b>Pay the Tithe</b>.', hl: '[data-act="collect"]', until: (c) => c.run.phase === 'shop' || c.run.phase === 'gameover' },

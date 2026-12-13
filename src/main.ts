@@ -18,7 +18,7 @@ import {
   newRun, place, burn, applyTally, collectReward, buy, sell, reroll, leaveShop, eraseTile, moveTrinket,
   sellSpirit, upgradeSpirit, itemCost, continueEndless, beginReckoning, gridFull, activeBoss,
   useFortune, sellFortune, pickPack, closePack, buyCharter, skipRound,
-  canTally, canPlace, landingCell, rollShop, makeSpiritTile, startHour, SCALE_BREAK, titheFor,
+  canTally, canPlace, landingCell, handFace, rollShop, makeSpiritTile, startHour, SCALE_BREAK, titheFor,
 } from './game/run';
 import { reckKey, reckLine, roundOpenKey, tallyKey, type ReckKey } from './ui/reckoning-talk';
 import { collectorSaysFor } from './ui/collector-lines';
@@ -630,7 +630,7 @@ function setProjection(cell: number, tileId?: number) {
   }
   previewCell = picked;
   const before = projectTally(r).total;
-  r.grid[cell] = tile;
+  r.grid[cell] = handFace(r, tile); // the Masked Guest: a masked Spirit previews as the plain tile it pretends to be
   const res = projectTally(r);
   r.grid[cell] = null;
   wrap.outerHTML = projectionHtml(r, res, true);

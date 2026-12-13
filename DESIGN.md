@@ -477,19 +477,24 @@ Between rounds you visit the Night Market. It has eight stalls:
 - Your Spirit Tiles sit in the **top bar** beside the Trinket rack, on every screen. Only unlocked slots are drawn. In the market, tap one to Upgrade or Sell it.
 
 ### Collectors (bosses)
-The Tax Man (center sealed), The Fog (hand suits hidden), The Ox (−1 Tally), The Weaver (no diagonals),
-The Glutton (−2 hand size), The Thief (leftmost trinket disabled), The Crooked Mirror (no rows),
+The Tax Man (one cell sealed: the center for the first Tally, then a new cell after every Tally), The Fog (hand suits
+hidden), The Ox (−1 Tally), The Weaver (no diagonals), The Glutton (−2 hand size), The Thief (before each Tally it marks
+a random trinket, which does nothing that Tally), The Crooked Mirror (no rows),
 The Ash Widow (no Burns), The Warden (one corner sealed, a different one each Night).
 v0.5 adds five Collectors that each counter a build rather than the board: The Hollow Monk (Spirit Tile
-abilities do nothing), The Ink Thief (enhancements, Editions and Seals do nothing), The Gatekeeper (no columns),
-The Sleeper (every pattern scores at level 1) and The Toll Keeper (pay $2 each Tally). Tonight's Collector is shown from Dusk on, so you can plan for it.
+abilities do nothing), The Ink Thief (enhancements, Editions and Seals do nothing; it only comes for a bag that has
+some), The Gatekeeper (no columns), The Sleeper (every pattern scores at level 1) and The Toll Keeper (a toll every
+Tally: $2, then $1 more each Tally; a Tally you cannot pay for scores half). Tonight's Collector is shown from Dusk on, so you can plan for it.
 Later versions add The Spider (only lines through the center), The Tide (hand washed after each Tally), The Ferryman ($2 per Burn) and The Wanderer (−1 hand, −1 Burn).
 
-**v0.9.x Collectors:** **The Funhouse** turns the Loom 180° (since v0.12.4): every pattern reads backwards, a row left to right scores right to left and the top row is at the bottom, and tiles land where you click (debt ×0.95) and **The Masked Guest** makes Spirit Tiles look like plain tiles in your hand until you place them (debt ×0.95). That makes 25 regular Collectors and 3 finales.
+**v0.9.x Collectors:** **The Funhouse** turns the Loom 180° for the first Tally and back over after every Tally (upside down, every pattern reads backwards, a row left to right scores right to left and the top row is at the bottom; tiles land where you click) and **The Masked Guest** dresses Spirit Tiles in hand as plain tiles with a false face, the wrong suit and the wrong number (its tooltip and the placement preview lie too), until you place them. That makes 25 regular Collectors and 3 finales.
 
 **v0.9 Collectors** each bend a different habit:
-- **The Parrot:** each pattern scores only once per Tally; repeated patterns score nothing (the Loom shows them as dead lines). Punishes a Loom of three Pairs. Debt ×0.6.
-- **The Miser:** no interest after this round and nothing pays gold while scoring. An economy squeeze right before the tithe.
+- **The Parrot:** each time a pattern repeats in a Tally, its bonus (the pattern's Chips and Mult) pays half what it paid
+  the time before: a second Pair pays half, a third a quarter. The line markers show the share (½, ¼). Punishes a Loom of
+  three Pairs without zeroing it.
+- **The Miser:** the debt grows 4% for every $5 you hold when the round starts. Spend down before it; the market's
+  Leave button shows the debt as your purse changes.
 - **The Hawker:** tiles fill the Loom in reading order, left to right and top to bottom: you choose the tile, not the
   cell. The next cell glows, and a tile played or dragged anywhere lands there. Debt ×0.95.
   *(Changed after v0.15.3: it began as "only a full Loom can be tallied, hand size +1". That never bit: the hand refills after every
@@ -503,7 +508,7 @@ Their debt multipliers are first guesses checked with `scripts/boss-probe.ts`.
 **Final Collectors (v0.6).** Night 8 always brings one of three final Collectors instead, so a winning run ends on a climax:
 - **The Moon Herself:** lines that scored in your last Tally rest for the next one, so each Tally has to find new lines (debt ×0.75).
 - **The Eclipse:** the center cell is sealed and the suits in your hand are hidden (debt ×0.33).
-- **The Blood Moon:** every pattern scores at level 1 and your leftmost trinket does nothing (debt ×0.55).
+- **The Blood Moon:** every pattern scores at level 1, and before each Tally a random trinket is marked and does nothing that Tally (debt ×0.55).
 
 Collectors that remove lines also ask for a smaller debt, so every Collector is about equally dangerous. The
 reductions are measured by `scripts/boss-probe.ts`, which compares a typical round's score with and without
@@ -511,7 +516,7 @@ each rule:
 
 | Collector | Score under its rule | Debt multiplier |
 |---|---|---|
-| The Tax Man | 26% | ×0.32 (was the deadliest at ×0.35; now mid-pack) |
+| The Tax Man | 33% (the seal moves after every Tally; the center-only seal scored 23–26%) | ×0.4 (was ×0.32) |
 | The Warden | 38% | ×0.45 |
 | The Crooked Mirror | 38% | ×0.5 |
 | The Weaver | 63% | ×0.7 |
@@ -519,10 +524,33 @@ each rule:
 | The Glutton | 74% | ×0.85 |
 | The Hawker | 90% (reading order) | ×0.95 |
 | The Gatekeeper | same shape as the Crooked Mirror | ×0.5 |
-| The Ink Thief | build counter (tuned from bot deaths) | ×0.7 |
+| The Ink Thief | 59% of the rounds it can come to (a bag with special tiles) | ×0.7 |
+| The Parrot | 71% (repeats pay half, then a quarter) | ×0.85 (was ×0.6 when repeats scored nothing) |
+| The Masked Guest | 80% for a bot that trusts the false faces | ×0.9 (was ×0.95) |
 | The Sleeper | build counter (tuned from bot deaths) | ×0.75 |
 
 Each multiplier is set slightly above the measured score, so a Collector round is still a little harder than a normal one.
+
+**Collector rules, December 2026 (after v0.15.3).** `scripts/collector-bite.ts` plays 200 bot runs and, at every
+Collector door on Nights 1–7, replays that same round under each rule and with no rule (1,225 rounds; with no rule the
+bot pays 97.7% of them at a plain Collector debt). Each changed Collector's debt is set so the bot pays about 95%, the
+middle of the regular pack. Decided on the Collector rules board (`docs/design/collector-rules.html`):
+- **The Tax Man** seals the center for the first Tally, then a new cell (never the same one twice running, from the
+  seed) after every Tally: 0.33× score, ×0.4 debt, 95.8% paid. No extra tax was needed.
+- **The Thief** marks a random trinket before each Tally (from the seed; the rack greys it and the Collector card names
+  it); it does nothing that Tally. Passive bonuses (hand size, Tallies, Burns, interest) are not marked, so the hand
+  never changes size mid-round. 0.86× score, full debt, 96.3% paid.
+- **The Ink Thief** only comes for a bag with an enhanced, Edition or sealed tile (its `needs`).
+- **The Toll Keeper's** toll rises: $2, then $1 more each Tally, paid from the purse before the Tally; a Tally you
+  cannot pay for scores half (the projection shows it). 0.97× score, full debt, 97.6% paid, about $4 a round in tolls.
+- **The Parrot** pays half for each repeat of a pattern in a Tally, then a quarter: 0.71× score, ×0.85, 95.0% paid.
+- **The Miser** makes the debt 4% bigger for every $5 held when the round starts (shown live in the market; the old
+  no-interest, no-gold rule is gone): 96.6% paid for a bot that never spends down for it.
+- **The Funhouse** turns the Loom over after every Tally (upside down for the first). The bot never misreads it, so it
+  stays at ×0.95.
+- **The Masked Guest's** Spirits show a false face in hand, a wrong suit and a wrong number, down to the tooltip and the
+  placement preview: 0.80× score for a bot that trusts them, ×0.9, 95.4% paid.
+- **The Blood Moon** keeps level 1 patterns and marks a random trinket each Tally like the Thief: 0.49× score on Night 8, the same bite as the old leftmost trinket, and 68.5% paid at ×0.55, beside the Moon Herself (65.7%; 108 Night 8 rounds from 300 runs, 81.5% with no rule).
 
 ### Trinkets (62 in the prototype)
 These are grouped into build archetypes so runs have identity:

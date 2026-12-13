@@ -1,4 +1,4 @@
-import type { Edition, Enh, PatternId, Reward, RewardLine, RunState, ShopItem, Suit, Tile, TrinketDef, TrinketInst, BossDef, PackKind, PackOption, Seal } from './types';
+import type { Edition, Enh, PatternId, RealSuit, Reward, RewardLine, RunState, ShopItem, Suit, Tile, TrinketDef, TrinketInst, BossDef, PackKind, PackOption, Seal } from './types';
 import type { ScoreResult } from './scoring';
 import { makeRng, seedFromString, shuffle, pick, int, chance, weighted } from './rng';
 import { PATTERNS, PATTERN_ORDER, REAL_SUITS } from './patterns';
@@ -204,8 +204,63 @@ export function activeBoss(run: RunState): BossDef | null {
 }
 
 export function activeTrinkets(run: RunState): TrinketInst[] {
-  const boss = activeBoss(run);
-  return boss?.disableFirstTrinket ? run.trinkets.slice(1) : run.trinkets;
+  const marked = markedTrinket(run);
+  return marked === null ? run.trinkets : run.trinkets.filter((t) => t.uid !== marked);
+}
+
+/** Tallies already made this round (older saves: worked out from the Tallies spent). In the market, the next round's: none. */
+export function tallied(run: RunState): number {
+  if (run.phase === 'shop') return 0;
+  return run.tallied ?? Math.max(0, (run.talliesMax ?? run.talliesLeft) - run.talliesLeft);
+}
+
+/**
+ * The Thief and the Blood Moon: the trinket that does nothing this Tally, picked from the seed afresh for every Tally.
+ * It is picked from the trinkets in the order you got them, so moving them on the rack cannot dodge it.
+ */
+export function markedTrinket(run: RunState): number | null {
+  if (!activeBoss(run)?.stealTrinket || !run.trinkets.length || (run.phase !== 'play' && run.phase !== 'shop')) return null;
+  const pool = [...run.trinkets].sort((a, b) => a.uid - b.uid);
+  return pool[seedFromString(`${run.seedText}|thief|${run.night}|${run.hour}|${tallied(run)}`) % pool.length].uid;
+}
+
+/** The Tax Man's sealed cell: the center for the round's first Tally, then a new cell (never the one before) after each. */
+export function taxCell(run: RunState): number {
+  let cell = 4;
+  for (let k = 1; k <= tallied(run); k++) cell = (cell + 1 + (seedFromString(`${run.seedText}|tax|${run.night}|${k}`) % 8)) % 9;
+  return cell;
+}
+
+/** The Funhouse: whether the Loom is upside down for this Tally (the first, the third, and so on). */
+export function mirrored(run: RunState): boolean {
+  return !!activeBoss(run)?.mirrorLoom && tallied(run) % 2 === 0;
+}
+
+/** The Toll Keeper's toll for this Tally: its base for the round's first, $1 more for each one after. */
+export function tollFor(run: RunState): number {
+  const base = activeBoss(run)?.tallyToll ?? 0;
+  return base ? base + tallied(run) : 0;
+}
+
+/** The Masked Guest: the false face a Spirit Tile shows in hand, with a suit and a rank that are both wrong. */
+export function maskFace(run: RunState, t: Tile): { suit: RealSuit; rank: number } {
+  const h = seedFromString(`${run.seedText}|mask|${run.night}|${t.id}`);
+  const suits = REAL_SUITS.filter((x) => x !== t.suit);
+  const rank = 1 + ((t.rank + (Math.floor(h / 7) % 8)) % 9);
+  return { suit: suits[h % suits.length], rank };
+}
+
+/** The Miser: how much bigger the debt is for the gold held (live in the market; fixed once the round starts). */
+export function hoardShare(run: RunState): number {
+  const tax = activeBoss(run)?.hoardTax ?? 0;
+  const gold = run.phase === 'shop' ? run.gold : run.hoardGold ?? run.gold;
+  return tax * Math.floor(Math.max(0, gold) / 5);
+}
+
+/** How a tile in hand looks: under the Masked Guest a Spirit passes for a plain tile with its false face; others are themselves. */
+export function handFace(run: RunState, t: Tile): Tile {
+  if (!t.spirit || !activeBoss(run)?.maskSpirits) return t;
+  return { id: t.id, ...maskFace(run, t), enh: 'none', edition: 'base' };
 }
 
 export function trinketSlots(run: RunState): number {
@@ -220,8 +275,10 @@ export function spiritSlots(run: RunState): number {
   return BASE_SPIRIT_SLOTS + run.mods.spiritSlots;
 }
 
+// Passive trinket bonuses (hand size, Tallies, Burns, interest) ignore the Thief's mark, which moves every Tally:
+// a hand or a purse that changed size between Tallies would be stranger than it is hard.
 function modSum(run: RunState, key: keyof NonNullable<TrinketDef['mods']>): number {
-  return activeTrinkets(run).reduce((a, t) => a + (TRINKET_BY_ID[t.id].mods?.[key] ?? 0), 0);
+  return run.trinkets.reduce((a, t) => a + (TRINKET_BY_ID[t.id].mods?.[key] ?? 0), 0);
 }
 
 /** Sum a passive spirit bonus over the bag (Spirit abilities are off against the Hollow Monk). */
@@ -235,7 +292,7 @@ export function handSize(run: RunState): number {
 }
 
 export function interestCap(run: RunState): number {
-  return run.mods.interestCap + spiritSum(run, 'interestBonus') + activeTrinkets(run).reduce((a, t) => a + (TRINKET_BY_ID[t.id].interestCap ?? 0), 0);
+  return run.mods.interestCap + spiritSum(run, 'interestBonus') + run.trinkets.reduce((a, t) => a + (TRINKET_BY_ID[t.id].interestCap ?? 0), 0);
 }
 
 function targetBase(night: number): number {
@@ -249,7 +306,9 @@ export function targetFor(run: RunState, night: number, hour: number): number {
     return Math.round(raw / 1000) * 1000;
   }
   const boss = hour === 2 && night === run.night ? BOSS_BY_ID[run.bossId] : undefined;
-  const m = run.mods.targetMult * (hour === 2 ? run.mods.bossTargetMult * (boss?.targetMult ?? 1) : 1);
+  // The Miser: the debt grows with the gold you hold (fixed when the round starts; until then it follows your purse).
+  const hoard = boss?.hoardTax ? 1 + boss.hoardTax * Math.floor(Math.max(0, run.gold) / 5) : 1; // see hoardShare
+  const m = run.mods.targetMult * (hour === 2 ? run.mods.bossTargetMult * (boss?.targetMult ?? 1) * hoard : 1);
   const raw = targetBase(night) * HOUR_MULT[hour] * m;
   const step = raw > 1e6 ? 1000 : 50;
   return Math.round(raw / step) * step;
@@ -274,13 +333,13 @@ export function price(run: RunState, base: number): number {
 
 export function isSealed(run: RunState, cell: number): boolean {
   const boss = activeBoss(run);
-  return !!(boss?.sealedCells?.includes(cell) || boss?.sealedFor?.(run).includes(cell));
+  return !!(boss?.sealedCells?.includes(cell) || boss?.sealedFor?.(run).includes(cell) || (boss?.movingSeal && cell === taxCell(run)));
 }
 
 /** Tonight's Collector: a final Collector on the last Night, otherwise any regular one. */
 export function pickBoss(run: RunState): string {
   const finale = run.night === NIGHTS && !run.endless;
-  return pick(run.rng, BOSSES.filter((b) => !b.reckoning && !!b.finale === finale)).id;
+  return pick(run.rng, BOSSES.filter((b) => !b.reckoning && !!b.finale === finale && (!b.needs || b.needs(run)))).id;
 }
 
 export function startHour(run: RunState): void {
@@ -294,6 +353,8 @@ export function startHour(run: RunState): void {
   run.burnsLeft = Math.max(0, BASE_BURNS + run.mods.burns + modSum(run, 'burns') + (boss?.burnsMod ?? 0));
   run.talliesMax = run.talliesLeft;
   run.burnsMax = run.burnsLeft;
+  run.tallied = 0;
+  run.hoardGold = boss?.hoardTax ? Math.max(0, run.gold) : undefined;
   run.grid = Array(9).fill(null);
   run.hand = [];
   run.discard = [];
@@ -354,7 +415,7 @@ export function openCells(run: RunState): number[] {
  *  tile is down, reading order points at the next cell. */
 export function landingCell(run: RunState, cell: number): number {
   if (activeBoss(run)?.inOrder) return openCells(run)[0] ?? cell;
-  return activeBoss(run)?.mirrorLoom ? 8 - cell : cell;
+  return mirrored(run) ? 8 - cell : cell;
 }
 
 /** Whether a tile can be placed by picking `cell` (it lands in landingCell). */
@@ -433,14 +494,14 @@ export function applyTally(run: RunState, res: ScoreResult): void {
   run.score += res.total;
   run.gold += res.gold;
   run.stats.goldEarned += res.gold;
+  run.tallied = tallied(run) + 1;
   run.talliesLeft--;
   run.stats.tallies++;
-  const toll = activeBoss(run)?.tallyToll ?? 0;
-  if (toll) {
-    const paid = Math.min(toll, Math.max(0, run.gold));
-    run.gold -= paid;
-    if (paid) run.log.push(`The Toll Keeper takes $${paid}`);
-  }
+  // The Toll Keeper: scoreTally worked out whether this Tally's toll could be paid (if not, the Tally scored half).
+  if (res.toll) {
+    run.gold -= res.toll;
+    run.log.push(`The Toll Keeper takes $${res.toll}`);
+  } else if (activeBoss(run)?.tallyToll) run.log.push('The Toll Keeper went unpaid: that Tally scored half');
   logTally(run, res);
   run.restLines = activeBoss(run)?.restLines ? res.lines.map((l) => l.line.id) : [];
   run.stats.bestTally = Math.max(run.stats.bestTally, res.total);
@@ -534,7 +595,7 @@ export function computeReward(run: RunState): Reward {
   const lines: RewardLine[] = [{ label: `${hourName(run)} ${run.reckoning ? 'settled' : 'cleared'}`, amount: HOUR_PAY[run.hour] + run.mods.payAdd }];
   if (run.talliesLeft > 0) lines.push({ label: `Unused Tallies ×${run.talliesLeft}`, amount: run.talliesLeft });
   const cap = interestCap(run);
-  const interest = activeBoss(run)?.miser ? 0 : Math.min(cap, Math.floor(run.gold / 5));
+  const interest = Math.min(cap, Math.floor(run.gold / 5));
   if (interest > 0) lines.push({ label: `Interest ($1 per $5, max ${cap})`, amount: interest });
   if (interest > 0 && run.tags.includes('interest')) lines.push({ label: 'Ledger Tag: interest again', amount: interest });
   for (const t of run.trinkets) {
@@ -1088,7 +1149,7 @@ export function deathCause(run: RunState): string {
   const bag = run.bag;
   let why = '';
   switch (boss.id) {
-    case 'tax_man': why = 'The Tax Man sealed the center cell, which sits on 4 of the 8 lines.'; break;
+    case 'tax_man': why = 'The Tax Man sealed a cell every Tally, starting with the center, which sits on 4 of the 8 lines.'; break;
     case 'corners': why = 'The Warden sealed a corner, so 3 of your 8 lines could never score.'; break;
     case 'weaver': why = 'The Weaver shut both diagonals: 2 of your 8 lines.'; break;
     case 'crooked': why = 'The Crooked Mirror shut all 3 rows.'; break;
@@ -1097,12 +1158,8 @@ export function deathCause(run: RunState): string {
     case 'ox': why = `The Ox took a Tally: you had ${h?.tallies.length ?? 0} instead of ${(h?.tallies.length ?? 0) + 1}.`; break;
     case 'glutton': why = `The Glutton cut your hand to ${handSize(run)} tiles.`; break;
     case 'ash': why = 'The Ash Widow took all your Burns, so you could not dig for better tiles.'; break;
-    case 'toll_keeper': why = 'The Toll Keeper charged $2 every Tally.'; break;
-    case 'thief': {
-      const t = run.trinkets[0];
-      why = t ? `The Thief silenced your leftmost trinket, ${TRINKET_BY_ID[t.id].name}.` : 'The Thief came for a trinket you did not have.';
-      break;
-    }
+    case 'toll_keeper': why = `The Toll Keeper's toll rose every Tally ($2, $3, $4...), and a Tally you could not pay scored half.`; break;
+    case 'thief': why = run.trinkets.length ? 'The Thief silenced one of your trinkets every Tally.' : 'The Thief came for trinkets you did not have: the score was simply short.'; break;
     case 'hollow_monk': {
       const n = spirits(run).length;
       why = n ? `The Hollow Monk silenced your ${plural(n, 'Spirit Tile')}.` : 'The Hollow Monk had no spirits to silence: the score was simply short.';
@@ -1127,11 +1184,7 @@ export function deathCause(run: RunState): string {
     }
     case 'moon_herself': why = 'The Moon Herself rested every line that scored, so each Tally had to find new lines.'; break;
     case 'eclipse': why = 'The Eclipse sealed the center cell and hid the suits in your hand.'; break;
-    case 'blood_moon': {
-      const t = run.trinkets[0];
-      why = `The Blood Moon scored every pattern at level 1${t ? ` and silenced your ${TRINKET_BY_ID[t.id].name}` : ''}.`;
-      break;
-    }
+    case 'blood_moon': why = `The Blood Moon scored every pattern at level 1${run.trinkets.length ? ' and silenced one of your trinkets every Tally' : ''}.`; break;
     default: why = `${boss.name}: ${boss.desc}`;
   }
   parts.push(why);

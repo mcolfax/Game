@@ -1,8 +1,8 @@
 import { describe, expect, it } from 'vitest';
-import { newRun, place, canTally, computeReward, handSize, landingCell, startHour } from '../src/game/run';
-import { scoreTally, topPattern } from '../src/game/scoring';
+import { newRun, place, canTally, handSize, landingCell, startHour } from '../src/game/run';
+import { topPattern } from '../src/game/scoring';
 import { BOSS_BY_ID, BOSS_TIPS } from '../src/game/bosses';
-import type { RunState, Tile } from '../src/game/types';
+import type { RunState } from '../src/game/types';
 
 function bossRun(id: string): RunState {
   const r = newRun('collectors');
@@ -11,7 +11,6 @@ function bossRun(id: string): RunState {
   startHour(r);
   return r;
 }
-const t = (r: RunState, suit: 'coin' | 'moon' | 'knot', rank: number): Tile => ({ id: r.nextId++, suit, rank, enh: 'none', edition: 'base' });
 
 describe('New Collectors', () => {
   it('all have tips', () => {
@@ -19,16 +18,6 @@ describe('New Collectors', () => {
       expect(BOSS_BY_ID[id]).toBeTruthy();
       expect(BOSS_TIPS[id]).toBeTruthy();
     }
-  });
-
-  it('the Parrot scores each pattern once per Tally', () => {
-    const r = bossRun('parrot');
-    // Three rows of Echo-free pairs: rows are all Pairs.
-    r.grid = [t(r, 'coin', 2), t(r, 'moon', 2), t(r, 'knot', 7), t(r, 'coin', 4), t(r, 'moon', 4), t(r, 'knot', 9), t(r, 'coin', 6), t(r, 'moon', 6), t(r, 'knot', 1)];
-    const res = scoreTally(r);
-    const counts = new Map<string, number>();
-    for (const l of res.lines) counts.set(l.pattern, (counts.get(l.pattern) ?? 0) + 1);
-    for (const n of counts.values()) expect(n).toBe(1);
   });
 
   it('the Hawker fills the Loom in reading order', () => {
@@ -50,12 +39,6 @@ describe('New Collectors', () => {
     expect(canTally(r)).toBe(true);
     for (let c = 3; c < 9; c++) place(r, 0, 8);
     expect(r.grid.every((t) => t)).toBe(true);
-  });
-
-  it('the Miser pays no interest', () => {
-    const r = bossRun('miser');
-    r.gold = 40;
-    expect(computeReward(r).lines.some((l) => l.label.startsWith('Interest'))).toBe(false);
   });
 
   it('the Star Eater flattens the top pattern only', () => {
@@ -80,7 +63,7 @@ describe('The Funhouse and the Masked Guest', () => {
     }
   });
 
-  it('the Funhouse lands each tile in the opposite cell', () => {
+  it('the Funhouse lands each tile in the opposite cell while the Loom is upside down', () => {
     const r = bossRun('funhouse');
     const first = r.hand[0];
     expect(place(r, 0, 0)).toBe(true);

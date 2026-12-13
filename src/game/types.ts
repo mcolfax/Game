@@ -147,18 +147,25 @@ export interface BossDef {
   talliesMod?: number;
   burnsMod?: number;
   hideSuits?: boolean;
-  /** The Loom is mirrored: a tile placed on a cell lands in the opposite one (8 - cell). */
+  /** One cell is sealed: the center for the round's first Tally, then a new cell after each Tally (taxCell in run.ts). */
+  movingSeal?: boolean;
+  /** The Loom turns over after every Tally, upside down for the first: while it is, a tile placed on a cell lands in the
+   *  opposite one (8 - cell), so patterns read backwards (mirrored in run.ts). */
   mirrorLoom?: boolean;
-  /** Spirit Tiles in hand look like plain tiles until placed. */
+  /** Spirit Tiles in hand wear a false face, a wrong suit and rank, until placed (maskFace in run.ts). */
   maskSpirits?: boolean;
-  disableFirstTrinket?: boolean;
+  /** Before each Tally one trinket, picked at random from the seed, does nothing that Tally (markedTrinket in run.ts). */
+  stealTrinket?: boolean;
+  /** Only drawn as the Night's Collector when this holds as the Night begins, so a Collector that would do nothing stays away. */
+  needs?(run: RunState): boolean;
   /** Spirit Tile abilities do nothing this hour. */
   noSpirits?: boolean;
   /** Enhancements, Editions and Seals on tiles do nothing this hour. */
   plainTiles?: boolean;
   /** Patterns score at level 1 this hour. */
   flatLevels?: boolean;
-  /** Gold lost each Tally. */
+  /** A toll each Tally: this much for the round's first, $1 more for each one after (tollFor in run.ts). A Tally you
+   *  can't pay for in full scores half and pays nothing. */
   tallyToll?: number;
   scoreMult?: number;
   /** Multiplies this Collector's debt (line-sealing Collectors ask for less). */
@@ -171,10 +178,10 @@ export interface BossDef {
   burnToll?: number;
   /** After each Tally the whole hand is discarded and redrawn. */
   washHand?: boolean;
-  /** Each pattern scores only once per Tally (later lines with the same pattern score nothing). */
-  uniquePatterns?: boolean;
-  /** No interest after this round, and nothing pays gold while scoring. */
-  miser?: boolean;
+  /** A pattern's bonus pays in full once per Tally; each repeat pays half what the one before it paid. */
+  repeatsHalve?: boolean;
+  /** The debt grows by this share for every $5 held when the round starts (0.04: 4% per $5). */
+  hoardTax?: number;
   /** Tiles fill the Loom in reading order: whichever cell you pick, the tile lands in the first open one. */
   inOrder?: boolean;
   /** Your highest-level pattern scores at level 1. */
@@ -310,6 +317,11 @@ export interface RunState {
   /** What the round started with, plus anything gained mid-round: lets the panel show spent Tallies and Burns. Older saves lack them. */
   talliesMax?: number;
   burnsMax?: number;
+  /** Tallies already made this round (the Tax Man's seal, the Funhouse's turn, the Toll Keeper's toll and the Thief's mark
+   *  follow it). Unlike talliesMax − talliesLeft it is not moved by a Tally bought mid-round. Older saves lack it. */
+  tallied?: number;
+  /** The Miser: the gold held when its round began, which set how much the debt grew. */
+  hoardGold?: number;
   bonusHand: number; // temporary extra hand size until the next Tally
   gold: number;
   trinkets: TrinketInst[];

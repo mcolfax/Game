@@ -3,7 +3,7 @@ import { LINES, PATTERNS, PATTERN_ORDER, evaluateLine, patternValue, plainFaces 
 import { TRINKET_BY_ID } from './trinkets';
 import { SPIRIT_BY_ID, type SpiritDef } from './spirits';
 import { chance } from './rng';
-import { activeBoss, activeTrinkets, copyRun, isSealed } from './run';
+import { activeBoss, activeTrinkets, copyRun, isSealed, tollFor } from './run';
 import { challengeOf } from './challenges';
 
 export interface ScoreResult {
@@ -16,6 +16,13 @@ export interface ScoreResult {
   /** Complete lines the Tally read, scoring or not (a line the Collector blanks is not read). */
   read: number;
   shattered: number[]; // tile ids of glass tiles that broke
+  /** The Toll Keeper's toll this Tally pays (0 when it could not be paid, and the Tally scored half). */
+  toll?: number;
+}
+
+/** The Parrot: what share of its bonus a pattern pays when `before` lines of this Tally have already made it. */
+export function repeatShare(before: number): number {
+  return 0.5 ** before;
 }
 
 export function tileChips(t: Tile): number {
@@ -33,20 +40,22 @@ export interface LinePreview {
   disabled: boolean;
   pattern: PatternId | null;
   full: boolean;
+  /** The Parrot: lines of this Tally that made the same pattern before this one (its bonus pays repeatShare of it). */
+  repeat: number;
 }
 
 /** Cheap, side-effect free look at what each line currently makes. */
 export function previewLines(run: RunState): LinePreview[] {
   const boss = activeBoss(run);
-  const seen = new Set<PatternId>();
+  const seen = new Map<PatternId, number>();
   return LINES.map((line) => {
     const tiles = line.cells.map((c) => run.grid[c]);
     const full = tiles.every((t) => t !== null);
-    let disabled = !!boss?.lineDisabled?.(line, run);
+    const disabled = !!boss?.lineDisabled?.(line, run);
     const ev = full ? evaluateLine(tiles as Tile[], tileFaces) : null;
-    // The Parrot: a repeated pattern scores nothing.
-    if (boss?.uniquePatterns && ev && !disabled) { if (seen.has(ev.pattern)) disabled = true; else seen.add(ev.pattern); }
-    return { line, disabled, full, pattern: ev?.pattern ?? null };
+    let repeat = 0;
+    if (boss?.repeatsHalve && ev && !disabled) { repeat = seen.get(ev.pattern) ?? 0; seen.set(ev.pattern, repeat + 1); }
+    return { line, disabled, full, pattern: ev?.pattern ?? null, repeat };
   });
 }
 
@@ -124,7 +133,7 @@ export function scoreTally(run: RunState): ScoreResult {
     for (const { t, def } of trinkets) def.onTile?.(ctx, t, tile, face, cell);
   };
 
-  const seenPatterns = new Set<PatternId>();
+  const seenPatterns = new Map<PatternId, number>();
   const flatAll = !!(boss?.flatLevels || challengeOf(run)?.flatLevels);
   const eaten = boss?.eatsTopPattern ? topPattern(run) : null;
   let read = 0;
@@ -135,15 +144,17 @@ export function scoreTally(run: RunState): ScoreResult {
     read++;
     const ev = evaluateLine(tiles as Tile[], tileFaces);
     if (!ev) continue;
-    if (boss?.uniquePatterns) {
-      if (seenPatterns.has(ev.pattern)) { push(`${PATTERNS[ev.pattern].name} again: nothing`, 'info', { lineId: line.id }); continue; }
-      seenPatterns.add(ev.pattern);
-    }
+    // The Parrot: each repeat of a pattern in this Tally pays half the bonus the one before it paid.
+    const repeat = boss?.repeatsHalve ? seenPatterns.get(ev.pattern) ?? 0 : 0;
+    if (boss?.repeatsHalve) seenPatterns.set(ev.pattern, repeat + 1);
     const res: LineResult = { line, pattern: ev.pattern, tiles: tiles as Tile[], faces: ev.faces };
     ctx.lines.push(res);
     const before = { chips: ctx.chips, mult: ctx.mult };
 
-    const pv = patternValue(ev.pattern, flatAll || ev.pattern === eaten ? 1 : run.levels[ev.pattern]);
+    const full = patternValue(ev.pattern, flatAll || ev.pattern === eaten ? 1 : run.levels[ev.pattern]);
+    const share = repeatShare(repeat);
+    const pv = repeat ? { chips: Math.floor(full.chips * share), mult: round2(full.mult * share) } : full;
+    if (repeat) push(`${PATTERNS[ev.pattern].name} again: ${['', 'half', 'a quarter', 'an eighth'][repeat] ?? `1/${2 ** repeat}`} pay`, 'info', { lineId: line.id });
     const lineTimes = 1
       + trinkets.reduce((a, { def }) => a + (def.retriggerLine?.(res) ?? 0), 0)
       + spirits.reduce((a, s) => a + (s.def.lineTimes?.(s.tile, s.cell, res) ?? 0), 0);
@@ -191,6 +202,13 @@ export function scoreTally(run: RunState): ScoreResult {
   }
 
   if (boss?.scoreMult) ctx.xMult(boss.scoreMult, {});
+  // The Toll Keeper: paid from the purse as it stood before this Tally; a Tally that can't pay in full scores half.
+  const toll = tollFor(run);
+  const tollPaid = toll && run.gold >= toll ? toll : 0;
+  if (toll && !tollPaid && ctx.lines.length) {
+    ctx.mult = round2(ctx.mult * 0.5);
+    push(`Toll unpaid ($${toll}): half`, 'info', {});
+  }
 
   const shattered: number[] = [];
   const glassSafe = spirits.some((s) => s.def.protectsGlass);
@@ -205,8 +223,7 @@ export function scoreTally(run: RunState): ScoreResult {
   }
 
   const total = Math.floor(ctx.chips * Math.max(ctx.mult, ctx.lines.length ? 1 : 0));
-  if (boss?.miser) ctx.gold = 0;
-  return { events, chips: ctx.chips, mult: ctx.mult, total, gold: ctx.gold, lines: ctx.lines, read, shattered };
+  return { events, chips: ctx.chips, mult: ctx.mult, total, gold: ctx.gold, lines: ctx.lines, read, shattered, toll: tollPaid };
 }
 
 /** The pattern with the highest level (the first in pattern order on a tie), if any is above 1. */

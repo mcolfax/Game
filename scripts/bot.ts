@@ -3,7 +3,7 @@
 import {
   newRun, copyRun, place, landingCell, activeBoss, burn, applyTally, collectReward, buy, checkBuy, leaveShop, openCells, reroll, buyCharter, charterCost,
   upgradeSpirit, spirits, titheFor, spiritUpgradeCost, MAX_SPIRIT_LEVEL, trinketSlots,
-  beginReckoning, useFortune, pickPack, checkPick, closePack, fortuneSlots, spiritSlots, fortuneTargets, makeTrinket, makeSpiritTile,
+  beginReckoning, useFortune, pickPack, checkPick, closePack, fortuneSlots, spiritSlots, fortuneTargets, makeTrinket, makeSpiritTile, handFace,
 } from '../src/game/run';
 import { CHARTER_BY_ID } from '../src/game/charters';
 import { KIT_ITEMS } from '../src/game/kit';
@@ -91,7 +91,7 @@ function bestMove(run: RunState): [number, number] | null {
   // Keep "while held" spirits in hand unless they are all we have.
   // The Masked Guest: Spirits in hand look plain, so a fair bot judges them as plain tiles.
   const masked = !!activeBoss(run)?.maskSpirits;
-  const seen = (t: Tile): Tile => (masked && t.spirit ? { ...t, spirit: undefined, enh: 'none', edition: 'base', seal: undefined } : t);
+  const seen = (t: Tile): Tile => handFace(run, t); // the Masked Guest: a Spirit in hand is judged by its false face
   const playable = run.hand.map((t, i) => i).filter((i) => masked || !isHeldSpirit(run.hand[i]));
   const choices = playable.length ? playable : run.hand.map((_, i) => i);
   let best: [number, number] | null = null;

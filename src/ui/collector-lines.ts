@@ -8,12 +8,12 @@ import { COLLECTOR_EXIT_MORE, COLLECTOR_EXIT_CLOSE, COLLECTOR_EXIT_CRUSHED } fro
 export interface CollectorExit { say: string; lifted: string }
 
 export const COLLECTOR_EXIT: Record<string, CollectorExit> = {
-  tax_man: { say: 'Paid in full. I will file this under regrettable.', lifted: 'The center cell is open again.' },
+  tax_man: { say: 'Paid in full. I will file this under regrettable.', lifted: 'Every cell is open again.' },
   fog: { say: 'The fog lifts. You always did see too much.', lifted: 'Your suits are no longer hidden in your hand.' },
   ox: { say: 'One Tally fewer, and still you won. Bah.', lifted: 'You have all your Tallies back.' },
   weaver: { say: 'Cross my diagonals, would you. Fine.', lifted: 'Diagonal lines score again.' },
   glutton: { say: 'I would have eaten you whole. Next time.', lifted: 'Your hand is back to full size.' },
-  thief: { say: 'I only wanted your favorite trinket. Keep it.', lifted: 'Your leftmost trinket works again.' },
+  thief: { say: 'I only wanted your favorite trinket. Keep it.', lifted: 'Your trinkets all work again.' },
   crooked: { say: 'In my mirror you lost. Out here, apparently not.', lifted: 'Rows score again.' },
   ash: { say: 'No burns, no mercy, and still you walked. Cold.', lifted: 'Your Burns are back.' },
   hollow_monk: { say: 'Empty hands, empty halls. Go.', lifted: 'Spirit Tile abilities work again.' },
@@ -25,18 +25,18 @@ export const COLLECTOR_EXIT: Record<string, CollectorExit> = {
   ferryman: { say: 'Cross free, then. Just this once.', lifted: 'Burns cost nothing again.' },
   wanderer: { say: 'A lighter hand, a thinner purse. You still crossed.', lifted: 'Your hand size and your Burn are back.' },
   toll_keeper: { say: 'Toll waived. Do not tell the others.', lifted: 'Tallies cost nothing again.' },
-  parrot: { say: 'Squawk. Paid. Paid. Paid.', lifted: 'Patterns can score more than once a Tally again.' },
-  miser: { say: 'You kept the interest? Impossible.', lifted: 'Interest and scoring gold pay out again.' },
+  parrot: { say: 'Squawk. Paid. Paid. Paid.', lifted: 'Repeated patterns pay in full again.' },
+  miser: { say: 'You carried all that gold and still paid? Impossible.', lifted: 'The debt no longer grows with your purse.' },
   hawker: { say: 'Every cell in its turn, and still you found the bargain. Fine. Take your coin.', lifted: 'You choose the cell again.' },
   juggler: { say: 'Too many tiles, too few Tallies. You juggled well.', lifted: 'Your hand and your Tallies are back to normal.' },
   funhouse: { say: 'Up is down, left is right. And still you won.', lifted: 'The Loom is the right way round again.' },
-  masked_guest: { say: 'Behind the mask, the same old tiles.', lifted: 'Spirit Tiles show their faces again.' },
+  masked_guest: { say: 'Every false face, found out. How rude. How splendid.', lifted: 'Spirit Tiles show their true faces again.' },
   star_eater: { say: 'I devoured your best pattern. You made another.', lifted: 'Your top pattern scores at its true level.' },
   corners: { say: 'One corner sealed, and you used the other eight.', lifted: 'The sealed corner is open again.' },
   // The three Collectors that can come for the last Night.
   moon_herself: { say: 'Well woven, little debtor. Dawn is yours. I was only ever the night.', lifted: 'Lines that scored in your last Tally no longer rest.' },
   eclipse: { say: 'The dark was only ever a lid. Lift it. Go.', lifted: 'The center cell is open and your suits show again.' },
-  blood_moon: { say: 'Level one, and still you climbed. Take the morning. It was always yours.', lifted: 'Your patterns score at their true levels and your leftmost trinket works.' },
+  blood_moon: { say: 'Level one, and still you climbed. Take the morning. It was always yours.', lifted: 'Your patterns score at their true levels and your trinkets all work.' },
 };
 
 const FALLBACK: CollectorExit = { say: 'Paid. Go.', lifted: 'Their rule no longer holds.' };
