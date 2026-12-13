@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Collector rules</title>
-<meta name="claude:search" content="A decision board for the bosses of a pixel-art night-market roguelike about owing the Moon: all 31 Collectors with their portrait, rule, when they appear, their debt multiplier and how often a bot pays their round. Each Collector offers keep-or-change options for its rule and a free text box, and every choice can be copied out as text. Looks like a dark indigo ledger with pixel portraits and a bar ladder of difficulty.">
+<meta name="claude:search" content="A decision board for the bosses of a pixel-art night-market roguelike about owing the Moon: all 31 Collectors with their portrait, rule, when they appear, their debt multiplier and how often a bot pays their round. It records the final decision for each: eleven rules changed and shipped with their new debts and measured paid rates, twenty kept, and the full list can be copied out as text. Looks like a dark indigo ledger with pixel portraits and a bar ladder of difficulty.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,600;9..144,800&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
 <style>
@@ -94,7 +94,13 @@ legend{font-weight:600;font-size:15px;margin-bottom:6px;padding:0}
 .opt:has(input:checked) small{color:#e9dcc0}
 textarea{width:100%;min-height:72px;font:16px/1.45 Fraunces,Georgia,serif;background:var(--bg2);color:var(--ink);border:2px solid var(--line);padding:10px;resize:vertical}
 textarea::placeholder{color:#8c86a8}
-.card.done{border-color:var(--gold)}
+.card.chg{border-color:var(--gold)}
+.tag.t-chg{background:var(--gold)}.tag.t-keep{background:var(--panel2);color:var(--ink)}
+.was{margin:0;font-size:14px;color:var(--muted)}.was s{text-decoration-thickness:1px}
+.dec{padding:10px 12px;border:2px solid var(--line);background:var(--bg2);font-size:15px}
+.card.chg .dec{border-color:var(--gold);background:#2b2410}
+.dec b{font:700 12px/1 'JetBrains Mono';color:var(--gold2);display:block;margin-bottom:5px;letter-spacing:.04em;text-transform:uppercase}
+.lr .old{position:absolute;top:-3px;bottom:-3px;width:0;border-left:2px solid var(--ink);opacity:.55}
 .sec{margin-top:8px}
 .sec>p{max-width:70ch}
 /* decisions */
@@ -109,40 +115,40 @@ textarea::placeholder{color:#8c86a8}
 <body>
 <header class="band"><div class="wrap top">
  <div>
-  <h1>Six Collectors barely bite; two bite too hard</h1>
-  <p class="lede">All 31 Collectors: each one's rule, when it comes, what it asks, and how the bot does against it. Keep a rule or pick a change, add your own thoughts, then copy the lot at the bottom into the chat.</p>
+  <h1>Eleven Collectors changed, twenty kept</h1>
+  <p class="lede">The final decisions, as shipped. Every changed rule was played by the bot on the same rounds as before and its debt set so the bot pays about 95% of them, the middle of the pack. Each card shows the rule now, the rule it replaced, and the new numbers.</p>
   <div class="figs">
-   <div class="fig n"><b>97.9%</b><span>Nights 1–7 rounds the bot pays with no Collector</span></div>
-   <div class="fig n"><b>92–96%</b><span>what most Collectors bring that down to</span></div>
-   <div class="fig n"><b class="num" style="color:var(--danger)">98.4%</b><span>The Tide: paid more often than no Collector, because its rule helps you</span></div>
-   <div class="fig n"><b class="num" style="color:var(--mult)">81–82%</b><span>the Parrot and the Spider, well below the rest</span></div>
+   <div class="fig n"><b>11</b><span>rules changed and shipped: ten on Nights 1–7 and the Blood Moon</span></div>
+   <div class="fig n"><b>94.7–96.7%</b><span>paid under the changed Nights 1–7 rules (the Funhouse 98.4%)</span></div>
+   <div class="fig n"><b class="num" style="color:var(--chips)">96.7%</b><span>The Tide: no longer a gift, now that it also takes a tile from your hand</span></div>
+   <div class="fig n"><b class="num" style="color:var(--mult)">94.7%</b><span>the Parrot, up from 81.4%, now that repeats pay half rather than nothing</span></div>
   </div>
-  <p class="how"><b>Score kept:</b> a typical round's score under the rule, against the same round with no rule. <b>Paid:</b> rounds the bot pays at the Collector's real debt. How these were made is <a href="#method">at the bottom</a>.</p>
+  <p class="how"><b>Score kept:</b> a typical round's score under the rule, against the same round with no rule. <b>Paid:</b> rounds the bot pays at the Collector’s real debt. A thin mark on a bar is where a changed Collector stood before. How these were made is <a href="#method">at the bottom</a>.</p>
  </div>
  <section class="ladder n" aria-labelledby="lad-h">
   <h2 id="lad-h">Rounds paid, Nights 1–7</h2>
-  <p class="sm muted">Easiest at the top. Tap a name to jump to it.</p>
+  <p class="sm muted">Easiest at the top, with the shipped rules. Tap a name to jump to it.</p>
   <div class="lad" id="lad"></div>
   <div class="axis" aria-hidden="true"><span>75%</span><span>80%</span><span>85%</span><span>90%</span><span>95%</span><span>100%</span></div>
   <div class="key" id="key"></div>
  </section>
 </div></header>
-<nav class="scroll" aria-label="Sections"><a href="#reg">Nights 1–7</a><a href="#fin">Night 8 finales</a><a href="#rec">The Reckoning</a><a href="#method">How it was measured</a><a href="#decide">Your decisions</a><span class="count" id="count" role="status"></span></nav>
+<nav class="scroll" aria-label="Sections"><a href="#reg">Nights 1–7</a><a href="#fin">Night 8 finales</a><a href="#rec">The Reckoning</a><a href="#method">How it was measured</a><a href="#decide">The decisions</a><span class="count" id="count" role="status"></span></nav>
 
 <section class="band" id="reg"><div class="wrap">
  <h2>Nights 1–7: the 25 regular Collectors</h2>
  <p class="muted sec">One comes at the end of each Night, picked at random from these 25 (1 in 25 each Night). Its round asks for the Night's Collector debt times its multiplier.</p>
  <div class="filt" role="group" aria-label="Show">
   <button class="btn ghost" data-f="all" aria-pressed="true">All</button>
-  <button class="btn ghost" data-f="flag" aria-pressed="false">Needs a look</button>
-  <button class="btn ghost" data-f="open" aria-pressed="false">Not decided yet</button>
+  <button class="btn ghost" data-f="chg" aria-pressed="false">Changed</button>
+  <button class="btn ghost" data-f="keep" aria-pressed="false">Kept</button>
  </div>
  <div class="grid" id="g-reg"></div>
 </div></section>
 
 <section class="band alt" id="fin"><div class="wrap">
  <h2>Night 8: the three finales</h2>
- <p class="muted sec">Night 8 always ends with one of these three instead. They are meant to be the hardest rounds of a run: with no rule, the bot pays 87.3% of Night 8 Collector rounds; under the finales it pays 62–69%. Measured on 102 rounds each, so allow a few points either way.</p>
+ <p class="muted sec">Night 8 always ends with one of these three instead. They are meant to be the hardest rounds of a run: with no rule, the bot pays 87.3% of Night 8 Collector rounds; under the finales it pays 62–69%. Measured on 102 rounds each, so allow a few points either way. The Blood Moon was re-measured after its change on 108 Night 8 rounds (81.5% paid with no rule).</p>
  <div class="grid" id="g-fin"></div>
 </div></section>
 
@@ -156,16 +162,14 @@ textarea::placeholder{color:#8c86a8}
  <h2>How the numbers were made</h2>
  <p>With <code>scripts/collector-bite.ts</code>. At the door of every Collector round in 200 bot runs (Plain Satchel, Debt 1), the run is copied and that same round is played under each Collector and once with no rule: same build, same bag, same shuffle. That gives 1,225 rounds for each Collector on Nights 1–7, and 102 rounds for each finale on Night 8 (from 300 runs). The Reckoning numbers come from 400 runs of <code>scripts/reckoning-probe.ts</code>.</p>
  <p><b>Score kept</b> compares a typical round's score under the rule with the same round under no rule; <b>overall</b> adds up every round, so big late rounds count for more. <b>Paid</b> counts rounds the bot pays at the Collector's real debt, its "asks for less" included. <b>Untouched</b> counts rounds where the rule changed nothing at all.</p>
- <p>The bot sees hidden suits and masks and never moves trinkets, so the Fog, the Masked Guest and the Thief play differently for people. The other options are ideas with rough debt guesses, untested: whatever you pick gets measured with the same probe before it ships.</p>
+ <p>The bot sees hidden suits and masks and never moves trinkets, so the Fog, the Masked Guest and the Thief play differently for people. The changed rules were measured again with the same probe after they were built (that run paid 97.7% with no rule, against 97.9% in the first). The Funhouse still reads 98.4% because the bot never misreads a turned Loom; people do.</p>
 </div></section>
 
 <section class="band alt" id="decide"><div class="wrap">
- <h2>Your decisions</h2>
- <p class="muted">Kept in this browser only. When you're done, copy them into the chat.</p>
- <label for="gen" class="sm">Anything else, about the Collectors as a whole</label>
- <textarea id="gen" placeholder="e.g. Money-only Collectors should be one Collector, not three"></textarea>
- <pre class="out" id="out" aria-label="Your decisions as text"></pre>
- <div class="row"><button class="btn" id="copy">Copy my decisions</button><button class="btn ghost" id="clear">Clear everything</button><span class="muted sm" id="copied" role="status"></span></div>
+ <h2>The decisions</h2>
+ <p class="muted">Shipped in December 2026 and written up in DESIGN.md under “Collector rules, December 2026”.</p>
+ <pre class="out" id="out" aria-label="The decisions as text"></pre>
+ <div class="row"><button class="btn" id="copy">Copy the decisions</button><span class="muted sm" id="copied" role="status"></span></div>
 </div></section>
 
 <script>
@@ -278,112 +282,75 @@ const C=[
  ['Lower the debt','2.4× instead of 2.6×.']]],
 ];
 
+
+/* The shipped decisions: new rule, debt, {score kept, paid}, what was decided and why. */
+const D={
+ tax_man:['The center is sealed for the first Tally, then the seal moves to a new cell after every Tally.',.4,{k:.33,p:95.8},'The seal moves, so a different line is lost each Tally. No extra tax was needed.'],
+ thief:['Before each Tally the Thief marks a random trinket, shown on the rack; it does nothing that Tally.',1,{k:.86,p:96.3},'Moving trinkets can no longer dodge it. Passive bonuses (hand size, Tallies, Burns, interest) are never marked.'],
+ ink_thief:['Enhancements, Editions and Seals on tiles do nothing this round. Only comes for a bag with at least one of them.',.7,{k:.58,p:95.8},'Same rule, but it no longer turns up for a bag it can’t touch, so it always bites.'],
+ tide:['After each Tally your whole hand is washed away and redrawn. Hand size −1.',1,{k:.91,p:96.7},'The wash alone helped you (1.11× score). With one tile fewer it bites. One fewer Burn instead barely mattered.'],
+ ferryman:['Before each Tally the Ferryman takes the highest-numbered tile on the Loom as his fare: it scores nothing, and its lines stay open.',.6,{k:.46,p:95.4},'A new rule: the old $2 a Burn never touched the score. The fare is greyed under an anchor on the Loom.'],
+ toll_keeper:['A rising toll each Tally: $2, then $3, then $4. A Tally you can’t pay for scores half.',1.1,{k:.97,p:96.2},'It costs gold more than score (about $4 a round), so it asks for 10% more.'],
+ parrot:['Each time a pattern scores this round, its bonus pays half what it paid the time before.',.55,{k:.51,p:94.7},'Repeats pay less and less across the whole round, not nothing: up from 81.4% paid.'],
+ miser:['The debt is 4% bigger for every $5 you hold when the round starts.',1,{k:1,p:96.6},'Hoarding costs you; the market shows the debt live. The old no-interest rule is gone.'],
+ funhouse:['The Loom turns over after every Tally (upside down for the first), so patterns read a new way mid-round.',.95,{k:1,p:98.4},'The bot never misreads the turn, so it still looks easy here; for people it bites in reading.'],
+ masked_guest:['Two impostors join your tiles for the round: they look ordinary in hand, but placed they unmask as blanks that score nothing and break their lines. Spirit Tiles in hand wear a false face too.',.65,{k:.55,p:95.1},'Masks that lie (a wrong suit and number) plus two impostors from the draw pile.'],
+ blood_moon:['Every pattern scores at level 1, and before each Tally a random trinket is marked and does nothing.',.55,{k:.49,p:68.5},'Follows the Thief, so the trinket half can’t be dodged. Beside the Moon Herself (65.7%).'],
+};
 const $=(s)=>document.querySelector(s);
 const esc=(s)=>String(s).replace(/[&<>"']/g,(c)=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const pct=(x)=>`${Math.round(x*100)}%`;
 const by=Object.fromEntries(C.map((c)=>[c[0],c]));
 
-/* ---------- saved choices ---------- */
-const KEY='dttm-collector-rules';
-let S={pick:{},note:{},gen:''};
-const load=(d)=>{if(d&&typeof d==='object')S={pick:{...(d.pick||{})},note:{...(d.note||{})},gen:String(d.gen||'')}};
-try{load(JSON.parse(localStorage.getItem(KEY)||'{}'))}catch(e){}
-const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
 
 /* ---------- the ladder ---------- */
 const lo=75,hi=100,x=(p)=>`${((p-lo)/(hi-lo)*100).toFixed(2)}%`;
-const reg=C.filter((c)=>c[2]==='reg').sort((a,b)=>b[6].p-a[6].p);
-$('#lad').innerHTML=reg.map((c)=>`<a class="lr ${V[c[7]][1]}" href="#c-${c[0]}"><span class="ln">${esc(c[1].replace(/^The /,''))}</span><span class="lb"><i style="width:${x(c[6].p)}"></i></span><b>${c[6].p.toFixed(1)}%</b></a>`).join('')
+const P=(c)=>D[c[0]]?D[c[0]][2].p:c[6].p;
+const reg=C.filter((c)=>c[2]==='reg').sort((a,b)=>P(b)-P(a));
+$('#lad').innerHTML=reg.map((c)=>`<a class="lr ${D[c[0]]?'v-fair':'v-blind'}" href="#c-${c[0]}"><span class="ln">${esc(c[1].replace(/^The /,''))}</span><span class="lb"><i style="width:${x(P(c))}"></i>${D[c[0]]?`<span class="old" style="left:${x(Math.max(lo,c[6].p))}" title="before: ${c[6].p}%"></span>`:''}</span><b>${P(c).toFixed(1)}%</b></a>`).join('')
  +`<div class="base" style="left:calc(var(--nw) + 8px + (100% - var(--nw) - var(--vw) - 16px) * ${((BASE.reg-lo)/(hi-lo)).toFixed(4)})"><span>no Collector ${BASE.reg}%</span></div>`;
-$('#key').innerHTML=Object.values(V).map(([l,cl])=>`<span class="tag ${cl}">${esc(l)}</span>`).join('');
+$('#key').innerHTML=`<span class="tag v-fair">Changed</span><span class="tag v-blind">Kept</span>`;
 
 /* ---------- cards ---------- */
 const money=(g)=>`${g<0?'−':'+'}$${Math.abs(g).toFixed(2)}`;
 function stats(c){
- const [, , g, , , m, s]=c;
+ let [, , g, , , m, s]=c;
+ if(D[c[0]]){m=D[c[0]][1];s=D[c[0]][2]}
  if(g==='rec')return `<div><b>${m}×</b><span>the Night 8 Collector’s base debt</span></div><div><b>${s.p}%</b><span>paid, of ${s.n} bot Reckonings that reached it</span></div><div><b>${s.m.toFixed(2)}×</b><span>median score ÷ debt when it ends</span></div>`;
  const off=Math.round((1-m)*100);
- const out=[`<div><b>×${m===1?'1.0':m}</b><span>${off>0?`debt: asks for ${off}% less`:'debt: full'}</span></div>`,
-  `<div><b>${pct(s.k)}</b><span>score kept${Math.abs(s.a-s.k)>=.02?` · ${pct(s.a)} overall`:''}</span></div>`,
-  `<div><b>${s.p.toFixed(1)}%</b><span>paid · ${BASE[g]}% with no rule</span></div>`];
- if(s.u>=10)out.push(`<div><b>${s.u}%</b><span>of rounds untouched</span></div>`);
- if(s.g&&Math.abs(s.g)>=1)out.push(`<div><b>${money(s.g)}</b><span>gold a round</span></div>`);
+ const out=[`<div><b>×${m===1?'1.0':m}</b><span>${off>0?`debt: asks for ${off}% less`:off<0?`debt: asks for ${-off}% more`:'debt: full'}</span></div>`,
+  `<div><b>${pct(s.k)}</b><span>score kept${s.a!==undefined&&Math.abs(s.a-s.k)>=.02?` · ${pct(s.a)} overall`:''}</span></div>`,
+  `<div><b>${s.p.toFixed(1)}%</b><span>paid · ${D[c[0]]?(g==='fin'?81.5:97.7):BASE[g]}% with no rule</span></div>`];
+ if(s.u>=10&&!D[c[0]])out.push(`<div><b>${s.u}%</b><span>of rounds untouched</span></div>`);
+ if(s.g&&Math.abs(s.g)>=1&&!D[c[0]])out.push(`<div><b>${money(s.g)}</b><span>gold a round</span></div>`);
  return out.join('');
 }
 function card(c){
- const [id,name,g,when,rule,m,s,v,find,alts]=c;
- const opts=[['Keep it as it is','No change.'],...alts];
- return `<article class="card n" id="c-${id}" data-g="${g}" data-v="${v}">
- <header class="ch"><img class="px" src="${ART[id]||''}" alt="${esc(name)}" width="72" height="72"><div><h3>${esc(name)}</h3><p class="when">${esc(when)}</p></div><span class="tag ${V[v][1]}">${esc(V[v][0])}</span></header>
- <p class="rule">${esc(rule)}</p>
+ const [id,name,g,when,rule,m,s,v,find]=c,d=D[id];
+ return `<article class="card n${d?' chg':''}" id="c-${id}" data-g="${g}" data-d="${d?'chg':'keep'}">
+ <header class="ch"><img class="px" src="${ART[id]||''}" alt="${esc(name)}" width="72" height="72"><div><h3>${esc(name)}</h3><p class="when">${esc(when)}</p></div><span class="tag ${d?'t-chg':'t-keep'}">${d?'Changed':'Kept'}</span></header>
+ <p class="rule">${esc(d?d[0]:rule)}</p>
+ ${d?`<p class="was">Was: <s>${esc(rule)}</s> (×${m===1?'1.0':m}, ${s.p.toFixed(1)}% paid)</p>`:''}
  <div class="stats">${stats(c)}</div>
- <p class="find">${esc(find)}</p>
- <fieldset><legend>Your call</legend>${opts.map((o,i)=>`<label class="opt"><input type="radio" name="o-${id}" value="${i}" id="o-${id}-${i}"><span><b>${esc(o[0])}</b>${o[2]?'<em>suggested</em>':''}<small>${esc(o[1])}</small></span></label>`).join('')}</fieldset>
- <label class="sr" for="n-${id}">Your idea or thought on ${esc(name)}</label>
- <textarea id="n-${id}" data-id="${id}" placeholder="Your own idea or thought"></textarea>
+ <div class="dec"><b>${d?'Decided: changed':'Decided: kept as it is'}</b>${esc(d?d[3]:find)}</div>
 </article>`;
 }
 for(const g of ['reg','fin','rec'])$(`#g-${g}`).innerHTML=C.filter((c)=>c[2]===g).map(card).join('');
 
-/* ---------- restore and wire ---------- */
-function paint(){
- for(const c of C){
-  const id=c[0],p=S.pick[id];
-  document.querySelectorAll(`input[name="o-${id}"]`).forEach((r)=>{r.checked=String(p)===r.value});
-  const t=$(`#n-${id}`);if(t&&t.value!==(S.note[id]||''))t.value=S.note[id]||'';
-  $(`#c-${id}`).classList.toggle('done',p!==undefined);
- }
- $('#gen').value=S.gen;
- render();
- applyFilter();
-}
-function render(){
- const n=C.filter((c)=>S.pick[c[0]]!==undefined).length;
- $('#count').textContent=`${n} of ${C.length} decided`;
- const lines=['Collector decisions'];
- const open=[];
- for(const c of C){
-  const [id,name,,,,,,,,alts]=c,p=S.pick[id],note=(S.note[id]||'').trim();
-  if(p===undefined&&!note){open.push(name);continue}
-  const opts=[['Keep it as it is','No change.'],...alts];
-  lines.push(`- ${name}: ${p===undefined?'(no pick)':`${opts[p][0]}${p>0?` (${opts[p][1]})`:''}`}`);
-  if(note)lines.push(`  My note: ${note.replace(/\s*\n\s*/g,' / ')}`);
- }
- if(open.length)lines.push('',`Not decided: ${open.join(', ')}`);
- if(S.gen.trim())lines.push('',`Overall: ${S.gen.trim().replace(/\s*\n\s*/g,' / ')}`);
- $('#out').textContent=lines.join('\n');
-}
-let F='all';
-function applyFilter(){
- for(const el of document.querySelectorAll('#g-reg .card')){
-  const id=el.id.slice(2);
-  el.hidden=F==='flag'?!FLAG.includes(el.dataset.v):F==='open'?S.pick[id]!==undefined:false;
- }
-}
-document.addEventListener('change',(e)=>{
- const t=e.target;
- if(t.matches('input[type=radio][name^="o-"]')){S.pick[t.name.slice(2)]=Number(t.value);t.closest('.card').classList.add('done');save();render()}
-});
-document.addEventListener('input',(e)=>{
- const t=e.target;
- if(t.matches('textarea[data-id]')){S.note[t.dataset.id]=t.value;save();render()}
- else if(t.id==='gen'){S.gen=t.value;save();render()}
-});
+/* ---------- the decisions as text, and the filters ---------- */
+const lines=['Collector decisions (shipped)'];
+for(const c of C){const d=D[c[0]];if(d)lines.push(`- ${c[1]}: ${d[0]} Debt ×${d[1]===1?'1.0':d[1]}, ${d[2].p}% paid.`)}
+lines.push('',`Kept as they were: ${C.filter((c)=>!D[c[0]]).map((c)=>c[1]).join(', ')}.`);
+$('#out').textContent=lines.join('\n');
+$('#count').textContent=`${Object.keys(D).length} changed · ${C.length-Object.keys(D).length} kept`;
 document.querySelectorAll('.filt .btn').forEach((b)=>b.addEventListener('click',()=>{
- F=b.dataset.f;document.querySelectorAll('.filt .btn').forEach((o)=>o.setAttribute('aria-pressed',String(o===b)));applyFilter();
+ const f=b.dataset.f;document.querySelectorAll('.filt .btn').forEach((o)=>o.setAttribute('aria-pressed',String(o===b)));
+ for(const el of document.querySelectorAll('#g-reg .card'))el.hidden=f!=='all'&&el.dataset.d!==f;
 }));
 $('#copy').addEventListener('click',async()=>{
- try{await navigator.clipboard.writeText($('#out').textContent);$('#copied').textContent='Copied. Paste it into the chat.'}
+ try{await navigator.clipboard.writeText($('#out').textContent);$('#copied').textContent='Copied.'}
  catch(e){const r=document.createRange();r.selectNodeContents($('#out'));const sel=getSelection();sel.removeAllRanges();sel.addRange(r);$('#copied').textContent='Copy was blocked; the text is selected, so copy it by hand.'}
 });
-let armed=false;
-$('#clear').addEventListener('click',()=>{
- if(!armed){armed=true;$('#clear').textContent='Click again to clear';setTimeout(()=>{armed=false;$('#clear').textContent='Clear everything'},3000);return}
- armed=false;$('#clear').textContent='Clear everything';S={pick:{},note:{},gen:''};save();paint();$('#copied').textContent='Cleared.';
-});
-const start=(d)=>{if(d&&(d.pick||d.note||d.gen))load(d);paint()};
-window.claude?.hot?.snapshot?.(()=>S);
-if(window.claude?.hot?.ready)window.claude.hot.ready(start);else start(window.claude?.hot?.data??null);
 }
 </script>
 </body>
