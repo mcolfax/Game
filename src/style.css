@@ -1143,6 +1143,7 @@ body:has(#app .overlay) #toast-root { visibility: hidden; }
 .sticker.d2 { background: #3b2a12; color: #f1c46c; border-color: #8a6420; }
 .sticker.d3, .sticker.d4 { background: #4a1e1a; color: #ff9d86; border-color: #a5432f; }
 .sticker.inline { position: static; display: inline-block; margin-left: 8px; vertical-align: 2px; font-size: 0.66rem; padding: 1px 6px; }
+.unlock-card .sticker.inline { margin: 0; white-space: nowrap; }
 .sticker.d7, .sticker.d8 { background: linear-gradient(135deg, #f6d067, #9a6410); color: #2a1b05; border-color: #ffe9a8; box-shadow: 0 0 10px #f6d06788; }
 .sticker.d5, .sticker.d6 { background: linear-gradient(135deg, #6d1622, #2c0a2f); color: #ffd6d6; border-color: #e0475c; box-shadow: 0 0 10px #e0475c55; }
 .u-prog { display: block; height: 5px; border-radius: 3px; background: #ffffff14; margin-top: 8px; overflow: hidden; }
@@ -1216,6 +1217,7 @@ body:has(#app .overlay) #toast-root { visibility: hidden; }
 .cm-total.big { font-size: 1.7rem; color: #ffd27a; text-shadow: 0 0 14px #e8b04a; }
 .cm-total.huge { font-size: 2.1rem; color: #fff1c9; text-shadow: 0 0 18px #ff9a3c, 0 0 30px #e0475c; }
 .icon-btn.off { opacity: 0.45; }
+.icon-btn .speaker { display: block; width: 18px; height: 18px; margin: auto; fill: currentColor; }
 .icon-btn.menu-btn { font-size: 1.05rem; }
 .toggles { display: flex; gap: 6px; justify-content: center; flex-wrap: wrap; margin-top: 14px; }
 @media (prefers-reduced-motion: reduce) {
@@ -2171,13 +2173,15 @@ html.staged .lesson p { font-size: 0.82rem; }
 html.stage-small .training > .sub { font-size: 0.85rem; }
 
 /* ---------- End of a run on the stage: the summary fits one screen; chart, stats and bag open in "Run details" ---------- */
-.end-details-btn { display: none; }
+.end-details-btn, .st-foot { display: none; }
+/* "Run details" sits at the foot of the statement card, bottom right, using the room left beside a taller Collector card. */
+html.staged .stmt { display: flex; flex-direction: column; }
+html.staged .stmt .st-foot { display: flex; justify-content: flex-end; margin-top: auto; padding-top: 10px; }
 html.staged .end-details { display: none; }
 html.staged .end-details-btn { display: inline-flex; }
 html.staged .screen.end { overflow: hidden; padding: 10px 16px; }
 html.staged .screen.end .sheet { margin: 0; padding: 16px 22px; max-height: 100%; overflow: hidden; }
 html.staged .screen.end .title-actions { margin: 10px 0 0; }
-html.staged .screen.end.won .moon-art { width: 120px; height: 120px; }
 html.staged .lost-hero { grid-template-columns: 96px minmax(0, 1fr); gap: 14px; }
 html.staged .lost-hero .lost-moon { width: 96px; height: 96px; }
 html.staged .lost-bubble { height: auto; min-height: 72px; padding: 8px 16px; }
@@ -2197,7 +2201,6 @@ html.stage-small .screen.end.lost-v2 h1 { font-size: 1.8rem; }
 html.stage-small .lost-hero .lost-moon { width: 76px; height: 76px; }
 html.stage-small .lost-hero { grid-template-columns: 76px minmax(0, 1fr); }
 html.stage-small .lost-bubble p { font-size: 1rem; }
-html.stage-small .screen.end.won .moon-art { width: 90px; height: 90px; }
 .run-details-sheet { max-width: 900px; }
 /* Training's Quick Reference: inline on a scrolling page, a window on the stage. */
 .quick-ref-btn { display: none; }
@@ -2220,6 +2223,8 @@ html.staged .screen.end .unlock-cards { flex-wrap: nowrap; gap: 6px; min-width: 
 html.staged .screen.end .unlock-card { width: auto; flex: 0 1 auto; min-width: 0; flex-direction: row; gap: 6px; padding: 4px 10px 4px 6px; border-radius: 999px; }
 html.staged .screen.end .unlock-card .u-glyph { font-size: 1.05rem; width: 22px; height: 22px; display: grid; place-items: center; flex: none; }
 html.staged .screen.end .unlock-card .u-glyph img { width: 22px; height: 22px; }
+/* The win-stickers chip shows its ☾ badge where the others show an icon: the slot widens to hold it. */
+html.staged .screen.end .unlock-card.k-sticker .u-glyph { width: auto; }
 html.staged .screen.end .unlock-card small, html.staged .screen.end .unlock-card p { display: none; }
 html.staged .screen.end .unlock-card b { font-size: 0.82rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 html.staged .screen.end .daily-end { flex-direction: row; flex-wrap: wrap; justify-content: center; gap: 4px 10px; margin-top: 8px; padding: 6px 12px; max-width: none; }

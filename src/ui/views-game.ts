@@ -86,6 +86,10 @@ export function moonMood(r: RunState | null): MoonMood {
   return r.night <= 2 ? 'smug' : r.night <= 4 ? 'greedy' : r.night <= 6 ? 'impatient' : 'furious';
 }
 
+/** A pixel speaker (9×9, two screen pixels to one) for the sound-effects toggle. It stays the same when sound is off:
+ *  the button dims instead, the way the music button does. */
+const SPEAKER = '<svg class="speaker" viewBox="0 0 9 9" shape-rendering="crispEdges" aria-hidden="true"><path d="M0 3h2v3h-2zM2 2h1v5h-1zM3 1h1v7h-1zM4 0h1v9h-1zM6 3h1v3h-1zM7 1h1v1h-1zM8 2h1v5h-1zM7 7h1v1h-1z"/></svg>';
+
 /** The racks on the left, the icons (☰ menu last) on the right. No title mark: the window and the menus carry the name,
  *  and the round's place in the run is in the left panel and on each reward screen. */
 export function topbar(r: RunState | null, inShop: boolean): string {
@@ -94,8 +98,8 @@ export function topbar(r: RunState | null, inShop: boolean): string {
     ${r ? spiritRackHtml(r, inShop) : ''}
     <div class="settings">
       <button class="icon-btn" data-act="speed" title="Scoring speed">${S.ui.speed}×</button>
-      <button class="icon-btn" data-act="mute" title="Sound effects">${S.ui.muted ? '✕' : '♪'}</button>
-      <button class="icon-btn ${S.ui.music ? '' : 'off'}" data-act="music" title="Music">♫</button>
+      <button class="icon-btn ${S.ui.muted ? 'off' : ''}" data-act="mute" title="Sound effects" aria-label="Sound effects" aria-pressed="${!S.ui.muted}">${SPEAKER}</button>
+      <button class="icon-btn ${S.ui.music ? '' : 'off'}" data-act="music" title="Music" aria-label="Music" aria-pressed="${S.ui.music}">♫</button>
       <button class="icon-btn" data-act="help" title="Rules">?</button>
       ${playtestMode() === 'on' ? '<button class="icon-btn fb-btn" data-act="feedback" title="Send feedback to the developer">✎</button>' : ''}
       <button class="icon-btn menu-btn" data-act="pause" title="Menu (Esc)" aria-label="Menu">☰</button>
@@ -943,6 +947,10 @@ function unlockedNowHtml(extra = ''): string {
           <span class="u-glyph">${u.kind === 'debt' ? g(u.glyph) : u.kind === 'kit' ? artIcon('glim', 'glad', g(u.glyph)) : artIcon(u.kind, u.id, g(u.glyph))}</span><small>${u.kind === 'debt' ? 'Debt level' : KIND_LABEL[u.kind]}</small><b>${u.name}</b><p>${u.cond}</p></div>`).join('')}</div></div>` : '';
 }
 
+/** On the stage the run's chart, stats and bag open in a window (runDetailsHtml): the way in sits at the foot of the
+ *  statement it expands on, so the action row below keeps to one line. Hidden on a scrolling page, where they follow inline. */
+const DETAILS_FOOT = '<div class="st-foot"><button class="mini end-details-btn" data-act="run-details">Run details →</button></div>';
+
 function paidMoons(): string {
   return `<ol class="fall-moons win-moons" aria-label="All ${NIGHTS} nights paid">${Array.from({ length: NIGHTS }, () =>
     `<li class="done"><svg viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="40" class="dk"/><path d="${moonPath(1)}" class="lit"/></svg></li>`).join('')}</ol>`;
@@ -998,6 +1006,7 @@ function reckEndView(r: RunState): string {
         <section class="stmt ${won ? 'paid-stmt' : ''}" aria-label="Statement of account">
           <div class="st-head"><h2>The Reckoning<br>${won ? 'Closed' : 'Left open'}</h2><div class="stamp">${won ? 'PAID IN FULL' : 'UNPAID'}</div></div>
           <dl class="st-rows">${rows}</dl>
+          ${DETAILS_FOOT}
         </section>
         <aside class="teach moonish">
           ${moonArt(won ? 'paid' : reckFace(r.hour), 'moon-art teach-moon')}
@@ -1012,7 +1021,6 @@ function reckEndView(r: RunState): string {
       <div class="title-actions">
         <button class="btn primary big" data-act="new-run">New Run</button>
         <button class="btn" data-act="menu">Main Menu</button>
-        <button class="btn end-details-btn" data-act="run-details">Run details</button>
       </div>
       <div class="end-details">${runDetailsHtml(r)}</div>
     </div>
@@ -1048,6 +1056,7 @@ function winEndView(r: RunState): string {
             <div class="short"><dt>Still owed</dt><span class="lead"></span><dd>0</dd></div>
           </dl>
           <div class="st-track"><div class="cap"><span>The eight nights</span><span>${NIGHTS} paid</span></div>${paidMoons()}</div>
+          ${DETAILS_FOOT}
         </section>
         ${boss && exit ? `<aside class="teach home">
           <div class="rw-pic">${collectorPic(boss.id, `<span class="rw-glyph">${g(boss.glyph)}</span>`, 'lg')}<span class="rw-stamp" style="--at:250ms">SENT HOME</span></div>
@@ -1067,7 +1076,6 @@ function winEndView(r: RunState): string {
         <button class="btn" data-act="new-run">New Run</button>
         <button class="btn" data-act="retry">Retry Seed</button>
         <button class="btn" data-act="menu">Main Menu</button>
-        <button class="btn end-details-btn" data-act="run-details">Run details</button>
         ${playtestMode() === 'on' ? '<button class="btn" data-act="feedback">✎ How was that run?</button>' : ''}
       </div>
       <div class="end-details">${runDetailsHtml(r)}</div>
@@ -1149,6 +1157,7 @@ function lostEndView(r: RunState): string {
             <div class="short"><dt>${cause === 'bag' ? 'Tallies unplayed' : 'Still owed'}</dt><span class="lead"></span><dd>${cause === 'bag' ? r.talliesLeft : `${cause === 'tithe' ? '$' : ''}${fmt(short)}`}</dd></div>
           </dl>
           <div class="st-track"><div class="cap"><span>The eight nights</span><span>${r.night - 1} paid · fell on ${r.night}</span></div>${fallenMoons(r.night)}</div>
+          ${DETAILS_FOOT}
         </section>
         <aside class="teach ${boss ? '' : 'moonish'}">
           ${boss ? collectorPic(boss.id, '', 'lg') : moonArt(mood, 'moon-art teach-moon')}
@@ -1162,7 +1171,6 @@ function lostEndView(r: RunState): string {
         <button class="btn primary big" data-act="new-run">New Run</button>
         <button class="btn" data-act="retry">Retry Seed</button>
         <button class="btn" data-act="menu">Main Menu</button>
-        <button class="btn end-details-btn" data-act="run-details">Run details</button>
         ${playtestMode() === 'on' ? '<button class="btn" data-act="feedback">✎ How was that run?</button>' : ''}
       </div>
       ${unlockedNowHtml()}
