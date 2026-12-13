@@ -111,6 +111,9 @@ const OMEN: Face = { base: '#2c2147', hi: '#4a3570', lo: '#1f1736', edgeA: '#120
 const ENH_FACE: Record<string, Partial<Face>> = {
   gilded: { base: '#f1cf73', hi: '#fff3c4', lo: '#d9a53a', edgeA: '#b88a2a', edgeB: '#7a5810' },
   glass: { base: '#cfe6f7', hi: '#f2faff', lo: '#9bbbd6', edgeA: '#9bbbd6', edgeB: '#5f7f9a' },
+  lucky: { base: '#e3f2d4', hi: '#f6fdee', lo: '#c4deab', edgeA: '#8fb873', edgeB: '#4f7a3a' },
+  rooted: { base: '#eee6cf', hi: '#fbf6e6', lo: '#d9ccaa', edgeA: '#8aa36a', edgeB: '#4d6a33' },
+  iron: { base: '#c9ced8', hi: '#eef1f6', lo: '#9aa1b0', edgeA: '#7b8294', edgeB: '#474c5a' },
 };
 const HIDDEN_RANK = '#4a4258'; // a rank whose suit is hidden: no suit colour to give it away
 const RANK_COL: Record<string, string> = { coin: '#9a6410', moon: '#2d4c9c', knot: '#b4321f' };
@@ -121,7 +124,7 @@ const GLYPH: Record<string, Pal> = {
 };
 const OMEN_EYE: Pal = { base: '#f0c24a', hi: '#fff0b0', lo: '#b8860b', iris: '#2a2147', pupil: '#ffe9a8', ray: '#f0c24a' };
 
-export type Enh = 'none' | 'gilded' | 'inked' | 'ember' | 'glass';
+export type Enh = 'none' | 'gilded' | 'inked' | 'ember' | 'glass' | 'lucky' | 'iron' | 'rooted';
 export interface TileSpec { suit: FaceSuit; rank: number; enh?: Enh; hidden?: boolean; spirit?: boolean }
 
 export function specKey(s: TileSpec): string {
@@ -187,6 +190,25 @@ export function buildTile(s: TileSpec): Px {
   }
   if (enh === 'glass') {
     for (let k = 0; k < 14; k++) { p.set(4 + k, 22 - k, '#ffffff'); if (k % 3 !== 1) p.set(8 + k, 22 - k, '#e8f6ff'); }
+  }
+  if (enh === 'lucky') {
+    // A four-leaf clover in the lower right.
+    const clover = ['.##.##.', '#######', '.#####.', '#######', '.##.##.', '...#...', '..#....'];
+    clover.forEach((row, yy) => [...row].forEach((c, xx) => { if (c === '#') p.set(18 + xx, 17 + yy, (xx + yy) % 3 ? '#2f9e5e' : '#1f7a44'); }));
+    p.set(19, 18, '#9fe0a8'); p.set(22, 18, '#9fe0a8');
+  }
+  if (enh === 'iron') {
+    // Rivets in the four corners and a cold sheen across the face.
+    [[3, 22], [24, 3], [24, 22]].forEach(([x, y]) => { p.set(x, y, '#5b6273'); p.set(x + 1, y, '#5b6273'); p.set(x, y + 1, '#3a3f4c'); p.set(x + 1, y + 1, '#3a3f4c'); p.set(x, y, '#f4f6fa'); });
+    for (let k = 0; k < 8; k++) p.set(16 + k, 24 - k, '#f4f6fa');
+  }
+  if (enh === 'rooted') {
+    // Roots creeping in from the bottom edge.
+    const root = (x: number, steps: number[][]) => { let cx = x, cy = 25; for (const [dx, dy] of steps) { cx += dx; cy += dy; p.set(cx, cy, '#5d7f3c'); } };
+    root(6, [[0, 0], [0, -1], [1, -1], [1, -1], [0, -1], [1, -1]]);
+    root(21, [[0, 0], [0, -1], [-1, -1], [0, -1], [-1, -1], [-1, -1], [0, -1]]);
+    root(13, [[0, 0], [1, -1], [0, -1], [-1, -1]]);
+    [[7, 22], [20, 21]].forEach(([x, y]) => p.set(x, y, '#8fb56a'));
   }
   if (enh === 'inked') {
     const blot = ['..........###', '.........#####', '.......#######', '......########', '.....#########'];

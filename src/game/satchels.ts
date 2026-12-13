@@ -105,9 +105,9 @@ export const DEBTS: DebtDef[] = [
   // Most Debt 1 runs ended on a late Collector, so Debt 1 eases those rounds most.
   { level: 1, name: 'Small Debt', desc: 'The standard run, with every debt 10% lighter and Collector rounds 20% lighter again.', apply: (m) => { m.targetMult *= 0.9; m.bossTargetMult *= 0.8; } },
   { level: 2, name: 'Interest', desc: 'Debts are back to full, and Collector rounds demand 15% more.', apply: (m) => { m.targetMult /= 0.9; m.bossTargetMult *= 1.15 / 0.8; } },
-  { level: 3, name: 'Short Fuse', desc: '−1 Burn every round.', apply: (m) => { m.burns -= 1; } },
-  { level: 4, name: 'Usury', desc: 'Tithes ×1.5.', apply: (m) => { m.titheMult *= 1.5; } },
-  { level: 5, name: 'Tight Purse', desc: 'Interest is capped at $3.', apply: (m) => { m.interestCap = Math.min(m.interestCap, 3); } },
+  { level: 3, name: 'Short Fuse', desc: '−1 Burn every round. Some market trinkets come Bound: they can never be sold.', apply: (m) => { m.burns -= 1; } },
+  { level: 4, name: 'Usury', desc: 'Tithes ×1.5. Some market trinkets come Borrowed: half price, gone after five rounds.', apply: (m) => { m.titheMult *= 1.5; } },
+  { level: 5, name: 'Tight Purse', desc: 'Interest is capped at $3. Some market trinkets come Pawned: $1 now, then $1 a round to keep.', apply: (m) => { m.interestCap = Math.min(m.interestCap, 3); } },
   { level: 6, name: 'Blood Moon', desc: 'Every debt ×1.2.', apply: (m) => { m.targetMult *= 1.2; } },
   { level: 7, name: 'Lean Market', desc: 'Everything in the Night Market costs $1 more.', apply: (m) => { m.priceAdd += 1; } },
   { level: 8, name: 'The Long Night', desc: 'Collector rounds demand 30% more again.', apply: (m) => { m.bossTargetMult *= 1.3; } },

@@ -494,3 +494,31 @@ export const TOSS_PASS = [
   `You resisted the coin! I never could. I resisted a great many sensible things, but never a coin.`,
   `Glim will be back. He is always back. Spend the gold you did not gamble here, where it will be treated kindly.`,
 ];
+
+/** Hints at an Evolution (game/evolutions.ts), said when the player holds one half of a recipe. Keyed by what it becomes. */
+export const EVO_LINES: Record<string, string[]> = {
+  avalanche_cart: [
+    'That ox of yours. Slow, steady, unstoppable. Put something on the cart that grows as it rolls, and see what dawn makes of it.',
+    'I once tied a snowball to my cart for momentum. Lost the cart, the ox and a village fence. Worth it.',
+  ],
+  lantern_festival: [
+    'A lady who lights the whole market, and one more lantern hung at dawn. Some nights the market becomes a festival. I am only saying.',
+    'One lantern is a lamp. Two is a mood. A lady with all of them, plus one paper spare, is a festival. I counted.',
+  ],
+  lucky_ghost: [
+    'The ghost at the dice table needs luck. Cats are luck, if they sit in the right place. Mine sits on my receipts.',
+    'A gambler who died owing the Moon, and a stray who will not leave him alone. Hold both till dawn. Admiral Biscuit approves.',
+  ],
+  high_roller: [
+    'A boy who rolls, and a die that cheats. Separately, a nuisance. Together at dawn, a legend in a gold jacket.',
+    'Give that dice boy a die with a secret, keep him sharp, and wait for sunrise. I did the same and lost my eyebrows.',
+  ],
+  counting_house: [
+    'A moneylender needs a purse to keep it in. Then a desk. Then a building. It happens overnight, if he is good enough.',
+    'Every great counting house began as a man, a purse and one long night. Mine began as a fire.',
+  ],
+  tea_house: [
+    'Auntie pours, the cup pays for every Burn. Hold both till dawn and I am told she buys the whole street. I am told many things.',
+    'Tea Auntie at her best, and a cup that earns its keep. Wait for sunrise. Bring biscuits. Not the Admiral.',
+  ],
+};

@@ -1,10 +1,12 @@
 // Keep every market card's name and kind line on a single line: text that does not fit is shrunk
-// just enough (down to MIN of its size), and anything still too long ends in an ellipsis (CSS). Wilbur's line is
+// just enough (down to MIN of its size; NAME_MIN for a name), and anything still too long ends in an ellipsis (CSS). Wilbur's line is
 // fitted to his bubble the same way (fitBubble). Runs after each render of the market; it only touches font sizes,
 // never content, and never the size of anything around the text.
 
 const SEL = '.screen.shop :is(.ware-name, .ware-kind)';
 const MIN = 0.68;
+// A name may go a little smaller than the kind line: the longest ("The Celestial Weaver") needs it on a 1366 x 768 screen.
+const NAME_MIN = 0.6;
 
 // Exact (sub-pixel) width of the text; scrollWidth rounds, which hides overflows under a pixel.
 const range = document.createRange();
@@ -19,20 +21,21 @@ export function fit(): void {
   // In passes, all the cards at once: every reset, then every measurement, then every resize, and so on. Measuring
   // right after changing a size makes the browser lay the page out again, once per line instead of once per pass.
   for (const el of els) el.style.fontSize = '';
-  let over: { el: HTMLElement; w: number; base: number; k: number }[] = [];
+  let over: { el: HTMLElement; w: number; base: number; min: number; k: number }[] = [];
   for (const el of els) {
     const w = el.getBoundingClientRect().width - 1; // a pixel of slack so the ellipsis never shows
     if (w <= 0) continue;
     const tw = textWidth(el);
     if (tw <= w) continue;
-    over.push({ el, w, base: parseFloat(getComputedStyle(el).fontSize), k: Math.max(MIN, (w / tw) * 0.98) });
+    const min = el.classList.contains('ware-name') ? NAME_MIN : MIN;
+    over.push({ el, w, base: parseFloat(getComputedStyle(el).fontSize), min, k: Math.max(min, (w / tw) * 0.98) });
   }
   for (const o of over) o.el.style.fontSize = `${o.k * o.base}px`;
   // text width is not exactly proportional to font size (rounding, kerning): nudge down until it fits
   for (let i = 0; i < 8 && over.length; i++) {
-    over = over.filter((o) => o.k > MIN && textWidth(o.el) > o.w);
+    over = over.filter((o) => o.k > o.min && textWidth(o.el) > o.w);
     for (const o of over) {
-      o.k = Math.max(MIN, o.k * 0.96);
+      o.k = Math.max(o.min, o.k * 0.96);
       o.el.style.fontSize = `${o.k * o.base}px`;
     }
   }

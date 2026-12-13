@@ -1,3 +1,4 @@
+import { stickerLine } from '../game/stickers';
 import { KIND_LABEL } from '../game/unlocks';
 import { CHALLENGE_BY_ID } from '../game/challenges';
 import type { BestTally, HourLog, PackOption, RunState, ShopItem, Tile } from '../game/types';
@@ -9,8 +10,9 @@ import {
 } from '../game/run';
 import { FORTUNE_BY_ID } from '../game/fortunes';
 import { SEALS, SEAL_IDS } from '../game/seals';
-import { previewLines, fmt, projectTally } from '../game/scoring';
+import { previewLines, fmt, projectTally, rootChips } from '../game/scoring';
 import { PATTERNS, PATTERN_ORDER, patternValue } from '../game/patterns';
+import { LOOM_PATTERNS } from '../game/loom-patterns';
 import { TRINKET_BY_ID } from '../game/trinkets';
 import { SPIRIT_BY_ID } from '../game/spirits';
 import { BOSS_BY_ID, BOSS_TIPS, RECKONING_IDS } from '../game/bosses';
@@ -31,7 +33,7 @@ import { moonArt, moonPath, moonPhaseSvg, scaleHtml, type MoonMood } from './ico
 import { failCause, failQuip, winQuip } from './moon-talk';
 import { ledgerStatus } from '../game/ledger';
 import { collectorExit, collectorSaysFor } from './collector-lines';
-import { ledgerSummary, dailyReach, prettyDay, boardHtml as dailyBoardHtml, pauseModal, settingsModal, quickRefHtml, inboxModal } from './views-menu';
+import { ledgerSummary, dailyReach, prettyDay, prettyWeek, weekReach, boardHtml as dailyBoardHtml, pauseModal, settingsModal, quickRefHtml, inboxModal } from './views-menu';
 import { touchUI } from './input';
 import { playtestMode } from './playtest';
 import { esc } from './components';
@@ -326,7 +328,7 @@ function runInfoCard(r: RunState): string {
     ${r.challenge ? `<div><span>Challenge</span><b data-tip="challenge:${r.challenge}">${CHALLENGE_BY_ID[r.challenge]?.name ?? ''}</b></div>` : ''}
     <div><span>Satchel</span><b>${sat.name}</b></div>
     <div title="${esc2(DEBTS[r.debt - 1].desc)}"><span>Debt</span><b>${r.debt}</b></div>
-    <div><span>Seed</span><b class="mono">${r.daily ? `<span class="daily-tag">Daily · ${prettyDay(r.daily)}</span>` : esc(r.seedText)}</b></div>
+    <div><span>Seed</span><b class="mono">${r.daily ? `<span class="daily-tag">Daily · ${prettyDay(r.daily)}</span>` : r.weekly ? `<span class="daily-tag">Endless Week · ${prettyWeek(r.weekly)}</span>` : esc(r.seedText)}</b></div>
     ${r.charters.length ? `<div><span>Charters</span><b class="charter-row">${charterChips(r.charters)}</b></div>` : ''}
     ${r.tags.length ? `<div><span>Tags waiting</span><b class="charter-row">${tagChips(r.tags)}</b></div>` : ''}
   </section>`;
@@ -343,8 +345,19 @@ function patternsModal(r: RunState): string {
     <h2>Patterns</h2>
     <p class="sub">Each full line scores its best pattern, best first. All scoring lines pool into one Chips × Mult, and every tile in a line adds its number in Chips.</p>
     <ul class="patterns">${rows}</ul>
+    <h3 class="secret-h">Secret patterns</h3>
+    <p class="sub">Read across the whole Loom after its lines: each adds its Chips and Mult, then multiplies the Mult.</p>
+    <ul class="patterns secret">${secretRows()}</ul>
     <button class="btn" data-act="close">Close</button>
   </div></div>`;
+}
+
+/** Secret Loom patterns: named once found (profile.seen.loom), otherwise ??? with a hint. */
+function secretRows(): string {
+  const found = S.profile.seen.loom ?? [];
+  return LOOM_PATTERNS.map((p) => found.includes(p.id)
+    ? `<li><span class="pn">${p.name}</span><span class="pv"><i class="c">+${p.chips}</i> <i class="m">+${p.mult}</i> <i class="x">×${p.x}</i></span><span class="pr">${p.rule}</span></li>`
+    : `<li class="unknown"><span class="pn">???</span><span class="pv"><i class="x">×${p.x}</i></span><span class="pr">${p.hint}</span></li>`).join('');
 }
 
 /** Counts of tiles by suit (rows) and number (columns). */
@@ -386,7 +399,9 @@ function boardHtml(r: RunState): string {
     const sealed = isSealed(r, L);
     const inner = t ? tileHtml(t, { cls: 'placed' }) : sealed ? '<span class="seal">⊘</span>' : '';
     const key = 'QWEASDZXC'[i];
-    return `<div class="cell ${sealed ? 'sealed' : ''} ${t ? 'filled' : ''}" data-cell="${i}" data-lcell="${L}" data-act="cell" data-i="${i}" style="grid-area:g${i}">${inner}${!t && !sealed ? `<span class="key">${key}</span>` : ''}</div>`;
+    // A Rooted tile that has stayed through a Tally glows, with a badge of what it adds at the next one.
+    const root = t?.enh === 'rooted' && t.rootN ? `<span class="rootbadge" data-id="${t.id}" data-v="${rootChips(t)}" title="Rooted: +${rootChips(t)} Chips at the next Tally">+${rootChips(t)}</span>` : '';
+    return `<div class="cell ${sealed ? 'sealed' : ''} ${t ? 'filled' : ''} ${root ? 'rooted' : ''}" data-cell="${i}" data-lcell="${L}" data-act="cell" data-i="${i}" style="grid-area:g${i}">${inner}${root}${!t && !sealed ? `<span class="key">${key}</span>` : ''}</div>`;
   }).join('');
   return `<main class="board">
     <div class="loom ${boss ? 'boss-loom' : ''} ${boss?.mirrorLoom ? 'mirrored' : ''}">
@@ -548,9 +563,11 @@ function wareFace(item: ShopItem, r: RunState): { art: string; name: string; kin
   if (item.kind === 'trinket') {
     const d = TRINKET_BY_ID[item.trinketId!];
     return {
-      art: artImg('trinket', d.id) || `<span class="ware-glyph rar-${d.rarity}">${g(d.glyph)}</span>`, name: d.name, kind: `Trinket · ${d.rarity}`,
-      cls: `trinket-card rarity-${d.rarity} ${ed}`, tip: `trinketdef:${d.id}:${item.edition ?? 'base'}`,
-      detail: trinketInfoHtml({ id: d.id, edition: item.edition ?? 'base' }, r),
+      // A Debt 3+ deal (stickers.ts): the card frame takes the deal's colour and the line under the name says it.
+      art: artImg('trinket', d.id) || `<span class="ware-glyph rar-${d.rarity}">${g(d.glyph)}</span>`, name: d.name,
+      kind: item.sticker ? `<span class="stk-say">${stickerLine(item)}</span>` : `Trinket · ${d.rarity}`,
+      cls: `trinket-card rarity-${d.rarity} ${ed} ${item.sticker ? `stk-${item.sticker}` : ''}`, tip: `trinketdef:${d.id}:${item.edition ?? 'base'}`,
+      detail: trinketInfoHtml({ id: d.id, edition: item.edition ?? 'base', sticker: item.sticker }, r),
     };
   }
   if (item.kind === 'spirit') {
@@ -573,8 +590,10 @@ function wareFace(item: ShopItem, r: RunState): { art: string; name: string; kin
   }
   if (item.kind === 'tile') {
     const t = item.tile!;
-    const name = `${tileName(t)}${t.enh !== 'none' ? ` · ${ENH_INFO[t.enh].label}` : ''}`;
-    return { art: tileHtml(t), name, kind: 'Tile for your bag', cls: 'tile-card', tip: '', detail: `<div class="info"><b>${name}</b><p>${tileDesc(t)}</p></div>` };
+    // The enhancement goes on the second line, so a long name ("4 of Knots · Ember") never runs out of the card.
+    const full = `${tileName(t)}${t.enh !== 'none' ? ` · ${ENH_INFO[t.enh].label}` : ''}`;
+    const kind = t.enh !== 'none' ? `${ENH_INFO[t.enh].label} tile` : 'Tile for your bag';
+    return { art: tileHtml(t), name: tileName(t), kind, cls: 'tile-card', tip: '', detail: `<div class="info"><b>${full}</b><p>${tileDesc(t)}</p></div>` };
   }
   const p = PATTERNS[item.pattern!];
   const lv = r.levels[item.pattern!];
@@ -652,8 +671,9 @@ function packFace(r: RunState, o: PackOption): { art: string; name: string; kind
   }
   if (o.kind === 'tile') {
     const t = o.tile!;
-    const name = `${tileName(t)}${t.enh !== 'none' ? ` · ${ENH_INFO[t.enh].label}` : ''}`;
-    return { art: tileHtml(t), name, kind: 'Tile for your bag', cls: 'tile-card', detail: `<div class="info"><b>${name}</b><p>${tileDesc(t)}</p></div>` };
+    const full = `${tileName(t)}${t.enh !== 'none' ? ` · ${ENH_INFO[t.enh].label}` : ''}`;
+    const kind = t.enh !== 'none' ? `${ENH_INFO[t.enh].label} tile` : 'Tile for your bag';
+    return { art: tileHtml(t), name: tileName(t), kind, cls: 'tile-card', detail: `<div class="info"><b>${full}</b><p>${tileDesc(t)}</p></div>` };
   }
   if (o.kind === 'star') {
     const pt = PATTERNS[o.pattern!];
@@ -876,7 +896,7 @@ function bestTallyHtml(b: BestTally): string {
   const rest = Math.abs(restC) > 0.05 || Math.abs(restM) > 0.05
     ? `<tr class="rest"><td colspan="2">Held spirits, trinkets & ×Mult</td><td class="c">${restC >= 0 ? '+' : ''}${num(restC)}</td><td class="m">${restM >= 0 ? '+' : ''}${num(restM)}</td></tr>` : '';
   return `<section class="best-tally">
-    <h3>Best Tally · ${fmt(b.total)} <small>Night ${b.night} · ${HOUR_NAMES[b.hour]}</small></h3>
+    <h3>Best Tally · ${fmt(b.total)} <small>Night ${b.night} · ${HOUR_NAMES[b.hour]}</small><button class="btn bt-card-btn" data-act="tally-card" data-i="run">Print card</button></h3>
     <div class="bt-body">
       <div class="mini-loom">${b.cells.map((t) => (t ? tileHtml(t, { cls: 'bt-tile' }) : '<div class="mini-empty"></div>')).join('')}</div>
       <table class="bt-lines"><tr><th>Line</th><th>Pattern</th><th>Chips</th><th>Mult</th></tr>${rows}${rest}
@@ -896,6 +916,17 @@ function finalBagHtml(r: RunState): string {
   </section>`;
 }
 
+/** The end of an Endless Week run: this week's best Tally, and the board. Winning the eight nights is only the start. */
+function weeklyEndHtml(r: RunState): string {
+  const best = S.profile.weekly?.[r.weekly!];
+  const won = r.phase === 'victory' && !r.endless;
+  return `<div class="daily-end weekly-end ${r.weeklyNewBest ? 'new' : ''}">
+    <b>Endless Week · ${prettyWeek(r.weekly!)}${boardAvailable() ? ' <button class="mini" data-act="weekly-board">Leaderboard</button>' : ''}</b>
+    <span>${r.weeklyNewBest ? `New best Tally this week: ${fmt(best?.bestTally ?? r.stats.bestTally)}!` : best ? `This week's best Tally: ${fmt(best.bestTally)} · ${weekReach(best.night)}` : ''}</span>
+    <small>${won ? 'Keep Weaving: only your biggest single Tally counts, and Endless is where they grow.' : best ? `${best.attempts} ${best.attempts === 1 ? 'try' : 'tries'} this week · Retry plays this week's seed again` : ''}</small>
+  </div>`;
+}
+
 function dailyEndHtml(r: RunState): string {
   const best = S.profile.daily?.[r.daily!];
   return `<div class="daily-end ${r.dailyNewBest ? 'new' : ''}">
@@ -906,14 +937,37 @@ function dailyEndHtml(r: RunState): string {
   </div>`;
 }
 
-function unlockedNowHtml(): string {
-  return S.unlockedNow.length ? `<div class="unlocks"><h3>Unlocked for every future run</h3><div class="unlock-cards">${S.unlockedNow.map((u) => `<div class="unlock-card k-${u.kind}">
+/** `extra`: more cards for the strip (a won run's win stickers, when it also unlocked something: one strip, not two). */
+function unlockedNowHtml(extra = ''): string {
+  return S.unlockedNow.length ? `<div class="unlocks"><h3>Unlocked for every future run</h3><div class="unlock-cards">${extra}${S.unlockedNow.map((u) => `<div class="unlock-card k-${u.kind}">
           <span class="u-glyph">${u.kind === 'debt' ? g(u.glyph) : u.kind === 'kit' ? artIcon('glim', 'glad', g(u.glyph)) : artIcon(u.kind, u.id, g(u.glyph))}</span><small>${u.kind === 'debt' ? 'Debt level' : KIND_LABEL[u.kind]}</small><b>${u.name}</b><p>${u.cond}</p></div>`).join('')}</div></div>` : '';
 }
 
 function paidMoons(): string {
   return `<ol class="fall-moons win-moons" aria-label="All ${NIGHTS} nights paid">${Array.from({ length: NIGHTS }, () =>
     `<li class="done"><svg viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="40" class="dk"/><path d="${moonPath(1)}" class="lit"/></svg></li>`).join('')}</ol>`;
+}
+
+/** Win stickers this run raised: each item it ended holding, with its new ☾ (the highest Debt won holding it). */
+function stickersHtml(r: RunState): string {
+  const up = r.stats.stickers ?? [];
+  if (!up.length) return '';
+  const items = up.map((k) => {
+    const [kind, id] = [k[0], k.slice(2)];
+    const d = kind === 't' ? TRINKET_BY_ID[id] : SPIRIT_BY_ID[id];
+    if (!d) return '';
+    const icon = artIcon(kind === 't' ? 'trinket' : 'spirit', id, g(d.glyph));
+    return `<li title="${esc(d.name)}: won to Debt ${r.debt}"><span class="ws-icon">${icon}</span><span class="sticker inline d${r.debt}">☾︎ ${r.debt}</span></li>`;
+  }).join('');
+  return `<section class="win-stickers" aria-label="New win stickers"><h3>New win stickers</h3><ul>${items}</ul></section>`;
+}
+
+/** The win stickers as one card in the Unlocked strip: a ☾ and how many, the names on hover. */
+function stickerChip(r: RunState): string {
+  const up = r.stats.stickers ?? [];
+  if (!up.length) return '';
+  const names = up.map((k) => (k[0] === 't' ? TRINKET_BY_ID[k.slice(2)] : SPIRIT_BY_ID[k.slice(2)])?.name).filter(Boolean).join(', ');
+  return `<div class="unlock-card k-sticker" title="New win stickers: ${esc(names)}"><span class="u-glyph"><span class="sticker inline d${r.debt}">☾︎ ${r.debt}</span></span><small>Win stickers</small><b>${up.length} new</b><p>${esc(names)}</p></div>`;
 }
 
 export function endView(r: RunState): string {
@@ -982,7 +1036,7 @@ function winEndView(r: RunState): string {
         <div class="lost-bubble" role="status"><div class="who">The Moon</div><p>${esc(r.stats.quip)}</p></div>
       </div>
       <h1>Dawn, Debt-Free</h1>
-      <p class="lost-reach">Eight nights paid · ${sat.name}, Debt ${r.debt}${r.daily ? ` · Daily Moon ${prettyDay(r.daily)}` : ''}</p>
+      <p class="lost-reach">Eight nights paid · ${sat.name}, Debt ${r.debt}${r.daily ? ` · Daily Moon ${prettyDay(r.daily)}` : r.weekly ? ` · Endless Week ${prettyWeek(r.weekly)}` : ''}</p>
       <div class="lost-board">
         <section class="stmt paid-stmt" aria-label="Statement of account">
           <div class="st-head"><h2>Statement of account<br>Paid in full</h2><div class="stamp">PAID IN FULL</div></div>
@@ -1004,8 +1058,8 @@ function winEndView(r: RunState): string {
           <p class="tip lifted"><b>Now lifted:</b> ${exit.lifted}</p>
         </aside>` : ''}
       </div>
-      ${r.daily ? dailyEndHtml(r) : ''}
-      ${unlockedNowHtml()}
+      ${r.daily ? dailyEndHtml(r) : ''}${r.weekly ? weeklyEndHtml(r) : ''}
+      ${S.unlockedNow.length ? unlockedNowHtml(stickerChip(r)) : stickersHtml(r)}
       ${canReckon(r) && !S.profile.reckoningWon ? `<p class="muted ledger-note">${ledgerSummary()}</p>` : ''}
       <div class="title-actions">
         ${canReckon(r) && ledgerStatus(S.profile).due ? '<button class="btn primary big reck-btn" data-act="reckoning">The Moon wants her interest →</button>' : ''}
@@ -1044,6 +1098,7 @@ export function runDetailsHtml(r: RunState): string {
 /** The run's seed, with its share code and a Copy button where the run can be shared. */
 function seedRow(r: RunState): string {
   if (r.daily) return `<span>Seed</span><b>Daily Moon · ${prettyDay(r.daily)}</b>`;
+  if (r.weekly) return `<span>Seed</span><b>Endless Week · ${prettyWeek(r.weekly)}</b>`;
   const code = runShareCode(r);
   if (!code) return `<span>Seed</span><b>${esc(r.seedText)}</b>`;
   return `<span>Seed code</span><b class="seed-cell"><code class="seed-code" title="Seed ${esc(r.seedText)}, with this run's Satchel, Debt and collection">${esc(code)}</code> <button class="mini" data-act="copy-seed" data-code="${esc(code)}">Copy</button></b>`;
@@ -1102,7 +1157,7 @@ function lostEndView(r: RunState): string {
           <p class="tip"><b>${boss ? `How to beat ${boss.name}:` : 'Next time:'}</b> ${tip}</p>
         </aside>
       </div>
-      ${r.daily ? dailyEndHtml(r) : ''}
+      ${r.daily ? dailyEndHtml(r) : ''}${r.weekly ? weeklyEndHtml(r) : ''}
       <div class="title-actions">
         <button class="btn primary big" data-act="new-run">New Run</button>
         <button class="btn" data-act="retry">Retry Seed</button>

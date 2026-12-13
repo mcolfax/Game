@@ -72,9 +72,11 @@ describe('scoring', () => {
     ]);
     const res = scoreTally(run);
     expect(res.lines.map((l) => l.pattern)).toEqual(['chain', 'chain', 'chain', 'triad', 'triad', 'triad', 'stair', 'stair']);
-    // pattern chips: 3*35 + 3*40 + 2*20 = 265; tile chips: rows 18 + cols 18 + diags (1+2+3)*2 = 48
-    expect(res.chips).toBe(265 + 48);
-    expect(res.mult).toBe(3 * 4 + 3 * 5 + 2 * 3);
+    // pattern chips: 3*35 + 3*40 + 2*20 = 265; tile chips: rows 18 + cols 18 + diags (1+2+3)*2 = 48.
+    // Every row a Chain and every column a Triad is also the secret Tapestry (+80 Chips, +8 Mult, then ×2).
+    expect(res.loom).toEqual(['tapestry']);
+    expect(res.chips).toBe(265 + 48 + 80);
+    expect(res.mult).toBe((3 * 4 + 3 * 5 + 2 * 3 + 8) * 2);
     expect(res.total).toBe(res.chips * res.mult);
   });
 

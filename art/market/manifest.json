@@ -617,7 +617,7 @@
    "kind": "spirit",
    "id": "juggler",
    "name": "The Juggler",
-   "subject": "three colorful juggling balls in an arc"
+   "subject": "three juggling balls caught mid-air in a high arc, one red, one gold and one jade green, each with a painted crescent moon and a stitched seam, short white motion trails curving between them, no hands, no person"
   },
   {
    "kind": "spirit",
@@ -689,7 +689,7 @@
    "kind": "spirit",
    "id": "shadow_puppeteer",
    "name": "Shadow Puppeteer",
-   "subject": "a leather shadow puppet of a figure on sticks"
+   "subject": "an oil lamp glowing behind a small paper screen on which the shadow of a rabbit and a bird is cast, no people"
   },
   {
    "kind": "spirit",
@@ -737,7 +737,7 @@
    "kind": "spirit",
    "id": "puppet_master",
    "name": "Puppet Master",
-   "subject": "a small wooden marionette puppet dangling on strings"
+   "subject": "a wooden marionette control cross with long strings hanging down, the strings tangled around a tiny red paper lantern, no puppet, no people"
   },
   {
    "kind": "spirit",
@@ -1445,7 +1445,7 @@
    "kind": "challenge",
    "id": "ashless",
    "name": "Ashless",
-   "subject": "a burnt-out match crossed out with a red stroke"
+   "subject": "a short unlit white candle with a brass candle snuffer cap set down over its wick, a thin curl of cold grey smoke, no flame"
   },
   {
    "kind": "challenge",
@@ -1689,6 +1689,12 @@
   },
   {
    "kind": "achievement",
+   "id": "ACH_EVOLVE",
+   "name": "Fused at Dawn",
+   "subject": "a silk cocoon split open with a glowing golden moth emerging from it, sparks of light"
+  },
+  {
+   "kind": "achievement",
    "id": "ACH_FAT_BAG",
    "name": "Magpie",
    "subject": "a magpie on an overstuffed bag of tiles"
@@ -1764,7 +1770,7 @@
    "kind": "collector",
    "id": "masked_guest",
    "name": "The Masked Guest",
-   "subject": "a sinister masked figure in a crooked top hat holding up a cracked mirror in front of its face, the mirror reflecting a twisted grin, purple and black",
+   "subject": "a sinister grinning white porcelain masquerade mask with a purple ribbon and a tilted black top hat floating above it, no face behind it, no body",
    "proposed": true
   },
   {
@@ -1826,6 +1832,156 @@
    "id": "glims_favour",
    "name": "Glim's Favour",
    "subject": "an open black ledger book with a gold crescent moon on the page and two gold coins resting on it"
+  },
+  {
+   "kind": "trinket",
+   "id": "shard_lamp",
+   "name": "Shard Lamp",
+   "subject": "a small brass oil lamp whose glass chimney is made of mismatched pale blue glass shards, glowing warm inside"
+  },
+  {
+   "kind": "trinket",
+   "id": "pocket_watch",
+   "name": "Pocket Watch",
+   "subject": "an old brass pocket watch with its lid open and a short chain, a pawn tag tied to the chain"
+  },
+  {
+   "kind": "trinket",
+   "id": "dawn_register",
+   "name": "Dawn Register",
+   "subject": "a small antique brass cash register with a rising orange sun painted on its front"
+  },
+  {
+   "kind": "trinket",
+   "id": "ash_urn",
+   "name": "Ash Urn",
+   "subject": "a small round grey stone urn with a lid, a wisp of pale ash rising from it"
+  },
+  {
+   "kind": "trinket",
+   "id": "rubbing_paper",
+   "name": "Rubbing Paper",
+   "subject": "a sheet of thin cream paper with a charcoal rubbing of a coin on it and a stick of charcoal beside it"
+  },
+  {
+   "kind": "trinket",
+   "id": "hungry_ghost",
+   "name": "Hungry Ghost",
+   "subject": "a small pale blue cartoon ghost with a wide open mouth and a tiny fork, hungry"
+  },
+  {
+   "kind": "trinket",
+   "id": "sealed_bond",
+   "name": "Sealed Bond",
+   "subject": "a rolled parchment bond tied with a red ribbon and closed with a red wax seal"
+  },
+  {
+   "kind": "trinket",
+   "id": "mooncake",
+   "name": "Mooncake",
+   "subject": "a round golden mooncake with a pressed flower pattern on top, one small bite missing"
+  },
+  {
+   "kind": "fortune",
+   "id": "dice_brush",
+   "name": "Dice Brush",
+   "subject": "a paintbrush with a small green die tied to its handle"
+  },
+  {
+   "kind": "fortune",
+   "id": "iron_filings",
+   "name": "Iron Filings",
+   "subject": "a small heap of dark iron filings beside a horseshoe magnet"
+  },
+  {
+   "kind": "collector",
+   "id": "reck_principal",
+   "name": "The Principal",
+   "subject": "a full moon wearing a banker's monocle over a sealed ledger"
+  },
+  {
+   "kind": "collector",
+   "id": "reck_interest",
+   "name": "The Vig",
+   "subject": "a crescent moon gripping a stack of coins that grows taller"
+  },
+  {
+   "kind": "collector",
+   "id": "reck_penalty",
+   "name": "The Penalty",
+   "subject": "a gibbous moon behind a red wax penalty stamp"
+  },
+  {
+   "kind": "achievement",
+   "id": "ACH_RECKONING",
+   "name": "Nothing Left Owed",
+   "subject": "a torn paid-in-full ledger page under a calm full moon"
+  },
+  {
+   "kind": "achievement",
+   "id": "ACH_RECK_INTEREST",
+   "name": "Vig-Free",
+   "subject": "a single coin cutting a chain in half under a crescent moon"
+  },
+  {
+   "kind": "achievement",
+   "id": "ACH_RECK_DEBT4",
+   "name": "Square Account",
+   "subject": "a balanced brass scale with a moon on one pan and coins on the other"
+  },
+  {
+   "kind": "achievement",
+   "id": "ACH_RECK_PERSIST",
+   "name": "Persistent Debtor",
+   "subject": "a worn boot stepping onto a moon-shaped stone"
+  },
+  {
+   "kind": "achievement",
+   "id": "ACH_SECRET_PATTERN",
+   "name": "Hidden in the Weave",
+   "subject": "a woven square with a glowing hidden pattern of threads"
+  },
+  {
+   "kind": "fortune",
+   "id": "root_water",
+   "name": "Root Water",
+   "subject": "a small clay watering pot pouring water onto a sprouting root"
+  },
+  {
+   "kind": "spirit",
+   "id": "avalanche_cart",
+   "name": "Avalanche Cart",
+   "subject": "a small wooden two-wheeled cart with big spoked wheels, side view, loaded with one giant white snowball much bigger than the cart, tilted downhill, a puff of snow behind the wheels"
+  },
+  {
+   "kind": "spirit",
+   "id": "lantern_festival",
+   "name": "Lantern Festival",
+   "subject": "a festive arch of many glowing red and gold paper lanterns on a string, one big round lantern in the centre glowing brightest, no people"
+  },
+  {
+   "kind": "spirit",
+   "id": "lucky_ghost",
+   "name": "Lucky Ghost",
+   "subject": "a grinning pale-blue ghost gambler in a little hat, a black stray cat curled on his shoulder, a pair of dice in his hand"
+  },
+  {
+   "kind": "spirit",
+   "id": "high_roller",
+   "name": "High Roller",
+   "subject": "two glowing red dice both showing six tumbling out of a gold-trimmed red velvet dice cup, little gold sparks, no people, no hands"
+  },
+  {
+   "kind": "spirit",
+   "id": "counting_house",
+   "name": "Counting House",
+   "subject": "a small lacquered counting house with a gold coin sign, stacks of coins and an open ledger on its counter"
+  },
+  {
+   "kind": "spirit",
+   "id": "tea_house",
+   "name": "Tea House",
+   "subject": "a cosy little teahouse with a curved roof and red lanterns, a big steaming teapot on its sign, steam curling out the door"
   }
  ],
  "model": "recraftv4",
