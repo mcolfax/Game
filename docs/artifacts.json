@@ -551,7 +551,8 @@
       "area": "loom",
       "kind": "page",
       "about": "The live debt scale beside five new ones drawn with Recraft (pawnbroker's brass, jade pagoda, lantern stall, bronze crane, the Moon's own), each built from the same four moving parts: a whole round plays on its own (empty, filling, paid, straining, breaking, broken), a grid loops every state of every scale, and four breaks (snap, split, buckle, burst) and two paid swings can be picked and copied.",
-      "repo": "docs/design/scale-options/"
+      "repo": "docs/design/scale-options/",
+      "outcome": "Pawnbroker's brass was picked and ships in mcolfax/Game#57 with Rock when paid and all four breaks (Snap, Split, Buckle, Burst), a different one each time; the gold and the weight sit behind the pans' chains."
     },
     {
       "title": "Ideas for one more run",
@@ -574,6 +575,17 @@
       "about": "Two to four live animation options for each of the nine yes features (engines, evolutions, Tally card, Rooted tiles, trinkets that act, Lucky and Iron, Pawned/Borrowed/Bound, secret patterns, win stickers), with a pick per feature.",
       "repo": "docs/design/yes-animations.html",
       "outcome": "Picks: engines B Split-flap; evolutions A Slam and flash; Tally card A Printed card; Rooted C Glow and count; trinkets that act C Literal; Lucky/Iron A Dice and clang; secret patterns B Every line adds to 15; win stickers A Drop-in chip (as built). Pawned/Borrowed/Bound: E Coloured frame (from a simpler second round, D-F)."
+    },
+    {
+      "title": "Rarity in the trinket rack",
+      "slug": "77a5decb-e8e5-4d5f-9fec-57cec67271c0",
+      "url": "https://claude.ai/artifact/Fmvstrc39MMR4NeQp785cj",
+      "date": "2026-12-13",
+      "area": "look",
+      "kind": "page",
+      "about": "Four ways to show a trinket's rarity in the rack (rim, pips, ledge, glow) against the live build, which shows none, in game screenshots across editions, stickers and badges, screen sizes, a red-green colour-blind view and the Rarity marks setting.",
+      "repo": "docs/design/rarity-rack/",
+      "outcome": "The ledge was picked and ships in mcolfax/Game#56: a rarity-coloured bar along the bottom of each rack slot, under the slot's badges; the board was re-shot on v0.16.0."
     }
   ]
 }

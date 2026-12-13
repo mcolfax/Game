@@ -2,7 +2,7 @@
 
 > *A night-market roguelike of tiles, lines and lunar debt.*
 
-**Status:** this document describes the live release, **v0.16.0** (2026-12-13). Counts below are checked against the code: 77 trinkets, 82 Spirit Tiles, 26 Fortunes, 26 Charters, 10 Skip Tags, 8 Challenges, 31 Collectors (25 regular, 3 finales and the Moon's 3 Reckoning rounds), 3 secret Loom patterns, 43 achievements. For how the game *looks*, see [docs/design-language.md](docs/design-language.md).
+**Status:** this document describes the live release, **v0.16.1** (2026-12-13). Counts below are checked against the code: 77 trinkets, 82 Spirit Tiles, 26 Fortunes, 26 Charters, 10 Skip Tags, 8 Challenges, 31 Collectors (25 regular, 3 finales and the Moon's 3 Reckoning rounds), 3 secret Loom patterns, 43 achievements. For how the game *looks*, see [docs/design-language.md](docs/design-language.md).
 
 ## Pitch
 
@@ -598,7 +598,7 @@ Bot check (120 runs each, Debt 1, Plain, the trinket handed over on Night 1; the
 | Rubbing Paper + Night Owl | 56% | copying a ×2 is strong; it is a rare at $8 |
 | Hungry Ghost | 10% | the bot never moves it, so it eats the bot's best trinket every Dawn |
 
-**Rule-benders** (after v0.16.0, from the same board; its Bent Needle was skipped) change what counts as a pattern
+**Rule-benders** (after v0.16.1, not released yet; from the same board, its Bent Needle was skipped) change what counts as a pattern
 rather than adding Chips or Mult. They work through `bend` on the trinket and `lineRules(run)` in `scoring.ts`, which
 both the Tally and the live line preview read, so the pattern shown on a line is the one that scores.
 - **Skipping Stone** (rare, $8): Stairs and Chains may skip one number, so 2-4-6 and 3-4-6 count; a step of three
