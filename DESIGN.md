@@ -783,9 +783,14 @@ After a Night 8 win with both bars full, the victory screen offers **"The Moon w
 
 | Round | Rule | Debt (× Night 8 Collector base) |
 |---|---|---|
-| The Principal | Only a full Loom can Tally. Hand size +1. | 1.7× |
+| The Principal | Tiles fill the Loom in reading order: you choose the tile, not the cell. | 1.7× |
 | The Vig | Every Tally that leaves the round unpaid raises its debt by 12%. | 2.0× |
 | The Penalty | Lines that scored last Tally rest for the next. One fewer Burn. | 2.6× |
+
+The Principal first had the Hawker's old rule (only a full Loom can Tally, hand size +1), which never bit: the bot
+paid it in 95% of the Reckonings it reached, at a median 1.43× the debt. With reading order (both changed after v0.15.3)
+it pays 81%, at 1.16×, still the easiest of the three, and the Moon is beaten in 34% of the Plain bot's winning runs
+instead of 39% (`reckoning-probe.ts 400 1 plain`, Debt 1). The 1.7× debt stays.
 
 Debts scale with the run's Debt level and Satchel like any other round. These three rounds are Collector definitions flagged `reckoning` and never drawn as an ordinary Collector. The Moon speaks in a bubble on the Loom, in the market and on the end screens (`src/ui/reckoning-talk.ts`): an opening, a line for each round, reactions to each Tally by how much of the debt it covered, and a closing line. Her lines come from saved shuffle bags like everyone else's. She remembers past Reckonings: after you have beaten her once she opens with a rematch line and, if you win, says you have done it again (the first win's lines are about tearing out Glim's page and freeing Wilbur's market), and if she has collected from you before she often says so when she opens ("I have closed this ledger on you twice").
 
