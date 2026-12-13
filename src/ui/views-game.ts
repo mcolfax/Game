@@ -2,7 +2,7 @@ import { KIND_LABEL } from '../game/unlocks';
 import { CHALLENGE_BY_ID } from '../game/challenges';
 import type { BestTally, HourLog, PackOption, RunState, ShopItem, Tile } from '../game/types';
 import {
-  activeBoss, isSealed, openCells, markedTrinket, mirrored, tollFor, taxCell, handFace, hoardShare, playedThisRound, handSize, titheFor, targetFor, sellPrice, canSell, trinketSlots, spirits, spiritSlots,
+  activeBoss, isSealed, openCells, markedTrinket, mirrored, tollFor, taxCell, handFace, hoardShare, playedThisRound, fareCell, handSize, titheFor, targetFor, sellPrice, canSell, trinketSlots, spirits, spiritSlots,
   checkBuy, price, spiritSellPrice, spiritUpgradeCost, MAX_SPIRIT_LEVEL, HOUR_NAMES, RECKONING_NAMES, hourName, canReckon, NIGHTS, ERASER_COST,
   checkFortune, checkPick, fortuneSlots, itemCost, interestCap, PACKS, FORTUNE_SELL, checkCharter, canSkip, charterCost,
   canTally, SCALE_BREAK,
@@ -149,6 +149,14 @@ function bossNow(r: RunState): string {
   if (boss.stealTrinket) {
     const m = r.trinkets.find((t) => t.uid === markedTrinket(r));
     parts.push(m ? `${when}: ${TRINKET_BY_ID[m.id].name} is marked.` : 'No trinkets to mark.');
+  }
+  if (boss.fareTile && r.phase === 'play') {
+    const f = fareCell(r);
+    parts.push(f >= 0 ? `This Tally he takes your ${tileName(r.grid[f]!)}, in the ${CELL_NAMES[f]}.` : 'He takes the highest tile you place.');
+  }
+  if (boss.impostors && r.phase === 'play') {
+    const out = r.grid.filter((t) => t?.impostor).length + r.discard.filter((t) => t.impostor).length;
+    parts.push(`Impostors unmasked: ${out} of ${boss.impostors}.`);
   }
   if (boss.repeatsHalve && r.phase === 'play') {
     const played = playedThisRound(r);
@@ -415,13 +423,15 @@ function boardHtml(r: RunState): string {
   const flip = turned;
   // The Hawker (and the Principal) fill the Loom in reading order: the next cell glows, and a tile played anywhere lands there.
   const next = boss?.inOrder && r.phase === 'play' ? openCells(r)[0] ?? -1 : -1;
+  // The Ferryman: the tile he will take as his fare when you Tally.
+  const fare = r.phase === 'play' ? fareCell(r) : -1;
   const cells = r.grid.map((_, i) => {
     const L = flip ? 8 - i : i;
     const t = r.grid[L];
     const sealed = isSealed(r, L);
-    const inner = t ? tileHtml(t, { cls: 'placed' }) : sealed ? '<span class="seal">⊘</span>' : '';
+    const inner = t ? tileHtml(t, { cls: 'placed' }) + (L === fare ? '<span class="fare-mark" title="The Ferryman takes this tile as his fare: it will not score">⚓\uFE0E</span>' : '') : sealed ? '<span class="seal">⊘</span>' : '';
     const key = 'QWEASDZXC'[i];
-    return `<div class="cell ${sealed ? 'sealed' : ''} ${t ? 'filled' : ''} ${L === next ? 'next' : ''} ${next >= 0 && !t && L !== next ? 'later' : ''}" data-cell="${i}" data-lcell="${L}" data-act="cell" data-i="${i}" style="grid-area:g${i}"${L === next ? ' title="Tiles go in reading order: the next one lands here"' : ''}>${inner}${!t && !sealed ? `<span class="key">${key}</span>` : ''}</div>`;
+    return `<div class="cell ${sealed ? 'sealed' : ''} ${t ? 'filled' : ''} ${L === fare ? 'fare' : ''} ${L === next ? 'next' : ''} ${next >= 0 && !t && L !== next ? 'later' : ''}" data-cell="${i}" data-lcell="${L}" data-act="cell" data-i="${i}" style="grid-area:g${i}"${L === next ? ' title="Tiles go in reading order: the next one lands here"' : ''}>${inner}${!t && !sealed ? `<span class="key">${key}</span>` : ''}</div>`;
   }).join('');
   return `<main class="board">
     <div class="loom ${boss ? 'boss-loom' : ''} ${turned ? 'mirrored' : ''}">

@@ -3,7 +3,7 @@ import { LINES, PATTERNS, PATTERN_ORDER, evaluateLine, patternValue, plainFaces 
 import { TRINKET_BY_ID } from './trinkets';
 import { SPIRIT_BY_ID, type SpiritDef } from './spirits';
 import { chance } from './rng';
-import { activeBoss, activeTrinkets, copyRun, isSealed, playedThisRound, tollFor } from './run';
+import { activeBoss, activeTrinkets, copyRun, deadCells, isSealed, playedThisRound, tollFor } from './run';
 import { challengeOf } from './challenges';
 
 export interface ScoreResult {
@@ -49,8 +49,9 @@ export function previewLines(run: RunState): LinePreview[] {
   const boss = activeBoss(run);
   const seen = new Map<PatternId, number>();
   const played = playedThisRound(run);
+  const dead = deadCells(run);
   return LINES.map((line) => {
-    const tiles = line.cells.map((c) => run.grid[c]);
+    const tiles = line.cells.map((c) => (dead.has(c) ? null : run.grid[c]));
     const full = tiles.every((t) => t !== null);
     const disabled = !!boss?.lineDisabled?.(line, run);
     const ev = full ? evaluateLine(tiles as Tile[], tileFaces) : null;
@@ -79,8 +80,10 @@ export function scoreTally(run: RunState): ScoreResult {
   const boss = activeBoss(run);
   const trinkets = activeTrinkets(run).map((t) => ({ t, def: TRINKET_BY_ID[t.id] }));
   const spirits: OnBoard[] = [];
+  // The Ferryman's fare and the Masked Guest's impostors score nothing: their lines read as open.
+  const dead = deadCells(run);
   run.grid.forEach((tile, cell) => {
-    if (tile?.spirit && !boss?.noSpirits) spirits.push({ tile, cell, def: SPIRIT_BY_ID[tile.spirit.id] });
+    if (tile?.spirit && !boss?.noSpirits && !dead.has(cell)) spirits.push({ tile, cell, def: SPIRIT_BY_ID[tile.spirit.id] });
   });
   const held = boss?.noSpirits ? [] : run.hand.filter((t) => t.spirit);
   const plain = !!boss?.plainTiles;
@@ -141,7 +144,7 @@ export function scoreTally(run: RunState): ScoreResult {
   let read = 0;
   for (const line of LINES) {
     if (boss?.lineDisabled?.(line, run)) continue;
-    const tiles = line.cells.map((c) => run.grid[c]);
+    const tiles = line.cells.map((c) => (dead.has(c) ? null : run.grid[c]));
     if (tiles.some((t) => t === null)) continue;
     read++;
     const ev = evaluateLine(tiles as Tile[], tileFaces);

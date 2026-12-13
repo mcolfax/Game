@@ -526,6 +526,11 @@ html.staged .panel.left.boss-hour .boss .boss-now { grid-column: 1 / -1; }
 .cell .key { position: absolute; bottom: 4px; right: 7px; font-family: var(--mono); font-size: 0.65rem; color: #5d5590; }
 .cell.sealed { background: repeating-linear-gradient(45deg, #2b1520 0 6px, #22101a 6px 12px); cursor: not-allowed; border-color: #5a2230; }
 .cell .seal { font-size: 2rem; color: var(--danger); opacity: 0.7; }
+/* The Ferryman's fare (the tile he lifts before scoring) and the Masked Guest's unmasked impostors. */
+.cell.fare .tile { opacity: 0.45; filter: grayscale(0.6); }
+.cell .fare-mark { position: absolute; top: 2px; right: 4px; font-size: 1.1rem; color: var(--gold); text-shadow: 0 1px 2px #000; pointer-events: none; }
+.tile.impostor { background: #e9e2cf; border-radius: calc(var(--u) * 3); box-shadow: inset 0 calc(var(--u) * -2) 0 #b9ad92; display: grid; place-items: center; }
+.tile.impostor .imp { font-size: calc(var(--u) * 14); color: #6b4f7a; line-height: 1; }
 .cell.lit { box-shadow: 0 0 0 3px var(--gold2), 0 0 24px var(--gold); }
 .cell.lit .tile { transform: translateY(-4px); }
 

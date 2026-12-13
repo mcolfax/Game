@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import {
   newRun, startHour, place, applyTally, isSealed, taxCell, markedTrinket, activeTrinkets, makeTrinket, tollFor, mirrored,
-  landingCell, handFace, makeSpiritTile, pickBoss, computeReward, hoardShare, NIGHTS,
+  landingCell, handFace, makeSpiritTile, pickBoss, computeReward, hoardShare, NIGHTS, fareCell,
 } from '../src/game/run';
 import { scoreTally, previewLines } from '../src/game/scoring';
 import { BOSS_BY_ID } from '../src/game/bosses';
@@ -210,5 +210,49 @@ describe('The Ink Thief', () => {
     for (let k = 0; k < 400; k++) seen.add(pickBoss(inked));
     expect(seen.has('ink_thief')).toBe(true);
     expect(inked.night).toBeLessThan(NIGHTS);
+  });
+});
+
+describe('The Ferryman', () => {
+  it('takes the highest tile on the Loom before scoring: it scores nothing and its lines stay open', () => {
+    const r = bossRun('ferryman');
+    r.grid = pairs(r); // the highest is the knot 9 in the middle row
+    expect(fareCell(r)).toBe(5);
+    const res = scoreTally(r);
+    expect(res.lines.some((l) => l.line.cells.includes(5))).toBe(false);
+    expect(previewLines(r).filter((p) => p.line.cells.includes(5)).every((p) => !p.full)).toBe(true);
+    const plain = bossRun('ox');
+    plain.grid = r.grid;
+    expect(res.total).toBeLessThan(scoreTally(plain).total);
+    // A tie goes to the first in reading order.
+    r.grid = Array(9).fill(null);
+    r.grid[7] = t(r, 'coin', 8); r.grid[2] = t(r, 'moon', 8);
+    expect(fareCell(r)).toBe(2);
+    expect(fareCell(bossRun('ox'))).toBe(-1);
+  });
+});
+
+describe('The Masked Guest\'s impostors', () => {
+  it('slip two impostors into the draw pile, which look ordinary in hand and score nothing on the Loom', () => {
+    const r = bossRun('masked_guest');
+    const all = [...r.drawPile, ...r.hand];
+    const imps = all.filter((x) => x.impostor);
+    expect(imps).toHaveLength(2);
+    expect(r.bag.some((x) => x.impostor)).toBe(false);
+    for (const i of imps) {
+      expect(handFace(r, i).impostor).toBeUndefined();
+      expect(r.bag.some((b) => b.suit === i.suit && b.rank === i.rank)).toBe(true);
+    }
+    // The rest of the draw order is the same as without them.
+    const plain = bossRun('ox');
+    expect(all.filter((x) => !x.impostor).map((x) => x.id).sort()).toEqual([...plain.drawPile, ...plain.hand].map((x) => x.id).sort());
+    // On the Loom an impostor breaks its lines.
+    r.grid = pairs(r);
+    r.grid[4] = imps[0];
+    expect(scoreTally(r).lines.some((l) => l.line.cells.includes(4))).toBe(false);
+    // Gone with the round.
+    r.hour = 2; startHour(r);
+    expect([...r.drawPile, ...r.hand].filter((x) => x.impostor)).toHaveLength(2);
+    expect(r.bag.some((x) => x.impostor)).toBe(false);
   });
 });

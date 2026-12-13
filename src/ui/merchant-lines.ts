@@ -286,8 +286,8 @@ const BASE_COLLECTOR_LINES: Record<string, string[]> = {
     `Your hand will not stay put. Hold nothing dear. I do not. It is how I survived the crash.`,
   ],
   ferryman: [
-    `The Ferryman charges two coins a Burn. A shocking fee. I took his boat once. I did not have the fare. I do not talk about the rest.`,
-    `Every Burn will cost you. Hold your Burns, or hold your gold. He is not easy to argue with. He is very good with an oar.`,
+    `The Ferryman takes your best tile as his fare, every Tally. A shocking fee. I took his boat once. I did not have the fare. I do not talk about the rest.`,
+    `Every Tally, your highest tile pays the crossing. Spread your strength, friend. He is not easy to argue with. He is very good with an oar.`,
   ],
   wanderer: [
     `The Wanderer takes a tile and a Burn. He is on a journey. Rather like mine, but with fewer craters.`,
@@ -318,7 +318,7 @@ const BASE_COLLECTOR_LINES: Record<string, string[]> = {
     `The Loom starts upside down tonight, then rights itself, then flips again. Place with care, friend. Think the opposite. It is how I plan my business. It explains the business.`,
   ],
   masked_guest: [
-    `The Masked Guest! Your Spirits will wear false faces, the wrong suit and number. I know the feeling. I have looked like an inventor for years.`,
+    `The Masked Guest! Two impostors at the ball, and your Spirits in false faces. I know the feeling. I have looked like an inventor for years.`,
     `Your Spirits go incognito. Do not lose track of which is which. I lost a cat that way once. He turned up on the stock.`,
   ],
   star_eater: [

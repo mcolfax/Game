@@ -50,6 +50,8 @@ function levelPlate(level: number): string {
 }
 
 export function tileHtml(t: Tile, opts: { hidden?: boolean; cls?: string; attrs?: string } = {}): string {
+  // The Masked Guest's impostor, unmasked on the Loom: a blank with the Guest's mask on it.
+  if (t.impostor) return `<div role="img" aria-label="Impostor: a blank that scores nothing" class="tile impostor ${opts.cls ?? ''}" data-tip="tile:${t.id}" ${opts.attrs ?? ''}><span class="imp">☺</span></div>`;
   const hidden = !!opts.hidden && t.suit !== 'omen';
   const sp = t.spirit ? SPIRIT_BY_ID[t.spirit.id] : null;
   const ed = t.edition !== 'base' ? `ed-${t.edition}` : '';
@@ -191,6 +193,7 @@ export function tipContent(key: string, run: RunState | null): string | null {
     if (!real) return null;
     // The Masked Guest: a Spirit still in hand reads as the plain tile it pretends to be, down to its tooltip.
     const t = run?.phase === 'play' && run.hand.some((h) => h.id === real.id) ? handFace(run, real) : real;
+    if (t.impostor) return '<div class="info"><b>Impostor</b><p>One of the Masked Guest\'s blanks, unmasked. It scores nothing, and the lines through it cannot score.</p></div>';
     return t.spirit ? spiritTileInfo(t) : plainTileInfo(t);
   }
   if (kind === 'fortune') return FORTUNE_BY_ID[a] ? fortuneInfoHtml(FORTUNE_BY_ID[a]) : null;

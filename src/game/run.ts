@@ -255,6 +255,38 @@ export function playedThisRound(run: RunState): Partial<Record<PatternId, number
   return run.phase === 'shop' || !activeBoss(run)?.repeatsHalve ? {} : run.played ?? {};
 }
 
+/**
+ * The Masked Guest's impostors: each wears the face of a plain tile from your bag and slips into the shuffled draw pile
+ * at a place picked from the seed (so the rest of the order, and every other tile you draw, is unchanged).
+ */
+function addImpostors(run: RunState): void {
+  const n = activeBoss(run)?.impostors ?? 0;
+  const faces = run.bag.filter((t) => !t.spirit && t.suit !== 'omen');
+  for (let k = 0; k < n && faces.length; k++) {
+    const h = seedFromString(`${run.seedText}|impostor|${run.night}|${run.hour}|${k}`);
+    const f = faces[h % faces.length];
+    const t: Tile = { id: run.nextId++, suit: f.suit, rank: f.rank, enh: 'none', edition: 'base', impostor: true };
+    run.drawPile.splice(Math.floor(h / 7) % (run.drawPile.length + 1), 0, t);
+  }
+}
+
+/** The Ferryman's fare: the cell of the highest-numbered tile on the Loom (the first in reading order on a tie), or -1. */
+export function fareCell(run: RunState): number {
+  if (!activeBoss(run)?.fareTile) return -1;
+  let best = -1;
+  run.grid.forEach((t, i) => { if (t && !t.impostor && (best < 0 || t.rank > run.grid[best]!.rank)) best = i; });
+  return best;
+}
+
+/** Cells whose tile scores nothing and leaves its lines open: the Ferryman's fare and unmasked impostors. */
+export function deadCells(run: RunState): Set<number> {
+  const dead = new Set<number>();
+  run.grid.forEach((t, i) => { if (t?.impostor) dead.add(i); });
+  const fare = fareCell(run);
+  if (fare >= 0) dead.add(fare);
+  return dead;
+}
+
 /** The Miser: how much bigger the debt is for the gold held (live in the market; fixed once the round starts). */
 export function hoardShare(run: RunState): number {
   const tax = activeBoss(run)?.hoardTax ?? 0;
@@ -264,6 +296,7 @@ export function hoardShare(run: RunState): number {
 
 /** How a tile in hand looks: under the Masked Guest a Spirit passes for a plain tile with its false face; others are themselves. */
 export function handFace(run: RunState, t: Tile): Tile {
+  if (t.impostor) return { id: t.id, suit: t.suit, rank: t.rank, enh: 'none', edition: 'base' };
   if (!t.spirit || !activeBoss(run)?.maskSpirits) return t;
   return { id: t.id, ...maskFace(run, t), enh: 'none', edition: 'base' };
 }
@@ -365,6 +398,7 @@ export function startHour(run: RunState): void {
   run.hand = [];
   run.discard = [];
   run.drawPile = shuffle(run.rng, [...run.bag]);
+  addImpostors(run);
   run.reward = null;
   run.roundFresh = true;
   // Derived from the seed (not the run's RNG) so Tags never change what gets drawn.
@@ -459,12 +493,6 @@ export function burn(run: RunState, handIdxs: number[]): boolean {
   run.burnsLeft--;
   run.roundFresh = false;
   settleWagerOnBurn(run); // Cold Hands is lost the moment you Burn (wagers.ts)
-  const toll = activeBoss(run)?.burnToll ?? 0;
-  if (toll) {
-    const paid = Math.min(toll, Math.max(0, run.gold));
-    run.gold -= paid;
-    if (paid) run.log.push(`The Ferryman takes $${paid}`);
-  }
   for (const t of activeTrinkets(run)) {
     const gold = TRINKET_BY_ID[t.id].onBurn?.(run, t, burned);
     if (gold) { run.gold += gold; run.stats.goldEarned += gold; run.log.push(`${TRINKET_BY_ID[t.id].name}: +$${gold}`); }

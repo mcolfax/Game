@@ -23,6 +23,9 @@ export interface Tile {
   edition: Edition;
   seal?: Seal;
   spirit?: SpiritState;
+  /** The Masked Guest's impostor: wears this suit and number in hand, unmasks as a blank on the Loom (scores nothing,
+   *  its lines cannot score). Only ever in the round's draw pile, hand, Loom and discard; never in the bag. */
+  impostor?: boolean;
 }
 
 /** What a tile "counts as" after wild resolution. */
@@ -174,8 +177,11 @@ export interface BossDef {
   finale?: boolean;
   /** Lines that scored in the last Tally cannot score in the next one. */
   restLines?: boolean;
-  /** Gold lost each Burn. */
-  burnToll?: number;
+  /** The Ferryman: before each Tally the highest-numbered tile on the Loom is lifted off as his fare and does not score
+   *  (fareCell in run.ts). */
+  fareTile?: boolean;
+  /** The Masked Guest: this many impostor tiles are shuffled into the round's draw pile. */
+  impostors?: number;
   /** After each Tally the whole hand is discarded and redrawn. */
   washHand?: boolean;
   /** A pattern's bonus pays in full the first time it scores in the round; each time after, half what it paid the time

@@ -171,16 +171,16 @@ export const COLLECTOR_EXIT_MORE: Record<string, string[]> = {
     `Go on, while the beach is dry.`,
   ],
   ferryman: [
-    `Your coins stay in your pocket. I shall row home empty. Again.`,
-    `Burns for free, for tonight. The river does not forget a favor.`,
+    `Your best tiles stay yours. I shall row home empty. Again.`,
+    `No fare, for tonight. The river does not forget a favor.`,
     `You crossed without paying the fare I wanted. Consider it a gift.`,
     `I pole back to the far bank. Do not drown yet. I get paid for those.`,
     `The oar goes down. The toll is lifted. Say nothing of it.`,
     `Cross free, cross fast, and leave my boat alone.`,
-    `We shall meet at the water again. Bring coins, that time.`,
-    `You paid my fare without burning yourself to the bone. Prudent passenger.`,
+    `We shall meet at the water again. Bring nines, that time.`,
+    `You paid my fare every Tally and still crossed. Prudent passenger.`,
     `The far bank is yours. I shall row back alone, as I prefer.`,
-    `Keep your coins dry. The river is kinder to those who do.`,
+    `Keep your tiles dry. The river is kinder to those who do.`,
   ],
   wanderer: [
     `Your hand returns to its size, your Burn to its place. I travel on.`,
@@ -516,7 +516,7 @@ export const COLLECTOR_EXIT_CRUSHED: Record<string, string[]> = {
   ],
   ferryman: [
     `You did not need my boat. You swam it, twice the width.`,
-    `Double the crossing, and not a coin in my hand. The river laughs at me.`,
+    `Double the crossing, and I took your best tile every time. The river laughs at me.`,
   ],
   wanderer: [
     `You covered twice the ground I gave you. I feel lazy, and I wander for a living.`,

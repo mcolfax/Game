@@ -22,7 +22,7 @@ export const COLLECTOR_EXIT: Record<string, CollectorExit> = {
   sleeper: { say: 'Wake me when you are less annoying.', lifted: 'Your patterns are back at their true levels.' },
   spider: { say: 'My four threads, cut clean. Enjoy the rest of the web.', lifted: 'Every line scores again, not only the four through the center.' },
   tide: { say: 'The water goes out. It always comes back, mind.', lifted: 'Your hand is full size again, and stays put after a Tally.' },
-  ferryman: { say: 'Cross free, then. Just this once.', lifted: 'Burns cost nothing again.' },
+  ferryman: { say: 'No fare tonight. Cross free, then. Just this once.', lifted: 'Your highest tile scores again.' },
   wanderer: { say: 'A lighter hand, a thinner purse. You still crossed.', lifted: 'Your hand size and your Burn are back.' },
   toll_keeper: { say: 'Toll waived. Do not tell the others.', lifted: 'Tallies cost nothing again.' },
   parrot: { say: 'Squawk. Paid. Paid. Paid.', lifted: 'Repeated patterns pay in full again.' },
@@ -30,7 +30,7 @@ export const COLLECTOR_EXIT: Record<string, CollectorExit> = {
   hawker: { say: 'Every cell in its turn, and still you found the bargain. Fine. Take your coin.', lifted: 'You choose the cell again.' },
   juggler: { say: 'Too many tiles, too few Tallies. You juggled well.', lifted: 'Your hand and your Tallies are back to normal.' },
   funhouse: { say: 'Up is down, left is right. And still you won.', lifted: 'The Loom is the right way round again.' },
-  masked_guest: { say: 'Every false face, found out. How rude. How splendid.', lifted: 'Spirit Tiles show their true faces again.' },
+  masked_guest: { say: 'Every false face, found out. How rude. How splendid.', lifted: 'The impostors are gone, and Spirit Tiles show their true faces again.' },
   star_eater: { say: 'I devoured your best pattern. You made another.', lifted: 'Your top pattern scores at its true level.' },
   corners: { say: 'One corner sealed, and you used the other eight.', lifted: 'The sealed corner is open again.' },
   // The three Collectors that can come for the last Night.
