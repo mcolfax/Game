@@ -582,8 +582,9 @@
       "date": "2026-12-13",
       "area": "look",
       "kind": "page",
-      "about": "Four ways to show a trinket's rarity in the rack (rim, pips, ledge, glow) against the live build, which shows none, in game screenshots across editions, screen sizes, a red-green colour-blind view and the Rarity marks setting.",
-      "repo": "docs/design/rarity-rack/"
+      "about": "Four ways to show a trinket's rarity in the rack (rim, pips, ledge, glow) against the live build, which shows none, in game screenshots across editions, stickers and badges, screen sizes, a red-green colour-blind view and the Rarity marks setting.",
+      "repo": "docs/design/rarity-rack/",
+      "outcome": "The ledge was picked and ships in mcolfax/Game#56: a rarity-coloured bar along the bottom of each rack slot, under the slot's badges; the board was re-shot on v0.16.0."
     }
   ]
 }
