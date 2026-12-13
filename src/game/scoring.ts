@@ -3,7 +3,7 @@ import { LINES, PATTERNS, PATTERN_ORDER, evaluateLine, patternValue, plainFaces 
 import { TRINKET_BY_ID } from './trinkets';
 import { SPIRIT_BY_ID, type SpiritDef } from './spirits';
 import { chance } from './rng';
-import { activeBoss, activeTrinkets, copyRun, isSealed, tollFor } from './run';
+import { activeBoss, activeTrinkets, copyRun, isSealed, playedThisRound, tollFor } from './run';
 import { challengeOf } from './challenges';
 
 export interface ScoreResult {
@@ -20,7 +20,7 @@ export interface ScoreResult {
   toll?: number;
 }
 
-/** The Parrot: what share of its bonus a pattern pays when `before` lines of this Tally have already made it. */
+/** The Parrot: what share of its bonus a pattern pays when `before` lines of this round have already made it. */
 export function repeatShare(before: number): number {
   return 0.5 ** before;
 }
@@ -40,7 +40,7 @@ export interface LinePreview {
   disabled: boolean;
   pattern: PatternId | null;
   full: boolean;
-  /** The Parrot: lines of this Tally that made the same pattern before this one (its bonus pays repeatShare of it). */
+  /** The Parrot: lines of this round that made the same pattern before this one (its bonus pays repeatShare of it). */
   repeat: number;
 }
 
@@ -48,13 +48,14 @@ export interface LinePreview {
 export function previewLines(run: RunState): LinePreview[] {
   const boss = activeBoss(run);
   const seen = new Map<PatternId, number>();
+  const played = playedThisRound(run);
   return LINES.map((line) => {
     const tiles = line.cells.map((c) => run.grid[c]);
     const full = tiles.every((t) => t !== null);
     const disabled = !!boss?.lineDisabled?.(line, run);
     const ev = full ? evaluateLine(tiles as Tile[], tileFaces) : null;
     let repeat = 0;
-    if (boss?.repeatsHalve && ev && !disabled) { repeat = seen.get(ev.pattern) ?? 0; seen.set(ev.pattern, repeat + 1); }
+    if (boss?.repeatsHalve && ev && !disabled) { repeat = seen.get(ev.pattern) ?? played[ev.pattern] ?? 0; seen.set(ev.pattern, repeat + 1); }
     return { line, disabled, full, pattern: ev?.pattern ?? null, repeat };
   });
 }
@@ -134,6 +135,7 @@ export function scoreTally(run: RunState): ScoreResult {
   };
 
   const seenPatterns = new Map<PatternId, number>();
+  const played = playedThisRound(run);
   const flatAll = !!(boss?.flatLevels || challengeOf(run)?.flatLevels);
   const eaten = boss?.eatsTopPattern ? topPattern(run) : null;
   let read = 0;
@@ -144,8 +146,8 @@ export function scoreTally(run: RunState): ScoreResult {
     read++;
     const ev = evaluateLine(tiles as Tile[], tileFaces);
     if (!ev) continue;
-    // The Parrot: each repeat of a pattern in this Tally pays half the bonus the one before it paid.
-    const repeat = boss?.repeatsHalve ? seenPatterns.get(ev.pattern) ?? 0 : 0;
+    // The Parrot: each time a pattern scores this round, its bonus pays half what it paid the time before.
+    const repeat = boss?.repeatsHalve ? seenPatterns.get(ev.pattern) ?? played[ev.pattern] ?? 0 : 0;
     if (boss?.repeatsHalve) seenPatterns.set(ev.pattern, repeat + 1);
     const res: LineResult = { line, pattern: ev.pattern, tiles: tiles as Tile[], faces: ev.faces };
     ctx.lines.push(res);

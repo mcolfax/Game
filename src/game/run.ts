@@ -250,6 +250,11 @@ export function maskFace(run: RunState, t: Tile): { suit: RealSuit; rank: number
   return { suit: suits[h % suits.length], rank };
 }
 
+/** The Parrot: how many times each pattern has scored in this round's Tallies (in the market, the next round's: none). */
+export function playedThisRound(run: RunState): Partial<Record<PatternId, number>> {
+  return run.phase === 'shop' || !activeBoss(run)?.repeatsHalve ? {} : run.played ?? {};
+}
+
 /** The Miser: how much bigger the debt is for the gold held (live in the market; fixed once the round starts). */
 export function hoardShare(run: RunState): number {
   const tax = activeBoss(run)?.hoardTax ?? 0;
@@ -355,6 +360,7 @@ export function startHour(run: RunState): void {
   run.burnsMax = run.burnsLeft;
   run.tallied = 0;
   run.hoardGold = boss?.hoardTax ? Math.max(0, run.gold) : undefined;
+  run.played = boss?.repeatsHalve ? {} : undefined;
   run.grid = Array(9).fill(null);
   run.hand = [];
   run.discard = [];
@@ -495,6 +501,10 @@ export function applyTally(run: RunState, res: ScoreResult): void {
   run.gold += res.gold;
   run.stats.goldEarned += res.gold;
   run.tallied = tallied(run) + 1;
+  if (activeBoss(run)?.repeatsHalve) {
+    const played = (run.played ??= {});
+    for (const l of res.lines) played[l.pattern] = (played[l.pattern] ?? 0) + 1;
+  }
   run.talliesLeft--;
   run.stats.tallies++;
   // The Toll Keeper: scoreTally worked out whether this Tally's toll could be paid (if not, the Tally scored half).

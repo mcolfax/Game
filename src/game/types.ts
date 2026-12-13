@@ -178,7 +178,8 @@ export interface BossDef {
   burnToll?: number;
   /** After each Tally the whole hand is discarded and redrawn. */
   washHand?: boolean;
-  /** A pattern's bonus pays in full once per Tally; each repeat pays half what the one before it paid. */
+  /** A pattern's bonus pays in full the first time it scores in the round; each time after, half what it paid the time
+   *  before (counted across the round's Tallies in RunState.played). */
   repeatsHalve?: boolean;
   /** The debt grows by this share for every $5 held when the round starts (0.04: 4% per $5). */
   hoardTax?: number;
@@ -322,6 +323,8 @@ export interface RunState {
   tallied?: number;
   /** The Miser: the gold held when its round began, which set how much the debt grew. */
   hoardGold?: number;
+  /** The Parrot: how many lines have made each pattern in this round's Tallies so far. */
+  played?: Partial<Record<PatternId, number>>;
   bonusHand: number; // temporary extra hand size until the next Tally
   gold: number;
   trinkets: TrinketInst[];

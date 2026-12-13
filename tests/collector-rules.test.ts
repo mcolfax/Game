@@ -118,6 +118,24 @@ describe('The Parrot', () => {
     const shares = previewLines(r).filter((p) => p.pattern === 'pair').map((p) => p.repeat);
     expect(shares.slice(0, 3)).toEqual([0, 1, 2]);
   });
+
+  it('keeps counting across the round, and starts again with the next round', () => {
+    const r = bossRun('parrot');
+    r.grid = pairs(r);
+    const first = scoreTally(r);
+    const pairsMade = first.lines.filter((l) => l.pattern === 'pair').length;
+    applyTally(r, first);
+    expect(r.played?.pair).toBe(pairsMade);
+    // The next Tally's first Pair already pays less: it follows on from the last Tally's.
+    r.grid = pairs(r);
+    expect(previewLines(r).filter((p) => p.pattern === 'pair').map((p) => p.repeat).slice(0, 2)).toEqual([pairsMade, pairsMade + 1]);
+    const second = scoreTally(r);
+    expect(second.total).toBeLessThan(first.total);
+    // A new round forgets.
+    startHour(r);
+    r.grid = pairs(r);
+    expect(previewLines(r).filter((p) => p.pattern === 'pair')[0].repeat).toBe(0);
+  });
 });
 
 describe('The Miser', () => {

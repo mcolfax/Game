@@ -2,7 +2,7 @@ import { KIND_LABEL } from '../game/unlocks';
 import { CHALLENGE_BY_ID } from '../game/challenges';
 import type { BestTally, HourLog, PackOption, RunState, ShopItem, Tile } from '../game/types';
 import {
-  activeBoss, isSealed, openCells, markedTrinket, mirrored, tollFor, taxCell, handFace, hoardShare, handSize, titheFor, targetFor, sellPrice, canSell, trinketSlots, spirits, spiritSlots,
+  activeBoss, isSealed, openCells, markedTrinket, mirrored, tollFor, taxCell, handFace, hoardShare, playedThisRound, handSize, titheFor, targetFor, sellPrice, canSell, trinketSlots, spirits, spiritSlots,
   checkBuy, price, spiritSellPrice, spiritUpgradeCost, MAX_SPIRIT_LEVEL, HOUR_NAMES, RECKONING_NAMES, hourName, canReckon, NIGHTS, ERASER_COST,
   checkFortune, checkPick, fortuneSlots, itemCost, interestCap, PACKS, FORTUNE_SELL, checkCharter, canSkip, charterCost,
   canTally, SCALE_BREAK,
@@ -149,6 +149,11 @@ function bossNow(r: RunState): string {
   if (boss.stealTrinket) {
     const m = r.trinkets.find((t) => t.uid === markedTrinket(r));
     parts.push(m ? `${when}: ${TRINKET_BY_ID[m.id].name} is marked.` : 'No trinkets to mark.');
+  }
+  if (boss.repeatsHalve && r.phase === 'play') {
+    const played = playedThisRound(r);
+    const xs = PATTERN_ORDER.filter((p) => played[p]).map((p) => `${PATTERNS[p].name} ×${played[p]}`);
+    if (xs.length) parts.push(`Scored this round: ${xs.join(', ')}.`);
   }
   if (boss.hoardTax) {
     const pct = Math.round(hoardShare(r) * 100);

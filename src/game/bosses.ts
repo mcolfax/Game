@@ -20,7 +20,7 @@ const RAW: BossDef[] = [
   { id: 'ferryman', name: 'The Ferryman', glyph: '⚓\uFE0E', desc: 'Every Burn costs $2 (if you can pay).', burnToll: 2 },
   { id: 'wanderer', name: 'The Wanderer', glyph: '⇝', desc: 'Hand size −1 and one fewer Burn this round.', handSizeMod: -1, burnsMod: -1 },
   { id: 'toll_keeper', name: 'The Toll Keeper', glyph: '⚖', desc: 'Every Tally pays a toll: $2, then $1 more each Tally. A Tally you cannot pay for scores half.', tallyToll: 2 },
-  { id: 'parrot', name: 'The Parrot', glyph: '❧', desc: 'Each time a pattern repeats in a Tally, its bonus pays half what it paid the time before.', repeatsHalve: true },
+  { id: 'parrot', name: 'The Parrot', glyph: '❧', desc: 'Each time a pattern scores this round, its bonus pays half what it paid the time before.', repeatsHalve: true },
   { id: 'miser', name: 'The Miser', glyph: '⛀', desc: 'The debt grows 4% for every $5 you hold when the round starts.', hoardTax: 0.04 },
   { id: 'hawker', name: 'The Hawker', glyph: '⚑', desc: 'Tiles fill the Loom in reading order: you choose the tile, not the cell.', inOrder: true },
   { id: 'juggler', name: 'The Juggler', glyph: '◎', desc: 'Hand size +2, but one fewer Tally.', handSizeMod: 2, talliesMod: -1 },
@@ -65,8 +65,8 @@ const TARGET_MULT: Record<string, number> = {
   hawker: 0.95, // probe: 0.90× (reading order; the old full-Loom rule scored 1.08×, a gift)
   star_eater: 0.85, // build counter: the probe's fresh runs have no levels to eat (1.00×)
   funhouse: 0.95, // the bot never misreads the turned Loom (1.00×, 98.4% paid), people will, and now it turns every Tally
-  // Left at full debt: the Thief (0.86×, 96.3% paid), the Miser (the debt's own growth: 96.6%) and the Toll Keeper (0.97×,
-  // 97.6% paid, about $4 a round in tolls).
+  // Left at full debt: the Thief (0.86×, 96.3% paid) and the Miser (the debt's own growth: 96.6%).
+  toll_keeper: 1.1, // the rising toll costs gold more than score (0.97×, 97.6% paid at full debt): asks for 10% more, 96.2%
   masked_guest: 0.9, // false faces: a bot that trusts them scores 0.80×, 95.4% paid
   // Build counters: tuned from deaths in docs/balance-report.md (the probe's starting bag has no build).
   ink_thief: 0.7, // only for a bag with special tiles: 0.59× score in those rounds, 95.8% paid
@@ -83,7 +83,7 @@ export const RECKONING_IDS = ['reck_principal', 'reck_interest', 'reck_penalty']
 export const BOSSES: BossDef[] = RAW.map((b) => {
   const m = TARGET_MULT[b.id];
   if (!m || m === 1) return b;
-  return { ...b, targetMult: m, desc: `${b.desc} Asks for ${Math.round((1 - m) * 100)}% less.` };
+  return { ...b, targetMult: m, desc: `${b.desc} Asks for ${Math.round(Math.abs(1 - m) * 100)}% ${m < 1 ? 'less' : 'more'}.` };
 });
 
 export const BOSS_BY_ID: Record<string, BossDef> = Object.fromEntries(BOSSES.map((b) => [b.id, b]));
@@ -110,7 +110,7 @@ export const BOSS_TIPS: Record<string, string> = {
   tide: 'Whatever you hold is washed away after each Tally, so held Spirits and saved pairs do not survive. Play what you have, and Burn freely: the next hand is fresh anyway.',
   ferryman: 'Burns cost $2 each. Keep a little gold spare, or plan to Burn less and lean on Fortunes and bigger hands this round.',
   wanderer: 'One fewer tile in hand and one fewer Burn. Hand size and Burn Charters (Deep Pocket, Kindling) cancel it out; otherwise fill lines from what you are dealt.',
-  parrot: 'A repeated pattern pays half its bonus, then a quarter. Mix patterns: a Triad, a Stair and a Thread beat three Pairs.',
+  parrot: 'Every time a pattern scores this round, the next one pays half: a second Pair pays half its bonus, a third a quarter, across all your Tallies. Spread the round over many patterns: a Triad, a Stair and a Thread beat three Pairs.',
   miser: 'Every $5 you carry into the round makes the debt 4% bigger. Spend down in the market before it (the tithe is paid after the round, from your pay), and bank again afterwards.',
   hawker: 'Tiles fill the Loom left to right, row by row, so the center is the fifth tile and the corners come first and last. Plan a few cells ahead, keep a strong tile for the center, and Burn when nothing in hand fits the next cell.',
   juggler: 'A bigger hand but one fewer Tally: take time to build each Loom, since each Tally has to count.',

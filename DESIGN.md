@@ -490,9 +490,9 @@ Later versions add The Spider (only lines through the center), The Tide (hand wa
 **v0.9.x Collectors:** **The Funhouse** turns the Loom 180° for the first Tally and back over after every Tally (upside down, every pattern reads backwards, a row left to right scores right to left and the top row is at the bottom; tiles land where you click) and **The Masked Guest** dresses Spirit Tiles in hand as plain tiles with a false face, the wrong suit and the wrong number (its tooltip and the placement preview lie too), until you place them. That makes 25 regular Collectors and 3 finales.
 
 **v0.9 Collectors** each bend a different habit:
-- **The Parrot:** each time a pattern repeats in a Tally, its bonus (the pattern's Chips and Mult) pays half what it paid
-  the time before: a second Pair pays half, a third a quarter. The line markers show the share (½, ¼). Punishes a Loom of
-  three Pairs without zeroing it.
+- **The Parrot:** each time a pattern scores in the round, its bonus (the pattern's Chips and Mult) pays half what it paid
+  the time before, counted across all the round's Tallies: a second Pair pays half, a third a quarter. The line markers
+  show the share (½, ¼) and the Collector card counts what has scored. Rewards spreading the round over many patterns.
 - **The Miser:** the debt grows 4% for every $5 you hold when the round starts. Spend down before it; the market's
   Leave button shows the debt as your purse changes.
 - **The Hawker:** tiles fill the Loom in reading order, left to right and top to bottom: you choose the tile, not the
@@ -542,7 +542,8 @@ middle of the regular pack. Decided on the Collector rules board (`docs/design/c
   never changes size mid-round. 0.86× score, full debt, 96.3% paid.
 - **The Ink Thief** only comes for a bag with an enhanced, Edition or sealed tile (its `needs`).
 - **The Toll Keeper's** toll rises: $2, then $1 more each Tally, paid from the purse before the Tally; a Tally you
-  cannot pay for scores half (the projection shows it). 0.97× score, full debt, 97.6% paid, about $4 a round in tolls.
+  cannot pay for scores half (the projection shows it). It costs gold more than score (0.97×, 97.6% paid at full debt,
+  about $4 a round in tolls), so it asks for 10% more: ×1.1, 96.2% paid.
 - **The Parrot** pays half for each repeat of a pattern in a Tally, then a quarter: 0.71× score, ×0.85, 95.0% paid.
 - **The Miser** makes the debt 4% bigger for every $5 held when the round starts (shown live in the market; the old
   no-interest, no-gold rule is gone): 96.6% paid for a bot that never spends down for it.
