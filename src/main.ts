@@ -1,6 +1,6 @@
 import { initMoonTalk, moveMenuFocus, resetMenuTalk } from './ui/moon-talk';
 import { pickMerchantLine, greetKey, buyKey, chatKey, hasPool, type PoolId } from './ui/merchant-talk';
-import { motion } from './ui/motion';
+import { motion, pace, tallySpeed } from './ui/motion';
 import { dueBeat } from './ui/merchant-story';
 import { pickGag } from './ui/merchant-gags';
 import { chatPool, dueGlimBeat, fillGlim, pickGlimLine, pitchKey, resultKey } from './ui/glim-talk';
@@ -124,7 +124,7 @@ function mk(id: string): HTMLElement {
 const $ = <T extends Element = HTMLElement>(sel: string) => document.querySelector(sel) as T | null;
 const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));
 /** The Game speed as it stands now (Settings › Game speed, or the speed button on the top bar). */
-const speed = () => S.ui.speed || 1;
+const speed = () => tallySpeed();
 /** Waits `ms` of Tally time: milliseconds at Normal speed, played at the Game speed as it stands each moment, so a
  *  speed changed while a Tally plays takes hold at once, even partway through a beat. */
 function beatSleep(ms: number): Promise<void> {
@@ -974,11 +974,11 @@ function playEvent(ev: ScoreEvent, i: number) {
     // lines all add to 15), then the whole Loom lights and the name lands. doTally waits LOOM_REVEAL_MS for it.
     document.querySelectorAll('.lit').forEach((e) => e.classList.remove('lit'));
     const lp = LOOM_PATTERN_BY_ID[ev.loom];
-    const step = LOOM_STEP_MS / S.ui.speed;
+    const step = LOOM_STEP_MS / speed();
     const read = new Map(previewLines(S.run!).map((p) => [p.line.id, p.pattern]));
     Object.keys(LINE_CELLS).forEach((id, k) => {
       setTimeout(() => {
-        traceLine(id, 260 / S.ui.speed);
+        traceLine(id, 260 / speed());
         for (const c of LINE_CELLS[id]) $(`[data-lcell="${c}"]`)?.classList.add('lit');
         const p = read.get(id);
         const tagText = ev.loom === 'loshu' ? '15' : p ? PATTERNS[p].name : '';
@@ -993,7 +993,7 @@ function playEvent(ev: ScoreEvent, i: number) {
       shake(7);
       coinBurst($('.loom') ?? $('#banner'), 18);
       sfx.paid();
-    }, 8 * step + 120 / S.ui.speed);
+    }, 8 * step + 120 / speed());
   } else if (ev.tone === 'pattern' && ev.lineId) {
     document.querySelectorAll('.lit').forEach((e) => e.classList.remove('lit'));
     $(`[data-line="${ev.lineId}"]`)?.classList.add('lit');
@@ -1005,8 +1005,8 @@ function playEvent(ev: ScoreEvent, i: number) {
       bump(banner, 'show');
     }
     bump($('[data-act="patterns"]'), 'flash');
-    traceLine(ev.lineId, 320 / S.ui.speed);
-    hopLine(LINE_CELLS[ev.lineId], Math.max(240, Math.min(700, (320 / S.ui.speed) * 1.8)));
+    traceLine(ev.lineId, 320 / speed());
+    hopLine(LINE_CELLS[ev.lineId], Math.max(240, Math.min(700, (320 / speed()) * 1.8)));
     sfx.line(i % 12);
   } else {
     const target = ev.trinketUid !== undefined ? $(`[data-trinket="${ev.trinketUid}"]`)
@@ -1014,7 +1014,7 @@ function playEvent(ev: ScoreEvent, i: number) {
       : ev.cell !== undefined ? $(`[data-lcell="${ev.cell}"]`) : $('.cm');
     popup(target, ev.text, ev.tone);
     // Loose Weave: the unfinished line it pays for traces faintly.
-    if (ev.fx === 'loose' && ev.lineId) traceLine(ev.lineId, 260 / S.ui.speed);
+    if (ev.fx === 'loose' && ev.lineId) traceLine(ev.lineId, 260 / speed());
     // A spirit's first action this Tally gets a name tag and a bell.
     const sp = spiritAt(ev);
     if (sp && !tallyFx.called.has(sp.id) && ev.tone !== 'info') {
@@ -1311,11 +1311,25 @@ function renderToggles(): void {
   if (next) morphChildren(bar, next);
 }
 
+/** True from the start of a Tally to its end (S.ui.animating is also set by the ending scene). */
+let tallyPlaying = false;
+/** A click, tap, Space, Enter or the controller's A while a Tally plays hurries it to 4x. The press that starts a Tally
+ *  never does: the listeners run before doTally sets `tallyPlaying`, and a held key's repeats are ignored. */
+function hurryTally(): void {
+  if (tallyPlaying && S.ui.animating && !S.ui.modal) pace.hurry = true;
+}
+addEventListener('pointerdown', hurryTally, true);
+addEventListener('dttm:hurry', hurryTally);
+addEventListener('keydown', (e) => { if ((e.key === ' ' || e.key === 'Enter') && !e.repeat) hurryTally(); }, true);
+
 async function doTally() {
   const r = S.run;
   if (!r || S.ui.animating || r.phase !== 'play') return;
   if (!canTally(r)) return;
   S.ui.animating = true;
+  tallyPlaying = true;
+  pace.hurry = false;
+  if (!r.tutorial && S.ui.speed < 4) hint('hurry', 'Click to speed up the count');
   S.ui.selected = [];
   // While the Tally plays the Loom's animated backdrop holds still (loom-bg.ts): its per-frame redraw competes
   // with the score animation for the same thread.
@@ -1445,6 +1459,8 @@ async function doTally() {
   S.ui.lastTotal = res.total;
   S.ui.justSpent = 't';
   S.ui.animating = false;
+  tallyPlaying = false;
+  pace.hurry = false;
   render();
   if (tollPaid > 0) tollFx($('#gold'), $('.boss .bg') ?? $('.hour-card'), tollPaid);
   const phase = r.phase as RunState['phase'];
