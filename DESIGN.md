@@ -518,7 +518,20 @@ v0.5 adds five Collectors that each counter a build rather than the board: The H
 abilities do nothing), The Ink Thief (enhancements, Editions and Seals do nothing; it only comes for a bag that has
 some), The Gatekeeper (no columns), The Sleeper (every pattern scores at level 1) and The Toll Keeper (a toll every
 Tally: $2, then $1 more each Tally; a Tally you cannot pay for scores half). Tonight's Collector is shown from Dusk on, so you can plan for it.
-Later versions add The Spider (only lines through the center), The Tide (hand washed after each Tally; since December 2026 also hand size −1), The Ferryman ($2 per Burn; since December 2026 he takes your highest tile as a fare each Tally) and The Wanderer (−1 hand, −1 Burn).
+Later versions add The Spider (only lines through the center), The Tide (hand washed after each Tally; since December 2026 also hand size −1; retired after v0.17.0 for The Carousel, below), The Ferryman ($2 per Burn; since December 2026 he takes your highest tile as a fare each Tally) and The Wanderer (−1 hand, −1 Burn).
+
+**The Carousel** (after v0.17.0, not released yet; it replaces The Tide, which scared no one: the bot paid 96.7% of its
+rounds even with a tile fewer in hand, and on its first rule it scored more under it than with no rule). When you
+Tally, the eight outer tiles ride one step clockwise round the center before the Loom is read: top left to top middle,
+top right down the right side, and so on; empty outer cells ride too and the center never moves. A gold ↻ in the Loom's
+empty left column says so all round, and the line tags read the Loom after the turn, so what a line shows is what it
+will score. The tiles stay where they rode to (it matters for Rooted tiles). On the page they lift, bob round like
+carousel horses under a striped canopy shadow, with a little band organ, and land with a thump (`ui/carousel-fx.ts`;
+picks C, 2, i and portrait a on `docs/design/carousel-options.html`). Debt ×0.95: the bot plans through the turn
+perfectly (0.99× score, 96.1% paid at full debt over 40 runs), as with The Funhouse, and people will not always.
+It stands where The Tide stood in the Collector list, so a seed that drew The Tide now draws The Carousel. The Tide is
+kept as a retired Collector (`RETIRED` in `game/bosses.ts`) so a run saved during its round still plays it and old
+records still name it; it is no longer drawn, counted in the Collection or offered in Practice.
 
 **v0.9.x Collectors:** **The Funhouse** turns the Loom 180° for the first Tally and back over after every Tally (upside down, every pattern reads backwards, a row left to right scores right to left and the top row is at the bottom; tiles land where you click) and **The Masked Guest** dresses Spirit Tiles in hand as plain tiles with a false face, the wrong suit and the wrong number (its tooltip and the placement preview lie too), until you place them. That makes 25 regular Collectors and 3 finales.
 

@@ -374,6 +374,16 @@ export function price(run: RunState, base: number): number {
   return base + run.mods.priceAdd;
 }
 
+/** The Carousel's ring: the eight outer cells in clockwise order, starting top left. */
+export const RING = [0, 1, 2, 5, 8, 7, 6, 3] as const;
+
+/** The Loom after the Carousel's turn: each outer tile (and each empty outer cell) one step clockwise, the center kept. */
+export function turnedGrid(grid: (Tile | null)[]): (Tile | null)[] {
+  const g = grid.slice();
+  RING.forEach((c, i) => { g[RING[(i + 1) % RING.length]] = grid[c]; });
+  return g;
+}
+
 export function isSealed(run: RunState, cell: number): boolean {
   const boss = activeBoss(run);
   return !!(boss?.sealedCells?.includes(cell) || boss?.sealedFor?.(run).includes(cell) || (boss?.movingSeal && cell === taxCell(run)));

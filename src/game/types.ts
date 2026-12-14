@@ -213,6 +213,10 @@ export interface BossDef {
   impostors?: number;
   /** After each Tally the whole hand is discarded and redrawn. */
   washHand?: boolean;
+  /** The Carousel: at each Tally the eight outer cells turn one step clockwise round the center before the Loom is read. */
+  ringTurn?: boolean;
+  /** No longer drawn (kept for saved runs and records). */
+  retired?: boolean;
   /** A pattern's bonus pays in full the first time it scores in the round; each time after, half what it paid the time
    *  before (counted across the round's Tallies in RunState.played). */
   repeatsHalve?: boolean;

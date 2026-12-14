@@ -46,6 +46,7 @@ import { showTallyCard } from './ui/tally-card';
 import { halfHeld } from './game/evolutions';
 import { sfx, setMuted, preloadMusic, startMusic, ensureAudio, stopMusic, setMood, duckMusic, musicState, soundTest } from './ui/audio';
 import { scaleSet, scaleStrain, scaleBreak } from './ui/icons';
+import { carouselRide } from './ui/carousel-fx';
 import { shake, scaleFeed, traceLine, addFx, callout, calloutBelow, coinBurst, paidStamp, hitPulse, spiritFx, trinketFx, editionFx, sealFx, wildFx, transformFx, growFx, tollFx, goldSwipeFx, ghostFx, glassFx, xmultFx, fortuneCast, playMoonLedger, LINE_CELLS } from './ui/juice';
 import { startReveal, skipReveal, placeRevealFx } from './ui/pack-reveal';
 import { COLOR_ORDER } from './ui/colorblind';
@@ -1323,7 +1324,10 @@ async function doTally() {
   tallyRun = r; // from here a redraw (a menu opened, a setting changed) leaves the board to the Tally (see render)
   holdRects(); // nothing is redrawn until the Tally ends: measure the targets once
   prepareTallyFx();
+  const ridden = !!activeBoss(r)?.ringTurn;
   const res: ScoreResult = scoreTally(r);
+  // The Carousel: scoreTally has turned the ring; the tiles ride round on the page before anything scores.
+  if (ridden) await carouselRide(speed());
   tallyFx.called.clear();
   tallyFx.trinkets.clear();
   tallyFx.ablaze = false;

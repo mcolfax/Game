@@ -58,8 +58,8 @@ export const COLLECTOR_SCENES: Record<string, Scene> = {
   sleeper: S('moon', ['#0e0b1e', '#1f1736', '#3a2748', '#6c4458', '#f2a070'], [{ s: 'glints', c: '#f9d0b0', n: 0.5 }], { cx: 0.52, cy: -0.2, rad: 0.13, glow: 3.2 }, 0.5),
   // A web in each corner, swaying.
   spider: S('web', ['#0b090b', '#27211d', '#463935', '#90776d', '#d8c6b4'], [{ s: 'glints', c: '#e1ccbb', n: 0.4 }], {}, 0.7),
-  // Rolling water, copper foam.
-  tide: S('tide', ['#0a1018', '#121b25', '#1e2c3a', '#3a4a52', '#b78e78'], [], { amp: 1 }, 1),
+  // The Carousel: a striped canopy turning slowly overhead, red and gold, with fairground lights drifting round.
+  carousel: S('vortex', ['#12070c', '#2a0f18', '#4f1a22', '#9a3324', '#e8b04a'], [{ s: 'lanterns', c: '#ffd27a', n: 0.9 }, { s: 'glints', c: '#ffe6b0', n: 0.4 }], { arms: 12, tight: 1.5, hole: 0.08 }, 0.5),
   // Black water, lanterns drifting up through the dark.
   ferryman: S('tide', ['#0b0812', '#190f1f', '#2a1828', '#4a2a36', '#c0804a'], [{ s: 'lanterns', c: '#ffc27a', n: 1 }], { amp: 0.45 }, 0.55),
   // Wind: fast dusty streaks and blowing flakes, sunset red.
