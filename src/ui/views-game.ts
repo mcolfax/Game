@@ -341,7 +341,7 @@ function rightPanel(r: RunState): string {
   </aside>`;
 }
 
-/** Tonight's three rounds at a glance: what each one asks, and what the dawn tithe costs. */
+/** Tonight's three rounds at a glance: what each one asks. */
 function tonightCard(r: RunState): string {
   const boss = BOSS_BY_ID[r.bossId];
   if (r.reckoning) {
@@ -357,10 +357,9 @@ function tonightCard(r: RunState): string {
     return `<li class="${state}"><span class="tn-mark">${state === 'done' ? '✓' : state === 'now' ? '▸' : ''}</span><span class="tn-name">${label}</span><b>${fmt(h === r.hour ? r.target : targetFor(r, r.night, h))}</b></li>`;
   }).join('');
   return `<section class="side-card tonight">
-    <h4>Tonight <small>Night ${r.night}</small></h4>
+    <h4>Tonight</h4>
     <ol class="tn-rounds">${rows}</ol>
-    ${r.tutorial ? '' : `<p class="tn-boss-desc">${boss.desc}</p>
-    ${(() => { const wm = wagerTitheMark(r); const note = (tossNote(r) + wm.note).slice(2); return `<div class="tn-tithe ${tossClass(r)} ${wm.cls}" style="${wm.style}" ${note ? `title="${note}"` : ''}><span>Tithe at dawn</span><b>$${titheFor(r, r.night)}</b></div>`; })()}`}
+    ${r.tutorial || activeBoss(r) ? '' : `<p class="tn-boss-desc">${boss.desc}</p>`}
   </section>`;
 }
 

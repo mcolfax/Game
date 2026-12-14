@@ -97,7 +97,7 @@ describe("Glim's wagers: One and Done", () => {
     expect(await state(page)).toBe('lost');
     await page.waitForSelector('.wg-slip.wg-lost .wg-missed');
     expect(await page.locator('.tithe-cell b').innerText()).toBe('$9');
-    expect(await page.locator('.tn-tithe b').innerText()).toBe('$9');
+    expect(await page.locator('.tn-tithe').count()).toBe(0);
     expect(await page.locator('.tithe-cell.wg-raised').count()).toBe(1);
     // clearing the round later shows Glim's card (a loss), then the receipt with the stake on the tithe
     await tally(page, 0);
