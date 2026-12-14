@@ -14,6 +14,7 @@
 import type { Mood, StoryLine } from './merchant-story';
 import type { WagerId } from '../game/types';
 import { WAGERS } from '../game/wagers';
+import { createBagStore } from './shuffle-bags';
 import {
   CHAT, CHAT_DONE, GLIM_BEATS, PITCH, PITCH_AFTER_LOST, PITCH_AFTER_PASS, PITCH_AFTER_WON, PITCH_BOSS, PITCH_BROKE,
   PITCH_FIRST, PITCH_KIND, PITCH_LATE, PITCH_RICH, PITCH_RUN_LOST, PITCH_RUN_WON, RESULT_LOST, RESULT_LOST_KIND,
@@ -48,30 +49,10 @@ export const GLIM_POOLS: Record<GlimPool, { lines: string[]; mood: Mood }> = Obj
 
 // ---------------------------------------------------------------- the shuffle bag
 
-type Bag = { rest: number[]; last: number };
-const BAGS_KEY = 'dttm.glimtalk';
-let bags: Record<string, Bag> | null = null;
-
-function loadBags(): Record<string, Bag> {
-  if (bags) return bags;
-  bags = {};
-  try {
-    const raw = JSON.parse(localStorage.getItem(BAGS_KEY) ?? '{}') as Record<string, Bag>;
-    for (const [key, b] of Object.entries(raw)) {
-      const size = GLIM_POOLS[key as GlimPool]?.lines.length;
-      // Ignore a saved bag that no longer matches its pool (lines were added or removed).
-      if (size && Array.isArray(b?.rest) && b.rest.every((i) => Number.isInteger(i) && i >= 0 && i < size)
-        && Number.isInteger(b.last) && b.last < size) bags[key] = { rest: [...b.rest], last: b.last };
-    }
-  } catch { /* no saved bags */ }
-  return bags;
-}
-function saveBags(): void {
-  try { localStorage.setItem(BAGS_KEY, JSON.stringify(bags)); } catch { /* ignore */ }
-}
+const bagStore = createBagStore('dttm.glimtalk', (key) => GLIM_POOLS[key as GlimPool]?.lines.length);
 
 /** Test hook: forget the in-memory bags so they are reloaded from storage. */
-export function _forgetGlimBags(): void { bags = null; }
+export function _forgetGlimBags(): void { bagStore.forget(); }
 
 export interface GlimCtx { night?: number; gold?: number; tithe?: number; beaten?: number }
 
@@ -85,18 +66,8 @@ export function fillGlim(say: string, c: GlimCtx = {}): string {
 export function pickGlimLine(id: GlimPool, ctx: GlimCtx = {}, rnd: () => number = Math.random): GlimSay {
   const pool = GLIM_POOLS[id];
   if (!pool) throw new Error(`No Glim lines for ${id}`);
-  const all = loadBags();
-  const bag = all[id] ?? (all[id] = { rest: [], last: -1 });
-  if (!bag.rest.length) {
-    const order = pool.lines.map((_, i) => i);
-    for (let i = order.length - 1; i > 0; i--) { const j = Math.floor(rnd() * (i + 1)); [order[i], order[j]] = [order[j], order[i]]; }
-    const n = order.length;
-    if (n > 1 && order[n - 1] === bag.last) [order[n - 1], order[0]] = [order[0], order[n - 1]]; // pop() takes from the end
-    bag.rest = order;
-  }
-  bag.last = bag.rest.pop()!;
-  saveBags();
-  return { say: fillGlim(pool.lines[bag.last], ctx), mood: pool.mood };
+  const i = bagStore.deal(id, pool.lines.length, rnd);
+  return { say: fillGlim(pool.lines[i], ctx), mood: pool.mood };
 }
 
 // ---------------------------------------------------------------- which pool
