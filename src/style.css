@@ -431,6 +431,8 @@ html.stage-small .sheet.rw-collector h2 { font-size: 1.35rem; margin: 2px 0; }
 .boss .bg { font-size: 1.6rem; color: var(--danger); line-height: 1; }
 .boss small { display: block; color: var(--muted); font-size: 0.7rem; text-transform: uppercase; letter-spacing: 0.08em; }
 .boss p { margin: 2px 0 0; color: var(--muted); }
+.boss .boss-now { display: block; margin-top: 3px; font-style: normal; font-size: 0.85em; color: var(--gold); }
+html.staged .panel.left.boss-hour .boss .boss-now { grid-column: 1 / -1; }
 /* Before the Collector's round: one quiet line, rule on hover. */
 .boss-next { display: flex; align-items: center; gap: 6px; font-size: 0.8rem; color: var(--muted); cursor: help; }
 .boss-next b { color: var(--ink); font-weight: 600; }
@@ -540,6 +542,11 @@ html.stage-small .sheet.rw-collector h2 { font-size: 1.35rem; margin: 2px 0; }
 .cell .key { position: absolute; bottom: 4px; right: 7px; font-family: var(--mono); font-size: 0.65rem; color: #5d5590; }
 .cell.sealed { background: repeating-linear-gradient(45deg, #2b1520 0 6px, #22101a 6px 12px); cursor: not-allowed; border-color: #5a2230; }
 .cell .seal { font-size: 2rem; color: var(--danger); opacity: 0.7; }
+/* The Ferryman's fare (the tile he lifts before scoring) and the Masked Guest's unmasked impostors. */
+.cell.fare .tile { opacity: 0.45; filter: grayscale(0.6); }
+.cell .fare-mark { position: absolute; top: 2px; right: 4px; font-size: 1.1rem; color: var(--gold); text-shadow: 0 1px 2px #000; pointer-events: none; }
+.tile.impostor { background: #e9e2cf; border-radius: calc(var(--u) * 3); box-shadow: inset 0 calc(var(--u) * -2) 0 #b9ad92; display: grid; place-items: center; }
+.tile.impostor .imp { font-size: calc(var(--u) * 14); color: #6b4f7a; line-height: 1; }
 .cell.lit { box-shadow: 0 0 0 3px var(--gold2), 0 0 24px var(--gold); }
 .cell.lit .tile { transform: translateY(-4px); }
 
@@ -1121,6 +1128,9 @@ html.stage-small .moon-ledger.no-moon .ml-text { display: none; }
 #toast-root { position: fixed; left: 16px; bottom: 16px; z-index: 250; display: flex; flex-direction: column; gap: 8px; max-width: 360px; }
 /* A sheet (rules, pause menu, bag) covers the tips while it is open. */
 body:has(#app .overlay) #toast-root { visibility: hidden; }
+/* The Tally's effects (.fx: popups, name tags, coins, glows, sparks) are added over the stage, so a window opened
+   mid-Tally would sit under them. While one is open they are hidden; the Tally plays on underneath (juice.ts addFx). */
+html.tallying body:has(#app .overlay) .fx { visibility: hidden; }
 .toast { display: flex; gap: 10px; align-items: flex-start; background: #1a1531f2; border: 1px solid var(--line); border-left: 4px solid var(--chips); border-radius: 12px; padding: 10px 12px; box-shadow: 0 10px 24px #000a; animation: slide-in 0.25s; font-size: 0.9rem; transition: opacity 0.4s, transform 0.4s; }
 .toast.t-hint { border-left-color: var(--gold); }
 .toast.t-ability { border-left-color: var(--uncommon); }
@@ -1970,8 +1980,16 @@ html.staged .mkt-lower { grid-template-columns: auto minmax(0, 1fr); align-items
 /* A backdrop blur inside the scaled stage smears mirrored copies of the panels at the edges, so the stage dims instead. */
 html.staged .overlay { backdrop-filter: none; background: #070510c4; }
 
-/* The Funhouse: the cell a tile will land in (opposite the one under the pointer). */
+/* The cell a tile will land in when it is not the one under the pointer (the Hawker: the next cell in reading order). */
 .cell.landing { border-color: var(--gold); box-shadow: 0 0 0 2px var(--gold) inset, 0 0 18px #e8b04a55; background: #3a2f5a; }
+/* The Hawker fills the Loom in reading order: the next cell glows softly, the empty cells after it are dimmed, and their
+   key hints are hidden (any key places the tile in the next cell). */
+/* (the gold frames themselves are drawn with the pixel slots below, which would otherwise paint over them) */
+.cell.next::after { content: ''; position: absolute; inset: 0; pointer-events: none; box-shadow: inset 0 0 14px #e8b04a66; }
+html[data-motion="full"] .cell.next::after { animation: next-cell 1.6s ease-in-out infinite; }
+@keyframes next-cell { 50% { opacity: 0.35; } }
+.cell.later { opacity: 0.5; }
+.cell.later .key { visibility: hidden; }
 .loom.mirrored .cell:not(.sealed) { cursor: pointer; }
 
 /* ---------- phones held upright: ask to turn sideways (see stage.ts) ---------- */
@@ -2399,6 +2417,11 @@ html[data-contrast] :focus-visible { outline: 3px solid #fff; outline-offset: 2p
 }
 .cell:not(.filled):not(.sealed) { background: #241d45 !important; }
 .cell.lit { box-shadow: 0 -3px 0 var(--gold2), 0 3px 0 var(--gold2), -3px 0 0 var(--gold2), 3px 0 0 var(--gold2) !important; }
+/* Where a tile goes: the cell it is dragged over, the cell it will land in (the Hawker, reading order), and the Hawker's
+   next cell. A gold pixel frame, since the slot frame above would otherwise draw over their own styles. */
+.cell.next, .cell.landing, .cell.drag-over { box-shadow: 0 -2px 0 #e8b04a, 0 2px 0 #e8b04a, -2px 0 0 #e8b04a, 2px 0 0 #e8b04a, inset 2px 2px 0 #120e26, inset -2px -2px 0 #3a3270 !important; }
+.cell.next:not(.filled):not(.sealed) { background: #2c2350 !important; }
+.cell.landing:not(.filled):not(.sealed), .cell.drag-over:not(.filled):not(.sealed) { background: #3a2f5a !important; }
 .trinket.empty, .fortune.empty { background: #14102a !important; }
 /* cards in the market */
 .ware { border: 0 !important; border-radius: 0 !important; background: var(--fill2) !important;
@@ -2816,24 +2839,29 @@ html.stage-small .hour-card .boss p { display: -webkit-box; -webkit-box-orient: 
 .wipe { position: fixed; inset: 0; width: 100%; height: 100%; z-index: 9000; image-rendering: pixelated; pointer-events: auto; }
 
 /* Compact stage (most windowed desktops, small screens): the left panel has no height to spare, so the plates' row holds
-   only [chips] × [mult], centred across the panel, and what the Loom would score is written on the scale instead, as
-   "+N" above what is owed (green once it pays the round). It is empty until a line is complete, a grey "+0" while the
-   complete lines make no pattern, and a Tally rolls its total there.
+   only [chips] × [mult], centred across the panel, and what the Loom would score is written in the debt box instead, as
+   "+N" on the score's own line, between the score and what is owed: "0 +6,785 / 25,000" (green once it pays the round).
+   It is empty until a line is complete, a grey "+0" while the complete lines make no pattern, and a Tally rolls its
+   total there. It sits on the dark floor with the score, never over the scale's art (on a line of its own above the
+   score it landed on the beam and pans and was hard to read), and fit-numbers.ts shrinks the line to the box.
    To give the plates room, Purse and Tithe take one line each, and the height that frees goes above and below the
-   plates' row. The '+N' line sits over the scale, inside the debt box: placing tiles never changes the panel's height. */
+   plates' row. Placing tiles never changes the panel's height. */
 html.stage-small .panel.left .cm-wrap { display: grid; grid-template-columns: minmax(0, 1fr); margin-block: auto; }
 html.stage-small .panel.left .cm-total { display: none; }
 html.stage-small .panel.left .cm .chips, html.stage-small .panel.left .cm .mult { white-space: nowrap; overflow: hidden; min-width: 0; }
 html.stage-small .counters.ledger-rows > .money-row > div { flex-direction: row; justify-content: center; align-items: baseline; gap: 8px; }
 .ledger-gain { display: none; }
 html.stage-small .panel.left .ledger-gain {
-  display: block; align-self: stretch; overflow: hidden; font-family: var(--mono); font-size: 0.95rem; font-weight: 700; line-height: 1;
-  white-space: nowrap; text-align: center; color: var(--gold2); text-shadow: 0 1px 0 #06040e, 0 0 6px #0e0c1d;
+  display: block; flex: none; font-family: var(--mono); font-size: clamp(13px, calc(0.7 * 92cqw / (var(--len) * 0.62 + 2.5)), 1.2rem);
+  font-weight: 700; line-height: 1; white-space: nowrap; color: var(--gold2); text-shadow: 0 1px 0 #06040e, 0 0 6px #0e0c1d;
 }
+html.stage-small .panel.left .ledger-line { transform-origin: 50% 100%; }
 html.stage-small .panel.left .ledger-gain:empty { display: none; }
 html.stage-small .panel.left .ledger-gain.pays { color: #7be0b0; }
 html.stage-small .panel.left .ledger-gain.nil { color: var(--muted); }
-html.stage-small .panel.left .ledger-gain.show { animation: pop-in 0.4s; }
+/* (it pops in gently: a full pop-in grows it into the score and the "/" beside it) */
+html.stage-small .panel.left .ledger-gain.show { animation: gain-in 0.4s ease-out; }
+@keyframes gain-in { 0% { transform: translateY(0.3em) scale(0.85); opacity: 0; } 60% { transform: scale(1.06); opacity: 1; } 100% { transform: none; } }
 html.stage-small .panel.left .ledger-gain.big { color: #ffd27a; text-shadow: 0 1px 0 #06040e, 0 0 10px #e8b04a; }
 html.stage-small .panel.left .ledger-gain.huge { color: #fff1c9; text-shadow: 0 1px 0 #06040e, 0 0 10px #ff9a3c, 0 0 18px #e0475c; }
 

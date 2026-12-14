@@ -75,10 +75,10 @@ describe('Night Market descriptions', () => {
   it('The Funhouse turns the Loom round: the tile lands where you click and shows there', async () => {
     const page = await marketPage(s);
     const out = await page.evaluate(() => {
-      type R = { phase: string; hour: number; bossId: string; hand: { id: number }[]; grid: ({ id: number } | null)[]; sealed?: unknown };
+      type R = { phase: string; hour: number; bossId: string; tallied?: number; hand: { id: number }[]; grid: ({ id: number } | null)[]; sealed?: unknown };
       const d = (window as unknown as { __dttm: { S: { run: R; ui: { selected: number[] } }; render: () => void } }).__dttm;
       const r = d.S.run;
-      r.phase = 'play'; r.hour = 2; r.bossId = 'funhouse'; r.grid = Array(9).fill(null); d.S.ui.selected = [r.hand[0].id];
+      r.phase = 'play'; r.hour = 2; r.bossId = 'funhouse'; r.tallied = 0; r.grid = Array(9).fill(null); d.S.ui.selected = [r.hand[0].id];
       d.render();
       (document.querySelector('[data-cell="0"]') as HTMLElement).click();
       return { atVisual0: !!document.querySelector('[data-cell="0"] .tile'), logical: r.grid.findIndex((t) => t !== null) };

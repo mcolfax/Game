@@ -54,7 +54,7 @@ tile placement where one tile can count toward up to four scoring lines at once.
 **v0.9 adds:**
 - **Challenges:** six fixed-rule runs, unlocked by reaching Night 4: Ashless (no Burns), Spirits Only (no trinkets), Paper Moon (patterns never level), Penny Pincher (no interest, start broke), Glass Loom (every tile is Glass) and Fortune's Fool (more Fortunes, smaller hand). Wins are kept in Records.
 - **Skip Tags:** skip Dusk or Midnight before doing anything in it, giving up that round's pay and market for a Tag (10 kinds: gold, Fortunes, pattern levels, Gilded tiles, seals, double interest, free market items, free rerolls, a cheaper Charter, a free Spirit Pack).
-- **5 new Collectors** (23 regular, 3 finales): the Parrot (each pattern scores once per Tally), the Miser (no interest, no gold while scoring), the Hawker (only full Looms can be tallied), the Juggler (bigger hand, one fewer Tally) and the Star Eater (your best pattern drops to level 1).
+- **5 new Collectors** (23 regular, 3 finales): the Parrot (a repeated pattern pays half, then a quarter), the Miser (the debt grows with the gold you carry in), the Hawker (tiles fill the Loom in reading order: you choose the tile, not the cell), the Juggler (bigger hand, one fewer Tally) and the Star Eater (your best pattern drops to level 1).
 - **A gentler Debt 1:** Collector rounds on Debt 1 are 20% lighter. Debt 2 and up are unchanged.
 - **Night Market redesign:** select a card to see what it does, then buy. Trinkets and Spirits are framed by rarity, booster packs look like foil packs, the Charter is gilded, and your Spirit Tiles sit on a slate table.
 - **Pack opening:** choose a card, then use or keep it, with Fortune targets dealt underneath.
@@ -72,7 +72,7 @@ tile placement where one tile can count toward up to four scoring lines at once.
 - **Accessibility:** Motion (Full / Reduced / Off), colour-vision modes (red–green, blue–yellow), High contrast, a Plain font (Atkinson Hyperlegible), rarity marks on every rarity-coloured card, and "Tap first" inspecting.
 - **Booster packs** are lucky-bag packets with a shake-and-flash opening whose strength scales with the best rarity inside.
 - **Spirit Shelf and Grand Shelf Charters** (+1 Spirit slot each; 24 Charters in all). Spirit Tiles now sit in the **top bar** beside the Trinket rack on every screen.
-- **Two more Collectors:** the Funhouse (the Loom is mirrored) and the Masked Guest (Spirit Tiles look plain in hand until placed): 25 regular Collectors and 3 finales, 28 in all.
+- **Two more Collectors:** the Funhouse (the Loom turns over after every Tally) and the Masked Guest (Spirit Tiles wear false faces in hand until placed): 25 regular Collectors and 3 finales, 28 in all.
 - **Steam Deck and controller:** X and Y swap on controllers with a non-standard layout, the D-pad walks settings rows, the Night Market uses the extra room on a 1280×800 screen, and item descriptions show only while an item is held (touch) or selected with A.
 - **Touch and phones:** forgiving taps on tiles, tap or click a special tile to read it (it stays open until you click elsewhere), and a viewport test suite (`npm run test:e2e`) that drives the game at phone, tablet, desktop and Steam Deck sizes.
 - **Desktop app:** installers for Mac, Windows and Linux on the releases page; installed copies check for an update on launch and show download progress. See [docs/desktop.md](docs/desktop.md).
@@ -105,7 +105,12 @@ tile placement where one tile can count toward up to four scoring lines at once.
 - **v0.15.2, the payout fits the window:** in a windowed Mac app the payout sheet no longer scrolls: receipt lines stay on one row, and on the compact stage the Collector's sheet sits beside its receipt. The Toss offer drops its line of rules, and Glim's Book, the Calling Card and the Bookie's Whistle say what they do without the rules for when Glim comes.
 - **v0.15.3, two challenges about Glim:** **Closed Book** (Glim never turns up: no wagers, no Toss and none of his kit) and **On the Hook** (start with Glim's Book; every wager he posts must be taken and every Toss flipped, with no Pass and no "Not tonight"). The Challenges screen fits all eight without scrolling, and On the Hook, Spirits Only and Closed Book have new icons.
 
-**v0.16 adds** (the live release is **v0.16.1**, 2026-12-13), the "one more run" update:
+**v0.17 adds** (2026-12-13), the Collector rules update: eleven Collectors play differently, each with its debt re-measured so the bot pays about 95% of their rounds.
+
+- **New rules:** the Ferryman takes the highest tile on the Loom as his fare each Tally; the Masked Guest slips two impostors into your draw (blanks on the Loom) and gives Spirits in hand a false face; the Tax Man's seal moves after every Tally; the Thief and the Blood Moon mark a random trinket each Tally; the Toll Keeper's toll rises ($2, $3, $4) and an unpaid Tally scores half; the Parrot pays half for each repeat of a pattern across the round; the Miser's debt grows 4% for every $5 you hold; the Funhouse turns the Loom over every Tally; the Tide also takes a tile from your hand; the Ink Thief only comes for a bag with special tiles.
+- **On screen:** the Collector card says what the rule is doing right now (the seal, the marked trinket, the fare, the toll, impostors unmasked), the fare tile sits under an anchor, and the Parrot's markers show the share a repeat pays.
+
+**v0.16 adds** (up to v0.16.1, 2026-12-13), the "one more run" update:
 
 - **Evolutions:** hold a level 3 Spirit Tile and the right trinket at dawn and they fuse into one of six evolved Spirits (Avalanche Cart, Lantern Festival, Lucky Ghost, High Roller, Counting House, Tea House), with a slam-and-flash reveal. Wilbur drops hints, and the Collection shows a silhouette once you have owned both halves.
 - **Engines that compound and trinkets that act:** eight new trinkets. Shard Lamp, Pocket Watch, Dawn Register and Ash Urn grow their ×Mult as the run goes (a split-flap badge on the rack counts up); Rubbing Paper copies its neighbour, Hungry Ghost eats it at dawn, Sealed Bond gains sell value, and Mooncake shrinks each Tally until it is gone.
