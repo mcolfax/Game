@@ -1,0 +1,316 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The Carousel: options</title>
+<meta name="claude:search" content="A review board for a new boss, The Carousel, in a pixel-art night-market roguelike where you weave 3×3 grids of numbered tiles to pay off a debt to the Moon. Live, replayable 3×3 demos show four rules for when and how the Carousel slides the grid's rows, columns or outer ring, three ways the tiles move, three ways the player sees it coming, and three portraits. Reviewers pick one of each, add notes and copy their picks.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,600;9..144,800&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--bg:#0e0c1d;--bg2:#17142c;--panel:#1f1a39;--panel2:#282247;--line:#3b3466;--ink:#efe6d2;--muted:#b0aacb;--gold:#e8b04a;--gold2:#ffd98a;--chips:#4cc7a0;--mult:#c98cf2;--danger:#e5533a;--k:#06040e;--ivory:#f3ead6;--ivory2:#c9b68c;--coin:#b9831c;--moon:#3557c9;--knot:#c93a2b}
+:root[data-theme=light],:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:70px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Fraunces,Georgia,serif;overflow-x:clip}
+.band{padding:clamp(26px,4vw,48px) max(4vw,14px)}
+.alt{background:var(--bg2);border-block:2px solid var(--line)}
+.wrap{max-width:1240px;margin:0 auto}
+h1{font-size:clamp(32px,5vw,50px);line-height:1.05;margin:0 0 12px;font-weight:800;letter-spacing:-.02em}
+h2{font-size:clamp(24px,3vw,32px);line-height:1.1;margin:0 0 6px}
+p{margin:0 0 10px}
+.lede{font-size:18px;max-width:66ch}
+.muted{color:var(--muted)}.sm{font-size:14px}
+header.band{background:linear-gradient(#0b0a1f,#141238 70%,var(--bg))}
+.hero{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:clamp(16px,3vw,40px);align-items:center}
+@media(max-width:760px){.hero{grid-template-columns:1fr}}
+.swap{display:flex;align-items:center;justify-content:center;gap:14px;padding:18px}
+.swap figure{margin:0;text-align:center}
+.swap img{width:clamp(96px,14vw,150px);image-rendering:pixelated;display:block;margin:auto}
+.swap figcaption{font:700 13px 'JetBrains Mono';color:var(--muted);margin-top:4px}
+.swap .out img{filter:grayscale(1) brightness(.55)}
+.swap .out figcaption{text-decoration:line-through}
+.swap .arrow{font:800 34px 'JetBrains Mono';color:var(--gold)}
+.stat{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px 18px;margin:14px 0 10px;max-width:640px}
+.stat div{font-size:14px;color:var(--muted)}.stat b{display:block;font:800 26px 'JetBrains Mono';color:var(--ink)}
+.n{background:var(--panel);border:2px solid var(--k);box-shadow:inset 2px 2px 0 #ffffff10,inset -2px -2px 0 #0004,0 4px 0 var(--k)}
+.btn{font:700 14px 'JetBrains Mono',monospace;color:var(--ink);background:var(--panel2);border:2px solid var(--k);box-shadow:0 3px 0 var(--k);padding:8px 12px;cursor:pointer;min-height:44px}
+.btn:hover{background:#342c5c}
+.btn:active{transform:translateY(2px);box-shadow:0 1px 0 var(--k)}
+.btn.gold{background:var(--gold);color:#1a1530;box-shadow:0 4px 0 #8a5a12}
+.btn[aria-pressed=true]{background:var(--chips);color:#06140e;box-shadow:0 3px 0 #1d6b52}
+.btn:focus-visible,a:focus-visible,textarea:focus-visible{outline:3px solid var(--gold2);outline-offset:3px}
+.scroll{display:flex;gap:6px;overflow-x:auto;padding:8px max(4vw,14px);background:var(--bg2);border-bottom:2px solid var(--line);position:relative;z-index:5}
+.scroll a{flex:none;color:var(--ink);text-decoration:none;padding:7px 10px;border:2px solid var(--line);white-space:nowrap;font-size:14px}
+.scroll a:hover{border-color:var(--gold)}.scroll a.done{border-color:var(--chips)}
+@media(min-width:900px){.scroll{position:sticky;top:0}}
+.feat>.wrap>p{max-width:76ch}
+.opts{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,270px),1fr));gap:14px;margin-top:14px}
+.opt{display:flex;flex-direction:column}
+.opt.picked{outline:3px solid var(--chips);outline-offset:2px}
+.oh{display:flex;flex-wrap:wrap;gap:4px 8px;align-items:baseline;padding:10px 12px 6px}
+.oh b{font:700 15px 'JetBrains Mono';color:var(--gold)}
+.oh h3{margin:0;font-size:19px;line-height:1.2}
+.oh h3{flex:1 1 60%}
+.oh .rec{font:700 12px 'JetBrains Mono';color:#1a1530;background:var(--gold);padding:1px 6px;white-space:nowrap}
+.stage{position:relative;height:250px;margin:0 10px;background:radial-gradient(120% 90% at 50% 30%,#2a2352,#120f26);border:2px solid var(--k);overflow:hidden;display:grid;place-items:center}
+.stage.por img{width:150px;image-rendering:pixelated}
+.od{padding:8px 12px 4px;font-size:15px;flex:1}
+.ob{display:flex;gap:8px;padding:6px 12px 12px;flex-wrap:wrap}
+.notes{display:block;margin-top:12px;max-width:760px}
+.notes span{display:block;font-size:14px;color:var(--muted);margin-bottom:4px}
+textarea{width:100%;min-height:58px;background:#120f26;color:var(--ink);border:2px solid var(--line);padding:8px 10px;font:16px/1.4 Fraunces,Georgia,serif;resize:vertical}
+.foot{display:flex;gap:12px;align-items:center;flex-wrap:wrap}
+#out{font-size:14px;color:var(--muted)}
+/* the Loom */
+.lw{position:relative;padding:22px}
+.loom{position:relative;width:150px;height:168px;background:#5a1a12;border:3px solid var(--k);box-shadow:inset 0 0 0 3px #a3301f,inset 0 0 0 5px #3a0f09,0 5px 0 var(--k);overflow:hidden}
+.cell{position:absolute;width:38px;height:44px;border:2px dashed #ffffff1c}
+.t{position:absolute;left:0;top:0;width:38px;height:44px;background:var(--ivory);border:2px solid var(--k);box-shadow:inset 0 -6px 0 var(--ivory2),inset 2px 2px 0 #fff8;display:grid;place-items:center;padding-bottom:6px;border-radius:2px;will-change:transform}
+.t b{font:800 19px/1 'JetBrains Mono';color:var(--c)}
+.t i{position:absolute;bottom:0;left:0;right:0;text-align:center;font:700 13px/13px 'JetBrains Mono';color:var(--c);font-style:normal}
+.t.lit{outline:3px solid var(--gold2);outline-offset:1px}
+.t.new{box-shadow:inset 0 -6px 0 var(--ivory2),0 0 0 2px var(--chips)}
+.tag{position:absolute;left:50%;bottom:-2px;transform:translateX(-50%);font:700 12px 'JetBrains Mono';color:#1a1530;background:var(--gold2);padding:1px 7px;border:2px solid var(--k);white-space:nowrap;opacity:0}
+.mark{position:absolute;font:800 18px/1 'JetBrains Mono';color:var(--gold2);text-shadow:0 0 8px #ffd98a;opacity:0}
+.ghost{position:absolute;width:38px;height:44px;border:2px dashed var(--gold2);background:#ffd98a22;display:grid;place-items:center;font:800 15px 'JetBrains Mono';color:var(--gold2);opacity:0}
+.canopy{position:absolute;inset:-40px;background:repeating-conic-gradient(#ffffff0d 0 15deg,transparent 15deg 30deg);opacity:0;pointer-events:none}
+.cap{position:absolute;left:0;right:0;top:6px;text-align:center;font:700 12px 'JetBrains Mono';color:var(--muted)}
+.rm{display:none}
+@media (prefers-reduced-motion:reduce){.rm{display:block}}
+</style>
+</head>
+<body>
+<header class="band">
+ <div class="wrap hero">
+  <div>
+   <h1>The Carousel</h1>
+   <p class="lede">A Collector who will not hold still: after you weave, it turns part of your Loom, so the lines you built are not the lines that get read. It takes The Tide's place among the 25 regular Collectors.</p>
+   <p class="muted sm">Four rules for when it turns, three ways the tiles move, three ways you see it coming, and three portraits. Every stage plays as it scrolls into view; <b>Replay</b> runs it again. The motion and warning stages play with the rule you pick. Pick one of each, add notes, then copy your picks into the chat.</p>
+   <div class="stat"><div><b>96.7%</b>of The Tide's rounds paid by the bot, even after v0.17 took a tile from your hand</div><div><b>1.11×</b>the bot's score under the wash alone: a free Burn, not a threat</div><div><b>~0.8×</b>its likely debt, set by the Collector probe after the pick</div></div>
+   <p class="muted sm rm">Reduced motion is on, so each stage shows its end state, as the game would.</p>
+  </div>
+  <div class="swap n" aria-label="The Tide is swapped for The Carousel">
+   <figure class="out"><img id="i-tide" alt="The Tide's portrait, a dark wave"><figcaption>The Tide</figcaption></figure>
+   <span class="arrow" aria-hidden="true">→</span>
+   <figure><img id="i-new" alt="The Carousel's portrait"><figcaption>The Carousel</figcaption></figure>
+  </div>
+ </div>
+</header>
+<nav class="scroll" id="nav" aria-label="Sections"></nav>
+<main id="main"></main>
+<section class="band alt">
+ <div class="wrap">
+  <h2>Your picks</h2>
+  <p class="muted sm">Saved in this browser as you go.</p>
+  <label class="notes"><span>Anything else (the name of the slide, its sound, its tip line)</span><textarea id="n-all"></textarea></label>
+  <div class="foot"><button class="btn gold" id="copy" type="button">Copy my picks</button><button class="btn" id="clear" type="button">Clear</button><span id="out" role="status"></span></div>
+ </div>
+</section>
+<section class="band">
+ <div class="wrap">
+  <h2>Either way</h2>
+  <p>Wherever The Tide shows up today (its round, the Collection, its tip, Daily and Endless Week seeds) The Carousel takes over; past runs that met The Tide keep its name in their records. The line preview on the Loom reads the Loom <i>after</i> the turn, so what it shows is what will score: the Carousel is a puzzle to plan around, not a coin flip. The Funhouse is the nearest Collector: since v0.17 it turns the whole Loom over after every Tally. The Carousel moves only part of it, one step, and shows you which part first; rule A or D, which turn as you place, would sit furthest from the Funhouse.</p>
+ </div>
+</section>
+<script>
+{
+const ART={"p0": "data:image/webp;base64,UklGRoQFAABXRUJQVlA4THgFAAAv/8A/ELegqrZt6Jln37MClvB6SKDC60ANtZFsJR+3yMlogpZpiybIHEWRJDWXT0ECHODfDS9eFC7mP2xcuRBCKEEF/YBx9gyywihjomK/IrRAZKMpm9eNl1oIqbCVt92u2w+c3xmPgYIk267bhsgZYAK9/7V+nPseJBmownOYiei/I0hS42b2SQ6EqiiQZdnvv56+/vef//BmGRrzLIFdaDKNAZ6z6QyMdZZAzQXYqpNpXFPHeaMCpG088BxNV/U9tAey7hoHPM//XKu55jTGyXrrRz0De0A1r7+8/nmO8d6HDKUP+S/jmYz3QT2pH+oFOIZqPw7qZHr985xsZ+AjBJBMtj7T65/nYcvYfoYmjqXa81GbAMYrGa89UNuSd7Uma7E+U/ZiY5QlUNdZR/VdrW1FzdXUR1Mn9agWObjUmKQd77582xfTuveqATipyQx4A2bAZBqLZI3VV0u1qWuu/tor/cvrsje2UnN1Mo1BlsBaPQMX4Awc1Ky3+mquPrJGaxBaARMbdQf8qOORzJ0T76FLU9/A/m6dgau6a0p1q87VN2Asovqj9vVR7ZrrfJcyd2f+Pqm59pp1V/Zer38eU9+V8doDSUfNdbcodVCTGbAD9sBGff3zmNYesz66lMr6K+fk19VdfT7tgPray7gjx728S5kbr6Wyn9qquYZiaKsCZG41lH1dO9eOOTLWK+AmHqGvUJI5WHWhztWN+gVc1RmwVm98C83VFZD+fQMroD6bcRzwGEzfwBewVT/UjNVV3ahJ+ndVAdK/jZr3W9b+7YB3Nf3bAWORJfAF5P7pOlY5D2t1q974F0qfav+y/rqq6V/OUT2mhbpWxyHfwLu6AiZWQMbuXb2qKyD92wHfQPp3k6dDSfo7sVAzD+d/zoBxyFb9BLLOmqt1/3XzC6GJ9C/7r9q2VldAXY9l//Wh3vgSGofkGmrWRKvQDvgq9R3q86/9kZybhbpV6x/IHi6p13xf//x9e6/2GupGnasZv6+mJjZq+pfzkT1aXV+proA05Z7LZal6rXes0c57GaeMad4jMVczh34DExnnjVrfR5k+ZS+X/q2AWan0OfN27utaAmOAv6cpY5vxyHXXvOZaz0eute6A9CV9TN8BcgzpX85B7Xvm9uz/lsBYI/dWNWyhtGWv1d5bVcc4/bsh1B5Hzs9cTeZqXpsBGHPkOuq2VO6zypgWv9DUDMh5yXimfzkHOY7cv5XUtVd7z1fuCx1j1OegZP8FkDVS/S/ZO+VcpU9J+lz7V48je7CN+gZ8Am1T7s3Kc1nGFUsg81/GqPhIKOeinWczv+a12jcg45kxzT7sxq9u7YAVkOS1m1zjGVcsgax7MkfmOmnmux2Q/VXGMvdcbdSspXZAHeP8l6uaeTbHkf7nPKUPqu2P5CfGFRmj+t4rStV7MvKMJNWcl59QnqG2UHMuMl/3jaM+cyXrvtqHem/W+KK+v7quc2pq/3LtJM9oOalXNclrNe2aqSbrtaQ93lxvGV/UuW8e6qPtXx8HNddf12p9rmKbdk7uuxdjjJF9Tz3+Ptr+pR8/anJUN2q7hko/auo5b49/nAHQ1/P09125XzLPV6jPaJ04qTc+lQLIe637yfGPOQDq3qjuwYr1lLtUU5yt3KW+9zJo33+Vttc+D+SZa6F9yG411l2bavtY0FQd77FHrqlmnI9qxux4tybqGPf712ajjkfyeUt5vnrG6r543jyr5S5lDq/f1SbXc8cj9fNT6/eoyHujinNZ79K5SzmH7T2YY4DH98z1jncp+KVq5+c+2xikWHstlWsq+dylxvsW/DLV6y71ddi0jQMe1Bw0tQ39/BL17eNux3sc8EDn4W79uhi/2Hn6+t9//nsbAA==", "p1": "data:image/webp;base64,UklGRmgEAABXRUJQVlA4TFwEAAAv/8A/EL/AOpJkJc/d3YD84+ObIg3FkSQl54c7KZB/evzUSJKUnOI5ZPb/DzrzH7PWPArexYsoJ4bTR02wxBg6X5qwEi4GqogHg5Owkvx3o+0TU6Rf+Pc8cbjOMFpm8Hbbtq7Etq0pCMirIC/6///qSJ2IT0ZKjvVSckT/J+D7//7//xqXGMG8DvZYDg9YDkeenpfBx/CMy9MHLIfX6mMI8zB4x3l4HU4OOFWTa3XHazUfgw1O1QGf1QVHrLGqdtVH9cACeyzx/U/4+28KC7xVZ+yq96ffqmv1Ub1WH9WpWmL+BdvqiD121XV4xgVnrLHHO9aYnLHEfAs+hmdcqz0eOKJqj1N1wVu1wGu1x2S6HM6z9ngMvyq441p9VQ+8VddqjVU12WBXHYZv1RLzq9fqWn1VD1RNFrjjuQ1O1Vu1xqnaVcvh94/7d5/hHQ/cMZru8VHBO6pu1QYHLLCtLsPJdN7k6Wt1Hx5wqu4Ywefwo1pjcsAZG7xWu+o83FZLzJPgo7rjga9qch2+D6semEw/qlW1rU7VBVV7LLDHW7Uezpteq9F0UrXBtdpjjTNu1R5rnPFZHbCqttURqwrO2FZLfP9Y5wEv1QV33KqP6qVaVZNbtcE7VtUat+qBqlP1jiOqttWqmkx31XI4P5rC5DacbHAdnrHHAmt8Vvfh5K26VjA54LXaVcdh1QZLzIvgVN2qa3V/enLEAqvqgA0mt+ERq+qOMyZHTF6qBVbVGkt8/zjnAfvhBqfqWl2wR9VLtUbVa7UfvlWv1RkPHDE5Y4FttcZbtcT3j/T339RwgXech7dqgbdqjyVehq/DI27VV3Wt4ILV8FQdMBnPj8Yw2eN9eKqu1bZ6bnrAZ/XA6FSdMVnggCMOWGOBJeZN5+FHdcFkg9Fbdao+q2v19fS1OlXb6qVaYDNcVUt8/1jnAbvqVE2mkwOWw6ozPod3jB44Y3LAYvgyXOL7R/v7b+qvV00+n75Wj6fv+LMD3rHE94/499/fhzMmF0zu+BrehhccMdpWB1QtMQ+b3qrJA88dsMFbNXmp4K16rZaYh92fnsC2WuOIA96qyXQ5/P6x/+6DAz6Ht+q56Ts+qge+qttwjXkXXKs9/qzhrvqovv4YrtVr9VK9VkvMp2CPU/WOv3PBGg0fmNyefsdkie8f9TxgV12wxgWT6Wg7HH1Vt+qIU3XBrlri+8c9HzjjrTpVoym8VpMLPqtrdcZheMS8azWcvFa76oA91nipYPf0tnqrYDGcZ00NX/76azVZ4OWvLoffP/bff2PD516rU3XHGs8th9//jL//xp7eVhfsqlW1fPr7n/X333i0weSAyfc/8++/KRxwxxHzOtjgs7pggfndrjpgVW2r+d0aG3xWB8zrpvBZ3ao15nWwq85YY1XN7zZY44wD5nVTOOOObTWvg231WW2wwDxvjd1wXjeFA27VEfM62Faf1Ue1wPxujW21wKqa1039cf/cv//+7///AR4=", "p2": "data:image/webp;base64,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", "tide": "data:image/webp;base64,UklGRqQEAABXRUJQVlA4TJgEAAAv/8A/EL+gJpIk5eAZMwzZv7uXojiSpOQO16c75J8ihRpJtqG//49Qukfc/4DMfxS7IyBAgIiQIOJEMkYefXyCNOY7ikBnZbTRTuVXwP0MV9KwzqoQ1KvHXM3Ql0GWJNtu21iMJsGgLO1/q8C5D1Cs4vvQTET/IbGRHLbZeW7SCidAOEl3yv/91+fPf/35r7+u9f9D6M+yZLOYnVrPQf+V6i44Ak9NrsG5ZFcyWrd//fxerqmj3pq8Bs/BI7AqSau/SnULvKjzY117qVyPH4F79aSm1U+V+6sn4A2Yp5eS5yYTBRdgUHMf1j+legXaXq6xC2Ld5KFJ7ttGq19KNTXfe57NJNaLGdSVOlq3f/1cuVbt1XurZfE+q6cm83QBTuoWGK3bv34erz5jmZ9jXYGh5AjcBatgC+R/uQC1da+e1b06Wv1QK7Wt5yaDulfr+O4CgNUsDsBZra1HYKf2S6nW6+wx2ADrkgOQ6+ug0iTnAmC07tW2VPueDI7AqHYNxVndBnWsN8BKHdRJfhXkPJzVQd2pK/UOyP+Z9zFHIPdgt39979qKvVqvt3l3MrknCXKMg5rxPQB7FSB1VlN557pWJ3MU5P88ABug/2mn1npQ12o7Hqr/gozvoNbzkbVWAMVdS5Bnrmn1RaWXa+N/ddkZ7aDWe67Mx0blGpx3LXs152pQ2+t05l63f33v3oprML9fat7/HNRzkGctkz8QpPIP1H1ZZzXH9Q/oA/rm565BnoV+zDgz1zqXAMyrtUhlvtUXBTDvDmT5RyZ51izmK2Od63Lf0fefoztg1GNJ3qlk39V85bz0Hf0M97QXYFTda5njWKacnz6q+fcudQ1Vux9rubI3s+8q86tnoO7JVE3NO3fNeQI4qXu1z6r2slYz6zZT2WOVfRkXIMc6alDvgH6rOs45hrayNjP3aDm+HNNK7Y9aVm91Uq9AO86qdd32BUjvCuTczMu5VmofVe6d6nzrRW33a92rg7oBMtfKseW4MufaAFn7OVp9U2v1CWi/xVSPIXstcr2tvXo9Hr3swch3WPI9qtu/frY32PMtpjqeOY7suVqrbe9FfVCzX3OnZp1m35TqoF6BV3Wel+tprrcPao7tDciajLOaXtZn51z1D33/nqw3YP56m94ByLqK+g6m7U3uX4NaazX7sOvfbrz963ufs86rq1Ct31xeB6PVvovNuNbrbca7fqclz2lW6roke9L7mNpvLBV1VLM4Ant1pw5q3sPUXl13UXhBvtVez8leneRuQY6lT8kmmWPlWeikrmoWVyDfS7wGmWfV5y95vpr3Ku1cq/bWas7fucmgZl1GP5Lqrkkdxzw3adylBPmm4qT2oqRdZ51vrmbNVR3vtgcw8RZRv9PchzTJa5o8BffqsckhuAL1fNTvrGXOlPulQZ2fa+Wb7Omd1GWqc7HRuv3ra/ymcl0f3e6ROJTk+wpFnJvs1fzdpQ2QOdRpFgTbYPgw6jntQ8o8p/69lHwffRK3RdBkp6Ymc7aIu2D/4eS97AboP5qMP1jPgkX46ayCzxv3Fug7AvDHB+DGr1+fP//157/+QBY=", "funhouse": "data:image/webp;base64,UklGRmYEAABXRUJQVlA4TFoEAAAv/8A/EK+gJpIkpY7v/iOm6P2bfBtq20hSDp5DZuq/xQ8Utm2kHN898/6TvjT/QXr+CAAQIAIEIghbYdaIytR8fXTFN2mYDAE8MCv0q+uekbu9lveu6gsDJUeSHElSkS7O2f7/r9nmmbOHbKB9iWpE/90gkBs296OCE2wwsiSrnf/68fW///wHOPvJ6m3q+T1OVr0GfUzO40V9hO7qLXQFzmp+h+oBGEz9S873K/QETupFvQJpO6n5HbkWaepb9upDfQOqZ/UI5DrUa/FQT6FE9QsYTH1LzukRGHgCL2CEUvl9uQf3LXv1pA5cgZ36UHN+Bz7qG8i35HnspA6m/iXn+aymr/UOfUJpq9ekl7kBJ7Xea3Oec65VV+oRuKtnNb93rfYrmVd9AVcgvyHjL9/eMqqHulaPQMZdtupK7VlewF09AjnXqp/JegNH4ApkzmUB5Ih9yl6t8yiZd3kCnz8SQOZcjkC93/7uM8+x1heQsZb0tT6TVddi5Flrqy6AHmDeR3iVmuZnpe2i5llrp9Yj/t4z3yNknmXc35pGmpIj8AX0LPW9ioyzZjw1/at8QeZd87uy9no8ztqvPNRpeZasuajjqyc1yfPWSu1dnkDmWuoc61bdqW/goub85h2MrLEa+AJ6l3ykHmGtrtRcl7W6K9XHPNRpHEKqAzs1a6x7mZ2aZ6i8T52mtD3UzLMegYG61moD9C9p+qg1mYup71pnP4a65iLvWvQA83zfInunZa01QM531lhaKnswZe51AfQB82yq99G8b1HnXMdrMQEOQK5Xff7qAebfdFc/av3IGziFBjZAfutO7QXm3/8ayPpqgK2aZ7Cs1fwCjkB976x32apJHW/dALnX1t+zAA7AWR33PXuYHKGuxzwA2WtxnLXau2Q+9aTm/rpTs69qvjPrNJMr0MOc1CTPXPXdihzhBeRd6zyrpd+1AXqAeY+55J0rR5Vnr4GVulXPaq5VnXvuVzJ/cgCeQF1/VfdW/6h55hrvufgF9ADzPULmVNO3uqsAm9ALyHzrVp1ed9avpO9U91uu+y/lI/UIdc/FL2Ct9gDzfu/qro73V/qolMp4S+ZaxntO9i1HYPy3luqca961GI+3bNUe5gDkI1lnXe/BWX+V+ZfsuazaC8x3vvWsZu/F6Xes6vzrFehl0vfK/TZfUNtqar9rA/QC8x17rX93KX2tvE+V562672LGawYy7tzD1HGXb7+pUmoDjPteO3UD9Cx7NeModc1Fbcu99gBYKv21s1r3nvv9Z97PXVlvlfmUCSOU2qlZe5Vns15lr2btdHJRc34BdqXqd2atVX73Se1V9mrdN3Hcf/o2r6W26rj/lX2X6hjsEhhMPcoRKPgjZU4299tckzr2Utdg9SlZPznyX0pLpT8GUP+30lyHer/O/EsvMJ+mnbqdrAOQNdnT9+eTulMXwBfQB8yk6W9TxmAOk7QBxv97RY/w86xP2n75+fH1v//8tzUC"};
+const RM=matchMedia('(prefers-reduced-motion: reduce)').matches;
+const EZ='cubic-bezier(.3,.9,.3,1)';
+const SUIT={c:['var(--coin)','●'],m:['var(--moon)','☾'],k:['var(--knot)','✿']};
+const CX=[8,56,104],CY=[8,62,116];
+const pos=(c)=>[CX[c%3],CY[Math.floor(c/3)]];
+const LINES=[[0,1,2],[3,4,5],[6,7,8],[0,3,6],[1,4,7],[2,5,8],[0,4,8],[2,4,6]];
+const RING=[0,1,2,5,8,7,6,3];
+const sleep=(ms)=>new Promise((r)=>setTimeout(r,RM?0:ms));
+// Best pattern for three tiles ('5c' = 5 of coins), as the game reads it.
+function classify(a){
+ const r=a.map((x)=>+x[0]).sort((p,q)=>p-q),s=a.map((x)=>x[1]);
+ const ss=s[0]==s[1]&&s[1]==s[2],sr=r[0]==r[2],con=r[1]==r[0]+1&&r[2]==r[1]+1;
+ if(ss&&sr)return'Echo';if(sr)return'Triad';if(ss&&con)return'Chain';if(con)return'Stair';if(ss)return'Thread';
+ if(r[0]==r[1]||r[1]==r[2])return'Pair';if(new Set(s).size==3)return'Prism';return null}
+const RANK=['Echo','Triad','Chain','Stair','Thread','Pair','Prism'];
+// A move: cell -> cell it goes to. Row slide right, column slide down, ring clockwise.
+const rowSlide=(r)=>{const m={};for(let i=0;i<3;i++)m[r*3+i]=r*3+(i+1)%3;return m};
+const colSlide=(c)=>{const m={};for(let i=0;i<3;i++)m[i*3+c]=((i+1)%3)*3+c;return m};
+const ringTurn=()=>{const m={};RING.forEach((c,i)=>m[c]=RING[(i+1)%8]);return m};
+const markFor=(mv)=>{
+ if(mv.kind=='row')return{t:'◂▸',x:158,y:CY[mv.i]+12,rot:0};
+ if(mv.kind=='col')return{t:'▴▾',x:CX[mv.i]+10,y:174,rot:0};
+ return{t:'↻',x:158,y:-6,rot:0}};
+const mapOf=(mv)=>mv.kind=='row'?rowSlide(mv.i):mv.kind=='col'?colSlide(mv.i):ringTurn();
+
+// Rules: a start Loom, then steps. A step places a tile, or turns.
+const RULES=[
+ {k:'A',id:'place',n:'Every placement',rec:false,d:'After each tile you place, the Carousel slides one row or column along by one cell, wrapping round. The board\'s first idea (it was called the Drift). Lively, but four or five moves a Tally is a lot to plan.',
+  start:{0:'3c',2:'7m',3:'4k',5:'4m',6:'9c',8:'2k'},
+  steps:[{place:[4,'4c']},{turn:{kind:'row',i:1}},{place:[1,'5c']},{turn:{kind:'col',i:1}}]},
+ {k:'B',id:'tally',n:'A marked line at the Tally',rec:false,d:'One row or column is marked from the start of each Tally. When you press Tally it slides one cell, then the Loom is read. A new line is marked for the next Tally. One move to plan around, always in sight.',
+  start:{0:'3c',1:'5m',2:'8k',3:'6c',4:'2m',5:'5k',6:'7c',7:'1m',8:'5c'},
+  steps:[{turn:{kind:'row',i:0}}]},
+ {k:'C',id:'ring',n:'The ring turns at the Tally',rec:true,d:'When you press Tally, the eight outer tiles ride one step clockwise round the centre, like horses on a carousel, then the Loom is read. Every row and column changes; the centre never moves. The most carousel of the four, and easy to read: every tile moves one place the same way.',
+  start:{0:'6m',1:'2c',2:'9k',3:'5c',4:'3k',5:'1m',6:'5m',7:'5k',8:'4c'},
+  steps:[{turn:{kind:'ring'}}]},
+ {k:'D',id:'push',n:'Your tile pushes its row',rec:false,d:'Each tile you place shoves its row one cell to the right, wrapping, and the tile goes with it: you aim one cell short of where you want it. Columns and diagonals change, rows never do.',
+  start:{0:'2c',1:'8m',3:'7k',5:'3c',6:'6m',7:'4k'},
+  steps:[{place:[2,'6c'],push:{kind:'row',i:0}},{place:[4,'4c'],push:{kind:'row',i:1}}]},
+];
+const MOTIONS=[
+ {k:'1',id:'slide',n:'Slide and wrap',d:'Tiles glide one cell with a ratchet click; a tile pushed off the edge slides out and back in from the far side. Quick and plain.'},
+ {k:'2',id:'ride',n:'Carousel ride',d:'The tiles lift, bob up and down as they ride round, and land with a thump; a striped canopy shadow sweeps over the Loom and a little organ plays. The most character, a beat slower.'},
+ {k:'3',id:'snap',n:'Snap turn',d:'A crank sound, then every tile snaps to its new cell at once, with a smear behind it. The fastest; best if the turn comes every placement.'},
+];
+const WARNS=[
+ {k:'i',id:'arrow',n:'An arrow on the Loom',d:'The line arrows round the Loom already point at rows and columns. The one that will move glows gold with a slide mark (◂▸, or ↻ for the ring) from the start of the Tally.'},
+ {k:'ii',id:'ghost',n:'Ghosts when you aim at Tally',d:'Hovering or holding Tally shows a ghost of each tile where it will land, and the line tags above read the turned Loom. Nothing shows the rest of the time.'},
+ {k:'iii',id:'none',n:'No warning',d:'Its rule is on the Collector card, but nothing marks which line goes next: you find out when it turns. Harder, and the line preview can only show the Loom as it is.'},
+];
+const PORTRAITS=[
+ {k:'a',id:'p0',n:'The whole carousel',d:'A striped canopy with a moon on top and dark, grinning horses on brass poles.'},
+ {k:'b',id:'p1',n:'One horse',d:'A single chipped carousel horse with staring eyes on a twisted pole. Reads best at small sizes.'},
+ {k:'c',id:'p2',n:'From above',d:'The canopy seen from overhead, its wedges spinning into a spiral round a moon.'},
+];
+const GROUPS=[
+ {id:'rule',h:'When it turns',p:'The rule itself. A turn moves tiles between lines, so a full Loom becomes a new puzzle: spot the one placement that completes a line <i>after</i> the turn.',o:RULES,kind:'rule'},
+ {id:'motion',h:'How the tiles move',p:'Plays with your picked rule (C until you pick one).',o:MOTIONS,kind:'motion'},
+ {id:'warn',h:'How you see it coming',p:'Plays with your picked rule and motion.',o:WARNS,kind:'warn'},
+ {id:'portrait',h:'Portrait',p:'Drawn with the same Recraft style as the other Collectors (no people). The Funhouse is shown last for comparison.',o:PORTRAITS,kind:'portrait'},
+];
+
+const KEY='dttm.carousel.picks';
+let ST={};try{ST=JSON.parse(localStorage.getItem(KEY)||'{}')}catch(e){}
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(ST))}catch(e){}};
+const ruleOf=()=>RULES.find((r)=>r.id==ST.rule)||RULES[2];
+const motionOf=()=>MOTIONS.find((r)=>r.id==ST.motion)||MOTIONS[0];
+
+document.getElementById('i-tide').src=ART.tide;
+const setHero=()=>{document.getElementById('i-new').src=ART[ST.portrait||'p0']};setHero();
+document.getElementById('nav').innerHTML=GROUPS.map((g)=>`<a href="#${g.id}" id="nv-${g.id}">${g.h}</a>`).join('');
+document.getElementById('main').innerHTML=GROUPS.map((g,gi)=>`<section class="band feat ${gi%2?'alt':''}" id="${g.id}"><div class="wrap">
+ <h2>${g.h}</h2><p>${g.p}</p>
+ <div class="opts">${g.o.map((o)=>`<article class="opt n" data-g="${g.id}" data-o="${o.id}">
+  <div class="oh"><b>${o.k}</b><h3>${o.n}</h3>${o.rec?'<span class="rec">my pick</span>':''}</div>
+  ${g.kind=='portrait'?`<div class="stage por"><img src="${ART[o.id]}" alt="${o.n}"></div>`:`<div class="stage" id="st-${g.id}-${o.id}"></div>`}
+  <p class="od">${o.d}</p>
+  <div class="ob">${g.kind=='portrait'?'':`<button class="btn" type="button" data-replay="${g.id}:${o.id}">Replay</button>`}<button class="btn" type="button" data-pick="${g.id}:${o.id}" aria-pressed="false">Pick ${o.k}</button></div>
+ </article>`).join('')}${g.kind=='portrait'?`<article class="opt n"><div class="oh"><b>·</b><h3>The Funhouse, for comparison</h3></div><div class="stage por"><img src="${ART.funhouse}" alt="The Funhouse's portrait"></div><p class="od">An existing Collector's portrait at the same size.</p></article>`:''}</div>
+ <label class="notes"><span>Notes on ${g.h.toLowerCase()}</span><textarea data-note="${g.id}"></textarea></label>
+</div></section>`).join('');
+
+// Build a Loom in a stage; returns helpers.
+function loom(stage,cells,cap){
+ stage.innerHTML=`<div class="cap">${cap}</div><div class="lw"><div class="loom">${[...Array(9)].map((_,c)=>{const[x,y]=pos(c);return`<div class="cell" style="left:${x}px;top:${y}px"></div>`}).join('')}<div class="canopy"></div></div><div class="mark"></div><div class="tag"></div></div>`;
+ const L=stage.querySelector('.loom'),tiles={};
+ const mk=(c,v)=>{const e=document.createElement('div');const[col,g]=SUIT[v[1]];e.className='t';e.style.setProperty('--c',col);e.innerHTML=`<b>${v[0]}</b><i>${g}</i>`;const[x,y]=pos(c);e.style.transform=`translate(${x}px,${y}px)`;L.appendChild(e);return e};
+ for(const c in cells)tiles[c]={v:cells[c],el:mk(+c,cells[c])};
+ return{stage,L,tiles,mk,mark:stage.querySelector('.mark'),tag:stage.querySelector('.tag'),canopy:stage.querySelector('.canopy')};
+}
+function best(S){let b=null;for(const l of LINES){if(!l.every((c)=>S.tiles[c]))continue;const p=classify(l.map((c)=>S.tiles[c].v));if(p&&(!b||RANK.indexOf(p)<RANK.indexOf(b.p)))b={p,l}}return b}
+function showBest(S){
+ S.stage.querySelectorAll('.t.lit').forEach((e)=>e.classList.remove('lit'));
+ const b=best(S);if(!b)return;
+ b.l.forEach((c)=>S.tiles[c].el.classList.add('lit'));
+ S.tag.textContent=b.p;S.tag.animate([{opacity:0,transform:'translate(-50%,6px)'},{opacity:1,transform:'translate(-50%,0)'}],{duration:RM?1:260,fill:'forwards'});
+}
+function showMark(S,mv,on=true){
+ const m=markFor(mv);S.mark.textContent=m.t;S.mark.style.left=(m.x+22)+'px';S.mark.style.top=(m.y+22)+'px';
+ S.mark.animate([{opacity:on?0:1},{opacity:on?1:0}],{duration:RM?1:220,fill:'forwards'});
+ if(on&&!RM)S.mark.animate([{transform:'scale(1)'},{transform:'scale(1.25)'},{transform:'scale(1)'}],{duration:700,iterations:2});
+}
+function ghosts(S,mv){
+ const map=mapOf(mv);const out=[];
+ for(const c in S.tiles){if(map[c]===undefined)continue;const g=document.createElement('div');g.className='ghost';const[x,y]=pos(map[c]);g.style.left=x+'px';g.style.top=y+'px';g.textContent=S.tiles[c].v[0];S.L.appendChild(g);g.animate([{opacity:0},{opacity:1}],{duration:RM?1:240,fill:'forwards'});out.push(g)}
+ return out;
+}
+async function turn(S,mv,motion){
+ const map=mapOf(mv),next={},anims=[];
+ const D=motion=='snap'?180:motion=='ride'?720:420;
+ if(motion=='ride'&&!RM)S.canopy.animate([{opacity:0,transform:'rotate(0)'},{opacity:1,offset:.3},{opacity:1,offset:.7},{opacity:0,transform:'rotate(60deg)'}],{duration:D+200});
+ for(const c in S.tiles){
+  const t=S.tiles[c];const to=map[c];if(to===undefined){next[c]=t;continue}
+  const[x0,y0]=pos(+c),[x1,y1]=pos(to);next[to]=t;
+  const wrap=Math.abs(x1-x0)>60||Math.abs(y1-y0)>60;
+  let kf;
+  if(wrap&&mv.kind!='ring'){
+   // Slides out past the edge, then in from the far side.
+   const dx=mv.kind=='row'?48:0,dy=mv.kind=='col'?54:0;
+   kf=[{transform:`translate(${x0}px,${y0}px)`},{transform:`translate(${x0+dx}px,${y0+dy}px)`,offset:.5},{transform:`translate(${x1-dx}px,${y1-dy}px)`,offset:.5001},{transform:`translate(${x1}px,${y1}px)`}];
+  }else if(motion=='ride'){
+   kf=[{transform:`translate(${x0}px,${y0}px)`},{transform:`translate(${x0}px,${y0-8}px) scale(1.06)`,offset:.15},{transform:`translate(${(x0+x1)/2}px,${(y0+y1)/2-2}px) scale(1.06)`,offset:.45},{transform:`translate(${(x0+x1)/2+(x1-x0)/4}px,${(y0+y1)/2+(y1-y0)/4-10}px) scale(1.06)`,offset:.7},{transform:`translate(${x1}px,${y1-6}px) scale(1.06)`,offset:.85},{transform:`translate(${x1}px,${y1}px)`}];
+  }else kf=[{transform:`translate(${x0}px,${y0}px)`},{transform:`translate(${x1}px,${y1}px)`}];
+  if(motion=='snap'&&!RM)t.el.animate([{filter:'blur(0)'},{filter:'blur(1.5px)'},{filter:'blur(0)'}],{duration:D});
+  anims.push(t.el.animate(kf,{duration:RM?1:D,easing:motion=='snap'?'cubic-bezier(.7,0,.3,1)':EZ,fill:'forwards'}));
+ }
+ if(motion=='ride'&&!RM){await sleep(D);S.stage.animate([{transform:'translateY(0)'},{transform:'translateY(2px)'},{transform:'translateY(0)'}],{duration:140})}
+ await Promise.all(anims.map((a)=>a.finished));
+ S.tiles=next;
+}
+async function place(S,c,v){
+ const e=S.mk(c,v);S.tiles[c]={v,el:e};e.classList.add('new');
+ const[x,y]=pos(c);
+ await e.animate([{transform:`translate(${x}px,${y-26}px)`,opacity:0},{transform:`translate(${x}px,${y}px)`,opacity:1}],{duration:RM?1:260,easing:EZ,fill:'forwards'}).finished;
+ setTimeout(()=>e.classList.remove('new'),500);
+}
+const RUNS=new Map();
+async function play(id,rule,motion,warn){
+ const st=document.getElementById(id);if(!st)return;
+ const token={};RUNS.set(id,token);const live=()=>RUNS.get(id)===token;
+ const S=loom(st,rule.start,`${rule.k} · ${MOTIONS.find((m)=>m.id==motion).n}${warn?` · ${WARNS.find((w)=>w.id==warn).n}`:''}`);
+ await sleep(500);
+ for(const step of rule.steps){
+  if(!live())return;
+  if(step.place){
+   const mv=step.push;
+   if(mv&&warn=='arrow')showMark(S,mv);
+   await place(S,...step.place);await sleep(280);
+   if(mv){if(warn=='ghost'){const g=ghosts(S,mv);await sleep(700);g.forEach((x)=>x.remove())}await turn(S,mv,motion);if(warn=='arrow')showMark(S,mv,false);await sleep(380)}
+  }else if(step.turn){
+   const mv=step.turn;
+   if(warn=='arrow'){showMark(S,mv);await sleep(900)}
+   if(warn=='ghost'){const g=ghosts(S,mv);await sleep(1000);g.forEach((x)=>x.remove())}
+   if(rule.id!='place'){S.tag.textContent='Tally';S.tag.animate([{opacity:0},{opacity:1},{opacity:1},{opacity:0}],{duration:RM?1:700,fill:'forwards'});await sleep(500)}
+   await turn(S,mv,motion);if(warn=='arrow')showMark(S,mv,false);await sleep(380);
+  }
+ }
+ if(live())showBest(S);
+}
+function playOpt(g,o){
+ if(g=='rule'){const r=RULES.find((x)=>x.id==o);play(`st-rule-${o}`,r,'slide',null)}
+ else if(g=='motion')play(`st-motion-${o}`,ruleOf(),o,null);
+ else if(g=='warn')play(`st-warn-${o}`,ruleOf(),motionOf().id,o);
+}
+const playGroup=(g)=>GROUPS.find((x)=>x.id==g).o.forEach((o)=>playOpt(g,o.id));
+// Each stage plays once as it scrolls into view.
+const seen=new Set();
+const io=new IntersectionObserver((es)=>{for(const e of es)if(e.isIntersecting&&!seen.has(e.target.id)){seen.add(e.target.id);const[,g,...o]=e.target.id.split('-');playOpt(g,o.join('-'))}},{threshold:.4});
+document.querySelectorAll('.stage[id]').forEach((s)=>io.observe(s));
+
+function paint(){
+ document.querySelectorAll('[data-pick]').forEach((b)=>{const[g,o]=b.dataset.pick.split(':');const on=ST[g]==o;b.setAttribute('aria-pressed',on);b.closest('.opt').classList.toggle('picked',on)});
+ GROUPS.forEach((g)=>document.getElementById('nv-'+g.id).classList.toggle('done',!!ST[g.id]));
+ document.querySelectorAll('[data-note]').forEach((t)=>{t.value=ST['n-'+t.dataset.note]||''});
+ document.getElementById('n-all').value=ST['n-all']||'';
+}
+document.addEventListener('click',(e)=>{
+ const r=e.target.closest('[data-replay]');if(r){const[g,o]=r.dataset.replay.split(':');playOpt(g,o);return}
+ const p=e.target.closest('[data-pick]');if(!p)return;
+ const[g,o]=p.dataset.pick.split(':');ST[g]=ST[g]==o?undefined:o;save();paint();
+ if(g=='rule'){playGroup('motion');playGroup('warn')}
+ if(g=='motion')playGroup('warn');
+ if(g=='portrait')setHero();
+});
+document.addEventListener('input',(e)=>{const t=e.target;if(t.dataset.note){ST['n-'+t.dataset.note]=t.value;save()}if(t.id=='n-all'){ST['n-all']=t.value;save()}});
+document.getElementById('clear').addEventListener('click',()=>{ST={};save();paint();setHero();playGroup('motion');playGroup('warn')});
+document.getElementById('copy').addEventListener('click',async()=>{
+ const out=document.getElementById('out');
+ const lines=GROUPS.map((g)=>{const o=g.o.find((x)=>x.id==ST[g.id]);const n=ST['n-'+g.id];return`${g.h}: ${o?`${o.k} ${o.n}`:'no pick'}${n?` (${n})`:''}`});
+ if(ST['n-all'])lines.push(`Also: ${ST['n-all']}`);
+ const txt='The Carousel picks\n'+lines.join('\n');
+ try{await navigator.clipboard.writeText(txt);out.textContent='Copied. Paste it into the chat.'}catch(e){out.textContent='Copy was blocked here: select and copy this instead. '+lines.join(' · ')}
+});
+paint();
+}
+</script>
+</body>
+</html>
