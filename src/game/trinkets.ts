@@ -471,6 +471,21 @@ export const TRINKETS: TrinketDef[] = [
     spent: (t) => mooncakeLeft(t) <= 0,
   },
   {
+    id: 'skipping_stone', name: 'Skipping Stone', glyph: '◌', rarity: 'rare', cost: 8,
+    desc: 'Stairs and Chains may skip one number: 2-4-6 and 3-4-6 count.',
+    bend: 'skip',
+  },
+  {
+    id: 'muddy_water', name: 'Muddy Water', glyph: '≈', rarity: 'rare', cost: 7,
+    desc: 'Moons and Knots count as one suit (for Threads, Chains and Echoes; a Prism still needs all three).',
+    bend: 'muddy',
+  },
+  {
+    id: 'loose_weave', name: 'Loose Weave', glyph: '⋯', rarity: 'uncommon', cost: 5,
+    desc: 'An unfinished line adds its tiles’ numbers as Chips.',
+    bend: 'loose',
+  },
+  {
     id: 'peeking_glass', name: 'Peeking Glass', glyph: '⌕', rarity: 'common', cost: 4,
     desc: 'Glim’s wagers before the deal are offered with your hand face up.',
   },

@@ -105,6 +105,12 @@ tile placement where one tile can count toward up to four scoring lines at once.
 - **v0.15.2, the payout fits the window:** in a windowed Mac app the payout sheet no longer scrolls: receipt lines stay on one row, and on the compact stage the Collector's sheet sits beside its receipt. The Toss offer drops its line of rules, and Glim's Book, the Calling Card and the Bookie's Whistle say what they do without the rules for when Glim comes.
 - **v0.15.3, two challenges about Glim:** **Closed Book** (Glim never turns up: no wagers, no Toss and none of his kit) and **On the Hook** (start with Glim's Book; every wager he posts must be taken and every Toss flipped, with no Pass and no "Not tonight"). The Challenges screen fits all eight without scrolling, and On the Hook, Spirits Only and Closed Book have new icons.
 
+**v0.18 adds** (2026-12-14), rule-benders and The Carousel:
+
+- **Rule-benders**, three trinkets that change what counts as a pattern: **Skipping Stone** (Stairs and Chains may skip one number, so 2-4-6 counts), **Muddy Water** (Moons and Knots count as one suit; a Prism still needs all three) and **Loose Weave** (a line with one or two tiles adds their numbers as Chips). The line tags on the Loom read the bent rules, so what a line shows is what it scores.
+- **The Carousel**, a new Collector in place of The Tide: when you Tally, the eight outer tiles ride one step clockwise round the center before the Loom is read. A gold ↻ marks the round, the line tags read the Loom after the turn, and the tiles ride round like carousel horses to a little band organ. A run saved during a Tide round still plays it.
+- **Fixes:** a trinket's name tag no longer runs off the screen when the trinket sits in the first rack slot.
+
 **v0.17 adds** (2026-12-13), the Collector rules update: eleven Collectors play differently, each with its debt re-measured so the bot pays about 95% of their rounds.
 
 - **New rules:** the Ferryman takes the highest tile on the Loom as his fare each Tally; the Masked Guest slips two impostors into your draw (blanks on the Loom) and gives Spirits in hand a false face; the Tax Man's seal moves after every Tally; the Thief and the Blood Moon mark a random trinket each Tally; the Toll Keeper's toll rises ($2, $3, $4) and an unpaid Tally scores half; the Parrot pays half for each repeat of a pattern across the round; the Miser's debt grows 4% for every $5 you hold; the Funhouse turns the Loom over every Tally; the Tide also takes a tile from your hand; the Ink Thief only comes for a bag with special tiles.

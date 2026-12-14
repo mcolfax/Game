@@ -121,6 +121,11 @@ export function calloutBelow(el: Element | null, text: string, cls = '') {
   tag.style.left = `${r.left + r.width / 2}px`;
   tag.style.top = `${r.bottom + 8}px`;
   addFx(tag);
+  // Keep the name on screen: a trinket in the first rack slot would have half its tag past the left edge.
+  const b = tag.getBoundingClientRect();
+  const k = tag.offsetWidth ? b.width / tag.offsetWidth : 1; // screen px per layout px (the stage scales the page)
+  const over = b.left < 4 ? 4 - b.left : b.right > innerWidth - 4 ? innerWidth - 4 - b.right : 0;
+  if (over) tag.style.left = `${r.left + r.width / 2 + over / k}px`;
   setTimeout(() => tag.remove(), 1500);
 }
 

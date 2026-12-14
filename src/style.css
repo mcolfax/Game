@@ -511,6 +511,22 @@ html.staged .panel.left.boss-hour .boss .boss-now { grid-column: 1 / -1; }
   position: relative;
 }
 .loom.boss-loom { box-shadow: inset 0 0 0 2px #e5533a88, 0 20px 50px #000a, 0 0 80px #e5533a22; }
+/* The Carousel: a gold ↻ in the Loom's empty left column says the ring turns at the Tally; its canopy shadow sweeps
+   over the Loom while the tiles ride (ui/carousel-fx.ts). */
+.carousel-mark {
+  grid-column: 1; grid-row: 2 / 5; align-self: center; justify-self: center;
+  display: flex; flex-direction: column; align-items: center; gap: 4px; color: var(--gold2); text-align: center; pointer-events: auto;
+}
+.carousel-mark .cm-ar { font-size: 2.1rem; line-height: 1; text-shadow: 0 0 12px #ffd98a99; animation: cm-pulse 2.4s ease-in-out infinite; }
+.carousel-mark .cm-t { font-size: 0.68rem; font-weight: 700; line-height: 1.15; max-width: 64px; }
+@keyframes cm-pulse { 0%, 100% { transform: rotate(0deg) scale(1); opacity: 0.8; } 50% { transform: rotate(40deg) scale(1.12); opacity: 1; } }
+.carousel-canopy { position: absolute; inset: 0; border-radius: inherit; overflow: hidden; pointer-events: none; z-index: 2; }
+.carousel-canopy i {
+  position: absolute; inset: -40%; border-radius: 50%; mix-blend-mode: multiply;
+  background: repeating-conic-gradient(from 0deg at 50% 50%, #5a160e66 0 15deg, #e8b04a22 15deg 30deg);
+}
+@media (prefers-reduced-motion: reduce) { .carousel-mark .cm-ar { animation: none; } }
+@media (max-width: 640px) { .carousel-mark .cm-t { display: none; } }
 /* Cell placement also lives in the stylesheet, not only in the inline style attribute: if a webview's CSP ever
    blocks inline styles the Loom must still sit in its 3x3. */
 .cell[data-cell='0'] { grid-area: g0; } .cell[data-cell='1'] { grid-area: g1; } .cell[data-cell='2'] { grid-area: g2; }

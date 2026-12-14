@@ -173,6 +173,15 @@ export const sfx = {
     tone(110, 0.4, 'square', 0.05, 0.62, -50, sfxBus, 0.003);
     noise(0.2, 0.08, 'lowpass', 1200, 0.62, 0, 1, 0.003);
   },
+  /** The Carousel turns: a ratchet as it starts, then a little band organ (square and triangle, a waltz figure). */
+  carousel: () => {
+    clicks(6, 0.12, 0.05, 1400);
+    [0, 7, 12, 7, 4, 7, 12, 16].forEach((st, i) => {
+      const f = 392 * Math.pow(2, st / 12);
+      tone(f, 0.11, 'square', 0.018, 0.1 + i * 0.085, 0, sfxBus, 0.004);
+      tone(f / 2, 0.11, 'triangle', 0.025, 0.1 + i * 0.085, 0, sfxBus, 0.004);
+    });
+  },
   /** Controller or keyboard focus moved: a tiny bead. */
   menu: () => tone(1320, 0.03, 'triangle', 0.02, 0, 0, sfxBus, 0.002),
   /** Debt paid: a stamp thunk and a shower of coins. */

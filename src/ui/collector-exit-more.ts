@@ -158,17 +158,17 @@ export const COLLECTOR_EXIT_MORE: Record<string, string[]> = {
     `I spun a web of four and you danced on all of them.`,
     `Out of my parlour, then. The flies are watching.`,
   ],
-  tide: [
-    `The water goes out. Your hand stays. Remember who gave it back.`,
-    `Wave after wave, and you were still standing on the sand. Hm.`,
-    `I took your hand a hundred times. You held on. Interesting.`,
-    `The sea does not apologize. It simply recedes.`,
-    `I shall wash against another shore tomorrow. Hold on to what you have.`,
-    `Take your tiles and your tide mark. You earned both.`,
-    `Salt on your lips. Hold it. It means you crossed.`,
-    `I took your hand every Tally, and you held a new one every time.`,
-    `The water goes out. The sand remembers you. So do I.`,
-    `Go on, while the beach is dry.`,
+  carousel: [
+    `The music stops. You kept your seat the whole way round.`,
+    `Round and round, and you still found the lines. Hm.`,
+    `I turned your Loom every Tally. You turned with it. Interesting.`,
+    `The ride is over. Mind the step on your way off.`,
+    `I shall spin for someone else tomorrow. Hold on to your horse.`,
+    `Take your tiles. They have seen enough of the world for one night.`,
+    `You read the turn before I made it. Few do.`,
+    `Every Tally I moved your edges, and every Tally you were waiting.`,
+    `The organ winds down. The center never moved, and neither did you.`,
+    `Go on, before I start up again.`,
   ],
   ferryman: [
     `Your best tiles stay yours. I shall row home empty. Again.`,
@@ -394,9 +394,9 @@ export const COLLECTOR_EXIT_CLOSE: Record<string, string[]> = {
     `Caught by a single thread, and then not caught at all. Nimble.`,
     `Your last Tally hung by silk. Silk is stronger than it looks. Unfortunately.`,
   ],
-  tide: [
-    `You made shore on the last wave. Salt in your hair, I expect.`,
-    `One more wash and you were mine. You ran out of chances at exactly the right time.`,
+  carousel: [
+    `You came off the last turn by a hair. A little dizzy, I expect.`,
+    `One more ride and you were mine. The music ran out first.`,
   ],
   ferryman: [
     `You reached the bank with the boat half sunk. Still counts. Annoyingly.`,
@@ -510,9 +510,9 @@ export const COLLECTOR_EXIT_CRUSHED: Record<string, string[]> = {
     `You tore through the web like wet paper. Double the toll.`,
     `Four lines, and you made them sing twice over. I shall spin something thicker.`,
   ],
-  tide: [
-    `You rode every wave and came in on the biggest. Twice the debt, swept away.`,
-    `A flood of a Tally. I am the tide. I did not know I could be out-tided.`,
+  carousel: [
+    `Twice the debt, and every turn ridden. You made my horses look slow.`,
+    `You spun faster than I did. I did not know a carousel could get dizzy.`,
   ],
   ferryman: [
     `You did not need my boat. You swam it, twice the width.`,

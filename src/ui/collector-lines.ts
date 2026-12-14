@@ -21,7 +21,7 @@ export const COLLECTOR_EXIT: Record<string, CollectorExit> = {
   gate: { say: 'The gate stands open. Do not make me regret it.', lifted: 'Columns score again.' },
   sleeper: { say: 'Wake me when you are less annoying.', lifted: 'Your patterns are back at their true levels.' },
   spider: { say: 'My four threads, cut clean. Enjoy the rest of the web.', lifted: 'Every line scores again, not only the four through the center.' },
-  tide: { say: 'The water goes out. It always comes back, mind.', lifted: 'Your hand is full size again, and stays put after a Tally.' },
+  carousel: { say: 'The music stops. Your tiles may stay where you put them. For now.', lifted: 'Your tiles stay where you put them again.' },
   ferryman: { say: 'No fare tonight. Cross free, then. Just this once.', lifted: 'Your highest tile scores again.' },
   wanderer: { say: 'A lighter hand, a thinner purse. You still crossed.', lifted: 'Your hand size and your Burn are back.' },
   toll_keeper: { say: 'Toll waived. Do not tell the others.', lifted: 'Tallies cost nothing again.' },

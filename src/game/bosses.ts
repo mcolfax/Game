@@ -16,7 +16,7 @@ const RAW: BossDef[] = [
   { id: 'gate', name: 'The Gatekeeper', glyph: '⛩', desc: 'Columns do not score.', lineDisabled: (l) => l.kind === 'col' },
   { id: 'sleeper', name: 'The Sleeper', glyph: '☽', desc: 'Every pattern scores at level 1.', flatLevels: true },
   { id: 'spider', name: 'The Spider', glyph: '✳', desc: 'Only the four lines through the center score.', lineDisabled: (l) => !l.cells.includes(4) },
-  { id: 'tide', name: 'The Tide', glyph: '〰', desc: 'Hand size −1, and after each Tally your whole hand is washed away and redrawn.', washHand: true, handSizeMod: -1 },
+  { id: 'carousel', name: 'The Carousel', glyph: '↻', desc: 'When you Tally, the eight outer tiles ride one step clockwise round the center before the Loom is read.', ringTurn: true },
   { id: 'ferryman', name: 'The Ferryman', glyph: '⚓\uFE0E', desc: 'Before each Tally the Ferryman takes the highest-numbered tile on the Loom as his fare: it scores nothing, and its lines stay open.', fareTile: true },
   { id: 'wanderer', name: 'The Wanderer', glyph: '⇝', desc: 'Hand size −1 and one fewer Burn this round.', handSizeMod: -1, burnsMod: -1 },
   { id: 'toll_keeper', name: 'The Toll Keeper', glyph: '⚖', desc: 'Every Tally pays a toll: $2, then $1 more each Tally. A Tally you cannot pay for scores half.', tallyToll: 2 },
@@ -64,6 +64,7 @@ const TARGET_MULT: Record<string, number> = {
   juggler: 0.9, // probe: 0.86×
   hawker: 0.95, // probe: 0.90× (reading order; the old full-Loom rule scored 1.08×, a gift)
   star_eater: 0.85, // build counter: the probe's fresh runs have no levels to eat (1.00×)
+  carousel: 0.95, // collector-bite (40 runs): 0.99× score, 96.1% paid at full debt; the bot reads the turned Loom perfectly, people will not always
   funhouse: 0.95, // the bot never misreads the turned Loom (1.00×, 98.4% paid), people will, and now it turns every Tally
   // Left at full debt: the Thief (0.86×, 96.3% paid), the Miser (the debt's own growth: 96.6%) and the Tide (hand size −1
   // with the wash: 0.91×, 96.7% paid; the wash alone helped, 1.11× and 98.0%).
@@ -88,7 +89,13 @@ export const BOSSES: BossDef[] = RAW.map((b) => {
   return { ...b, targetMult: m, desc: `${b.desc} Asks for ${Math.round(Math.abs(1 - m) * 100)}% ${m < 1 ? 'less' : 'more'}.` };
 });
 
-export const BOSS_BY_ID: Record<string, BossDef> = Object.fromEntries(BOSSES.map((b) => [b.id, b]));
+/** Collectors that no longer visit. A run saved during one of their rounds still plays it, and records still name them. */
+export const RETIRED: BossDef[] = [
+  // Replaced by The Carousel after v0.17.0 (it stood in the same place in RAW, so seeds pick the Carousel where they picked it).
+  { id: 'tide', name: 'The Tide', glyph: '〰', desc: 'Hand size −1, and after each Tally your whole hand is washed away and redrawn.', washHand: true, handSizeMod: -1, retired: true },
+];
+
+export const BOSS_BY_ID: Record<string, BossDef> = Object.fromEntries([...BOSSES, ...RETIRED].map((b) => [b.id, b]));
 
 /** One line on how to beat each Collector, shown when it ends a run (and in the market before facing it). */
 export const BOSS_TIPS: Record<string, string> = {
@@ -109,7 +116,7 @@ export const BOSS_TIPS: Record<string, string> = {
   eclipse: 'The center is sealed and suits are hidden: outer lines and number patterns (Pairs, Triads, Stairs) are what is left. Plan for both well before Night 8.',
   blood_moon: 'Patterns drop to level 1 and a random trinket switches off each Tally (the rack shows which). Win on flat Chips and ×Mult from tiles and Spirits, not levels, and do not hang it all on one trinket.',
   spider: 'Only the middle row, middle column and both diagonals count, so the center tile is in every scoring line. Put your best tile or Spirit there, and ignore the corners of the edges.',
-  tide: 'One tile fewer in hand, and whatever you hold is washed away after each Tally, so held Spirits and saved pairs do not survive. Play what you have, and Burn freely: the next hand is fresh anyway. Hand size bonuses (Deep Pocket, the Juggler) cancel the lost tile.',
+  carousel: 'Every tile on the edge rides one step clockwise before the Loom is read, and the center stays put. Place each tile one step back (counter-clockwise) from where you want it scored: the line tags already read the turned Loom, so build toward what they show.',
   ferryman: 'Before each Tally he lifts your highest-numbered tile off the Loom, and its lines go dark. The anchor shows which. Spread your high tiles so no single one carries the Loom, or place a decoy: a high tile in a cell whose lines you can spare.',
   wanderer: 'One fewer tile in hand and one fewer Burn. Hand size and Burn Charters (Deep Pocket, Kindling) cancel it out; otherwise fill lines from what you are dealt.',
   parrot: 'Every time a pattern scores this round, the next one pays half: a second Pair pays half its bonus, a third a quarter, across all your Tallies. Spread the round over many patterns: a Triad, a Stair and a Thread beat three Pairs.',

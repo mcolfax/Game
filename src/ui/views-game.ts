@@ -149,6 +149,7 @@ function bossNow(r: RunState): string {
   const when = r.phase === 'shop' ? 'First Tally' : 'This Tally';
   const parts: string[] = [];
   if (boss.movingSeal) parts.push(`${when}: the ${CELL_NAMES[taxCell(r)]} is sealed.`);
+  if (boss.ringTurn) parts.push('At the Tally the outer tiles ride one step clockwise: the line tags read the Loom after the turn.');
   if (boss.mirrorLoom) parts.push(`${when}: the Loom is ${mirrored(r) ? 'upside down' : 'upright'}.`);
   const toll = tollFor(r);
   if (toll) parts.push(`${when}'s toll: $${toll}${r.phase === 'play' && r.gold < toll ? ', and you cannot pay it: half score' : ''}.`);
@@ -453,7 +454,8 @@ function boardHtml(r: RunState): string {
     return `<div class="cell ${sealed ? 'sealed' : ''} ${t ? 'filled' : ''} ${root ? 'rooted' : ''} ${L === fare ? 'fare' : ''} ${L === next ? 'next' : ''} ${next >= 0 && !t && L !== next ? 'later' : ''}" data-cell="${i}" data-lcell="${L}" data-act="cell" data-i="${i}" style="grid-area:g${i}"${L === next ? ' title="Tiles go in reading order: the next one lands here"' : ''}>${inner}${root}${!t && !sealed ? `<span class="key">${key}</span>` : ''}</div>`;
   }).join('');
   return `<main class="board">
-    <div class="loom ${boss ? 'boss-loom' : ''} ${turned ? 'mirrored' : ''}">
+    <div class="loom ${boss ? 'boss-loom' : ''} ${turned ? 'mirrored' : ''} ${boss?.ringTurn ? 'carousel-loom' : ''}">
+      ${boss?.ringTurn ? '<div class="carousel-mark" title="The Carousel: when you Tally, the eight outer tiles ride one step clockwise round the center before the Loom is read. The line tags already read the turned Loom."><span class="cm-ar">↻</span><span class="cm-t">turns at the Tally</span></div>' : ''}
       ${marker('d0', 'm-d0')}${marker('c0', 'm-c0')}${marker('c1', 'm-c1')}${marker('c2', 'm-c2')}${marker('d1', 'm-d1')}
       ${marker('r0', 'm-r0')}${marker('r1', 'm-r1')}${marker('r2', 'm-r2')}
       ${cells}
