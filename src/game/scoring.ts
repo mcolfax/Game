@@ -49,8 +49,8 @@ export function tileFaces(t: Tile): Face[] {
 }
 
 /** The rule-benders on the rack (a copy by Rubbing Paper does not bend: the rule is the trinket's, not its scoring). */
-export function lineRules(run: RunState): LineRules & { loose?: boolean } {
-  const r: LineRules & { loose?: boolean } = {};
+export function lineRules(run: RunState): LineRules {
+  const r: LineRules = {};
   for (const t of activeTrinkets(run)) {
     const b = TRINKET_BY_ID[t.id]?.bend;
     if (b) r[b] = true;
@@ -188,22 +188,10 @@ export function scoreTally(run: RunState, opts: { secret?: boolean } = {}): Scor
   const flatAll = !!(boss?.flatLevels || challengeOf(run)?.flatLevels);
   const eaten = boss?.eatsTopPattern ? topPattern(run) : null;
   let read = 0;
-  let loose = 0;
   for (const line of LINES) {
     if (boss?.lineDisabled?.(line, run)) continue;
     const tiles = line.cells.map((c) => (dead.has(c) ? null : run.grid[c]));
-    if (tiles.some((t) => t === null)) {
-      // Loose Weave: a line with one or two tiles adds their numbers as Chips (nothing else about them scores).
-      const placed = tiles.filter((t): t is Tile => t !== null);
-      if (rules.loose && placed.length) {
-        const n = placed.reduce((a, t) => a + tileChips(t), 0);
-        ctx.chips += n;
-        loose += n;
-        const weave = rack.find((t) => TRINKET_BY_ID[t.id].bend === 'loose');
-        push(`+${fmt(n)}`, 'chips', { lineId: line.id, trinketUid: weave?.uid, fx: 'loose' });
-      }
-      continue;
-    }
+    if (tiles.some((t) => t === null)) continue;
     read++;
     const ev = evaluateLine(tiles as Tile[], tileFaces, rules);
     if (!ev) continue;
@@ -297,7 +285,7 @@ export function scoreTally(run: RunState, opts: { secret?: boolean } = {}): Scor
     }
   }
 
-  const total = Math.floor(ctx.chips * Math.max(ctx.mult, ctx.lines.length || loose ? 1 : 0));
+  const total = Math.floor(ctx.chips * Math.max(ctx.mult, ctx.lines.length ? 1 : 0));
   return { events, chips: ctx.chips, mult: ctx.mult, total, gold: ctx.gold, lines: ctx.lines, read, shattered, toll: tollPaid, loom };
 }
 

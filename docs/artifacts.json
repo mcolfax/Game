@@ -60,7 +60,7 @@
       "kind": "page",
       "about": "Four replacement rules for the weak Loose Weave trinket (dead lines score as Pairs, numbers wrap 9 to 1, near-Triads count, an empty cell is wild), each with a live Loom demo and the bot's win rate.",
       "repo": "docs/design/loose-weave-options.html",
-      "outcome": "Skipped (2026-12-14): none of the four rules was picked, and the rule suggested instead is Skipping Stone's, so Loose Weave stays as it shipped in v0.18.0."
+      "outcome": "None picked: Loose Weave was removed instead (retired in trinkets.ts; see DESIGN.md, Rule-benders)."
     },
     {
       "title": "Chip slant: before and after",
