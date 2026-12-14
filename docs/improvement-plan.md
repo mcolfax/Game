@@ -1,0 +1,155 @@
+# Improvement plan (audit of v0.18.1, 2026-12-14)
+
+Scope: play feel, UI clarity, overlapping mechanics, code. Every item below was checked against the code, a
+real build in Chromium (1280×800, 1920×1080, 390×844), or a bot probe. Items that did not hold up are listed
+at the end so nobody re-proposes them.
+
+Baseline: `tsc` clean, 471 unit tests pass, bundle 277.6/300 KB (script) and 44.0/45 KB (styles) gzipped.
+Do the items in order. Each one is a separate PR. Run `npm test` and `npx tsc --noEmit` before each; `npm run test:e2e`
+where the item touches the UI.
+
+---
+
+## 1. Rename items that share a name (Small, any model)
+
+**Problem.** Six names are used by two or three different things, so "Star Chart" or "Night Owl" in a tooltip,
+Wilbur line or review is ambiguous:
+
+| Name | Where |
+|---|---|
+| Star Chart | Spirit (rare, `spirits.ts:265`), trinket (`trinkets.ts:334`), Charter (`charters.ts:60`) |
+| Night Owl | trinket (×2 on last Tally) and Charter (+1 Tally every round): different effects |
+| Kindling | Charter (+1 Burn/round) and Fortune (+2 Burns this round) |
+| Prism | Charter (`charters.ts:69`) and the Prism pattern |
+| Ferryman, Gatekeeper, The Juggler | Spirit Tile **and** a Collector with a different rule |
+
+**Do.** Change only the display `name` (never the `id`; saves, art files and tests key on ids). Rename the
+non-headline side: the Spirits that clash with Collectors, the Charters that clash with trinkets/Fortunes/patterns,
+and the Spirit and trinket Star Charts apart from each other. Suggested: Charter Star Chart → "Star Almanac",
+Charter Night Owl → "Long Night", Charter Kindling → "Tinderbox", Charter Prism → "Prismatic Glass", Spirits
+Ferryman/Gatekeeper/The Juggler → "Ferry Hand"/"Gate Sweeper"/"Street Juggler", Spirit Star Chart → "Star Reader".
+The owner may pick other words; the point is uniqueness.
+
+**Then.** `grep -rn` each old name in `src/`, `tests/`, `README.md`, `DESIGN.md` and fix prose that means the renamed
+thing (Wilbur lines in `merchant-lines*.ts`, `tutorial.ts`, e2e tests). Do not touch text that means the Collector or pattern.
+**Done when.** A script (add it as a unit test, `tests/names.test.ts`) asserts no two entries across Spirits, trinkets,
+Charters, Fortunes, Collectors, Tags and Satchels share a normalised name (lower-case, leading "the" dropped). Patterns
+are allowed to collide only if excluded explicitly with a comment.
+
+---
+
+## 2. Stop printing the same facts twice on the play screen (Small, any model)
+
+**Problem** (seen in screenshots at 1280×800 and 1920×1080). With both side panels visible:
+- **The Tithe** is on the left (`Purse | Tithe $4`, `leftPanel`, `views-game.ts`) and again on the right
+  (`Tonight` card, `.tn-tithe` "Tithe at dawn $4", `tonightCard`).
+- **On a Collector round the Collector's rule text is printed twice**: in the left hour card (`hourCard` → `boss.desc`)
+  and in the right card (`tn-boss-desc` in `tonightCard`).
+- "Night 1/8" (left) and "Tonight · Night 1" (right); the Collector's name appears in the left header and the right row.
+
+**Do.**
+1. Remove the `.tn-tithe` row from `tonightCard`. Keep the left one: it sits beside Purse and turns red when you are short.
+   The market screen has its own tithe line and is unchanged.
+2. In `tonightCard`, render `.tn-boss-desc` only when the Collector round is **not** the active round (`!activeBoss(r)`).
+   At Dusk and Midnight the preview of the coming rule is useful; during the Collector's round the left card already shows it.
+3. Drop the `<small>Night N</small>` from the Tonight heading (the left card has "Night N/8").
+4. Keep the Reckoning branch of `tonightCard` as it is.
+
+**Careful.** The tithe marks for Glim's wagers and Toss (`wagerTitheMark`, `tossClass`, `tossNote`) are rendered in both places;
+make sure the left cell still carries them. Check the compact stage (`stage-small`), which hides some of these via CSS, and
+grep `style.css`, `tests/e2e/*` and `gamepad.ts` for `.tn-tithe` / `tn-boss-desc` before deleting.
+**Done when.** Screenshots at 1280×800, 1920×1080 and 390×844 show the tithe once and, on a Collector round, the rule once;
+`npm run test:e2e` passes.
+
+---
+
+## 3. Let the player fast-forward a Tally (Medium, mid-tier model)
+
+**Problem.** A Tally cannot be skipped while it plays; the only control is the 1×/2×/4× setting, and the default is 1×.
+Running the game's own pacing formula (`doTally`, `main.ts` ≈ 1346–1363, floors 170/420/360 ms, 6% quicker per beat) over the events
+of 40 bot runs (1,327 Tallies, ~33 a run): median **about 15 s**, p90 20 s, max 29 s, rising from ~13 s on Night 1 to ~18 s on
+Night 7, so **roughly 9 minutes of a run is the Tally animation at 1×**. (This is an estimate from the formula,
+not a stopwatch; a plain full Loom measured 6.9 s in the browser, so verify the real numbers in step 1.) The payout wait
+already skips on a click or key (`readPause`); the scoring itself does not.
+
+**Do.**
+1. Add a throwaway `console.log` of the real duration of `doTally` at 1× for a late-game bot state; record it in the PR.
+2. Add a module flag `hurry` in `main.ts`, set by a click, Space, Enter or gamepad A during a Tally (`S.ui.animating`) and cleared at
+   its end. While set, `speed()` (and the places that read `S.ui.speed` for beats: `beatSleep`, `sleep`, `traceLine`, `hopLine`,
+   `rollText`, `countUp`) behave as 4×; do not skip events (the result is already computed by `scoreTally`, and the plates, the
+   scale and the fire must still end in the right state).
+3. Show a one-line hint ("click to speed up") the first time only, via `hint()`.
+4. Space currently Tallies: make sure the Space that starts a Tally does not also trigger `hurry`.
+
+**Done when.** A click mid-Tally finishes it in about a quarter of the time, the final score, gold and phase are identical to
+an un-hurried Tally (add a test that runs both through the same seed if `doTally` can be driven; otherwise an e2e in `tests/e2e`),
+and `flicker`/`steady` e2e tests pass.
+**Owner decision (optional, do not let a lesser model decide).** Whether to also shorten the default pacing; say so in the PR if the
+measured median is over ~10 s.
+
+---
+
+## 4. Legendary Spirit Tiles are almost never affordable (Medium; probe, then the owner picks a fix)
+
+**Evidence.** In the balance report (1,520 bot runs) the 17 legendaries were offered 38–57 times each and bought 0–2 times
+(about 4 purchases in 750 offers); rare Spirits are bought about 5% of the time. A fresh probe (60 Debt 1 bot runs, shop
+logged against the bot's own tithe reserve): of Spirit offers the bot could afford while keeping its tithe reserve,
+**common 68%, uncommon 44%, rare 21%, legendary 9%** (3 of 33); the median legendary was $6 short. They cost $10–12 against
+round pay of $3/$4/$6, so the rarest, flashiest tier is mostly shop decoration. The bot is stricter about the tithe than
+a good human, so treat this as a strong signal, not proof.
+
+**Do.**
+1. Add `scripts/legendary-probe.ts` (model it on `scripts/challenge-probe.ts`) that reports, per rarity, offers, affordable
+   offers, buys, and win rate with and without a legendary. Keep it in the repo.
+2. Try the smallest fixes in order and re-run the probe and `npm run balance -- --only plain --debts 1,3`: (a) legendary cost
+   $10/$12 → $8/$9 (`spirits.ts`); (b) if still under ~20% affordable, a once-a-run "Night 3 Legendary" guaranteed
+   shop slot instead of the 4/101 roll (`run.ts:805–821`).
+3. Accept a change only if Debt 1 win rate stays within ±5 points of 36% and Debt 3 within ±4 of 11%; otherwise stop and report.
+   Write the numbers into `docs/balance-report.md` via a full `npm run balance` and note it in `DESIGN.md`.
+
+**Owner decision.** (a) vs (b), or leaving them as aspirational and saying so.
+
+---
+
+## 5. Glim's wagers overlap each other and the rest of the game (Large; owner decision first)
+
+**Observation.** There are nine wagers plus the Toss, all offered in-round as slips. Four are the same shape, a score threshold
+(`{need}+`): Call Your Shot, Let It Ride, Over the Line, Top That. Two are the same condition, "clear it on your first Tally":
+One and Done and Trade Up (and the trinket Dawn Register rewards the same thing). Second Wind is another route to an
+extra Tally (Charters, the Hourglass trinket and a Fortune already give them). Plus seven kit items, two Charters and two
+challenges built on Glim. The balance bot plays with wagers **off**, so none of this is covered by the balance report.
+
+**Do not hand this to a lesser model as is.** Step 1 is for the owner: look at `scripts/bet-probe.ts` output and the in-game
+frequency (about 4.3 visits a run) and decide which wagers to keep. A reasonable cut is two threshold wagers and one
+first-Tally wager, plus the stake wagers, with the removed ones' kit items and dialogue pools retired. Once decided, a plan
+can be written per removed wager (types, `wagers.ts`, `wager.ts`, `glim-lines.ts`, kit, achievements, tests, DESIGN.md).
+If the owner keeps them all, close this item.
+
+---
+
+## 6. One shuffle-bag helper instead of five copies (Small, any model, optional)
+
+`merchant-talk.ts`, `collector-lines.ts`, `glim-talk.ts`, `moon-talk.ts` and `reckoning-talk.ts` each carry their own copy
+of "load saved shuffle bags from localStorage, validate them against the pool, save them" (different `BAGS_KEY`s, same logic).
+Extract one `src/ui/shuffle-bags.ts` (`loadBags(key, sizeOf)`, `saveBags`) and use it in all five. Behaviour and storage keys stay
+identical, so existing saves keep working. **Done when** `tests/glim-talk.test.ts`, `moon-talk.test.ts`,
+`merchant-talk.test.ts`, `reckoning.test.ts` and `collector-exit.test.ts` pass unchanged. This is hygiene, not a player-facing gain; skip it if time is short.
+
+---
+
+## Checked and dropped (not worth doing)
+
+- **Runtime performance.** `render()` takes about 1 ms (median) on the play and market screens, the DOM is about 210 nodes, the heap
+  6 MB, the backdrop runs at 12 fps, sleeps off-round and pauses while a Tally plays or the tab is hidden. The ~10% idle script
+  time seen in headless Chromium is the software-GL backdrop and is not a real-device problem.
+- **Bundle size / lazy-loading dialogue.** All dialogue banks are about 50 KB gzipped; the game ships as one offline file, so
+  splitting gains nothing. Budgets are met (just).
+- **Splitting `main.ts` (2,115 lines).** Real but risky and invisible to players; not worth a plan item now.
+- **Glim's kit trinkets appearing when wagers are off.** Already handled (`kit.ts` excludes them).
+- **Individual weak items** (Clay Pig, Fishmonger, Noodle Cook and so on, small negative bot "lift") and **satchel gaps**
+  (Merchant's Purse −2.2 rounds): samples of 40 runs are inside the noise.
+- **Tip toasts covering the Burn button on first run.** They are 8-second dismissible toasts; not worth a layout change.
+- **A "too many systems" cut beyond item 5.** Charters, Tags, Fortunes, Constellations and Spirits each have a distinct job and
+  show up with clear frames in the market; I found no overlap I could defend as a cut.
+- **Playtest data.** The hosted build's database holds one player's heartbeat and no runs, so there is no real-player evidence
+  to lean on yet; the balance claims above are bot-based.
