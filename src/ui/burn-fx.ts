@@ -66,7 +66,7 @@ export function playBurn(ghosts: BurnGhost[]): void {
   const full = motion() === 'full';
   ghosts.forEach((gh, n) => {
     const wrap = document.createElement('div');
-    wrap.className = 'burn-ghost';
+    wrap.className = 'burn-ghost fx';
     wrap.setAttribute('aria-hidden', 'true');
     wrap.style.cssText = `position:fixed;left:${gh.left}px;top:${gh.top}px;width:${gh.w}px;height:${gh.h}px;transform:scale(${gh.k});transform-origin:0 0;pointer-events:none;z-index:79`;
     gh.clone.style.cssText += ';position:absolute;inset:0;margin:0;animation:none;transition:none;transform:none';

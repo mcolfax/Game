@@ -586,6 +586,17 @@
       "about": "Four ways to show a trinket's rarity in the rack (rim, pips, ledge, glow) against the live build, which shows none, in game screenshots across editions, stickers and badges, screen sizes, a red-green colour-blind view and the Rarity marks setting.",
       "repo": "docs/design/rarity-rack/",
       "outcome": "The ledge was picked and ships in mcolfax/Game#56: a rarity-coloured bar along the bottom of each rack slot, under the slot's badges; the board was re-shot on v0.16.0."
+    },
+    {
+      "title": "Collector rules",
+      "slug": "acb14578-eb7a-490a-92bc-1f681cbcbea8",
+      "url": "https://claude.ai/artifact/NKqdmAv1HzmccLZYS2L7VH",
+      "date": "2026-12-13",
+      "area": "game",
+      "kind": "page",
+      "about": "All 31 Collectors with their rule, when they come, their debt multiplier and how often the bot pays their round (measured by playing the same round under every rule), now showing the final decisions: eleven rules changed, each with the rule it replaced and its re-measured debt and paid rate, and twenty kept.",
+      "repo": "docs/design/collector-rules.html",
+      "outcome": "Decisions shipped (DESIGN.md, \"Collector rules, December 2026\"; debts measured with scripts/collector-bite.ts): the Tax Man's seal starts in the center and moves after every Tally (debt ×0.4, no extra tax needed); the Thief marks a random trinket each Tally; the Ink Thief only comes for a bag with special tiles; the Toll Keeper's toll rises ($2, $3, $4), an unpaid Tally scores half, and it asks for 10% more (×1.1); the Parrot's bonus halves every time a pattern scores in the round, across all its Tallies (×0.55); the Miser's debt grows 4% for every $5 held; the Funhouse turns over every Tally; the Masked Guest's Spirits show a false suit and number (×0.9); the Blood Moon keeps level 1 and marks a random trinket each Tally (×0.55). The Tide now also takes a tile from your hand (hand size −1; 0.91× score, 96.7% paid at full debt). The other 19 kept as they were. Later picks: the Ferryman's new rule is a fare (the highest tile on the Loom scores nothing each Tally; ×0.6), and the Masked Guest also brings two impostor tiles that break their lines (×0.65)."
     }
   ]
 }

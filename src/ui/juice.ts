@@ -8,6 +8,16 @@ import { rectOf } from './rects';
 import { spark, arcSpark, thin } from './particles';
 const motionOk = () => S.ui.shake && !reducedMotion();
 
+/**
+ * Puts an effect on the page, over the stage, marked `.fx`. The stage (#app) is scaled, so to these it is one
+ * flat layer: a window opened mid-Tally would sit under them, and style.css hides `.fx` while one is open.
+ */
+export function addFx<T extends Element>(el: T): T {
+  el.classList.add('fx');
+  document.body.appendChild(el);
+  return el;
+}
+
 export const LINE_CELLS: Record<string, number[]> = {
   r0: [0, 1, 2], r1: [3, 4, 5], r2: [6, 7, 8], c0: [0, 3, 6], c1: [1, 4, 7], c2: [2, 5, 8], d0: [0, 4, 8], d1: [2, 4, 6],
 };
@@ -97,7 +107,7 @@ export function callout(el: Element | null, text: string, cls = '') {
   tag.textContent = text;
   tag.style.left = `${r.left + r.width / 2}px`;
   tag.style.top = `${r.top - 8}px`;
-  document.body.appendChild(tag);
+  addFx(tag);
   setTimeout(() => tag.remove(), 1300);
 }
 
@@ -110,7 +120,7 @@ export function calloutBelow(el: Element | null, text: string, cls = '') {
   tag.textContent = text;
   tag.style.left = `${r.left + r.width / 2}px`;
   tag.style.top = `${r.bottom + 8}px`;
-  document.body.appendChild(tag);
+  addFx(tag);
   // Keep the name on screen: a trinket in the first rack slot would have half its tag past the left edge.
   const b = tag.getBoundingClientRect();
   const k = tag.offsetWidth ? b.width / tag.offsetWidth : 1; // screen px per layout px (the stage scales the page)
@@ -128,7 +138,7 @@ export function coinBurst(el: Element | null, count = 14) {
     c.className = 'coin-p';
     c.style.left = `${r.left + r.width / 2}px`;
     c.style.top = `${r.top + r.height / 2}px`;
-    document.body.appendChild(c);
+    addFx(c);
     const ang = Math.random() * Math.PI * 2;
     const dist = 40 + Math.random() * 90;
     const x = Math.cos(ang) * dist, y = Math.sin(ang) * dist - 40;
@@ -151,7 +161,7 @@ export function scaleFeed(from: Element | null, n = 1) {
     c.style.width = c.style.height = '8px';
     c.style.left = `${x0}px`;
     c.style.top = `${y0}px`;
-    document.body.appendChild(c);
+    addFx(c);
     const dx = x1 - x0 + (Math.random() - 0.5) * 12, dy = y1 - y0;
     const up = -(24 + Math.random() * 22);
     c.animate(
@@ -199,7 +209,7 @@ export function fortuneCast(fx: FortuneFx) {
     ring.className = `fortune-ring grp-${fx.group}`;
     ring.style.left = `${x}px`;
     ring.style.top = `${y}px`;
-    document.body.appendChild(ring);
+    addFx(ring);
     ring.animate([{ transform: 'translate(-50%,-50%) scale(0.2)', opacity: 1 }, { transform: 'translate(-50%,-50%) scale(2.4)', opacity: 0 }], { duration: 650, easing: 'cubic-bezier(.2,.7,.3,1)' }).onfinish = () => ring.remove();
   };
   const dests = fx.targets.length
@@ -211,7 +221,7 @@ export function fortuneCast(fx: FortuneFx) {
     const fly = document.createElement('div');
     fly.className = `fortune-fly grp-${fx.group}`;
     fly.textContent = `${fx.glyph}︎`;
-    document.body.appendChild(fly);
+    addFx(fly);
     const mx = (sx + tx) / 2, my = Math.min(sy, ty) - 80;
     const a = fly.animate([
       { transform: `translate(${sx}px, ${sy}px) translate(-50%,-50%) scale(0.6) rotate(0deg)`, opacity: 0 },
@@ -251,7 +261,7 @@ export function playMoonLedger(key: string) {
       c.className = 'coin-p';
       c.style.left = `${a.left + a.width / 2}px`;
       c.style.top = `${a.top + a.height / 2}px`;
-      document.body.appendChild(c);
+      addFx(c);
       const dx = b.left + b.width / 2 - (a.left + a.width / 2), dy = b.top + b.height / 2 - (a.top + a.height / 2);
       const wob = (Math.random() - 0.5) * 120;
       c.animate([
@@ -307,7 +317,7 @@ const tintAt = new Map<string, number>();
 function put(el: HTMLElement | SVGElement, frames: Keyframe[], dur: number, delay: number, easing = EASE) {
   if (layers >= MAX_LAYERS) return;
   layers++;
-  document.body.appendChild(el);
+  addFx(el);
   const a = el.animate(frames, { duration: dur, delay, easing, fill: 'both' });
   const done = () => { layers--; el.remove(); };
   a.onfinish = done;
@@ -422,7 +432,7 @@ function eclipseFx(el: Element) {
   clip.appendChild(disc);
   const u = w / 44;
   disc.animate([{ transform: `translateX(${-42 * u}px)` }, { transform: `translateX(${-42 * u}px)`, offset: 0.1 }, { transform: `translateX(${-14 * u}px)`, offset: 0.36 }, { transform: `translateX(${-5 * u}px)`, offset: 0.46 }, { transform: `translateX(${5 * u}px)`, offset: 0.54 }, { transform: `translateX(${14 * u}px)`, offset: 0.64 }, { transform: `translateX(${76 * u}px)` }], { duration: 1200, easing: 'linear', fill: 'both' });
-  document.body.appendChild(clip);
+  addFx(clip);
   setTimeout(() => clip.remove(), 1400);
   screenFx('rgba(4,2,14,.7)', 1, 330, 700, true);
   glowAt(x, y, 120 * sc, '#ffdc8c', 0.9, 440, 700);
@@ -451,7 +461,7 @@ export function editionFx(el: Element | null, edition: string, q: number, multEl
     gloss.style.cssText = 'position:absolute;top:-6px;bottom:-6px;left:0;width:6px;background:#fff;opacity:.8';
     gloss.animate([{ transform: 'translateX(-14px)' }, { transform: `translateX(${w}px)` }], { duration: 500, delay: 800, easing: 'steps(5)', fill: 'both' });
     clip.append(coat, gloss);
-    document.body.appendChild(clip);
+    addFx(clip);
     setTimeout(() => clip.remove(), 1800);
     for (let i = 0; i < 4; i++) sprite('ember', l + 6 * sc + i * 10 * sc, t + h, 8 * Math.round(sc), '#c4301c', 0, 30 * sc + i * 6, 0, 540 + i * 60, 800, 'fall');
     if (multEl) { const m = geo(multEl); for (let i = 0; i < 6; i++) arcSprite('ember', x, y, 9 * Math.round(sc), i % 2 ? '#ff7a4a' : '#ffb347', m.x - x, m.y - y, -40, 0, 540 + i * 50, 700); ringAt(m.x, m.y, 52, '#ff4a32', 680, 3); plateJuice(multEl, '#ff4a32', 680); }
@@ -491,7 +501,7 @@ export function goldSwipeFx(el: Element | null, q: number) {
   tint.style.cssText = 'position:absolute;inset:0;background:linear-gradient(135deg,rgba(240,170,20,.8),rgba(255,200,60,.55));opacity:0';
   tint.animate([{ opacity: 0 }, { opacity: 0.85, offset: 0.3 }, { opacity: 0.5, offset: 0.6 }, { opacity: 0 }], { duration: 1000, delay: 140, easing: 'ease-out', fill: 'both' });
   clip.append(tint, band);
-  document.body.appendChild(clip);
+  addFx(clip);
   setTimeout(() => clip.remove(), 1400);
   glowAt(x, y, 100 * sc, '#ffd34a', 0.7, 100, 800);
   const cx = l + w - 4 * sc, cy = t + 6 * sc;
@@ -583,7 +593,7 @@ export function xmultFx(multEl: Element | null) {
     svg.setAttribute('viewBox', '0 0 7 9'); svg.setAttribute('shape-rendering', 'crispEdges');
     svg.style.cssText = `position:fixed;pointer-events:none;z-index:82;opacity:0;left:${fx - 11}px;top:${t - fh + 6}px;width:22px;height:${fh}px;transform-origin:50% 100%`;
     svg.innerHTML = '<path d="M3 0h1v2h1v2h1v3h-1v1h-3v-1h-1v-3h1v-2h1z" fill="#e5533a" stroke="#06040e" stroke-width=".4"/><path d="M3 3h1v1h1v2h-1v1h-1v-1h-1v-2h1z" fill="#ffb347"/>';
-    document.body.appendChild(svg);
+    addFx(svg);
     svg.animate([{ opacity: 0, transform: 'scaleY(.4)' }, { opacity: 1, transform: 'scaleY(1.1)', offset: 0.12 }, { transform: 'scaleY(.9)', offset: 0.3 }, { transform: 'scaleY(1.15)', offset: 0.5 }, { transform: 'scaleY(.95)', offset: 0.7 }, { opacity: 0, transform: 'scaleY(.6)' }], { duration: 1000, delay: 40 + i * 40, easing: 'ease-in-out', fill: 'both' }).onfinish = () => svg.remove();
   }
   plateJuice(multEl, '#ff4a32', 0);

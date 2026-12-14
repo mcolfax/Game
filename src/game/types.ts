@@ -24,6 +24,9 @@ export interface Tile {
   edition: Edition;
   seal?: Seal;
   spirit?: SpiritState;
+  /** The Masked Guest's impostor: wears this suit and number in hand, unmasks as a blank on the Loom (scores nothing,
+   *  its lines cannot score). Only ever in the round's draw pile, hand, Loom and discard; never in the bag. */
+  impostor?: boolean;
   /** Rooted: how many Tallies this tile has stayed on the Loom this round. */
   rootN?: number;
 }
@@ -176,18 +179,25 @@ export interface BossDef {
   talliesMod?: number;
   burnsMod?: number;
   hideSuits?: boolean;
-  /** The Loom is mirrored: a tile placed on a cell lands in the opposite one (8 - cell). */
+  /** One cell is sealed: the center for the round's first Tally, then a new cell after each Tally (taxCell in run.ts). */
+  movingSeal?: boolean;
+  /** The Loom turns over after every Tally, upside down for the first: while it is, a tile placed on a cell lands in the
+   *  opposite one (8 - cell), so patterns read backwards (mirrored in run.ts). */
   mirrorLoom?: boolean;
-  /** Spirit Tiles in hand look like plain tiles until placed. */
+  /** Spirit Tiles in hand wear a false face, a wrong suit and rank, until placed (maskFace in run.ts). */
   maskSpirits?: boolean;
-  disableFirstTrinket?: boolean;
+  /** Before each Tally one trinket, picked at random from the seed, does nothing that Tally (markedTrinket in run.ts). */
+  stealTrinket?: boolean;
+  /** Only drawn as the Night's Collector when this holds as the Night begins, so a Collector that would do nothing stays away. */
+  needs?(run: RunState): boolean;
   /** Spirit Tile abilities do nothing this hour. */
   noSpirits?: boolean;
   /** Enhancements, Editions and Seals on tiles do nothing this hour. */
   plainTiles?: boolean;
   /** Patterns score at level 1 this hour. */
   flatLevels?: boolean;
-  /** Gold lost each Tally. */
+  /** A toll each Tally: this much for the round's first, $1 more for each one after (tollFor in run.ts). A Tally you
+   *  can't pay for in full scores half and pays nothing. */
   tallyToll?: number;
   scoreMult?: number;
   /** Multiplies this Collector's debt (line-sealing Collectors ask for less). */
@@ -196,16 +206,20 @@ export interface BossDef {
   finale?: boolean;
   /** Lines that scored in the last Tally cannot score in the next one. */
   restLines?: boolean;
-  /** Gold lost each Burn. */
-  burnToll?: number;
+  /** The Ferryman: before each Tally the highest-numbered tile on the Loom is lifted off as his fare and does not score
+   *  (fareCell in run.ts). */
+  fareTile?: boolean;
+  /** The Masked Guest: this many impostor tiles are shuffled into the round's draw pile. */
+  impostors?: number;
   /** After each Tally the whole hand is discarded and redrawn. */
   washHand?: boolean;
-  /** Each pattern scores only once per Tally (later lines with the same pattern score nothing). */
-  uniquePatterns?: boolean;
-  /** No interest after this round, and nothing pays gold while scoring. */
-  miser?: boolean;
-  /** You can only Tally a full Loom (or when your hand is empty). */
-  fullLoom?: boolean;
+  /** A pattern's bonus pays in full the first time it scores in the round; each time after, half what it paid the time
+   *  before (counted across the round's Tallies in RunState.played). */
+  repeatsHalve?: boolean;
+  /** The debt grows by this share for every $5 held when the round starts (0.04: 4% per $5). */
+  hoardTax?: number;
+  /** Tiles fill the Loom in reading order: whichever cell you pick, the tile lands in the first open one. */
+  inOrder?: boolean;
   /** Your highest-level pattern scores at level 1. */
   eatsTopPattern?: boolean;
   /** One of the Moon's own three rounds in the Reckoning (never drawn as a normal Collector). */
@@ -340,6 +354,13 @@ export interface RunState {
   /** What the round started with, plus anything gained mid-round: lets the panel show spent Tallies and Burns. Older saves lack them. */
   talliesMax?: number;
   burnsMax?: number;
+  /** Tallies already made this round (the Tax Man's seal, the Funhouse's turn, the Toll Keeper's toll and the Thief's mark
+   *  follow it). Unlike talliesMax − talliesLeft it is not moved by a Tally bought mid-round. Older saves lack it. */
+  tallied?: number;
+  /** The Miser: the gold held when its round began, which set how much the debt grew. */
+  hoardGold?: number;
+  /** The Parrot: how many lines have made each pattern in this round's Tallies so far. */
+  played?: Partial<Record<PatternId, number>>;
   bonusHand: number; // temporary extra hand size until the next Tally
   gold: number;
   trinkets: TrinketInst[];
