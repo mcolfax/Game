@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { newRun, startHour, applyTally, computeReward, collectReward, leaveShop, beginReckoning, canReckon, activeBoss, targetFor, canTally, NIGHTS } from '../src/game/run';
+import { newRun, startHour, applyTally, computeReward, collectReward, leaveShop, beginReckoning, canReckon, activeBoss, targetFor, canTally, place, NIGHTS } from '../src/game/run';
 import { defaultProfile, recordRunEnd } from '../src/game/profile';
 import { BOSSES, BOSS_BY_ID, BOSS_TIPS, RECKONING_IDS } from '../src/game/bosses';
 import { RECK_LINES, reckKey, reckLine, tallyKey, _forgetReckBags, type ReckKey } from '../src/ui/reckoning-talk';
@@ -70,12 +70,14 @@ describe('the Reckoning', () => {
     expect(run.phase).toBe('victory');
   });
 
-  it('Principal only Tallies a full Loom', () => {
+  it('Principal fills the Loom in reading order', () => {
     const run = wonRun();
     beginReckoning(run);
     leaveShop(run);
-    run.grid[0] = run.hand.pop()!;
-    expect(canTally(run)).toBe(false);
+    expect(place(run, 0, 6)).toBe(true);
+    expect(run.grid[0]).not.toBeNull();
+    expect(run.grid[6]).toBeNull();
+    expect(canTally(run)).toBe(true);
   });
 
   it('Interest raises the debt after every short Tally, but not once paid', () => {

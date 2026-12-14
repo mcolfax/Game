@@ -3,7 +3,7 @@
 import {
   newRun, copyRun, place, landingCell, activeBoss, burn, applyTally, collectReward, buy, checkBuy, leaveShop, openCells, reroll, buyCharter, charterCost,
   upgradeSpirit, spirits, titheFor, spiritUpgradeCost, MAX_SPIRIT_LEVEL, trinketSlots,
-  beginReckoning, useFortune, pickPack, checkPick, closePack, fortuneSlots, spiritSlots, fortuneTargets, makeTrinket, makeSpiritTile,
+  beginReckoning, useFortune, pickPack, checkPick, closePack, fortuneSlots, spiritSlots, fortuneTargets, makeTrinket, makeSpiritTile, handFace,
 } from '../src/game/run';
 import { CHARTER_BY_ID } from '../src/game/charters';
 import { KIT_ITEMS } from '../src/game/kit';
@@ -95,7 +95,7 @@ function bestMove(run: RunState): [number, number] | null {
   // Keep "while held" spirits in hand unless they are all we have.
   // The Masked Guest: Spirits in hand look plain, so a fair bot judges them as plain tiles.
   const masked = !!activeBoss(run)?.maskSpirits;
-  const seen = (t: Tile): Tile => (masked && t.spirit ? { ...t, spirit: undefined, enh: 'none', edition: 'base', seal: undefined } : t);
+  const seen = (t: Tile): Tile => handFace(run, t); // the Masked Guest: a Spirit in hand is judged by its false face
   const playable = run.hand.map((t, i) => i).filter((i) => masked || !isHeldSpirit(run.hand[i]));
   const choices = playable.length ? playable : run.hand.map((_, i) => i);
   let best: [number, number] | null = null;
@@ -106,7 +106,7 @@ function bestMove(run: RunState): [number, number] | null {
     const key = t.spirit ? `s${t.id}` : `${t.suit}${t.rank}${t.enh}${t.edition}`;
     if (tried.has(key)) continue;
     tried.add(key);
-    for (const c of open) {
+    for (const c of activeBoss(run)?.inOrder ? open.slice(0, 1) : open) { // the Hawker: only the next cell in reading order
       run.grid[c] = t;
       const v = valueOf(run);
       run.grid[c] = null;
@@ -312,7 +312,11 @@ function shop(run: RunState, r: Rng, favPatterns: PatternId[], rec: RunRecord) {
  *  On the Hook (run.mustBet) plays as `every` and `toss` whatever is asked, since it allows nothing else.
  *  `noKit`: Glim's kit (the wager items) is locked, as on a profile that has not won a wager yet. `give`: items the bot
  *  holds from the start (trinket, Spirit Tile or Charter ids: scripts/kit-probe.ts). */
-export interface BotBets { wind?: boolean; over?: boolean; overEvery?: boolean; overX?: number; overScan?: boolean; tallies?: boolean; top?: boolean; every?: boolean; toss?: boolean; log?: boolean; noKit?: boolean; give?: string[] }
+export interface BotBets {
+  wind?: boolean; over?: boolean; overEvery?: boolean; overX?: number; overScan?: boolean; tallies?: boolean; top?: boolean; every?: boolean; toss?: boolean; log?: boolean; noKit?: boolean; give?: string[];
+  /** Called as the bot leaves each market that leads to a Collector round, before the round starts (scripts/collector-bite.ts). */
+  atCollector?: (run: RunState) => void;
+}
 
 /** `forceBoss`: every night before the last brings this Collector (scripts/collector-probe.ts). `bets`: Glim's offers
  *  are on, and the bot answers them as BotBets says; off, the run has no wagers at all. */
@@ -413,6 +417,7 @@ export function playRun(seed: string, satchelId: string, debt: number, botSeed =
       rec.gold.push(run.gold);
       const fav = (Object.entries(patternCount) as [PatternId, number][]).sort((a, b) => b[1] - a[1]).map(([p]) => p);
       shop(run, r, fav, rec);
+      if (b.atCollector && run.hour === 2 && !run.reckoning) b.atCollector(run);
       leaveShop(run);
     } else break;
   }

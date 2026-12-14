@@ -71,7 +71,7 @@ let cv: HTMLCanvasElement | null = null, ctx: CanvasRenderingContext2D | null = 
 function canvas(): CanvasRenderingContext2D | null {
   if (!cv) {
     cv = document.createElement('canvas');
-    cv.className = 'fx-canvas';
+    cv.className = 'fx-canvas fx'; // .fx: hidden while a window is open mid-Tally (style.css)
     cv.setAttribute('aria-hidden', 'true');
     cv.style.cssText = 'position:fixed;inset:0;width:100vw;height:100vh;pointer-events:none;z-index:80';
     document.body.appendChild(cv);

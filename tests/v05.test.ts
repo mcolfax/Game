@@ -236,7 +236,7 @@ describe('new Collectors', () => {
     expect(scoreTally(b).total).toBe(base);
   });
 
-  it('the Toll Keeper takes $2 each Tally', () => {
+  it('the Toll Keeper takes $2 for the first Tally', () => {
     const run = withBoss('toll_keeper');
     run.gold = 5;
     loom(run);
