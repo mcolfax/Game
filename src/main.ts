@@ -1013,8 +1013,6 @@ function playEvent(ev: ScoreEvent, i: number) {
       : ev.handTileId !== undefined ? $(`[data-hand-tile="${ev.handTileId}"]`)
       : ev.cell !== undefined ? $(`[data-lcell="${ev.cell}"]`) : $('.cm');
     popup(target, ev.text, ev.tone);
-    // Loose Weave: the unfinished line it pays for traces faintly.
-    if (ev.fx === 'loose' && ev.lineId) traceLine(ev.lineId, 260 / S.ui.speed);
     // A spirit's first action this Tally gets a name tag and a bell.
     const sp = spiritAt(ev);
     if (sp && !tallyFx.called.has(sp.id) && ev.tone !== 'info') {

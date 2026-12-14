@@ -111,6 +111,22 @@ export async function drawTallyCard(rec: TallyRecord): Promise<HTMLCanvasElement
   return c;
 }
 
+/* eslint-disable @typescript-eslint/no-explicit-any */
+interface Downloads { save(req: { filename: string; data: Blob | string }): Promise<{ status: 'saved' | 'delivered' }> }
+/** On the claude.ai page a plain download link does nothing: files go through the page's `downloads` capability.
+ *  Resolves null everywhere else (desktop, local dev) and when that page cannot save files. */
+function artifactDownloads(): Promise<Downloads | null> {
+  const claude = (window as any).claude;
+  if (!claude?.use) return Promise.resolve(null);
+  return Promise.resolve(claude.use('downloads')).catch(() => null);
+}
+/* eslint-enable @typescript-eslint/no-explicit-any */
+const SAVE_ERRORS: Record<string, string> = {
+  declined: 'Not saved.',
+  rate_limited: 'A save is already waiting. Try again in a moment.',
+  host_unavailable: 'This app cannot save files. Open the game in a browser to save it.',
+};
+
 const fileName = (rec: TallyRecord) => `debt-to-the-moon-tally-${rec.total}.png`;
 const blobOf = (c: HTMLCanvasElement) => new Promise<Blob | null>((res) => c.toBlob(res, 'image/png'));
 let open = false;
@@ -124,6 +140,8 @@ export async function showTallyCard(rec: TallyRecord): Promise<void> {
   const blob = await blobOf(canvas);
   const file = blob ? new File([blob], fileName(rec), { type: 'image/png' }) : null;
   const canShare = !!file && !!navigator.canShare?.({ files: [file] });
+  const inArtifact = !!(window as unknown as { claude?: { use?: unknown } }).claude?.use;
+  const downloads = artifactDownloads();
   const root = document.createElement('div');
   root.className = 'tcard-fx';
   root.setAttribute('role', 'dialog');
@@ -132,7 +150,7 @@ export async function showTallyCard(rec: TallyRecord): Promise<void> {
       <div class="tcard-slot"></div>
       <div class="tcard-feed"><img class="tcard-img" src="${url}" alt="Tally card: ${fmt(rec.total)} on Night ${rec.night}"></div>
       <div class="tcard-actions">
-        <button class="btn primary" data-tc="save">Save image</button>
+        ${inArtifact && !blob ? '' : '<button class="btn primary" data-tc="save">Save image</button>'}
         ${typeof ClipboardItem !== 'undefined' && 'write' in (navigator.clipboard ?? {}) ? '<button class="btn" data-tc="copy">Copy</button>' : ''}
         ${canShare ? '<button class="btn" data-tc="share">Share</button>' : ''}
         <button class="btn" data-tc="close">Close</button>
@@ -149,7 +167,17 @@ export async function showTallyCard(rec: TallyRecord): Promise<void> {
     const act = (e.target as Element).closest<HTMLElement>('[data-tc]')?.dataset.tc;
     if (!act && e.target === root) return close();
     if (act === 'close') close();
-    if (act === 'save') {
+    if (act === 'save' && inArtifact) {
+      const dl = await downloads;
+      if (!dl || !blob) { note.textContent = 'Saving is not available here. Try Copy or Share.'; return; }
+      try {
+        const { status } = await dl.save({ filename: fileName(rec), data: blob });
+        note.textContent = status === 'saved' ? 'Saved.' : '';
+      } catch (err) {
+        const code = (err as { code?: string })?.code ?? '';
+        note.textContent = SAVE_ERRORS[code] ?? 'Could not save here. Try Copy or Share.';
+      }
+    } else if (act === 'save') {
       const a = document.createElement('a');
       a.href = url; a.download = fileName(rec); document.body.appendChild(a); a.click(); a.remove();
       note.textContent = 'Saved to your downloads.';

@@ -1,6 +1,7 @@
 import { describe, it, expect } from 'vitest';
 import { newRun, makeTrinket } from '../src/game/run';
 import { scoreTally, previewLines, lineRules } from '../src/game/scoring';
+import { TRINKETS } from '../src/game/trinkets';
 import { classify } from '../src/game/patterns';
 import type { Face, RunState, Tile } from '../src/game/types';
 
@@ -45,28 +46,11 @@ describe('rule-benders', () => {
     expect(scoreTally(r).lines.map((l) => l.pattern)).toEqual(['prism']);
   });
 
-  it('Loose Weave: an unfinished line adds its tiles’ numbers as Chips', () => {
+  it('Loose Weave is retired: never offered, and a saved run holding it still scores', () => {
+    expect(TRINKETS.some((t) => t.id === 'loose_weave')).toBe(false);
     const r = run('loose_weave');
     r.grid[0] = tile(1, 'coin', 3); r.grid[4] = tile(2, 'moon', 7);
-    const res = scoreTally(r);
-    // Top row 3, left column 3, middle row 7, middle column 7, falling diagonal 3+7, rising diagonal 7.
-    expect(res.chips).toBe(3 + 3 + 7 + 7 + 10 + 7);
-    expect(res.lines).toHaveLength(0);
-    // No scoring line, but the loose Chips still count at ×1.
-    expect(res.total).toBe(res.chips);
-    r.trinkets = [];
+    expect(lineRules(r)).toEqual({});
     expect(scoreTally(r).total).toBe(0);
-  });
-
-  it('Loose Weave leaves full lines alone', () => {
-    const r = run('loose_weave');
-    r.grid = [
-      tile(1, 'coin', 1), tile(2, 'coin', 2), tile(3, 'coin', 3),
-      tile(4, 'moon', 1), tile(5, 'moon', 2), tile(6, 'moon', 3),
-      tile(7, 'knot', 1), tile(8, 'knot', 2), tile(9, 'knot', 3),
-    ];
-    const bare = run();
-    bare.grid = r.grid;
-    expect(scoreTally(r).chips).toBe(scoreTally(bare).chips);
   });
 });

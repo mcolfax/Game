@@ -146,10 +146,20 @@ describe.each(VIEWPORTS)('new features fit at $name $w x $h', (vp) => {
       d.S.profile.topTallies = [0, 1, 2, 3, 4].map((i) => ({ ...best, total: best.total - i * 999999, seed: 'MOON-4417', debt: 8, satchelId: 'plain', date: '2026-12-12', daily: i === 2 }));
       r.stats.best = best; d.S.screen = 'records'; d.S.ui.recordsTab = 'overview'; d.render(); }`);
     await check('records', { inside: [['.top-tallies .tt-wrap', '.records']] });
+    // On the claude.ai page, Save image goes through the page's downloads capability (a plain link does nothing there).
+    await page.evaluate(() => { (window as any).claude = { use: async (n: string) => n === 'downloads' ? { save: async (r: { filename: string; data: Blob }) => { (window as any).__saved = [r.filename, r.data.type, r.data.size]; return { status: 'saved' }; } } : null }; });
     await page.click('[data-act="tally-card"]');
     await page.waitForSelector('.tcard-img');
     await page.waitForTimeout(2200);
     await check('tally-card', { boxes: ['.tcard-img', '.tcard-actions'] });
+    await page.click('[data-tc="save"]');
+    await page.waitForFunction(() => (window as any).__saved);
+    const saved = await page.evaluate(() => (window as any).__saved);
+    expect(saved[0]).toMatch(/^debt-to-the-moon-tally-\d+\.png$/);
+    expect(saved[1]).toBe('image/png');
+    expect(saved[2]).toBeGreaterThan(1000);
+    expect(await page.textContent('.tcard-note')).toBe('Saved.');
+    await page.evaluate(() => { delete (window as any).claude; delete (window as any).__saved; });
     await page.click('[data-tc="close"]');
 
     // The Collection's Spirit Tiles tab, scrolled to the Evolutions.

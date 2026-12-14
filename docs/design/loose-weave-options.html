@@ -1,0 +1,217 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Loose Weave: options</title>
+<meta name="claude:search" content="A review board for one trinket, Loose Weave, in a pixel-art night-market roguelike where you weave 3×3 grids of numbered tiles into patterns to pay off a debt to the Moon. Loose Weave is the weakest of three rule-bending trinkets. Live 3×3 demos show today's effect and four replacement rules (dead lines score as Pairs, numbers wrap from 9 to 1, near-Triads count, an empty cell is wild) with bot win rates for each. Reviewers pick one, add notes and copy their pick.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,600;9..144,800&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--bg:#0e0c1d;--bg2:#17142c;--panel:#1f1a39;--panel2:#282247;--line:#3b3466;--ink:#efe6d2;--muted:#b0aacb;--gold:#e8b04a;--gold2:#ffd98a;--chips:#4cc7a0;--mult:#c98cf2;--danger:#e5533a;--k:#06040e;--ivory:#f3ead6;--ivory2:#c9b68c;--coin:#b9831c;--moon:#3557c9;--knot:#c93a2b}
+:root[data-theme=light],:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:70px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Fraunces,Georgia,serif;overflow-x:clip}
+.band{padding:clamp(26px,4vw,48px) max(4vw,14px)}
+.alt{background:var(--bg2);border-block:2px solid var(--line)}
+.wrap{max-width:1240px;margin:0 auto}
+h1{font-size:clamp(32px,5vw,50px);line-height:1.05;margin:0 0 12px;font-weight:800;letter-spacing:-.02em}
+h2{font-size:clamp(24px,3vw,32px);line-height:1.1;margin:0 0 6px}
+p{margin:0 0 10px}
+.lede{font-size:18px;max-width:66ch}
+.muted{color:var(--muted)}.sm{font-size:14px}
+header.band{background:linear-gradient(#0b0a1f,#141238 70%,var(--bg))}
+.n{background:var(--panel);border:2px solid var(--k);box-shadow:inset 2px 2px 0 #ffffff10,inset -2px -2px 0 #0004,0 4px 0 var(--k)}
+.btn{font:700 14px 'JetBrains Mono',monospace;color:var(--ink);background:var(--panel2);border:2px solid var(--k);box-shadow:0 3px 0 var(--k);padding:8px 12px;cursor:pointer;min-height:44px}
+.btn:hover{background:#342c5c}
+.btn:active{transform:translateY(2px);box-shadow:0 1px 0 var(--k)}
+.btn.gold{background:var(--gold);color:#1a1530;box-shadow:0 4px 0 #8a5a12}
+.btn[aria-pressed=true]{background:var(--chips);color:#06140e;box-shadow:0 3px 0 #1d6b52}
+.btn:focus-visible,a:focus-visible,textarea:focus-visible{outline:3px solid var(--gold2);outline-offset:3px}
+.opts{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,280px),1fr));gap:14px;margin-top:14px}
+.opt{display:flex;flex-direction:column}
+.opt.picked{outline:3px solid var(--chips);outline-offset:2px}
+.opt.now{opacity:.92}
+.oh{display:flex;flex-wrap:wrap;gap:4px 8px;align-items:baseline;padding:10px 12px 6px}
+.oh b{font:700 15px 'JetBrains Mono';color:var(--gold)}
+.oh h3{margin:0;font-size:19px;line-height:1.2;flex:1 1 60%}
+.oh .rec{font:700 12px 'JetBrains Mono';color:#1a1530;background:var(--gold);padding:1px 6px;white-space:nowrap}
+.oh .cur{font:700 12px 'JetBrains Mono';color:var(--muted);border:2px solid var(--line);padding:0 6px;white-space:nowrap}
+.card{margin:0 12px 6px;padding:8px 10px;background:#120f26;border:2px solid var(--line);font:600 15px/1.35 Fraunces,Georgia,serif}
+.card small{display:block;font:700 12px 'JetBrains Mono';color:var(--muted);margin-bottom:2px}
+.stage{position:relative;height:250px;margin:0 10px;background:radial-gradient(120% 90% at 50% 30%,#2a2352,#120f26);border:2px solid var(--k);overflow:hidden;display:grid;place-items:center}
+.od{padding:8px 12px 4px;font-size:15px;flex:1}
+.bot{display:flex;align-items:center;gap:8px;padding:2px 12px 6px;font:700 13px 'JetBrains Mono';color:var(--muted)}
+.bar{flex:1;height:10px;background:#120f26;border:2px solid var(--k);position:relative}
+.bar i{position:absolute;inset:0 auto 0 0;background:var(--chips)}
+.bar s{position:absolute;top:-4px;bottom:-4px;width:2px;background:var(--gold2)}
+.bot b{color:var(--ink);min-width:3.2em;text-align:right}
+.ob{display:flex;gap:8px;padding:6px 12px 12px;flex-wrap:wrap}
+.notes{display:block;margin-top:12px;max-width:760px}
+.notes span{display:block;font-size:14px;color:var(--muted);margin-bottom:4px}
+textarea{width:100%;min-height:58px;background:#120f26;color:var(--ink);border:2px solid var(--line);padding:8px 10px;font:16px/1.4 Fraunces,Georgia,serif;resize:vertical}
+.foot{display:flex;gap:12px;align-items:center;flex-wrap:wrap}
+#out{font-size:14px;color:var(--muted)}
+table{border-collapse:collapse;font-size:15px;margin:8px 0 12px}
+td,th{padding:4px 12px 4px 0;text-align:left;border-bottom:1px solid var(--line)}
+th{font:700 13px 'JetBrains Mono';color:var(--muted)}
+td.num{font:700 14px 'JetBrains Mono'}
+/* the Loom */
+.lw{position:relative;padding:22px 22px 34px}
+.loom{position:relative;width:150px;height:168px;background:#5a1a12;border:3px solid var(--k);box-shadow:inset 0 0 0 3px #a3301f,inset 0 0 0 5px #3a0f09,0 5px 0 var(--k)}
+.cell{position:absolute;width:38px;height:44px;border:2px dashed #ffffff1c}
+.t{position:absolute;width:38px;height:44px;background:var(--ivory);border:2px solid var(--k);box-shadow:inset 0 -6px 0 var(--ivory2),inset 2px 2px 0 #fff8;display:grid;place-items:center;padding-bottom:6px;border-radius:2px}
+.t b{font:800 19px/1 'JetBrains Mono';color:var(--c)}
+.t i{position:absolute;bottom:0;left:0;right:0;text-align:center;font:700 13px/13px 'JetBrains Mono';color:var(--c);font-style:normal}
+.t.dim{filter:brightness(.55) saturate(.6)}
+.t.lit{outline:3px solid var(--gold2);outline-offset:1px}
+.t.wild{background:#ffd98a33;border:2px dashed var(--gold2);box-shadow:none}
+.t.wild b,.t.wild i{color:var(--gold2)}
+svg.thread{position:absolute;left:0;top:0;width:150px;height:168px;pointer-events:none;overflow:visible}
+svg.thread path{fill:none;stroke:var(--gold2);stroke-width:3;stroke-dasharray:5 4;filter:drop-shadow(0 0 3px #ffd98a)}
+.tag{position:absolute;left:50%;bottom:0;transform:translateX(-50%);font:700 13px 'JetBrains Mono';color:#1a1530;background:var(--gold2);padding:2px 8px;border:2px solid var(--k);white-space:nowrap}
+.tag.before{background:#3b3466;color:var(--ink)}
+.cap{position:absolute;left:0;right:0;top:6px;text-align:center;font:700 12px 'JetBrains Mono';color:var(--muted)}
+.rm{display:none}
+@media (prefers-reduced-motion:reduce){.rm{display:block}}
+</style>
+</head>
+<body>
+<header class="band">
+ <div class="wrap">
+  <h1>Loose Weave</h1>
+  <p class="lede">The third rule-bender (uncommon, $5) is the weak one. Today an unfinished line adds its tiles' numbers as Chips, but you almost never Tally with a gap, so it seldom does anything. Here are four new rules that keep its name and its place: a loose weave that lets a line slip into a pattern it nearly made.</p>
+  <p class="muted sm">Each stage plays as it scrolls into view: the gold line is read first without the trinket, then the weave stitches it and it is read again. <b>Replay</b> runs it again. The bar under each is the bot's win rate with that trinket from the start (120 runs; the gold tick is a run with no trinket). Pick one, add notes, then copy your pick into the chat.</p>
+  <p class="muted sm rm">Reduced motion is on, so each stage shows its end state.</p>
+ </div>
+</header>
+<main>
+<section class="band feat" id="rule">
+ <div class="wrap">
+  <h2>The rule</h2>
+  <p>Skipping Stone loosens Stairs, Muddy Water loosens suits. Each option below loosens something else, so the three never do the same job.</p>
+  <div class="opts" id="opts"></div>
+  <label class="notes"><span>Notes on the rule (its card text, price, rarity)</span><textarea data-note="rule"></textarea></label>
+ </div>
+</section>
+<section class="band alt">
+ <div class="wrap">
+  <h2>Bot check</h2>
+  <p>Same setup as the v0.18 rule-bender check: the plain satchel, starting debt, seeds RB-0 to RB-119, the trinket given at the start.</p>
+  <table id="tbl"><thead><tr><th>Trinket</th><th>Runs won</th></tr></thead><tbody></tbody></table>
+  <p class="muted sm" id="botnote"></p>
+ </div>
+</section>
+<section class="band">
+ <div class="wrap">
+  <h2>Your pick</h2>
+  <p class="muted sm">Saved in this browser as you go.</p>
+  <label class="notes"><span>Anything else</span><textarea id="n-all"></textarea></label>
+  <div class="foot"><button class="btn gold" id="copy" type="button">Copy my pick</button><button class="btn" id="clear" type="button">Clear</button><span id="out" role="status"></span></div>
+ </div>
+</section>
+<section class="band alt">
+ <div class="wrap">
+  <h2>Either way</h2>
+  <p>The new rule goes through <code>lineRules</code>, as the other two do, so the line preview on the Loom shows the pattern the weave makes before you Tally. The stitch you see here (a gold running thread across the line, then the new tag) is how it plays in the game, the way the unfinished line traces today. Its art, a frayed weave, stays.</p>
+ </div>
+</section>
+</main>
+<script>
+{
+const RM=matchMedia('(prefers-reduced-motion: reduce)').matches;
+const sleep=(ms)=>new Promise((r)=>setTimeout(r,RM?0:ms));
+const SUIT={c:['var(--coin)','●'],m:['var(--moon)','☾'],k:['var(--knot)','✿'],w:['var(--gold2)','?']};
+const CX=[8,56,104],CY=[8,62,116];
+const pos=(c)=>[CX[c%3],CY[Math.floor(c/3)]];
+const BOT={"nothing": 26, "now": 28, "ends": 60, "wrap": 21, "slack": 37, "open": null, "rows": [["No trinket", 26], ["Loose Weave today", 28], ["Skipping Stone (for comparison)", 52], ["A \u00b7 Loose Ends", 60], ["A, but a dead line scores as a Prism", 31], ["B \u00b7 Slipped Stitch", 21], ["C \u00b7 Slack", 37]], "note": "Runs differ by about \u00b16 points from chance alone: Slipped Stitch can only add patterns, so its 21% is noise, and it changes so few lines the bot cannot tell it from nothing. Open Weave is not in the table: the bot fills the Loom every Tally, so it never leaves the gap the weave needs (the same reason today's Loose Weave scores 28%)."};
+// Each option: a Loom (cell -> '5c'; '' = empty), the line it changes, what that line reads before and after.
+const OPTS=[
+ {k:'A',id:'ends',n:'Loose Ends',rec:true,card:'A line that makes no pattern scores as a Pair.',
+  d:'A floor under every line: nothing on the Loom is ever dead. It never makes a big Tally by itself, but it makes every line worth its Pair bonus and every tile on it worth its Chips, so it pays every Tally, not only the lucky ones. It wins the bot more runs than Skipping Stone, so it would go up to rare at $8, beside the other two. Scoring dead lines as a Prism instead keeps it uncommon but barely helps (31%).',
+  loom:{0:'2m',1:'6c',2:'9k',3:'3c',4:'7k',5:'9k',6:'5m',7:'1c',8:'4m'},line:[3,4,5],from:'nothing',to:'Pair',fromV:'',toV:'10 × 2'},
+ {k:'B',id:'wrap',n:'Slipped Stitch',rec:false,card:'Numbers wrap round: 9 sits next to 1, so 8-9-1 and 9-1-2 are Stairs and Chains.',
+  d:'The weave slips at the edge and joins the ends of the numbers into a ring. Two new Stairs (8-9-1, 9-1-2), and Chains when they share a suit. Small and easy to read; it sits closest to Skipping Stone, which also loosens Stairs.',
+  loom:{0:'4c',1:'4m',2:'7k',3:'8m',4:'9c',5:'1k',6:'2k',7:'6m',8:'3c'},line:[3,4,5],from:'Prism',to:'Stair',fromV:'5 × 1',toV:'20 × 3'},
+ {k:'C',id:'slack',n:'Slack',rec:false,card:'A Pair whose third tile is one away (4-4-5, 6-7-7) counts as a Triad.',
+  d:'The weave gives a little: two of a number and a neighbour is close enough. Pairs are the most common line on the Loom, so this lifts many of them two steps, to the second-best pattern. A clear lift that still suits an uncommon at $5: the choice if Loose Weave should stay cheap.',
+  loom:{0:'1m',1:'8k',2:'3c',3:'4c',4:'4m',5:'5k',6:'9c',7:'2m',8:'6k'},line:[3,4,5],from:'Pair',to:'Triad',fromV:'10 × 2',toV:'40 × 5'},
+ {k:'D',id:'open',n:'Open Weave',rec:false,card:'An empty cell is wild: a line with one gap scores as if the best tile filled it.',
+  d:'Keeps today\'s idea (unfinished lines) but makes it worth doing: leave a hole and the line reads as if the perfect tile were there. Tally early to save a tile, or leave the centre open and four lines go wild at once. The bot always fills the Loom, so its number says nothing here.',
+  loom:{0:'6c',1:'2m',2:'8k',3:'5k',4:'',5:'3m',6:'1c',7:'7k',8:'6m'},line:[0,4,8],gap:4,fill:'6w',from:'unfinished',to:'Triad',fromV:'',toV:'40 × 5'},
+ {k:'·',id:'now',n:'Keep it as it is',now:true,card:'An unfinished line adds its tiles’ numbers as Chips.',
+  d:'Today\'s rule, for comparison: the two tiles on this line add 6 + 6 Chips and nothing else. Pick this to leave Loose Weave alone.',
+  loom:{0:'6c',1:'2m',2:'8k',3:'5k',4:'',5:'3m',6:'1c',7:'7k',8:'6m'},line:[0,4,8],from:'unfinished',to:'+12 Chips',fromV:'',toV:''},
+];
+const KEY='dttm.weave.picks';
+let ST={};try{ST=JSON.parse(localStorage.getItem(KEY)||'{}')}catch(e){}
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(ST))}catch(e){}};
+const base=BOT.nothing;
+const pct=(v)=>v==null?'–':v+'%';
+document.getElementById('opts').innerHTML=OPTS.map((o)=>{const b=BOT[o.id];return`<article class="opt n ${o.now?'now':''}" data-o="${o.id}">
+ <div class="oh"><b>${o.k}</b><h3>${o.n}</h3>${o.rec?'<span class="rec">my pick</span>':''}${o.now?'<span class="cur">today</span>':''}</div>
+ <div class="card"><small>card text</small>${o.card}</div>
+ <div class="stage" id="st-${o.id}"></div>
+ <p class="od">${o.d}</p>
+ <div class="bot" aria-label="Bot win rate ${pct(b)}, against ${base}% with no trinket"><span>bot</span><span class="bar"><i style="width:${(b??0)*1.6}%"></i><s style="left:${base*1.6}%"></s></span><b>${o.id=='open'?'n/a':pct(b)}</b></div>
+ <div class="ob"><button class="btn" type="button" data-replay="${o.id}">Replay</button><button class="btn" type="button" data-pick="${o.id}" aria-pressed="false">Pick ${o.k=='·'?'this':o.k}</button></div>
+</article>`}).join('');
+document.querySelector('#tbl tbody').innerHTML=BOT.rows.map(([n,v])=>`<tr><td>${n}</td><td class="num">${v}%</td></tr>`).join('');
+document.getElementById('botnote').textContent=BOT.note;
+
+function build(st,o){
+ st.innerHTML=`<div class="cap">${o.n}</div><div class="lw"><div class="loom">${[...Array(9)].map((_,c)=>{const[x,y]=pos(c);return`<div class="cell" style="left:${x}px;top:${y}px"></div>`}).join('')}<svg class="thread" viewBox="0 0 150 168"></svg></div><div class="tag before"></div></div>`;
+ const L=st.querySelector('.loom'),els={};
+ const mk=(c,v,cls='')=>{const e=document.createElement('div');const[col,g]=SUIT[v[1]];e.className='t '+cls;e.style.setProperty('--c',col);e.innerHTML=`<b>${v[0]}</b><i>${g}</i>`;const[x,y]=pos(c);e.style.left=x+'px';e.style.top=y+'px';L.appendChild(e);return e};
+ for(const c in o.loom)if(o.loom[c])els[c]=mk(+c,o.loom[c],o.line.includes(+c)?'':'dim');
+ return{L,els,mk,svg:st.querySelector('svg'),tag:st.querySelector('.tag')};
+}
+const RUNS=new Map();
+async function play(o){
+ const st=document.getElementById('st-'+o.id);const token={};RUNS.set(o.id,token);const live=()=>RUNS.get(o.id)===token;
+ const S=build(st,o);
+ S.tag.className='tag before';S.tag.textContent=o.from+(o.fromV?` · ${o.fromV}`:'');
+ o.line.forEach((c)=>S.els[c]?.classList.add('lit'));
+ await sleep(1100);if(!live())return;
+ // The stitch: a running thread across the line's three cells.
+ const pts=o.line.map((c)=>{const[x,y]=pos(c);return[x+19,y+22]});
+ const d=`M${pts[0][0]-14},${pts[0][1]+(pts[2][1]-pts[0][1])*-0.12} `+pts.map((p,i)=>`${i?'L':''}${p[0]},${p[1]+(i%2?-6:6)}`).join(' ').replace(/^/,'L')+` L${pts[2][0]+14},${pts[2][1]+(pts[2][1]-pts[0][1])*0.12}`;
+ const path=document.createElementNS('http://www.w3.org/2000/svg','path');path.setAttribute('d',d);S.svg.appendChild(path);
+ const len=path.getTotalLength();path.style.strokeDasharray=`${len}`;path.style.strokeDashoffset=`${len}`;
+ await path.animate([{strokeDashoffset:len},{strokeDashoffset:0}],{duration:RM?1:650,easing:'cubic-bezier(.4,0,.2,1)',fill:'forwards'}).finished;
+ path.style.strokeDasharray='5 4';path.style.strokeDashoffset='0';
+ if(!live())return;
+ if(o.gap!=null&&o.fill){const e=S.mk(o.gap,o.fill,'wild lit');if(!RM)e.animate([{transform:'scale(.4)',opacity:0},{transform:'scale(1.1)',opacity:1},{transform:'scale(1)'}],{duration:320})}
+ for(const c of o.line){const e=S.els[c];if(e&&!RM)e.animate([{transform:'translateY(0)'},{transform:'translateY(-5px)'},{transform:'translateY(0)'}],{duration:220,delay:o.line.indexOf(c)*70})}
+ await sleep(260);if(!live())return;
+ S.tag.className='tag';S.tag.textContent=o.to+(o.toV?` · ${o.toV}`:'');
+ if(!RM)S.tag.animate([{transform:'translateX(-50%) rotateX(90deg)'},{transform:'translateX(-50%) rotateX(0)'}],{duration:260,easing:'cubic-bezier(.3,1.4,.5,1)'});
+}
+const seen=new Set();
+const io=new IntersectionObserver((es)=>{for(const e of es)if(e.isIntersecting&&!seen.has(e.target.id)){seen.add(e.target.id);play(OPTS.find((o)=>'st-'+o.id==e.target.id))}},{threshold:.4});
+document.querySelectorAll('.stage').forEach((s)=>io.observe(s));
+function paint(){
+ document.querySelectorAll('[data-pick]').forEach((b)=>{const on=ST.rule==b.dataset.pick;b.setAttribute('aria-pressed',on);b.closest('.opt').classList.toggle('picked',on)});
+ document.querySelectorAll('[data-note]').forEach((t)=>{t.value=ST['n-'+t.dataset.note]||''});
+ document.getElementById('n-all').value=ST['n-all']||'';
+}
+document.addEventListener('click',(e)=>{
+ const r=e.target.closest('[data-replay]');if(r){play(OPTS.find((o)=>o.id==r.dataset.replay));return}
+ const p=e.target.closest('[data-pick]');if(!p)return;
+ ST.rule=ST.rule==p.dataset.pick?undefined:p.dataset.pick;save();paint();
+});
+document.addEventListener('input',(e)=>{const t=e.target;if(t.dataset.note){ST['n-'+t.dataset.note]=t.value;save()}if(t.id=='n-all'){ST['n-all']=t.value;save()}});
+document.getElementById('clear').addEventListener('click',()=>{ST={};save();paint()});
+document.getElementById('copy').addEventListener('click',async()=>{
+ const out=document.getElementById('out');const o=OPTS.find((x)=>x.id==ST.rule);
+ const lines=[`Rule: ${o?`${o.k=='·'?'':o.k+' '}${o.n}`:'no pick'}${ST['n-rule']?` (${ST['n-rule']})`:''}`];
+ if(ST['n-all'])lines.push(`Also: ${ST['n-all']}`);
+ const txt='Loose Weave pick\n'+lines.join('\n');
+ try{await navigator.clipboard.writeText(txt);out.textContent='Copied. Paste it into the chat.'}catch(e){out.textContent='Copy was blocked here: select and copy this instead. '+lines.join(' · ')}
+});
+paint();
+}
+</script>
+</body>
+</html>
