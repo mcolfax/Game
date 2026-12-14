@@ -172,6 +172,23 @@ describe('Daily Moon leaderboard', () => {
     await page.context().close();
   });
 
+  it('posts an abandoned Daily at once, as a loss', async () => {
+    const server = fakeServer();
+    const today = utcToday();
+    const page = await open(server);
+    await page.click('[data-act="daily"]');
+    await page.waitForSelector('.handbar');
+    await page.evaluate(() => { const d = (window as any).__dttm; Object.assign(d.S.run, { night: 1, hour: 1 }); d.render(); });
+    await page.click('[data-act="pause"]');
+    await page.click('.sheet [data-act="menu"]');
+    await page.click('[data-act="setup"]');
+    await page.click('[data-act="abandon-confirm"]');
+    await expect.poll(() => server.calls.filter((c) => c.fn === 'daily_submit').length).toBe(1);
+    expect(server.calls.find((c) => c.fn === 'daily_submit')!.args).toMatchObject({ p_day: today, p_won: false, p_night: 1, p_hour: 1, p_attempts: 1 });
+    expect(server.calls.some((c) => c.fn === 'daily_board')).toBe(false); // sent without opening Records
+    await page.context().close();
+  });
+
   it('can stop posting results', async () => {
     const server = fakeServer();
     const page = await open(server);

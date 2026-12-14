@@ -1555,7 +1555,14 @@ function act(name: string, el: HTMLElement, e: Event) {
       break;
     case 'abandon-confirm': {
       const saved = loadRun();
-      if (saved && saved.phase !== 'victory') { saved.phase = 'gameover'; recordRunEnd(S.profile, saved); }
+      if (saved && saved.phase !== 'victory') {
+        saved.phase = 'gameover';
+        recordRunEnd(S.profile, saved);
+        saveProfile(S.profile);
+        // An abandoned Daily or Endless Week counts as a loss: post it now, as a finished one is.
+        if (saved.daily) void flushDailyResults(S.profile.daily ?? {}).catch(() => []);
+        if (saved.weekly) void flushWeeklyResults(S.profile.weekly ?? {}).catch(() => []);
+      }
       clearRun();
       S.run = null;
       if (S.ui.pendingChallenge) { const id = S.ui.pendingChallenge; S.ui.pendingChallenge = null; S.ui.modal = null; startRun(undefined, undefined, id); break; }
