@@ -250,7 +250,7 @@ describe('new spirits', () => {
     expect(new Set(SPIRITS.map((s) => s.id)).size).toBe(SPIRITS.length);
   });
 
-  it('the Banker raises the interest cap and the Juggler adds hand size', () => {
+  it('the Banker raises the interest cap and the Street Juggler adds hand size', () => {
     const run = playRun();
     const cap = interestCap(run);
     const hs = handSize(run);
