@@ -5,7 +5,7 @@ real build in Chromium (1280×800, 1920×1080, 390×844), or a bot probe. Items 
 at the end so nobody re-proposes them.
 
 Baseline: `tsc` clean, 471 unit tests pass, bundle 277.6/300 KB (script) and 44.0/45 KB (styles) gzipped.
-Do the items in order. Each one is a separate PR. Run `npm test` and `npx tsc --noEmit` before each; `npm run test:e2e`
+Do items 1 to 6 in order; items 7 to 10 (modifiers and statuses) can run alongside them, 7 first. Each one is a separate PR. Run `npm test` and `npx tsc --noEmit` before each; `npm run test:e2e`
 where the item touches the UI.
 
 ---
@@ -134,6 +134,84 @@ of "load saved shuffle bags from localStorage, validate them against the pool, s
 Extract one `src/ui/shuffle-bags.ts` (`loadBags(key, sizeOf)`, `saveBags`) and use it in all five. Behaviour and storage keys stay
 identical, so existing saves keep working. **Done when** `tests/glim-talk.test.ts`, `moon-talk.test.ts`,
 `merchant-talk.test.ts`, `reckoning.test.ts` and `collector-exit.test.ts` pass unchanged. This is hygiene, not a player-facing gain; skip it if time is short.
+
+---
+
+## Item modifiers and statuses (added after a second pass)
+
+What a tile or trinket can carry: an **enhancement** (Gilded, Inked, Ember, Glass, Lucky, Iron, Rooted; one per tile), an
+**Edition** (Gilt, Lacquered, Moonlit, Eclipse; tiles, Spirits and trinkets), a **Wax Seal** (Vermilion, Gold, Jade, Indigo;
+one per tile), and on market trinkets from Debt 3 a **deal** (Bound, Borrowed, Pawned). The effects themselves stack
+correctly: an Eclipse tile with a Vermilion Seal scores three times (`scoring.ts:234`), and an edition adds on top of an
+enhancement. Nothing cancels anything else in the scoring. The problems are in how they **look** and what they are **called**,
+plus one silent loss. Screenshots were taken with tiles and trinkets carrying each combination.
+
+## 7. Eclipse tiles hide their own number and suit (Small, any model; do this first)
+
+**Problem.** `.tile.ed-eclipse::after` (`style.css` ≈ line 891) paints a solid dark disc over the left ~40% of the tile at rest,
+"a dark moon hanging half over the tile". It covers the rank in the top-left corner and most of the suit. On the Loom and in
+the hand an Eclipse tile's number cannot be read, and the number is the one thing every pattern depends on.
+
+**Do.** Keep the purple rim (`box-shadow`) and the Tally sweep (the effect in `tile-fx`/`juice` that carries the disc across
+while scoring), but at rest draw the eclipse as something that leaves the face clear: for example a small eclipsed-moon mark
+in the bottom-right corner (the top-right corner is where Wax Seals sit), or a thin crescent along the right edge. Check Spirit
+Tiles too (`.tile.spirit.ed-eclipse`).
+**Done when.** A screenshot at 1280×800 (deviceScaleFactor 2) of Eclipse tiles in all three suits and ranks 1, 6 and 9, with
+and without a Wax Seal, shows every rank and suit readable, in hand and on the Loom, with Motion set to Full and to Off.
+
+## 8. Trinket deals use the same colours as Editions (Small, any model)
+
+**Problem.** In the rack a deal is a 3 px coloured outline (`style.css` ≈ 3524–3531) and an Edition is a coloured frame (`--ol`).
+They share colours exactly: **Bound is `#e5533a`, the same red as Lacquered**, and **Pawned is `#e8b04a`, the same gold as Gilt**.
+In a screenshot of the rack, a Gilt trinket and a Pawned one look the same, and a Lacquered trinket and a Bound one look the same.
+A Pawned trinket also costs you $1 a round, so mistaking it for a Gilt one matters.
+
+**Do.** Give deals their own shape, not just a colour, so they also read for colour-blind players: a small corner badge on the
+rack slot and the market card (a padlock for Bound, a pawn ticket for Pawned; Borrowed already has its count badge, keep it and
+give it the same corner), and change the outline colours to ones no Edition or rarity uses. Keep `STICKER_INFO` text as it is.
+**Done when.** A rack screenshot with Gilt, Lacquered, Moonlit and Eclipse trinkets next to Bound, Borrowed and Pawned ones (and
+one with both an Edition and a deal) shows every one distinguishable, also under Settings › colour-vision modes;
+`tests/colorblind.test.ts` and `npm run test:e2e` pass.
+
+## 9. Modifier names and colours that blur together (Small once named; the owner picks the words)
+
+**Problem.**
+- **Gilded** (enhancement: +$1), **Gilt** (Edition: +40 Chips) and the **Gold Seal** (+$2) are three gold-coloured modifiers,
+  two with near-identical names and different effects; on one tile with all three you cannot tell which layers it has.
+  The Gilded Frame trinket (which is about Editions) and the Gilded Lens Charter add to the pile.
+- **Ember** (enhancement: +4 Mult) and **Lacquered** (Edition: +8 Mult) are both red and look alike on a tile.
+- **Eclipse** is an Edition, a final Collector and a Satchel.
+- **"Sealed"** means a cell the Collector has closed (the Tax Man, the Warden, the Eclipse) and also a tile with a Wax Seal
+  ("Sealed tiles give +5 Mult" on the Wax Seal trinket).
+
+**Owner decision first:** new words. Suggested: Gilt Edition → "Silvered" (and silver, not gold, on the tile), Eclipse Edition →
+"Umbral", closed cells → "barred" in Collector text (`bosses.ts`, `views-game.ts` `bossNow`, `BOSS_TIPS`).
+**Then (any model).** Change display names and descriptions only, never ids or CSS class names; recolour the renamed Edition;
+extend `tests/names.test.ts` (from item 1) to cover Edition, enhancement and seal names too.
+**Done when.** No two modifier names share a word stem in the gold family, each layer on a tile has a different colour, and the
+names test passes.
+
+## 10. Fortunes overwrite or waste themselves without saying so (Small, any model)
+
+**Problem.** Enhancement Fortunes set `t.enh` on every chosen tile (`fortunes.ts:36`) and seal Fortunes set `t.seal`
+(`fortunes.ts:48`), whatever was there. The Use button only ever says "Use" (`checkFortune`, `run.ts:1179`). So using Ink on a
+Rooted or Lucky tile silently swaps it out, stamping a Gold Seal over a Vermilion one silently replaces it, and using a
+Fortune on a tile that already has that exact enhancement, seal or suit (dyes, `fortunes.ts:42`) spends it for nothing.
+
+**Do.** In `checkFortune`, for targeted Fortunes, look at the selected tiles: if every target already has the result, return
+`{ ok: false, label: 'Already Inked' }` (or "Already a Moon", "Already sealed Gold"); if some target would lose a different
+enhancement or seal, keep `ok: true` but label the button "Replace Glass" / "Replace seal". Add unit tests next to `tests/v05.test.ts`.
+**Done when.** The tests cover a no-op target (blocked), a replacing target (labelled), and a fresh target ("Use").
+
+## Checked and dropped in this pass
+
+- **Effects cancelling each other:** none found. Layers add (an Eclipse edition and a Vermilion Seal both retrigger, for three
+  scores), one enhancement per tile means Iron and Rooted never meet, and the tile tooltip lists the enhancement, Edition and
+  seal separately with their names.
+- **The Edition layer echoing the enhancements** (Gilt ≈ Inked, Lacquered ≈ Ember, Moonlit ≈ Glass without the risk): a
+  deliberate rarer, stronger tier, as in Balatro. Once item 9 separates their names and colours this is fine.
+- **Two meanings of "sticker" in the code** (deals and win stickers): players only see "Bound / Borrowed / Pawned" and
+  "win stickers", so it is a code-naming quirk, not a player problem.
 
 ---
 
