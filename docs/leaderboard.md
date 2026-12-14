@@ -37,7 +37,7 @@ diagnostics. Schema and functions: [`docs/leaderboard.sql`](leaderboard.sql) (mi
   and the server's clock. Player ids are never returned.
 - **Players:** each install makes a random id (`localStorage` `dttm.player`) and a name such as "Gilded Moth". Players
   can change the name (24 characters) or stop posting (Records › Leaderboards). Two devices are two players.
-- **Sending:** a result is sent when a Daily ends. One that could not be sent (offline) is sent on the next launch or
+- **Sending:** a result is sent when a Daily ends, won or lost, or is abandoned (it counts as a loss where it stopped). One that could not be sent (offline) is sent on the next launch or
   the next time the board is opened, while its day is still open. `localStorage` `dttm.dailySent` remembers what the
   server already has.
 
