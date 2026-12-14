@@ -281,9 +281,9 @@ const BASE_COLLECTOR_LINES: Record<string, string[]> = {
     `The Spider! Only the lines through the center will score. She is very good at webs. I am very good at walking into them.`,
     `Four lines count tonight, and every one goes through the middle. If you must buy something, buy something that loves the center.`,
   ],
-  tide: [
-    `The Tide takes a tile from your hand and washes the rest away after each Tally. A restless soul. I tried to hold it back with a bucket once. It won.`,
-    `Your hand will not stay put. Hold nothing dear. I do not. It is how I survived the crash.`,
+  carousel: [
+    `The Carousel! When you Tally, every tile on the edge rides one step clockwise before it counts. I rode a carousel once. I got off two hours later in a different town.`,
+    `Round and round, and only the middle stays put. Place each tile one step back from where you want it. Like parking, but with more organ music.`,
   ],
   ferryman: [
     `The Ferryman takes your best tile as his fare, every Tally. A shocking fee. I took his boat once. I did not have the fare. I do not talk about the rest.`,

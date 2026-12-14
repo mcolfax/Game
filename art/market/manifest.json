@@ -1233,6 +1233,12 @@
   },
   {
    "kind": "collector",
+   "id": "carousel",
+   "name": "The Carousel",
+   "subject": "a sinister little carousel with a striped dark red and gold canopy topped by a crescent moon, three painted horses with grinning skull faces frozen mid-gallop on brass poles, no people"
+  },
+  {
+   "kind": "collector",
    "id": "ferryman",
    "name": "The Ferryman",
    "subject": "a hooded ferryman's lantern on a pole"
@@ -1982,6 +1988,24 @@
    "id": "tea_house",
    "name": "Tea House",
    "subject": "a cosy little teahouse with a curved roof and red lanterns, a big steaming teapot on its sign, steam curling out the door"
+  },
+  {
+   "kind": "trinket",
+   "id": "skipping_stone",
+   "name": "Skipping Stone",
+   "subject": "a smooth flat grey skipping stone bouncing across dark moonlit water, leaving three rings of ripples spaced apart with a gap between them, no people, no hands"
+  },
+  {
+   "kind": "trinket",
+   "id": "muddy_water",
+   "name": "Muddy Water",
+   "subject": "a small clay bowl of swirling muddy water where a silver crescent moon charm and a red knot charm blur together into one murky swirl, no people, no hands"
+  },
+  {
+   "kind": "trinket",
+   "id": "loose_weave",
+   "name": "Loose Weave",
+   "subject": "a small square of loosely woven gold and indigo cloth with a few threads left unfinished and dangling, still tied to a little wooden shuttle, no people, no hands"
   }
  ],
  "model": "recraftv4",
