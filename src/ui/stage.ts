@@ -34,7 +34,7 @@ const screenKind = (): string => {
   // without leaving every later receipt small.
   const pay = document.querySelector<HTMLElement>(PAYOUT);
   if (pay) return `payout:${pay.dataset.key ?? ''}`;
-  const el = document.querySelector('#app > .screen');
+  const el = document.querySelector('#app .screen');
   return el ? (['play', 'shop', 'title', 'end', 'menu-screen'].find((k) => el.classList.contains(k)) ?? 'other') : 'none';
 };
 const SHRINK_STEP = 0.03;
@@ -212,4 +212,11 @@ export function initStage(app: HTMLElement, onChange: () => void = () => undefin
 export function refitStage(): void {
   const app = document.getElementById('app');
   if (app) fitStage(app);
+}
+
+/** Fonts and art arriving after the first fit can make a screen taller: measure again once they are in. */
+if (typeof document !== 'undefined') {
+  const again = () => { fitText(); };
+  void document.fonts?.ready.then(again);
+  window.addEventListener('load', () => { again(); setTimeout(again, 800); setTimeout(again, 2500); });
 }

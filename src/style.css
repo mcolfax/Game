@@ -123,10 +123,10 @@ html.staged .dawn-wrap { container-type: size; height: 100%; }
   gap: 18px 56px; text-align: left; padding: 28px 24px; min-height: 100vh; min-height: 100dvh;
 }
 html.staged .screen.dawn {
-  --row: clamp(38px, 100cqh / 17, 56px);
+  --row: clamp(38px, 100cqh / 18, 56px);
   --moon: clamp(64px, 12.5cqh, 112px); --bub: var(--moon);
   --h1: clamp(2rem, 7.4cqh, 4.2rem);
-  min-height: 0; height: 100%; padding-block: clamp(10px, 3cqh, 28px); gap: clamp(8px, 2cqh, 18px) 56px;
+  min-height: 0; height: 100%; padding-block: clamp(6px, 3cqh, 28px); gap: clamp(6px, 1.5cqh, 18px) 56px;
 }
 .screen.dawn.has-run { grid-template-columns: minmax(0, 540px) minmax(0, 270px); }
 .dawn-main { min-width: 0; }
@@ -213,7 +213,7 @@ html.staged .screen.dawn {
   .dawn-status dd { text-align: left; }
 }
 /* Short stages (a wide window with little height): drop the long keyboard hint. */
-@container dawn (max-height: 780px) { .dawn-foot .fine .kbd-only { display: none; } .dawn-status { padding: 12px 14px; } .dawn-status dl { gap: 6px; } .dawn-nights { margin-bottom: 8px; } .dawn-bubble p { font-size: .98rem; } }
+@container dawn (max-height: 940px) { .dawn-foot .fine .kbd-only { display: none; } .dawn-status { padding: 12px 14px; } .dawn-status dl { gap: 6px; } .dawn-nights { margin-bottom: 8px; } .dawn-bubble p { font-size: .98rem; } }
 @media (prefers-reduced-motion: reduce) { .dawn-bubble, .dawn-list::after { transition: none; } }
 
 
