@@ -886,11 +886,13 @@ html.staged .sheet.help { width: min(920px, 92%); }
   background-image: linear-gradient(125deg, rgba(120, 180, 255, 0.5), rgba(190, 140, 255, 0.45), rgba(120, 240, 230, 0.4), rgba(120, 180, 255, 0.5)),
     radial-gradient(circle at 24% 20%, #fff 0 1.5px, transparent 2.5px), radial-gradient(circle at 72% 70%, #cfe3ff 0 1.5px, transparent 2.5px);
 }
-/* Eclipse: a dark moon with a glowing rim hangs half over the tile (the Tally effect carries it all the way across). */
+/* Eclipse: at rest a small eclipsed moon (dark disc, glowing corona) sits in the bottom-right corner, so the number and suit
+   stay clear (Wax Seals take the top right). The Tally effect (eclipseFx in juice.ts) still sweeps a full moon across. */
 .tile.ed-eclipse { filter: none; box-shadow: 0 0 0 2px #b38cff, 0 0 14px #8a5cff99; }
 .tile.ed-eclipse::after {
-  content: ''; position: absolute; inset: 0; pointer-events: none;
-  background: radial-gradient(circle at 4% 50%, #05020c 0 40%, rgba(255, 226, 150, 0.95) 44%, rgba(190, 140, 255, 0.5) 54%, transparent 64%);
+  content: ''; position: absolute; right: calc(var(--u, 3px) * 1); bottom: calc(var(--u, 3px) * 1);
+  width: calc(var(--u, 3px) * 8); height: calc(var(--u, 3px) * 8); pointer-events: none; border-radius: 50%;
+  background: radial-gradient(circle, #05020c 0 46%, rgba(255, 226, 150, 0.95) 52%, rgba(190, 140, 255, 0.55) 70%, transparent 100%);
 }
 /* Glass: a frosted, see-through icy pane with the face still readable, two specular streaks and a slow shimmer. */
 .tile.enh-glass { opacity: 0.88; filter: drop-shadow(0 0 var(--u) #9fdcff99); }
