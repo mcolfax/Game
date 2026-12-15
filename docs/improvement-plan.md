@@ -10,6 +10,10 @@ Spirit's Due, Trade Up and the Toss; item 9 took Silvered, Umbral and "barred". 
 don't hurry a Tally, the hint says Tap on touch screens, the eclipse mark has a gold ring, the Pawned badge is a pink
 three-ball sign, and Lacquered keeps its red at the rim so the face reads.
 
+**Item 12 is done** (branch `claude/plan-12-hosted-load`, commit `178b600`; not yet released): the hosted page shows its
+loading screen at 0.7 s / 2.9 s (9 / 1.6 Mbps) and reaches the menu at 5.8 s / 22.8 s, from 10.8 s / 35.9 s; the single file is
+4.08 MB (2.61 MB gzipped), from 6.11 MB. The owner still has to listen to the 64 kbps track (a 96 kbps copy was made to compare).
+
 Baseline: `tsc` clean, 471 unit tests pass, bundle 277.6/300 KB (script) and 44.0/45 KB (styles) gzipped.
 Do items 1 to 6 in order; items 7 to 10 (modifiers and statuses) can run alongside them, 7 first. Each one is a separate PR. Run `npm test` and `npx tsc --noEmit` before each; `npm run test:e2e`
 where the item touches the UI.
@@ -301,6 +305,8 @@ respected (unit test on the settings load).
 4. Add `scripts/hosted-load-probe.mjs`: serve the built single file and report time to first paint and time to the menu
    under 9 Mbps and 1.6 Mbps with a 4× CPU slowdown (Chrome DevTools Protocol `Network.emulateNetworkConditions` and
    `Emulation.setCPUThrottlingRate`). Record before/after numbers in the commit message.
+
+**Done (see the status note at the top).** `scripts/hosted-load-probe.mjs` is the probe; the web boot hold is 1.2 s (the app keeps 4 s).
 
 **Done when.** The loading screen shows within ~1 s of the first bytes on the throttled profile; the single file is under
 4.2 MB (64 kbps) and the probe's time to menu drops by at least a third on both links; the desktop build is unchanged.
