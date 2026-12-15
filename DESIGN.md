@@ -1180,7 +1180,8 @@ Balance is tested with a bot that plays complete runs: `npm run balance`, about 
 **Known limits**
 - The tithe almost never ends a bot run, because the bot always saves for it. Human players who overspend will feel it more.
 - The bot ignores The Fog (it can see hidden suits), so that Collector is harder for humans than the report shows.
-- Legendary spirits appear rarely and cost more than the bot keeps on hand, so there is little data on them yet.
+- Legendary spirits appear rarely (Night 3 on, 4 in 101 Spirit offers), so there is little data on them yet.
+- Legendary Spirit Tiles now cost $8 and $9 (were $10 and $12): the bot could afford only 9% of legendary offers while keeping its tithe reserve (none bought in 200 Debt 1 runs); at $8/$9 it is 21%, with Debt 1 and Debt 3 win rates unchanged at 36% and 11%. Probe: `scripts/legendary-probe.ts`.
 
 ## Roadmap to Steam
 1. **Feel pass** (first version done in v0.4):

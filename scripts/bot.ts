@@ -240,8 +240,12 @@ function openedPack(run: RunState, favPatterns: PatternId[], rec: RunRecord) {
   closePack(run);
 }
 
+/** Optional observer for probes: called with the run as the bot walks into each shop, and the reserve it will keep. */
+export const shopHook: { fn?: (run: RunState, reserve: number) => void } = {};
+
 function shop(run: RunState, r: Rng, favPatterns: PatternId[], rec: RunRecord) {
   useFortunes(run);
+  shopHook.fn?.(run, reserve(run));
   for (const it of run.shop) {
     if (it.kind === 'spirit') rec.offered.push('s:' + it.tile!.spirit!.id);
     if (it.kind === 'trinket') rec.offered.push('t:' + it.trinketId);
