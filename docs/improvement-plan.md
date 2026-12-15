@@ -241,3 +241,101 @@ enhancement or seal, keep `ok: true` but label the button "Replace Glass" / "Rep
   show up with clear frames in the market; I found no overlap I could defend as a cut.
 - **Playtest data.** The hosted build's database holds one player's heartbeat and no runs, so there is no real-player evidence
   to lean on yet; the balance claims above are bot-based.
+
+---
+
+# Second audit (v0.19.0, 2026-12-15)
+
+Same scope and bar as the first: play feel, clarity, overlap, code, each item checked in a real build (desktop
+1280×800, a phone held sideways at 844×390 and 740×360, a phone held upright at 390×844) or measured. Items 1–10 are not
+re-proposed. Do 11 first; 12 and 13 can run alongside it. Each is a separate branch.
+
+## 11. On a phone held sideways the text is too small to read (Medium; the owner confirms the default first)
+
+**Evidence.** A phone held upright is asked to turn sideways ("plays best held landscape"). Sideways, the game draws its
+compact 1024×640 stage and shrinks it to fit: 0.61× on an 844×390 iPhone, 0.56× on a 740×360 Android. Measured on screen
+(font size × stage scale): the Collector's rule 7.2 px, "Hand 5/5 · pick a tile…" 8.1 px, the round's debt 7.3 px, cell
+keys 6.7 px; in the market the card labels are 5.7–6.2 px and Wilbur's line 6.4 px (Android: down to 5.2 px). Apple's
+floor for legible text is 11 pt. The upright layout already exists (Settings → Upright play, or "Play upright instead" on
+the turn card) and measures 10–13 px on the same screens, with hand tiles about 60 px wide. On desktop nothing changes
+(10–17 px).
+
+**Owner decision.** Make upright the default on phones (recommended), or keep landscape as the default and accept the
+small text. Turning the phone sideways keeps working either way: the stage is used whenever the window is wider than tall.
+
+**Do (if upright is chosen).**
+1. `src/ui/store.ts`: on a phone (`isPhone()` from `stage.ts`) with no saved `portrait` setting, start with `portrait: true`.
+   A saved choice always wins, so nobody who picked landscape is switched.
+2. `src/ui/stage.ts`: the Android first-tap fullscreen + landscape lock runs only when `portrait` is false (it already checks
+   this; confirm). Reword the turn card for players who turned upright play off: "Held sideways, the game is scaled down to
+   fit; upright is easier to read." Keep the "Play upright instead" button.
+3. Screenshots at 390×844 and 360×780 (`isMobile`, `hasTouch`) of the main menu, setup, play, a Tally, the payout, the
+   market, a pack, Glim's offer, a Collector round, the Reckoning and the game-over screen. Fix any screen that clips or
+   scrolls where it must not; list any you could not reach.
+
+**Done when.** A fresh phone profile opens upright with no turn card; every screen in step 3 is screenshotted and readable
+(no text under 9 px measured as above); `tests/e2e/viewports.e2e.ts` and `touch.e2e.ts` pass; a saved landscape choice is
+respected (unit test on the settings load).
+
+## 12. The hosted page is blank for ~10 s on a phone, then waits on the music (Small–medium, any model)
+
+**Evidence.** `npm run hosted` writes one self-contained HTML file (`scripts/single-file.mjs`). Measured on a phone profile
+(844×390, 4× CPU slowdown):
+- **No loading screen.** The single file writes its own `<body><div id="app">` and drops `index.html`'s `#boot` loading
+  screen, so the page is an empty dark gradient until the whole file has arrived and the module script runs: ~10 s on fast
+  4G (9 Mbps), ~36 s on slow 4G (1.6 Mbps).
+- **The music is three quarters of the page.** The file is 6.1 MB (4.15 MB gzipped); without the music it is 2.0 MB
+  (1.05 MB gzipped), which reaches the menu in 6.5 s / 14.8 s on the same links. The track is a 3:12 loop at 128 kbps
+  stereo (3.08 MB); at 96 kbps it is 2.31 MB, at 64 kbps 1.54 MB. `boot.ts` also holds the menu until the music has
+  decoded (up to 25 s).
+
+**Do.**
+1. `scripts/single-file.mjs`: carry `index.html`'s `#boot` block (its inline `<style>` and markup) into the single file's
+   `<head>`/`<body>`, inlining the boot logo as a data URI if it is small, else showing the title as text. Until `boot.ts`
+   takes the bar over, animate it as an indeterminate bar in CSS, so the page shows life during the download.
+2. Music for the hosted build only: encode the track at 64 kbps (`ffmpeg -i smoky-shuffle.mp3 -b:a 64k`), commit it as
+   `src/assets/audio/smoky-shuffle-64k.mp3`, and have `single-file.mjs` inline that copy instead of the full one. The desktop
+   app keeps the 128 kbps file. **The owner listens to both** before this ships; if 64 kbps sounds wrong, try 96 kbps.
+3. On the web (not inside the desktop app), let `boot.ts` show the menu without waiting for the music to decode; start the
+   music when it is ready. The desktop app keeps waiting for it (it exists there to avoid an audio-engine stall).
+4. Add `scripts/hosted-load-probe.mjs`: serve the built single file and report time to first paint and time to the menu
+   under 9 Mbps and 1.6 Mbps with a 4× CPU slowdown (Chrome DevTools Protocol `Network.emulateNetworkConditions` and
+   `Emulation.setCPUThrottlingRate`). Record before/after numbers in the commit message.
+
+**Done when.** The loading screen shows within ~1 s of the first bytes on the throttled profile; the single file is under
+4.2 MB (64 kbps) and the probe's time to menu drops by at least a third on both links; the desktop build is unchanged.
+
+## 13. Toasts stack over the controls you need (Small, any model)
+
+**Evidence.** Tips (8 s), achievements and unlocks all appear bottom-left (`#toast-root` in `style.css`, up to three at once).
+In a normal first run they cover Burn after the first Tally (an achievement and the "speed up" tip together). At the start
+of a Night, an achievement, an unlock and a tip stack three high over Tallies, Burns, the Purse, the Tithe and the
+Fortunes. They are on top (`z-index: 250`), so a tap on Burn underneath hits the toast. On the game-over screen they cover
+the Statement of Account and "Run details", and a queued tip that no longer applies ("A Collector round: one rule is bent…")
+shows there. Meanwhile the play screen's right column is empty below the Tonight card on every round.
+(The first audit dropped "tips over Burn" as minor; the stacking and the stale tips are new evidence.)
+
+**Do.**
+1. Play screen: anchor `#toast-root` in the right column's empty space (below the Tonight card, above the hand bar). Other
+   staged screens: top right, under the icon bar. Phones keep their current top placement.
+2. At most two toasts at once on the staged layout (`maxToasts` in `main.ts`); the rest queue.
+3. Give each hint the screen it belongs to (`play`, `shop`, `pack`…) when it is queued in `hint()`, and drop it from the
+   queue if that screen has gone by the time its turn comes.
+
+**Done when.** Screenshots at 1280×800 and 1920×1080 of the first Tally, the start of Night 2 (achievement + unlock + tip)
+and the game-over screen show no toast over a control or the statement; a unit or e2e check covers the stale-hint drop;
+`flicker`, `steady` and `viewports` e2e pass.
+
+## Checked and dropped in the second audit
+
+- **Performance on a slow device.** With a 4× CPU slowdown a full Tally runs at a median 16.7 ms a frame (60 fps) with one
+  frame over 50 ms in 385; idle play holds 60 fps with three slow frames in 120.
+- **Dead code.** No unused source files; the unused exports knip reports are test hooks and constants exported for tests.
+- **Browser-test time (17–19 min in CI).** Each of the 17 test builds takes 2.7 s; the time is the tests playing real
+  animations. It slows development, not players.
+- **Balance curve.** Runs end mostly on Nights 6–8 (Debt 1: 0 deaths on Night 1, 1 on Night 2); the bot's 1% at Debt 6 and 0%
+  at Debt 8 says more about the bot than the game. No change without real-player data.
+- **"Begin Night 1" in the market after Dusk.** A false alarm from a shortcut in my script; through the real payout the
+  button reads "Into Midnight" (`views-game.ts` `nextLabel`).
+- **Small secondary labels on desktop** ("Trinket · common", 9.5–10 px at 1280×800). Secondary text under a large name and
+  art; readable at desktop distance.
