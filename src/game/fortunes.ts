@@ -18,6 +18,8 @@ export interface FortuneDef {
   desc: string;
   /** Tile targets: how many tiles must be selected. Omit for fortunes with no target. */
   target?: { min: number; max: number };
+  /** What a targeted Brush, Dye or Stamp leaves on each tile (lets the Use button say it would do nothing or replace something). */
+  makes?: { enh: Enh } | { suit: RealSuit } | { seal: Seal };
   /** Only usable while an hour is being played (e.g. +1 Tally). */
   playOnly?: boolean;
   /** Why it cannot be used right now (the button's label), or false when it can. */
@@ -52,22 +54,22 @@ const stamp = (seal: Seal) => (_run: RunState, tiles: Tile[]) => {
 
 export const FORTUNES: FortuneDef[] = [
   // ---- Brushes: enhancements
-  { id: 'ink_brush', name: 'Ink Brush', glyph: '✒', group: 'Brush', desc: 'Up to 2 selected tiles become Inked (+20 Chips).', target: { min: 1, max: 2 }, use: enhance('inked', 'Inked') },
-  { id: 'ember_coal', name: 'Ember Coal', glyph: '♨', group: 'Brush', desc: 'Up to 2 selected tiles become Ember (+4 Mult).', target: { min: 1, max: 2 }, use: enhance('ember', 'Ember') },
-  { id: 'glass_bead', name: 'Glass Bead', glyph: '◇', group: 'Brush', desc: '1 selected tile becomes Glass (×1.5 Mult, may shatter).', target: { min: 1, max: 1 }, use: enhance('glass', 'Glass') },
-  { id: 'dice_brush', name: 'Dice Brush', glyph: '⚂', group: 'Brush', desc: 'Up to 2 selected tiles become Lucky (1 in 5 for +20 Mult, 1 in 15 for $8).', target: { min: 1, max: 2 }, use: enhance('lucky', 'Lucky') },
-  { id: 'iron_filings', name: 'Iron Filings', glyph: '⛓', group: 'Brush', desc: 'Up to 2 selected tiles become Iron (×1.5 Mult while held in hand at the Tally).', target: { min: 1, max: 2 }, use: enhance('iron', 'Iron') },
-  { id: 'root_water', name: 'Root Water', glyph: '⚘', group: 'Brush', desc: 'Up to 2 selected tiles become Rooted (stay on the Loom after a Tally, +10 Chips more each Tally they stay).', target: { min: 1, max: 2 }, use: enhance('rooted', 'Rooted') },
-  { id: 'gold_leaf', name: 'Gold Leaf', glyph: '❂', group: 'Brush', desc: 'Up to 2 selected tiles become Gilded (+$1 when scored).', target: { min: 1, max: 2 }, use: enhance('gilded', 'Gilded') },
+  { id: 'ink_brush', name: 'Ink Brush', glyph: '✒', group: 'Brush', desc: 'Up to 2 selected tiles become Inked (+20 Chips).', target: { min: 1, max: 2 }, makes: { enh: 'inked' }, use: enhance('inked', 'Inked') },
+  { id: 'ember_coal', name: 'Ember Coal', glyph: '♨', group: 'Brush', desc: 'Up to 2 selected tiles become Ember (+4 Mult).', target: { min: 1, max: 2 }, makes: { enh: 'ember' }, use: enhance('ember', 'Ember') },
+  { id: 'glass_bead', name: 'Glass Bead', glyph: '◇', group: 'Brush', desc: '1 selected tile becomes Glass (×1.5 Mult, may shatter).', target: { min: 1, max: 1 }, makes: { enh: 'glass' }, use: enhance('glass', 'Glass') },
+  { id: 'dice_brush', name: 'Dice Brush', glyph: '⚂', group: 'Brush', desc: 'Up to 2 selected tiles become Lucky (1 in 5 for +20 Mult, 1 in 15 for $8).', target: { min: 1, max: 2 }, makes: { enh: 'lucky' }, use: enhance('lucky', 'Lucky') },
+  { id: 'iron_filings', name: 'Iron Filings', glyph: '⛓', group: 'Brush', desc: 'Up to 2 selected tiles become Iron (×1.5 Mult while held in hand at the Tally).', target: { min: 1, max: 2 }, makes: { enh: 'iron' }, use: enhance('iron', 'Iron') },
+  { id: 'root_water', name: 'Root Water', glyph: '⚘', group: 'Brush', desc: 'Up to 2 selected tiles become Rooted (stay on the Loom after a Tally, +10 Chips more each Tally they stay).', target: { min: 1, max: 2 }, makes: { enh: 'rooted' }, use: enhance('rooted', 'Rooted') },
+  { id: 'gold_leaf', name: 'Gold Leaf', glyph: '❂', group: 'Brush', desc: 'Up to 2 selected tiles become Gilded (+$1 when scored).', target: { min: 1, max: 2 }, makes: { enh: 'gilded' }, use: enhance('gilded', 'Gilded') },
   // ---- Dyes: change suits
-  { id: 'moon_dye', name: 'Moon Dye', glyph: '☾', group: 'Dye', desc: 'Up to 3 selected tiles become Moons.', target: { min: 1, max: 3 }, use: dye('moon', 'Moons') },
-  { id: 'coin_dye', name: 'Coin Dye', glyph: '◎', group: 'Dye', desc: 'Up to 3 selected tiles become Coins.', target: { min: 1, max: 3 }, use: dye('coin', 'Coins') },
-  { id: 'knot_dye', name: 'Knot Dye', glyph: '∞', group: 'Dye', desc: 'Up to 3 selected tiles become Knots.', target: { min: 1, max: 3 }, use: dye('knot', 'Knots') },
+  { id: 'moon_dye', name: 'Moon Dye', glyph: '☾', group: 'Dye', desc: 'Up to 3 selected tiles become Moons.', target: { min: 1, max: 3 }, makes: { suit: 'moon' }, use: dye('moon', 'Moons') },
+  { id: 'coin_dye', name: 'Coin Dye', glyph: '◎', group: 'Dye', desc: 'Up to 3 selected tiles become Coins.', target: { min: 1, max: 3 }, makes: { suit: 'coin' }, use: dye('coin', 'Coins') },
+  { id: 'knot_dye', name: 'Knot Dye', glyph: '∞', group: 'Dye', desc: 'Up to 3 selected tiles become Knots.', target: { min: 1, max: 3 }, makes: { suit: 'knot' }, use: dye('knot', 'Knots') },
   // ---- Stamps: seals
-  { id: 'vermilion_stamp', name: 'Vermilion Stamp', glyph: '✿', group: 'Stamp', desc: 'Stamp a Vermilion Seal on 1 tile: it scores one extra time.', target: { min: 1, max: 1 }, use: stamp('vermilion') },
-  { id: 'gold_stamp', name: 'Gold Stamp', glyph: '✪', group: 'Stamp', desc: 'Stamp a Gold Seal on 1 tile: +$2 when it scores.', target: { min: 1, max: 1 }, use: stamp('gold') },
-  { id: 'jade_stamp', name: 'Jade Stamp', glyph: '❀', group: 'Stamp', desc: 'Stamp a Jade Seal on 1 tile: burning it creates a Fortune.', target: { min: 1, max: 1 }, use: stamp('jade') },
-  { id: 'indigo_stamp', name: 'Indigo Stamp', glyph: '✦', group: 'Stamp', desc: 'Stamp an Indigo Seal on 1 tile: +1 hand size when placed.', target: { min: 1, max: 1 }, use: stamp('indigo') },
+  { id: 'vermilion_stamp', name: 'Vermilion Stamp', glyph: '✿', group: 'Stamp', desc: 'Stamp a Vermilion Seal on 1 tile: it scores one extra time.', target: { min: 1, max: 1 }, makes: { seal: 'vermilion' }, use: stamp('vermilion') },
+  { id: 'gold_stamp', name: 'Gold Stamp', glyph: '✪', group: 'Stamp', desc: 'Stamp a Gold Seal on 1 tile: +$2 when it scores.', target: { min: 1, max: 1 }, makes: { seal: 'gold' }, use: stamp('gold') },
+  { id: 'jade_stamp', name: 'Jade Stamp', glyph: '❀', group: 'Stamp', desc: 'Stamp a Jade Seal on 1 tile: burning it creates a Fortune.', target: { min: 1, max: 1 }, makes: { seal: 'jade' }, use: stamp('jade') },
+  { id: 'indigo_stamp', name: 'Indigo Stamp', glyph: '✦', group: 'Stamp', desc: 'Stamp an Indigo Seal on 1 tile: +1 hand size when placed.', target: { min: 1, max: 1 }, makes: { seal: 'indigo' }, use: stamp('indigo') },
   // ---- Crafts: reshape tiles
   {
     id: 'chisel', name: 'Chisel', glyph: '⚒', group: 'Craft', desc: 'Up to 2 selected tiles get +1 to their number (up to 9).', target: { min: 1, max: 2 },

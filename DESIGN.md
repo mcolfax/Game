@@ -708,7 +708,7 @@ Economy, Transform, Wild, Scaling and Hand.
 **Roster (the original 32; the game now has 80, see below):** 32 spirits in four rarities (10 common, 12 uncommon, 6 rare, 4 legendary).
 - **Common:** simple flat bonuses, plus a first taste of each trigger. Includes Lantern Boy, Tea Auntie, Paper Crane (held) and Night Porter (on place).
 - **Uncommon:** position play and bag-shaping.
-  - Position play: Bell Ringer (its row scores again), Acrobat (center ×1.5), Gatekeeper (corners), Fortune Teller (diagonals).
+  - Position play: Bell Ringer (its row scores again), Acrobat (center ×1.5), Gate Sweeper (corners), Fortune Teller (diagonals).
   - Bag-shaping: The Dyer and The Engraver, which permanently transform neighboring tiles.
   - Wild: Twin Sisters (a 2 that is both a Coin and a Moon).
   - Scaling: Ox-Cart Driver, which gains Mult every time it scores.
@@ -717,7 +717,7 @@ Economy, Transform, Wild, Scaling and Hand.
   - The Moon's Clerk: ×Mult for each *different* pattern scored.
   - Paper Tiger: neighboring tiles score again.
   - Weeping Willow: ×1.5 while held.
-  - Star Chart: can level up patterns as you play.
+  - Star Reader: can level up patterns as you play.
   - Hollow Mask: a wild tile that also adds Chips.
 - **Legendary:** game-warping effects.
   - The Old Moon: ×1.1 for every line.
@@ -810,7 +810,7 @@ Big packs cost $2 more.
 | Rarity | Spirits |
 |---|---|
 | Common | Herbalist (Mult per Fortune held), Seal Carver (stamps neighbors), Dumpling Seller (Mult next to seals), Street Sweeper (grows on Burns), Fortune Cricket (makes Fortunes while held) |
-| Uncommon | Oracle (grows per Fortune used), Calligrapher (Inked tiles score more), Banker (+interest cap), Juggler (+hand size), Firework Maker (×Mult on 4+ lines), Tailor (enhances neighbors) |
+| Uncommon | Oracle (grows per Fortune used), Calligrapher (Inked tiles score more), Banker (+interest cap), Street Juggler (+hand size), Firework Maker (×Mult on 4+ lines), Tailor (enhances neighbors) |
 | Rare | Mountain Monk (sealed tiles retrigger), Fox of Many Tails (Fortunes come back), Ghost Gambler (1 in 3 for big ×Mult) |
 | Legendary | Jade Emperor (sealed tiles give ×Mult), Nine-Tailed Fox (×Mult grows with every Fortune used this run) |
 
@@ -832,15 +832,15 @@ Each tier-1 Charter has a tier-2 follow-up, which can only be offered after the 
 | Tier 1 | Tier 2 |
 |---|---|
 | Deep Pocket: +1 hand size | Bottomless Pocket: +1 more |
-| Kindling: +1 Burn every round | Bonfire: +1 more |
-| Night Owl: +1 Tally every round | Insomniac: +1 more |
+| Tinderbox: +1 Burn every round | Bonfire: +1 more |
+| Long Night: +1 Tally every round | Insomniac: +1 more |
 | Savings Jar: interest cap +$5 | Moneylender's Seal: +$5 more |
 | Haggler: rerolls $1 cheaper (min $1) | Silver Tongue: first reroll in every market is free |
 | Lantern Row: +1 Spirit stall | Night Bazaar: +1 trinket stall |
 | Spirit Shelf: +1 Spirit slot | Grand Shelf: +1 more Spirit slot |
-| Star Chart: +1 Constellation stall | Observatory: Constellations and Star Pack picks give 2 levels |
+| Star Almanac: +1 Constellation stall | Observatory: Constellations and Star Pack picks give 2 levels |
 | Peddler's Pass: packs $1 cheaper | Wholesaler: +1 pack stall |
-| Gilded Lens: Editions 2× as likely | Prism: 2× again |
+| Gilded Lens: Editions 2× as likely | Prismatic Glass: 2× again |
 | Fortune Tent: +1 Fortune slot | Crystal Ball: a free Fortune at the start of every Night |
 | Clemency: tithe 25% lower | Pardon: tithe halved |
 
@@ -1072,7 +1072,7 @@ the Unlocked strip (the sheet never scrolls). Debts 7 and 8 have a gold sticker,
 | Weeping Willow | own 5 spirits at once |
 | The Moon's Clerk | buy 15 spirits across all runs |
 | Paper Tiger | score 50,000 in one Tally |
-| Star Chart | raise a pattern to level 5 in one run |
+| Star Reader | raise a pattern to level 5 in one run |
 | The Debt Collector | hold $40 at once |
 | Hollow Mask | reach Night 6 |
 | Thunder Kirin | win a run |
@@ -1168,7 +1168,7 @@ Balance is tested with a bot that plays complete runs: `npm run balance`, about 
   - Blank Domino is $1 cheaper.
 - **Spirits:**
   - Buffed Twin Sisters and The Dyer.
-  - Nerfed Star Chart.
+  - Nerfed Star Reader.
   - Legendary spirits now cost $10 (from $12).
 - **Satchels:** retuned Scribe's Case, Gambler's Pouch, Eclipse, Festival and Pawnbroker's Chest, and redesigned Ascetic's Bowl.
 - **Debts:** softened Debts 2, 5 and 6 so each step is a similar size.

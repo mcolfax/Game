@@ -1187,6 +1187,26 @@ export function checkFortune(run: RunState, idx: number, tileIds: number[]): For
   if (f.target) {
     if (run.phase === 'shop' && !run.pack?.dealt.length) return { ok: false, label: 'Use while playing' };
     if (!canTarget(f, tileIds.length)) return { ok: false, label: `Select ${f.target.min === f.target.max ? f.target.min : `${f.target.min}–${f.target.max}`} tile${f.target.max > 1 ? 's' : ''}` };
+    const pool = fortuneTargets(run);
+    const hit = tileIds.map((id) => pool.find((t) => t.id === id)).filter((t): t is Tile => !!t);
+    const m = f.makes;
+    if (m) {
+      // Brushes and Dyes skip Spirit and Omen tiles; a Stamp marks the first tile only.
+      const eff = 'seal' in m ? hit.slice(0, 1) : hit.filter((t) => !t.spirit && t.suit !== 'omen');
+      if (eff.length) {
+        const cap = (x: string) => x[0].toUpperCase() + x.slice(1);
+        if ('enh' in m) {
+          if (eff.every((t) => t.enh === m.enh)) return { ok: false, label: `Already ${cap(m.enh)}` };
+          const lost = eff.find((t) => t.enh !== 'none' && t.enh !== m.enh);
+          if (lost) return { ok: true, label: `Replace ${cap(lost.enh)}` };
+        } else if ('suit' in m) {
+          if (eff.every((t) => t.suit === m.suit)) return { ok: false, label: `Already a ${cap(m.suit)}` };
+        } else {
+          if (eff.every((t) => t.seal === m.seal)) return { ok: false, label: `Already has a ${SEALS[m.seal].name}` };
+          if (eff.some((t) => t.seal && t.seal !== m.seal)) return { ok: true, label: 'Replace seal' };
+        }
+      }
+    }
   }
   return { ok: true, label: 'Use' };
 }

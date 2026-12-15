@@ -886,11 +886,15 @@ html.staged .sheet.help { width: min(920px, 92%); }
   background-image: linear-gradient(125deg, rgba(120, 180, 255, 0.5), rgba(190, 140, 255, 0.45), rgba(120, 240, 230, 0.4), rgba(120, 180, 255, 0.5)),
     radial-gradient(circle at 24% 20%, #fff 0 1.5px, transparent 2.5px), radial-gradient(circle at 72% 70%, #cfe3ff 0 1.5px, transparent 2.5px);
 }
-/* Eclipse: a dark moon with a glowing rim hangs half over the tile (the Tally effect carries it all the way across). */
+/* Eclipse: at rest a small eclipsed moon (dark disc, glowing corona) sits in the bottom-right corner, so the number and suit
+   stay clear (Wax Seals take the top right). The Tally effect (eclipseFx in juice.ts) still sweeps a full moon across. */
 .tile.ed-eclipse { filter: none; box-shadow: 0 0 0 2px #b38cff, 0 0 14px #8a5cff99; }
 .tile.ed-eclipse::after {
-  content: ''; position: absolute; inset: 0; pointer-events: none;
-  background: radial-gradient(circle at 4% 50%, #05020c 0 40%, rgba(255, 226, 150, 0.95) 44%, rgba(190, 140, 255, 0.5) 54%, transparent 64%);
+  content: ''; position: absolute; right: calc(var(--u, 3px) * 1); bottom: calc(var(--u, 3px) * 1);
+  width: calc(var(--u, 3px) * 8); height: calc(var(--u, 3px) * 8); pointer-events: none;
+  /* A dark moon in a hard-edged gold corona with a violet glow, so it reads as an eclipse and not a stray dot.
+     Drawn as a gradient because the pixel-art reset squares every border-radius. */
+  background: radial-gradient(circle closest-side, #05020c 0 50%, #ffe296 54% 76%, #b38cffcc 78% 90%, transparent 94%);
 }
 /* Glass: a frosted, see-through icy pane with the face still readable, two specular streaks and a slow shimmer. */
 .tile.enh-glass { opacity: 0.88; filter: drop-shadow(0 0 var(--u) #9fdcff99); }
@@ -1022,8 +1026,7 @@ html.stage-small .moon-ledger.no-moon .ml-text { display: none; }
 .tn-mark { color: var(--gold); }
 .tn-boss { color: var(--gold2); }
 .tn-boss-desc { margin: 6px 0 4px; font-size: 0.75rem; color: var(--muted); line-height: 1.35; }
-.tn-tithe, .run-info div { display: flex; justify-content: space-between; font-size: 0.8rem; color: var(--muted); padding: 2px 0; }
-.tn-tithe b { color: var(--gold2); font-family: var(--mono); }
+.run-info div { display: flex; justify-content: space-between; font-size: 0.8rem; color: var(--muted); padding: 2px 0; }
 .run-info b { color: var(--ink); font-weight: 600; }
 .run-info .mono { font-family: var(--mono); font-size: 0.75rem; }
 .sp-chip { width: 30px; height: 30px; display: grid; place-items: center; border-radius: 8px; background: var(--panel2); border: 2px solid var(--rar-common); color: var(--gold2); cursor: help; }
@@ -1928,7 +1931,9 @@ html.stage-small .pips { min-height: 18px; }
   .pip-row { gap: 3px; flex-wrap: nowrap; }
   .panel.left .ft-slots { display: flex; }
   .panel.left .counters.ledger-rows > .money-row { display: flex; margin: 0; padding: 2px 7px; }
-  .panel.left .money-row .tithe-cell { display: none; }
+  /* the Tonight card no longer repeats the tithe, so the phone's left panel keeps it, labelled */
+  .panel.left .counters.ledger-rows .money-row label { display: inline; font-size: 0.6rem; }
+  .panel.left .money-row { gap: 6px; }
   .panel.left .money-row > div { border: none; background: none; padding: 0; }
   .panel.left .counters.ledger-rows .money-row b { font-size: 0.95rem; }
   .panel.left .fortune { width: 34px; max-width: 34px; min-height: 28px; }
@@ -3048,8 +3053,8 @@ html.stage-small .toss .ts-val b { font-size: 2.1rem; }
 .mkt-notes .mkt-tithe > span { white-space: nowrap; }
 .mkt-notes .mkt-tithe b { display: inline-flex; align-items: center; gap: 4px; }
 .mkt-notes .mkt-tithe .toss-mark, .toss-mark { width: 16px; height: 16px; image-rendering: pixelated; vertical-align: middle; }
-.mkt-notes .mkt-tithe.toss-heads b, .tithe-cell.toss-heads b, .tn-tithe.toss-heads b { color: #4cc7a0 !important; }
-.mkt-notes .mkt-tithe.toss-tails b, .tithe-cell.toss-tails:not(.short) b, .tn-tithe.toss-tails b { color: #ff8a70 !important; }
+.mkt-notes .mkt-tithe.toss-heads b, .tithe-cell.toss-heads b { color: #4cc7a0 !important; }
+.mkt-notes .mkt-tithe.toss-tails b, .tithe-cell.toss-tails:not(.short) b { color: #ff8a70 !important; }
 .mkt-notes .mkt-tithe.toss-pop b { transform-origin: 100% 50%; animation: ts-tithe-pop calc(var(--k) * 350ms) cubic-bezier(0, .55, .45, 1) var(--el) both; }
 @keyframes ts-tithe-pop { from { transform: scale(1.7); } }
 html[data-motion="gentle"] .mkt-notes .mkt-tithe.toss-pop b { animation: ts-fade-in calc(var(--k) * 150ms) linear var(--el) both; }
@@ -3176,8 +3181,8 @@ html[data-motion="full"] .wager button.wg-por.more { animation: wg-nudge 1.6s ea
 /* Cold Hands riding: the Burn button's second line says a Burn loses the bet. */
 .handbar .btn.burn.wg-burn-bet small { color: #ff8a70; white-space: nowrap; }
 /* Tonight's tithe after a lost wager: red, and it ticks up just after the stamp. */
-.tithe-cell.wg-raised:not(.short) b, .tn-tithe.wg-raised b { color: #ff8a70 !important; }
-.tithe-cell.wg-pop b, .tn-tithe.wg-pop b { display: inline-block; animation: wg-tick calc(var(--k, 1) * 300ms) cubic-bezier(0, .55, .45, 1) calc(var(--k, 1) * 380ms + var(--el, 0ms)); }
+.tithe-cell.wg-raised:not(.short) b { color: #ff8a70 !important; }
+.tithe-cell.wg-pop b { display: inline-block; animation: wg-tick calc(var(--k, 1) * 300ms) cubic-bezier(0, .55, .45, 1) calc(var(--k, 1) * 380ms + var(--el, 0ms)); }
 @keyframes wg-tick { from { transform: scale(1.6); } }
 /* 5B·C: Glim's card when the round pays. Glim waits, expectant, then sours (a win, with a shake) or brightens (a loss). */
 .sheet.wager.wg-card { width: min(620px, 100%); flex-direction: row; gap: 26px; align-items: center; padding: 26px 28px; animation: wg-card-in calc(var(--k, 1) * 300ms) cubic-bezier(.2, 1.4, .4, 1) var(--el, 0ms) both; }
@@ -3520,7 +3525,9 @@ html.stage-small .wg-card .wg-keep { font-size: 1.2rem; }
 .top-tallies th, .top-tallies td { padding: 4px 14px 4px 0; text-align: left; }
 
 /* Pawned, Borrowed, Bound ("Coloured frame"): the card frame takes the deal's colour; game/stickers.ts. */
-:root { --stk-pawned: #e8b04a; --stk-borrowed: #7fa8ff; --stk-bound: #e5533a; }
+:root { --stk-pawned: #ff6fc8; --stk-borrowed: #b8e04a; --stk-bound: #f4f1e8; }
+/* Deal colours are kept off every Edition (gold, red, violet, moon-blue) and rarity colour; the corner badge (a padlock, a
+   three-ball pawn sign, or the rounds left) carries the deal by shape too, so it never rests on colour alone. */
 .ware.stk-pawned { border-color: var(--stk-pawned) !important; }
 .ware.stk-borrowed { border-color: var(--stk-borrowed) !important; }
 .ware.stk-bound { border-color: var(--stk-bound) !important; }
@@ -3533,12 +3540,16 @@ html.stage-small .wg-card .wg-keep { font-size: 1.2rem; }
 .ware.stk-bound .stk-say, .stk-line.stk-bound b { color: var(--stk-bound); }
 .stk-say { font-weight: 700; }
 .trinket { position: relative; }
-.trinket .stk-n { position: absolute; left: -5px; bottom: -5px; min-width: 16px; height: 16px; padding: 0 3px; border: 2px solid #06040e; border-radius: 8px; background: var(--stk-borrowed); color: #06040e; font: 800 10px/12px var(--mono); text-align: center; pointer-events: none; }
+.stk-badge { position: absolute; left: -5px; top: -5px; z-index: 2; pointer-events: none; display: grid; place-items: center; }
+.stk-badge svg { width: 18px; height: 18px; display: block; filter: drop-shadow(0 1px 0 #000a); }
+.ware.trinket-card { position: relative; }
+.ware .stk-badge { left: 4px; top: 26px; }
+.stk-badge.stk-n { min-width: 16px; height: 16px; padding: 0 3px; border: 2px solid #06040e; border-radius: 8px; background: var(--stk-borrowed); color: #06040e; font: 800 10px/12px var(--mono); text-align: center; }
 /* Full-screen moments sit above the toast stack (250) so a toast never covers the card. */
 .top-tallies td, .top-tallies th, .top-tallies .bt-card-btn { white-space: nowrap; }
 @media (max-width: 520px) { .top-tallies th:nth-child(5), .top-tallies td:nth-child(5) { display: none; } .top-tallies table { font-size: 0.85rem; } .top-tallies th, .top-tallies td { padding: 4px 6px 4px 0; } .top-tallies .bt-card-btn { padding: 4px 8px; font-size: 0.8rem; } }
 /* Won with while Pawned: a pawn-gold ticket chip in the details, and a gold dashed frame on the Collection card. */
-.sticker.inline.pawn-won { background: #3b2a12; color: var(--stk-pawned); border: 1px dashed var(--stk-pawned); }
+.sticker.inline.pawn-won { background: #0f3340; color: var(--stk-pawned); border: 1px dashed var(--stk-pawned); }
 .binder .pawn-won, .binder-grid .pawn-won { outline: 2px dashed var(--stk-pawned); outline-offset: -3px; }
 /* Records › Leaderboards: Daily Moon or Endless Week. */
 .board-kind { display: flex; gap: 6px; margin: 0 0 10px; flex-wrap: wrap; }

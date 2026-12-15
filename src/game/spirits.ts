@@ -191,7 +191,7 @@ export const SPIRITS: SpiritDef[] = [
     onScored: (c, s, cell) => { const g = L(s, [1, 2, 3]); s.spirit!.n += g; c.addMult(s.spirit!.n, { cell, fx: 'grow', gain: g }); },
   },
   {
-    id: 'ferryman', name: 'Ferryman', glyph: '⌓', rarity: 'uncommon', cost: 6, suit: 'moon', rank: 9,
+    id: 'ferryman', name: 'Ferry Hand', glyph: '⌓', rarity: 'uncommon', cost: 6, suit: 'moon', rank: 9,
     impact: 'Chips', trigger: 'When scored', flavor: 'Paid in what is left over.',
     desc: (l) => `When it scores: +${lv(l, [2, 3, 5])} Chips for each tile left in your draw pile.`,
     onScored: (c, s, cell) => { const n = c.run.drawPile.length * L(s, [2, 3, 5]); if (n) c.addChips(n, { cell }); },
@@ -209,7 +209,7 @@ export const SPIRITS: SpiritDef[] = [
     onEnd: (c, s, sc) => { if (sc === 4) c.xMult(L(s, [1.5, 1.75, 2]), { cell: sc }); },
   },
   {
-    id: 'gatekeeper', name: 'Gatekeeper', glyph: '⊓', rarity: 'uncommon', cost: 6, suit: 'knot', rank: 7,
+    id: 'gatekeeper', name: 'Gate Sweeper', glyph: '⊓', rarity: 'uncommon', cost: 6, suit: 'knot', rank: 7,
     impact: 'Mult', trigger: 'When scored', flavor: 'Stands at every corner of the market.',
     desc: (l) => `In a corner: +${lv(l, [6, 10, 15])} Mult each time it scores.`,
     onScored: (c, s, cell) => { if (CORNERS.includes(cell)) c.addMult(L(s, [6, 10, 15]), { cell }); },
@@ -262,7 +262,7 @@ export const SPIRITS: SpiritDef[] = [
     },
   },
   {
-    id: 'star_chart', name: 'Star Chart', glyph: '✵', rarity: 'rare', cost: 8, suit: 'coin', rank: 9,
+    id: 'star_chart', name: 'Star Reader', glyph: '✵', rarity: 'rare', cost: 8, suit: 'coin', rank: 9,
     impact: 'Scaling', trigger: 'When scored', flavor: 'Every pattern was once a constellation.',
     desc: (l) => `Each time it scores: 1 in ${lv(l, [5, 4, 3])} chance to level up that line's pattern permanently.`,
     onScored: (c, s, cell, line) => {
@@ -364,7 +364,7 @@ export const SPIRITS: SpiritDef[] = [
     onScored: (c, _s, cell) => { const m = Math.floor(c.run.gold / 5); if (m) c.addMult(m, { cell }); },
   },
   {
-    id: 'juggler', name: 'The Juggler', glyph: '⚬', rarity: 'uncommon', cost: 7, suit: 'knot', rank: 3,
+    id: 'juggler', name: 'Street Juggler', glyph: '⚬', rarity: 'uncommon', cost: 7, suit: 'knot', rank: 3,
     impact: 'Hand', trigger: 'Passive', flavor: 'Always one more in the air than you think.',
     desc: (l) => `+${lv(l, [1, 1, 2])} hand size while it is in your bag.${l >= 2 ? ' When scored: +4 Mult.' : ''}`,
     handBonus: (l) => lv(l, [1, 1, 2]),

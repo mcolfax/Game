@@ -33,11 +33,11 @@ export const CHARTERS: CharterDef[] = [
     { id: 'bottomless_pocket', name: 'Bottomless Pocket', glyph: '◰', desc: '+1 more hand size.', apply: (m) => { m.handSize++; } },
   ),
   ...pair(
-    { id: 'kindling', name: 'Kindling', glyph: '✴', desc: '+1 Burn every round.', apply: (m) => { m.burns++; } },
+    { id: 'kindling', name: 'Tinderbox', glyph: '✴', desc: '+1 Burn every round.', apply: (m) => { m.burns++; } },
     { id: 'bonfire', name: 'Bonfire', glyph: '⚝', desc: '+1 more Burn every round.', apply: (m) => { m.burns++; } },
   ),
   ...pair(
-    { id: 'night_owl', name: 'Night Owl', glyph: '☊', desc: '+1 Tally every round.', apply: (m) => { m.tallies++; } },
+    { id: 'night_owl', name: 'Long Night', glyph: '☊', desc: '+1 Tally every round.', apply: (m) => { m.tallies++; } },
     { id: 'insomniac', name: 'Insomniac', glyph: '☋', desc: '+1 more Tally every round.', apply: (m) => { m.tallies++; } },
   ),
   ...pair(
@@ -57,7 +57,7 @@ export const CHARTERS: CharterDef[] = [
     { id: 'grand_shelf', name: 'Grand Shelf', glyph: '⛪', desc: '+1 more Spirit Tile slot (7 total).', apply: (m) => { m.spiritSlots++; } },
   ),
   ...pair(
-    { id: 'star_chart', name: 'Star Chart', glyph: '☌', desc: '+1 Constellation stall in the Night Market.', apply: (m) => { m.starStalls++; } },
+    { id: 'star_chart', name: 'Star Almanac', glyph: '☌', desc: '+1 Constellation stall in the Night Market.', apply: (m) => { m.starStalls++; } },
     { id: 'observatory', name: 'Observatory', glyph: '⎊', desc: 'Constellations and Star Pack picks raise a pattern 2 levels instead of 1.', apply: (m) => { m.starLevels++; } },
   ),
   ...pair(
@@ -66,7 +66,7 @@ export const CHARTERS: CharterDef[] = [
   ),
   ...pair(
     { id: 'gilded_lens', name: 'Gilded Lens', glyph: '◈', desc: 'Editions (Gilt, Lacquered, Moonlit…) show up twice as often.', apply: (m) => { m.editionBoost *= 2; } },
-    { id: 'prism', name: 'Prism', glyph: '⬙', desc: 'Editions show up twice as often again.', apply: (m) => { m.editionBoost *= 2; } },
+    { id: 'prism', name: 'Prismatic Glass', glyph: '⬙', desc: 'Editions show up twice as often again.', apply: (m) => { m.editionBoost *= 2; } },
   ),
   ...pair(
     { id: 'fortune_tent', name: 'Fortune Tent', glyph: '⛬', desc: '+1 Fortune slot.', apply: (m) => { m.fortuneSlots++; } },

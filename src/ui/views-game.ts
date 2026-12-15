@@ -1,4 +1,4 @@
-import { stickerLine } from '../game/stickers';
+import { stickerLine, BORROW_ROUNDS } from '../game/stickers';
 import { KIND_LABEL } from '../game/unlocks';
 import { CHALLENGE_BY_ID } from '../game/challenges';
 import type { BestTally, HourLog, PackOption, RunState, ShopItem, Tile } from '../game/types';
@@ -36,7 +36,7 @@ import { collectorExit, collectorSaysFor } from './collector-lines';
 import { ledgerSummary, dailyReach, prettyDay, prettyWeek, weekReach, boardHtml as dailyBoardHtml, pauseModal, settingsModal, quickRefHtml, inboxModal } from './views-menu';
 import { touchUI } from './input';
 import { playtestMode } from './playtest';
-import { esc } from './components';
+import { esc, dealBadge } from './components';
 import { runShareCode } from '../game/share';
 import { boardAvailable } from './leaderboard';
 
@@ -341,7 +341,7 @@ function rightPanel(r: RunState): string {
   </aside>`;
 }
 
-/** Tonight's three rounds at a glance: what each one asks, and what the dawn tithe costs. */
+/** Tonight's three rounds at a glance: what each one asks. */
 function tonightCard(r: RunState): string {
   const boss = BOSS_BY_ID[r.bossId];
   if (r.reckoning) {
@@ -357,10 +357,9 @@ function tonightCard(r: RunState): string {
     return `<li class="${state}"><span class="tn-mark">${state === 'done' ? '✓' : state === 'now' ? '▸' : ''}</span><span class="tn-name">${label}</span><b>${fmt(h === r.hour ? r.target : targetFor(r, r.night, h))}</b></li>`;
   }).join('');
   return `<section class="side-card tonight">
-    <h4>Tonight <small>Night ${r.night}</small></h4>
+    <h4>Tonight</h4>
     <ol class="tn-rounds">${rows}</ol>
-    ${r.tutorial ? '' : `<p class="tn-boss-desc">${boss.desc}</p>
-    ${(() => { const wm = wagerTitheMark(r); const note = (tossNote(r) + wm.note).slice(2); return `<div class="tn-tithe ${tossClass(r)} ${wm.cls}" style="${wm.style}" ${note ? `title="${note}"` : ''}><span>Tithe at dawn</span><b>$${titheFor(r, r.night)}</b></div>`; })()}`}
+    ${r.tutorial || activeBoss(r) ? '' : `<p class="tn-boss-desc">${boss.desc}</p>`}
   </section>`;
 }
 
@@ -609,7 +608,7 @@ export function playView(r: RunState): string {
 // ---------------------------------------------------------------- market
 
 /** Compact face of a market item: art, name and a one-line kind (details open on click). */
-function wareFace(item: ShopItem, r: RunState): { art: string; name: string; kind: string; cls: string; tip: string; detail: string } {
+function wareFace(item: ShopItem, r: RunState): { art: string; name: string; kind: string; cls: string; tip: string; detail: string; badge?: string } {
   const ed = item.edition && item.edition !== 'base' ? `ed-${item.edition}` : '';
   if (item.kind === 'trinket') {
     const d = TRINKET_BY_ID[item.trinketId!];
@@ -619,6 +618,7 @@ function wareFace(item: ShopItem, r: RunState): { art: string; name: string; kin
       kind: item.sticker ? `<span class="stk-say">${stickerLine(item)}</span>` : `Trinket · ${d.rarity}`,
       cls: `trinket-card rarity-${d.rarity} ${ed} ${item.sticker ? `stk-${item.sticker}` : ''}`, tip: `trinketdef:${d.id}:${item.edition ?? 'base'}`,
       detail: trinketInfoHtml({ id: d.id, edition: item.edition ?? 'base', sticker: item.sticker }, r),
+      badge: dealBadge(item.sticker, BORROW_ROUNDS, item.sticker ? stickerLine(item) : ''),
     };
   }
   if (item.kind === 'spirit') {
@@ -667,7 +667,7 @@ const STALL_GROUPS: { kind: ShopItem['kind']; ty: string; title: string; note: s
 ];
 
 /** One market slot: price tag, card, and (when selected) its details with the Buy button. */
-function wareSlot(key: string, face: { art: string; name: string; kind: string; cls: string; tip: string; detail: string }, cost: number, sold: boolean, buy: string, r: RunState): string {
+function wareSlot(key: string, face: { art: string; name: string; kind: string; cls: string; tip: string; detail: string; badge?: string }, cost: number, sold: boolean, buy: string, r: RunState): string {
   const open = S.ui.ware === key && !sold;
   const ty = /\b(trinket|spirit|tile|star|pack|charter)-card\b/.exec(face.cls)?.[1] ?? '';
   return `<div class="ware-slot ${open ? 'open' : ''} ${sold ? 'sold' : ''}">
@@ -675,7 +675,7 @@ function wareSlot(key: string, face: { art: string; name: string; kind: string; 
     <div class="ware ${face.cls} ${ty ? `t-${ty}` : ''}" role="button" tabindex="0" ${sold ? '' : `data-act="ware" data-i="${key}"`} ${face.tip && !open && !touchUI() ? `data-tip="${face.tip}"` : ''}>
       ${ty ? `<div class="ware-rib">${WARE_TYPE[ty]}</div>` : ''}<div class="ware-art">${face.art}</div>
       <div class="ware-name">${face.name}</div>
-      <div class="ware-kind">${face.kind}</div>
+      <div class="ware-kind">${face.kind}</div>${face.badge ?? ''}
     </div>
     ${open ? `<div class="ware-pop">${face.detail}${buy}</div>` : ''}
   </div>`;
