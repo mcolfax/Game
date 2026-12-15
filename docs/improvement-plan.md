@@ -4,6 +4,12 @@ Scope: play feel, UI clarity, overlapping mechanics, code. Every item below was 
 real build in Chromium (1280×800, 1920×1080, 390×844), or a bot probe. Items that did not hold up are listed
 at the end so nobody re-proposes them.
 
+**Status (2026-12-15): all ten items are done and ship together in v0.19.0** ([mcolfax/Game#65](https://github.com/mcolfax/Game/pull/65)).
+Owner decisions: item 4 took option (a), legendaries at $8/$9; item 5 kept Call Your Shot, Over the Line, Cold Hands,
+Spirit's Due, Trade Up and the Toss; item 9 took Silvered, Umbral and "barred". Follow-ups made in review: top-bar buttons
+don't hurry a Tally, the hint says Tap on touch screens, the eclipse mark has a gold ring, the Pawned badge is a pink
+three-ball sign, and Lacquered keeps its red at the rim so the face reads.
+
 Baseline: `tsc` clean, 471 unit tests pass, bundle 277.6/300 KB (script) and 44.0/45 KB (styles) gzipped.
 Do items 1 to 6 in order; items 7 to 10 (modifiers and statuses) can run alongside them, 7 first. Each one is a separate PR. Run `npm test` and `npx tsc --noEmit` before each; `npm run test:e2e`
 where the item touches the UI.
