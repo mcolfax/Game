@@ -891,8 +891,10 @@ html.staged .sheet.help { width: min(920px, 92%); }
 .tile.ed-eclipse { filter: none; box-shadow: 0 0 0 2px #b38cff, 0 0 14px #8a5cff99; }
 .tile.ed-eclipse::after {
   content: ''; position: absolute; right: calc(var(--u, 3px) * 1); bottom: calc(var(--u, 3px) * 1);
-  width: calc(var(--u, 3px) * 8); height: calc(var(--u, 3px) * 8); pointer-events: none; border-radius: 50%;
-  background: radial-gradient(circle, #05020c 0 46%, rgba(255, 226, 150, 0.95) 52%, rgba(190, 140, 255, 0.55) 70%, transparent 100%);
+  width: calc(var(--u, 3px) * 8); height: calc(var(--u, 3px) * 8); pointer-events: none;
+  /* A dark moon in a hard-edged gold corona with a violet glow, so it reads as an eclipse and not a stray dot.
+     Drawn as a gradient because the pixel-art reset squares every border-radius. */
+  background: radial-gradient(circle closest-side, #05020c 0 50%, #ffe296 54% 76%, #b38cffcc 78% 90%, transparent 94%);
 }
 /* Glass: a frosted, see-through icy pane with the face still readable, two specular streaks and a slow shimmer. */
 .tile.enh-glass { opacity: 0.88; filter: drop-shadow(0 0 var(--u) #9fdcff99); }
