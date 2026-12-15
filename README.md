@@ -105,6 +105,16 @@ tile placement where one tile can count toward up to four scoring lines at once.
 - **v0.15.2, the payout fits the window:** in a windowed Mac app the payout sheet no longer scrolls: receipt lines stay on one row, and on the compact stage the Collector's sheet sits beside its receipt. The Toss offer drops its line of rules, and Glim's Book, the Calling Card and the Bookie's Whistle say what they do without the rules for when Glim comes.
 - **v0.15.3, two challenges about Glim:** **Closed Book** (Glim never turns up: no wagers, no Toss and none of his kit) and **On the Hook** (start with Glim's Book; every wager he posts must be taken and every Toss flipped, with no Pass and no "Not tonight"). The Challenges screen fits all eight without scrolling, and On the Hook, Spirits Only and Closed Book have new icons.
 
+**v0.19 adds** (2026-12-15), clearer modifiers, faster Tallies and a trimmed Glim:
+
+- **Speed up a Tally:** click, tap, Space, Enter or the pad's A while a Tally plays and it runs at 4×, to the same result.
+- **Modifiers you can tell apart:** the Gilt Edition is now **Silvered** (and silver), the Eclipse Edition is now **Umbral** and shows a small eclipse mark instead of inverting the tile, Ember is amber, and Lacquered keeps its red at the rim so the tile still reads. Cells a Collector closes are **barred**; "sealed" now only means a Wax Seal. The Gilt Tag is the Leaf Tag.
+- **Trinket deals** have their own colours and corner badges: Bound (cream padlock), Borrowed (lime, rounds left) and Pawned (pink pawn sign).
+- **Fortunes** say when they would change nothing ("Already Inked") or replace something ("Replace Glass").
+- **Legendary Spirit Tiles** cost $8 and $9 (were $10 and $12).
+- **Glim** offers five wagers plus the Toss: Let It Ride, Top That, One and Done and Second Wind are gone (a run saved with one riding still loads).
+- **Fewer repeats:** the Tonight card no longer repeats the tithe or the Collector's rule, and eight items that shared a name with another were renamed.
+
 **v0.18 adds** (2026-12-14), rule-benders and The Carousel:
 
 - **Rule-benders**, three trinkets that change what counts as a pattern: **Skipping Stone** (Stairs and Chains may skip one number, so 2-4-6 counts), **Muddy Water** (Moons and Knots count as one suit; a Prism still needs all three) and **Loose Weave** (a line with one or two tiles adds their numbers as Chips). The line tags on the Loom read the bent rules, so what a line shows is what it scores.
