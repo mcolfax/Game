@@ -110,6 +110,7 @@ tile placement where one tile can count toward up to four scoring lines at once.
 - **Rule-benders**, three trinkets that change what counts as a pattern: **Skipping Stone** (Stairs and Chains may skip one number, so 2-4-6 counts), **Muddy Water** (Moons and Knots count as one suit; a Prism still needs all three) and **Loose Weave** (a line with one or two tiles adds their numbers as Chips). The line tags on the Loom read the bent rules, so what a line shows is what it scores.
 - **The Carousel**, a new Collector in place of The Tide: when you Tally, the eight outer tiles ride one step clockwise round the center before the Loom is read. A gold ↻ marks the round, the line tags read the Loom after the turn, and the tiles ride round like carousel horses to a little band organ. A run saved during a Tide round still plays it.
 - **Fixes:** a trinket's name tag no longer runs off the screen when the trinket sits in the first rack slot.
+- **v0.18.3:** Loose Weave is gone: it almost never paid, because you seldom Tally with a gap (a run saved while holding it still loads; the trinket does nothing). On the claude.ai page, Save image on the printed Tally card now saves the card instead of doing nothing.
 
 **v0.17 adds** (2026-12-13), the Collector rules update: eleven Collectors play differently, each with its debt re-measured so the bot pays about 95% of their rounds.
 

@@ -481,11 +481,6 @@ export const TRINKETS: TrinketDef[] = [
     bend: 'muddy',
   },
   {
-    id: 'loose_weave', name: 'Loose Weave', glyph: '⋯', rarity: 'uncommon', cost: 5,
-    desc: 'An unfinished line adds its tiles’ numbers as Chips.',
-    bend: 'loose',
-  },
-  {
     id: 'peeking_glass', name: 'Peeking Glass', glyph: '⌕', rarity: 'common', cost: 4,
     desc: 'Glim’s wagers before the deal are offered with your hand face up.',
   },
@@ -495,4 +490,11 @@ export const TRINKETS: TrinketDef[] = [
   },
 ];
 
-export const TRINKET_BY_ID: Record<string, TrinketDef> = Object.fromEntries(TRINKETS.map((t) => [t.id, t]));
+/** Trinkets taken out of the game. They are never offered and the Collection does not list them, but a run saved while
+ *  holding one still loads (the trinket sits on the rack and does nothing). */
+const RETIRED: TrinketDef[] = [
+  // Loose Weave (v0.18.0): an unfinished line added its numbers as Chips; nobody Tallies with a gap, so it never paid.
+  { id: 'loose_weave', name: 'Loose Weave', glyph: '⋯', rarity: 'uncommon', cost: 5, desc: 'Retired: it no longer does anything.', retired: true },
+];
+
+export const TRINKET_BY_ID: Record<string, TrinketDef> = Object.fromEntries([...TRINKETS, ...RETIRED].map((t) => [t.id, t]));

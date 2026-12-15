@@ -1013,8 +1013,6 @@ function playEvent(ev: ScoreEvent, i: number) {
       : ev.handTileId !== undefined ? $(`[data-hand-tile="${ev.handTileId}"]`)
       : ev.cell !== undefined ? $(`[data-lcell="${ev.cell}"]`) : $('.cm');
     popup(target, ev.text, ev.tone);
-    // Loose Weave: the unfinished line it pays for traces faintly.
-    if (ev.fx === 'loose' && ev.lineId) traceLine(ev.lineId, 260 / speed());
     // A spirit's first action this Tally gets a name tag and a bell.
     const sp = spiritAt(ev);
     if (sp && !tallyFx.called.has(sp.id) && ev.tone !== 'info') {
@@ -1572,7 +1570,14 @@ function act(name: string, el: HTMLElement, e: Event) {
       break;
     case 'abandon-confirm': {
       const saved = loadRun();
-      if (saved && saved.phase !== 'victory') { saved.phase = 'gameover'; recordRunEnd(S.profile, saved); }
+      if (saved && saved.phase !== 'victory') {
+        saved.phase = 'gameover';
+        recordRunEnd(S.profile, saved);
+        saveProfile(S.profile);
+        // An abandoned Daily or Endless Week counts as a loss: post it now, as a finished one is.
+        if (saved.daily) void flushDailyResults(S.profile.daily ?? {}).catch(() => []);
+        if (saved.weekly) void flushWeeklyResults(S.profile.weekly ?? {}).catch(() => []);
+      }
       clearRun();
       S.run = null;
       if (S.ui.pendingChallenge) { const id = S.ui.pendingChallenge; S.ui.pendingChallenge = null; S.ui.modal = null; startRun(undefined, undefined, id); break; }

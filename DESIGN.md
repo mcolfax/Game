@@ -2,7 +2,7 @@
 
 > *A night-market roguelike of tiles, lines and lunar debt.*
 
-**Status:** this document describes the live release, **v0.18.0** (2026-12-14). Counts below are checked against the code: 77 trinkets, 82 Spirit Tiles, 26 Fortunes, 26 Charters, 10 Skip Tags, 8 Challenges, 31 Collectors (25 regular, 3 finales and the Moon's 3 Reckoning rounds), 3 secret Loom patterns, 43 achievements. For how the game *looks*, see [docs/design-language.md](docs/design-language.md).
+**Status:** this document describes the live release, **v0.18.3** (2026-12-14). Counts below are checked against the code: 76 trinkets, 82 Spirit Tiles, 26 Fortunes, 26 Charters, 10 Skip Tags, 8 Challenges, 31 Collectors (25 regular, 3 finales and the Moon's 3 Reckoning rounds), 3 secret Loom patterns, 43 achievements. For how the game *looks*, see [docs/design-language.md](docs/design-language.md).
 
 ## Pitch
 
@@ -551,13 +551,13 @@ both the Tally and the live line preview read, so the pattern shown on a line is
   does not, and a repeated number never does.
 - **Muddy Water** (rare, $7): Moons and Knots count as one suit for Threads, Chains and Echoes. A Prism still reads
   the printed suits, so the trinket never costs one.
-- **Loose Weave** (uncommon, $5): a line with one or two tiles adds their numbers as Chips. Nothing else about them
-  scores, but the Chips are multiplied like any others, and a Tally of only unfinished lines still scores at ×1.
-  The unfinished line traces faintly as it pays.
+- **Loose Weave** (uncommon, $5) was the third, retired after v0.18.0: a line with one or two tiles added their
+  numbers as Chips. Nobody Tallies with a gap, so it almost never paid. An options board tried four other rules for it
+  (dead lines score as Pairs, numbers wrap 9 to 1, near-Triads count, an empty cell is wild) and none was picked, so it
+  went. It is kept in `RETIRED` in `trinkets.ts` so a run saved while holding it still loads; there it does nothing.
 
 Bot check (same setup, 120 runs each, seeds RB-0 to RB-119): nothing 28%, Night Owl 42%, Skipping Stone 50%, Muddy
-Water 38%, Loose Weave 31%. The bot fills the Loom every Tally, so it never has an unfinished line and cannot value
-Loose Weave (tripling what it pays changed nothing); that is why it is an uncommon.
+Water 38%.
 
 Watch, Bond, Register and Ghost ask the player to play toward them (sell, pay early, keep a cheap trinket to its right),
 which the bot does not do; the Ghost's number is the bot feeding it its build, not the Ghost's strength.

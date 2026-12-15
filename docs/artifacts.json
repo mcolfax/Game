@@ -52,6 +52,17 @@
   ],
   "artifacts": [
     {
+      "title": "Loose Weave: options",
+      "slug": "72ce3c8d-2224-40a8-a7f7-afe891b7f526",
+      "url": "https://claude.ai/artifact/FBFNdJ95d6RNPqsPverZqo",
+      "date": "2026-12-14",
+      "area": "game",
+      "kind": "page",
+      "about": "Four replacement rules for the weak Loose Weave trinket (dead lines score as Pairs, numbers wrap 9 to 1, near-Triads count, an empty cell is wild), each with a live Loom demo and the bot's win rate.",
+      "repo": "docs/design/loose-weave-options.html",
+      "outcome": "None picked: Loose Weave was removed instead (retired in trinkets.ts; see DESIGN.md, Rule-benders)."
+    },
+    {
       "title": "Chip slant: before and after",
       "slug": "a5a8c5b5-ecef-40c5-9992-d546519c86a3",
       "url": "https://claude.ai/artifact/MTU33hsGQ6V4WB4L5gbp7k",
