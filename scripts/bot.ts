@@ -37,16 +37,11 @@ export interface RunRecord {
   gold: number[];
   /** Set when the run went on into the Reckoning: rounds paid (0-3) and the ratio reached in the last one. */
   reck?: { paid: number; won: boolean; ratio: number[] };
-  /** Second Winds taken (playRun's `wind` mode). */
-  winds?: number;
   /** Toss coins flipped (playRun's `toss` mode). */
   tosses?: number;
   /** Each Over the Line taken (playRun's `over` mode): where, whether it was won, and the Tallies spent chasing the line
    *  after the debt was paid (each one $1 off the receipt). */
   overs?: Array<{ night: number; hour: number; won: boolean; chased: number; paid: boolean }>;
-  /** Each Top That taken (playRun's `top` mode): where, the Tally it was made on as a share of the debt, and whether it
-   *  was won. */
-  tops?: Array<{ night: number; hour: number; share: number; won: boolean }>;
   /** Every Tally of a Dusk or Midnight from Night 2 (playRun's `tallies` mode): lines scored, its total, and the round
    *  as it stood after it (for the Hot Hand probe and Over the Line's line scan). */
   tallies?: Array<{ night: number; hour: number; lines: number; total: number; paid: boolean; left: number; hand: number; target: number;
@@ -56,7 +51,7 @@ export interface RunRecord {
    *  each Tally played past it; `same` is false if the copy's paying Tally did not score what the real one did. */
   lineScan?: Array<{ night: number; hour: number; target: number; cum: number[]; same: boolean }>;
   /** Every wager Glim posted (playRun's `log` mode), as the round ended: its kind, and how it stood (never offered:
-   *  'waiting'; passed; won; lost). `pay` is what a win paid and `stake` what a loss (or a Second Wind) cost. */
+   *  'waiting'; passed; won; lost). `pay` is what a win paid and `stake` what a loss cost. */
   /** Feats the run recorded (run.stats.feats): achievements' one-offs and secret Loom patterns ('loom:tapestry'). */
   feats?: string[];
   bets?: Array<{ id: WagerId; night: number; hour: number; state: WagerPost['state']; pay: number; stake: number }>;
@@ -304,20 +299,20 @@ function shop(run: RunState, r: Rng, favPatterns: PatternId[], rec: RunRecord) {
 
 // ---------------------------------------------------------------- full run
 
-/** Glim's offers for the wager probes. `wind`: take every Second Wind (scripts/wind-probe.ts: the worst case). `over`:
+/** Glim's offers for the wager probes. `over`:
  *  take every Over the Line and always keep going to the line; `overEvery` posts it in every round Glim posts in, past
  *  the Night it starts on and whatever the seed would post (scripts/over-probe.ts). `overScan`: the run plays as if
  *  with no wagers, but each Dusk and Midnight from Night 2 that is paid is played again on a copy from its paying
  *  Tally, with Over the Line riding on a line out of reach, so every Tally left is played (rec.lineScan: the round's
- *  score after each). `tallies`: record every Tally. `top`: take every Top That (scripts/top-probe.ts).
+ *  score after each). `tallies`: record every Tally.
  *  `every`: take every wager Glim offers, and always keep going to Over the Line's line (scripts/bet-probe.ts). `log`:
- *  record every wager posted (rec.bets). Every other wager is passed. `true` is `{ wind: true }`.
+ *  record every wager posted (rec.bets). Every other wager is passed. `true` is `{}`.
  *  `toss`: flip every Toss Glim offers before the Collector (otherwise the bot never answers it, and the tithe stands).
  *  On the Hook (run.mustBet) plays as `every` and `toss` whatever is asked, since it allows nothing else.
  *  `noKit`: Glim's kit (the wager items) is locked, as on a profile that has not won a wager yet. `give`: items the bot
  *  holds from the start (trinket, Spirit Tile or Charter ids: scripts/kit-probe.ts). */
 export interface BotBets {
-  wind?: boolean; over?: boolean; overEvery?: boolean; overX?: number; overScan?: boolean; tallies?: boolean; top?: boolean; every?: boolean; toss?: boolean; log?: boolean; noKit?: boolean; give?: string[];
+  over?: boolean; overEvery?: boolean; overX?: number; overScan?: boolean; tallies?: boolean; every?: boolean; toss?: boolean; log?: boolean; noKit?: boolean; give?: string[];
   /** Called as the bot leaves each market that leads to a Collector round, before the round starts (scripts/collector-bite.ts). */
   atCollector?: (run: RunState) => void;
 }
@@ -325,7 +320,7 @@ export interface BotBets {
 /** `forceBoss`: every night before the last brings this Collector (scripts/collector-probe.ts). `bets`: Glim's offers
  *  are on, and the bot answers them as BotBets says; off, the run has no wagers at all. */
 export function playRun(seed: string, satchelId: string, debt: number, botSeed = 1, challenge?: string, forceBoss?: string, reckon = false, bets: boolean | BotBets = false): RunRecord {
-  const b0: BotBets = bets === true ? { wind: true } : bets || {};
+  const b0: BotBets = bets === true ? {} : bets || {};
   const run = newRun({ seedText: seed, satchelId, debt, challenge, locked: b0.noKit ? [...KIT_ITEMS] : [] });
   const b = b0;
   run.wagersOff = !bets; // the balance runs measure the game without Glim's side bets
@@ -359,9 +354,7 @@ export function playRun(seed: string, satchelId: string, debt: number, botSeed =
     if (wagerOnOffer(run)) {
       const id = wagerNow(run)!.id;
       // (On the Hook takes every wager: Pass does nothing there.)
-      if (b.every || run.mustBet) { if (id === 'secondWind') rec.winds = (rec.winds ?? 0) + 1; takeWager(run); }
-      else if (id === 'secondWind' && b.wind) { takeWager(run); rec.winds = (rec.winds ?? 0) + 1; }
-      else if (id === 'topThat' && b.top) takeWager(run);
+      if (b.every || run.mustBet) takeWager(run);
       else if (id === 'overTheLine' && b.over) { if (!wagerNow(run)!.ask) paidAt = -1; else if (paidAt < 0) paidAt = run.talliesLeft; takeWager(run); }
       else passWager(run);
       continue;
@@ -393,10 +386,6 @@ export function playRun(seed: string, satchelId: string, debt: number, botSeed =
       const ol = wagerNow(run);
       if (ol?.id === 'overTheLine' && (ol.state === 'won' || ol.state === 'lost') && run.phase !== 'play') {
         (rec.overs ??= []).push({ night: run.night, hour: run.hour, won: ol.state === 'won', chased: paidAt < 0 ? 0 : paidAt - run.talliesLeft, paid: run.score >= run.target });
-      }
-      const tt = wagerNow(run);
-      if (tt?.id === 'topThat' && (tt.state === 'won' || tt.state === 'lost') && !(rec.tops ?? []).some((t) => t.night === run.night && t.hour === run.hour)) {
-        (rec.tops ??= []).push({ night: run.night, hour: run.hour, share: (tt.base ?? 0) / run.target, won: tt.state === 'won' });
       }
       for (const l of res.lines) patternCount[l.pattern] = (patternCount[l.pattern] ?? 0) + 1;
       rec.bestByNight[run.night - 1] = Math.max(rec.bestByNight[run.night - 1] ?? 0, res.total);

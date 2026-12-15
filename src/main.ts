@@ -34,7 +34,7 @@ import { evaluateAchievements, type AchDef } from './game/achievements';
 import { practiceTarget, beginPractice } from './game/practice';
 import { flipToss, passToss, tossStakes } from './game/toss';
 import { closeToss, skipToss, startToss, tossFlying, tossShowing } from './ui/toss';
-import { WAGER_BY_ID, passWager, takeWager, wagerAsking, wagerNow, wagerOnOffer } from './game/wagers';
+import { passWager, takeWager, wagerAsking, wagerNow, wagerOnOffer } from './game/wagers';
 import { answerWager, betTarget, leaveWagerCard, placeWagerFx, resetWager, wagerBoxShowing, wagerCardShowing, wagerOffered, wagerSettled } from './ui/wager';
 import { saveProfile, saveRun, loadRun, clearRun, recordRunEnd, markSeen, noteProgress, defaultProfile, checkProfileUnlocks, type UnlockNote } from './game/profile';
 import { lockedContent, isUnlocked, KIND_LABEL } from './game/unlocks';
@@ -371,9 +371,9 @@ function render() {
   const r = S.run;
   if (S.screen === 'game' && r) {
     r.wagersOff = !S.ui.wagers;
-    // (turning offers off passes one that is up, except Second Wind's, which would end the run behind the menu, and
-    // Over the Line's ask on a paid round, which is a wager already taken: passing that would lose it)
-    if (r.wagersOff && wagerOnOffer(r) && !wagerAsking(r) && WAGER_BY_ID[wagerNow(r)!.id].at !== 'short') passWager(r);
+    // (turning offers off passes one that is up, except Over the Line's ask on a paid round, which is a wager already
+    // taken: passing that would lose it)
+    if (r.wagersOff && wagerOnOffer(r) && !wagerAsking(r)) passWager(r);
     syncRun(r);
     if (S.tut && r.tutorial && tutAdvance()) { announceUnlocks(checkProfileUnlocks(S.profile)); announceAchievements(evaluateAchievements({ p: S.profile })); saveProfile(S.profile); sfx.win(); }
   }
@@ -1347,7 +1347,7 @@ async function doTally() {
   tallyFx.trinkets.clear();
   tallyFx.ablaze = false;
   tallyFx.specials = 0;
-  // (riding Let It Ride the round is already paid: the Tally is measured against Glim's number instead)
+  // (riding Call Your Shot the Tally is measured against Glim's number; riding Over the Line, against what is left to his line)
   const ref = betTarget(r) ?? Math.max(1, r.target - r.score);
   tallyFx.need = ref;
   tallyFx.running = 0;
@@ -1397,7 +1397,7 @@ async function doTally() {
   await beatSleep(350);
   // A longer count-up for bigger Tallies builds anticipation.
   // Paying far more than the round needs (SCALE_BREAK, 1.6x, or more) overloads the scale: it trembles harder as the count climbs, strains, then breaks.
-  // (Riding Let It Ride, the round was paid by the Tally before: the scale stays paid, and breaks only if this one
+  // (Riding Over the Line, the round was paid by the Tally before: the scale stays paid, and breaks only if this one
   // takes it past 1.6x for the first time.)
   const already = r.score >= r.target;
   const over = r.score < r.target * SCALE_BREAK && r.score + res.total >= r.target * SCALE_BREAK;
@@ -1435,7 +1435,7 @@ async function doTally() {
   applyTally(r, res);
   const bet = wagerNow(r)?.state;
   if (riding && (bet === 'won' || bet === 'lost')) wagerSettled(r, bet);
-  // Let It Ride: Glim holds the paid round open with an offer. Over the Line, riding: Glim holds it and asks, keep going?
+  // Over the Line, riding: Glim holds the paid round open and asks, keep going?
   const offered = (waiting || riding) && wagerOnOffer(r);
   if (offered) wagerOffered(r, render);
   const tollPaid = goldBefore + res.gold - r.gold;
@@ -1771,15 +1771,12 @@ function act(name: string, el: HTMLElement, e: Event) {
       S.profile.glim.taken++; saveProfile(S.profile);
       if (asked) sfx.select(); else sfx.buy();
       answerWager(r, true, render);
-      if (wagerNow(r)?.state === 'lost') wagerSettled(r, 'lost'); // Second Wind: its price ticks the tithe up now
       render();
     } break;
     case 'wager-pass': if (r && passWager(r)) {
       S.ui.glim.last = { seed: r.seedText, state: 'passed' };
       sfx.select(); answerWager(r, false, render); render();
-      const ph = r.phase as RunState['phase'];
-      if (ph === 'reward') sfx.win(); // Let It Ride, or Over the Line's "Stop here": the round pays
-      else if (ph === 'gameover') sfx.lose(); // Second Wind: the round is lost
+      if ((r.phase as RunState['phase']) === 'reward') sfx.win(); // Over the Line's "Stop here": the round pays
     } break;
     case 'glim': glimChats(); sfx.select(); render(); break;
     case 'wager-receipt': if (r && wagerCardShowing(r)) { leaveWagerCard(r); sfx.print(0); render(); } break;

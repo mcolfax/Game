@@ -42,7 +42,7 @@ export const S = {
     marks: false,
     /** Keyboard hints (key badges, shortcut lines). Only offered where a keyboard exists (see input.ts). */
     kbdHints: true,
-    /** Glim's wagers (One and Done, Cold Hands, Call Your Shot, Let It Ride, Second Wind, Over the Line or Top That on
+    /** Glim's wagers (Cold Hands, Call Your Shot, Over the Line, Spirit's Due or Trade Up on
      *  a round, the Toss before the Collector). Off: Glim never makes an offer. */
     wagers: true,
     /** Controller: swap the X and Y buttons (Tally / Burn), for a pad whose layout arrives reversed. */

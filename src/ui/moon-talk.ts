@@ -346,7 +346,7 @@ const BASE_MOON_LINES: Record<TalkKey, string[]> = {
     'The Eclipse passes. Cleanly, for a change.',
     'You wove without seeing. I am humbled.',
     'Even the dark has an edge. You found it.',
-    'Sealed and hidden, and still you won. Show-off.',
+    'Barred and hidden, and still you won. Show-off.',
     'The sun may have the day. You have the dawn.',
   ],
   winBlood: [

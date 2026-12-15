@@ -33,7 +33,7 @@ export const COLLECTOR_EXIT: Record<string, CollectorExit> = {
   funhouse: { say: 'Up is down, left is right. And still you won.', lifted: 'The Loom is the right way round again.' },
   masked_guest: { say: 'Every false face, found out. How rude. How splendid.', lifted: 'The impostors are gone, and Spirit Tiles show their true faces again.' },
   star_eater: { say: 'I devoured your best pattern. You made another.', lifted: 'Your top pattern scores at its true level.' },
-  corners: { say: 'One corner sealed, and you used the other eight.', lifted: 'The sealed corner is open again.' },
+  corners: { say: 'One corner barred, and you used the other eight.', lifted: 'The barred corner is open again.' },
   // The three Collectors that can come for the last Night.
   moon_herself: { say: 'Well woven, little debtor. Dawn is yours. I was only ever the night.', lifted: 'Lines that scored in your last Tally no longer rest.' },
   eclipse: { say: 'The dark was only ever a lid. Lift it. Go.', lifted: 'The center cell is open and your suits show again.' },

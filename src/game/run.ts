@@ -496,7 +496,7 @@ export function place(run: RunState, handIdx: number, cell: number): boolean {
     if (msg) run.log.push(msg);
   }
   drawUp(run);
-  wagerMoment(run); // Call Your Shot is offered when the fifth tile lands (wagers.ts)
+  wagerMoment(run); // Call Your Shot is offered when the eighth tile lands (wagers.ts)
   return true;
 }
 
@@ -599,15 +599,10 @@ export function applyTally(run: RunState, res: ScoreResult): void {
     for (const t of run.trinkets) TRINKET_BY_ID[t.id].onQuickCollector?.(run, t);
   }
   if (run.score >= run.target) {
-    // Over the Line, riding short of its line: Glim holds the paid round and asks, keep going or stop. Let It Ride:
-    // Glim's offer on the paying Tally holds the round open until it is answered (wagers.ts).
-    if (!wagerAsk(run) && !wagerMoment(run, 'pay')) payRound(run);
+    // Over the Line, riding short of its line: Glim holds the paid round and asks, keep going or stop (wagers.ts).
+    if (!wagerAsk(run)) payRound(run);
   } else if (run.talliesLeft <= 0 || run.hand.length === 0) {
-    // Second Wind: Glim's offer on the Tally that loses the round holds it open until it is answered (wagers.ts).
-    if (!wagerMoment(run, 'short')) loseRound(run);
-  } else {
-    // Top That: after a big Tally that leaves the round unpaid, Glim may bet the next one won't beat it (wagers.ts).
-    wagerMoment(run, 'tally', res.total);
+    loseRound(run);
   }
   const h = run.stats.hours[run.stats.hours.length - 1];
   if (h) h.paid = run.score >= run.target;
@@ -1263,8 +1258,8 @@ export function deathCause(run: RunState): string {
   const bag = run.bag;
   let why = '';
   switch (boss.id) {
-    case 'tax_man': why = 'The Tax Man sealed a cell every Tally, starting with the center, which sits on 4 of the 8 lines.'; break;
-    case 'corners': why = 'The Warden sealed a corner, so 3 of your 8 lines could never score.'; break;
+    case 'tax_man': why = 'The Tax Man barred a cell every Tally, starting with the center, which sits on 4 of the 8 lines.'; break;
+    case 'corners': why = 'The Warden barred a corner, so 3 of your 8 lines could never score.'; break;
     case 'weaver': why = 'The Weaver shut both diagonals: 2 of your 8 lines.'; break;
     case 'crooked': why = 'The Crooked Mirror shut all 3 rows.'; break;
     case 'gate': why = 'The Gatekeeper shut all 3 columns.'; break;
@@ -1297,7 +1292,7 @@ export function deathCause(run: RunState): string {
       break;
     }
     case 'moon_herself': why = 'The Moon Herself rested every line that scored, so each Tally had to find new lines.'; break;
-    case 'eclipse': why = 'The Eclipse sealed the center cell and hid the suits in your hand.'; break;
+    case 'eclipse': why = 'The Eclipse barred the center cell and hid the suits in your hand.'; break;
     case 'blood_moon': why = `The Blood Moon scored every pattern at level 1${run.trinkets.length ? ' and silenced one of your trinkets every Tally' : ''}.`; break;
     default: why = `${boss.name}: ${boss.desc}`;
   }

@@ -18,9 +18,9 @@ afterAll(async () => { await s?.close(); });
 type Dttm = { S: { run: any; profile: any; ui: any }; render: () => void; startHour: (r: unknown) => void; rollShop: (r: unknown) => unknown[] };
 const d = (page: Page, fn: string) => page.evaluate(`(() => { const d = window.__dttm; return ${fn}; })()`);
 
-/** A seed whose Night 2 Dusk posts One and Done. */
+/** A seed whose Night 2 Dusk posts Cold Hands. */
 function wagerSeed(): string {
-  for (let i = 0; ; i++) if (wagerKind(`E2EGLIM${i}`, 2, 0, null) === 'oneAndDone') return `E2EGLIM${i}`;
+  for (let i = 0; ; i++) if (wagerKind(`E2EGLIM${i}`, 2, 0, null) === 'coldHands') return `E2EGLIM${i}`;
 }
 
 async function open(): Promise<Page> {
@@ -38,7 +38,7 @@ async function open(): Promise<Page> {
   return page;
 }
 
-/** A fresh run at Night 2's Dusk, where Glim offers One and Done. */
+/** A fresh run at Night 2's Dusk, where Glim offers Cold Hands. */
 async function dusk(): Promise<Page> {
   const page = await open();
   await page.evaluate((seedText) => {
@@ -101,7 +101,7 @@ describe("Glim's talk", () => {
     await page.waitForTimeout(1800); // his face changes (nothing redraws by itself: draw it once it has)
     await page.evaluate(() => (window as unknown as { __dttm: Dttm }).__dttm.render());
     const say = (await page.locator('.wg-card .wg-say').innerText()).replace(/[“”]/g, '');
-    expect([...GLIM_POOLS.won.lines, ...GLIM_POOLS['won:oneAndDone'].lines]).toContain(say);
+    expect([...GLIM_POOLS.won.lines, ...GLIM_POOLS['won:coldHands'].lines]).toContain(say);
     expect(await d(page, 'd.S.profile.glim.won')).toBe(1);
     await page.screenshot({ path: process.env.SHOTS ? `${process.env.SHOTS}/card.png` : undefined });
   }, 120_000);

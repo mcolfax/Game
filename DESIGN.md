@@ -18,7 +18,7 @@ and survive eight nights.
 |---|---|---|
 | **Balatro** | Chips × Mult scoring, joker-style passive items, planet-style upgrades, blinds with boss modifiers | You don't *select* a hand. You *place* tiles in space, and one tile can sit in up to **4 lines** (the center), so placement is the puzzle |
 | **CloverPit** | Paylines on a 3×3 grid, a looming debt deadline, the pull between saving and spending | The grid is filled by the player, not spun by the machine. Luck comes from your draws; skill is where you put them |
-| **Dungeons & Degenerate Gamblers** | Building your deck (bag) of odd components, enemies that bend the rules | Collectors (bosses) change the *board itself*: sealed cells, dead lines, hidden suits |
+| **Dungeons & Degenerate Gamblers** | Building your deck (bag) of odd components, enemies that bend the rules | Collectors (bosses) change the *board itself*: barred cells, dead lines, hidden suits |
 | **Mahjong** | Suits, numbered tiles, sets (triads) and runs (chains) | Three tiles per line, so patterns are quick to read; wild "Omen" tiles |
 
 ## Core loop
@@ -88,7 +88,7 @@ name lands (picked from the animation board, option B). A toast names it the fir
 | Full Echo | nine identical tiles: all eight lines Echoes | +200 Chips, +20 Mult, ×3 | One tile, nine times over |
 
 A pattern needs every line it is made of to score, so a Collector that blanks rows, columns or diagonals rules it out,
-and a sealed cell rules out the Lo Shu. Nine 5s add to 15 on every line but are not a Lo Shu.
+and a barred cell rules out the Lo Shu. Nine 5s add to 15 on every line but are not a Lo Shu.
 
 Sizing (no trinkets, level 1 patterns): a typical full Loom of Pairs and Stairs scores about 3,700. A Lo Shu in mixed
 suits is mostly Prisms (6,900 without its bonus would have been 1.8×); with it, 10,350, about 2.8×. A Tapestry scores
@@ -120,58 +120,27 @@ runs it made none by accident; its win rate is unchanged at 29% on Debt 1, Plain
   tempts you to spend.
 
 ### Glim's wagers
-Glim, the Moon's bookie, keeps the book on wagers (portraits in `src/assets/art/glim/`). In the game so far: six side
-bets on a round, **One and Done**, **Cold Hands** and **Over the Line** (offered before the deal), **Call Your Shot**
-(offered during the round), **Top That** (offered after a big Tally that leaves the round unpaid) and **Let It Ride**
-(offered on the Tally that pays the round); two stake wagers, **Spirit's Due** and **Trade Up**, that put up an item instead of money; **Second Wind**, posted the same way but a Tally
-bought on credit rather than a bet (offered on the last Tally when it leaves the round unpaid); and the **Toss** before
-the Collector. Settings › Game › Glim's wagers turns all of Glim's offers off, the Closed Book challenge keeps him away for a whole run, and the On the Hook challenge brings him every Night and makes every offer binding. The design is the "Wagers: how it all works" canvas (see `docs/artifacts.md`).
-
-
-He is drawn as a gambler on tilt: he sets the Moon's odds and bets his wages back to her every night. A cracked green
-visor with a pencil and a slip in the band, the left antenna bent like a slot machine's lever with a red knob, a moon on
-the right one, three bloodshot eyes with sleepless rings, one gold tooth, and a casino-red jacket with betting slips
-stuffed in its silver collar. Each mood has a gag: wide pinprick stare (open), eyes rolling three ways like spinning
-reels while he scratches a ticket (wry), three gold moons for pupils, a jackpot line (glad), and tearing up a losing
-ticket (sour). The Recraft prompts are in `art/wager/glim-prompts.md`.
-
-#### What Glim says
-Lines in `src/ui/glim-lines.ts`, rules in `src/ui/glim-talk.ts`, progress in `profile.glim`. He talks like a gambler on
-tilt: twitchy, superstitious, sure the next one is the one, and always talking himself into one more. His rules are
-Wilbur's:
-- **Shuffle bags.** Every line in a pool plays once before any repeats, a new bag never opens on the line played last,
-  and the bags are saved (`dttm.glimtalk`), so relaunching does not bring the same lines back.
-- **One line per moment**, kept while it lasts: an opener under the bet on each offer, a line on his card when the round
-  pays (sour when you win, glad when you lose; half the time about that kind of wager, led by the line quoted with each
-  wager below), and a line on each side of the Toss (the offer, then heads or tails; one short line, as the caption does
-  not wrap).
-- **Openers know the situation**: his first offer of a run (and whether the last run was won or lost), what you did with
-  his last offer this run (passed, won, lost), the Collector next, a heavy or empty purse, a late Night, the kind of wager.
-- **Pokes.** His portrait on the offer can be poked (click, tap, or Enter when focused). The rest of a story beat comes
-  first (an arrow says there is more), then three plain chats a Night, then one line to say he is busy, then only a look.
-- **His story** carries across runs: thirteen beats, paced by offers made (at least four between beats) and gated on
-  what each is about: wagers taken, coins flipped, wagers you have won against him, runs won and the Reckoning. The
-  introductions, his years as the Moon's actuary, his tab with her, his "system", the bet he lost on Wilbur's rocket, the
-  coin he had minted, his list of everyone who has beaten him, quitting, the side bet he has with the Moon on you, his
-  nerves, and, once the Reckoning is won, his tab wiped, his first week out of debt and the honest book he keeps now. The
-  first line of a beat opens an offer and pokes bring the rest; whatever is left opens his next offers. The side bet and
-  the nerves are passed over if the Moon has already been beaten.
-
+Glim, the Moon's bookie, keeps the book on wagers (portraits in `src/assets/art/glim/`). In the game so far: three
+side bets on a round, **Cold Hands** and **Over the Line** (offered before the deal) and **Call Your Shot** (offered during
+the round); two stake wagers, **Spirit's Due** and **Trade Up**, that put up an item instead of money; and the **Toss**
+before the Collector. (One and Done, Let It Ride, Top That and Second Wind were cut: each repeated one of these, a score
+threshold on the next Tally, "clear it on your first Tally" or an extra Tally, and the owner kept the clearest of each.)
+Settings › Game › Glim's wagers turns all of Glim's offers off, the Closed Book challenge keeps him away for a whole run, and the On the Hook challenge brings him every Night and makes every offer binding. The design is the "Wagers: how it all works" canvas (see `docs/artifacts.md`).
 **Balance check, all wagers at once** (`scripts/bet-probe.ts`, 200 runs a Debt, Plain Satchel). Before tuning, a bot
 that took every wager won far more runs than one that took none: 30% → 57% on Debt 1, 11% → 24% on Debt 3, 1% → 3% on
 Debt 6. On Debt 1 it took 9.9 a run and won 7.9 ($40 paid, $6 lost). Won, against where each breaks even (Short 50%,
-Fair 33%, Long 25%), on Debts 1 / 3 / 6: One and Done 56 / 51 / 39%, Cold Hands 97 / 99 / 98% (the bot seldom Burns),
-Call Your Shot 99 / 100 / 99%, Let It Ride 83 / 78 / 73%, Over the Line 63 / 67 / 37%, Top That 50 / 45 / 23%. Call
+Fair 33%, Long 25%), on Debts 1 / 3 / 6: Cold Hands 97 / 99 / 98% (the bot seldom Burns),
+Call Your Shot 99 / 100 / 99%, Over the Line 63 / 67 / 37% (before the cuts, the bot also took One and Done, Let It Ride and Top That). Call
 Your Shot was the worst: a full Loom scores a median 12× what five tiles show, so no multiple of the fifth tile's
 projection is a real bet (5× is still won 87%); offered at the eighth tile, a 2× bar is beaten 31–39%.
 
-Shipped from the "Wager items" board: Call Your Shot at the eighth tile with a 2× bar, One and Done at Fair odds ($6),
-Over the Line's line at 3×, Let It Ride at three-quarters of the debt. And wagers are made rare: Glim turns up on about
+Shipped from the "Wager items" board: Call Your Shot at the eighth tile with a 2× bar and
+Over the Line's line at 3×. And wagers are made rare: Glim turns up on about
 half the Nights (`GLIM_NIGHTS`) and never posts the same kind twice running. After, the bot that takes every wager wins
 31% of runs on Debt 1 (30% taking none) and 11% on Debt 3 (11%). Glim posts 2.96 wagers a run on Debt 1 and 2.34 on
 Debt 3, of which 2.31 and 1.83 reach their moment; the bot wins 1.39 and 1.00 of them ($6.32 paid and $2.80 lost a run
-on Debt 1). Won, Debt 1 / 3: One and Done 54 / 42%, Cold Hands 94 / 99%, Call Your Shot 42 / 35%, Let It Ride 58 / 56%,
-Over the Line 49 / 33%, Top That 71 / 25% (from 17 and 8 offers). On Debt 3, 41% of runs win none. Cold Hands stays
+on Debt 1). Won, Debt 1 / 3: Cold Hands 94 / 99%, Call Your Shot 42 / 35%,
+Over the Line 49 / 33%. On Debt 3, 41% of runs win none. Cold Hands stays
 near-certain for a bot that seldom Burns; players Burn more.
 
 **Glim's Nights: random, in chunks, with a memory.** Rolling half the Nights on their own left runs uneven (about
@@ -194,12 +163,8 @@ player never saw. Now (`glimVisits`):
   of runs; on Debt 3 it is 7% either way. That edge is kept on purpose: with Glim a core part of a run, taking his
   wagers should pay a little.
 
-#### One and Done
-Rules in `src/game/wagers.ts`, screen in `src/ui/wager.ts`. Before the deal, Glim bets you cannot clear the round with your
-first Tally. Win: +$6 (Fair odds) with the round's pay. Lose: tonight's tithe at dawn goes up $3, the moment the first
-Tally falls short (Glim's Toss then doubles or waives it with the rest of the tithe).
-
-These rules hold for every wager of Glim's, and later ones will keep them:
+#### The rules every wager keeps
+Rules in `src/game/wagers.ts`, screen in `src/ui/wager.ts`. These hold for every wager of Glim's, and later ones will keep them:
 - Wagers are an occasion, not a pop-up every round, but one every run can count on: Glim's Nights are random in
   chunks with a memory (above: every chunk of the run sees him, and each sighting makes him less likely soon after),
   and he posts one wager that Night, on its Dusk or its Midnight. A wager offered during the round whose moment never
@@ -209,18 +174,15 @@ These rules hold for every wager of Glim's, and later ones will keep them:
   Glim's Book (a Charter of Glim's kit, below) brings Glim every Night, on the round the seed already names.
 - Never the same kind twice running: Glim's next post is another kind than the last, whether that was taken, passed or
   never offered.
-- A kind that cannot be lost in a round is not posted in it: Cold Hands needs a Burn to spend. Second Wind is not
-  posted once its price ladder is used up, Over the Line not before Night 4, when its line is easy to reach, and Top
-  That not before Night 5, when the next Tally nearly always beats the last.
+- A kind that cannot be lost in a round is not posted in it: Cold Hands needs a Burn to spend, Over the Line is not
+  posted before Night 4, when its line is easy to reach, and Trade Up needs a trinket to stake and a round with a Tally to play.
 - A wager offered during the round waits for its moment, and is only offered if it comes. Skipping the round, or never
   reaching the moment, passes it by.
 - The offer holds the round until it is answered, Take or Pass (Enter or Esc, a controller's A or B). There is no timer.
-  (Let It Ride's holds a paid round open: the receipt waits for the answer. Second Wind's holds a lost round open.
-  A taken Over the Line holds a paid round open too, short of its line, while Glim asks: keep going or stop.)
+  (A taken Over the Line holds a paid round open, short of its line, while Glim asks: keep going or stop.)
   The opening hand waits face down under it, so a "before the deal" wager is made blind; nothing you have seen is hidden,
   and the bag stays open. Placing, Burning, Tallying, Fortunes and Skip all wait for the answer.
-- Odds words are set by the payout: Short $3, Fair $6, Long $9. A lost wager's stake is $3 on tonight's tithe. Let It
-  Ride stakes the round's pay instead, on both sides ($3 at Dusk, $4 at Midnight), and is Short.
+- Odds words are set by the payout: Short $3, Fair $6, Long $9. A lost wager's stake is $3 on tonight's tithe.
 - Taking a wager gives up the round's Skip: its slip takes the Skip row.
 
 On screen (the canvas picks):
@@ -234,7 +196,7 @@ On screen (the canvas picks):
   then sours (a win, with a shake: +$6) or brightens (a loss: tithe $6 → $9). "To the receipt" shrinks the card away and
   Glim's face stamps the wager's line on the receipt: +$6 counted in Earned, or a red "Tithe +$3" that is not.
 - The odds word (7A·A) holds still.
-- Each kind says when it is lost in its terms (hover the slip): "if the first Tally falls short", "the moment you Burn".
+- Each kind says when it is lost in its terms (hover the slip): "if your next Tally falls short", "the moment you Burn".
 - Every moment is timed from its start, so a re-render carries on from where it was; Game speed quickens it; Reduced
   motion fades in place; Off shows each end state at once.
 
@@ -253,57 +215,16 @@ On screen (2A with 2A·B): the box comes up over the Loom with the hand face up,
 Chips × Mult) is spotlit under the dim. The Loom's score swells, the box unrolls, and the score flies into the bet as
 "×2", turning into the number to beat on the way, which glows (about 1.3s from the swell). Take and Pass wait until the
 box is open (0.9s), so an Enter meant for a Tally does not take the bet. Reduced motion fades the box in with no flight.
-The slip reads "Call Your Shot · 9,000+"; the rest (slip, MISSED stamp, Glim's card, receipt line) is as for One and Done.
+The slip reads "Call Your Shot · 9,000+"; the rest (slip, MISSED stamp, Glim's card, receipt line) is as for Cold Hands.
 
 #### Cold Hands
 Before the deal, Glim bets you cannot clear the round without Burning. Win: +$3 (Short odds) with the round's pay, however
 many Tallies it takes. Lose: tonight's tithe goes up $3 the moment you Burn; the round plays on and later Burns cost
 nothing more. It keeps every rule above and shows the same way (offer, slip, card, receipt line), with one addition:
 while it rides, the Burn button's second line reads "loses wager" in red, and its hover says the tithe goes up $3. The
-Burn that loses it stamps the slip MISSED and ticks the tithe up at once, as One and Done's short Tally does. Glim's lines:
+Burn that loses it stamps the slip MISSED and ticks the tithe up at once. Glim's lines:
 "Not one Burn? Your hands are colder than my luck. Take it." and "A Burn! My antenna twitched. It always twitches
 first."
-
-#### Let It Ride
-Offered on the Tally that pays the round, if a Tally is left over and the hand has tiles. The round is held open before
-the receipt, and Glim bets you cannot play the Tally to spare and score three-quarters of the debt with it on its own:
-at least ¾ × the round's debt, rounded up (a debt of 4,500 asks for 3,375). Taking it plays on, and uses that Tally, so its $1 is gone
-from the receipt. Win: the round's pay again (Dusk $3, Midnight $4, with any bonus to the round's pay), on the receipt as
-"Let It Ride". Lose: tonight's tithe goes up by the same amount the moment that Tally falls short, and the round still pays
-as usual. Passing pays the round at once. A Burn while riding changes nothing: only the Tally decides it. Turning Glim's
-offers off with the box up passes it. Glim's lines: "Double or nothing, and you chose double. How tiresome." and "You were
-paid. You could have stopped. They never stop."
-
-On screen: as Call Your Shot's (2A·B), labelled "Glim · the round is paid". The debt on the scale is spotlit and flies
-into the bet as "×¾", turning into Glim's number; the win term adds "the round's pay again". Taken, the slip reads
-"Let It Ride · 3,375+"; the scale stays paid (no second PAID stamp, and it breaks only if this Tally takes the round past
-1.6× for the first time); and the projection under Chips × Mult measures against Glim's number ("makes Glim's number ✓",
-or "22% of Glim's 3,375") in place of the debt. Its Tally ends the round either way, with Glim's card, then the receipt.
-
-#### Second Wind
-Not a bet but a Tally bought on credit, posted in the rhythm like the others, so it is a safety net the player knows is
-coming rather than one they always have: while it waits, a "+1" from Glim sits beside the Tallies (hover it for the
-terms). When the last Tally leaves the round unpaid, with tiles still in hand (not when the bag has run dry), the round
-is held open and Glim offers one more Tally. Take it: the price goes on tonight's tithe at once, and the round plays on
-with one Tally; if that falls short too, the run ends. Lose the round (Pass): the round is lost, as it would have been.
-One a round. The price climbs with each one taken in the run and never resets: $3, $5, $8, $12, $17; past the fifth,
-Glim stops posting it. Like every wager, never on the Collector's round, and Glim's Toss doubles or waives its price
-with the rest of the tithe. Turning Glim's offers off with its box up leaves the box up (passing it would end the run
-behind the menu).
-
-On screen: 2A·B's in-round box (the left panel spotlit, the box unrolling) with no number flying in, labelled "Glim · out
-of Tallies". The terms read "If you take it: One more Tally" and "It costs: Tithe at dawn +$3 ($6 → $9)", with the price
-ladder under them ("The price climbs": the ones taken this run struck through, this one ringed). "Lose the round" stands
-in place of Pass, and both buttons wait for the box to open (0.9s), so a stray Enter or Esc does nothing. Taken, it is
-settled at once (that is what the price is): the tithe ticks up in red, the slip reads "Second Wind · Tithe +$3" with no
-MISSED stamp, and when the round pays there is no card from Glim, only the red "Tithe +$3" line on the receipt.
-
-Balance: `npx tsx scripts/wind-probe.ts [runs] [satchel] [debts]` plays the same seeds with Glim's offers off, and on
-with the bot taking every Second Wind (and passing every other wager), the worst case the ideas page asked for. At its
-first run (200 runs a Debt, Plain Satchel) it barely moved anything: wins 31.5% → 32.0% at Debt 1, 5.5% → 5.5% at Debt 3,
-1.0% → 1.0% at Debt 6, with 0.03 to 0.06 Second Winds taken a run. Most of the bot's runs end at the Collector, where no
-wager is posted (Debt 1: 39 of 67 losses; Debt 3: 76 of 96), and Second Wind is posted in about one Dusk or Midnight in
-five, so it is rarely there when a run is lost.
 
 #### Over the Line
 Before the deal, from Night 4, Glim bets you cannot finish the round at three times its debt (the line: a debt
@@ -317,13 +238,13 @@ that pays the debt and reaches the line at once wins without asking. A Burn chan
 with the ask up leaves it up (the wager is already taken; passing would lose it). Glim's lines: "Over the line. I drew it
 there so you would not reach it." and "Paid, but short of my line. That part is mine."
 
-On screen: the offer is One and Done's (1C·B, made blind over the face-down hand), its bet naming the line and the debt.
+On screen: the offer is Cold Hands' (1C·B, made blind over the face-down hand), its bet naming the line and the debt.
 Taken, the slip reads "Over the Line · 7,800+". Glim's ask is Call Your Shot's in-round box (2A·B: the left panel
 spotlit, the box unrolling, no number flying in), labelled "Glim · the debt is paid", with how far there is to go and
 how many Tallies are left, and the terms "Keep going: Reach 7,800: $6 Fair" and "Stop here: Tithe at dawn +$3 ($11 →
 $14)". Both buttons wait for the box to open (0.9s). Once the debt is paid and play goes on, the scale's numbers read
 against the line in Glim's gold ("Glim's line", 4,400 / 7,800), and the projection under Chips × Mult measures against
-what is left ("reaches Glim's line ✓", or "38% of the 3,400 to Glim's line"). Settling up is as for One and Done: Glim's
+what is left ("reaches Glim's line ✓", or "38% of the 3,400 to Glim's line"). Settling up is as for Cold Hands: Glim's
 card, then the receipt's line, +$6 or a red "Tithe +$3".
 
 Balance: `npx tsx scripts/over-probe.ts [runs] [satchel] [debts] [scan,off,posted]`. The ideas page put the bot's rounds
@@ -350,40 +271,6 @@ one. Taken every time it is posted, blind (the bot keeps going every time), it i
 Then raised to 3×, with every wager measured at once (the balance check above): from Night 4, a round reaches three times
 its debt 44% of the time at Debt 1 and 39% at Debt 3 (2.5×: 57% and 52%), and taken every time it is won 49% and 33%.
 
-#### Top That
-During the round, from Night 5. After a Tally worth half the round's debt or more that leaves the round unpaid, with a
-Tally and tiles left, Glim bets your next Tally cannot beat it: it must score more than that Tally did (a tie loses).
-Win: +$6 (Fair odds) with the round's pay. Lose: tonight's tithe goes up $3 the moment the next Tally falls short, and the
-round plays on. It is judged on that Tally's own score, like Call Your Shot. Offered at most once a round, on the first
-Tally big enough; not on a Tally that pays the round or on the last one. Passed, it is gone for the round. Glim's lines:
-"Topped. I had that Tally down as your best." and "Your best was behind you. It usually is."
-
-It replaces Hot Hand from the round-two ideas page ("score 6 or more lines again"), which the bot made on 97% of its
-Tallies. "Beat its score" is harder, but early on it is still easy, and only big Tallies make it a real bet: a Tally
-worth half the debt is often a lucky one, and the next falls back.
-
-On screen: Call Your Shot's in-round box (2A·B), labelled "Glim · a big Tally", coming up once the Tally has counted into
-the scale. The Tally's score flies out of the round's score ("+5,400") into the bet as the number to beat. The slip
-reads "Top That · Beat 5,400". While it rides, the projection reads against the debt as usual; the slip holds the
-number. The rest (MISSED stamp, Glim's card, receipt line) is as for One and Done.
-
-Balance: `npx tsx scripts/top-probe.ts [runs] [satchel] [debts] [shares] [scan,posted]`, 200 runs a Debt, Plain Satchel.
-The scan finds, Night by Night, the first Tally in a round worth a share of the debt or more that leaves it unpaid, and
-how often the next Tally beats it. At half the debt:
-
-| Night | Debt 1 | Debt 3 | Debt 6 |
-|---|---|---|---|
-| 2 | 83% | 64% | 51% |
-| 3 | 69% | 55% | 40% |
-| 4 | 57% | 50% | 39% |
-| 5–8 | 43% | 41% | 32% |
-
-Any Tally at all (the share at 0) is beaten 44% to 84% of the time, so the size matters as much as the Night. On Nights 5
-to 8, a Tally that big comes in about 45% of rounds; with Fair odds a take is worth about +$0.90 at Debt 1 and about
-break-even at Debt 6. Posted as the seed posts it, and taken every time (blind: the bot does not look at its hand), it
-comes up 0.37 times a run at Debt 1 (0.17 at Debt 3, 0.08 at Debt 6, where fewer runs reach Night 5), is won 41%, 41%
-and 38% of the time, and run wins do not move (32% → 32%, 9% → 8%, 1% → 2%).
-
 #### Glim's kit: items that care about wagers
 Picked from the "Wager items" board and resized for the rarer wagers. They unlock together, once, the first time the
 player wins one of Glim's wagers (Collection › Unlocks lists them as "Wager items · Glim's kit"; the Daily keeps them
@@ -399,7 +286,7 @@ run's own dice.
 - **Hand Warmer** (trinket, uncommon, $6): ×2 Mult on every Tally played while one of Glim's wagers rides. (The board's
   ×1.5 was sized for 11 to 14 riding Tallies a run; now there are a few.)
 - **Peeking Glass** (trinket, common, $4): Glim's wagers before the deal are offered with the opening hand face up
-  ("Your opening hand · through the Peeking Glass"), so One and Done, Cold Hands and Over the Line are no longer made
+  ("Your opening hand · through the Peeking Glass"), so Cold Hands and Over the Line are no longer made
   blind. Nothing turns over when the offer is answered.
 - **Calling Card** (trinket, uncommon, $5): +15 points to Glim's chance each Night from Night 2 (`CARD_BONUS`), on the
   Night's same roll, so it only ever adds Nights: held from Night 2, he comes on 5.1 Nights a run, not 4.3. Glim's Book
@@ -419,8 +306,8 @@ run's own dice.
 
 A wager "rides" (`wagerRides`) while it is taken and not yet decided, or up on offer, so while Call Your Shot is offered
 the Loom's score already counts the Hand Warmer and the Slip Runner, and its bar is set on that number: the kit cannot
-make it a sure thing. The other kinds' bars are set on the debt or on a Tally already played, so the kit helps win them,
-which is its point. A bought Second Wind rides nothing.
+make it a sure thing. Over the Line's bar is set on the debt, so the kit helps win it,
+which is its point.
 
 **Balance check, the kit** (`scripts/kit-probe.ts`, 150 runs a setup, Plain Satchel). The kit is locked so the market
 never offers it; each setup is given its items on Night 1 and takes every wager. Runs won, Debt 1 / Debt 3: taking none
@@ -510,10 +397,10 @@ Between rounds you visit the Night Market. It has eight stalls:
 - Your Spirit Tiles sit in the **top bar** beside the Trinket rack, on every screen. Only unlocked slots are drawn. In the market, tap one to Upgrade or Sell it.
 
 ### Collectors (bosses)
-The Tax Man (one cell sealed: the center for the first Tally, then a new cell after every Tally), The Fog (hand suits
+The Tax Man (one cell barred: the center for the first Tally, then a new cell after every Tally), The Fog (hand suits
 hidden), The Ox (−1 Tally), The Weaver (no diagonals), The Glutton (−2 hand size), The Thief (before each Tally it marks
 a random trinket, which does nothing that Tally), The Crooked Mirror (no rows),
-The Ash Widow (no Burns), The Warden (one corner sealed, a different one each Night).
+The Ash Widow (no Burns), The Warden (one corner barred, a different one each Night).
 v0.5 adds five Collectors that each counter a build rather than the board: The Hollow Monk (Spirit Tile
 abilities do nothing), The Ink Thief (enhancements, Editions and Seals do nothing; it only comes for a bag that has
 some), The Gatekeeper (no columns), The Sleeper (every pattern scores at level 1) and The Toll Keeper (a toll every
@@ -553,7 +440,7 @@ Their debt multipliers are first guesses checked with `scripts/boss-probe.ts`.
 
 **Final Collectors (v0.6).** Night 8 always brings one of three final Collectors instead, so a winning run ends on a climax:
 - **The Moon Herself:** lines that scored in your last Tally rest for the next one, so each Tally has to find new lines (debt ×0.75).
-- **The Eclipse:** the center cell is sealed and the suits in your hand are hidden (debt ×0.33).
+- **The Eclipse:** the center cell is barred and the suits in your hand are hidden (debt ×0.33).
 - **The Blood Moon:** every pattern scores at level 1, and before each Tally a random trinket is marked and does nothing that Tally (debt ×0.55).
 
 Collectors that remove lines also ask for a smaller debt, so every Collector is about equally dangerous. The
@@ -562,7 +449,7 @@ each rule:
 
 | Collector | Score under its rule | Debt multiplier |
 |---|---|---|
-| The Tax Man | 33% (the seal moves after every Tally; the center-only seal scored 23–26%) | ×0.4 (was ×0.32) |
+| The Tax Man | 33% (the bar moves after every Tally; the center-only bar scored 23–26%) | ×0.4 (was ×0.32) |
 | The Warden | 38% | ×0.45 |
 | The Crooked Mirror | 38% | ×0.5 |
 | The Weaver | 63% | ×0.7 |
@@ -582,7 +469,7 @@ Each multiplier is set slightly above the measured score, so a Collector round i
 Collector door on Nights 1–7, replays that same round under each rule and with no rule (1,225 rounds; with no rule the
 bot pays 97.7% of them at a plain Collector debt). Each changed Collector's debt is set so the bot pays about 95%, the
 middle of the regular pack. Decided on the Collector rules board (`docs/design/collector-rules.html`):
-- **The Tax Man** seals the center for the first Tally, then a new cell (never the same one twice running, from the
+- **The Tax Man** bars the center for the first Tally, then a new cell (never the same one twice running, from the
   seed) after every Tally: 0.33× score, ×0.4 debt, 95.8% paid. No extra tax was needed.
 - **The Thief** marks a random trinket before each Tally (from the seed; the rack greys it and the Collector card names
   it); it does nothing that Tally. Passive bonuses (hand size, Tallies, Burns, interest) are not marked, so the hand
@@ -727,7 +614,7 @@ Economy, Transform, Wild, Scaling and Hand.
 
 **Scoring order:** each scoring line goes through these steps in order. The tutorial and the in-game Rules screen use the same order.
 1. The pattern adds its Chips and Mult. Some effects make it count more than once.
-2. Each tile scores once, plus one extra time for each retrigger that applies to it (Eclipse, trinkets, spirits). Each time it scores, it adds:
+2. Each tile scores once, plus one extra time for each retrigger that applies to it (Umbral, trinkets, spirits). Each time it scores, it adds:
    - its number in Chips
    - its enhancement
    - its Edition
@@ -768,10 +655,10 @@ Editions are rare cosmetic finishes that also add power. They appear on Tiles, S
 
 | Edition | On a tile | On a trinket | Look |
 |---|---|---|---|
-| Gilt | +40 Chips when scored | +40 Chips every Tally | gold-leaf sheen |
+| Silvered | +40 Chips when scored | +40 Chips every Tally | silver sheen |
 | Lacquered | +8 Mult when scored | +8 Mult every Tally | red lacquer gloss |
 | Moonlit | ×1.5 Mult when scored | ×1.5 Mult every Tally | iridescent pearl |
-| Eclipse | scores one extra time | +1 trinket slot | inverted colours |
+| Umbral | scores one extra time | +1 trinket slot | inverted colours |
 
 ## Fortunes, packs and seals (v0.5)
 Three systems that give the Night Market more decisions and let you reshape your bag on purpose.
@@ -855,7 +742,7 @@ Before doing anything in Dusk or Midnight, you can **skip** it. You give up that
 | Purse | +$8 now |
 | Fortune | 2 random Fortunes (if there's room) |
 | Star | level up 2 random patterns |
-| Gilt | 3 plain tiles in your bag become Gilded |
+| Leaf Tag | 3 plain tiles in your bag become Gilded |
 | Wax | 2 tiles in your bag gain a random Wax Seal |
 | Ledger | your next round pays its interest twice |
 | Coupon | next market: the first trinket and Spirit Tile are free |
@@ -896,9 +783,8 @@ On the Hook is Closed Book's opposite: Glim's offers stop being offers. The run 
 Glim posts every Night from Night 2, and the Charter Office can offer Glim's Favour), carries `mustBet`, and while a
 wager is up `mustTake()` refuses Pass: the wager window shows a dashed "On the Hook" note where Pass would be, and Esc
 does nothing. The Toss loses "Not tonight" the same way. Two answers stay the player's: Over the Line's ask on a paid
-round ("Keep going" or "Stop here"), since that wager was already taken, and every choice of tiles. Second Wind is
-taken too, but passing it would lose the run on the spot, so the rule only helps there; the ones that bite are Let It
-Ride (the round's pay rides on the next Tally), Spirit's Due and Trade Up (an item is staked whether the player likes
+round ("Keep going" or "Stop here"), since that wager was already taken, and every choice of tiles. The ones that
+bite are Spirit's Due and Trade Up (an item is staked whether the player likes
 the odds or not), and a Toss that doubles a tithe the purse cannot cover. Like Closed Book, Settings cannot undo it:
 Glim comes, and his kit is offered, with Glim's wagers off. The Glim's Book it starts with is given, not offered, so a
 profile that has not unlocked Glim's kit still gets it (Glim's Favour stays locked there).

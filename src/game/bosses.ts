@@ -2,7 +2,7 @@ import type { BossDef } from './types';
 
 // Each night ends with a visit from one of the Moon's Collectors.
 const RAW: BossDef[] = [
-  { id: 'tax_man', name: 'The Tax Man', glyph: '⊘', desc: 'One cell is sealed: the center for the first Tally, then a new cell after every Tally.', movingSeal: true },
+  { id: 'tax_man', name: 'The Tax Man', glyph: '⊘', desc: 'One cell is barred: the center for the first Tally, then a new cell after every Tally.', movingSeal: true },
   { id: 'fog', name: 'The Fog', glyph: '≋', desc: 'Suits in your hand are hidden until placed.', hideSuits: true },
   { id: 'ox', name: 'The Ox', glyph: '♉', desc: 'One fewer Tally this round.', talliesMod: -1 },
   { id: 'weaver', name: 'The Weaver', glyph: '✕', desc: 'Diagonal lines do not score.', lineDisabled: (l) => l.kind === 'diag' },
@@ -33,7 +33,7 @@ const RAW: BossDef[] = [
     desc: 'Lines that scored in your last Tally rest for the next one.',
     lineDisabled: (l, run) => !!run.restLines?.includes(l.id),
   },
-  { id: 'eclipse', name: 'The Eclipse', glyph: '●', finale: true, desc: 'The center cell is sealed and the suits in your hand are hidden.', sealedCells: [4], hideSuits: true },
+  { id: 'eclipse', name: 'The Eclipse', glyph: '●', finale: true, desc: 'The center cell is barred and the suits in your hand are hidden.', sealedCells: [4], hideSuits: true },
   { id: 'blood_moon', name: 'The Blood Moon', glyph: '◉', finale: true, desc: 'Every pattern scores at level 1, and before each Tally one of your trinkets is marked at random: it does nothing that Tally.', flatLevels: true, stealTrinket: true },
   // The Moon's own three rounds (the Reckoning). Never drawn as a normal Collector.
   { id: 'reck_principal', name: 'The Principal', glyph: '◍', reckoning: true, desc: 'Pay in order: tiles fill the Loom in reading order. You choose the tile, not the cell.', inOrder: true },
@@ -43,7 +43,7 @@ const RAW: BossDef[] = [
     desc: 'Lines that scored in your last Tally rest for the next one. One fewer Burn.',
     lineDisabled: (l, run) => !!run.restLines?.includes(l.id),
   },
-  { id: 'corners', name: 'The Warden', glyph: '⊞', desc: 'One corner is sealed (a different one each Night).', sealedFor: (run) => [[0, 2, 8, 6][run.night % 4]] },
+  { id: 'corners', name: 'The Warden', glyph: '⊞', desc: 'One corner is barred (a different one each Night).', sealedFor: (run) => [[0, 2, 8, 6][run.night % 4]] },
 ];
 
 /**
@@ -113,7 +113,7 @@ export const BOSS_TIPS: Record<string, string> = {
   sleeper: 'Patterns drop to level 1, so Constellations do not help here. Flat Chips and Mult from Spirits, trinkets and enhanced tiles still count in full.',
   toll_keeper: 'The toll rises every Tally ($2, $3, $4...), and a Tally you cannot pay scores half. Arrive with gold for the tolls, and make fewer, fuller Tallies rather than many small ones.',
   moon_herself: 'Lines that scored rest for the next Tally. Alternate: score one set of lines, then a different set, and keep big ×Mult for the first Tally when every line is fresh.',
-  eclipse: 'The center is sealed and suits are hidden: outer lines and number patterns (Pairs, Triads, Stairs) are what is left. Plan for both well before Night 8.',
+  eclipse: 'The center is barred and suits are hidden: outer lines and number patterns (Pairs, Triads, Stairs) are what is left. Plan for both well before Night 8.',
   blood_moon: 'Patterns drop to level 1 and a random trinket switches off each Tally (the rack shows which). Win on flat Chips and ×Mult from tiles and Spirits, not levels, and do not hang it all on one trinket.',
   spider: 'Only the middle row, middle column and both diagonals count, so the center tile is in every scoring line. Put your best tile or Spirit there, and ignore the corners of the edges.',
   carousel: 'Every tile on the edge rides one step clockwise before the Loom is read, and the center stays put. Place each tile one step back (counter-clockwise) from where you want it scored: the line tags already read the turned Loom, so build toward what they show.',
@@ -129,5 +129,5 @@ export const BOSS_TIPS: Record<string, string> = {
   reck_principal: 'Tiles fill the Loom left to right, row by row: you choose the tile, never the cell. The center is the fifth tile, so hold your best one for it, and Burn when nothing fits the next cell.',
   reck_interest: 'Each Tally that leaves you short makes the debt bigger, so waiting costs you. Save your biggest ×Mult for a Tally that can finish the round, and do not spend early Tallies on small scores.',
   reck_penalty: 'Lines that scored rest for the next Tally. Alternate two sets of lines, and keep your biggest scorers for a fresh Tally.',
-  corners: 'One corner is sealed. Corners sit on three lines each, so do not hinge the round on corner-only effects; the edges and center still connect.',
+  corners: 'One corner is barred. Corners sit on three lines each, so do not hinge the round on corner-only effects; the edges and center still connect.',
 };

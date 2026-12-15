@@ -1,12 +1,13 @@
 import { describe, it, expect } from 'vitest';
-import { applyTally, baseTithe, canPlace, canSkip, canTally, burn, collectReward, computeReward, gridFull, leaveShop, makeSpiritTile, makeTrinket, newRun, place, skipRound, startHour, titheFor, BASE_BURNS, HOUR_PAY, NIGHTS } from '../src/game/run';
-import { GLIM_FADE, GLIM_FLOOR, GLIM_NIGHT_ONE, GLIM_NIGHTS, GLIM_SEEN, glimChance, glimChunk, glimNights, ODDS_PAY, TRADE_TALLIES, TRADE_FITS, stakeableSpirits, stakeableTrinkets, tradePrize, OVER_NIGHT, OVER_X, RIDE_X, TOP_NIGHT, TOP_X, SHOT_TILES, SHOT_X, WAGERS, WAGER_BY_ID, WAGER_STAKE, WIND_PRICES, glimHour, passWager, postWager, takeWager, wagerAsking, wagerKind, wagerNow, wagerOnOffer, wagerRoundOk, wagerTaken, windPrice } from '../src/game/wagers';
+import { applyTally, baseTithe, canPlace, canSkip, canTally, burn, collectReward, computeReward, gridFull, leaveShop, makeSpiritTile, makeTrinket, newRun, place, skipRound, startHour, titheFor, BASE_BURNS, NIGHTS } from '../src/game/run';
+import { GLIM_FADE, GLIM_FLOOR, GLIM_NIGHT_ONE, GLIM_NIGHTS, GLIM_SEEN, glimChance, glimChunk, glimNights, ODDS_PAY, TRADE_TALLIES, TRADE_FITS, stakeableSpirits, stakeableTrinkets, tradePrize, OVER_NIGHT, OVER_X, SHOT_TILES, SHOT_X, WAGERS, WAGER_BY_ID, WAGER_STAKE, glimHour, passWager, postWager, takeWager, dropRemovedWagers, wagerAsking, wagerKind, wagerNow, wagerOnOffer, wagerRoundOk, wagerTaken } from '../src/game/wagers';
 import { projectTally } from '../src/game/scoring';
 import { flipToss, tossFace, tossRolls } from '../src/game/toss';
 import type { LineDef, RunState, Tile, WagerId } from '../src/game/types';
 import { FORTUNE_BY_ID } from '../src/game/fortunes';
 import { TRINKET_BY_ID } from '../src/game/trinkets';
 import { isKit } from '../src/game/kit';
+import { saveRun, loadRun } from '../src/game/profile';
 import type { ScoreResult } from '../src/game/scoring';
 
 const run = (seed = 'W1', night = 2, hour = 0): RunState => {
@@ -32,13 +33,13 @@ const seedFor = (kind: WagerId, night = 2, hour = 0, tag = 'K', also: (seed: str
 /** The kinds a plain run can be posted. (A stake wager needs a Spirit or a trinket to stake: they have their own tests.) */
 const KINDS = WAGERS.filter((w) => !w.stakes).map((w) => w.id);
 /** The first Night every kind can be posted on. */
-const ALL_NIGHT = Math.max(OVER_NIGHT, TOP_NIGHT);
+const ALL_NIGHT = OVER_NIGHT;
 
 describe("Glim's wagers: the rules every kind keeps", () => {
   it('posts on Dusk from Night 2, not on Night 1, the Collector, tutorials, practice or the Reckoning', () => {
     expect(wagerNow(run('W1', 1, 0))).toBeNull();
-    const dusk = run(seedFor('oneAndDone', 2, 0, 'W1'), 2, 0);
-    expect(wagerNow(dusk)?.id).toBe('oneAndDone');
+    const dusk = run(seedFor('coldHands', 2, 0, 'W1'), 2, 0);
+    expect(wagerNow(dusk)?.id).toBe('coldHands');
     expect(wagerOnOffer(dusk)).toBe(true);
     expect(wagerNow(run('W1', 3, 2))).toBeNull();
     const reck = newRun({ seedText: 'W1', satchelId: 'plain', debt: 1, locked: [] });
@@ -85,7 +86,7 @@ describe("Glim's wagers: the rules every kind keeps", () => {
   });
 
   it('holds play while the offer waits: no placing, Burning, Tallying or skipping', () => {
-    const r = run(seedFor('oneAndDone', 2, 0, 'W3'), 2, 0);
+    const r = run(seedFor('coldHands', 2, 0, 'W3'), 2, 0);
     expect(wagerOnOffer(r)).toBe(true);
     expect(canPlace(r, 0, 4)).toBe(false);
     expect(place(r, 0, 4)).toBe(false);
@@ -99,7 +100,7 @@ describe("Glim's wagers: the rules every kind keeps", () => {
   });
 
   it('taking it gives up the Skip; passing keeps it', () => {
-    const seed = seedFor('oneAndDone', 2, 0, 'W4');
+    const seed = seedFor('coldHands', 2, 0, 'W4');
     const a = run(seed, 2, 0);
     takeWager(a);
     expect(wagerTaken(a)).toBe(true);
@@ -135,9 +136,10 @@ describe("Glim's wagers: the rules every kind keeps", () => {
     expect(nightsWith / (SEEDS * (NIGHTS - 1))).toBeGreaterThan(0.5); // about 4.1 of the 7
     expect(dusks / nightsWith).toBeGreaterThan(0.38);
     expect(dusks / nightsWith).toBeLessThan(0.62);
-    expect(WAGERS.length).toBe(9);
-    // (Over the Line is posted from Night OVER_NIGHT only, and Top That from TOP_NIGHT, so they have fewer Nights to turn up on)
-    const nights = (k: string) => (k === 'overTheLine' ? NIGHTS - OVER_NIGHT + 1 : k === 'topThat' ? NIGHTS - TOP_NIGHT + 1 : NIGHTS - 1);
+    expect(WAGERS.length).toBe(5);
+    expect(WAGERS.map((w) => w.id).sort()).toEqual(['callYourShot', 'coldHands', 'overTheLine', 'spiritsDue', 'tradeUp']);
+    // (Over the Line is posted from Night OVER_NIGHT only, so it has fewer Nights to turn up on)
+    const nights = (k: string) => (k === 'overTheLine' ? NIGHTS - OVER_NIGHT + 1 : NIGHTS - 1);
     for (const k of KINDS) expect(seen[k]).toBeGreaterThan((SEEDS * 0.55 * nights(k)) / KINDS.length * 0.6);
   });
 
@@ -245,10 +247,9 @@ describe("Glim's wagers: the rules every kind keeps", () => {
   });
 
   it('survives a save: JSON round-trip keeps the post and the stakes', () => {
-    const r = run(seedFor('oneAndDone', 4, 0, 'W9'), 4, 0);
+    const r = run(seedFor('coldHands', 4, 0, 'W9'), 4, 0);
     takeWager(r);
-    place(r, 0, 4);
-    applyTally(r, tally(1));
+    burn(r, [0]);
     const back = JSON.parse(JSON.stringify(r)) as RunState;
     expect(wagerNow(back)?.state).toBe('lost');
     expect(titheFor(back, 4)).toBe(10 + WAGER_STAKE);
@@ -260,108 +261,6 @@ describe("Glim's wagers: the rules every kind keeps", () => {
     old.night = 5; startHour(old);
     expect(KINDS).toContain(wagerNow(old)?.id);
   });
-});
-
-describe("Glim's wagers: One and Done", () => {
-  it('wins when the first Tally clears the round, and pays $6 (Fair) with the round', () => {
-    const r = run(seedFor('oneAndDone', 2, 0, 'W5'), 2, 0);
-    takeWager(r);
-    expect(place(r, 0, 4)).toBe(true);
-    const gold = r.gold;
-    applyTally(r, tally(r.target));
-    expect(r.phase).toBe('reward');
-    expect(wagerNow(r)?.state).toBe('won');
-    const line = r.reward!.lines.find((l) => l.wager);
-    expect(line).toEqual({ label: 'One and Done', amount: ODDS_PAY.fair, wager: true });
-    expect(ODDS_PAY.fair).toBe(6);
-    expect(r.reward!.wager?.state).toBe('won');
-    const total = r.reward!.total;
-    collectReward(r);
-    expect(r.gold).toBe(gold + total);
-    expect(baseTithe(r, 2)).toBe(6); // a won wager leaves the tithe alone
-  });
-
-  it('loses when the first Tally falls short: tonight\'s tithe goes up $3 at once, and the round plays on', () => {
-    const r = run(seedFor('oneAndDone', 2, 0, 'W6'), 2, 0);
-    takeWager(r);
-    const before = titheFor(r, 2);
-    place(r, 0, 4);
-    applyTally(r, tally(Math.floor(r.target / 2)));
-    expect(r.phase).toBe('play');
-    const c = wagerNow(r)!;
-    expect(c.state).toBe('lost');
-    expect(titheFor(r, 2)).toBe(before + WAGER_STAKE);
-    expect(c.was).toBe(before);
-    expect(c.now).toBe(before + WAGER_STAKE);
-    expect(canSkip(r)).toBe(false);
-    // clearing the round later pays as usual, with no wager line, and the receipt knows it was lost
-    place(r, 0, 4);
-    applyTally(r, tally(r.target));
-    expect(r.phase).toBe('reward');
-    expect(r.reward!.lines.some((l) => l.wager)).toBe(false);
-    expect(r.reward!.wager?.state).toBe('lost');
-    // the stake stays on the Night: it is paid at dawn after the Collector
-    collectReward(r);
-    expect(r.hour).toBe(1);
-    expect(titheFor(r, 2)).toBe(before + WAGER_STAKE);
-  });
-
-  it('is not lost by a Burn: only the first Tally decides it', () => {
-    const r = run(seedFor('oneAndDone', 2, 0, 'W7'), 2, 0);
-    takeWager(r);
-    expect(burn(r, [0])).toBe(true);
-    expect(wagerNow(r)?.state).toBe('taken');
-    expect(titheFor(r, 2)).toBe(6);
-  });
-
-  it('does not settle on a later Tally when passed, and a pass changes nothing', () => {
-    const r = run(seedFor('oneAndDone', 2, 0, 'W7'), 2, 0);
-    passWager(r);
-    place(r, 0, 4);
-    applyTally(r, tally(1));
-    expect(wagerNow(r)?.state).toBe('passed');
-    expect(titheFor(r, 2)).toBe(6);
-  });
-
-  it('a lost stake is doubled or waived by Glim\'s Toss along with the rest of the tithe', () => {
-    const seed = seedFor('oneAndDone', 3, 0, 'WT', (s) => tossRolls(s, 3) && tossFace(s, 3) === 'tails');
-    const r = run(seed, 3, 0);
-    takeWager(r);
-    place(r, 0, 4);
-    applyTally(r, tally(1));
-    expect(titheFor(r, 3)).toBe(8 + WAGER_STAKE);
-    // through Midnight to the market before the Collector, where the Toss comes up tails
-    r.hour = 1; startHour(r); r.reward = computeReward(r); r.phase = 'reward'; collectReward(r);
-    expect(r.phase).toBe('shop');
-    expect(flipToss(r)).toBe('tails');
-    expect(titheFor(r, 3)).toBe(2 * (8 + WAGER_STAKE));
-  });
-
-  it('never shifts the deal: the hand and the bag are the same with offers on or off', () => {
-    for (let i = 0; i < 20; i++) {
-      const seed = seedFor('oneAndDone', 3, 0, `D${i}x`); // (a seed whose Glim posts on Night 3's Dusk)
-      const a = newRun({ seedText: seed, satchelId: 'plain', debt: 1, locked: [] });
-      const b = newRun({ seedText: seed, satchelId: 'plain', debt: 1, locked: [] });
-      b.wagersOff = true;
-      for (const r of [a, b]) { r.night = 3; startHour(r); }
-      expect(a.hand.map((t) => t.id)).toEqual(b.hand.map((t) => t.id));
-      expect(a.drawPile.map((t) => t.id)).toEqual(b.drawPile.map((t) => t.id));
-      expect(a.rng.s).toEqual(b.rng.s);
-      expect(wagerNow(a)).not.toBeNull();
-      expect(wagerNow(b)).toBeNull();
-    }
-  });
-
-  it('is posted again the same way after the market (leaving the shop starts the round)', () => {
-    const r = run(seedFor('oneAndDone', 3, 0, 'W8'), 2, 2);
-    r.reward = computeReward(r); r.phase = 'reward'; collectReward(r);
-    expect(r.night).toBe(3);
-    expect(r.phase).toBe('shop');
-    leaveShop(r);
-    expect(r.hour).toBe(0);
-    expect(wagerOnOffer(r)).toBe(true);
-  });
-
 });
 
 describe("Glim's wagers: Cold Hands", () => {
@@ -423,6 +322,46 @@ describe("Glim's wagers: Cold Hands", () => {
       expect(KINDS).toContain(dusk);
       expect(dusk).not.toBe('coldHands');
     }
+  });
+});
+
+describe("Glim's wagers: a lost stake and the deal (Cold Hands)", () => {
+  it('a lost stake is doubled or waived by Glim\'s Toss along with the rest of the tithe', () => {
+    const seed = seedFor('coldHands', 3, 0, 'WT', (s) => tossRolls(s, 3) && tossFace(s, 3) === 'tails');
+    const r = run(seed, 3, 0);
+    takeWager(r);
+    burn(r, [0]);
+    expect(titheFor(r, 3)).toBe(8 + WAGER_STAKE);
+    // through Midnight to the market before the Collector, where the Toss comes up tails
+    r.hour = 1; startHour(r); r.reward = computeReward(r); r.phase = 'reward'; collectReward(r);
+    expect(r.phase).toBe('shop');
+    expect(flipToss(r)).toBe('tails');
+    expect(titheFor(r, 3)).toBe(2 * (8 + WAGER_STAKE));
+  });
+
+  it('never shifts the deal: the hand and the bag are the same with offers on or off', () => {
+    for (let i = 0; i < 20; i++) {
+      const seed = seedFor('coldHands', 3, 0, `D${i}x`); // (a seed whose Glim posts on Night 3's Dusk)
+      const a = newRun({ seedText: seed, satchelId: 'plain', debt: 1, locked: [] });
+      const b = newRun({ seedText: seed, satchelId: 'plain', debt: 1, locked: [] });
+      b.wagersOff = true;
+      for (const r of [a, b]) { r.night = 3; startHour(r); }
+      expect(a.hand.map((t) => t.id)).toEqual(b.hand.map((t) => t.id));
+      expect(a.drawPile.map((t) => t.id)).toEqual(b.drawPile.map((t) => t.id));
+      expect(a.rng.s).toEqual(b.rng.s);
+      expect(wagerNow(a)).not.toBeNull();
+      expect(wagerNow(b)).toBeNull();
+    }
+  });
+
+  it('is posted again the same way after the market (leaving the shop starts the round)', () => {
+    const r = run(seedFor('coldHands', 3, 0, 'W8'), 2, 2);
+    r.reward = computeReward(r); r.phase = 'reward'; collectReward(r);
+    expect(r.night).toBe(3);
+    expect(r.phase).toBe('shop');
+    leaveShop(r);
+    expect(r.hour).toBe(0);
+    expect(wagerOnOffer(r)).toBe(true);
   });
 });
 
@@ -538,265 +477,6 @@ describe("Glim's wagers: Call Your Shot", () => {
     place(r, 0, 1);
     applyTally(r, tally(1));
     expect(wagerNow(r)?.state).toBe('waiting');
-  });
-});
-
-/** A Let It Ride round, played up to Glim's offer: one tile placed and a Tally that pays the round exactly. */
-const rideOffered = (tag: string, hour = 0): RunState => {
-  const r = run(seedFor('letItRide', 2, hour, tag), 2, hour);
-  expect(wagerNow(r)?.state).toBe('waiting');
-  place(r, 0, 4);
-  applyTally(r, tally(r.target));
-  return r;
-};
-
-describe("Glim's wagers: Let It Ride", () => {
-  it('waits for the Tally that pays the round: no offer as the round starts, or on a Tally that falls short', () => {
-    const r = run(seedFor('letItRide', 2, 0, 'R1'), 2, 0);
-    expect(wagerNow(r)?.state).toBe('waiting');
-    expect(wagerOnOffer(r)).toBe(false);
-    expect(canSkip(r)).toBe(true);
-    expect(takeWager(r)).toBe(false);
-    place(r, 0, 4);
-    applyTally(r, tally(1));
-    expect(r.phase).toBe('play');
-    expect(wagerNow(r)?.state).toBe('waiting');
-    // the Tally that pays it: the round is held open, on the round's own numbers
-    place(r, 0, 4);
-    applyTally(r, tally(r.target));
-    expect(r.score).toBeGreaterThanOrEqual(r.target);
-    expect(r.phase).toBe('play');
-    expect(wagerOnOffer(r)).toBe(true);
-    const c = wagerNow(r)!;
-    expect(c.base).toBe(r.target);
-    expect(c.need).toBe(Math.ceil(r.target * RIDE_X));
-    expect(RIDE_X).toBe(0.75);
-    expect(c.pay).toBe(HOUR_PAY[0] + r.mods.payAdd);
-    expect(c.stake).toBe(c.pay);
-    expect(WAGER_BY_ID.letItRide.odds).toBe('short');
-  });
-
-  it('holds the paid round while it is offered: no placing, Burning or Tallying, and no pay yet', () => {
-    const r = rideOffered('R2');
-    expect(canPlace(r, 0, 0)).toBe(false);
-    expect(burn(r, [0])).toBe(false);
-    expect(canTally(r)).toBe(false);
-    expect(canSkip(r)).toBe(false);
-    expect(r.reward ?? null).toBeNull();
-  });
-
-  it('passed, the round pays at once as usual, with no wager line and the tithe untouched', () => {
-    const r = rideOffered('R3');
-    const left = r.talliesLeft;
-    expect(passWager(r)).toBe(true);
-    expect(r.phase).toBe('reward');
-    expect(r.reward!.lines[0]).toEqual({ label: 'Dusk cleared', amount: HOUR_PAY[0] + r.mods.payAdd });
-    expect(r.reward!.lines.find((l) => l.label.startsWith('Unused'))?.amount).toBe(left);
-    expect(r.reward!.lines.some((l) => l.wager)).toBe(false);
-    expect(r.reward!.wager).toBeUndefined();
-    expect(titheFor(r, 2)).toBe(6);
-  });
-
-  it('taken, the round plays on: a Tally that scores three-quarters of the debt on its own wins, and pays the round\'s pay again', () => {
-    const r = rideOffered('R4');
-    const left = r.talliesLeft;
-    expect(takeWager(r)).toBe(true);
-    expect(r.phase).toBe('play');
-    expect(canPlace(r, 0, 4)).toBe(true);
-    const c = wagerNow(r)!;
-    place(r, 0, 4);
-    applyTally(r, tally(c.need!));
-    expect(c.state).toBe('won');
-    expect(r.phase).toBe('reward');
-    const pay = HOUR_PAY[0] + r.mods.payAdd;
-    expect(r.reward!.lines[0]).toEqual({ label: 'Dusk cleared', amount: pay });
-    expect(r.reward!.lines.find((l) => l.wager)).toEqual({ label: 'Let It Ride', amount: pay, wager: true });
-    // the Tally played was the one to spare: its $1 is gone
-    expect(r.talliesLeft).toBe(left - 1);
-    expect(r.reward!.wager?.state).toBe('won');
-    expect(baseTithe(r, 2)).toBe(6);
-  });
-
-  it('at Midnight the stakes are Midnight\'s pay', () => {
-    const r = rideOffered('R5', 1);
-    const c = wagerNow(r)!;
-    expect(c.pay).toBe(HOUR_PAY[1] + r.mods.payAdd);
-    takeWager(r);
-    place(r, 0, 4);
-    applyTally(r, tally(c.need!));
-    expect(r.reward!.lines.find((l) => l.wager)?.amount).toBe(HOUR_PAY[1] + r.mods.payAdd);
-  });
-
-  it('loses on a Tally short of Glim\'s number: the round still pays, and tonight\'s tithe goes up by the round\'s pay', () => {
-    const r = rideOffered('R6');
-    takeWager(r);
-    const c = wagerNow(r)!;
-    const before = titheFor(r, 2);
-    place(r, 0, 4);
-    applyTally(r, tally(c.need! - 1));
-    expect(c.state).toBe('lost');
-    expect(r.phase).toBe('reward');
-    const pay = HOUR_PAY[0] + r.mods.payAdd;
-    expect(r.reward!.lines[0]).toEqual({ label: 'Dusk cleared', amount: pay });
-    expect(r.reward!.lines.some((l) => l.wager)).toBe(false);
-    expect(r.reward!.wager?.state).toBe('lost');
-    expect(titheFor(r, 2)).toBe(before + pay);
-    expect(c.was).toBe(before);
-    expect(c.now).toBe(before + pay);
-  });
-
-  it('a Burn while riding changes nothing: only the Tally decides it', () => {
-    const r = rideOffered('R7');
-    takeWager(r);
-    expect(burn(r, [0])).toBe(true);
-    expect(wagerNow(r)?.state).toBe('taken');
-    expect(r.phase).toBe('play');
-  });
-
-  it('is not offered with no Tally to spare, or no tiles in hand: the round just pays', () => {
-    const r = run(seedFor('letItRide', 2, 0, 'R8'), 2, 0);
-    r.talliesLeft = 1;
-    place(r, 0, 4);
-    applyTally(r, tally(r.target));
-    expect(r.phase).toBe('reward');
-    expect(wagerNow(r)?.state).toBe('waiting');
-    expect(r.reward!.lines.some((l) => l.wager)).toBe(false);
-    const e = run(seedFor('letItRide', 2, 0, 'R9'), 2, 0);
-    e.score = e.target;
-    e.hand = [];
-    expect(WAGER_BY_ID.letItRide.moment!(e)).toBeNull();
-  });
-
-  it('survives a save with the offer up: reopened, the round is still held, and a pass pays it', () => {
-    const r = rideOffered('R10');
-    const back = JSON.parse(JSON.stringify(r)) as RunState;
-    expect(back.phase).toBe('play');
-    expect(wagerOnOffer(back)).toBe(true);
-    expect(passWager(back)).toBe(true);
-    expect(back.phase).toBe('reward');
-  });
-});
-
-/** A Second Wind round played to Glim's offer: the last Tally, short of the debt. `winds` already taken this run. */
-const windOffered = (tag: string, winds = 0, hour = 0): RunState => {
-  const r = run(seedFor('secondWind', 2, hour, tag), 2, hour);
-  r.wager!.winds = winds;
-  expect(wagerNow(r)?.state).toBe('waiting');
-  r.talliesLeft = 1;
-  place(r, 0, 4);
-  applyTally(r, tally(1));
-  return r;
-};
-
-describe("Glim's wagers: Second Wind", () => {
-  it('waits for the last Tally: no offer as the round starts, or on a short Tally with Tallies left', () => {
-    const r = run(seedFor('secondWind', 2, 0, 'G1'), 2, 0);
-    expect(wagerNow(r)?.state).toBe('waiting');
-    expect(wagerOnOffer(r)).toBe(false);
-    expect(canSkip(r)).toBe(true);
-    expect(r.talliesLeft).toBeGreaterThan(1);
-    place(r, 0, 4);
-    applyTally(r, tally(1));
-    expect(r.phase).toBe('play');
-    expect(wagerNow(r)?.state).toBe('waiting');
-  });
-
-  it('is offered when the last Tally leaves the round unpaid: the round is held, on the shortfall and the first price', () => {
-    const r = windOffered('G2');
-    expect(r.phase).toBe('play');
-    expect(r.talliesLeft).toBe(0);
-    expect(wagerOnOffer(r)).toBe(true);
-    const c = wagerNow(r)!;
-    expect(c.need).toBe(r.target - r.score);
-    expect(c.stake).toBe(3);
-    expect(c.pay).toBe(0);
-    expect(canPlace(r, 0, 0)).toBe(false);
-    expect(burn(r, [0])).toBe(false);
-    expect(canTally(r)).toBe(false);
-  });
-
-  it('taken, the price goes on tonight\'s tithe at once and one more Tally is given; paying the round with it pays as usual', () => {
-    const r = windOffered('G3');
-    const before = titheFor(r, 2);
-    expect(takeWager(r)).toBe(true);
-    const c = wagerNow(r)!;
-    expect(c.state).toBe('lost'); // settled: the price is paid
-    expect(titheFor(r, 2)).toBe(before + 3);
-    expect(c.was).toBe(before);
-    expect(c.now).toBe(before + 3);
-    expect(r.talliesLeft).toBe(1);
-    expect(r.wager!.winds).toBe(1);
-    expect(r.phase).toBe('play');
-    place(r, 0, 4);
-    applyTally(r, tally(r.target));
-    expect(r.phase).toBe('reward');
-    expect(r.reward!.lines.some((l) => l.wager)).toBe(false);
-    expect(r.reward!.wager?.state).toBe('lost'); // the receipt shows the price on the tithe
-    expect(titheFor(r, 2)).toBe(before + 3);
-  });
-
-  it('taken, an extra Tally that falls short too loses the round, and it is not offered again', () => {
-    const r = windOffered('G4');
-    takeWager(r);
-    place(r, 0, 4);
-    applyTally(r, tally(1));
-    expect(r.phase).toBe('gameover');
-    expect(r.gameOverReason).toMatch(/came up short/);
-  });
-
-  it('passed ("Lose the round"), the round is lost at once', () => {
-    const r = windOffered('G5');
-    expect(passWager(r)).toBe(true);
-    expect(r.phase).toBe('gameover');
-    expect(titheFor(r, 2)).toBe(6);
-    expect(r.wager!.winds ?? 0).toBe(0);
-  });
-
-  it('the price climbs with each one taken in the run, $3 $5 $8 $12 $17, and past the last Glim stops posting it', () => {
-    expect([...WIND_PRICES]).toEqual([3, 5, 8, 12, 17]);
-    for (let n = 0; n < WIND_PRICES.length; n++) {
-      const r = windOffered(`G6${n}x`, n);
-      expect(wagerNow(r)!.stake).toBe(WIND_PRICES[n]);
-      const before = titheFor(r, 2);
-      takeWager(r);
-      expect(titheFor(r, 2)).toBe(before + WIND_PRICES[n]);
-      expect(r.wager!.winds).toBe(n + 1);
-    }
-    // the count carries through the run: a later round's offer is at the next price
-    const r = windOffered('G7', 1);
-    takeWager(r);
-    expect(windPrice(r)).toBe(8);
-    // with the ladder used up, it is never posted (another kind takes its place)
-    for (let i = 0; i < 5; i++) {
-      const seed = seedFor('secondWind', 3, 0, `G8${i}x`);
-      const q = newRun({ seedText: seed, satchelId: 'plain', debt: 1, locked: [] });
-      q.wager = { cur: null, tithe: {}, winds: WIND_PRICES.length };
-      q.night = 3; q.hour = 0; startHour(q);
-      expect(windPrice(q)).toBeNull();
-      expect(KINDS).toContain(wagerNow(q)?.id);
-      expect(wagerNow(q)?.id).not.toBe('secondWind');
-    }
-  });
-
-  it('is not offered with no tiles in hand to play one more with (the bag has run dry), or with Tallies left', () => {
-    const r = run(seedFor('secondWind', 2, 0, 'G9'), 2, 0);
-    r.talliesLeft = 0;
-    expect(WAGER_BY_ID.secondWind.moment!(r)).not.toBeNull();
-    r.hand = [];
-    expect(WAGER_BY_ID.secondWind.moment!(r)).toBeNull();
-    const q = run(seedFor('secondWind', 2, 0, 'G9'), 2, 0);
-    q.talliesLeft = 1;
-    expect(WAGER_BY_ID.secondWind.moment!(q)).toBeNull();
-  });
-
-  it('survives a save with the offer up: reopened, the round is still held, and taking it plays on', () => {
-    const r = windOffered('G10');
-    const back = JSON.parse(JSON.stringify(r)) as RunState;
-    expect(back.phase).toBe('play');
-    expect(wagerOnOffer(back)).toBe(true);
-    expect(takeWager(back)).toBe(true);
-    expect(back.talliesLeft).toBe(1);
-    expect(titheFor(back, 2)).toBe(9);
   });
 });
 
@@ -950,153 +630,6 @@ describe("Glim's wagers: Over the Line", () => {
     expect(passWager(back)).toBe(true);
     expect(back.phase).toBe('reward');
     expect(titheFor(back, OVER_NIGHT)).toBe(10 + WAGER_STAKE);
-  });
-});
-
-/** A round on Night TOP_NIGHT where Glim posts Top That (waiting for its moment). */
-const topRun = (tag: string, night = TOP_NIGHT, hour = 0): RunState => {
-  const r = run(seedFor('topThat', night, hour, tag), night, hour);
-  expect(wagerNow(r)?.id).toBe('topThat');
-  expect(wagerNow(r)?.state).toBe('waiting');
-  return r;
-};
-/** Top That posted, then a Tally worth exactly half the debt, which leaves the round unpaid: Glim offers it. */
-const topOffered = (tag: string): RunState => {
-  const r = topRun(tag);
-  place(r, 0, 4);
-  applyTally(r, tally(Math.ceil(r.target * TOP_X)));
-  return r;
-};
-
-describe("Glim's wagers: Top That", () => {
-  it('waits for its moment: no offer as the round starts, and the round plays (and can be skipped) as usual', () => {
-    const r = topRun('T1');
-    expect(wagerOnOffer(r)).toBe(false);
-    expect(wagerTaken(r)).toBe(false);
-    expect(canSkip(r)).toBe(true);
-    expect(canPlace(r, 0, 0)).toBe(true);
-    expect(takeWager(r)).toBe(false);
-    expect(WAGER_BY_ID.topThat.when).toBe('during');
-    expect(WAGER_BY_ID.topThat.at).toBe('tally');
-    expect(WAGER_BY_ID.topThat.odds).toBe('fair');
-  });
-
-  it('is never posted before Night TOP_NIGHT, when the next Tally nearly always beats the last', () => {
-    expect(TOP_NIGHT).toBe(5);
-    for (let i = 0; i < 60; i++) {
-      for (let n = 2; n < TOP_NIGHT; n++) {
-        for (const h of [0, 1]) expect(wagerNow(run(`T2-${i}`, n, h))?.id).not.toBe('topThat');
-      }
-    }
-    expect(WAGER_BY_ID.topThat.ok!(run('T2', TOP_NIGHT - 1, 0))).toBe(false);
-    expect(WAGER_BY_ID.topThat.ok!(run('T2', TOP_NIGHT, 0))).toBe(true);
-  });
-
-  it('is offered after a Tally worth half the debt or more that leaves the round unpaid, on that Tally\'s score', () => {
-    const r = topOffered('T3');
-    const c = wagerNow(r)!;
-    expect(TOP_X).toBe(0.5);
-    expect(c.state).toBe('offer');
-    expect(c.base).toBe(Math.ceil(r.target * TOP_X));
-    expect(c.need).toBe(c.base);
-    expect(r.phase).toBe('play');
-    expect(r.score).toBeLessThan(r.target);
-  });
-
-  it('a smaller Tally leaves it waiting; the first big one in the round brings it', () => {
-    const r = topRun('T4');
-    r.talliesLeft = 4; // (three Tallies here, with one still to come after the last)
-    place(r, 0, 4);
-    applyTally(r, tally(Math.ceil(r.target * TOP_X) - 1));
-    expect(wagerNow(r)!.state).toBe('waiting');
-    place(r, 0, 4);
-    const big = Math.ceil(r.target * 0.45); // half of the debt, not of what is still owed
-    expect(r.score + big).toBeLessThan(r.target);
-    applyTally(r, tally(big));
-    expect(wagerNow(r)!.state).toBe('waiting');
-    place(r, 0, 4);
-    r.score = 0;
-    applyTally(r, tally(Math.ceil(r.target * 0.6)));
-    expect(wagerNow(r)!.state).toBe('offer');
-    expect(wagerNow(r)!.need).toBe(Math.ceil(r.target * 0.6));
-  });
-
-  it('is not offered on a Tally that pays the round, on the last Tally, or with no tiles to play another', () => {
-    const paid = topRun('T5');
-    place(paid, 0, 4);
-    applyTally(paid, tally(paid.target));
-    expect(paid.phase).toBe('reward');
-    expect(wagerNow(paid)!.state).toBe('waiting');
-    const last = topRun('T5');
-    last.talliesLeft = 1;
-    place(last, 0, 4);
-    applyTally(last, tally(Math.ceil(last.target * 0.9)));
-    expect(last.phase).toBe('gameover');
-    expect(wagerNow(last)!.state).toBe('waiting');
-    const dry = topRun('T5');
-    expect(WAGER_BY_ID.topThat.moment!({ ...dry, hand: [] } as RunState, dry.target)).toBeNull();
-    expect(WAGER_BY_ID.topThat.moment!(dry)).toBeNull(); // (asked with no Tally, as after a tile is placed)
-  });
-
-  it('holds play while it is offered; taken, the round plays on', () => {
-    const r = topOffered('T6');
-    expect(wagerOnOffer(r)).toBe(true);
-    expect(canPlace(r, 0, 4)).toBe(false);
-    expect(burn(r, [0])).toBe(false);
-    expect(canTally(r)).toBe(false);
-    expect(takeWager(r)).toBe(true);
-    expect(wagerNow(r)!.state).toBe('taken');
-    expect(canPlace(r, 0, 4)).toBe(true);
-  });
-
-  it('wins when the next Tally scores more than it, and pays $6 (Fair) with the round', () => {
-    const r = topOffered('T7');
-    takeWager(r);
-    const c = wagerNow(r)!;
-    const t0 = titheFor(r, TOP_NIGHT);
-    place(r, 0, 4);
-    applyTally(r, tally(c.need! + 1));
-    expect(c.state).toBe('won');
-    expect(r.phase).toBe('reward'); // (half the debt and more than half again: the round is paid too)
-    expect(r.reward!.lines.find((l) => l.wager)).toEqual({ label: 'Top That', amount: ODDS_PAY.fair, wager: true });
-    expect(titheFor(r, TOP_NIGHT)).toBe(t0);
-  });
-
-  it('loses on a next Tally that only ties it, or falls short: tithe +$3 at once, and the round plays on', () => {
-    for (const short of [0, 1]) {
-      const r = topOffered(`T8-${short}`);
-      takeWager(r);
-      const c = wagerNow(r)!;
-      const t0 = titheFor(r, TOP_NIGHT);
-      r.target = r.score + c.need! * 3; // (the round stays unpaid)
-      place(r, 0, 4);
-      applyTally(r, tally(c.need! - short));
-      expect(c.state).toBe('lost');
-      expect(r.phase).toBe('play');
-      expect(titheFor(r, TOP_NIGHT)).toBe(t0 + WAGER_STAKE);
-      expect(c.was).toBe(t0);
-      expect(c.now).toBe(t0 + WAGER_STAKE);
-    }
-  });
-
-  it('passed, nothing is settled and it is not offered again that round', () => {
-    const r = topOffered('T9');
-    passWager(r);
-    expect(wagerNow(r)!.state).toBe('passed');
-    expect(r.phase).toBe('play');
-    r.target *= 10;
-    place(r, 0, 4);
-    applyTally(r, tally(r.target));
-    expect(wagerOnOffer(r)).toBe(false);
-    expect(wagerNow(r)!.state).toBe('passed');
-  });
-
-  it('survives a save with the offer up', () => {
-    const r = topOffered('T10');
-    const back = JSON.parse(JSON.stringify(r)) as RunState;
-    expect(wagerOnOffer(back)).toBe(true);
-    expect(takeWager(back)).toBe(true);
-    expect(wagerNow(back)!.state).toBe('taken');
   });
 });
 
@@ -1286,5 +819,60 @@ describe("Glim's wagers: stake wagers (Spirit's Due, Trade Up)", () => {
     applyTally(back, tallyWith(back.target, [ft]));
     expect(wagerNow(back)!.state).toBe('won');
     expect(ft.spirit!.level).toBe(3);
+  });
+});
+
+describe("Glim's wagers: old saves that hold a wager since cut", () => {
+  const CUT = ['oneAndDone', 'letItRide', 'secondWind', 'topThat'];
+
+  it('drops a cut wager from the round\'s post, the last kind and the receipt, and the run plays on', () => {
+    for (const id of CUT) {
+      const r = run(seedFor('coldHands', 2, 0, `X${id}`), 2, 0);
+      const old = JSON.parse(JSON.stringify(r)) as RunState & { wager: { cur: unknown; last?: unknown; winds?: number } };
+      old.wager.cur = { id: id as WagerId, night: 2, hour: 0, state: 'offer' };
+      old.wager.last = id as WagerId;
+      old.wager.winds = 2;
+      dropRemovedWagers(old);
+      expect(old.wager.cur).toBeNull();
+      expect(old.wager.last).toBeUndefined();
+      expect('winds' in old.wager).toBe(false);
+      expect(wagerNow(old)).toBeNull();
+      expect(wagerOnOffer(old)).toBe(false);
+      expect(canTally(old) || old.phase === 'play').toBe(true);
+    }
+  });
+
+  it('drops a cut wager from a saved receipt, and keeps a wager that is still in the game', () => {
+    const r = run(seedFor('coldHands', 2, 0, 'XR'), 2, 0);
+    takeWager(r);
+    place(r, 0, 4);
+    applyTally(r, tally(r.target));
+    expect(r.phase).toBe('reward');
+    const kept = JSON.parse(JSON.stringify(r)) as RunState;
+    dropRemovedWagers(kept);
+    expect(kept.reward!.wager?.id).toBe('coldHands');
+    expect(kept.reward!.lines.some((l) => l.wager)).toBe(true);
+    const old = JSON.parse(JSON.stringify(r)) as RunState;
+    old.reward!.wager = { ...old.reward!.wager!, id: 'letItRide' as WagerId };
+    old.reward!.lines = old.reward!.lines.map((l) => (l.wager ? { ...l, label: 'Let It Ride' } : l));
+    dropRemovedWagers(old);
+    expect(old.reward!.wager).toBeUndefined();
+    expect(old.reward!.lines.some((l) => l.wager)).toBe(false);
+  });
+
+  it('loadRun tolerates a cut wager in a saved run', () => {
+    const store = new Map<string, string>();
+    (globalThis as unknown as { localStorage: unknown }).localStorage = {
+      getItem: (k: string) => store.get(k) ?? null, setItem: (k: string, v: string) => void store.set(k, v), removeItem: (k: string) => void store.delete(k),
+    };
+    const r = run(seedFor('coldHands', 2, 0, 'XL'), 2, 0);
+    r.wager!.cur = { id: 'secondWind' as WagerId, night: 2, hour: 0, state: 'waiting' };
+    r.wager!.last = 'topThat' as WagerId;
+    saveRun(r);
+    const back = loadRun()!;
+    expect(back).not.toBeNull();
+    expect(wagerNow(back)).toBeNull();
+    expect(back.wager!.last).toBeUndefined();
+    expect(() => postWager(back)).not.toThrow();
   });
 });

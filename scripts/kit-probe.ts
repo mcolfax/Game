@@ -35,7 +35,7 @@ for (const name of names) {
   const bs = rs.flatMap((r) => r.bets ?? []);
   const offered = bs.filter((b) => b.state !== 'waiting').length;
   const w = bs.filter((b) => b.state === 'won');
-  const l = bs.filter((b) => b.state === 'lost' && b.id !== 'secondWind');
+  const l = bs.filter((b) => b.state === 'lost');
   const paid = w.reduce((a, b) => a + b.pay, 0);
   const cost = l.reduce((a, b) => a + b.stake, 0);
   console.log(`${name.padEnd(18)} wins ${pct(won, N).padStart(4)}, Night ${night.toFixed(2)}; a run: ${per(bs.length, N)} posted, ${per(offered, N)} offered, ` +

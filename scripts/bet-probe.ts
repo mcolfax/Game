@@ -1,7 +1,7 @@
 // What a run's betting comes to, for sizing items that care about wagers. Three passes over the same seeds:
 // - "off": Glim's offers off, the game as it is;
 // - "pass": offers as the seed posts them, the bot passing every one (the wager log only);
-// - "every": the bot takes every wager Glim offers, Second Wind included, and always keeps going to Over the Line's line.
+// - "every": the bot takes every wager Glim offers, and always keeps going to Over the Line's line.
 // For each: run wins, the Night reached, wagers posted, offered, won and lost a run, what they paid and cost, and each
 // kind's record. Offers never shift the deal, so the bot plays the same tiles in each pass until a wager changes what it
 // has.

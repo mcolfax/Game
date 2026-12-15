@@ -26,7 +26,7 @@ import { artImg, artIcon, artUrl, collectorPic } from './art';
 import { revealState, revealVars, revealBitsHtml } from './pack-reveal';
 import { tossOverlay, tossShowing, tossTitheMark } from './toss';
 import { WAGER_STAKE, wagerOnOffer, wagerStake } from '../game/wagers';
-import { betTarget, lineTarget, windMark, burnLoses, handHeld, handOverDim, handPeeked, handTurn, heldCaption, lostLineLabel, pocketedSlot, stakeReceipt, stakedItem, tileBackHtml, wagerBoxShowing, wagerCard, wagerCardGhost, wagerCardShowing, wagerOverlay, wagerLineLabel, wagerSlip, wagerTitheMark } from './wager';
+import { betTarget, lineTarget, burnLoses, handHeld, handOverDim, handPeeked, handTurn, heldCaption, lostLineLabel, pocketedSlot, stakeReceipt, stakedItem, tileBackHtml, wagerBoxShowing, wagerCard, wagerCardGhost, wagerCardShowing, wagerOverlay, wagerLineLabel, wagerSlip, wagerTitheMark } from './wager';
 import { TAG_BY_ID } from '../game/tags';
 import { tileHtml, trinketInfoHtml, trinketSlotHtml, spiritInfoHtml, ENH_INFO, SUIT_NAME, tileName, g, fortuneInfoHtml } from './components';
 import { moonArt, moonPath, moonPhaseSvg, scaleHtml, type MoonMood } from './icons';
@@ -148,7 +148,7 @@ function bossNow(r: RunState): string {
   if (!boss || (r.phase !== 'play' && r.phase !== 'shop')) return '';
   const when = r.phase === 'shop' ? 'First Tally' : 'This Tally';
   const parts: string[] = [];
-  if (boss.movingSeal) parts.push(`${when}: the ${CELL_NAMES[taxCell(r)]} is sealed.`);
+  if (boss.movingSeal) parts.push(`${when}: the ${CELL_NAMES[taxCell(r)]} is barred.`);
   if (boss.ringTurn) parts.push('At the Tally the outer tiles ride one step clockwise: the line tags read the Loom after the turn.');
   if (boss.mirrorLoom) parts.push(`${when}: the Loom is ${mirrored(r) ? 'upside down' : 'upright'}.`);
   const toll = tollFor(r);
@@ -202,8 +202,7 @@ function justScored(r: RunState): number | null {
 export function projectionHtml(r: RunState, res?: { chips: number; mult: number; total: number; lines: unknown[]; read: number }, previewing = false): string {
   const live = r.phase === 'play' && !S.ui.animating;
   const p = res ?? (live ? projectTally(r) : null);
-  // Riding Let It Ride or Over the Line, the round is already paid: what counts is the number Glim called, or what is
-  // left to Glim's line.
+  // Riding Call Your Shot or Over the Line: what counts is the number Glim called, or what is left to Glim's line.
   const bet = betTarget(r);
   const toLine = lineTarget(r) != null;
   const need = bet ?? Math.max(0, r.target - r.score);
@@ -283,7 +282,7 @@ function leftPanel(r: RunState): string {
     </div>
     ${projectionHtml(r, proj)}
     <div class="counters ledger-rows">
-      <div title="Tallies left: each one scores the Loom"><label>Tallies</label><span class="pips">${pips(r.talliesLeft, r.talliesMax ?? r.talliesLeft, 'tally', spent === 't')}${windMark(r)}</span><b class="c-tally">${r.talliesLeft}</b></div>
+      <div title="Tallies left: each one scores the Loom"><label>Tallies</label><span class="pips">${pips(r.talliesLeft, r.talliesMax ?? r.talliesLeft, 'tally', spent === 't')}</span><b class="c-tally">${r.talliesLeft}</b></div>
       <div title="Burns left: swap out tiles from your hand"><label>Burns</label><span class="pips">${pips(r.burnsLeft, r.burnsMax ?? r.burnsLeft, 'burn', spent === 'b')}</span><b class="c-burn">${r.burnsLeft}</b></div>
       <div class="money-row">
         <div title="Your gold"><label>Purse</label><b class="c-gold" id="gold">$${r.gold}</b></div>
@@ -1241,7 +1240,7 @@ export function rulesHtml(): string {
     <li><b>Fortunes</b> are one-shot consumables you hold in a few slots. Most change tiles you select (permanently): enhance them, dye their suit, stamp a seal. Others level patterns, give gold or extra Tallies.</li>
     <li><b>Booster packs</b> in the Night Market let you choose one item (two from a Big pack): Fortunes, tiles, pattern levels or a Spirit Tile.</li>
     <li><b>Wax Seals</b> sit on a tile: ${SEAL_IDS.map((k) => `<b>${SEALS[k].name.split(' ')[0]}</b> (${SEALS[k].desc.replace(/\.$/, '')})`).join(', ')}.</li>
-    <li><b>Editions</b> are rare variants of tiles and trinkets: Gilt (+40 Chips), Lacquered (+8 Mult), Moonlit (×1.5 Mult), Eclipse (scores again / +1 trinket slot).</li>
+    <li><b>Editions</b> are rare variants of tiles and trinkets: Silvered (+40 Chips), Lacquered (+8 Mult), Moonlit (×1.5 Mult), Umbral (scores again / +1 trinket slot).</li>
     ${S.profile.wins > 0 ? `<li><b>The Moon's ledger</b>: every win adds interest, and the first win with each Satchel adds more. When the interest and Satchel bars are full (see Records), your next win ends with <b>the Reckoning</b>: three more rounds against the Moon herself, with a market between each. Losing costs you nothing, since the win is already on the books, and she returns with your next win.</li>` : ''}
   </ol>
   <h3>Patterns</h3>
