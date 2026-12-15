@@ -2125,7 +2125,10 @@ async function launch() {
     document.documentElement.classList.remove('pre');
   }
   await runStudio();
+  // The desktop app waits for the music to decode behind the loading screen. On the web the menu does not wait for it (the
+  // hosted page carries the track inline: decoding it first would hold the menu back); it decodes once the menu is up.
   await runBoot(inApp && S.ui.music ? [preloadMusic()] : []);
+  if (!inApp && S.ui.music) setTimeout(() => { void preloadMusic(); }, 1500);
 }
 void launch().then(boot, boot);
 // Safety net: a stuck load never keeps the menu away, but a real update download is allowed to finish.
