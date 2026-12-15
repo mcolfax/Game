@@ -167,9 +167,53 @@ function keepScored(total: number, until: number): void {
 
 /** Toasts queue so a burst (unlocks + achievements) never buries the screen. */
 const toastQueue: (() => void)[] = [];
-const maxToasts = () => (matchMedia('(max-width: 640px)').matches ? 1 : 3);
+const maxToasts = () => (matchMedia('(max-width: 640px)').matches ? 1 : 2);
+/** Where the toasts sit on the staged layout: on the play screen, in the right column's empty space under its last card
+ *  and above the hand bar (so never over the Loom, the hand, Tally or the rules on the left); on any other screen, top
+ *  right under the icon bar. Phones and unstaged windows keep the CSS placement. The root is not inside the scaled
+ *  stage, so this works in screen pixels. */
+function placeToasts() {
+  const s = toastRoot.style;
+  const col = document.querySelector<HTMLElement>('.screen.play .panel.right');
+  const bar = document.querySelector<HTMLElement>('.screen:not(.play) .settings, .screen.play .settings');
+  if (!document.documentElement.classList.contains('staged') || matchMedia('(max-width: 640px)').matches) {
+    for (const k of ['left', 'top', 'right', 'bottom', 'width', 'max-height']) s.removeProperty(k);
+    toastRoot.classList.remove('docked', 'tight');
+    return;
+  }
+  toastRoot.classList.add('docked');
+  const last = col && [...col.children].reverse().find((e) => (e as HTMLElement).offsetHeight > 0);
+  if (col && last) {
+    const c = col.getBoundingClientRect();
+    const top = last.getBoundingClientRect().bottom + 8;
+    const hand = document.querySelector('.handbar')?.getBoundingClientRect().top ?? c.bottom;
+    s.left = `${c.left}px`; s.width = `${c.width}px`; s.right = 'auto'; s.bottom = 'auto';
+    const room = Math.max(48, hand - top - 8);
+    s.top = `${top}px`; s.maxHeight = `${room}px`;
+    toastRoot.classList.toggle('tight', room < 110);
+  } else {
+    const top = (bar?.getBoundingClientRect().bottom ?? 56) + 8;
+    s.left = 'auto'; s.right = '16px'; s.bottom = 'auto'; s.width = '320px';
+    s.top = `${top}px`; s.maxHeight = `${Math.max(120, innerHeight - top - 16)}px`;
+    toastRoot.classList.remove('tight');
+  }
+}
+addEventListener('resize', () => { placeToasts(); fitToasts(); });
 function pumpToasts() {
+  placeToasts();
+  // Toasts that would not fit in the room left (the play screen's column can be short) wait their turn.
   while (toastQueue.length && toastRoot.childElementCount < maxToasts()) toastQueue.shift()!();
+  fitToasts();
+}
+const toastStarts = new WeakMap<Element, () => void>();
+/** Only the toasts that fit the room are on show (the first always is); the others wait, unseen and not yet counting down,
+ *  until the room is there (a toast goes, the screen changes). */
+function fitToasts() {
+  const room = toastRoot.classList.contains('docked') ? parseFloat(toastRoot.style.maxHeight) : Infinity;
+  const kids = [...toastRoot.children] as HTMLElement[];
+  kids.forEach((k) => k.classList.remove('held'));
+  kids.forEach((k, i) => { if (i > 0 && k.offsetTop + k.offsetHeight > room) k.classList.add('held'); });
+  for (const k of kids) if (!k.classList.contains('held')) { toastStarts.get(k)?.(); toastStarts.delete(k); }
 }
 
 function toast(html: string, kind: 'info' | 'hint' | 'ability' | 'unlock' | 'achievement' = 'info', ms = 4500, onGone?: () => void) {
@@ -186,44 +230,61 @@ function toast(html: string, kind: 'info' | 'hint' | 'ability' | 'unlock' | 'ach
       pumpToasts();
     };
     el.querySelector('.x')!.addEventListener('click', remove);
+    // Its clock starts when it is first on show: a toast held back for want of room does not run out unseen.
+    toastStarts.set(el, () => {
+      const life = toastQueue.length ? Math.min(ms, 3000) : ms;
+      setTimeout(() => el.classList.add('out'), life);
+      setTimeout(remove, life + 400);
+    });
     toastRoot.appendChild(el);
-    const life = toastQueue.length ? Math.min(ms, 3000) : ms;
-    setTimeout(() => el.classList.add('out'), life);
-    setTimeout(remove, life + 400);
   });
   pumpToasts();
 }
 
-/** One-time onboarding tips shown during real runs, one at a time. */
-const hintQueue: string[] = [];
+/** One-time onboarding tips shown during real runs, one at a time. Each belongs to the screen it explains. */
+type HintScreen = 'play' | 'shop' | 'pack';
+const hintQueue: { key: string; html: string; screen: HintScreen }[] = [];
 let hintShowing = false;
+/** The screen a tip can be about right now ('' when none: the menu, the end screen, a finished run). */
+function hintScreen(): HintScreen | '' {
+  const r = S.run;
+  if (S.screen !== 'game' || !r) return '';
+  if (r.pack) return 'pack';
+  return r.phase === 'play' || r.phase === 'reward' ? 'play' : r.phase === 'shop' ? 'shop' : '';
+}
 function showNextHint() {
-  const next = hintQueue.shift();
+  let next = hintQueue.shift();
+  // A tip whose screen has gone by is dropped, and forgotten as seen so it can come again where it belongs.
+  while (next && next.screen !== hintScreen()) {
+    S.profile.hintsSeen = S.profile.hintsSeen.filter((k) => k !== next!.key);
+    saveProfile(S.profile);
+    next = hintQueue.shift();
+  }
   if (!next) {
     hintShowing = false;
     return;
   }
   hintShowing = true;
-  toast(`<b>Tip</b> ${next}`, 'hint', 8000, showNextHint);
+  toast(`<b>Tip</b> ${next.html}`, 'hint', 8000, showNextHint);
 }
-function hint(key: string, html: string) {
+function hint(key: string, html: string, screen: HintScreen) {
   if (S.profile.hintsSeen.includes(key)) return;
   S.profile.hintsSeen.push(key);
   saveProfile(S.profile);
-  hintQueue.push(html);
+  hintQueue.push({ key, html, screen });
   if (!hintShowing) showNextHint();
 }
 
 function runHints(r: RunState) {
   if (r.tutorial) return;
   if (r.phase === 'play') {
-    if (S.profile.lessonsDone.length === 0) hint('first-run', 'Pick a tile, then a cell. Fill the Loom to score all 8 lines at once. Training lessons are in the main menu.');
-    if (r.hand.some((t) => t.spirit)) hint('spirit-in-hand', 'A Spirit Tile! Hover it to read its ability. Some only work while kept in your hand.');
-    if (activeBoss(r) && !r.reckoning) hint('first-boss', "A Collector round: one rule is bent. After this round you must pay the Moon's tithe.");
-    if (r.fortunes.length) hint('first-fortune', 'You hold a Fortune. Click it (left panel), select tiles in your hand if it needs them, then press Use.');
+    if (S.profile.lessonsDone.length === 0) hint('first-run', 'Pick a tile, then a cell. Fill the Loom to score all 8 lines at once. Training lessons are in the main menu.', 'play');
+    if (r.hand.some((t) => t.spirit)) hint('spirit-in-hand', 'A Spirit Tile! Hover it to read its ability. Some only work while kept in your hand.', 'play');
+    if (activeBoss(r) && !r.reckoning) hint('first-boss', "A Collector round: one rule is bent. After this round you must pay the Moon's tithe.", 'play');
+    if (r.fortunes.length) hint('first-fortune', 'You hold a Fortune. Click it (left panel), select tiles in your hand if it needs them, then press Use.', 'play');
   }
-  if (r.pack) hint('first-pack', 'A booster pack! Pick what you want. Fortunes can be used right away on the tiles dealt from your bag, or kept.');
-  if (r.phase === 'shop') hint('first-market', 'The Night Market. Buy a copy of a Spirit Tile you own to merge it, or upgrade it on the shelf. Saved gold earns interest.');
+  if (r.pack) hint('first-pack', 'A booster pack! Pick what you want. Fortunes can be used right away on the tiles dealt from your bag, or kept.', 'pack');
+  if (r.phase === 'shop') hint('first-market', 'The Night Market. Buy a copy of a Spirit Tile you own to merge it, or upgrade it on the shelf. Saved gold earns interest.', 'shop');
 }
 
 // ---------------------------------------------------------------- render
@@ -504,6 +565,8 @@ function render() {
   stickerFx(S.run, (h) => toast(h, 'info', 3200));
   playTally();
   renderCoach();
+  placeToasts();
+  fitToasts();
 }
 
 /** Update an open window in place: the dimmed, blurred backdrop and the sheet stay the same elements, and only what is
@@ -1328,7 +1391,7 @@ async function doTally() {
   S.ui.animating = true;
   tallyPlaying = true;
   pace.hurry = false;
-  if (!r.tutorial && S.ui.speed < 4) hint('hurry', `${matchMedia('(hover: none)').matches ? 'Tap' : 'Click'} to speed up the count`);
+  if (!r.tutorial && S.ui.speed < 4) hint('hurry', `${matchMedia('(hover: none)').matches ? 'Tap' : 'Click'} to speed up the count`, 'play');
   S.ui.selected = [];
   // While the Tally plays the Loom's animated backdrop holds still (loom-bg.ts): its per-frame redraw competes
   // with the score animation for the same thread.
@@ -2087,7 +2150,7 @@ if (!S.profile.onboarded) S.ui.modal = 'welcome';
 // Hook for automated play-testing from the browser console / Playwright: always in dev, and in any build opened
 // with ?e2e (the viewport suite in tests/e2e drives the production build this way).
 if (import.meta.env.DEV || new URLSearchParams(location.search).has('e2e')) {
-  (window as unknown as Record<string, unknown>).__dttm = { S, render, scaleBreak, toast, diagReport, musicState, newRun, startHour, rollShop, BOSS_BY_ID, makeSpiritTile, SPIRIT_BY_ID, FORTUNES,
+  (window as unknown as Record<string, unknown>).__dttm = { S, render, hint, hintQueue, scaleBreak, toast, diagReport, musicState, newRun, startHour, rollShop, BOSS_BY_ID, makeSpiritTile, SPIRIT_BY_ID, FORTUNES,
     // tests/e2e/backgrounds.e2e.ts: each backdrop scene drawn by the JS and the GPU renderer, side by side
     bg: { makeRenderer, makeGlBackground, sceneFor, COLLECTOR_SCENES, MARKET_SWIRL },
     // tests/e2e/patch.e2e.ts: real screens patched into one another must come out exactly as freshly built
