@@ -1,6 +1,6 @@
 import { describe, it, expect } from 'vitest';
 import { applyTally, baseTithe, canPlace, canSkip, canTally, burn, collectReward, computeReward, gridFull, leaveShop, makeSpiritTile, makeTrinket, newRun, place, skipRound, startHour, titheFor, BASE_BURNS, NIGHTS } from '../src/game/run';
-import { GLIM_FADE, GLIM_FLOOR, GLIM_NIGHT_ONE, GLIM_NIGHTS, GLIM_SEEN, glimChance, glimChunk, glimNights, ODDS_PAY, TRADE_TALLIES, TRADE_FITS, stakeableSpirits, stakeableTrinkets, tradePrize, OVER_NIGHT, OVER_X, SHOT_TILES, SHOT_X, WAGERS, WAGER_BY_ID, WAGER_STAKE, glimHour, passWager, postWager, takeWager, dropRemovedWagers, wagerAsking, wagerKind, wagerNow, wagerOnOffer, wagerRoundOk, wagerTaken } from '../src/game/wagers';
+import { GLIM_FADE, GLIM_FLOOR, GLIM_NIGHT_ONE, GLIM_NIGHTS, GLIM_SEEN, glimChance, glimChunk, glimNights, ODDS_PAY, TRADE_TALLIES, TRADE_FITS, stakeableSpirits, stakeableTrinkets, tradePrize, COLD_WEIGHT, OVER_NIGHT, OVER_X, SHOT_TILES, SHOT_X, WAGERS, WAGER_BY_ID, WAGER_STAKE, glimHour, passWager, postWager, takeWager, dropRemovedWagers, wagerAsking, wagerKind, wagerNow, wagerOnOffer, wagerRoundOk, wagerTaken } from '../src/game/wagers';
 import { projectTally } from '../src/game/scoring';
 import { flipToss, tossFace, tossRolls } from '../src/game/toss';
 import type { LineDef, RunState, Tile, WagerId } from '../src/game/types';
@@ -322,6 +322,25 @@ describe("Glim's wagers: Cold Hands", () => {
       expect(KINDS).toContain(dusk);
       expect(dusk).not.toBe('coldHands');
     }
+  });
+
+  it('is picked half as often as each other kind (COLD_WEIGHT): it is nearly always won, so it must not crowd the rest', () => {
+    expect(COLD_WEIGHT).toBe(0.5);
+    // Night 2, no items to stake: Cold Hands (weight ½) against Call Your Shot (1), so a third of Glim's posts, not half.
+    const stub = { night: 2, burnsLeft: BASE_BURNS, bag: [], trinkets: [] } as unknown as RunState;
+    let posts = 0, cold = 0;
+    for (let i = 0; i < 20000; i++) {
+      const seed = `CW${i}`;
+      const hour = glimHour(seed, 2, stub);
+      if (hour == null) continue;
+      const id = wagerKind(seed, 2, hour, null, stub);
+      if (!id) continue;
+      posts++;
+      if (id === 'coldHands') cold++;
+    }
+    expect(posts).toBeGreaterThan(5000);
+    expect(cold / posts).toBeGreaterThan(0.3);
+    expect(cold / posts).toBeLessThan(0.37);
   });
 });
 

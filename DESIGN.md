@@ -126,6 +126,36 @@ the round); two stake wagers, **Spirit's Due** and **Trade Up**, that put up an 
 before the Collector. (One and Done, Let It Ride, Top That and Second Wind were cut: each repeated one of these, a score
 threshold on the next Tally, "clear it on your first Tally" or an extra Tally, and the owner kept the clearest of each.)
 Settings › Game › Glim's wagers turns all of Glim's offers off, the Closed Book challenge keeps him away for a whole run, and the On the Hook challenge brings him every Night and makes every offer binding. The design is the "Wagers: how it all works" canvas (see `docs/artifacts.md`).
+
+He is drawn as a gambler on tilt: he sets the Moon's odds and bets his wages back to her every night. A cracked green
+visor with a pencil and a slip in the band, the left antenna bent like a slot machine's lever with a red knob, a moon on
+the right one, three bloodshot eyes with sleepless rings, one gold tooth, and a casino-red jacket with betting slips
+stuffed in its silver collar. Each mood has a gag: wide pinprick stare (open), eyes rolling three ways like spinning
+reels while he scratches a ticket (wry), three gold moons for pupils, a jackpot line (glad), and tearing up a losing
+ticket (sour). The Recraft prompts are in `art/wager/glim-prompts.md`.
+
+#### What Glim says
+Lines in `src/ui/glim-lines.ts`, rules in `src/ui/glim-talk.ts`, progress in `profile.glim`. He talks like a gambler on
+tilt: twitchy, superstitious, sure the next one is the one, and always talking himself into one more. His rules are
+Wilbur's:
+- **Shuffle bags.** Every line in a pool plays once before any repeats, a new bag never opens on the line played last,
+  and the bags are saved (`dttm.glimtalk`), so relaunching does not bring the same lines back.
+- **One line per moment**, kept while it lasts: an opener under the bet on each offer, a line on his card when the round
+  pays (sour when you win, glad when you lose; half the time about that kind of wager, led by the line quoted with each
+  wager below), and a line on each side of the Toss (the offer, then heads or tails; one short line, as the caption does
+  not wrap).
+- **Openers know the situation**: his first offer of a run (and whether the last run was won or lost), what you did with
+  his last offer this run (passed, won, lost), the Collector next, a heavy or empty purse, a late Night, the kind of wager.
+- **Pokes.** His portrait on the offer can be poked (click, tap, or Enter when focused). The rest of a story beat comes
+  first (an arrow says there is more), then three plain chats a Night, then one line to say he is busy, then only a look.
+- **His story** carries across runs: thirteen beats, paced by offers made (at least four between beats) and gated on
+  what each is about: wagers taken, coins flipped, wagers you have won against him, runs won and the Reckoning. The
+  introductions, his years as the Moon's actuary, his tab with her, his "system", the bet he lost on Wilbur's rocket, the
+  coin he had minted, his list of everyone who has beaten him, quitting, the side bet he has with the Moon on you, his
+  nerves, and, once the Reckoning is won, his tab wiped, his first week out of debt and the honest book he keeps now. The
+  first line of a beat opens an offer and pokes bring the rest; whatever is left opens his next offers. The side bet and
+  the nerves are passed over if the Moon has already been beaten.
+
 **Balance check, all wagers at once** (`scripts/bet-probe.ts`, 200 runs a Debt, Plain Satchel). Before tuning, a bot
 that took every wager won far more runs than one that took none: 30% → 57% on Debt 1, 11% → 24% on Debt 3, 1% → 3% on
 Debt 6. On Debt 1 it took 9.9 a run and won 7.9 ($40 paid, $6 lost). Won, against where each breaks even (Short 50%,
@@ -176,6 +206,9 @@ Rules in `src/game/wagers.ts`, screen in `src/ui/wager.ts`. These hold for every
   never offered.
 - A kind that cannot be lost in a round is not posted in it: Cold Hands needs a Burn to spend, Over the Line is not
   posted before Night 4, when its line is easy to reach, and Trade Up needs a trinket to stake and a round with a Tally to play.
+- Glim picks among the kinds he can post at random, each as likely as the next, except Cold Hands, which he picks half
+  as often (`COLD_WEIGHT`). Burning is optional, so it is nearly always won, and once four wagers were cut it came to a
+  quarter of his posts; at half weight it is about one in six.
 - A wager offered during the round waits for its moment, and is only offered if it comes. Skipping the round, or never
   reaching the moment, passes it by.
 - The offer holds the round until it is answered, Take or Pass (Enter or Esc, a controller's A or B). There is no timer.

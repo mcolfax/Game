@@ -89,6 +89,8 @@ export interface WagerDef {
   chase?: boolean;
   /** Whether it can be posted in this round (it must be possible to lose). Default: always. */
   ok?: (run: RunState) => boolean;
+  /** How often Glim picks it against the other kinds he could post (default 1). */
+  weight?: number;
   /** When a loss lands, in a few words, for descriptions: "the moment you Burn". */
   loseWhen: string;
   /** Glim's line when the player wins, and when the player loses. */
@@ -99,6 +101,8 @@ export interface WagerDef {
 /** Over the Line: the round's line, as a multiple of its debt; and the first Night it is posted on. */
 export const OVER_X = 3;
 export const OVER_NIGHT = 4;
+/** Cold Hands: how often Glim picks it, against 1 for every other kind. */
+export const COLD_WEIGHT = 0.5;
 /** The line in words, for the bet: "three times its 2,600 debt". */
 const OVER_WORDS: Record<number, string> = { 1.5: 'half again over', 2: 'twice', 2.5: 'two and a half times', 3: 'three times' };
 
@@ -110,6 +114,9 @@ export const WAGERS: readonly WagerDef[] = [
     judge: (run) => (run.score >= run.target ? 'won' : null),
     lostOnBurn: true,
     ok: (run) => run.burnsLeft > 0,
+    // Half as often as the rest: Burning is optional, so it is nearly always won, and with five kinds it came up a
+    // quarter of the time.
+    weight: COLD_WEIGHT,
     loseWhen: 'the moment you Burn',
     sayWin: 'Not one Burn? Your hands are colder than my luck. Take it.',
     sayLose: 'A Burn! My antenna twitched. It always twitches first.',
@@ -399,7 +406,10 @@ export function wagerKind(seedText: string, night: number, hour: number, prev: W
   if (glimHour(seedText, night, run) !== hour) return null;
   const kinds = WAGERS.filter((w) => w.id !== prev && (!run || !w.ok || w.ok(run)));
   if (!kinds.length) return null;
-  return kinds[int(makeRng(seedFromString(`${seedText}|wager|${night}|${hour}`)), kinds.length)].id;
+  // A weighted draw (`weight`), one roll of the round's stream.
+  let roll = next(makeRng(seedFromString(`${seedText}|wager|${night}|${hour}`))) * kinds.reduce((t, w) => t + (w.weight ?? 1), 0);
+  for (const w of kinds) if ((roll -= w.weight ?? 1) < 0) return w.id;
+  return kinds[kinds.length - 1].id;
 }
 
 /** Called as each round starts (startHour): the last round's post is done with, and Glim may post a new one. */
