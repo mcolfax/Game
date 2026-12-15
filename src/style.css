@@ -1157,6 +1157,14 @@ html.tallying body:has(#app .overlay) .fx { visibility: hidden; }
 .toast.out { opacity: 0; transform: translateX(-20px); }
 .toast b { color: var(--gold2); margin-right: 4px; }
 .toast .x { background: none; border: none; color: var(--muted); cursor: pointer; padding: 0 2px; }
+/* On the staged layout main.ts places it (right column on the play screen, else top right); it never grows past that room. */
+#toast-root.docked { overflow: hidden; padding: 0 0 6px; }
+#toast-root.docked .toast { font-size: 0.82rem; padding: 8px 10px; }
+/* Little room (the compact stage during a Collector round): two lines each, the full text still shows when the Tip is read in the Rules. */
+#toast-root.tight .toast { font-size: 0.74rem; padding: 6px 8px; }
+#toast-root.tight .toast > div { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+#toast-root .toast.held { display: none; }
+#toast-root.docked .toast.out { transform: translateX(20px); }
 @media (max-width: 640px) {
   #toast-root { left: 10px; right: 10px; top: 10px; bottom: auto; max-width: none; }
   .toast { font-size: 0.8rem; padding: 8px 10px; }
