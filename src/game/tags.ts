@@ -37,7 +37,7 @@ export const TAGS: TagDef[] = [
     },
   },
   {
-    id: 'gild', name: 'Gilt Tag', glyph: '◆', desc: '3 random plain tiles in your bag become Gilded.',
+    id: 'gild', name: 'Leaf Tag', glyph: '◆', desc: '3 random plain tiles in your bag become Gilded.',
     apply: (run) => {
       const pool = shuffle(run.rng, plainBagTiles(run).filter((t) => t.enh === 'none')).slice(0, 3);
       for (const t of pool) t.enh = 'gilded' as Enh;

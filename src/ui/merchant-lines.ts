@@ -231,7 +231,7 @@ export const PACK_SKIP = [
 const BASE_COLLECTOR_LINES: Record<string, string[]> = {
   tax_man: [
     `The Tax Man is coming. He once audited my rocket. I said it was a loss. He said that is rather the point.`,
-    `The center cell is sealed first, then a new cell after every Tally. I recommend not relying on the middle. In my experience the middle is always the first thing to go.`,
+    `The center cell is barred first, then a new cell after every Tally. I recommend not relying on the middle. In my experience the middle is always the first thing to go.`,
   ],
   fog: [
     `The Fog tonight! You will not see the suits in your hand. I am used to it. I have been in a fog since the landing.`,
@@ -326,15 +326,15 @@ const BASE_COLLECTOR_LINES: Record<string, string[]> = {
     `Your highest-level pattern drops to level one tonight. Spread your stars about. It is the first lesson of astronomy and the last of business.`,
   ],
   corners: [
-    `The Warden seals a corner. A different one each night. I wrote to him. He says it is policy. I say it is corners.`,
-    `One corner will be sealed. Do not get attached to any particular corner. I once did. It was the first to go.`,
+    `The Warden bars a corner. A different one each night. I wrote to him. He says it is policy. I say it is corners.`,
+    `One corner will be barred. Do not get attached to any particular corner. I once did. It was the first to go.`,
   ],
   moon_herself: [
     `The Moon Herself, tonight. Friend. Good luck. I shall light a lantern. She will put it out. I shall light another.`,
     `She is coming tonight. Buy anything that scares you less than she does. That is a very short list. Let us find it together.`,
   ],
   eclipse: [
-    `The Eclipse! The center sealed and the suits hidden. A shadow within a shadow. I felt that way my first week. It passes.`,
+    `The Eclipse! The center barred and the suits hidden. A shadow within a shadow. I felt that way my first week. It passes.`,
     `Tonight is dark. Buy things that work in the dark. I have a great deal of experience in the dark. Mostly with furniture.`,
   ],
   blood_moon: [
@@ -417,7 +417,7 @@ export const SATCHEL_LINES: Record<string, string[]> = {
     `A pearl! They say it is a grain of grit in an oyster's despair. I know the feeling. In my case the grit was a rocket.`,
     `Editions everywhere with the Pearl! Shiny things all over my shelf. I feel like a magpie at a jeweler's.`,
     `The Pearl Satchel! Everything gleams. Even me. Especially me. I polished.`,
-    `Gilt, Lacquered, Moonlit, every finish under the stars. My own finish is soot. It is very rare. No, it is everywhere up here.`,
+    `Silvered, Lacquered, Moonlit, every finish under the stars. My own finish is soot. It is very rare. No, it is everywhere up here.`,
   ],
   pawn: [
     `The Pawnbroker's Chest! A rival! A fellow dealer! We shall not undercut each other. Out of professional courtesy. And fear.`,

@@ -8,7 +8,7 @@ tile placement where one tile can count toward up to four scoring lines at once.
 
 **v0.2 adds:**
 - **Spirit Tiles:** 32 named tiles with abilities, in 4 rarities, with 6 trigger types and 9 impact types. You can buy, merge, upgrade and sell them.
-- **Editions** (Gilt, Lacquered, Moonlit, Eclipse) on tiles, spirits and trinkets.
+- **Editions** (Silvered, Lacquered, Moonlit, Umbral) on tiles, spirits and trinkets.
 - **Run options:** 7 unlockable Satchels and 6 Debt levels.
 - **Persistence:** run save/continue, Endless mode, Records and a Collection.
 - **Training Grounds:** 8 guided lessons, available from the main menu at any time.

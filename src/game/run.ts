@@ -1263,8 +1263,8 @@ export function deathCause(run: RunState): string {
   const bag = run.bag;
   let why = '';
   switch (boss.id) {
-    case 'tax_man': why = 'The Tax Man sealed a cell every Tally, starting with the center, which sits on 4 of the 8 lines.'; break;
-    case 'corners': why = 'The Warden sealed a corner, so 3 of your 8 lines could never score.'; break;
+    case 'tax_man': why = 'The Tax Man barred a cell every Tally, starting with the center, which sits on 4 of the 8 lines.'; break;
+    case 'corners': why = 'The Warden barred a corner, so 3 of your 8 lines could never score.'; break;
     case 'weaver': why = 'The Weaver shut both diagonals: 2 of your 8 lines.'; break;
     case 'crooked': why = 'The Crooked Mirror shut all 3 rows.'; break;
     case 'gate': why = 'The Gatekeeper shut all 3 columns.'; break;
@@ -1297,7 +1297,7 @@ export function deathCause(run: RunState): string {
       break;
     }
     case 'moon_herself': why = 'The Moon Herself rested every line that scored, so each Tally had to find new lines.'; break;
-    case 'eclipse': why = 'The Eclipse sealed the center cell and hid the suits in your hand.'; break;
+    case 'eclipse': why = 'The Eclipse barred the center cell and hid the suits in your hand.'; break;
     case 'blood_moon': why = `The Blood Moon scored every pattern at level 1${run.trinkets.length ? ' and silenced one of your trinkets every Tally' : ''}.`; break;
     default: why = `${boss.name}: ${boss.desc}`;
   }

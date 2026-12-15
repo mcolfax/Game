@@ -18,7 +18,7 @@ and survive eight nights.
 |---|---|---|
 | **Balatro** | Chips × Mult scoring, joker-style passive items, planet-style upgrades, blinds with boss modifiers | You don't *select* a hand. You *place* tiles in space, and one tile can sit in up to **4 lines** (the center), so placement is the puzzle |
 | **CloverPit** | Paylines on a 3×3 grid, a looming debt deadline, the pull between saving and spending | The grid is filled by the player, not spun by the machine. Luck comes from your draws; skill is where you put them |
-| **Dungeons & Degenerate Gamblers** | Building your deck (bag) of odd components, enemies that bend the rules | Collectors (bosses) change the *board itself*: sealed cells, dead lines, hidden suits |
+| **Dungeons & Degenerate Gamblers** | Building your deck (bag) of odd components, enemies that bend the rules | Collectors (bosses) change the *board itself*: barred cells, dead lines, hidden suits |
 | **Mahjong** | Suits, numbered tiles, sets (triads) and runs (chains) | Three tiles per line, so patterns are quick to read; wild "Omen" tiles |
 
 ## Core loop
@@ -88,7 +88,7 @@ name lands (picked from the animation board, option B). A toast names it the fir
 | Full Echo | nine identical tiles: all eight lines Echoes | +200 Chips, +20 Mult, ×3 | One tile, nine times over |
 
 A pattern needs every line it is made of to score, so a Collector that blanks rows, columns or diagonals rules it out,
-and a sealed cell rules out the Lo Shu. Nine 5s add to 15 on every line but are not a Lo Shu.
+and a barred cell rules out the Lo Shu. Nine 5s add to 15 on every line but are not a Lo Shu.
 
 Sizing (no trinkets, level 1 patterns): a typical full Loom of Pairs and Stairs scores about 3,700. A Lo Shu in mixed
 suits is mostly Prisms (6,900 without its bonus would have been 1.8×); with it, 10,350, about 2.8×. A Tapestry scores
@@ -510,10 +510,10 @@ Between rounds you visit the Night Market. It has eight stalls:
 - Your Spirit Tiles sit in the **top bar** beside the Trinket rack, on every screen. Only unlocked slots are drawn. In the market, tap one to Upgrade or Sell it.
 
 ### Collectors (bosses)
-The Tax Man (one cell sealed: the center for the first Tally, then a new cell after every Tally), The Fog (hand suits
+The Tax Man (one cell barred: the center for the first Tally, then a new cell after every Tally), The Fog (hand suits
 hidden), The Ox (−1 Tally), The Weaver (no diagonals), The Glutton (−2 hand size), The Thief (before each Tally it marks
 a random trinket, which does nothing that Tally), The Crooked Mirror (no rows),
-The Ash Widow (no Burns), The Warden (one corner sealed, a different one each Night).
+The Ash Widow (no Burns), The Warden (one corner barred, a different one each Night).
 v0.5 adds five Collectors that each counter a build rather than the board: The Hollow Monk (Spirit Tile
 abilities do nothing), The Ink Thief (enhancements, Editions and Seals do nothing; it only comes for a bag that has
 some), The Gatekeeper (no columns), The Sleeper (every pattern scores at level 1) and The Toll Keeper (a toll every
@@ -553,7 +553,7 @@ Their debt multipliers are first guesses checked with `scripts/boss-probe.ts`.
 
 **Final Collectors (v0.6).** Night 8 always brings one of three final Collectors instead, so a winning run ends on a climax:
 - **The Moon Herself:** lines that scored in your last Tally rest for the next one, so each Tally has to find new lines (debt ×0.75).
-- **The Eclipse:** the center cell is sealed and the suits in your hand are hidden (debt ×0.33).
+- **The Eclipse:** the center cell is barred and the suits in your hand are hidden (debt ×0.33).
 - **The Blood Moon:** every pattern scores at level 1, and before each Tally a random trinket is marked and does nothing that Tally (debt ×0.55).
 
 Collectors that remove lines also ask for a smaller debt, so every Collector is about equally dangerous. The
@@ -562,7 +562,7 @@ each rule:
 
 | Collector | Score under its rule | Debt multiplier |
 |---|---|---|
-| The Tax Man | 33% (the seal moves after every Tally; the center-only seal scored 23–26%) | ×0.4 (was ×0.32) |
+| The Tax Man | 33% (the bar moves after every Tally; the center-only bar scored 23–26%) | ×0.4 (was ×0.32) |
 | The Warden | 38% | ×0.45 |
 | The Crooked Mirror | 38% | ×0.5 |
 | The Weaver | 63% | ×0.7 |
@@ -582,7 +582,7 @@ Each multiplier is set slightly above the measured score, so a Collector round i
 Collector door on Nights 1–7, replays that same round under each rule and with no rule (1,225 rounds; with no rule the
 bot pays 97.7% of them at a plain Collector debt). Each changed Collector's debt is set so the bot pays about 95%, the
 middle of the regular pack. Decided on the Collector rules board (`docs/design/collector-rules.html`):
-- **The Tax Man** seals the center for the first Tally, then a new cell (never the same one twice running, from the
+- **The Tax Man** bars the center for the first Tally, then a new cell (never the same one twice running, from the
   seed) after every Tally: 0.33× score, ×0.4 debt, 95.8% paid. No extra tax was needed.
 - **The Thief** marks a random trinket before each Tally (from the seed; the rack greys it and the Collector card names
   it); it does nothing that Tally. Passive bonuses (hand size, Tallies, Burns, interest) are not marked, so the hand
@@ -727,7 +727,7 @@ Economy, Transform, Wild, Scaling and Hand.
 
 **Scoring order:** each scoring line goes through these steps in order. The tutorial and the in-game Rules screen use the same order.
 1. The pattern adds its Chips and Mult. Some effects make it count more than once.
-2. Each tile scores once, plus one extra time for each retrigger that applies to it (Eclipse, trinkets, spirits). Each time it scores, it adds:
+2. Each tile scores once, plus one extra time for each retrigger that applies to it (Umbral, trinkets, spirits). Each time it scores, it adds:
    - its number in Chips
    - its enhancement
    - its Edition
@@ -768,10 +768,10 @@ Editions are rare cosmetic finishes that also add power. They appear on Tiles, S
 
 | Edition | On a tile | On a trinket | Look |
 |---|---|---|---|
-| Gilt | +40 Chips when scored | +40 Chips every Tally | gold-leaf sheen |
+| Silvered | +40 Chips when scored | +40 Chips every Tally | silver sheen |
 | Lacquered | +8 Mult when scored | +8 Mult every Tally | red lacquer gloss |
 | Moonlit | ×1.5 Mult when scored | ×1.5 Mult every Tally | iridescent pearl |
-| Eclipse | scores one extra time | +1 trinket slot | inverted colours |
+| Umbral | scores one extra time | +1 trinket slot | inverted colours |
 
 ## Fortunes, packs and seals (v0.5)
 Three systems that give the Night Market more decisions and let you reshape your bag on purpose.
@@ -855,7 +855,7 @@ Before doing anything in Dusk or Midnight, you can **skip** it. You give up that
 | Purse | +$8 now |
 | Fortune | 2 random Fortunes (if there's room) |
 | Star | level up 2 random patterns |
-| Gilt | 3 plain tiles in your bag become Gilded |
+| Leaf Tag | 3 plain tiles in your bag become Gilded |
 | Wax | 2 tiles in your bag gain a random Wax Seal |
 | Ledger | your next round pays its interest twice |
 | Coupon | next market: the first trinket and Spirit Tile are free |

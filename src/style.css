@@ -582,7 +582,7 @@ html.staged .panel.left.boss-hour .boss .boss-now { grid-column: 1 / -1; }
 .tile.suit-hidden { color: #8b8299; }
 /* Rarity ring of a Spirit tile: a mask of the ring pixels, coloured by --rc (so colour-blind palettes still apply). */
 .tile.spirit > .ring { position: absolute; inset: 0; background: var(--rc, var(--rar-common)); -webkit-mask: 0 0 / 100% 100% no-repeat; mask: 0 0 / 100% 100% no-repeat; image-rendering: pixelated; pointer-events: none; }
-.tile.enh-ember { filter: drop-shadow(0 0 var(--u) #ff5a2a88); }
+.tile.enh-ember { filter: drop-shadow(0 0 var(--u) #ff9a1fbb); }
 .tile.enh-gilded { filter: drop-shadow(0 0 var(--u) #e8b04a88); }
 
 .tile.in-hand { --ts: clamp(58px, 8.5vh, 84px); cursor: pointer; }
@@ -837,7 +837,7 @@ html.staged .sheet.help { width: min(920px, 92%); }
 
 /* ---------- editions (tiles & trinkets) ---------- */
 .ed-gilt { position: relative; }
-.tile.ed-gilt, .trinket.ed-gilt { box-shadow: 0 4px 0 #b88a2a, 0 6px 0 #7a5810, 0 10px 14px #0009, inset 0 0 0 2px #ffd98a, 0 0 12px #e8b04a88; }
+.tile.ed-gilt, .trinket.ed-gilt { box-shadow: 0 4px 0 #8a929e, 0 6px 0 #4a505a, 0 10px 14px #0009, inset 0 0 0 2px #eef3fa, 0 0 12px #c9d3e088; }
 .tile.ed-gilt::after, .trinket.ed-gilt::after, .card.ed-gilt::after,
 .tile.ed-moonlit::after, .trinket.ed-moonlit::after, .card.ed-moonlit::after {
   content: ''; position: absolute; inset: 0; border-radius: inherit; pointer-events: none; mix-blend-mode: soft-light;
@@ -846,7 +846,7 @@ html.staged .sheet.help { width: min(920px, 92%); }
      every frame, which cost more than all the other effects together when a few editioned tiles are on screen. */
   animation: sheen 3.5s steps(35) infinite;
 }
-.tile.ed-gilt::after, .trinket.ed-gilt::after, .card.ed-gilt::after { background-image: linear-gradient(115deg, transparent 30%, #fff6 45%, #ffd98a99 50%, transparent 65%); }
+.tile.ed-gilt::after, .trinket.ed-gilt::after, .card.ed-gilt::after { background-image: linear-gradient(115deg, transparent 30%, #fff6 45%, #dbe6f499 50%, transparent 65%); }
 .tile.ed-moonlit::after, .trinket.ed-moonlit::after, .card.ed-moonlit::after {
   background-image: linear-gradient(115deg, color-mix(in srgb, var(--legendary) 50%, transparent), #7aa2ff80, #6effc380, #ffe27a80, color-mix(in srgb, var(--legendary) 50%, transparent)); mix-blend-mode: color; opacity: 0.55;
 }
@@ -857,11 +857,11 @@ html.staged .sheet.help { width: min(920px, 92%); }
    slots' pixel outline (--ol, in the chrome block below), whose box-shadow wins over this one. */
 .trinket.ed-eclipse { --ol: #b38cff; background: radial-gradient(circle at 50% 42%, #3a2668, #1a1033 70%); }
 .trinket.ed-eclipse .tg { filter: invert(0.88) hue-rotate(180deg) drop-shadow(0 0 5px #b38cffaa); }
-/* Gilt and Lacquered trinkets: their box-shadow rims above lose to the slots' pixel outline, so in the rack they looked
+/* Silvered and Lacquered trinkets: their box-shadow rims above lose to the slots' pixel outline, so in the rack they looked
    like base trinkets. Their rim comes through --ol too, round a fill in the edition's colour (the glow goes on the art, so
    the slot's own filter stays free for the Thief's grey-out). */
-.trinket.ed-gilt { --ol: #e8b04a; background: radial-gradient(circle at 50% 42%, #5a4420, #241a0e 72%); }
-.trinket.ed-gilt .tg { filter: drop-shadow(0 0 4px #ffd98a88); }
+.trinket.ed-gilt { --ol: #c9d3e0; background: radial-gradient(circle at 50% 42%, #4a5160, #1c2028 72%); }
+.trinket.ed-gilt .tg { filter: drop-shadow(0 0 4px #eef3fa99); }
 .trinket.ed-lacquer { --ol: #e5533a; background: radial-gradient(circle at 50% 42%, #6a1e16, #2a0c0a 72%); }
 .tile.ed-eclipse .sg, .tile.ed-eclipse .glyph { filter: none; }
 @keyframes sheen { from { background-position: 200% 0; } to { background-position: -100% 0; } }
@@ -870,8 +870,8 @@ html.staged .sheet.help { width: min(920px, 92%); }
 .tile.ed-gilt::after {
   mix-blend-mode: normal; opacity: 0.7; background-size: 260% 260%, 100% 100%;
   animation: sheen-gilt 3.5s steps(35) infinite;
-  background-image: linear-gradient(115deg, transparent 18%, rgba(255, 236, 150, 0.85) 32%, transparent 46%, rgba(255, 196, 60, 0.6) 60%, transparent 74%),
-    radial-gradient(circle at 24% 22%, #fff 0 1.5px, transparent 2.5px), radial-gradient(circle at 76% 64%, #fff6d0 0 1.5px, transparent 2.5px), radial-gradient(circle at 58% 16%, #ffd24a 0 1.5px, transparent 2.5px);
+  background-image: linear-gradient(115deg, transparent 18%, rgba(240, 246, 255, 0.9) 32%, transparent 46%, rgba(190, 204, 224, 0.6) 60%, transparent 74%),
+    radial-gradient(circle at 24% 22%, #fff 0 1.5px, transparent 2.5px), radial-gradient(circle at 76% 64%, #eaf1fb 0 1.5px, transparent 2.5px), radial-gradient(circle at 58% 16%, #c3cfe0 0 1.5px, transparent 2.5px);
 }
 .tile.ed-lacquer::after {
   content: ''; position: absolute; inset: 0; pointer-events: none; background-size: 260% 260%, 100% 100%;
@@ -910,7 +910,7 @@ html.staged .sheet.help { width: min(920px, 92%); }
 html:not([data-motion="full"]) .tile.ed-gilt::after, html:not([data-motion="full"]) .tile.ed-moonlit::after,
 html:not([data-motion="full"]) .tile.ed-lacquer::after, html:not([data-motion="full"]) .tile.enh-glass::before { animation: none; }
 .ed-tag { font-family: var(--mono); font-size: 0.62rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.08em; padding: 1px 6px; border-radius: 5px; white-space: nowrap; }
-.ed-tag.ed-gilt { background: #7a5810; color: #ffe9a8; }
+.ed-tag.ed-gilt { background: #4a505a; color: #eef3fa; }
 .ed-tag.ed-lacquer { background: #8c2a1b; color: #ffd6cc; }
 .ed-tag.ed-moonlit { background: linear-gradient(90deg, var(--legendary), #7aa2ff, #6effc3); color: #120f24; }
 .ed-tag.ed-eclipse { background: #2a1b4a; color: #cdb6ff; box-shadow: 0 0 0 1px #8a5cff; }
@@ -1564,7 +1564,7 @@ html.tallying body:has(#app .overlay) .fx { visibility: hidden; }
 .ware-glyph[class*="pack-"] { border-radius: 10px 10px 18px 18px; color: #e0b8ff; border-color: #9b6fd6; }
 .ware-name { font-weight: 700; font-size: 0.86rem; line-height: 1.2; }
 .ware-kind { font-family: var(--mono); font-size: 0.6rem; letter-spacing: 0.06em; text-transform: uppercase; color: var(--muted); }
-.ware.trinket-card.ed-gilt, .ware.spirit-card.ed-gilt { box-shadow: inset 0 0 0 1px #e8b04a88; }
+.ware.trinket-card.ed-gilt, .ware.spirit-card.ed-gilt { box-shadow: inset 0 0 0 1px #c9d3e088; }
 .ware.ed-lacquer { box-shadow: inset 0 0 0 1px #e5533a88; }
 .ware.ed-moonlit { box-shadow: inset 0 0 0 1px #9cc4ff88; }
 .ware.ed-eclipse { box-shadow: inset 0 0 0 1px #c58bff88; }

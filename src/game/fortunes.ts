@@ -89,7 +89,7 @@ export const FORTUNES: FortuneDef[] = [
     },
   },
   {
-    id: 'moonlight', name: 'Moonlight', glyph: '✧', group: 'Craft', desc: '1 selected tile gains a random Edition (Gilt, Lacquered or Moonlit; rarely Eclipse).', target: { min: 1, max: 1 },
+    id: 'moonlight', name: 'Moonlight', glyph: '✧', group: 'Craft', desc: '1 selected tile gains a random Edition (Silvered, Lacquered or Moonlit; rarely Umbral).', target: { min: 1, max: 1 },
     use: (run, [t]) => {
       if (t.edition !== 'base') return false;
       t.edition = int(run.rng, 8) === 0 ? 'eclipse' : pick(run.rng, ['gilt', 'lacquer', 'moonlit'] as const);

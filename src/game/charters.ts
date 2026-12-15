@@ -65,7 +65,7 @@ export const CHARTERS: CharterDef[] = [
     { id: 'wholesaler', name: 'Wholesaler', glyph: '⊠', desc: '+1 booster pack stall in the Night Market.', apply: (m) => { m.packStalls++; } },
   ),
   ...pair(
-    { id: 'gilded_lens', name: 'Gilded Lens', glyph: '◈', desc: 'Editions (Gilt, Lacquered, Moonlit…) show up twice as often.', apply: (m) => { m.editionBoost *= 2; } },
+    { id: 'gilded_lens', name: 'Gilded Lens', glyph: '◈', desc: 'Editions (Silvered, Lacquered, Moonlit…) show up twice as often.', apply: (m) => { m.editionBoost *= 2; } },
     { id: 'prism', name: 'Prismatic Glass', glyph: '⬙', desc: 'Editions show up twice as often again.', apply: (m) => { m.editionBoost *= 2; } },
   ),
   ...pair(
