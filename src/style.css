@@ -3520,9 +3520,9 @@ html.stage-small .wg-card .wg-keep { font-size: 1.2rem; }
 .top-tallies th, .top-tallies td { padding: 4px 14px 4px 0; text-align: left; }
 
 /* Pawned, Borrowed, Bound ("Coloured frame"): the card frame takes the deal's colour; game/stickers.ts. */
-:root { --stk-pawned: #4fd1f0; --stk-borrowed: #b8e04a; --stk-bound: #f4f1e8; }
+:root { --stk-pawned: #ff6fc8; --stk-borrowed: #b8e04a; --stk-bound: #f4f1e8; }
 /* Deal colours are kept off every Edition (gold, red, violet, moon-blue) and rarity colour; the corner badge (a padlock, a
-   pawn ticket, or the rounds left) carries the deal by shape too, so it never rests on colour alone. */
+   three-ball pawn sign, or the rounds left) carries the deal by shape too, so it never rests on colour alone. */
 .ware.stk-pawned { border-color: var(--stk-pawned) !important; }
 .ware.stk-borrowed { border-color: var(--stk-borrowed) !important; }
 .ware.stk-bound { border-color: var(--stk-bound) !important; }

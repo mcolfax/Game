@@ -132,10 +132,10 @@ const DEAL_ART: Record<'bound' | 'pawned', { rows: string[]; pal: Record<string,
     rows: ['..ooooo..', '.ollllo..', '.ol...lo.', '.ol...lo.', 'ooooooooo', 'ollmmmmmo', 'olmmhmmmo', 'olmmhmmmo', 'ooooooooo'],
     pal: { o: '#06040e', l: '#f4f1e8', m: '#c9c2e0', h: '#06040e' },
   },
-  // A pawn ticket: a cream tag with a punched hole and two printed lines, notched corner.
+  // The pawnbroker's sign: three balls hung in a triangle.
   pawned: {
-    rows: ['.ooooooo.', 'ollllllll', 'olhhmmmmo', 'olhhmmmmo', 'olmmmmmmo', 'olmhhhhmo', 'olmmmmmmo', 'olmhhhmmo', '.ooooooo.'],
-    pal: { o: '#06040e', l: '#ffffff', m: '#4fd1f0', h: '#0b3a4a' },
+    rows: ['.ooo.ooo.', 'ohmmohmmo', 'ommmommmo', 'ommmommmo', '.ooooooo.', '..ohmmo..', '..ommmo..', '..ommmo..', '...ooo...'],
+    pal: { o: '#06040e', m: '#ff6fc8', h: '#ffd1ee' },
   },
 };
 const dealSvgCache = new Map<string, string>();
@@ -148,7 +148,7 @@ function dealSvg(kind: 'bound' | 'pawned'): string {
   dealSvgCache.set(kind, svg);
   return svg;
 }
-/** The corner badge for a deal: a padlock (Bound), a pawn ticket (Pawned) or the rounds left (Borrowed). */
+/** The corner badge for a deal: a padlock (Bound), the three-ball pawn sign (Pawned) or the rounds left (Borrowed). */
 export function dealBadge(sticker: Sticker | undefined, left?: number, title = ''): string {
   if (!sticker) return '';
   const t = title ? ` title="${title}"` : '';
