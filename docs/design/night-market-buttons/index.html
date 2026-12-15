@@ -1,0 +1,164 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Night Market: left-hand buttons</title>
+<meta name="claude:search" content="A pick board for the left-hand buttons of a pixel-art roguelike's shop: today's red Next and green Reroll stack beside five alternatives (docket, hanging plaques, mahjong tiles, moon and lantern, ticket and keys), shown in the real game in a quiet market and a Collector night.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,600;9..144,800&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: the game's own pitch board: plain, exact, short.
+   IDEA: the left buttons judged where they live: real screenshots of the Night Market with only the buttons swapped.
+   PICTURE: six panels (today and A to E) in a grid, switched together between a quiet market and a Collector night,
+   and between a close-up of the panel and the whole market.
+   COLOUR and TYPE: the game's tokens (indigo panels, gold, ivory ink); Fraunces + JetBrains Mono.
+   LAYOUT: title and controls, the six cards, what each costs, the pick. Two cards a row at 980px, one on phones. */
+:root{color-scheme:dark;--bg:#0e0c1d;--bg2:#17142c;--panel:#1f1a39;--line:#3b3466;--ink:#efe6d2;--muted:#a9a2c6;--gold:#e8b04a;--gold2:#ffd98a;--k:#06040e;--bad:#ff8a6e;--good:#7be0b0}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Fraunces,Georgia,serif;overflow-x:clip}
+.band{padding:clamp(24px,4vw,48px) max(4vw,16px)}
+.wrap{max-width:1240px;margin:0 auto}
+h1{font-size:clamp(32px,5vw,50px);line-height:1.05;margin:0 0 12px;font-weight:800;letter-spacing:-.01em;text-wrap:balance}
+h2{font-size:clamp(23px,3vw,30px);line-height:1.1;margin:0 0 10px}
+h3{font-size:19px;line-height:1.2;margin:0}
+p{margin:0 0 10px}
+.lede{font-size:18px;max-width:70ch}
+.muted{color:var(--muted)}
+header.band{background:linear-gradient(#0b0a1f,#141238 70%,var(--bg));border-bottom:2px solid var(--line)}
+.controls{display:flex;flex-wrap:wrap;gap:12px 22px;margin-top:18px;align-items:center}
+.seg{display:inline-flex;flex-wrap:wrap;border:2px solid var(--k);box-shadow:0 4px 0 var(--k)}
+.seg button{font:700 14px/1 'JetBrains Mono',monospace;min-height:44px;padding:0 16px;background:var(--panel);color:var(--muted);border:0;border-right:2px solid var(--k);cursor:pointer}
+.seg button:last-child{border-right:0}
+.seg button[aria-pressed=true]{background:var(--gold);color:#1a1530}
+.seg button:hover:not([aria-pressed=true]){color:var(--ink)}
+button:focus-visible{outline:3px solid var(--gold2);outline-offset:3px}
+.lbl{font:500 14px 'JetBrains Mono',monospace;color:var(--muted);margin-right:8px}
+.grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:20px;margin-top:4px}
+body[data-view=market] .grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+.card{background:var(--panel);border:2px solid var(--k);box-shadow:inset 2px 2px 0 #ffffff10,inset -2px -2px 0 #0004,0 4px 0 var(--k);padding:14px;display:flex;flex-direction:column;gap:10px}
+.card.now{background:var(--bg2)}
+.shot{background:#0b0918;display:grid;place-items:center;overflow:hidden}
+.shot img{display:block;height:auto;image-rendering:auto}
+.shot .panel{width:min(100%,300px)}
+.shot .full{width:100%}
+body[data-view=panel] .full,body[data-view=market] .panel{display:none}
+.tag{font:700 13px 'JetBrains Mono',monospace;color:var(--gold2)}
+.card.now .tag{color:var(--muted)}
+.card h3{display:flex;gap:10px;align-items:baseline;flex-wrap:wrap}
+.card p{font-size:15.5px;margin:0}
+.fit{font:500 13.5px/1.45 'JetBrains Mono',monospace;padding-top:8px;border-top:1px dashed var(--line);margin-top:auto}
+.fit.ok{color:var(--good)}.fit.bad{color:var(--bad)}
+.sec{border-top:2px solid var(--line)}
+.cols{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:22px}
+.item h3{margin-bottom:6px}
+.item p{max-width:62ch}
+.pickbox{background:var(--panel);border:2px solid var(--gold);padding:18px 20px;max-width:880px}
+.pickbox p:last-child{margin:0}
+ul{margin:0;padding-left:20px}
+li{margin:0 0 6px}
+footer{color:var(--muted);font-size:14px}
+@media(max-width:980px){.grid,body[data-view=market] .grid{grid-template-columns:repeat(2,minmax(0,1fr))}.cols{grid-template-columns:1fr}}
+@media(max-width:600px){.grid,body[data-view=market] .grid{grid-template-columns:1fr}.card{padding:10px}.seg button{padding:0 11px;font-size:13px}.lede{font-size:16.5px}}
+</style>
+</head>
+<body data-view="panel" data-state="rest">
+<header class="band">
+  <div class="wrap">
+    <h1>Night Market: left-hand buttons</h1>
+    <p class="lede">Today's left column is a big red Next button over a green Reroll: the same pair, in the same two colours and the same order, as
+      the shop in Balatro. Here are five other ways to give the same four actions (Next, Reroll, Erase a tile, Bag). Only the buttons change.
+      The Tithe, Collector and Tag notes underneath, and the stalls, are as they are today. Every picture is the real game with the new buttons dropped in.</p>
+    <div class="controls" role="group" aria-label="What the panels show">
+      <div><span class="lbl">Moment</span><span class="seg" id="state">
+        <button type="button" data-v="rest" aria-pressed="true">Quiet market</button><button type="button" data-v="busy" aria-pressed="false">Collector night, short of cash</button></span></div>
+      <div><span class="lbl">View</span><span class="seg" id="view">
+        <button type="button" data-v="panel" aria-pressed="true">Panel close-up</button><button type="button" data-v="market" aria-pressed="false">Whole market</button></span></div>
+    </div>
+  </div>
+</header>
+
+<section class="band">
+  <div class="wrap">
+    <div class="grid" id="cards"></div>
+  </div>
+</section>
+
+<section class="band sec">
+  <div class="wrap cols">
+    <div class="item">
+      <h2>What stays the same in all five</h2>
+      <ul>
+        <li>The four actions, their order of importance and their prices. Next is still the biggest thing in the column.</li>
+        <li>The Reroll price, the Erase price and the bag count are all visible without opening anything.</li>
+        <li>Cannot-afford and used-up states are shown (second moment above): the button dims, and the price stays readable.</li>
+        <li>The column keeps its width, so the stalls do not move.</li>
+      </ul>
+    </div>
+    <div class="item">
+      <h2>What I would weigh</h2>
+      <ul>
+        <li><b>Distance from Balatro:</b> A and B are the furthest in feel; C and E change shape; D changes what the main button is.</li>
+        <li><b>Fit with the pixel chrome:</b> C and E are closest to the game's existing buttons; A, B and D bring in new surfaces (paper, wood, a round moon).</li>
+        <li><b>Height:</b> E is the shortest and frees the most room for the Tithe and Collector notes on a Collector night. D is the tallest.</li>
+        <li><b>Mix and match:</b> the Next button and the three minor actions are separate, so you can take the Next of one and the minor buttons of another.</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<section class="band sec">
+  <div class="wrap">
+    <div class="pickbox">
+      <h2>Your pick</h2>
+      <p>Tell me a letter (or Next from one and the minor buttons from another), and anything you would change: colour, shape, wording, what should be an icon.
+        If none of these is it, say what feels closest and what is wrong with it and I will do another round.</p>
+    </div>
+  </div>
+</section>
+
+<footer class="band"><div class="wrap">Pictures are 1280 × 800 screenshots of the game's own Night Market at the start of a run. In the Collector moment the Collector is The Glutton, with $1 in the purse, the Eraser already used and two Tags in play.</div></footer>
+
+<script>
+const V=[
+ {id:'now',tag:'Today',name:'Red Next, green Reroll',now:true,
+  text:'The column as it is: a big red Next, a green Reroll, two plain minor buttons, then the notes.',
+  fit:['bad','Closest to Balatro: red go button over a green reroll button.']},
+ {id:'a',tag:'A',name:'The docket',
+  text:'One paper docket, like the receipt in the game. Next is a red ink stamp; Reroll, Erase and Bag are ruled lines with a dotted leader to the price. One surface instead of four buttons.',
+  fit:['ok','Furthest from the original. Reads as a ledger, which suits the debt theme. The minor actions look like lines of text, so they need a hover state to read as buttons.']},
+ {id:'b',tag:'B',name:'Hanging plaques',
+  text:'Lacquered boards with gold trim, hung from a rail on cords. Next is the largest and has a red tassel; Reroll is a long plaque with a gold price chip; Erase and Bag hang side by side.',
+  fit:['ok','Strong market-stall feel. Warm brown and gold sits apart from the cool indigo. Slightly taller than today.']},
+ {id:'c',tag:'C',name:'Mahjong tiles',
+  text:'Each button is a chunky ivory tile with a jade back edge, like the tiles in your bag. Icons for Reroll (a die), Erase and Bag; price on a jade chip. It sinks when pressed.',
+  fit:['ok','Ties the shop to the tile game. Ivory is the brightest thing on the screen, so the buttons will pull the eye; the stalls may need to compete.']},
+ {id:'d',tag:'D',name:'Moon and lantern',
+  text:'Next is a pixel moon that waxes through the night: crescent at Dusk, half at Midnight, full on the Collector. Reroll is a paper lantern with the price on it. Erase and Bag are small pills.',
+  fit:['ok','Most characterful: the main button carries information. Tallest of the five, and the lantern is a small target on touch.']},
+ {id:'e',tag:'E',name:'Ticket and three keys',
+  text:'Next is a gold admission ticket with the Debt on a perforated stub. Reroll, Erase and Bag are three square icon keys with the price as a badge. No big colour block at all.',
+  fit:['ok','Shortest, leaving room for the Collector notes. Icons must be learned, so each key carries a label under it. Keys are small targets for touch.']}
+];
+const cards=document.getElementById('cards');
+function draw(){
+  const st=document.body.dataset.state;
+  cards.innerHTML=V.map(v=>`<article class="card ${v.now?'now':''}">
+    <h3><span class="tag">${v.tag}</span>${v.name}</h3>
+    <div class="shot"><img class="panel" src="img/${v.id}-${st}-panel.webp" alt="${v.name}: the left-hand column, ${st==='rest'?'quiet market':'Collector night'}" loading="lazy" width="300" height="560"><img class="full" src="img/${v.id}-${st}-full.webp" alt="${v.name}: the whole Night Market" loading="lazy" width="1280" height="800"></div>
+    <p>${v.text}</p>
+    <div class="fit ${v.fit[0]}">${v.fit[1]}</div>
+  </article>`).join('');
+}
+for(const id of ['state','view']){
+  document.getElementById(id).addEventListener('click',e=>{
+    const b=e.target.closest('button');if(!b)return;
+    document.body.dataset[id==='state'?'state':'view']=b.dataset.v;
+    [...b.parentNode.children].forEach(x=>x.setAttribute('aria-pressed',x===b));
+    draw();
+  });
+}
+draw();
+</script>
+</body>
+</html>
