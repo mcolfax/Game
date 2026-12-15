@@ -139,7 +139,7 @@ describe('Glim: what he opens with', () => {
     expect(pitchKey(base, always(0))).toBe('pitch:coldHands');
     expect(pitchKey(base, always(0.99))).toBe('pitch');
     // With every occasion passed over, it still comes down to one of the two.
-    expect(['pitch', 'pitch:oneAndDone']).toContain(pitchKey({ ...base, kind: 'oneAndDone', first: true, lastRun: 'won', last: 'lost', hour: 1, gold: 40, night: 8 }, always(0.99)));
+    expect(['pitch', 'pitch:coldHands']).toContain(pitchKey({ ...base, kind: 'coldHands', first: true, lastRun: 'won', last: 'lost', hour: 1, gold: 40, night: 8 }, always(0.99)));
   });
 
   it('says something about the kind of wager on his card half the time', () => {

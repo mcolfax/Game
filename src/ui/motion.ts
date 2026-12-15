@@ -10,8 +10,13 @@ export const FRAME = 1000 / 12;
 /** The Motion setting. */
 export const motion = (): FxLevel => S.ui.fx;
 
+/** Set while the player hurries a Tally along (a click or key mid-count): everything in it then plays at 4x. */
+export const pace = { hurry: false };
+/** The Tally speed now: the Game speed setting, or 4x while the player is hurrying a Tally. */
+export const tallySpeed = (): number => (pace.hurry ? Math.max(4, S.ui.speed || 1) : S.ui.speed || 1);
+
 /** One beat at the current Tally speed (Settings > Sound & play > Speed). */
-export const beat = (ms: number): number => ms / (S.ui.speed || 1);
+export const beat = (ms: number): number => ms / tallySpeed();
 
 /**
  * Play a list of sprite poses with hard cuts between them (no tweening), each held for `frame` ms.

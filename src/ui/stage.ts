@@ -5,7 +5,7 @@
 // scroll. Big screens use a 1440×900 stage; small ones (a phone on its side) a compact 1024×640 one, so
 // text stays readable. Phones held upright are asked to turn sideways, unless the player chose upright
 // play in the main menu; upright play (and tall tablets) use the responsive layout instead.
-import { S, saveSettings } from './store';
+import { S, isPhone, saveSettings } from './store';
 import { canFullscreen, inApp, setFullscreen } from './native';
 
 export const STAGE_W = 1440;
@@ -92,10 +92,7 @@ export function stageScale(): number {
   return scale;
 }
 
-/** A phone (not a tablet): a touch screen whose short side is phone-sized. */
-export function isPhone(): boolean {
-  return matchMedia('(pointer: coarse)').matches && Math.min(screen.width, screen.height) <= 540;
-}
+export { isPhone };
 
 export function fitStage(app: HTMLElement): void {
   const iw = window.innerWidth;
@@ -171,8 +168,8 @@ function turnCard(onChange: () => void): void {
   el.id = 'turn-phone';
   el.innerHTML = `<div class="turn-inner">
     <div class="turn-icon" aria-hidden="true"><i></i></div>
-    <h2>Turn your phone sideways</h2>
-    <p>Debt to the Moon plays best held landscape.</p>
+    <h2>Upright play is off</h2>
+    <p>Held sideways, the game is scaled down to fit; upright is easier to read.</p>
     <button class="mini" data-turn="upright">Play upright instead</button>
     <small>You can change this later in the main menu.</small>
   </div>`;

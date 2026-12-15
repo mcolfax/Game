@@ -174,6 +174,8 @@ function watchA(down: boolean, now: number): void {
 }
 
 function press(): void {
+  // While a Tally plays, A hurries it (main.ts listens).
+  if (S.ui.animating) { window.dispatchEvent(new CustomEvent('dttm:hurry')); }
   const el = current();
   // While a booster pack is opening or Glim's coin is in the air, A skips the show (a click anywhere does, for the mouse).
   const skip = document.querySelector<HTMLElement>('.pk-skipper, .ts-skipper');

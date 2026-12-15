@@ -18,6 +18,7 @@ import {
 } from './merchant-lines';
 import { MERCHANT_LINES_MORE } from './merchant-lines-more';
 import { relationship, type Mood } from './merchant-story';
+import { createBagStore } from './shuffle-bags';
 
 export type MerchantMood = Mood;
 
@@ -269,10 +270,6 @@ export const MERCHANT_LINES: Record<MerchantKey, string[]> = Object.fromEntries(
 
 // ---------- the shuffle bag ----------
 
-type Bag = { rest: number[]; last: number };
-const BAGS_KEY = 'dttm.merchanttalk';
-let bags: Record<string, Bag> | null = null;
-
 /** The lines of a pool, and the mood they are said in. */
 function poolOf(id: string): { lines: string[]; mood: MerchantMood } | null {
   if (id.startsWith('boss:')) { const l = COLLECTOR_LINES[id.slice(5)]; return l ? { lines: l, mood: 'wry' } : null; }
@@ -283,26 +280,10 @@ function poolOf(id: string): { lines: string[]; mood: MerchantMood } | null {
 }
 export const hasPool = (id: string): boolean => poolOf(id) !== null;
 
-function loadBags(): Record<string, Bag> {
-  if (bags) return bags;
-  bags = {};
-  try {
-    const raw = JSON.parse(localStorage.getItem(BAGS_KEY) ?? '{}') as Record<string, Bag>;
-    for (const [key, b] of Object.entries(raw)) {
-      const size = poolOf(key)?.lines.length;
-      // Ignore a saved bag that no longer matches the pool (lines were added or removed).
-      if (size && Array.isArray(b?.rest) && b.rest.every((i) => Number.isInteger(i) && i >= 0 && i < size)
-        && Number.isInteger(b.last) && b.last < size) bags[key] = { rest: [...b.rest], last: b.last };
-    }
-  } catch { /* no saved bags */ }
-  return bags;
-}
-function saveBags(): void {
-  try { localStorage.setItem(BAGS_KEY, JSON.stringify(bags)); } catch { /* ignore */ }
-}
+const bagStore = createBagStore('dttm.merchanttalk', (key) => poolOf(key)?.lines.length);
 
 /** Test hook: forget the in-memory bags so they are reloaded from storage. */
-export function _forgetMerchantBags(): void { bags = null; }
+export function _forgetMerchantBags(): void { bagStore.forget(); }
 
 export interface MerchantCtx { night?: number; gold?: number; cost?: number }
 
@@ -310,18 +291,8 @@ export interface MerchantCtx { night?: number; gold?: number; cost?: number }
 export function pickMerchantLine(id: PoolId, ctx: MerchantCtx = {}, rnd: () => number = Math.random): MerchantSay {
   const pool = poolOf(id);
   if (!pool) throw new Error(`No merchant lines for ${id}`);
-  const all = loadBags();
-  const bag = all[id] ?? (all[id] = { rest: [], last: -1 });
-  if (!bag.rest.length) {
-    const order = pool.lines.map((_, i) => i);
-    for (let i = order.length - 1; i > 0; i--) { const j = Math.floor(rnd() * (i + 1)); [order[i], order[j]] = [order[j], order[i]]; }
-    const n = order.length;
-    if (n > 1 && order[n - 1] === bag.last) [order[n - 1], order[0]] = [order[0], order[n - 1]]; // pop() takes from the end
-    bag.rest = order;
-  }
-  bag.last = bag.rest.pop()!;
-  saveBags();
-  const say = pool.lines[bag.last]
+  const i = bagStore.deal(id, pool.lines.length, rnd);
+  const say = pool.lines[i]
     .replaceAll('{n}', String(ctx.night ?? 1))
     .replaceAll('{gold}', String(ctx.gold ?? 0))
     .replaceAll('{cost}', String(ctx.cost ?? 0));

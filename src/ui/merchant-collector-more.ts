@@ -3,8 +3,8 @@
 
 export const COLLECTOR_LINES_MORE: Record<string, string[]> = {
   tax_man: [
-    `The Tax Man seals the center, then a new cell after every Tally. I recommend the corners, while they last. They are nearly always in a better mood.`,
-    `He sealed the middle of my rocket once. I moved my seat out. The seat flew. The rocket did not.`,
+    `The Tax Man bars the center, then a new cell after every Tally. I recommend the corners, while they last. They are nearly always in a better mood.`,
+    `He barred the middle of my rocket once. I moved my seat out. The seat flew. The rocket did not.`,
     `No center cell for the first Tally. Imagine a doughnut. Now eat the doughnut. Now score.`,
     `He audits everything. He audited my cat. The cat is a business expense now.`,
     `The hole moves, friend. Be like water. Or like me, and move with it, grumbling.`,
@@ -291,14 +291,14 @@ export const COLLECTOR_LINES_MORE: Record<string, string[]> = {
     `The brightest star always tastes of regret. It is a lesson I learned from a very sad child.`,
   ],
   corners: [
-    `The Warden seals a corner. Do not get attached to any one. The corners are the first to leave the party.`,
+    `The Warden bars a corner. Do not get attached to any one. The corners are the first to leave the party.`,
     `A different corner each night. Tonight's is the one you least expected. Always is. It is a sort of art.`,
     `Eight cells will do, friend. I have done more with fewer. It was not a success, but it was brave.`,
     `The Warden has a very large ring of keys. They are all to the same corner. It is a metaphor. I have never understood it.`,
     `Corners are the bashful cells. Tonight, one stays at home. I wish it a good rest.`,
     `I tried to argue that a circle has no corners. He said we were in a square. I said, "fair". I was out of arguments.`,
     `Do not sulk. Eight is a good number. It is the number of legs on a very fine spider.`,
-    `The sealed cell stays sealed. Plan for it. Nothing in the world is so tidy as a plan with a hole in it.`,
+    `The barred cell stays barred. Plan for it. Nothing in the world is so tidy as a plan with a hole in it.`,
     `Tonight the Loom has one fewer corner. I wonder how it feels. A little lighter, perhaps. I do not know.`,
     `The Warden is a strict fellow. Strictness is sometimes a kindness. I have never noticed it, but I am told.`,
   ],
@@ -315,7 +315,7 @@ export const COLLECTOR_LINES_MORE: Record<string, string[]> = {
     `Good luck, friend. I shall pour some tea. It will go cold. I will pour another. That is how I wait.`,
   ],
   eclipse: [
-    `The Eclipse seals the center and hides your suits. Bring a lantern. A metaphorical one. I sell the other kind.`,
+    `The Eclipse bars the center and hides your suits. Bring a lantern. A metaphorical one. I sell the other kind.`,
     `Dark and empty tonight. Two of my favorite adjectives. I live in them.`,
     `The center is gone and the colors are hidden. You must go by feel, friend. I have gone by feel for years. It is terrible.`,
     `He is the big shadow. I have a small shadow. Mine is cuter. Mine is also on fire.`,

@@ -42,7 +42,7 @@ export const S = {
     marks: false,
     /** Keyboard hints (key badges, shortcut lines). Only offered where a keyboard exists (see input.ts). */
     kbdHints: true,
-    /** Glim's wagers (One and Done, Cold Hands, Call Your Shot, Let It Ride, Second Wind, Over the Line or Top That on
+    /** Glim's wagers (Cold Hands, Call Your Shot, Over the Line, Spirit's Due or Trade Up on
      *  a round, the Toss before the Collector). Off: Glim never makes an offer. */
     wagers: true,
     /** Controller: swap the X and Y buttons (Tally / Burn), for a pad whose layout arrives reversed. */
@@ -134,7 +134,14 @@ export const S = {
   },
 };
 
+/** A phone (not a tablet): a touch screen whose short side is phone-sized. */
+export function isPhone(): boolean {
+  try { return matchMedia('(pointer: coarse)').matches && Math.min(screen.width, screen.height) <= 540; } catch { return false; }
+}
+
 const SETTINGS_KEY = 'dttm.settings';
+// Phones start upright (the sideways stage is scaled down to ~0.6x and its text is too small); a saved choice below wins.
+S.ui.portrait = isPhone();
 try {
   const s = JSON.parse(localStorage.getItem(SETTINGS_KEY) ?? '{}');
   if (typeof s.speed === 'number') S.ui.speed = s.speed;

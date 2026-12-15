@@ -2,7 +2,7 @@ import type { BossDef } from './types';
 
 // Each night ends with a visit from one of the Moon's Collectors.
 const RAW: BossDef[] = [
-  { id: 'tax_man', name: 'The Tax Man', glyph: '⊘', desc: 'One cell is sealed: the center for the first Tally, then a new cell after every Tally.', movingSeal: true },
+  { id: 'tax_man', name: 'The Tax Man', glyph: '⊘', desc: 'One cell is barred: the center for the first Tally, then a new cell after every Tally.', movingSeal: true },
   { id: 'fog', name: 'The Fog', glyph: '≋', desc: 'Suits in your hand are hidden until placed.', hideSuits: true },
   { id: 'ox', name: 'The Ox', glyph: '♉', desc: 'One fewer Tally this round.', talliesMod: -1 },
   { id: 'weaver', name: 'The Weaver', glyph: '✕', desc: 'Diagonal lines do not score.', lineDisabled: (l) => l.kind === 'diag' },
@@ -33,7 +33,7 @@ const RAW: BossDef[] = [
     desc: 'Lines that scored in your last Tally rest for the next one.',
     lineDisabled: (l, run) => !!run.restLines?.includes(l.id),
   },
-  { id: 'eclipse', name: 'The Eclipse', glyph: '●', finale: true, desc: 'The center cell is sealed and the suits in your hand are hidden.', sealedCells: [4], hideSuits: true },
+  { id: 'eclipse', name: 'The Eclipse', glyph: '●', finale: true, desc: 'The center cell is barred and the suits in your hand are hidden.', sealedCells: [4], hideSuits: true },
   { id: 'blood_moon', name: 'The Blood Moon', glyph: '◉', finale: true, desc: 'Every pattern scores at level 1, and before each Tally one of your trinkets is marked at random: it does nothing that Tally.', flatLevels: true, stealTrinket: true },
   // The Moon's own three rounds (the Reckoning). Never drawn as a normal Collector.
   { id: 'reck_principal', name: 'The Principal', glyph: '◍', reckoning: true, desc: 'Pay in order: tiles fill the Loom in reading order. You choose the tile, not the cell.', inOrder: true },
@@ -43,7 +43,7 @@ const RAW: BossDef[] = [
     desc: 'Lines that scored in your last Tally rest for the next one. One fewer Burn.',
     lineDisabled: (l, run) => !!run.restLines?.includes(l.id),
   },
-  { id: 'corners', name: 'The Warden', glyph: '⊞', desc: 'One corner is sealed (a different one each Night).', sealedFor: (run) => [[0, 2, 8, 6][run.night % 4]] },
+  { id: 'corners', name: 'The Warden', glyph: '⊞', desc: 'One corner is barred (a different one each Night).', sealedFor: (run) => [[0, 2, 8, 6][run.night % 4]] },
 ];
 
 /**
@@ -103,7 +103,7 @@ export const BOSS_TIPS: Record<string, string> = {
   fog: 'Hidden suits make Threads and Chains a gamble. Lean on numbers instead: Pairs, Triads and Stairs read fine in the Fog, and Omen tiles fit anything.',
   ox: 'One fewer Tally means each one must hit harder. Fill the whole Loom before you Tally, and save ×Mult Spirits and Fortunes for this round.',
   weaver: 'Diagonals are dead, so a build that only scores through the center struggles. Rows and columns still pay: keep a spread of row and column scorers.',
-  glutton: 'Two fewer tiles in hand means fewer choices. Burn early to dig for matches, and +hand size (Juggler, Deep Pocket) cancels it out.',
+  glutton: 'Two fewer tiles in hand means fewer choices. Burn early to dig for matches, and +hand size (Street Juggler, Deep Pocket) cancels it out.',
   thief: 'A different trinket switches off each Tally, and the rack shows which before you Tally. Do not hang the round on one trinket: a spread of smaller ones loses less to the mark.',
   crooked: 'Rows do not score. Columns and diagonals carry the round: build lines that read top-to-bottom, and the center cell becomes extra valuable.',
   ash: 'No Burns this round. Bring Fortunes that fix bad hands, and do not count on digging for the perfect tile.',
@@ -113,12 +113,12 @@ export const BOSS_TIPS: Record<string, string> = {
   sleeper: 'Patterns drop to level 1, so Constellations do not help here. Flat Chips and Mult from Spirits, trinkets and enhanced tiles still count in full.',
   toll_keeper: 'The toll rises every Tally ($2, $3, $4...), and a Tally you cannot pay scores half. Arrive with gold for the tolls, and make fewer, fuller Tallies rather than many small ones.',
   moon_herself: 'Lines that scored rest for the next Tally. Alternate: score one set of lines, then a different set, and keep big ×Mult for the first Tally when every line is fresh.',
-  eclipse: 'The center is sealed and suits are hidden: outer lines and number patterns (Pairs, Triads, Stairs) are what is left. Plan for both well before Night 8.',
+  eclipse: 'The center is barred and suits are hidden: outer lines and number patterns (Pairs, Triads, Stairs) are what is left. Plan for both well before Night 8.',
   blood_moon: 'Patterns drop to level 1 and a random trinket switches off each Tally (the rack shows which). Win on flat Chips and ×Mult from tiles and Spirits, not levels, and do not hang it all on one trinket.',
   spider: 'Only the middle row, middle column and both diagonals count, so the center tile is in every scoring line. Put your best tile or Spirit there, and ignore the corners of the edges.',
   carousel: 'Every tile on the edge rides one step clockwise before the Loom is read, and the center stays put. Place each tile one step back (counter-clockwise) from where you want it scored: the line tags already read the turned Loom, so build toward what they show.',
   ferryman: 'Before each Tally he lifts your highest-numbered tile off the Loom, and its lines go dark. The anchor shows which. Spread your high tiles so no single one carries the Loom, or place a decoy: a high tile in a cell whose lines you can spare.',
-  wanderer: 'One fewer tile in hand and one fewer Burn. Hand size and Burn Charters (Deep Pocket, Kindling) cancel it out; otherwise fill lines from what you are dealt.',
+  wanderer: 'One fewer tile in hand and one fewer Burn. Hand size and Burn Charters (Deep Pocket, Tinderbox) cancel it out; otherwise fill lines from what you are dealt.',
   parrot: 'Every time a pattern scores this round, the next one pays half: a second Pair pays half its bonus, a third a quarter, across all your Tallies. Spread the round over many patterns: a Triad, a Stair and a Thread beat three Pairs.',
   miser: 'Every $5 you carry into the round makes the debt 4% bigger. Spend down in the market before it (the tithe is paid after the round, from your pay), and bank again afterwards.',
   hawker: 'Tiles fill the Loom left to right, row by row, so the center is the fifth tile and the corners come first and last. Plan a few cells ahead, keep a strong tile for the center, and Burn when nothing in hand fits the next cell.',
@@ -129,5 +129,5 @@ export const BOSS_TIPS: Record<string, string> = {
   reck_principal: 'Tiles fill the Loom left to right, row by row: you choose the tile, never the cell. The center is the fifth tile, so hold your best one for it, and Burn when nothing fits the next cell.',
   reck_interest: 'Each Tally that leaves you short makes the debt bigger, so waiting costs you. Save your biggest ×Mult for a Tally that can finish the round, and do not spend early Tallies on small scores.',
   reck_penalty: 'Lines that scored rest for the next Tally. Alternate two sets of lines, and keep your biggest scorers for a fresh Tally.',
-  corners: 'One corner is sealed. Corners sit on three lines each, so do not hinge the round on corner-only effects; the edges and center still connect.',
+  corners: 'One corner is barred. Corners sit on three lines each, so do not hinge the round on corner-only effects; the edges and center still connect.',
 };

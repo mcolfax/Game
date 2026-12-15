@@ -4,6 +4,7 @@
 
 import type { RunState } from '../game/types';
 import { COLLECTOR_EXIT_MORE, COLLECTOR_EXIT_CLOSE, COLLECTOR_EXIT_CRUSHED } from './collector-exit-more';
+import { createBagStore } from './shuffle-bags';
 
 export interface CollectorExit { say: string; lifted: string }
 
@@ -32,7 +33,7 @@ export const COLLECTOR_EXIT: Record<string, CollectorExit> = {
   funhouse: { say: 'Up is down, left is right. And still you won.', lifted: 'The Loom is the right way round again.' },
   masked_guest: { say: 'Every false face, found out. How rude. How splendid.', lifted: 'The impostors are gone, and Spirit Tiles show their true faces again.' },
   star_eater: { say: 'I devoured your best pattern. You made another.', lifted: 'Your top pattern scores at its true level.' },
-  corners: { say: 'One corner sealed, and you used the other eight.', lifted: 'The sealed corner is open again.' },
+  corners: { say: 'One corner barred, and you used the other eight.', lifted: 'The barred corner is open again.' },
   // The three Collectors that can come for the last Night.
   moon_herself: { say: 'Well woven, little debtor. Dawn is yours. I was only ever the night.', lifted: 'Lines that scored in your last Tally no longer rest.' },
   eclipse: { say: 'The dark was only ever a lid. Lift it. Go.', lifted: 'The center cell is open and your suits show again.' },
@@ -63,49 +64,19 @@ export const collectorExit = (id: string): CollectorExit => COLLECTOR_EXIT[id] ?
 // As everyone's lines do: every line in a pool plays once before any repeats, a new bag never opens on the line played
 // last, and the bags are saved, so a Collector met again in a later run says something new.
 
-type Bag = { rest: number[]; last: number };
-const BAGS_KEY = 'dttm.collectortalk';
-let bags: Record<string, Bag> | null = null;
-
 const poolFor = (key: string): string[] => {
   const [id, mood = ''] = key.split(':');
   return mood ? collectorMoodPool(id, mood as CollectorMood) : COLLECTOR_EXIT[id] ? collectorSayPool(id) : [];
 };
 
-function loadBags(): Record<string, Bag> {
-  if (bags) return bags;
-  bags = {};
-  try {
-    const raw = JSON.parse(localStorage.getItem(BAGS_KEY) ?? '{}') as Record<string, Bag>;
-    for (const [key, b] of Object.entries(raw)) {
-      const size = poolFor(key).length;
-      // Ignore a saved bag that no longer matches its pool (lines were added or removed).
-      if (size && Array.isArray(b?.rest) && b.rest.every((i) => Number.isInteger(i) && i >= 0 && i < size)
-        && Number.isInteger(b.last) && b.last < size) bags[key] = { rest: [...b.rest], last: b.last };
-    }
-  } catch { /* no storage, or nothing saved */ }
-  return bags;
-}
-function saveBags(): void {
-  try { localStorage.setItem(BAGS_KEY, JSON.stringify(bags)); } catch { /* ignore */ }
-}
+const bagStore = createBagStore('dttm.collectortalk', (key) => poolFor(key).length);
 
 /** Test hook: forget the in-memory bags so they are reloaded from storage. */
-export function _forgetCollectorBags(): void { bags = null; }
+export function _forgetCollectorBags(): void { bagStore.forget(); }
 
 function deal(key: string, pool: string[], rnd: () => number): string {
-  const all = loadBags();
-  const bag = all[key] ?? (all[key] = { rest: [], last: -1 });
-  if (!bag.rest.length) {
-    const order = pool.map((_, i) => i);
-    for (let i = order.length - 1; i > 0; i--) { const j = Math.floor(rnd() * (i + 1)); [order[i], order[j]] = [order[j], order[i]]; }
-    const n = order.length;
-    if (n > 1 && order[n - 1] === bag.last) [order[n - 1], order[0]] = [order[0], order[n - 1]]; // pop() takes from the end
-    bag.rest = order;
-  }
-  bag.last = bag.rest.pop()!;
-  saveBags();
-  return pool[bag.last];
+  const i = bagStore.deal(key, pool.length, rnd);
+  return pool[i];
 }
 
 /**

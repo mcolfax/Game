@@ -441,13 +441,13 @@ function eclipseFx(el: Element) {
   wobble(tileOf(el), 1000, 700);
 }
 
-/** Editions: Gilt and Moonlit flare and send a star comet / ripple, Lacquered pours red lacquer with drips and embers to Mult, Eclipse crosses the tile as a moon. */
+/** Editions: Silvered and Moonlit flare and send a star comet / ripple, Lacquered pours red lacquer with drips and embers to Mult, Umbral crosses the tile as a moon. */
 export function editionFx(el: Element | null, edition: string, q: number, multEl?: Element | null, chipsEl?: Element | null) {
   if (!el || q <= 0) return;
   if (reducedMotion()) { fxBlink(el); return; }
   if (edition === 'eclipse') { eclipseFx(el); return; }
   const { l, t, w, h, x, y } = geo(tileOf(el) ?? el), sc = scaleFor(w);
-  const col = ({ gilt: '#ffd24a', lacquer: '#ff4a32', moonlit: '#bcd8ff' } as Record<string, string>)[edition] ?? '#ffd24a';
+  const col = ({ gilt: '#dbe3ee', lacquer: '#ff4a32', moonlit: '#bcd8ff' } as Record<string, string>)[edition] ?? '#dbe3ee';
   glowAt(x, y, 100 * sc, col, 0.75, 100, 900);
   wobble(tileOf(el), 120, 800);
   sprite('cross', l, t, 14 * sc, '#fff', -4, -4, 45, 300, 700);
@@ -467,7 +467,7 @@ export function editionFx(el: Element | null, edition: string, q: number, multEl
     if (multEl) { const m = geo(multEl); for (let i = 0; i < 6; i++) arcSprite('ember', x, y, 9 * Math.round(sc), i % 2 ? '#ff7a4a' : '#ffb347', m.x - x, m.y - y, -40, 0, 540 + i * 50, 700); ringAt(m.x, m.y, 52, '#ff4a32', 680, 3); plateJuice(multEl, '#ff4a32', 680); }
   } else {
     burst(x, y, Math.round(12 * q), 52 * sc, ['star', 'cross', 'mote'], [col, '#ffffff'], 300, 8 * Math.round(sc), 'fly', 800);
-    if (edition === 'gilt' && chipsEl) { const b = geo(chipsEl); comet('star', x, y, b.x, b.y, col, -50, 520, 6, 10 * sc, 700); ringAt(b.x, b.y, 52, col, 680, 3); plateJuice(chipsEl, '#ffd24a', 680); }
+    if (edition === 'gilt' && chipsEl) { const b = geo(chipsEl); comet('star', x, y, b.x, b.y, col, -50, 520, 6, 10 * sc, 700); ringAt(b.x, b.y, 52, col, 680, 3); plateJuice(chipsEl, '#dbe3ee', 680); }
     if (edition === 'moonlit') { ringAt(x, y, 40 * sc, col, 300, 3); screenFx('rgba(150,190,255,.25)', 0.9, 300, 700, true); if (multEl) { const m = geo(multEl); ringAt(m.x, m.y, 52, col, 700, 3); plateJuice(multEl, '#bcd8ff', 700); } }
   }
 }

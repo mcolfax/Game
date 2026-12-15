@@ -6,6 +6,8 @@
 // screen can be rebuilt without the Moon changing her mind. She remembers past Reckonings: one she lost to you changes
 // how she opens and how she concedes, and one she won from you often comes up when she opens.
 
+import { createBagStore } from './shuffle-bags';
+
 export type ReckKey =
   | 'open' | 'openAgain' | 'openRematch' | 'principal' | 'interest' | 'penalty'
   | 'paid1' | 'paid2'
@@ -230,46 +232,16 @@ export function reckKey(key: ReckKey, past: { beaten: boolean; lost: number }, r
 
 // ---------- the shuffle bag ----------
 
-type Bag = { rest: number[]; last: number };
-const BAGS_KEY = 'dttm.recktalk';
-let bags: Record<string, Bag> | null = null;
-
-function loadBags(): Record<string, Bag> {
-  if (bags) return bags;
-  bags = {};
-  try {
-    const raw = JSON.parse(localStorage.getItem(BAGS_KEY) ?? '{}') as Record<string, Bag>;
-    for (const [key, b] of Object.entries(raw)) {
-      const size = RECK_LINES[key as ReckKey]?.length;
-      // Ignore a saved bag that no longer matches its pool (lines were added or removed).
-      if (size && Array.isArray(b?.rest) && b.rest.every((i) => Number.isInteger(i) && i >= 0 && i < size)
-        && Number.isInteger(b.last) && b.last < size) bags[key] = { rest: [...b.rest], last: b.last };
-    }
-  } catch { /* no storage, or nothing saved */ }
-  return bags;
-}
-function saveBags(): void {
-  try { localStorage.setItem(BAGS_KEY, JSON.stringify(bags)); } catch { /* ignore */ }
-}
+const bagStore = createBagStore('dttm.recktalk', (key) => RECK_LINES[key as ReckKey]?.length);
 
 /** Test hook: forget the in-memory bags so they are reloaded from storage. */
-export function _forgetReckBags(): void { bags = null; }
+export function _forgetReckBags(): void { bagStore.forget(); }
 
 /** One line for the key. Every line plays once before any repeats; a new bag never opens on the last line played. */
 export function reckLine(key: ReckKey, c: ReckCtx = {}, rnd: () => number = Math.random): string {
   const pool = RECK_LINES[key];
-  const all = loadBags();
-  const bag = all[key] ?? (all[key] = { rest: [], last: -1 });
-  if (!bag.rest.length) {
-    const order = pool.map((_, i) => i);
-    for (let i = order.length - 1; i > 0; i--) { const j = Math.floor(rnd() * (i + 1)); [order[i], order[j]] = [order[j], order[i]]; }
-    const n = order.length;
-    if (n > 1 && order[n - 1] === bag.last) [order[n - 1], order[0]] = [order[0], order[n - 1]]; // pop() takes from the end
-    bag.rest = order;
-  }
-  bag.last = bag.rest.pop()!;
-  saveBags();
-  return fill(pool[bag.last], c);
+  const i = bagStore.deal(key, pool.length, rnd);
+  return fill(pool[i], c);
 }
 
 /** What the Moon says as a round begins. */

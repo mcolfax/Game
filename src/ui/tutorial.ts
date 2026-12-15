@@ -167,7 +167,7 @@ export const LESSONS: Lesson[] = [
       { text: 'Order mattered: (Mult + Abacus) × 2 beats (Mult × 2) + Abacus.', until: (c) => cleared(c) || c.run.phase === 'gameover' },
     ],
     done: (c) => cleared(c) || c.run.phase === 'gameover',
-    outro: 'You can hold 5 trinkets. Eclipse-edition trinkets give an extra slot.',
+    outro: 'You can hold 5 trinkets. Umbral-edition trinkets give an extra slot.',
   },
   {
     id: 'market', title: 'The Night Market', blurb: 'Buy, merge, upgrade and sell. Editions, interest and saving.',
@@ -193,7 +193,7 @@ export const LESSONS: Lesson[] = [
       { text: '<b>Constellations</b> level up a pattern for the rest of the run. Tap <b>The Three Sisters</b> to read it, then press <b>Buy</b> to level up Triads.', hl: '.star-card', until: (c) => c.run.levels.triad >= 2 },
       { text: 'You already own a <b>Peddler</b> spirit. Buying another one <b>merges</b> them: tap the Peddler stall and press <b>Merge</b> to take it to level 2.', hl: '.spirit-card', until: (c) => c.run.bag.some((x) => x.spirit?.id === 'peddler' && x.spirit.level >= 2) },
       { text: 'Your Spirit Tiles live in the top bar, next to your Trinkets. You can <b>upgrade</b> them here: tap the Peddler up there, then Upgrade it to level 3.', hl: '.sp-rack', until: (c) => c.run.bag.some((x) => x.spirit?.id === 'peddler' && x.spirit.level >= 3) },
-      { text: '<b>Editions</b> are rare variants. This Tea Auntie is <b>Moonlit</b> (×1.5 Mult when it scores); the Jade Frog is <b>Gilt</b> (+40 Chips). See all variants in the Collection.', hl: '.ed-moonlit, .ed-gilt' },
+      { text: '<b>Editions</b> are rare variants. This Tea Auntie is <b>Moonlit</b> (×1.5 Mult when it scores); the Jade Frog is <b>Silvered</b> (+40 Chips). See all variants in the Collection.', hl: '.ed-moonlit, .ed-gilt' },
       { text: 'Trinkets can be sold for half price. Hover <b>Abacus</b> on the rack and press <b>Sell</b>.', hl: '.rack', until: (c) => n(c, 'sell') >= 1 },
       { text: 'Saving earns interest, but the Moon\'s <b>tithe</b> is due after every Collector. When you are ready, head into the next round.', hl: '[data-act="leave"]', until: (c) => c.run.phase === 'play' },
     ],
@@ -225,7 +225,7 @@ export const LESSONS: Lesson[] = [
       target: 700, hour: 2, bossId: 'tax_man', gold: 3,
     }),
     steps: [
-      { text: 'The last round of each night is a <b>Collector</b>. Each one breaks a rule. <b>The Tax Man</b> seals the center cell, then a new cell after every Tally. You can see tonight\'s Collector from Dusk onward, so plan ahead.', hl: '.hour-card, [data-cell="4"]' },
+      { text: 'The last round of each night is a <b>Collector</b>. Each one breaks a rule. <b>The Tax Man</b> bars the center cell, then a new cell after every Tally. You can see tonight\'s Collector from Dusk onward, so plan ahead.', hl: '.hour-card, [data-cell="4"]' },
       { text: 'Without the center, corners matter most (3 lines each). Fill the Loom and Tally.', hl: '.loom', until: (c) => n(c, 'tally') >= 1 },
       { text: 'Clear the debt.', until: cleared },
       { text: 'After a Collector, you pay the <b>Moon\'s tithe</b>. If you cannot pay, the run ends — so never spend your last coins before a Collector. Press <b>Pay the Tithe</b>.', hl: '[data-act="collect"]', until: (c) => c.run.phase === 'shop' || c.run.phase === 'gameover' },

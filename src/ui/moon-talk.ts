@@ -13,6 +13,7 @@
 
 import { MOON_LINES_MORE } from './moon-lines-more';
 import { sfx } from './audio';
+import { createBagStore } from './shuffle-bags';
 
 export type TalkKey =
   | 'continue' | 'new' | 'daily' | 'weekly' | 'challengesLocked' | 'challengesOpen'
@@ -345,7 +346,7 @@ const BASE_MOON_LINES: Record<TalkKey, string[]> = {
     'The Eclipse passes. Cleanly, for a change.',
     'You wove without seeing. I am humbled.',
     'Even the dark has an edge. You found it.',
-    'Sealed and hidden, and still you won. Show-off.',
+    'Barred and hidden, and still you won. Show-off.',
     'The sun may have the day. You have the dawn.',
   ],
   winBlood: [
@@ -364,31 +365,10 @@ export const MOON_LINES: Record<TalkKey, string[]> = Object.fromEntries(
 
 // ---------- the shuffle bag ----------
 
-interface Bag { rest: number[]; last: number }
-const BAGS_KEY = 'dttm.moontalk';
-let bags: Record<string, Bag> | null = null;
-
-function loadBags(): Record<string, Bag> {
-  if (bags) return bags;
-  bags = {};
-  try {
-    const raw = JSON.parse(localStorage.getItem(BAGS_KEY) ?? '{}') as Record<string, Bag>;
-    for (const key of Object.keys(MOON_LINES)) {
-      const b = raw[key], size = MOON_LINES[key as TalkKey].length;
-      // Ignore a saved bag that no longer matches the pool (lines were added or removed).
-      if (b && Array.isArray(b.rest) && b.rest.every((i) => Number.isInteger(i) && i >= 0 && i < size) && new Set(b.rest).size === b.rest.length
-        && Number.isInteger(b.last) && b.last < size) bags[key] = { rest: [...b.rest], last: b.last };
-    }
-  } catch { /* storage unavailable or corrupt: start fresh */ }
-  return bags;
-}
-
-function saveBags(): void {
-  try { localStorage.setItem(BAGS_KEY, JSON.stringify(bags)); } catch { /* ignore */ }
-}
+const bagStore = createBagStore('dttm.moontalk', (key) => MOON_LINES[key as TalkKey]?.length, true);
 
 /** Test hook: forget the in-memory bags so they are reloaded from storage. */
-export function _forgetBagCache(): void { bags = null; }
+export function _forgetBagCache(): void { bagStore.forget(); }
 
 /** The next line for an item. Every line plays once before any repeats; a new bag never opens on the last line played. */
 /** Set by the menu: the Moon has been paid, so her chatter sometimes turns grudging. */
@@ -398,18 +378,8 @@ const PAID_KEYS = new Set<TalkKey>(['continue', 'new', 'daily', 'weekly', 'recor
 
 export function pickLine(key: TalkKey, ctx: { night?: number; boss?: string; short?: string; debt?: number } = {}, rnd: () => number = Math.random): string {
   const pool = MOON_LINES[key];
-  const all = loadBags();
-  const bag = all[key] ?? (all[key] = { rest: [], last: -1 });
-  if (!bag.rest.length) {
-    const order = pool.map((_, i) => i);
-    for (let i = order.length - 1; i > 0; i--) { const j = Math.floor(rnd() * (i + 1)); [order[i], order[j]] = [order[j], order[i]]; }
-    const n = order.length;
-    if (n > 1 && order[n - 1] === bag.last) [order[n - 1], order[0]] = [order[0], order[n - 1]]; // pop() takes from the end
-    bag.rest = order;
-  }
-  bag.last = bag.rest.pop()!;
-  saveBags();
-  return pool[bag.last].replace('{n}', String(ctx.night ?? 1)).replace('{boss}', ctx.boss ?? 'The Collector').replace('{short}', ctx.short ?? '').replaceAll('{d}', String(ctx.debt ?? 0));
+  const i = bagStore.deal(key, pool.length, rnd);
+  return pool[i].replace('{n}', String(ctx.night ?? 1)).replace('{boss}', ctx.boss ?? 'The Collector').replace('{short}', ctx.short ?? '').replaceAll('{d}', String(ctx.debt ?? 0));
 }
 
 // ---------- the bubble on screen ----------

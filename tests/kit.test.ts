@@ -1,7 +1,7 @@
 // Glim's kit: the items that care about wagers (kit.ts), their unlock, and where they may be offered.
 import { describe, it, expect } from 'vitest';
-import { applyTally, buyCharter, checkFortune, collectReward, makeSpiritTile, makeTrinket, newRun, place, rollShop, startHour, useFortune, NIGHTS } from '../src/game/run';
-import { ODDS_PAY, WAGERS, glimHour, passWager, postWager, takeWager, wagerKind, wagerNow, wagerOnOffer, wagerPay, wagerRides, SHOT_X } from '../src/game/wagers';
+import { applyTally, burn, buyCharter, checkFortune, collectReward, makeSpiritTile, makeTrinket, newRun, place, rollShop, startHour, useFortune, NIGHTS } from '../src/game/run';
+import { ODDS_PAY, WAGER_BY_ID, glimHour, passWager, postWager, takeWager, wagerKind, wagerNow, wagerOnOffer, wagerPay, wagerRides, SHOT_X } from '../src/game/wagers';
 import { KIT_ITEMS, KIT_UNLOCK, isKit, offerable } from '../src/game/kit';
 import { UNLOCKS, evaluateUnlocks, isUnlocked, lockedContent, unlockFor } from '../src/game/unlocks';
 import { dailyLocked } from '../src/game/daily';
@@ -30,9 +30,9 @@ const seedFor = (kind: WagerId, night = 2, hour = 0, tag = 'KT'): string => {
   }
   throw new Error(`no seed posts ${kind}`);
 };
-/** A Night 2 Dusk round with One and Done taken. */
+/** A Night 2 Dusk round with Cold Hands taken. */
 const riding = (tag = 'KR'): RunState => {
-  const r = run(seedFor('oneAndDone', 2, 0, tag));
+  const r = run(seedFor('coldHands', 2, 0, tag));
   expect(takeWager(r)).toBe(true);
   return r;
 };
@@ -70,11 +70,10 @@ describe("Glim's kit: unlock and offers", () => {
     expect(UNLOCKS.filter((u) => u.kind === 'kit').length).toBe(1);
   });
 
-  it('a lost wager or a bought Second Wind does not unlock it', () => {
+  it('a lost wager does not unlock it', () => {
     const p = defaultProfile();
     const r = riding('KL');
-    place(r, 0, 4);
-    applyTally(r, tally(1));
+    expect(burn(r, [0])).toBe(true); // (a Burn loses Cold Hands)
     expect(wagerNow(r)?.state).toBe('lost');
     expect(r.wager?.won ?? 0).toBe(0);
     expect(evaluateUnlocks({ p, run: r, live: true }).some((u) => u.kind === 'kit')).toBe(false);
@@ -133,7 +132,7 @@ describe("Glim's kit: the items", () => {
   });
 
   it('Hand Warmer multiplies a Tally only while a wager rides', () => {
-    // (a round with One and Done taken whose Loom scores a line after six tiles)
+    // (a round with Cold Hands taken whose Loom scores a line after six tiles)
     let r: RunState | null = null;
     for (let i = 0; i < 30 && !r; i++) {
       const q = riding(`KH${i}x`);
@@ -170,7 +169,7 @@ describe("Glim's kit: the items", () => {
 
   it('The Bookie\'s Whistle owes an extra visit, on the next Night Glim was not coming', () => {
     const seed = Array.from({ length: 500 }, (_, i) => `BW${i}`).find((sd) => glimHour(sd, 3) == null)!;
-    const r = run(seedFor('oneAndDone', 2, 0, 'BW'));
+    const r = run(seedFor('coldHands', 2, 0, 'BW'));
     r.seedText = seed;
     passWager(r); // (a Fortune waits until Glim's offer is answered)
     r.fortunes.push('bookies_whistle');
@@ -193,7 +192,7 @@ describe("Glim's kit: the items", () => {
     expect(SPIRIT_BY_ID.slip_runner.desc(1, 0)).toContain('×1.5');
     expect(SPIRIT_BY_ID.slip_runner.desc(3, 0)).toContain('×2.5');
     const scored = (take: boolean, seed = 'KN') => {
-      const r = run(seedFor('oneAndDone', 2, 0, seed));
+      const r = run(seedFor('coldHands', 2, 0, seed));
       if (take) takeWager(r); else r.wager!.cur!.state = 'passed';
       // the Runner in the centre, with a row through it
       r.hand.unshift(makeSpiritTile(r, 'slip_runner'));
@@ -228,19 +227,19 @@ describe("Glim's kit: the items", () => {
   });
 
   it('Marked Coin needs a wager riding, marks it once, and a marked win pays double', () => {
-    const r = run(seedFor('oneAndDone', 2, 0, 'KK'));
+    const r = run(seedFor('coldHands', 2, 0, 'KK'));
     r.fortunes = ['marked_coin'];
     expect(checkFortune(r, 0, []).ok).toBe(false); // Glim's offer is up: answer it first
     takeWager(r);
     expect(checkFortune(r, 0, [])).toEqual({ ok: true, label: 'Use' });
     expect(useFortune(r, 0)).toBeTruthy();
     expect(wagerNow(r)?.marked).toBe(true);
-    expect(wagerPay(WAGERS[0], wagerNow(r), r)).toBe(2 * ODDS_PAY.fair);
+    expect(wagerPay(WAGER_BY_ID.coldHands, wagerNow(r), r)).toBe(2 * ODDS_PAY.short);
     r.fortunes = ['marked_coin'];
     expect(checkFortune(r, 0, []).label).toBe('Already marked');
     place(r, 0, 4);
     applyTally(r, tally(r.target));
-    expect(r.reward!.lines.find((l) => l.wager)?.amount).toBe(2 * ODDS_PAY.fair);
+    expect(r.reward!.lines.find((l) => l.wager)?.amount).toBe(2 * ODDS_PAY.short);
     collectReward(r);
     // with nothing riding, it waits
     const q = run('KQ', 2, 1);
@@ -265,6 +264,6 @@ describe("Glim's kit: the items", () => {
     r.charterOffer = 'glims_favour';
     expect(buyCharter(r)).toBe(true);
     expect(r.mods.wagerPayMult).toBe(2);
-    expect(wagerPay(WAGERS[0], null, r)).toBe(2 * ODDS_PAY[WAGERS[0].odds]);
+    expect(wagerPay(WAGER_BY_ID.coldHands, null, r)).toBe(2 * ODDS_PAY[WAGER_BY_ID.coldHands.odds]);
   });
 });
