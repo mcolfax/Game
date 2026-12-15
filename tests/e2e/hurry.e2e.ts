@@ -19,13 +19,14 @@ async function loomPage(): Promise<Page> {
 }
 
 /** Tallies the board as it stands, `how` says what hurries it (nothing, or a click / Space / Enter / the pad's A), and reports the result and the time. */
-async function tallyOnce(page: Page, how: 'none' | 'click' | 'Space' | 'Enter' | 'pad') {
+async function tallyOnce(page: Page, how: 'none' | 'click' | 'Space' | 'Enter' | 'pad' | 'bar') {
   const t0 = Date.now();
   await page.click('[data-act="tally"]');
   await page.waitForFunction(() => document.documentElement.classList.contains('tallying'));
   const started = Date.now();
   if (how === 'click') await page.mouse.click(5, 5);
   else if (how === 'Space' || how === 'Enter') await page.keyboard.press(how);
+  else if (how === 'bar') await page.click('.settings [data-act="mute"]');
   else if (how === 'pad') await page.evaluate(() => window.dispatchEvent(new CustomEvent('dttm:hurry')));
   await page.waitForFunction(() => !(window as unknown as { __dttm: D }).__dttm.S.ui.animating, undefined, { timeout: 60_000 });
   const ms = Date.now() - started;
@@ -67,6 +68,10 @@ describe('hurrying a Tally', () => {
     await page.keyboard.press('Space');
     await page.waitForFunction(() => !(window as unknown as { __dttm: D }).__dttm.S.ui.animating, undefined, { timeout: 60_000 });
     expect(Date.now() - t).toBeGreaterThan(slow.ms * 0.8);
+    // A press on a top-bar button (here the sound toggle) does its own job and leaves the pace alone.
+    await again();
+    const bar = await tallyOnce(page, 'bar');
+    expect(bar.ms).toBeGreaterThan(slow.ms * 0.8);
     await page.context().close();
-  }, 180_000);
+  }, 240_000);
 });

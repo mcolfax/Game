@@ -1318,7 +1318,8 @@ let tallyPlaying = false;
 function hurryTally(): void {
   if (tallyPlaying && S.ui.animating && !S.ui.modal) pace.hurry = true;
 }
-addEventListener('pointerdown', hurryTally, true);
+// A press on the top bar (menu, speed, sound, rules) does that button's job and leaves the pace alone.
+addEventListener('pointerdown', (e) => { if (!(e.target instanceof Element && e.target.closest('.settings'))) hurryTally(); }, true);
 addEventListener('dttm:hurry', hurryTally);
 addEventListener('keydown', (e) => { if ((e.key === ' ' || e.key === 'Enter') && !e.repeat) hurryTally(); }, true);
 
@@ -1329,7 +1330,7 @@ async function doTally() {
   S.ui.animating = true;
   tallyPlaying = true;
   pace.hurry = false;
-  if (!r.tutorial && S.ui.speed < 4) hint('hurry', 'Click to speed up the count');
+  if (!r.tutorial && S.ui.speed < 4) hint('hurry', `${matchMedia('(hover: none)').matches ? 'Tap' : 'Click'} to speed up the count`);
   S.ui.selected = [];
   // While the Tally plays the Loom's animated backdrop holds still (loom-bg.ts): its per-frame redraw competes
   // with the score animation for the same thread.
