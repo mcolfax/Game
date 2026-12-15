@@ -134,7 +134,14 @@ export const S = {
   },
 };
 
+/** A phone (not a tablet): a touch screen whose short side is phone-sized. */
+export function isPhone(): boolean {
+  try { return matchMedia('(pointer: coarse)').matches && Math.min(screen.width, screen.height) <= 540; } catch { return false; }
+}
+
 const SETTINGS_KEY = 'dttm.settings';
+// Phones start upright (the sideways stage is scaled down to ~0.6x and its text is too small); a saved choice below wins.
+S.ui.portrait = isPhone();
 try {
   const s = JSON.parse(localStorage.getItem(SETTINGS_KEY) ?? '{}');
   if (typeof s.speed === 'number') S.ui.speed = s.speed;
