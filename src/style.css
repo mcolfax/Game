@@ -873,9 +873,10 @@ html.staged .sheet.help { width: min(920px, 92%); }
   background-image: linear-gradient(115deg, transparent 18%, rgba(240, 246, 255, 0.9) 32%, transparent 46%, rgba(190, 204, 224, 0.6) 60%, transparent 74%),
     radial-gradient(circle at 24% 22%, #fff 0 1.5px, transparent 2.5px), radial-gradient(circle at 76% 64%, #eaf1fb 0 1.5px, transparent 2.5px), radial-gradient(circle at 58% 16%, #c3cfe0 0 1.5px, transparent 2.5px);
 }
+/* The lacquer pools at the rim: the middle stays clear so the tile's own number and suit read. */
 .tile.ed-lacquer::after {
   content: ''; position: absolute; inset: 0; pointer-events: none; background-size: 260% 260%, 100% 100%;
-  background-image: linear-gradient(120deg, transparent 30%, rgba(255, 255, 255, 0.5) 42%, transparent 54%), linear-gradient(160deg, rgba(210, 40, 24, 0.38), rgba(120, 12, 10, 0.5));
+  background-image: linear-gradient(120deg, transparent 36%, rgba(255, 255, 255, 0.3) 42%, transparent 48%), radial-gradient(ellipse at 50% 45%, transparent 0 48%, rgba(210, 40, 24, 0.3) 70%, rgba(120, 12, 10, 0.62) 100%);
   animation: lacquer-gloss 4.2s steps(42) infinite alternate;
 }
 @keyframes sheen-gilt { from { background-position: 200% 0, 0 0, 0 0, 0 0; } to { background-position: -100% 0, 0 0, 0 0, 0 0; } }
