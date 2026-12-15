@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { newRun, place, burn, buy, useFortune, sellFortune, pickPack, checkPick, closePack, fortuneSlots, handSize, makeTrinket, makeSpiritTile, applyTally, interestCap } from '../src/game/run';
+import { newRun, place, burn, buy, useFortune, checkFortune, sellFortune, pickPack, checkPick, closePack, fortuneSlots, handSize, makeTrinket, makeSpiritTile, applyTally, interestCap } from '../src/game/run';
 import { scoreTally } from '../src/game/scoring';
 import { FORTUNES } from '../src/game/fortunes';
 import { SPIRITS } from '../src/game/spirits';
@@ -289,5 +289,42 @@ describe('Tally and Burn maximums (for the spent sticks and flames)', () => {
     expect(run.talliesMax).toBe(t + 1);
     expect(run.burnsMax).toBe(b + 2);
     expect(run.talliesLeft).toBe(run.talliesMax);
+  });
+});
+
+describe('fortune checks: no-op and replace', () => {
+  const held = (id: string, ...tiles: Tile[]) => {
+    const r = playRun('FC');
+    r.phase = 'play';
+    r.hand = tiles;
+    r.fortunes = [id];
+    return r;
+  };
+  const ids = (r: RunState) => r.hand.map((t) => t.id);
+
+  it('enhancement: same blocked, other enhancement labelled Replace, plain Use', () => {
+    const same = held('ink_brush', tile(1, 'coin', 3, { enh: 'inked' }));
+    expect(checkFortune(same, 0, ids(same))).toEqual({ ok: false, label: 'Already Inked' });
+    expect(useFortune(same, 0, ids(same))).toBe(false);
+    const swap = held('ink_brush', tile(1, 'coin', 3, { enh: 'glass' }));
+    expect(checkFortune(swap, 0, ids(swap))).toEqual({ ok: true, label: 'Replace Glass' });
+    const fresh = held('ink_brush', tile(1, 'coin', 3));
+    expect(checkFortune(fresh, 0, ids(fresh))).toEqual({ ok: true, label: 'Use' });
+  });
+
+  it('dye: tile already that suit blocked, otherwise Use', () => {
+    const same = held('moon_dye', tile(1, 'moon', 3), tile(2, 'moon', 4));
+    expect(checkFortune(same, 0, ids(same))).toEqual({ ok: false, label: 'Already a Moon' });
+    const mixed = held('moon_dye', tile(1, 'moon', 3), tile(2, 'coin', 4));
+    expect(checkFortune(mixed, 0, ids(mixed))).toEqual({ ok: true, label: 'Use' });
+  });
+
+  it('seal: same blocked, other seal labelled Replace, unsealed Use', () => {
+    const same = held('gold_stamp', tile(1, 'coin', 3, { seal: 'gold' }));
+    expect(checkFortune(same, 0, ids(same))).toEqual({ ok: false, label: 'Already has a Gold Seal' });
+    const swap = held('gold_stamp', tile(1, 'coin', 3, { seal: 'vermilion' }));
+    expect(checkFortune(swap, 0, ids(swap))).toEqual({ ok: true, label: 'Replace seal' });
+    const fresh = held('gold_stamp', tile(1, 'coin', 3));
+    expect(checkFortune(fresh, 0, ids(fresh))).toEqual({ ok: true, label: 'Use' });
   });
 });
