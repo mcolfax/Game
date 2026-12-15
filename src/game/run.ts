@@ -496,7 +496,7 @@ export function place(run: RunState, handIdx: number, cell: number): boolean {
     if (msg) run.log.push(msg);
   }
   drawUp(run);
-  wagerMoment(run); // Call Your Shot is offered when the fifth tile lands (wagers.ts)
+  wagerMoment(run); // Call Your Shot is offered when the eighth tile lands (wagers.ts)
   return true;
 }
 
@@ -599,15 +599,10 @@ export function applyTally(run: RunState, res: ScoreResult): void {
     for (const t of run.trinkets) TRINKET_BY_ID[t.id].onQuickCollector?.(run, t);
   }
   if (run.score >= run.target) {
-    // Over the Line, riding short of its line: Glim holds the paid round and asks, keep going or stop. Let It Ride:
-    // Glim's offer on the paying Tally holds the round open until it is answered (wagers.ts).
-    if (!wagerAsk(run) && !wagerMoment(run, 'pay')) payRound(run);
+    // Over the Line, riding short of its line: Glim holds the paid round and asks, keep going or stop (wagers.ts).
+    if (!wagerAsk(run)) payRound(run);
   } else if (run.talliesLeft <= 0 || run.hand.length === 0) {
-    // Second Wind: Glim's offer on the Tally that loses the round holds it open until it is answered (wagers.ts).
-    if (!wagerMoment(run, 'short')) loseRound(run);
-  } else {
-    // Top That: after a big Tally that leaves the round unpaid, Glim may bet the next one won't beat it (wagers.ts).
-    wagerMoment(run, 'tally', res.total);
+    loseRound(run);
   }
   const h = run.stats.hours[run.stats.hours.length - 1];
   if (h) h.paid = run.score >= run.target;
@@ -1187,6 +1182,26 @@ export function checkFortune(run: RunState, idx: number, tileIds: number[]): For
   if (f.target) {
     if (run.phase === 'shop' && !run.pack?.dealt.length) return { ok: false, label: 'Use while playing' };
     if (!canTarget(f, tileIds.length)) return { ok: false, label: `Select ${f.target.min === f.target.max ? f.target.min : `${f.target.min}–${f.target.max}`} tile${f.target.max > 1 ? 's' : ''}` };
+    const pool = fortuneTargets(run);
+    const hit = tileIds.map((id) => pool.find((t) => t.id === id)).filter((t): t is Tile => !!t);
+    const m = f.makes;
+    if (m) {
+      // Brushes and Dyes skip Spirit and Omen tiles; a Stamp marks the first tile only.
+      const eff = 'seal' in m ? hit.slice(0, 1) : hit.filter((t) => !t.spirit && t.suit !== 'omen');
+      if (eff.length) {
+        const cap = (x: string) => x[0].toUpperCase() + x.slice(1);
+        if ('enh' in m) {
+          if (eff.every((t) => t.enh === m.enh)) return { ok: false, label: `Already ${cap(m.enh)}` };
+          const lost = eff.find((t) => t.enh !== 'none' && t.enh !== m.enh);
+          if (lost) return { ok: true, label: `Replace ${cap(lost.enh)}` };
+        } else if ('suit' in m) {
+          if (eff.every((t) => t.suit === m.suit)) return { ok: false, label: `Already a ${cap(m.suit)}` };
+        } else {
+          if (eff.every((t) => t.seal === m.seal)) return { ok: false, label: `Already has a ${SEALS[m.seal].name}` };
+          if (eff.some((t) => t.seal && t.seal !== m.seal)) return { ok: true, label: 'Replace seal' };
+        }
+      }
+    }
   }
   return { ok: true, label: 'Use' };
 }
@@ -1243,8 +1258,8 @@ export function deathCause(run: RunState): string {
   const bag = run.bag;
   let why = '';
   switch (boss.id) {
-    case 'tax_man': why = 'The Tax Man sealed a cell every Tally, starting with the center, which sits on 4 of the 8 lines.'; break;
-    case 'corners': why = 'The Warden sealed a corner, so 3 of your 8 lines could never score.'; break;
+    case 'tax_man': why = 'The Tax Man barred a cell every Tally, starting with the center, which sits on 4 of the 8 lines.'; break;
+    case 'corners': why = 'The Warden barred a corner, so 3 of your 8 lines could never score.'; break;
     case 'weaver': why = 'The Weaver shut both diagonals: 2 of your 8 lines.'; break;
     case 'crooked': why = 'The Crooked Mirror shut all 3 rows.'; break;
     case 'gate': why = 'The Gatekeeper shut all 3 columns.'; break;
@@ -1277,7 +1292,7 @@ export function deathCause(run: RunState): string {
       break;
     }
     case 'moon_herself': why = 'The Moon Herself rested every line that scored, so each Tally had to find new lines.'; break;
-    case 'eclipse': why = 'The Eclipse sealed the center cell and hid the suits in your hand.'; break;
+    case 'eclipse': why = 'The Eclipse barred the center cell and hid the suits in your hand.'; break;
     case 'blood_moon': why = `The Blood Moon scored every pattern at level 1${run.trinkets.length ? ' and silenced one of your trinkets every Tally' : ''}.`; break;
     default: why = `${boss.name}: ${boss.desc}`;
   }

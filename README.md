@@ -8,7 +8,7 @@ tile placement where one tile can count toward up to four scoring lines at once.
 
 **v0.2 adds:**
 - **Spirit Tiles:** 32 named tiles with abilities, in 4 rarities, with 6 trigger types and 9 impact types. You can buy, merge, upgrade and sell them.
-- **Editions** (Gilt, Lacquered, Moonlit, Eclipse) on tiles, spirits and trinkets.
+- **Editions** (Silvered, Lacquered, Moonlit, Umbral) on tiles, spirits and trinkets.
 - **Run options:** 7 unlockable Satchels and 6 Debt levels.
 - **Persistence:** run save/continue, Endless mode, Records and a Collection.
 - **Training Grounds:** 8 guided lessons, available from the main menu at any time.
@@ -90,20 +90,30 @@ tile placement where one tile can count toward up to four scoring lines at once.
 - **Under the hood:** backdrops draw on the GPU, redraws patch the page in place, and the desktop app reports diagnostics to a private store (with an opt-out) without counting quits and update restarts as crashes.
 
 **v0.14 adds:**
-- **Glim's wagers:** Glim, the Moon's bookie, takes bets. On about one Night in four his **Toss** in the Night Market before the Collector flips for tonight's tithe: heads waives it, tails doubles it. Three side bets ride on a round: **One and Done** (clear it with your first Tally) and **Cold Hands** (clear it without Burning) are offered before the deal, and **Call Your Shot** (your next Tally scores 1.5× what the Loom shows) during it. A won bet pays $3 to $9 with the round; a lost one adds $3 to tonight's tithe. Settings › Game › Glim's wagers turns them all off.
+- **Glim's wagers:** Glim, the Moon's bookie, takes bets. On about one Night in four his **Toss** in the Night Market before the Collector flips for tonight's tithe: heads waives it, tails doubles it. Two side bets ride on a round: **Cold Hands** (clear it without Burning) is offered before the deal, and **Call Your Shot** (your next Tally scores 1.5× what the Loom shows) during it. A won bet pays $3 to $9 with the round; a lost one adds $3 to tonight's tithe. Settings › Game › Glim's wagers turns them all off.
 - **Glim, redrawn** as a gambler on tilt in four moods, with 146 new quips, a portrait you can poke and a 13-beat story across runs. Wilbur's portraits are redrawn as chunky pixel art to match the Moon and Glim.
 - **More lines for everyone:** 158 more for Wilbur (with a word about Glim's wagers and the Toss), 177 more for the Moon (she remembers past Reckonings), and 196 more parting lines for the Collectors (who notice when they were paid on the last Tally or twice over). Lines cycle through saved shuffle bags, so every line in a pool plays before any repeats.
 
 **v0.15 adds** (up to v0.15.3, 2026-12-12):
-- **Six more of Glim's wagers:** **Let It Ride** (on the Tally that pays the round, play the spare Tally for three-quarters of the debt), **Second Wind** (a Tally bought on credit when the last one leaves the round unpaid), **Over the Line** (from Night 4, finish the round at three times its debt) and **Top That** (beat the big Tally you just played).
+- **More of Glim's wagers:** **Over the Line** (from Night 4, finish the round at three times its debt).
 - **Stake wagers:** **Spirit's Due** puts up a Spirit Tile, and a win levels it up as if a twin had merged in. **Trade Up** puts up a trinket on clearing the round with your first Tally, and a win swaps it for a better one. Lose either and Glim pockets the item.
 - **Glim's kit:** seven wager items unlock the first time you win a wager: Notched Stick, Hand Warmer, Peeking Glass, The Slip Runner, Marked Coin, and the Charters Glim's Book and Glim's Favour.
-- **Glim is rarer:** he turns up on about half the Nights and never posts the same kind twice running. Call Your Shot now asks for 2× what the Loom shows, and One and Done pays $6.
+- **Glim is rarer:** he turns up on about half the Nights and never posts the same kind twice running. Call Your Shot now asks for 2× what the Loom shows.
 - **v0.15.1, when Glim comes:** random within chunks of the run (Nights 2–3, 4–5 and 6–8 each see him at least once), with a memory: each sighting, his Toss included, makes him a little less likely soon after. About 4.3 visits a run, every Night in about 1 run in 200, a rare Midnight visit on Night 1, and a wager whose moment never came is made up on a later Night. Two new kit items: the **Calling Card** (Glim is more likely to turn up each Night) and the **Bookie's Whistle** (he makes an extra visit). All of Glim's kit now has art.
 - **v0.15.1, the Daily Moon for everyone:** the Daily follows the UTC day (and the server's clock where it can reach it), so every player on every device gets the same seed at the same moment, and the menu says when the next one rises. The desktop app now has a shared **Daily Moon leaderboard** on Records and the Daily's end screen: ranks, Today and Yesterday, a random name you can change, and a switch to stop posting. A result made offline is sent later.
 - **v0.15.1, share codes:** a run's code (`K7P2QXM-AABAUN`) carries its seed with its Satchel, Debt, Challenge and unlocks, so a friend who pastes it into New Run plays the same run. Copy one from Run details, the pause menu or Records › Recent runs.
 - **v0.15.2, the payout fits the window:** in a windowed Mac app the payout sheet no longer scrolls: receipt lines stay on one row, and on the compact stage the Collector's sheet sits beside its receipt. The Toss offer drops its line of rules, and Glim's Book, the Calling Card and the Bookie's Whistle say what they do without the rules for when Glim comes.
 - **v0.15.3, two challenges about Glim:** **Closed Book** (Glim never turns up: no wagers, no Toss and none of his kit) and **On the Hook** (start with Glim's Book; every wager he posts must be taken and every Toss flipped, with no Pass and no "Not tonight"). The Challenges screen fits all eight without scrolling, and On the Hook, Spirits Only and Closed Book have new icons.
+
+**v0.19 adds** (2026-12-15), clearer modifiers, faster Tallies and a trimmed Glim:
+
+- **Speed up a Tally:** click, tap, Space, Enter or the pad's A while a Tally plays and it runs at 4×, to the same result.
+- **Modifiers you can tell apart:** the Gilt Edition is now **Silvered** (and silver), the Eclipse Edition is now **Umbral** and shows a small eclipse mark instead of inverting the tile, Ember is amber, and Lacquered keeps its red at the rim so the tile still reads. Cells a Collector closes are **barred**; "sealed" now only means a Wax Seal. The Gilt Tag is the Leaf Tag.
+- **Trinket deals** have their own colours and corner badges: Bound (cream padlock), Borrowed (lime, rounds left) and Pawned (pink pawn sign).
+- **Fortunes** say when they would change nothing ("Already Inked") or replace something ("Replace Glass").
+- **Legendary Spirit Tiles** cost $8 and $9 (were $10 and $12).
+- **Glim** offers five wagers plus the Toss: Let It Ride, Top That, One and Done and Second Wind are gone (a run saved with one riding still loads).
+- **Fewer repeats:** the Tonight card no longer repeats the tithe or the Collector's rule, and eight items that shared a name with another were renamed.
 
 **v0.18 adds** (2026-12-14), rule-benders and The Carousel:
 

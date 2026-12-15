@@ -2,8 +2,11 @@
 // While it shows, the fonts, every illustration and the music are loaded and decoded, so the menu that appears
 // afterwards doesn't stall. The bar tracks the real work; the screen stays at least MIN_MS so it never just flashes.
 import { allArtUrls } from './art';
+import { inApp } from './native';
 
-const MIN_MS = 4000; // the loading screen stays up at least this long (it starts when the studio card begins to fade)
+// The loading screen stays up at least this long (it starts when the studio card begins to fade). On the web it is already
+// on screen from the first bytes, so it needs only a short hold to avoid a flash; the desktop app keeps the longer one.
+const MIN_MS = inApp ? 4000 : 1200;
 const MAX_MS = 25000; // only a badly stuck load gives up; the menu otherwise waits for everything
 const IMG_THREADS = 6;
 

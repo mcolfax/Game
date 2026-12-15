@@ -6,6 +6,7 @@ import { betterDaily, dailyResult, type DailyResult } from './daily';
 import { betterWeekly, weeklyResult, type WeeklyResult } from './weekly';
 import { runShareCode } from './share';
 import { RUN_VERSION, relinkTiles } from './run';
+import { dropRemovedWagers } from './wagers';
 import { DEBTS, baseMods } from './satchels';
 import { accrueInterest, migrateLedger } from './ledger';
 import { evaluateUnlocks, unlockGlyph, unlockName, type UnlockDef, type UnlockKind } from './unlocks';
@@ -302,6 +303,7 @@ export function loadRun(): RunState | null {
     run.stats.hours ??= [];
     run.stats.best ??= null;
     run.stats.death ??= '';
+    dropRemovedWagers(run);
     // JSON gave the bag and the hand / Loom / piles separate copies of each tile; make them one tile again.
     return relinkTiles(run);
   } catch {

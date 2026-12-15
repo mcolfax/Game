@@ -7,6 +7,7 @@ const SEL = '.screen.shop :is(.ware-name, .ware-kind)';
 const MIN = 0.68;
 // A name may go a little smaller than the kind line: the longest ("The Celestial Weaver") needs it on a 1366 x 768 screen.
 const NAME_MIN = 0.6;
+const PHONE_FLOOR = 9;
 
 // Exact (sub-pixel) width of the text; scrollWidth rounds, which hides overflows under a pixel.
 const range = document.createRange();
@@ -21,14 +22,17 @@ export function fit(): void {
   // In passes, all the cards at once: every reset, then every measurement, then every resize, and so on. Measuring
   // right after changing a size makes the browser lay the page out again, once per line instead of once per pass.
   for (const el of els) el.style.fontSize = '';
+  const phone = document.documentElement.classList.contains('phone');
   let over: { el: HTMLElement; w: number; base: number; min: number; k: number }[] = [];
   for (const el of els) {
     const w = el.getBoundingClientRect().width - 1; // a pixel of slack so the ellipsis never shows
     if (w <= 0) continue;
     const tw = textWidth(el);
     if (tw <= w) continue;
-    const min = el.classList.contains('ware-name') ? NAME_MIN : MIN;
-    over.push({ el, w, base: parseFloat(getComputedStyle(el).fontSize), min, k: Math.max(min, (w / tw) * 0.98) });
+    const base = parseFloat(getComputedStyle(el).fontSize);
+    // On a phone nothing goes under 9 px (a longer name ends in an ellipsis instead).
+    const min = Math.max(el.classList.contains('ware-name') ? NAME_MIN : MIN, phone ? Math.min(1, PHONE_FLOOR / base) : 0);
+    over.push({ el, w, base, min, k: Math.max(min, (w / tw) * 0.98) });
   }
   for (const o of over) o.el.style.fontSize = `${o.k * o.base}px`;
   // text width is not exactly proportional to font size (rounding, kerning): nudge down until it fits

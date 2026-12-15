@@ -1,4 +1,4 @@
-import { stickerLine } from '../game/stickers';
+import { stickerLine, BORROW_ROUNDS } from '../game/stickers';
 import { KIND_LABEL } from '../game/unlocks';
 import { CHALLENGE_BY_ID } from '../game/challenges';
 import type { BestTally, HourLog, PackOption, RunState, ShopItem, Tile } from '../game/types';
@@ -26,7 +26,7 @@ import { artImg, artIcon, artUrl, collectorPic } from './art';
 import { revealState, revealVars, revealBitsHtml } from './pack-reveal';
 import { tossOverlay, tossShowing, tossTitheMark } from './toss';
 import { WAGER_STAKE, wagerOnOffer, wagerStake } from '../game/wagers';
-import { betTarget, lineTarget, windMark, burnLoses, handHeld, handOverDim, handPeeked, handTurn, heldCaption, lostLineLabel, pocketedSlot, stakeReceipt, stakedItem, tileBackHtml, wagerBoxShowing, wagerCard, wagerCardGhost, wagerCardShowing, wagerOverlay, wagerLineLabel, wagerSlip, wagerTitheMark } from './wager';
+import { betTarget, lineTarget, burnLoses, handHeld, handOverDim, handPeeked, handTurn, heldCaption, lostLineLabel, pocketedSlot, stakeReceipt, stakedItem, tileBackHtml, wagerBoxShowing, wagerCard, wagerCardGhost, wagerCardShowing, wagerOverlay, wagerLineLabel, wagerSlip, wagerTitheMark } from './wager';
 import { TAG_BY_ID } from '../game/tags';
 import { tileHtml, trinketInfoHtml, trinketSlotHtml, spiritInfoHtml, ENH_INFO, SUIT_NAME, tileName, g, fortuneInfoHtml } from './components';
 import { moonArt, moonPath, moonPhaseSvg, scaleHtml, type MoonMood } from './icons';
@@ -36,7 +36,7 @@ import { collectorExit, collectorSaysFor } from './collector-lines';
 import { ledgerSummary, dailyReach, prettyDay, prettyWeek, weekReach, boardHtml as dailyBoardHtml, pauseModal, settingsModal, quickRefHtml, inboxModal } from './views-menu';
 import { touchUI } from './input';
 import { playtestMode } from './playtest';
-import { esc } from './components';
+import { esc, dealBadge } from './components';
 import { runShareCode } from '../game/share';
 import { boardAvailable } from './leaderboard';
 
@@ -148,7 +148,7 @@ function bossNow(r: RunState): string {
   if (!boss || (r.phase !== 'play' && r.phase !== 'shop')) return '';
   const when = r.phase === 'shop' ? 'First Tally' : 'This Tally';
   const parts: string[] = [];
-  if (boss.movingSeal) parts.push(`${when}: the ${CELL_NAMES[taxCell(r)]} is sealed.`);
+  if (boss.movingSeal) parts.push(`${when}: the ${CELL_NAMES[taxCell(r)]} is barred.`);
   if (boss.ringTurn) parts.push('At the Tally the outer tiles ride one step clockwise: the line tags read the Loom after the turn.');
   if (boss.mirrorLoom) parts.push(`${when}: the Loom is ${mirrored(r) ? 'upside down' : 'upright'}.`);
   const toll = tollFor(r);
@@ -202,8 +202,7 @@ function justScored(r: RunState): number | null {
 export function projectionHtml(r: RunState, res?: { chips: number; mult: number; total: number; lines: unknown[]; read: number }, previewing = false): string {
   const live = r.phase === 'play' && !S.ui.animating;
   const p = res ?? (live ? projectTally(r) : null);
-  // Riding Let It Ride or Over the Line, the round is already paid: what counts is the number Glim called, or what is
-  // left to Glim's line.
+  // Riding Call Your Shot or Over the Line: what counts is the number Glim called, or what is left to Glim's line.
   const bet = betTarget(r);
   const toLine = lineTarget(r) != null;
   const need = bet ?? Math.max(0, r.target - r.score);
@@ -283,7 +282,7 @@ function leftPanel(r: RunState): string {
     </div>
     ${projectionHtml(r, proj)}
     <div class="counters ledger-rows">
-      <div title="Tallies left: each one scores the Loom"><label>Tallies</label><span class="pips">${pips(r.talliesLeft, r.talliesMax ?? r.talliesLeft, 'tally', spent === 't')}${windMark(r)}</span><b class="c-tally">${r.talliesLeft}</b></div>
+      <div title="Tallies left: each one scores the Loom"><label>Tallies</label><span class="pips">${pips(r.talliesLeft, r.talliesMax ?? r.talliesLeft, 'tally', spent === 't')}</span><b class="c-tally">${r.talliesLeft}</b></div>
       <div title="Burns left: swap out tiles from your hand"><label>Burns</label><span class="pips">${pips(r.burnsLeft, r.burnsMax ?? r.burnsLeft, 'burn', spent === 'b')}</span><b class="c-burn">${r.burnsLeft}</b></div>
       <div class="money-row">
         <div title="Your gold"><label>Purse</label><b class="c-gold" id="gold">$${r.gold}</b></div>
@@ -341,7 +340,7 @@ function rightPanel(r: RunState): string {
   </aside>`;
 }
 
-/** Tonight's three rounds at a glance: what each one asks, and what the dawn tithe costs. */
+/** Tonight's three rounds at a glance: what each one asks. */
 function tonightCard(r: RunState): string {
   const boss = BOSS_BY_ID[r.bossId];
   if (r.reckoning) {
@@ -357,10 +356,9 @@ function tonightCard(r: RunState): string {
     return `<li class="${state}"><span class="tn-mark">${state === 'done' ? '✓' : state === 'now' ? '▸' : ''}</span><span class="tn-name">${label}</span><b>${fmt(h === r.hour ? r.target : targetFor(r, r.night, h))}</b></li>`;
   }).join('');
   return `<section class="side-card tonight">
-    <h4>Tonight <small>Night ${r.night}</small></h4>
+    <h4>Tonight</h4>
     <ol class="tn-rounds">${rows}</ol>
-    ${r.tutorial ? '' : `<p class="tn-boss-desc">${boss.desc}</p>
-    ${(() => { const wm = wagerTitheMark(r); const note = (tossNote(r) + wm.note).slice(2); return `<div class="tn-tithe ${tossClass(r)} ${wm.cls}" style="${wm.style}" ${note ? `title="${note}"` : ''}><span>Tithe at dawn</span><b>$${titheFor(r, r.night)}</b></div>`; })()}`}
+    ${r.tutorial || activeBoss(r) ? '' : `<p class="tn-boss-desc">${boss.desc}</p>`}
   </section>`;
 }
 
@@ -609,7 +607,7 @@ export function playView(r: RunState): string {
 // ---------------------------------------------------------------- market
 
 /** Compact face of a market item: art, name and a one-line kind (details open on click). */
-function wareFace(item: ShopItem, r: RunState): { art: string; name: string; kind: string; cls: string; tip: string; detail: string } {
+function wareFace(item: ShopItem, r: RunState): { art: string; name: string; kind: string; cls: string; tip: string; detail: string; badge?: string } {
   const ed = item.edition && item.edition !== 'base' ? `ed-${item.edition}` : '';
   if (item.kind === 'trinket') {
     const d = TRINKET_BY_ID[item.trinketId!];
@@ -619,6 +617,7 @@ function wareFace(item: ShopItem, r: RunState): { art: string; name: string; kin
       kind: item.sticker ? `<span class="stk-say">${stickerLine(item)}</span>` : `Trinket · ${d.rarity}`,
       cls: `trinket-card rarity-${d.rarity} ${ed} ${item.sticker ? `stk-${item.sticker}` : ''}`, tip: `trinketdef:${d.id}:${item.edition ?? 'base'}`,
       detail: trinketInfoHtml({ id: d.id, edition: item.edition ?? 'base', sticker: item.sticker }, r),
+      badge: dealBadge(item.sticker, BORROW_ROUNDS, item.sticker ? stickerLine(item) : ''),
     };
   }
   if (item.kind === 'spirit') {
@@ -667,7 +666,7 @@ const STALL_GROUPS: { kind: ShopItem['kind']; ty: string; title: string; note: s
 ];
 
 /** One market slot: price tag, card, and (when selected) its details with the Buy button. */
-function wareSlot(key: string, face: { art: string; name: string; kind: string; cls: string; tip: string; detail: string }, cost: number, sold: boolean, buy: string, r: RunState): string {
+function wareSlot(key: string, face: { art: string; name: string; kind: string; cls: string; tip: string; detail: string; badge?: string }, cost: number, sold: boolean, buy: string, r: RunState): string {
   const open = S.ui.ware === key && !sold;
   const ty = /\b(trinket|spirit|tile|star|pack|charter)-card\b/.exec(face.cls)?.[1] ?? '';
   return `<div class="ware-slot ${open ? 'open' : ''} ${sold ? 'sold' : ''}">
@@ -675,7 +674,7 @@ function wareSlot(key: string, face: { art: string; name: string; kind: string; 
     <div class="ware ${face.cls} ${ty ? `t-${ty}` : ''}" role="button" tabindex="0" ${sold ? '' : `data-act="ware" data-i="${key}"`} ${face.tip && !open && !touchUI() ? `data-tip="${face.tip}"` : ''}>
       ${ty ? `<div class="ware-rib">${WARE_TYPE[ty]}</div>` : ''}<div class="ware-art">${face.art}</div>
       <div class="ware-name">${face.name}</div>
-      <div class="ware-kind">${face.kind}</div>
+      <div class="ware-kind">${face.kind}</div>${face.badge ?? ''}
     </div>
     ${open ? `<div class="ware-pop">${face.detail}${buy}</div>` : ''}
   </div>`;
@@ -1241,7 +1240,7 @@ export function rulesHtml(): string {
     <li><b>Fortunes</b> are one-shot consumables you hold in a few slots. Most change tiles you select (permanently): enhance them, dye their suit, stamp a seal. Others level patterns, give gold or extra Tallies.</li>
     <li><b>Booster packs</b> in the Night Market let you choose one item (two from a Big pack): Fortunes, tiles, pattern levels or a Spirit Tile.</li>
     <li><b>Wax Seals</b> sit on a tile: ${SEAL_IDS.map((k) => `<b>${SEALS[k].name.split(' ')[0]}</b> (${SEALS[k].desc.replace(/\.$/, '')})`).join(', ')}.</li>
-    <li><b>Editions</b> are rare variants of tiles and trinkets: Gilt (+40 Chips), Lacquered (+8 Mult), Moonlit (×1.5 Mult), Eclipse (scores again / +1 trinket slot).</li>
+    <li><b>Editions</b> are rare variants of tiles and trinkets: Silvered (+40 Chips), Lacquered (+8 Mult), Moonlit (×1.5 Mult), Umbral (scores again / +1 trinket slot).</li>
     ${S.profile.wins > 0 ? `<li><b>The Moon's ledger</b>: every win adds interest, and the first win with each Satchel adds more. When the interest and Satchel bars are full (see Records), your next win ends with <b>the Reckoning</b>: three more rounds against the Moon herself, with a market between each. Losing costs you nothing, since the win is already on the books, and she returns with your next win.</li>` : ''}
   </ol>
   <h3>Patterns</h3>

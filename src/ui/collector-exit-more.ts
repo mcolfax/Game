@@ -11,7 +11,7 @@ export const COLLECTOR_EXIT_MORE: Record<string, string[]> = {
     `A clean return. I did not know they came in your size.`,
     `Pay what you owe and the cell reopens. I did not say it would be pleasant.`,
     `I audited every line. They all add up. I hate it when they add up.`,
-    `Form Nine, every sealed cell, returned to the taxpayer. Sign here. And here. Go.`,
+    `Form Nine, every barred cell, returned to the taxpayer. Sign here. And here. Go.`,
     `You may keep the change. That is a figure of speech. I keep the change.`,
   ],
   fog: [
@@ -293,7 +293,7 @@ export const COLLECTOR_EXIT_MORE: Record<string, string[]> = {
   corners: [
     `Open the corner. Mind the draught. It has not been aired.`,
     `Eight cells and still a champion. The ninth is yours again.`,
-    `I sealed one corner and you made a room of the rest.`,
+    `I barred one corner and you made a room of the rest.`,
     `Every corner is a promise. You kept yours. I locked mine badly.`,
     `Go on. Reach into the corner I closed. You earned the key.`,
     `A tidy Loom. A tidy mind. Take the keys and the corner.`,
@@ -495,7 +495,7 @@ export const COLLECTOR_EXIT_CRUSHED: Record<string, string[]> = {
     `Twice the offering. I have no bowl large enough. I shall meditate on that.`,
   ],
   ink_thief: [
-    `No gilt, no lacquer, no seals, and still twice the sum. I am rethinking plain.`,
+    `No silver, no lacquer, no seals, and still twice the sum. I am rethinking plain.`,
     `You wrote me off in bold. I can still read it from here.`,
   ],
   gate: [
@@ -555,7 +555,7 @@ export const COLLECTOR_EXIT_CRUSHED: Record<string, string[]> = {
     `So many stars, so much light, so little left for me. Twice over, too.`,
   ],
   corners: [
-    `One corner sealed, and you filled the room twice over. I need a bigger cell.`,
+    `One corner barred, and you filled the room twice over. I need a bigger cell.`,
     `Double the debt from eight cells. The ninth is sulking.`,
   ],
   moon_herself: [

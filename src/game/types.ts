@@ -141,7 +141,7 @@ export interface TrinketDef {
   onRoundEnd?(run: RunState, t: TrinketInst): number;
   /** After a Burn (tiles already discarded). Returns gold earned, if any. */
   onBurn?(run: RunState, t: TrinketInst, burned: Tile[]): number | void;
-  /** When one of Glim's wagers is decided (not a bought one, like Second Wind). */
+  /** When one of Glim's wagers is decided. */
   onWager?(run: RunState, t: TrinketInst, v: 'won' | 'lost'): void;
   /** Raises the interest cap. */
   interestCap?: number;
@@ -425,9 +425,8 @@ export interface RunState {
   /** Glim's Toss (see toss.ts): the Nights it turned up on, and how each was answered. Absent until the first one. */
   toss?: { nights: number[]; calls: Record<number, TossCall> };
   /** Glim's wagers (see wagers.ts): this round's post (or the last round's, until the next round starts), and what
-   *  lost wagers have added to each Night's tithe, and how many Second Winds have been taken this run (each costs more).
-   *  Absent until the first post. */
-  wager?: { cur: WagerPost | null; tithe: Record<number, number>; winds?: number; last?: WagerId; won?: number; /** make-up visits owed for wagers whose moment never came (wagers.ts) */ owe?: number };
+   *  lost wagers have added to each Night's tithe. Absent until the first post. */
+  wager?: { cur: WagerPost | null; tithe: Record<number, number>; last?: WagerId; won?: number; /** make-up visits owed for wagers whose moment never came (wagers.ts) */ owe?: number };
   /** The player turned Glim's offers off in Settings: no wagers are posted. */
   wagersOff?: boolean;
   /** A challenge keeps Glim away for the whole run (Closed Book): no wagers, no Toss, and none of his kit on offer.
@@ -439,14 +438,14 @@ export interface RunState {
 }
 
 /** Glim's wagers so far (see wagers.ts). */
-export type WagerId = 'oneAndDone' | 'coldHands' | 'callYourShot' | 'letItRide' | 'secondWind' | 'overTheLine' | 'topThat' | 'spiritsDue' | 'tradeUp';
+export type WagerId = 'coldHands' | 'callYourShot' | 'overTheLine' | 'spiritsDue' | 'tradeUp';
 
 /**
  * A wager Glim posted for one round, and where it stands. A wager offered during the round is 'waiting' until its moment
  * comes. `need` and `base` are the numbers a bet was made on (Call Your Shot: the Tally it needs, and what the Loom
- * showed; Let It Ride: half the debt, and the debt; Over the Line: the round's line, and the debt; Top That: the big Tally's score, both). `pay` and `stake` are set when a bet's win and loss are not the
- * usual ones (Let It Ride: the round's pay, both ways; Second Wind: no pay, and its price). `was` and `now` are tonight's
- * tithe either side of a loss (or, for Second Wind, of taking it). `ask` is set while a taken Over the Line holds a paid
+ * showed; Over the Line: the round's line, and the debt). `pay` and `stake` are set when a bet's win and loss are not the
+ * usual ones (a stake wager: no pay and no stake). `was` and `now` are tonight's
+ * tithe either side of a loss. `ask` is set while a taken Over the Line holds a paid
  * round short of its line: Glim asks whether to keep going or stop, and play waits for the answer.
  */
 export interface WagerPost {

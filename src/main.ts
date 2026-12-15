@@ -1,6 +1,6 @@
 import { initMoonTalk, moveMenuFocus, resetMenuTalk } from './ui/moon-talk';
 import { pickMerchantLine, greetKey, buyKey, chatKey, hasPool, type PoolId } from './ui/merchant-talk';
-import { motion } from './ui/motion';
+import { motion, pace, tallySpeed } from './ui/motion';
 import { dueBeat } from './ui/merchant-story';
 import { pickGag } from './ui/merchant-gags';
 import { chatPool, dueGlimBeat, fillGlim, pickGlimLine, pitchKey, resultKey } from './ui/glim-talk';
@@ -34,7 +34,7 @@ import { evaluateAchievements, type AchDef } from './game/achievements';
 import { practiceTarget, beginPractice } from './game/practice';
 import { flipToss, passToss, tossStakes } from './game/toss';
 import { closeToss, skipToss, startToss, tossFlying, tossShowing } from './ui/toss';
-import { WAGER_BY_ID, passWager, takeWager, wagerAsking, wagerNow, wagerOnOffer } from './game/wagers';
+import { passWager, takeWager, wagerAsking, wagerNow, wagerOnOffer } from './game/wagers';
 import { answerWager, betTarget, leaveWagerCard, placeWagerFx, resetWager, wagerBoxShowing, wagerCardShowing, wagerOffered, wagerSettled } from './ui/wager';
 import { saveProfile, saveRun, loadRun, clearRun, recordRunEnd, markSeen, noteProgress, defaultProfile, checkProfileUnlocks, type UnlockNote } from './game/profile';
 import { lockedContent, isUnlocked, KIND_LABEL } from './game/unlocks';
@@ -124,7 +124,7 @@ function mk(id: string): HTMLElement {
 const $ = <T extends Element = HTMLElement>(sel: string) => document.querySelector(sel) as T | null;
 const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));
 /** The Game speed as it stands now (Settings › Game speed, or the speed button on the top bar). */
-const speed = () => S.ui.speed || 1;
+const speed = () => tallySpeed();
 /** Waits `ms` of Tally time: milliseconds at Normal speed, played at the Game speed as it stands each moment, so a
  *  speed changed while a Tally plays takes hold at once, even partway through a beat. */
 function beatSleep(ms: number): Promise<void> {
@@ -167,9 +167,54 @@ function keepScored(total: number, until: number): void {
 
 /** Toasts queue so a burst (unlocks + achievements) never buries the screen. */
 const toastQueue: (() => void)[] = [];
-const maxToasts = () => (matchMedia('(max-width: 640px)').matches ? 1 : 3);
+const maxToasts = () => (matchMedia('(max-width: 640px)').matches ? 1 : 2);
+/** Where the toasts sit on the staged layout: on the play screen, in the right column's empty space under its last card
+ *  and above the hand bar (so never over the Loom, the hand, Tally or the rules on the left); in the market, under its
+ *  buttons on the left (clear of the shelves and the Fortunes tray); on any other screen, top
+ *  right under the icon bar. Phones and unstaged windows keep the CSS placement. The root is not inside the scaled
+ *  stage, so this works in screen pixels. */
+function placeToasts() {
+  const s = toastRoot.style;
+  const col = document.querySelector<HTMLElement>('.screen.play .panel.right, .screen.shop .mkt-side');
+  const bar = document.querySelector<HTMLElement>('.screen:not(.play) .settings, .screen.play .settings');
+  if (!document.documentElement.classList.contains('staged') || matchMedia('(max-width: 640px)').matches) {
+    for (const k of ['left', 'top', 'right', 'bottom', 'width', 'max-height']) s.removeProperty(k);
+    toastRoot.classList.remove('docked', 'tight');
+    return;
+  }
+  toastRoot.classList.add('docked');
+  const last = col && [...col.children].reverse().find((e) => (e as HTMLElement).offsetHeight > 0);
+  if (col && last) {
+    const c = col.getBoundingClientRect();
+    const top = last.getBoundingClientRect().bottom + 8;
+    const hand = document.querySelector('.handbar')?.getBoundingClientRect().top ?? document.querySelector('.screen.shop .mkt')?.getBoundingClientRect().bottom ?? c.bottom;
+    s.left = `${c.left}px`; s.width = `${c.width}px`; s.right = 'auto'; s.bottom = 'auto';
+    const room = Math.max(48, hand - top - 8);
+    s.top = `${top}px`; s.maxHeight = `${room}px`;
+    toastRoot.classList.toggle('tight', room < 110);
+  } else {
+    const top = (bar?.getBoundingClientRect().bottom ?? 56) + 8;
+    s.left = 'auto'; s.right = '16px'; s.bottom = 'auto'; s.width = '320px';
+    s.top = `${top}px`; s.maxHeight = `${Math.max(120, innerHeight - top - 16)}px`;
+    toastRoot.classList.remove('tight');
+  }
+}
+addEventListener('resize', () => { placeToasts(); fitToasts(); });
 function pumpToasts() {
+  placeToasts();
+  // Toasts that would not fit in the room left (the play screen's column can be short) wait their turn.
   while (toastQueue.length && toastRoot.childElementCount < maxToasts()) toastQueue.shift()!();
+  fitToasts();
+}
+const toastStarts = new WeakMap<Element, () => void>();
+/** Only the toasts that fit the room are on show (the first always is); the others wait, unseen and not yet counting down,
+ *  until the room is there (a toast goes, the screen changes). */
+function fitToasts() {
+  const room = toastRoot.classList.contains('docked') ? parseFloat(toastRoot.style.maxHeight) : Infinity;
+  const kids = [...toastRoot.children] as HTMLElement[];
+  kids.forEach((k) => k.classList.remove('held'));
+  kids.forEach((k, i) => { if (i > 0 && k.offsetTop + k.offsetHeight > room) k.classList.add('held'); });
+  for (const k of kids) if (!k.classList.contains('held')) { toastStarts.get(k)?.(); toastStarts.delete(k); }
 }
 
 function toast(html: string, kind: 'info' | 'hint' | 'ability' | 'unlock' | 'achievement' = 'info', ms = 4500, onGone?: () => void) {
@@ -186,44 +231,74 @@ function toast(html: string, kind: 'info' | 'hint' | 'ability' | 'unlock' | 'ach
       pumpToasts();
     };
     el.querySelector('.x')!.addEventListener('click', remove);
+    let timers: number[] = [];
+    const expire = (life: number) => {
+      timers.forEach(clearTimeout);
+      timers = [window.setTimeout(() => el.classList.add('out'), life), window.setTimeout(remove, life + 400)];
+    };
+    // Its clock starts when it is first on show: a toast held back for want of room does not run out unseen.
+    toastStarts.set(el, () => expire(toastQueue.length ? Math.min(ms, 3000) : ms));
+    // Where room is short the text is cut to two lines: a tap opens the whole of it and holds it until tapped again.
+    el.addEventListener('click', (e) => {
+      if ((e.target as Element).closest('.x') || (!el.classList.contains('open') && !toastRoot.classList.contains('tight'))) return;
+      const open = el.classList.toggle('open');
+      if (open) { timers.forEach(clearTimeout); timers = []; el.classList.remove('out'); } else expire(2500);
+    });
     toastRoot.appendChild(el);
-    const life = toastQueue.length ? Math.min(ms, 3000) : ms;
-    setTimeout(() => el.classList.add('out'), life);
-    setTimeout(remove, life + 400);
   });
   pumpToasts();
 }
 
-/** One-time onboarding tips shown during real runs, one at a time. */
-const hintQueue: string[] = [];
+/** One-time onboarding tips shown during real runs, one at a time. Each belongs to the screen it explains. */
+type HintScreen = 'play' | 'shop' | 'pack';
+const hintQueue: { key: string; html: string; screen: HintScreen }[] = [];
 let hintShowing = false;
+/** The screen a tip can be about right now ('' when none: the menu, the end screen, a finished run). */
+function hintScreen(): HintScreen | '' {
+  const r = S.run;
+  if (S.screen !== 'game' || !r) return '';
+  if (r.pack) return 'pack';
+  return r.phase === 'play' || r.phase === 'reward' ? 'play' : r.phase === 'shop' ? 'shop' : '';
+}
+let hintOn: HintScreen | '' = '';
+/** A tip on show whose screen has gone (the run ended, the market opened) goes too, and the queue moves on. */
+function dropStaleHint() {
+  if (hintShowing && hintOn !== hintScreen()) (toastRoot.querySelector('.toast.t-hint .x') as HTMLElement | null)?.click();
+}
 function showNextHint() {
-  const next = hintQueue.shift();
+  let next = hintQueue.shift();
+  // A tip whose screen has gone by is dropped, and forgotten as seen so it can come again where it belongs.
+  while (next && next.screen !== hintScreen()) {
+    S.profile.hintsSeen = S.profile.hintsSeen.filter((k) => k !== next!.key);
+    saveProfile(S.profile);
+    next = hintQueue.shift();
+  }
   if (!next) {
     hintShowing = false;
     return;
   }
   hintShowing = true;
-  toast(`<b>Tip</b> ${next}`, 'hint', 8000, showNextHint);
+  hintOn = next.screen;
+  toast(`<b>Tip</b> ${next.html}`, 'hint', 8000, showNextHint);
 }
-function hint(key: string, html: string) {
+function hint(key: string, html: string, screen: HintScreen) {
   if (S.profile.hintsSeen.includes(key)) return;
   S.profile.hintsSeen.push(key);
   saveProfile(S.profile);
-  hintQueue.push(html);
+  hintQueue.push({ key, html, screen });
   if (!hintShowing) showNextHint();
 }
 
 function runHints(r: RunState) {
   if (r.tutorial) return;
   if (r.phase === 'play') {
-    if (S.profile.lessonsDone.length === 0) hint('first-run', 'Pick a tile, then a cell. Fill the Loom to score all 8 lines at once. Training lessons are in the main menu.');
-    if (r.hand.some((t) => t.spirit)) hint('spirit-in-hand', 'A Spirit Tile! Hover it to read its ability. Some only work while kept in your hand.');
-    if (activeBoss(r) && !r.reckoning) hint('first-boss', "A Collector round: one rule is bent. After this round you must pay the Moon's tithe.");
-    if (r.fortunes.length) hint('first-fortune', 'You hold a Fortune. Click it (left panel), select tiles in your hand if it needs them, then press Use.');
+    if (S.profile.lessonsDone.length === 0) hint('first-run', 'Pick a tile, then a cell. Fill the Loom to score all 8 lines at once. Training lessons are in the main menu.', 'play');
+    if (r.hand.some((t) => t.spirit)) hint('spirit-in-hand', 'A Spirit Tile! Hover it to read its ability. Some only work while kept in your hand.', 'play');
+    if (activeBoss(r) && !r.reckoning) hint('first-boss', "A Collector round: one rule is bent. After this round you must pay the Moon's tithe.", 'play');
+    if (r.fortunes.length) hint('first-fortune', 'You hold a Fortune. Click it (left panel), select tiles in your hand if it needs them, then press Use.', 'play');
   }
-  if (r.pack) hint('first-pack', 'A booster pack! Pick what you want. Fortunes can be used right away on the tiles dealt from your bag, or kept.');
-  if (r.phase === 'shop') hint('first-market', 'The Night Market. Buy a copy of a Spirit Tile you own to merge it, or upgrade it on the shelf. Saved gold earns interest.');
+  if (r.pack) hint('first-pack', 'A booster pack! Pick what you want. Fortunes can be used right away on the tiles dealt from your bag, or kept.', 'pack');
+  if (r.phase === 'shop') hint('first-market', 'The Night Market. Buy a copy of a Spirit Tile you own to merge it, or upgrade it on the shelf. Saved gold earns interest.', 'shop');
 }
 
 // ---------------------------------------------------------------- render
@@ -371,9 +446,9 @@ function render() {
   const r = S.run;
   if (S.screen === 'game' && r) {
     r.wagersOff = !S.ui.wagers;
-    // (turning offers off passes one that is up, except Second Wind's, which would end the run behind the menu, and
-    // Over the Line's ask on a paid round, which is a wager already taken: passing that would lose it)
-    if (r.wagersOff && wagerOnOffer(r) && !wagerAsking(r) && WAGER_BY_ID[wagerNow(r)!.id].at !== 'short') passWager(r);
+    // (turning offers off passes one that is up, except Over the Line's ask on a paid round, which is a wager already
+    // taken: passing that would lose it)
+    if (r.wagersOff && wagerOnOffer(r) && !wagerAsking(r)) passWager(r);
     syncRun(r);
     if (S.tut && r.tutorial && tutAdvance()) { announceUnlocks(checkProfileUnlocks(S.profile)); announceAchievements(evaluateAchievements({ p: S.profile })); saveProfile(S.profile); sfx.win(); }
   }
@@ -504,6 +579,9 @@ function render() {
   stickerFx(S.run, (h) => toast(h, 'info', 3200));
   playTally();
   renderCoach();
+  dropStaleHint();
+  placeToasts();
+  fitToasts();
 }
 
 /** Update an open window in place: the dimmed, blurred backdrop and the sheet stay the same elements, and only what is
@@ -974,11 +1052,11 @@ function playEvent(ev: ScoreEvent, i: number) {
     // lines all add to 15), then the whole Loom lights and the name lands. doTally waits LOOM_REVEAL_MS for it.
     document.querySelectorAll('.lit').forEach((e) => e.classList.remove('lit'));
     const lp = LOOM_PATTERN_BY_ID[ev.loom];
-    const step = LOOM_STEP_MS / S.ui.speed;
+    const step = LOOM_STEP_MS / speed();
     const read = new Map(previewLines(S.run!).map((p) => [p.line.id, p.pattern]));
     Object.keys(LINE_CELLS).forEach((id, k) => {
       setTimeout(() => {
-        traceLine(id, 260 / S.ui.speed);
+        traceLine(id, 260 / speed());
         for (const c of LINE_CELLS[id]) $(`[data-lcell="${c}"]`)?.classList.add('lit');
         const p = read.get(id);
         const tagText = ev.loom === 'loshu' ? '15' : p ? PATTERNS[p].name : '';
@@ -993,7 +1071,7 @@ function playEvent(ev: ScoreEvent, i: number) {
       shake(7);
       coinBurst($('.loom') ?? $('#banner'), 18);
       sfx.paid();
-    }, 8 * step + 120 / S.ui.speed);
+    }, 8 * step + 120 / speed());
   } else if (ev.tone === 'pattern' && ev.lineId) {
     document.querySelectorAll('.lit').forEach((e) => e.classList.remove('lit'));
     $(`[data-line="${ev.lineId}"]`)?.classList.add('lit');
@@ -1005,8 +1083,8 @@ function playEvent(ev: ScoreEvent, i: number) {
       bump(banner, 'show');
     }
     bump($('[data-act="patterns"]'), 'flash');
-    traceLine(ev.lineId, 320 / S.ui.speed);
-    hopLine(LINE_CELLS[ev.lineId], Math.max(240, Math.min(700, (320 / S.ui.speed) * 1.8)));
+    traceLine(ev.lineId, 320 / speed());
+    hopLine(LINE_CELLS[ev.lineId], Math.max(240, Math.min(700, (320 / speed()) * 1.8)));
     sfx.line(i % 12);
   } else {
     const target = ev.trinketUid !== undefined ? $(`[data-trinket="${ev.trinketUid}"]`)
@@ -1309,11 +1387,26 @@ function renderToggles(): void {
   if (next) morphChildren(bar, next);
 }
 
+/** True from the start of a Tally to its end (S.ui.animating is also set by the ending scene). */
+let tallyPlaying = false;
+/** A click, tap, Space, Enter or the controller's A while a Tally plays hurries it to 4x. The press that starts a Tally
+ *  never does: the listeners run before doTally sets `tallyPlaying`, and a held key's repeats are ignored. */
+function hurryTally(): void {
+  if (tallyPlaying && S.ui.animating && !S.ui.modal) pace.hurry = true;
+}
+// A press on the top bar (menu, speed, sound, rules) does that button's job and leaves the pace alone.
+addEventListener('pointerdown', (e) => { if (!(e.target instanceof Element && e.target.closest('.settings'))) hurryTally(); }, true);
+addEventListener('dttm:hurry', hurryTally);
+addEventListener('keydown', (e) => { if ((e.key === ' ' || e.key === 'Enter') && !e.repeat) hurryTally(); }, true);
+
 async function doTally() {
   const r = S.run;
   if (!r || S.ui.animating || r.phase !== 'play') return;
   if (!canTally(r)) return;
   S.ui.animating = true;
+  tallyPlaying = true;
+  pace.hurry = false;
+  if (!r.tutorial && S.ui.speed < 4) hint('hurry', `${matchMedia('(hover: none)').matches ? 'Tap' : 'Click'} to speed up the count`, 'play');
   S.ui.selected = [];
   // While the Tally plays the Loom's animated backdrop holds still (loom-bg.ts): its per-frame redraw competes
   // with the score animation for the same thread.
@@ -1330,7 +1423,7 @@ async function doTally() {
   tallyFx.trinkets.clear();
   tallyFx.ablaze = false;
   tallyFx.specials = 0;
-  // (riding Let It Ride the round is already paid: the Tally is measured against Glim's number instead)
+  // (riding Call Your Shot the Tally is measured against Glim's number; riding Over the Line, against what is left to his line)
   const ref = betTarget(r) ?? Math.max(1, r.target - r.score);
   tallyFx.need = ref;
   tallyFx.running = 0;
@@ -1380,7 +1473,7 @@ async function doTally() {
   await beatSleep(350);
   // A longer count-up for bigger Tallies builds anticipation.
   // Paying far more than the round needs (SCALE_BREAK, 1.6x, or more) overloads the scale: it trembles harder as the count climbs, strains, then breaks.
-  // (Riding Let It Ride, the round was paid by the Tally before: the scale stays paid, and breaks only if this one
+  // (Riding Over the Line, the round was paid by the Tally before: the scale stays paid, and breaks only if this one
   // takes it past 1.6x for the first time.)
   const already = r.score >= r.target;
   const over = r.score < r.target * SCALE_BREAK && r.score + res.total >= r.target * SCALE_BREAK;
@@ -1418,7 +1511,7 @@ async function doTally() {
   applyTally(r, res);
   const bet = wagerNow(r)?.state;
   if (riding && (bet === 'won' || bet === 'lost')) wagerSettled(r, bet);
-  // Let It Ride: Glim holds the paid round open with an offer. Over the Line, riding: Glim holds it and asks, keep going?
+  // Over the Line, riding: Glim holds the paid round open and asks, keep going?
   const offered = (waiting || riding) && wagerOnOffer(r);
   if (offered) wagerOffered(r, render);
   const tollPaid = goldBefore + res.gold - r.gold;
@@ -1443,6 +1536,8 @@ async function doTally() {
   S.ui.lastTotal = res.total;
   S.ui.justSpent = 't';
   S.ui.animating = false;
+  tallyPlaying = false;
+  pace.hurry = false;
   render();
   if (tollPaid > 0) tollFx($('#gold'), $('.boss .bg') ?? $('.hour-card'), tollPaid);
   const phase = r.phase as RunState['phase'];
@@ -1768,15 +1863,12 @@ function act(name: string, el: HTMLElement, e: Event) {
       S.profile.glim.taken++; saveProfile(S.profile);
       if (asked) sfx.select(); else sfx.buy();
       answerWager(r, true, render);
-      if (wagerNow(r)?.state === 'lost') wagerSettled(r, 'lost'); // Second Wind: its price ticks the tithe up now
       render();
     } break;
     case 'wager-pass': if (r && passWager(r)) {
       S.ui.glim.last = { seed: r.seedText, state: 'passed' };
       sfx.select(); answerWager(r, false, render); render();
-      const ph = r.phase as RunState['phase'];
-      if (ph === 'reward') sfx.win(); // Let It Ride, or Over the Line's "Stop here": the round pays
-      else if (ph === 'gameover') sfx.lose(); // Second Wind: the round is lost
+      if ((r.phase as RunState['phase']) === 'reward') sfx.win(); // Over the Line's "Stop here": the round pays
     } break;
     case 'glim': glimChats(); sfx.select(); render(); break;
     case 'wager-receipt': if (r && wagerCardShowing(r)) { leaveWagerCard(r); sfx.print(0); render(); } break;
@@ -2082,7 +2174,7 @@ if (!S.profile.onboarded) S.ui.modal = 'welcome';
 // Hook for automated play-testing from the browser console / Playwright: always in dev, and in any build opened
 // with ?e2e (the viewport suite in tests/e2e drives the production build this way).
 if (import.meta.env.DEV || new URLSearchParams(location.search).has('e2e')) {
-  (window as unknown as Record<string, unknown>).__dttm = { S, render, scaleBreak, toast, diagReport, musicState, newRun, startHour, rollShop, BOSS_BY_ID, makeSpiritTile, SPIRIT_BY_ID, FORTUNES,
+  (window as unknown as Record<string, unknown>).__dttm = { S, render, hint, hintQueue, scaleBreak, toast, diagReport, musicState, newRun, startHour, rollShop, BOSS_BY_ID, makeSpiritTile, SPIRIT_BY_ID, FORTUNES,
     // tests/e2e/backgrounds.e2e.ts: each backdrop scene drawn by the JS and the GPU renderer, side by side
     bg: { makeRenderer, makeGlBackground, sceneFor, COLLECTOR_SCENES, MARKET_SWIRL },
     // tests/e2e/patch.e2e.ts: real screens patched into one another must come out exactly as freshly built
@@ -2120,7 +2212,10 @@ async function launch() {
     document.documentElement.classList.remove('pre');
   }
   await runStudio();
+  // The desktop app waits for the music to decode behind the loading screen. On the web the menu does not wait for it (the
+  // hosted page carries the track inline: decoding it first would hold the menu back); it decodes once the menu is up.
   await runBoot(inApp && S.ui.music ? [preloadMusic()] : []);
+  if (!inApp && S.ui.music) setTimeout(() => { void preloadMusic(); }, 1500);
 }
 void launch().then(boot, boot);
 // Safety net: a stuck load never keeps the menu away, but a real update download is allowed to finish.
