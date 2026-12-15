@@ -169,12 +169,13 @@ function keepScored(total: number, until: number): void {
 const toastQueue: (() => void)[] = [];
 const maxToasts = () => (matchMedia('(max-width: 640px)').matches ? 1 : 2);
 /** Where the toasts sit on the staged layout: on the play screen, in the right column's empty space under its last card
- *  and above the hand bar (so never over the Loom, the hand, Tally or the rules on the left); on any other screen, top
+ *  and above the hand bar (so never over the Loom, the hand, Tally or the rules on the left); in the market, under its
+ *  buttons on the left (clear of the shelves and the Fortunes tray); on any other screen, top
  *  right under the icon bar. Phones and unstaged windows keep the CSS placement. The root is not inside the scaled
  *  stage, so this works in screen pixels. */
 function placeToasts() {
   const s = toastRoot.style;
-  const col = document.querySelector<HTMLElement>('.screen.play .panel.right');
+  const col = document.querySelector<HTMLElement>('.screen.play .panel.right, .screen.shop .mkt-side');
   const bar = document.querySelector<HTMLElement>('.screen:not(.play) .settings, .screen.play .settings');
   if (!document.documentElement.classList.contains('staged') || matchMedia('(max-width: 640px)').matches) {
     for (const k of ['left', 'top', 'right', 'bottom', 'width', 'max-height']) s.removeProperty(k);
@@ -186,7 +187,7 @@ function placeToasts() {
   if (col && last) {
     const c = col.getBoundingClientRect();
     const top = last.getBoundingClientRect().bottom + 8;
-    const hand = document.querySelector('.handbar')?.getBoundingClientRect().top ?? c.bottom;
+    const hand = document.querySelector('.handbar')?.getBoundingClientRect().top ?? document.querySelector('.screen.shop .mkt')?.getBoundingClientRect().bottom ?? c.bottom;
     s.left = `${c.left}px`; s.width = `${c.width}px`; s.right = 'auto'; s.bottom = 'auto';
     const room = Math.max(48, hand - top - 8);
     s.top = `${top}px`; s.maxHeight = `${room}px`;
@@ -230,11 +231,18 @@ function toast(html: string, kind: 'info' | 'hint' | 'ability' | 'unlock' | 'ach
       pumpToasts();
     };
     el.querySelector('.x')!.addEventListener('click', remove);
+    let timers: number[] = [];
+    const expire = (life: number) => {
+      timers.forEach(clearTimeout);
+      timers = [window.setTimeout(() => el.classList.add('out'), life), window.setTimeout(remove, life + 400)];
+    };
     // Its clock starts when it is first on show: a toast held back for want of room does not run out unseen.
-    toastStarts.set(el, () => {
-      const life = toastQueue.length ? Math.min(ms, 3000) : ms;
-      setTimeout(() => el.classList.add('out'), life);
-      setTimeout(remove, life + 400);
+    toastStarts.set(el, () => expire(toastQueue.length ? Math.min(ms, 3000) : ms));
+    // Where room is short the text is cut to two lines: a tap opens the whole of it and holds it until tapped again.
+    el.addEventListener('click', (e) => {
+      if ((e.target as Element).closest('.x') || (!el.classList.contains('open') && !toastRoot.classList.contains('tight'))) return;
+      const open = el.classList.toggle('open');
+      if (open) { timers.forEach(clearTimeout); timers = []; el.classList.remove('out'); } else expire(2500);
     });
     toastRoot.appendChild(el);
   });
@@ -252,6 +260,11 @@ function hintScreen(): HintScreen | '' {
   if (r.pack) return 'pack';
   return r.phase === 'play' || r.phase === 'reward' ? 'play' : r.phase === 'shop' ? 'shop' : '';
 }
+let hintOn: HintScreen | '' = '';
+/** A tip on show whose screen has gone (the run ended, the market opened) goes too, and the queue moves on. */
+function dropStaleHint() {
+  if (hintShowing && hintOn !== hintScreen()) (toastRoot.querySelector('.toast.t-hint .x') as HTMLElement | null)?.click();
+}
 function showNextHint() {
   let next = hintQueue.shift();
   // A tip whose screen has gone by is dropped, and forgotten as seen so it can come again where it belongs.
@@ -265,6 +278,7 @@ function showNextHint() {
     return;
   }
   hintShowing = true;
+  hintOn = next.screen;
   toast(`<b>Tip</b> ${next.html}`, 'hint', 8000, showNextHint);
 }
 function hint(key: string, html: string, screen: HintScreen) {
@@ -565,6 +579,7 @@ function render() {
   stickerFx(S.run, (h) => toast(h, 'info', 3200));
   playTally();
   renderCoach();
+  dropStaleHint();
   placeToasts();
   fitToasts();
 }

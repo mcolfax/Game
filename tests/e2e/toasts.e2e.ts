@@ -54,4 +54,36 @@ describe('toasts', () => {
     expect(r.queued).toBe(0);
     await page.context().close();
   });
+
+  it('takes a tip on show away once its screen has gone', async () => {
+    const page = await playPage(1280, 800);
+    const r = await page.evaluate(() => {
+      const d = (window as unknown as { __dttm: D }).__dttm;
+      for (let i = 0; i < 20; i++) (document.querySelector('#toast-root .toast .x') as HTMLElement | null)?.click();
+      d.S.profile.hintsSeen = [];
+      d.hint('t-play', 'play tip', 'play');
+      const before = document.querySelector('#toast-root')!.textContent;
+      d.S.run.phase = 'shop';
+      d.render();
+      return { before, after: document.querySelector('#toast-root')!.textContent };
+    });
+    expect(r.before).toContain('play tip');
+    expect(r.after).not.toContain('play tip');
+    await page.context().close();
+  });
+
+  it('docks under the market buttons, off the shelves', async () => {
+    const page = await marketPage(srv, { width: 1440, height: 900 });
+    await page.addStyleTag({ content: '#toast-root { display: flex !important; }' });
+    await page.evaluate(() => { const d = (window as unknown as { __dttm: D }).__dttm; d.toast('<b>Achievement</b> one', 'achievement', 60000); d.render(); });
+    await page.waitForTimeout(600); // its slide-in has ended
+    const r = await page.evaluate(() => {
+      const t = document.querySelector('#toast-root .toast:not(.held)')!.getBoundingClientRect();
+      const side = document.querySelector('.mkt-side')!.getBoundingClientRect();
+      const shelf = document.querySelector('.screen.shop .mkt > :not(.mkt-side)')!.getBoundingClientRect();
+      return { inSide: t.left >= side.left - 1 && t.right <= side.right + 1, overShelf: t.right > shelf.left && t.left < shelf.right && t.bottom > shelf.top && t.top < shelf.bottom };
+    });
+    expect(r).toEqual({ inSide: true, overShelf: false });
+    await page.context().close();
+  });
 });

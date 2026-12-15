@@ -14,6 +14,14 @@ three-ball sign, and Lacquered keeps its red at the rim so the face reads.
 loading screen at 0.7 s / 2.9 s (9 / 1.6 Mbps) and reaches the menu at 5.8 s / 22.8 s, from 10.8 s / 35.9 s; the single file is
 4.08 MB (2.61 MB gzipped), from 6.11 MB. The owner listened and approved 64 kbps for the hosted file (2026-12-15); every other build (web, desktop app) keeps the 128 kbps track.
 
+**Item 11 is done** (commit `95eb947`; not yet released): a phone with no saved setting starts upright, a saved choice wins,
+and market names on phones stay at 9 px or more. Upright, the smallest text on any screen measures 9.0 px.
+
+**Item 13 is done** (branch `claude/plan-13-toasts` plus follow-ups on `claude/jolly-dirac-krdpm3`; not yet released):
+at most 2 toasts; on the play screen they sit in the right column, in the market under the buttons on the left, elsewhere
+top right. A tip whose screen has gone is dropped, whether queued or on show. Where the column is short (compact stage,
+Collector round) a tip is cut to two lines and a tap opens the rest.
+
 Baseline: `tsc` clean, 471 unit tests pass, bundle 277.6/300 KB (script) and 44.0/45 KB (styles) gzipped.
 Do items 1 to 6 in order; items 7 to 10 (modifiers and statuses) can run alongside them, 7 first. Each one is a separate PR. Run `npm test` and `npx tsc --noEmit` before each; `npm run test:e2e`
 where the item touches the UI.
