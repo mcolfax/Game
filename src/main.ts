@@ -1735,7 +1735,16 @@ function act(name: string, el: HTMLElement, e: Event) {
       render();
       break;
     }
-    case 'pack-skip-anim': skipReveal(); render(); break;
+    case 'pack-skip-anim': {
+      // The skip layer covers the cards, so a click meant for one lands here: skip the animation and select that card too.
+      skipReveal();
+      const under = e instanceof MouseEvent && (e.clientX || e.clientY)
+        ? document.elementsFromPoint(e.clientX, e.clientY).find((n): n is HTMLElement => n instanceof HTMLElement && n.dataset.act === 'pack-opt')
+        : undefined;
+      if (under) { S.ui.packOpt = Number(under.dataset.i); S.ui.packSel = []; sfx.select(); }
+      render();
+      break;
+    }
     // ---- Glim's Toss (game/toss.ts, ui/toss.ts)
     case 'toss-flip': {
       if (!r || tossFlying()) break;
