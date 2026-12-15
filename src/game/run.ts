@@ -496,7 +496,7 @@ export function place(run: RunState, handIdx: number, cell: number): boolean {
     if (msg) run.log.push(msg);
   }
   drawUp(run);
-  wagerMoment(run); // Call Your Shot is offered when the fifth tile lands (wagers.ts)
+  wagerMoment(run); // Call Your Shot is offered when the eighth tile lands (wagers.ts)
   return true;
 }
 
@@ -599,15 +599,10 @@ export function applyTally(run: RunState, res: ScoreResult): void {
     for (const t of run.trinkets) TRINKET_BY_ID[t.id].onQuickCollector?.(run, t);
   }
   if (run.score >= run.target) {
-    // Over the Line, riding short of its line: Glim holds the paid round and asks, keep going or stop. Let It Ride:
-    // Glim's offer on the paying Tally holds the round open until it is answered (wagers.ts).
-    if (!wagerAsk(run) && !wagerMoment(run, 'pay')) payRound(run);
+    // Over the Line, riding short of its line: Glim holds the paid round and asks, keep going or stop (wagers.ts).
+    if (!wagerAsk(run)) payRound(run);
   } else if (run.talliesLeft <= 0 || run.hand.length === 0) {
-    // Second Wind: Glim's offer on the Tally that loses the round holds it open until it is answered (wagers.ts).
-    if (!wagerMoment(run, 'short')) loseRound(run);
-  } else {
-    // Top That: after a big Tally that leaves the round unpaid, Glim may bet the next one won't beat it (wagers.ts).
-    wagerMoment(run, 'tally', res.total);
+    loseRound(run);
   }
   const h = run.stats.hours[run.stats.hours.length - 1];
   if (h) h.paid = run.score >= run.target;

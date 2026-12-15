@@ -113,6 +113,10 @@ a good human, so treat this as a strong signal, not proof.
 
 ## 5. Glim's wagers overlap each other and the rest of the game (Large; owner decision first)
 
+**Done (owner decision made).** Kept: Call Your Shot, Over the Line, Cold Hands, Spirit's Due, Trade Up and the Toss. Removed: Let It Ride,
+Top That, One and Done and Second Wind (with `windPrice` / `winds`, the `at` / `bought` machinery only they used, their dialogue,
+probes and tests). Old saves drop a removed wager quietly on load (`dropRemovedWagers`). The text below is the original analysis.
+
 **Observation.** There are nine wagers plus the Toss, all offered in-round as slips. Four are the same shape, a score threshold
 (`{need}+`): Call Your Shot, Let It Ride, Over the Line, Top That. Two are the same condition, "clear it on your first Tally":
 One and Done and Trade Up (and the trinket Dawn Register rewards the same thing). Second Wind is another route to an

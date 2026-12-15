@@ -1,13 +1,8 @@
-// Glim's wagers: side bets on a round, offered by Glim, the Moon's bookie. So far: One and Done (clear the round with
-// your first Tally) and Cold Hands (clear it without Burning), both taken before the deal; Call Your Shot (your last
-// tile doubles what the Loom shows), offered during the round when the eighth tile lands; and Let It Ride
-// (play the Tally you have to spare: it must score three-quarters of the debt), offered on the Tally that pays the round. And
-// Second Wind, which is not a bet at all but a Tally bought on credit: when the last Tally leaves the round unpaid,
-// Glim offers one more, for a price on tonight's tithe that climbs each time it is taken in a run. Over the Line (finish
-// the round at three times its debt), taken before the deal, changes how the round ends: paying the debt no
-// longer ends it while the line is short, and after each Tally that leaves it there Glim asks: keep going, or stop and
-// lose. Top That (your next Tally beats this one), offered on the later Nights after a Tally worth half the debt or
-// more that leaves the round unpaid.
+// Glim's wagers: side bets on a round, offered by Glim, the Moon's bookie. So far: Cold Hands (clear the round without
+// Burning), taken before the deal; Call Your Shot (your last tile doubles what the Loom shows), offered during the
+// round when the eighth tile lands; and Over the Line (finish the round at three times its debt), taken before the deal,
+// which changes how the round ends: paying the debt no longer ends it while the line is short, and after each Tally that
+// leaves it there Glim asks: keep going, or stop and lose.
 //
 // Two stake wagers put one of the player's items on the line instead of money, taken before the deal, and only posted
 // to a player who has something to stake. Glim names the item. Spirit's Due: a Spirit Tile below level 3 must score
@@ -32,12 +27,9 @@
 // - Never the same kind twice running: Glim's next post is another kind than the last.
 //   A kind that cannot be lost in a round (Cold Hands with no Burns to spend) is not posted in it.
 // - A "before" wager is offered as the round starts. A "during" wager waits for its moment (`moment`, checked after a
-//   tile is placed or, for `at: 'pay'`, on the Tally that pays the round, or for `at: 'tally'`, after a Tally that
-//   leaves it unpaid), and is only offered if the moment comes;
-//   skipping the round, or never reaching it, passes it by. An offer on the paying Tally holds the round open: Pass and
-//   the round pays at once, Take and it is played on. Second Wind's, on the Tally that loses the round (`at: 'short'`),
-//   holds it open the same way: Pass and the round is lost. A taken Over the Line holds a paid round open short of its
-//   line (`chase`, `ask`): Keep going and play on, Stop here and the wager is lost and the round pays.
+//   tile is placed), and is only offered if the moment comes; skipping the round, or never reaching it, passes it by.
+//   A taken Over the Line holds a paid round open short of its line (`chase`, `ask`): Keep going and play on, Stop here
+//   and the wager is lost and the round pays.
 // - The offer stops play until it is answered: Take or Pass. No timer. Before the deal, the opening hand is dealt face
 //   down under it and turns over when the player answers, so a "before the deal" wager is made blind.
 // - Nothing the player has seen is hidden, and the bag stays open.
@@ -54,7 +46,7 @@
 // (`glimNightly`) brings Glim every Night.
 import type { RunState, Tile, TrinketInst, WagerId, WagerPost } from './types';
 import { int, makeRng, next, seedFromString } from './rng';
-import { HOUR_NAMES, HOUR_PAY, MAX_SPIRIT_LEVEL, NIGHTS, gridFull, loseRound, makeTrinket, payRound, spirits, titheFor } from './run';
+import { HOUR_NAMES, MAX_SPIRIT_LEVEL, NIGHTS, gridFull, makeTrinket, payRound, spirits, titheFor } from './run';
 import { fmt, projectTally, type ScoreResult } from './scoring';
 import { TRINKETS, TRINKET_BY_ID } from './trinkets';
 import { SPIRIT_BY_ID } from './spirits';
@@ -62,8 +54,6 @@ import { glimAway, isKit, offerable } from './kit';
 import { TOSS_MAX, tossRolls } from './toss';
 
 export type Odds = 'short' | 'fair' | 'long';
-/** When a "during" wager's moment is looked for (wagerMoment). */
-export type WagerAt = 'place' | 'pay' | 'short' | 'tally';
 /** What a won wager pays, by its odds. */
 export const ODDS_PAY: Record<Odds, number> = { short: 3, fair: 6, long: 9 };
 export const ODDS_WORD: Record<Odds, string> = { short: 'Short', fair: 'Fair', long: 'Long' };
@@ -81,16 +71,8 @@ export interface WagerDef {
   /** The bet in a sentence, for the offer and descriptions. `{round}` becomes the round's name, `{need}` and `{base}`
    *  the numbers an in-round bet was made on. HTML. */
   bet: string;
-  /** A "during" wager: is this its moment? The numbers the bet is made on, or null. Asked after each tile placed, or
-   *  with `at: 'pay'`, on the Tally that pays the round, or with `at: 'short'`, on the last Tally when it leaves the
-   *  round unpaid, or with `at: 'tally'`, after any other Tally that leaves it unpaid (`tally` that Tally's own total). */
-  moment?: (run: RunState, tally?: number) => Pick<WagerPost, 'need' | 'base' | 'pay' | 'stake'> | null;
-  at?: WagerAt;
-  /** Not a bet but a purchase (Second Wind): taking it puts its price on tonight's tithe at once, the post is settled
-   *  'lost' there and then (that is what the price is), and there is nothing to win. */
-  bought?: boolean;
-  /** A bought kind's offer: what taking it gives the player. */
-  buys?: (run: RunState) => void;
+  /** A "during" wager: is this its moment? The numbers the bet is made on, or null. Asked after each tile placed. */
+  moment?: (run: RunState) => Pick<WagerPost, 'need' | 'base' | 'pay' | 'stake'> | null;
   /** Called after each Tally of a round the wager was taken in (the score already added, `tally` the Tally's own
    *  total, `res` the Tally itself): won, lost, or not yet decided. */
   judge: (run: RunState, tally: number, post: WagerPost, res?: ScoreResult) => 'won' | 'lost' | null;
@@ -117,23 +99,10 @@ export interface WagerDef {
 /** Over the Line: the round's line, as a multiple of its debt; and the first Night it is posted on. */
 export const OVER_X = 3;
 export const OVER_NIGHT = 4;
-/** Top That: how big a Tally must be, as a share of the round's debt, for Glim to bet the next one won't beat it; and
- *  the first Night it is posted on. */
-export const TOP_X = 0.5;
-export const TOP_NIGHT = 5;
 /** The line in words, for the bet: "three times its 2,600 debt". */
 const OVER_WORDS: Record<number, string> = { 1.5: 'half again over', 2: 'twice', 2.5: 'two and a half times', 3: 'three times' };
 
 export const WAGERS: readonly WagerDef[] = [
-  {
-    id: 'oneAndDone', name: 'One and Done', when: 'before', odds: 'fair', slip: 'First Tally',
-    bet: 'Clear {round} with your <b>first Tally</b>.',
-    // A "before" wager is taken before any Tally, so the first call is the round's first Tally.
-    judge: (run) => (run.score >= run.target ? 'won' : 'lost'),
-    loseWhen: 'if the first Tally falls short',
-    sayWin: 'One Tally. Fine. Fine! I’ll win it back. I always win it back.',
-    sayLose: 'Short! Short! Oh, I needed that one.',
-  },
   {
     id: 'coldHands', name: 'Cold Hands', when: 'before', odds: 'short', slip: 'No Burns',
     bet: 'Clear {round} <b>without Burning</b>.',
@@ -162,42 +131,6 @@ export const WAGERS: readonly WagerDef[] = [
     sayLose: 'Big talk, small Tally. My favourite kind.',
   },
   {
-    id: 'letItRide', name: 'Let It Ride', when: 'during', at: 'pay', odds: 'short', slip: '{need}+',
-    bet: 'The round is paid, with a Tally to spare. Play it: it must score at least <b class="wg-need">{need}</b> on its own, three-quarters of the debt. The round pays either way.',
-    // Offered on the Tally that pays the round, with a Tally left and tiles to play it with. It wins or loses the
-    // round's pay ("cleared"), which Unused Tallies then pays $1 less for.
-    moment: (run) => {
-      if (run.talliesLeft < 1 || !run.hand.length || run.score < run.target) return null;
-      const pay = HOUR_PAY[run.hour] + run.mods.payAdd;
-      return { base: run.target, need: Math.ceil(run.target * RIDE_X), pay, stake: pay };
-    },
-    judge: (_run, tally, post) => (tally >= (post.need ?? Infinity) ? 'won' : 'lost'),
-    loseWhen: 'if the Tally you play falls short',
-    sayWin: 'Double or nothing, and you chose double. How tiresome.',
-    sayLose: 'You were paid. You could have stopped. They never stop.',
-  },
-  {
-    id: 'secondWind', name: 'Second Wind', when: 'during', at: 'short', bought: true, odds: 'short', slip: 'One more Tally',
-    bet: 'Your last Tally left {round} <b class="wg-need">{need}</b> short. Take one more Tally, on tonight’s tithe. If it falls short too, the run ends.',
-    // Offered on the last Tally when it leaves the round unpaid, with tiles in hand to play one more (not when the bag
-    // has run dry). One a round: taken, it is settled at once, so the moment cannot come again.
-    moment: (run) => {
-      const price = windPrice(run);
-      if (price == null || run.talliesLeft > 0 || !run.hand.length || run.score >= run.target) return null;
-      return { base: run.score, need: run.target - run.score, pay: 0, stake: price };
-    },
-    buys: (run) => {
-      run.talliesLeft += 1;
-      run.wager!.winds = (run.wager!.winds ?? 0) + 1;
-    },
-    judge: () => null,
-    // Not posted once the price ladder is used up.
-    ok: (run) => windPrice(run) != null,
-    loseWhen: 'when you take it',
-    sayWin: '',
-    sayLose: 'Breathe. It goes on the tithe, and the tithe comes at dawn.',
-  },
-  {
     id: 'overTheLine', name: 'Over the Line', when: 'before', chase: true, odds: 'fair', slip: '{need}+',
     bet: `Finish {round} at <b class="wg-need">{need}</b> or more, ${OVER_WORDS[OVER_X] ?? `${OVER_X}×`} its {base} debt. Paying the debt won’t end the round: keep going, or stop and lose.`,
     numbers: (run) => ({ base: run.target, need: Math.ceil(run.target * OVER_X) }),
@@ -209,22 +142,6 @@ export const WAGERS: readonly WagerDef[] = [
     loseWhen: 'if you stop short of the line or your Tallies run out',
     sayWin: 'Over the line. I drew it there so you would not reach it.',
     sayLose: 'Paid, but short of my line. That part is mine.',
-  },
-  {
-    id: 'topThat', name: 'Top That', when: 'during', at: 'tally', odds: 'fair', slip: 'Beat {need}',
-    bet: 'Your next Tally beats this one: it scores more than <b class="wg-need">{need}</b>.',
-    // Offered after a big Tally, worth half the debt or more, that leaves the round unpaid with a Tally and tiles to
-    // play it with. The next Tally decides it: it must score more than this one did (a tie is a loss).
-    moment: (run, tally) => {
-      if (tally == null || tally < TOP_X * run.target || run.score >= run.target || run.talliesLeft < 1 || !run.hand.length) return null;
-      return { base: tally, need: tally };
-    },
-    judge: (_run, tally, post) => (tally > (post.need ?? Infinity) ? 'won' : 'lost'),
-    // Only on the later Nights: early on, the next Tally nearly always beats the last.
-    ok: (run) => run.night >= TOP_NIGHT,
-    loseWhen: 'if your next Tally doesn’t beat it',
-    sayWin: 'Topped. I had that Tally down as your best.',
-    sayLose: 'Your best was behind you. It usually is.',
   },
   {
     id: 'spiritsDue', name: 'Spirit’s Due', when: 'before', stakes: 'spirit', odds: 'fair', slip: '{item}',
@@ -324,17 +241,6 @@ export function prizeName(post: Pick<WagerPost, 'prize'> | null | undefined): st
   return TRINKET_BY_ID[post?.prize ?? '']?.name ?? '';
 }
 
-/** Second Wind's price on tonight's tithe, by how many have been taken this run. Past the last, Glim stops offering it. */
-export const WIND_PRICES = [3, 5, 8, 12, 17] as const;
-
-/** What the next Second Wind costs this run, or null when the ladder is used up. */
-export function windPrice(run: RunState): number | null {
-  return WIND_PRICES[run.wager?.winds ?? 0] ?? null;
-}
-
-/** Let It Ride: the share of the round's debt the Tally to spare must score on its own. */
-export const RIDE_X = 0.75;
-
 /** Call Your Shot: how many tiles on the Loom when Glim offers it (one cell left: earlier, the tiles still to come nearly
  *  always carry the Tally past any bar; see DESIGN.md), and how far past the Loom's score the bet goes. */
 export const SHOT_TILES = 8;
@@ -356,15 +262,13 @@ const fill = (s: string, post?: WagerPost | null) =>
   s.replace('{need}', post?.need != null ? fmt(post.need) : '?').replace('{base}', post?.base != null ? fmt(post.base) : '?')
     .replaceAll('{item}', stakeName(post) || 'item').replace('{prize}', prizeName(post) || 'a rare');
 
-/** What a wager pays if won: its odds, or what this bet was made for (Let It Ride: the round's pay; Second Wind: none),
- *  doubled if a Marked Coin marked it, and by Glim's Favour. */
+/** What a wager pays if won: its odds, doubled if a Marked Coin marked it, and by Glim's Favour. */
 export function wagerPay(def: WagerDef, post: WagerPost | null | undefined, run: RunState | null | undefined): number {
   if (def.stakes) return 0; // a stake wager pays its item, not money
   return (post?.pay ?? ODDS_PAY[def.odds]) * (post?.marked ? 2 : 1) * (run?.mods.wagerPayMult ?? 1);
 }
 
-/** What a lost wager puts on tonight's tithe: $3, or what this bet was made for (Let It Ride: the round's pay; Second
- *  Wind: its price). */
+/** What a lost wager puts on tonight's tithe: $3. */
 export function wagerStake(post?: WagerPost | null): number {
   return post?.item ? 0 : post?.stake ?? WAGER_STAKE; // a stake wager costs its item, not money
 }
@@ -441,6 +345,21 @@ export function glimVisits(seedText: string, night: number): boolean {
   return plan.on.has(night);
 }
 
+/** An old save may hold a wager that has since been cut (One and Done, Let It Ride, Second Wind, Top That): drop it
+ *  quietly, wherever it sits: the round's post, the kind he posted last, the receipt waiting to be shown. The tithe it
+ *  already added stays, and a win already counted stays counted. */
+export function dropRemovedWagers(run: RunState): void {
+  const w = run.wager as (RunState['wager'] & { winds?: number }) | undefined;
+  const known = (id: unknown) => typeof id === 'string' && Object.hasOwn(WAGER_BY_ID, id);
+  if (w) {
+    if (w.cur && !known(w.cur.id)) w.cur = null;
+    if (w.last && !known(w.last)) delete w.last;
+    delete w.winds;
+  }
+  if (run.reward?.wager && !known(run.reward.wager.id)) delete run.reward.wager;
+  if (run.reward?.lines) run.reward.lines = run.reward.lines.filter((l) => !l.wager || WAGERS.some((d) => d.name === l.label));
+}
+
 /** What the Calling Card (a trinket of Glim's kit) adds to Glim's chance each Night from Night 2. */
 export const CARD_BONUS = 0.15;
 
@@ -501,20 +420,14 @@ export function postWager(run: RunState): void {
   if (id) w.cur = { id, night: run.night, hour: run.hour, state: WAGER_BY_ID[id].when === 'before' ? 'offer' : 'waiting', ...WAGER_BY_ID[id].numbers?.(run) };
 }
 
-/**
- * A "during" wager whose moment has come is offered now: after a tile is placed (place(), `at` 'place'), or on the Tally
- * that pays the round (applyTally, `at` 'pay', where the offer holds the round open), or on the last Tally when it
- * leaves the round unpaid (applyTally, `at` 'short', the same), or after any other Tally that leaves it unpaid
- * (applyTally, `at` 'tally', with that Tally's total). Returns true if one was.
- */
-export function wagerMoment(run: RunState, at: WagerAt = 'place', tally?: number): boolean {
+/** A "during" wager whose moment has come is offered now: after a tile is placed (place()). Returns true if one was. */
+export function wagerMoment(run: RunState): boolean {
   const c = wagerNow(run);
   if (!c || c.state !== 'waiting' || run.phase !== 'play') return false;
   const def = WAGER_BY_ID[c.id];
-  if ((def.at ?? 'place') !== at) return false;
   // Asked as if offered (wagerRides), so a bet made on the Loom's score counts the kit items that would ride with it.
   c.state = 'offer';
-  const nums = def.moment?.(run, tally);
+  const nums = def.moment?.(run);
   if (!nums) { c.state = 'waiting'; return false; }
   Object.assign(c, nums);
   return true;
@@ -522,10 +435,10 @@ export function wagerMoment(run: RunState, at: WagerAt = 'place', tally?: number
 
 /** A wager is riding on the Tally about to be played: taken and not yet decided, or up on offer (so the Loom's preview,
  *  and the numbers Call Your Shot is offered on, already count what the Hand Warmer and the Slip Runner add if it is
- *  taken). Not a bought one: Second Wind's extra Tally rides nothing. */
+ *  taken). */
 export function wagerRides(run: RunState): boolean {
   const c = wagerNow(run);
-  return !!c && (c.state === 'taken' || c.state === 'offer') && !WAGER_BY_ID[c.id].bought && run.phase === 'play';
+  return !!c && (c.state === 'taken' || c.state === 'offer') && run.phase === 'play';
 }
 
 /** This round's wager, whatever its state, or null. (In the market, the round just played.) */
@@ -569,10 +482,7 @@ export function takeWager(run: RunState): boolean {
   const c = wagerNow(run)!;
   // Glim asked (Over the Line, on a paid round short of the line): Take is "Keep going", and the round plays on.
   if (c.ask) { delete c.ask; return true; }
-  const def = WAGER_BY_ID[c.id];
   c.state = 'taken';
-  // A bought kind is paid for now: its price goes on tonight's tithe, and the player gets what it buys.
-  if (def.bought) { decide(run, c, 'lost'); def.buys?.(run); }
   return true;
 }
 
@@ -582,8 +492,7 @@ export function mustTake(run: RunState): boolean {
   return !!run.mustBet && wagerOnOffer(run) && !wagerAsking(run);
 }
 
-/** Pass on Glim's wager: the round plays as usual, Skip included. Passed on the paying Tally, the round pays now;
- *  passed on the Tally that lost it (Second Wind), it is lost now. Passed when Glim asks (Over the Line), it is "Stop
+/** Pass on Glim's wager: the round plays as usual, Skip included. Passed when Glim asks (Over the Line), it is "Stop
  *  here": the wager is lost and the round pays now. */
 export function passWager(run: RunState): boolean {
   if (!wagerOnOffer(run) || mustTake(run)) return false;
@@ -595,9 +504,6 @@ export function passWager(run: RunState): boolean {
     return true;
   }
   c.state = 'passed';
-  const at = WAGER_BY_ID[c.id].at;
-  if (at === 'pay' && run.score >= run.target) payRound(run);
-  if (at === 'short' && run.score < run.target) loseRound(run);
   return true;
 }
 
@@ -628,7 +534,7 @@ export function settleWagerOnBurn(run: RunState): boolean {
 }
 
 /** Settle a wager: a loss goes on tonight's tithe at once. A win is counted for the run (the kit's unlock), and owned
- *  trinkets hear either (`onWager`), unless it was bought (Second Wind). */
+ *  trinkets hear either (`onWager`). */
 function decide(run: RunState, c: WagerPost, v: 'won' | 'lost') {
   c.state = v;
   const def = WAGER_BY_ID[c.id];
@@ -639,7 +545,6 @@ function decide(run: RunState, c: WagerPost, v: 'won' | 'lost') {
     run.wager!.tithe[run.night] = wagerTithe(run, run.night) + wagerStake(c);
     c.now = titheFor(run, run.night);
   }
-  if (def.bought) return;
   if (v === 'won') run.wager!.won = (run.wager!.won ?? 0) + 1;
   for (const t of run.trinkets) TRINKET_BY_ID[t.id]?.onWager?.(run, t, v);
 }
