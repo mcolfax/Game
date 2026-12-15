@@ -123,6 +123,39 @@ function sealSvg(seal: Seal): string {
   sealSvgCache.set(seal, svg);
   return svg;
 }
+/** Deal badges (Bound, Pawned): a small pixel mark in the slot's top-left corner, so a deal reads by shape and not only by
+ *  outline colour (Editions use colour frames). Same whole-pixel SVG approach as the Wax Seal above.
+ *  Keys: o = dark outline, m = body, l = lit edge, h = hole / pressed detail. */
+const DEAL_ART: Record<'bound' | 'pawned', { rows: string[]; pal: Record<string, string> }> = {
+  // A padlock: shackle on top, a steel body with a keyhole.
+  bound: {
+    rows: ['..ooooo..', '.ollllo..', '.ol...lo.', '.ol...lo.', 'ooooooooo', 'ollmmmmmo', 'olmmhmmmo', 'olmmhmmmo', 'ooooooooo'],
+    pal: { o: '#06040e', l: '#f4f1e8', m: '#c9c2e0', h: '#06040e' },
+  },
+  // A pawn ticket: a cream tag with a punched hole and two printed lines, notched corner.
+  pawned: {
+    rows: ['.ooooooo.', 'ollllllll', 'olhhmmmmo', 'olhhmmmmo', 'olmmmmmmo', 'olmhhhhmo', 'olmmmmmmo', 'olmhhhmmo', '.ooooooo.'],
+    pal: { o: '#06040e', l: '#ffffff', m: '#4fd1f0', h: '#0b3a4a' },
+  },
+};
+const dealSvgCache = new Map<string, string>();
+function dealSvg(kind: 'bound' | 'pawned'): string {
+  const hit = dealSvgCache.get(kind);
+  if (hit) return hit;
+  const { rows, pal } = DEAL_ART[kind];
+  const rects = rows.flatMap((row, y) => [...row].map((ch, x) => (pal[ch] ? `<rect x="${x}" y="${y}" width="1" height="1" fill="${pal[ch]}"/>` : ''))).join('');
+  const svg = `<svg viewBox="0 0 9 9" shape-rendering="crispEdges" aria-hidden="true">${rects}</svg>`;
+  dealSvgCache.set(kind, svg);
+  return svg;
+}
+/** The corner badge for a deal: a padlock (Bound), a pawn ticket (Pawned) or the rounds left (Borrowed). */
+export function dealBadge(sticker: Sticker | undefined, left?: number, title = ''): string {
+  if (!sticker) return '';
+  const t = title ? ` title="${title}"` : '';
+  if (sticker === 'borrowed') return `<span class="stk-badge stk-n"${t}>${left ?? ''}</span>`;
+  return `<span class="stk-badge stk-${sticker}-mark"${t}>${dealSvg(sticker)}</span>`;
+}
+
 /** The seal's mark on a tile (also used by the rules binder's demo tile). */
 export function sealMark(seal: Seal): string {
   return `<span class="seal-dot seal-${seal}" title="${SEALS[seal].name}">${sealSvg(seal)}</span>`;
@@ -248,7 +281,7 @@ export function trinketSlotHtml(t: TrinketInst, opts: { disabled?: boolean; open
   // Same details box as a Spirit's or a market ware's (.ware-pop: arrow notch, kept on screen by popfit.ts).
   // Closed, hovering shows the plain tooltip instead.
   return `<div class="trinket rarity-${d.rarity} ed-${t.edition} ${t.sticker ? `stk-${t.sticker}` : ''} ${opts.disabled ? 'disabled' : ''} ${opts.open ? 'open' : ''}" data-trinket="${t.uid}" data-act="trinket" data-uid="${t.uid}" ${opts.open ? '' : `data-tip="trinket:${t.uid}"`}>
-    <span class="tg">${artIcon('trinket', d.id, g(d.glyph))}</span>${rackExtras(t)}${t.sticker === 'borrowed' ? `<span class="stk-n" title="${stickerLine(t)}">${t.left}</span>` : ''}
+    <span class="tg">${artIcon('trinket', d.id, g(d.glyph))}</span>${rackExtras(t)}${dealBadge(t.sticker, t.left, stickerLine(t))}
     ${opts.open ? `<div class="ware-pop tr-pop">${opts.body}</div>` : ''}
   </div>`;
 }

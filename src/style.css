@@ -3520,7 +3520,9 @@ html.stage-small .wg-card .wg-keep { font-size: 1.2rem; }
 .top-tallies th, .top-tallies td { padding: 4px 14px 4px 0; text-align: left; }
 
 /* Pawned, Borrowed, Bound ("Coloured frame"): the card frame takes the deal's colour; game/stickers.ts. */
-:root { --stk-pawned: #e8b04a; --stk-borrowed: #7fa8ff; --stk-bound: #e5533a; }
+:root { --stk-pawned: #4fd1f0; --stk-borrowed: #b8e04a; --stk-bound: #f4f1e8; }
+/* Deal colours are kept off every Edition (gold, red, violet, moon-blue) and rarity colour; the corner badge (a padlock, a
+   pawn ticket, or the rounds left) carries the deal by shape too, so it never rests on colour alone. */
 .ware.stk-pawned { border-color: var(--stk-pawned) !important; }
 .ware.stk-borrowed { border-color: var(--stk-borrowed) !important; }
 .ware.stk-bound { border-color: var(--stk-bound) !important; }
@@ -3533,12 +3535,16 @@ html.stage-small .wg-card .wg-keep { font-size: 1.2rem; }
 .ware.stk-bound .stk-say, .stk-line.stk-bound b { color: var(--stk-bound); }
 .stk-say { font-weight: 700; }
 .trinket { position: relative; }
-.trinket .stk-n { position: absolute; left: -5px; bottom: -5px; min-width: 16px; height: 16px; padding: 0 3px; border: 2px solid #06040e; border-radius: 8px; background: var(--stk-borrowed); color: #06040e; font: 800 10px/12px var(--mono); text-align: center; pointer-events: none; }
+.stk-badge { position: absolute; left: -5px; top: -5px; z-index: 2; pointer-events: none; display: grid; place-items: center; }
+.stk-badge svg { width: 18px; height: 18px; display: block; filter: drop-shadow(0 1px 0 #000a); }
+.ware.trinket-card { position: relative; }
+.ware .stk-badge { left: 4px; top: 26px; }
+.stk-badge.stk-n { min-width: 16px; height: 16px; padding: 0 3px; border: 2px solid #06040e; border-radius: 8px; background: var(--stk-borrowed); color: #06040e; font: 800 10px/12px var(--mono); text-align: center; }
 /* Full-screen moments sit above the toast stack (250) so a toast never covers the card. */
 .top-tallies td, .top-tallies th, .top-tallies .bt-card-btn { white-space: nowrap; }
 @media (max-width: 520px) { .top-tallies th:nth-child(5), .top-tallies td:nth-child(5) { display: none; } .top-tallies table { font-size: 0.85rem; } .top-tallies th, .top-tallies td { padding: 4px 6px 4px 0; } .top-tallies .bt-card-btn { padding: 4px 8px; font-size: 0.8rem; } }
 /* Won with while Pawned: a pawn-gold ticket chip in the details, and a gold dashed frame on the Collection card. */
-.sticker.inline.pawn-won { background: #3b2a12; color: var(--stk-pawned); border: 1px dashed var(--stk-pawned); }
+.sticker.inline.pawn-won { background: #0f3340; color: var(--stk-pawned); border: 1px dashed var(--stk-pawned); }
 .binder .pawn-won, .binder-grid .pawn-won { outline: 2px dashed var(--stk-pawned); outline-offset: -3px; }
 /* Records › Leaderboards: Daily Moon or Endless Week. */
 .board-kind { display: flex; gap: 6px; margin: 0 0 10px; flex-wrap: wrap; }
