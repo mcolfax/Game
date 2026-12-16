@@ -48,14 +48,14 @@ export const CHALLENGES: ChallengeDef[] = [
   {
     id: 'spirits_only', name: 'Spirits Only', glyph: '✺',
     blurb: 'The trinket stalls are shut. Your Spirit Tiles must carry you.',
-    rules: ['No trinkets are sold in the Night Market.', 'A third Spirit stall, and +2 Spirit slots.', 'Start with a random common Spirit Tile.', 'Every debt is 25% lighter.'],
-    satchelId: 'lantern', mods: { trinketStalls: -2, spiritStalls: 1, spiritSlots: 2, targetMult: 0.75 }, noCharters: ['night_bazaar'], noTags: ['coupon'],
+    rules: ['No trinkets are sold in the Night Market.', 'Three market slots, every one a Spirit Tile, and +2 Spirit slots.', 'Start with a random common Spirit Tile.', 'Every debt is 25% lighter.'],
+    satchelId: 'lantern', mods: { marketSlots: 1, trinketWeight: -50, tileWeight: -20, starWeight: -10, spiritSlots: 2, targetMult: 0.75 }, noCharters: ['night_bazaar'], noTags: ['coupon'],
   },
   {
     id: 'paper_moon', name: 'Paper Moon', glyph: '◯',
     blurb: 'Patterns never level up. Win on tiles, Spirits and trinkets.',
     rules: ['Every pattern always scores at level 1.', 'No Constellations or Star Packs are sold.', 'Every debt is 5% lighter.'],
-    satchelId: 'plain', mods: { starStalls: -1, targetMult: 0.95 }, flatLevels: true, noPacks: ['star'],
+    satchelId: 'plain', mods: { starWeight: -10, targetMult: 0.95 }, flatLevels: true, noPacks: ['star'],
     noCharters: ['star_chart', 'observatory'], noTags: ['stars'],
     noItems: ['star_chart', 'lucky_koi'], noFortunes: ['star_shower'],
   },

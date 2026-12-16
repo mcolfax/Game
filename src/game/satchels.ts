@@ -65,8 +65,8 @@ export const SATCHELS: SatchelDef[] = [
   },
   {
     id: 'festival', name: 'Festival Satchel', glyph: '❋',
-    desc: 'The Night Market has a third Spirit stall and Spirit Tiles cost $2 less. +1 Spirit slot.',
-    tiles: STANDARD, mods: { spiritStalls: 1, spiritSlots: 1, spiritPriceAdd: -2 },
+    desc: 'Spirit Tiles show up twice as often in the Night Market and cost $2 less. +1 Spirit slot.',
+    tiles: STANDARD, mods: { spiritWeight: 20, spiritSlots: 1, spiritPriceAdd: -2 },
   },
   {
     id: 'pearl', name: 'Pearl Satchel', glyph: '◎',
@@ -116,8 +116,8 @@ export const DEBTS: DebtDef[] = [
 export function baseMods(): RunMods {
   return {
     handSize: 0, tallies: 0, burns: 0, spiritSlots: 0, targetMult: 1, bossTargetMult: 1, titheMult: 1, titheAdd: 0, priceAdd: 0,
-    spiritStalls: 0, editionBoost: 1, interestCap: 5, rerollFlat: 0, spiritPriceAdd: 0, fortuneSlots: 0,
-    trinketStalls: 0, starStalls: 0, packStalls: 0, starLevels: 0, packDiscount: 0, rerollDiscount: 0, freeRerolls: 0, nightFortune: 0, payAdd: 0,
+    marketSlots: 0, trinketWeight: 0, spiritWeight: 0, tileWeight: 0, starWeight: 0, editionBoost: 1, interestCap: 5, rerollFlat: 0, spiritPriceAdd: 0, fortuneSlots: 0,
+    packStalls: 0, starLevels: 0, packDiscount: 0, rerollDiscount: 0, freeRerolls: 0, nightFortune: 0, payAdd: 0,
     glimNightly: 0, wagerPayMult: 1,
   };
 }

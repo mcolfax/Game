@@ -629,7 +629,7 @@
       "kind": "page",
       "about": "Four working mock-ups of a Balatro-style Night Market (2 to 3 mixed rerollable slots, packs, Charter) beside today's busy one, with picks for where pattern upgrades live and what moves into a drawer, and a recommendation.",
       "repo": "docs/design/market-options/index.html",
-      "outcome": "Picked: A + iii + Wilbur on tap + Bag to drawer (2 mixed slots, 2 packs and the Charter; pattern upgrades as a rare slot roll and in the Star Pack; Wilbur shows his line when poked; Bag in a Pockets drawer; Erase a tile and Fortune slots stay on screen). Not built yet."
+      "outcome": "Picked: A + iii + Wilbur on tap + Bag to drawer (2 mixed slots, 2 packs and the Charter; pattern upgrades as a rare slot roll and in the Star Pack; Wilbur shows his line when poked; Bag in a Pockets drawer; Erase a tile and Fortune slots stay on screen). Built in commit fd0cc6a on branch claude/simpler-night-market (DESIGN.md, Night Market)."
     },
     {
       "title": "Fresh-eyes audit",

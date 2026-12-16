@@ -296,8 +296,13 @@ export interface RunMods {
   titheMult: number;
   titheAdd: number;
   priceAdd: number;
-  /** Extra Spirit stalls in the Night Market. */
-  spiritStalls: number;
+  /** Extra slots on the Night Market's mixed shelf (two to start). */
+  marketSlots: number;
+  /** Added to a slot's chance weights (base: trinket 50, Spirit 20, tile 20, Constellation 10). A weight never goes below 0. */
+  trinketWeight: number;
+  spiritWeight: number;
+  tileWeight: number;
+  starWeight: number;
   /** Multiplier on Edition chances. */
   editionBoost: number;
   interestCap: number;
@@ -308,8 +313,6 @@ export interface RunMods {
   /** Extra Fortune slots. */
   fortuneSlots: number;
   // ---- Charters
-  trinketStalls: number;
-  starStalls: number;
   packStalls: number;
   /** Extra levels each Constellation or Star Pack pick grants. */
   starLevels: number;

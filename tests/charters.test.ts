@@ -100,23 +100,27 @@ describe('Charters', () => {
     expect(spiritSlots(run)).toBe(7);
   });
 
-  it('extra stalls, Observatory and Peddler\'s Pass change the market', () => {
+  it('Night Bazaar, Wholesaler, Observatory and Peddler\'s Pass change the market', () => {
     const run = openMarket(market());
-    const count = (k: string) => run.shop.filter((s) => s.kind === k).length;
-    const before = { t: count('trinket'), s: count('star'), p: count('pack') };
+    const slots = () => run.shop.filter((s) => s.kind !== 'pack').length;
+    const before = { s: slots(), p: run.shop.filter((s) => s.kind === 'pack').length };
+    expect(before).toEqual({ s: 2, p: 2 });
     for (const id of ['lantern_row', 'night_bazaar', 'star_chart', 'observatory', 'peddlers_pass', 'wholesaler']) {
       run.charterOffer = id;
       buyCharter(run);
     }
+    // Lantern Row and Star Almanac lean the slot rolls toward Spirit Tiles and Constellations.
+    expect(run.mods.spiritWeight).toBe(20);
+    expect(run.mods.starWeight).toBe(20);
     run.hour = 1;
     run.reward = { lines: [], total: 0, tithe: 0 };
     collectReward(run);
-    expect(count('trinket')).toBe(before.t + 1);
-    expect(count('star')).toBe(before.s + 1);
-    expect(count('pack')).toBe(before.p + 1);
+    expect(slots()).toBe(before.s + 1);
+    expect(run.shop.filter((s) => s.kind === 'pack').length).toBe(before.p + 1);
     const pack = run.shop.find((s) => s.kind === 'pack')!;
     expect(itemCost(run, pack)).toBe(pack.cost - 1);
-    const i = run.shop.findIndex((s) => s.kind === 'star');
+    run.shop.push({ kind: 'star', pattern: 'pair', cost: 3, sold: false });
+    const i = run.shop.length - 1;
     const p = run.shop[i].pattern!;
     const lv = run.levels[p];
     buy(run, i);

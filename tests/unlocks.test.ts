@@ -77,7 +77,7 @@ describe('unlocks', () => {
     const scribe = newRun({ seedText: 'A', satchelId: 'scribe' });
     expect(scribe.bag.every((t) => t.enh === 'inked')).toBe(true);
     const fest = newRun({ seedText: 'A', satchelId: 'festival' });
-    expect(rollShop(fest).filter((i) => i.kind === 'spirit')).toHaveLength(3);
+    expect(fest.mods.spiritWeight).toBe(20);
     const pawn = newRun({ seedText: 'A', satchelId: 'pawn' });
     pawn.gold = 60;
     expect(computeReward(pawn).lines.find((l) => l.label.startsWith('Interest'))!.amount).toBe(10);
