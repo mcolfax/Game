@@ -2,7 +2,7 @@
 
 > *A night-market roguelike of tiles, lines and lunar debt.*
 
-**Status:** this document describes the live release, **v0.20.0** (2026-12-16). Counts below are checked against the code: 76 trinkets, 82 Spirit Tiles, 26 Fortunes, 26 Charters, 10 Skip Tags, 8 Challenges, 31 Collectors (25 regular, 3 finales and the Moon's 3 Reckoning rounds), 3 secret Loom patterns, 43 achievements. For how the game *looks*, see [docs/design-language.md](docs/design-language.md).
+**Status:** this document describes the live release, **v0.21.0** (2026-12-16). Counts below are checked against the code: 76 trinkets, 82 Spirit Tiles, 26 Fortunes, 26 Charters, 10 Skip Tags, 8 Challenges, 31 Collectors (25 regular, 3 finales and the Moon's 3 Reckoning rounds), 3 secret Loom patterns, 43 achievements. For how the game *looks*, see [docs/design-language.md](docs/design-language.md).
 
 ## Pitch
 
@@ -420,13 +420,13 @@ His story unfolds across runs (thirteen beats in `src/ui/merchant-story.ts`, pro
 
 Each run also gets three of his six **running gags** (`src/ui/merchant-gags.ts`, chosen from the run's seed), which escalate with the Night and pay off on Night 8: Gerald the leaky oxygen tank (it was soup all along), the fork-antenna radio (the signal is the Moon humming), the free samples (they form a committee), the flight recorder (played in installments up to the crash), the tab he owes the player, and the ever-more-absurd improvements to the stall. A gag speaks at most once a Night, in place of a greeting.
 
-Between rounds you visit the Night Market. It has eight stalls:
-- 2 **Trinkets**, which are passive powers on your rack. You get 5 slots, order matters, and you can sell them for half. They can come with an Edition.
-- 2 **Spirit Tiles** (see below). Legendary spirits only appear from Night 3.
-- 1 **Tile** for your bag. These are often enhanced, sometimes have an Edition, and are sometimes an Omen.
-- 1 **Constellation**, which levels up a pattern.
-- 2 **Booster packs** (see *Fortunes, packs and seals*). They stay put when you reroll.
-- You can also **Reroll** ($2, +$1 each time) or **Erase** a plain tile from your bag ($3, once per visit).
+Between rounds you visit the Night Market, laid out like Balatro's shop (picked on the "Simpler Night Market" board, option A + iii):
+- A shelf of **2 mixed slots**. Each slot rolls its own kind: a **Trinket** 50%, a **Spirit Tile** 20%, a **Tile** 20% or a **Constellation** 10%. The ribbon on each card says which. Trinkets are passive powers on your rack (5 slots, order matters, sell for half) and can come with an Edition. Legendary Spirits only appear from Night 3. Tiles are often enhanced, sometimes have an Edition, and are sometimes an Omen. A Constellation levels up a pattern. The slot weights live in `SLOT_WEIGHT` in `src/game/run.ts`; charters, satchels and challenges nudge them through the `marketSlots` and `*Weight` mods.
+- 2 **Booster packs** (see *Fortunes, packs and seals*), and this Night's **Charter**. They stay put when you reroll.
+- **Reroll** ($2, +$1 each time) redraws the slots only. **Erase** a plain tile from your bag ($3, once per visit) sits beside it.
+- **Wilbur speaks on tap**: his portrait shows alone, with a gold ring when he has a line you have not read; poking it opens the line, and later pokes chat as before.
+- The **Bag** lives in a **Pockets** drawer (the Bag is also on the side of the play screen, and V opens it anywhere).
+- **Measured after the change** (v0.20.0 balance, Plain satchel, Debt 1, 600 bot runs each): `scripts/curve-probe.ts` 35% wins and 44% of Nights 1 to 3 paid by the first Tally; `scripts/systems-probe.ts` config 0 36% wins (17.1 rounds, 9.7 packs opened, 1.3 Charters bought). Before the v0.20.0 curve the same market change read 41% against 32% on 300 runs. The target bands are 30 to 35% and 40 to 55%, so `TARGET_BASE` was left alone.
 - Your Spirit Tiles sit in the **top bar** beside the Trinket rack, on every screen. Only unlocked slots are drawn. In the market, tap one to Upgrade or Sell it.
 
 ### Collectors (bosses)
@@ -756,9 +756,9 @@ Each tier-1 Charter has a tier-2 follow-up, which can only be offered after the 
 | Long Night: +1 Tally every round | Insomniac: +1 more |
 | Savings Jar: interest cap +$5 | Moneylender's Seal: +$5 more |
 | Haggler: rerolls $1 cheaper (min $1) | Silver Tongue: first reroll in every market is free |
-| Lantern Row: +1 Spirit stall | Night Bazaar: +1 trinket stall |
+| Lantern Row: Spirit Tiles 2× as likely in the slots | Night Bazaar: +1 slot on the shelf |
 | Spirit Shelf: +1 Spirit slot | Grand Shelf: +1 more Spirit slot |
-| Star Almanac: +1 Constellation stall | Observatory: Constellations and Star Pack picks give 2 levels |
+| Star Almanac: Constellations 3× as likely in the slots | Observatory: Constellations and Star Pack picks give 2 levels |
 | Peddler's Pass: packs $1 cheaper | Wholesaler: +1 pack stall |
 | Gilded Lens: Editions 2× as likely | Prismatic Glass: 2× again |
 | Fortune Tent: +1 Fortune slot | Crystal Ball: a free Fortune at the start of every Night |
@@ -792,7 +792,7 @@ Challenges are fixed-rule runs, like Balatro's challenge decks. Each one bends o
 | Challenge | Rules | Satchel |
 |---|---|---|
 | Ashless | no Burns ever; +1 hand size; Burn Charters never offered | Plain |
-| Spirits Only | no trinkets sold; a third Spirit stall and +2 Spirit slots; debts 25% lighter | Lantern |
+| Spirits Only | no trinkets sold; three market slots, every one a Spirit Tile, and +2 Spirit slots; debts 25% lighter | Lantern |
 | Paper Moon | every pattern scores at level 1; no Constellations, Star Packs or level-up items; debts 5% lighter | Plain |
 | Penny Pincher | start with $0; no interest; rounds pay $1 more | Plain |
 | Glass Loom | every starting tile, and every market tile, is Glass; Glass shatters 1 in 5 instead of 1 in 4; debts 30% heavier | Plain |
@@ -966,7 +966,7 @@ appear as cards on the end screen, or as a toast the moment they happen mid-run.
 | Ascetic's Bowl | win once | only tiles 1–6 (a thin bag); +1 Burn; targets ×1.25 |
 | Eclipse | win on Debt 2+ | starts with an Eclipse uncommon spirit; targets ×1.1 |
 | Scribe's Case | win with Plain | every starting tile is Inked; targets ×1.45 |
-| Festival | win with Lantern | a third Spirit stall; spirits $2 cheaper; +1 spirit slot |
+| Festival | win with Lantern | Spirit Tiles 2× as likely in the slots; spirits $2 cheaper; +1 spirit slot |
 | Pearl | win with Tide | Editions are 3× as common |
 | Pawnbroker's Chest | win with Merchant's Purse | start with $2; interest capped at $10 instead of $5 |
 | Fool's Cup | win with Gambler's Pouch | rerolls always cost $1; +1 Omen |

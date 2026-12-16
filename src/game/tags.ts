@@ -53,7 +53,7 @@ export const TAGS: TagDef[] = [
     },
   },
   { id: 'interest', name: 'Ledger Tag', glyph: '⊕', desc: 'Your next round pays double interest.', market: false },
-  { id: 'coupon', name: 'Coupon Tag', glyph: '✂︎', desc: 'Next market: the first trinket and the first Spirit Tile on offer are free.', market: true },
+  { id: 'coupon', name: 'Coupon Tag', glyph: '✂︎', desc: 'Next market: the first two goods on the shelf are free.', market: true },
   { id: 'reroll', name: 'Lantern Tag', glyph: '⟳', desc: 'Next market: your first 3 rerolls are free.', market: true },
   { id: 'charter', name: 'Seal of Office', glyph: '⚜︎', desc: 'Next market: the Charter costs $5 less.', market: true },
   { id: 'spirit_pack', name: 'Spirit Tag', glyph: '✺', desc: 'Next market: a free Spirit Pack.', market: true },

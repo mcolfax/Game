@@ -776,10 +776,7 @@ function openShop(run: RunState) {
   // Before the Collector, Glim may turn up with the Toss (its own seed stream, so the shop above is unchanged).
   rollToss(run);
   if (run.marketTags.includes('coupon')) {
-    for (const kind of ['trinket', 'spirit'] as const) {
-      const it = run.shop.find((s) => s.kind === kind);
-      if (it) it.cost = 0;
-    }
+    for (const it of run.shop.filter((s) => s.kind !== 'pack').slice(0, 2)) it.cost = 0;
   }
   for (const t of run.marketTags) if (t === 'spirit_pack') run.shop.push({ kind: 'pack', packKind: 'spirit', big: false, cost: 0, sold: false });
   run.pack = null;
@@ -832,23 +829,50 @@ function rollTileOffer(run: RunState): ShopItem {
   return { kind: 'tile', tile, edition, cost: price(run, (enh === 'none' ? 2 : 3) + EDITIONS[edition].costAdd), sold: false };
 }
 
-function rollStock(run: RunState): ShopItem[] {
+/** The Night Market's shelf starts with this many slots; any slot can roll a trinket, Spirit Tile, tile or Constellation. */
+export const BASE_SLOTS = 2;
+const SLOT_WEIGHT = { trinket: 50, spirit: 20, tile: 20, star: 10 };
+type SlotKind = keyof typeof SLOT_WEIGHT;
+
+function rollStarOffer(run: RunState, seen: Set<string>): ShopItem {
+  const pool = PATTERN_ORDER.filter((p) => !seen.has(p));
+  const pattern = pick(run.rng, pool.length ? pool : PATTERN_ORDER);
+  seen.add(pattern);
+  return { kind: 'star', pattern, cost: price(run, 3), sold: false };
+}
+
+/** The mixed slots: each one rolls its own kind of good (weights in SLOT_WEIGHT, nudged by the run's mods). */
+function rollSlots(run: RunState): ShopItem[] {
   const ownedTrinkets = new Set(run.trinkets.map((t) => t.id));
   const seenSpirits = new Set<string>();
+  const seenStars = new Set<string>();
   const items: ShopItem[] = [];
-  for (let i = 0; i < 2 + run.mods.trinketStalls; i++) {
-    const o = rollTrinketOffer(run, ownedTrinkets);
-    if (o) items.push(o);
+  const m = run.mods;
+  const w: Record<SlotKind, number> = {
+    trinket: SLOT_WEIGHT.trinket + m.trinketWeight, spirit: SLOT_WEIGHT.spirit + m.spiritWeight,
+    tile: SLOT_WEIGHT.tile + m.tileWeight, star: SLOT_WEIGHT.star + m.starWeight,
+  };
+  const kinds = (Object.keys(w) as SlotKind[]).filter((k) => w[k] > 0);
+  for (let i = 0; i < BASE_SLOTS + m.marketSlots; i++) {
+    // A kind with nothing left to offer (every trinket owned) drops out of this slot's roll.
+    let left = kinds;
+    for (;;) {
+      if (!left.length) break;
+      const kind = weighted(run.rng, left, (k) => w[k]);
+      let it: ShopItem | null = null;
+      if (kind === 'trinket') it = rollTrinketOffer(run, ownedTrinkets);
+      else if (kind === 'spirit') it = rollSpiritOffer(run, seenSpirits);
+      else if (kind === 'tile') it = rollTileOffer(run);
+      else it = rollStarOffer(run, seenStars);
+      if (it) { items.push(it); break; }
+      left = left.filter((k) => k !== kind);
+    }
   }
-  for (let i = 0; i < 2 + run.mods.spiritStalls; i++) items.push(rollSpiritOffer(run, seenSpirits));
-  items.push(rollTileOffer(run));
   return items;
 }
 
 export function rollShop(run: RunState): ShopItem[] {
-  const items = rollStock(run);
-  const ps = shuffle(run.rng, [...PATTERN_ORDER]);
-  for (let i = 0; i < 1 + run.mods.starStalls; i++) items.push({ kind: 'star', pattern: ps[i % ps.length], cost: price(run, 3), sold: false });
+  const items = rollSlots(run);
   for (let i = 0; i < PACK_STALLS + run.mods.packStalls; i++) items.push(rollPackOffer(run));
   return items;
 }
@@ -975,8 +999,8 @@ export function reroll(run: RunState): boolean {
     run.freeRerolls--;
     run.rerollCost = run.freeRerolls > 0 ? 0 : baseReroll(run);
   } else if (!run.mods.rerollFlat) run.rerollCost++;
-  const keep = run.shop.filter((s) => s.kind === 'star' || s.kind === 'pack');
-  run.shop = [...rollStock(run), ...keep];
+  const keep = run.shop.filter((s) => s.kind === 'pack');
+  run.shop = [...rollSlots(run), ...keep];
   return true;
 }
 

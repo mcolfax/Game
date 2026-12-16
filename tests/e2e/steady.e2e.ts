@@ -33,8 +33,9 @@ async function wordyMarket(w: number, h: number): Promise<Page> {
     const r = d.S.run;
     const len = (s: { desc: (lv: number, n: number) => string; flavor: string }) => s.desc(1, 0).length + s.desc(2, 0).length + s.flavor.length;
     const wordy = Object.values(d.SPIRIT_BY_ID).reduce((a, b) => (len(b) > len(a) ? b : a));
-    const sp = r.shop.findIndex((x: { kind: string }) => x.kind === 'spirit');
-    r.shop[sp] = { kind: 'spirit', tile: d.makeSpiritTile(r, wordy.id, 'eclipse'), cost: 12, sold: false };
+    // The shelf has two mixed slots: make them the wordy Spirit and a trinket, whatever they rolled.
+    r.shop[0] = { kind: 'spirit', tile: d.makeSpiritTile(r, wordy.id, 'eclipse'), cost: 12, sold: false };
+    r.shop[1] = { kind: 'trinket', trinketId: 'jade_frog', edition: 'base', cost: 4, sold: false };
     r.bag.push(d.makeSpiritTile(r, wordy.id, 'eclipse', 2));
     const tr = r.shop.find((x: { kind: string }) => x.kind === 'trinket');
     r.trinkets = [{ uid: r.nextId++, id: tr.trinketId, n: 0, edition: 'base' }];

@@ -58,8 +58,8 @@ export const CHARTERS: CharterDef[] = [
     true,
   ),
   ...pair(
-    { id: 'lantern_row', name: 'Lantern Row', glyph: '⚴', desc: '+1 Spirit Tile stall in the Night Market.', apply: (m) => { m.spiritStalls++; } },
-    { id: 'night_bazaar', name: 'Night Bazaar', glyph: '⛫', desc: '+1 trinket stall in the Night Market.', apply: (m) => { m.trinketStalls++; } },
+    { id: 'lantern_row', name: 'Lantern Row', glyph: '⚴', desc: 'Spirit Tiles show up twice as often in the Night Market.', apply: (m) => { m.spiritWeight += 20; } },
+    { id: 'night_bazaar', name: 'Night Bazaar', glyph: '⛫', desc: '+1 slot on the Night Market shelf.', apply: (m) => { m.marketSlots++; } },
     true,
   ),
   ...pair(
@@ -68,7 +68,7 @@ export const CHARTERS: CharterDef[] = [
     true,
   ),
   ...pair(
-    { id: 'star_chart', name: 'Star Almanac', glyph: '☌', desc: '+1 Constellation stall in the Night Market.', apply: (m) => { m.starStalls++; } },
+    { id: 'star_chart', name: 'Star Almanac', glyph: '☌', desc: 'Constellations show up three times as often in the Night Market.', apply: (m) => { m.starWeight += 20; } },
     { id: 'observatory', name: 'Observatory', glyph: '⎊', desc: 'Constellations and Star Pack picks raise a pattern 2 levels instead of 1.', apply: (m) => { m.starLevels++; } },
   ),
   ...pair(
