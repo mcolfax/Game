@@ -1107,36 +1107,34 @@ Balance is tested with a bot that plays complete runs: `npm run balance`, about 
 **Problem (v0.19.1).** A fresh-eyes playthrough paid 5 of 6 rounds on Nights 1-2 with the first Tally. The bot agreed:
 70% of Night 1-3 rounds paid on Tally 1 (Dusk 99% on Night 1), only 7 of 351 Debt 1 losses came before Night 4, and 209 piled up on Nights 7-8. Early play taught nothing about risk, then there was a wall.
 
-**Change.** Only the base curve moved (`TARGET_BASE` in `src/game/run.ts`); `HOUR_MULT`, Collector multipliers, Debt mods and the Reckoning are untouched (the Reckoning is Night 8's base times its own multiples, so it is 16% lighter than before: 110k to 92k).
-Early Nights are steeper, late Nights gentler. Night 8's final losses are not spread much yet (about the same count as before, on a shrinking pool of survivors), but Nights 2-4 now take 59 losses instead of 38.
+**Change.** Only the base curve moved (`TARGET_BASE` in `src/game/run.ts`); `HOUR_MULT`, Collector multipliers, Debt mods and the Reckoning's multiples are untouched. Nights 1-3 are steeper, and Nights 4-8 are retuned after the Spirit and Charter price cut and the bot's better Charter shopping (see the pricing section), which made the bot far stronger: the first curve (3.8k to 92k) plus those changes gave a 59% Plain win rate.
 
 | Night | 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 |
 |---|---|---|---|---|---|---|---|---|
-| Before | 2,000 | 5,000 | 10,000 | 16,000 | 26,000 | 42,000 | 66,000 | 110,000 |
-| After | 3,800 | 6,600 | 11,500 | 17,000 | 25,000 | 40,000 | 60,000 | 92,000 |
+| v0.19.1 | 2,000 | 5,000 | 10,000 | 16,000 | 26,000 | 42,000 | 66,000 | 110,000 |
+| Final | 3,900 | 6,900 | 12,500 | 22,000 | 42,000 | 68,000 | 96,000 | 135,000 |
 
-**Save compatibility.** A round's target is stored on the run (`run.target`) when the round starts, so a run saved mid-round keeps its old target. Targets for later rounds are recomputed from the new table, so a resumed run meets the new curve from its next round on.
+The Reckoning scales from Night 8, so its rounds are 23% heavier than before (110k to 135k).
 
-**Measured** with `scripts/curve-probe.ts` (Plain Satchel, Debt 1, 300 runs; per-round Tally counts come from playRun's `rounds` option).
+**Save compatibility.** A round's target is stored on the run (`run.target`) when the round starts, so a run saved mid-round keeps its old target. Later rounds use the new table.
 
-| | Before | After |
+**Measured on the new prices and bot** with `scripts/curve-probe.ts` (Plain Satchel, Debt 1, 600 runs; per-round Tally counts come from playRun's `rounds` option). The v0.19.1 column is the old curve on the old prices and bot (300 runs, so its loss counts are per 300; the final column's are per 600).
+
+| | v0.19.1 | Final |
 |---|---|---|
-| Win rate, Debt 1, Plain | 30% | 27% |
-| Win rate, Debt 1, all satchels (`npm run balance`) | 37% | 42% |
-| Nights 1-3, paid by Tally 1 | 70% | 45% |
-| Night 1 Dusk, paid by Tally 1 | 99% | 59% |
-| Avg Tallies, Nights 1-3 rounds | 1.01 to 1.66 | 1.41 to 1.86 |
-| Losses on Nights 2-4 | 38 | 59 |
-| Losses on Nights 7-8 | 104 | 106 |
-| Losses by Night 1..8 | 0 2 9 27 30 39 48 56 | 2 10 21 28 21 32 56 50 |
+| Win rate, Plain, Debt 1 | 30% | 32% |
+| Win rate, all satchels, Debt 1 (`npm run balance`) | 37% | 38% |
+| Nights 1-3 paid by Tally 1 | 70% | 45% |
+| Night 1 Dusk paid by Tally 1 | 99% | 56% |
+| Avg Tallies per round, Nights 1-3 | 1.01 to 1.66 | 1.40 to 1.85 |
+| Losses on Nights 7-8, share of all losses | 104 of 211 (49%) | 88 of 409 (22%) |
+| Losses by Night 1..8 | 0 2 9 27 30 39 48 56 (of 300) | 1 7 31 57 124 101 48 40 (of 600) |
 
-Debt 3 (100 runs): win 12% to 6% (all satchels 14% to 13%), Nights 1-3 first-Tally pay 59% to 30%, losses by Night 0 4 18 17 11 12 15 11 to 9 15 22 18 12 10 5 3.
-Debt 6: win 0% to 0% (all satchels 1% to 1%), first-Tally pay 51% to 23%, losses by Night 1 9 30 35 12 10 1 2 to 29 24 23 15 5 3 0 1.
-Debts 3 and 6 are not impossible (Debt 6 already was), but they are now harsh early: 9% and 29% of their runs end on Night 1. If that is too much, the next step is to ease the Debt mods on Nights 1-2 rather than the base table.
+Debt 3 and Debt 6 win rates (all satchels, `npm run balance`): 14% and 1% before, 12% and 1% now. Debt 3 and 6 are still harsh early; whether to ease their Debt mods on Nights 1-2 is the owner's call and was left alone.
 
-Not reached: the goal of about 2 Tallies per round on average. Nights 1-3 average 1.4 to 1.9 (the bot is a competent beginner; people play worse), and the first-Tally share is inside the 40-55% goal.
+Losses are now centred on Nights 4-6 (the Collectors there with a still-small build) instead of Nights 7-8, and Night 2-3 losses exist but are few: the first two Nights teach tension through second Tallies (about 55% of rounds need one), not through failure. Night 1 Dusk is at 56%, slightly under the 60-70% aim.
 
-### Spirit and Charter pricing, December 2026
+## Spirit and Charter pricing, December 2026
 
 `scripts/systems-probe.ts` (the fresh-eyes audit) found that the balance bot wins more with Spirit Tiles or Charters taken out of the market: 31% at baseline, 56% with no Spirit Tiles, 40% with no Charters (Plain Satchel, Debt 1). `scripts/pricing-probe.ts` (parallel; `--use` prints how each Spirit was used) measured why, 400 to 600 runs per row, 95% error about ±5 points.
 
