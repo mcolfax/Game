@@ -44,10 +44,13 @@ export function createBagStore(storageKey: string, sizeOf: (key: string) => numb
     deal(key, size, rnd, ok) {
       const all = load();
       const bag = all[key] ?? (all[key] = { rest: [], last: -1 });
+      // Eligibility is decided once per call: if nothing in the pool fits, ignore `ok` altogether (so the bag is neither
+      // drained nor filtered) and deal the whole pool, each line once.
+      if (ok && !Array.from({ length: size }, (_, i) => i).some(ok)) ok = undefined;
       if (ok) while (bag.rest.length && !ok(bag.rest[bag.rest.length - 1])) bag.rest.pop();
       if (!bag.rest.length) {
         let order = Array.from({ length: size }, (_, i) => i);
-        if (ok) { const fit = order.filter(ok); if (fit.length) order = fit; }
+        if (ok) order = order.filter(ok);
         for (let i = order.length - 1; i > 0; i--) { const j = Math.floor(rnd() * (i + 1)); [order[i], order[j]] = [order[j], order[i]]; }
         const n = order.length;
         if (n > 1 && order[n - 1] === bag.last) [order[n - 1], order[0]] = [order[0], order[n - 1]]; // pop() takes from the end

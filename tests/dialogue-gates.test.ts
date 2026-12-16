@@ -208,11 +208,12 @@ describe('dialogue gates: the shuffle bag', () => {
     expect(MOON_LINES.daily).toContain(pickLine('daily', { gate: SEASONED }));
   });
 
-  it('deals the whole pool rather than nothing when no line is eligible', () => {
+  it('deals the whole pool rather than nothing when no line is eligible, each line once per bag', () => {
+    const rnd = (() => { let s = 12345; return () => { s = (s * 1664525 + 1013904223) % 4294967296; return s / 4294967296; }; })();
     const bags = createBagStore('test.bags', () => 3);
-    const got = new Set<number>();
-    for (let i = 0; i < 3; i++) got.add(bags.deal('x', 3, Math.random, () => false));
-    expect(got.size).toBe(3);
+    const deals = Array.from({ length: 6 }, () => bags.deal('x', 3, rnd, () => false));
+    expect(new Set(deals.slice(0, 3)).size).toBe(3);
+    expect(new Set(deals.slice(3)).size).toBe(3);
   });
 
   it('plays a line once its gate opens, in the next bag', () => {
