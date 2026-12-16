@@ -1,6 +1,6 @@
 import { initMoonTalk, moveMenuFocus, resetMenuTalk } from './ui/moon-talk';
 import { pickMerchantLine, greetKey, buyKey, chatKey, hasPool, type PoolId } from './ui/merchant-talk';
-import { motion, pace, tallySpeed } from './ui/motion';
+import { motion, pace, tallySpeed, TALLY_BASE } from './ui/motion';
 import { dueBeat } from './ui/merchant-story';
 import { pickGag } from './ui/merchant-gags';
 import { chatPool, dueGlimBeat, fillGlim, pickGlimLine, pitchKey, resultKey } from './ui/glim-talk';
@@ -1530,7 +1530,7 @@ async function doTally() {
   // The total stays up long enough to read. If the round is over (paid, or out of Tallies), the payout sheet or the
   // end of the run waits for it; a click or a key cuts the wait short. If the round goes on, you can play at once and
   // the total stays on show a while longer (at least 1.5s after the redraw), until you place a tile.
-  const readUntil = landed + readMs(speed());
+  const readUntil = landed + readMs(speed() / TALLY_BASE);
   if (after.phase !== 'play') await readPause(readUntil - performance.now());
   else keepScored(res.total, Math.max(readUntil, performance.now() + 1500));
   tutEvent('tally');
