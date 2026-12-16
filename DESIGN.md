@@ -603,7 +603,7 @@ Spirit Tiles are named tiles with abilities. They go into your bag and get drawn
 so it also counts toward patterns.
 
 **Owning them**
-- **Buying:** from the market, priced $4–12 by rarity, plus the cost of any Edition.
+- **Buying:** from the market, priced $2–7 by rarity (common $2–3, uncommon $3–4, rare $5–6, legendary $6–7), plus the cost of any Edition.
 - **Holding:** you can keep 5 at once (the Lantern Satchel allows 6). The Spirit Shelf and Grand Shelf Charters add one slot each, up to 7.
 - **Merging:** buy a copy of a spirit you already own and the two merge into a higher level.
 - **Upgrading:** pay to raise a spirit by one level at the shelf (cost = its price + 2 × its current level).
@@ -721,7 +721,7 @@ change is permanent because tiles in your hand are the same tiles as in your bag
 | Fortune | $4 | 3 (Big: 5) | Fortunes. It also deals 5 tiles from your bag so tile Fortunes can be used straight away, or you can Keep one. |
 | Tile | $4 | 4 (Big: 6) | Tiles, often enhanced and sometimes sealed. |
 | Star | $4 | 3 (Big: 5) | Pattern level-ups. |
-| Spirit | $6 | 2 (Big: 4) | Spirit Tiles. Duplicates merge, as in the stalls. |
+| Spirit | $5 | 2 (Big: 4) | Spirit Tiles. Duplicates merge, as in the stalls. |
 
 Big packs cost $2 more.
 
@@ -745,7 +745,7 @@ Big packs cost $2 more.
 
 ## Charters (v0.8)
 
-Charters are the run-upgrade layer, like Balatro's vouchers. The Night Market has a **Charter Office** stall that offers one Charter per Night. The offer is rolled at the first market of each Night, survives rerolls, and is gone once signed until the next Night begins. A Charter costs $10 (tier 1) or $12 (tier 2), plus any Debt price increase, and lasts for the rest of the run.
+Charters are the run-upgrade layer, like Balatro's vouchers. The Night Market has a **Charter Office** stall that offers one Charter per Night. The offer is rolled at the first market of each Night, survives rerolls, and is gone once signed until the next Night begins. A Charter costs $8 (tier 1) or $12 (tier 2), plus any Debt price increase, and lasts for the rest of the run. Five pairs whose effects few runs lean on (Tinderbox/Bonfire, Haggler/Silver Tongue, Lantern Row/Night Bazaar, Spirit Shelf/Grand Shelf, Peddler's Pass/Wholesaler) cost $6 and $9.
 
 Each tier-1 Charter has a tier-2 follow-up, which can only be offered after the tier-1 is owned:
 
@@ -764,7 +764,7 @@ Each tier-1 Charter has a tier-2 follow-up, which can only be offered after the 
 | Fortune Tent: +1 Fortune slot | Crystal Ball: a free Fortune at the start of every Night |
 | Clemency: tithe 25% lower | Pardon: tithe halved |
 
-Why they matter: Charters give gold a long-term use. Saving $10 for a permanent +1 Tally competes directly with a Spirit Tile now, and the tier-2 follow-ups reward committing to a plan (a reroll build, a Constellation build, a Fortune build). Charters change `RunMods`, so every system that already reads mods picks them up for free.
+Why they matter: Charters give gold a long-term use. Saving $8 for a permanent +1 Tally competes directly with a Spirit Tile now, and the tier-2 follow-ups reward committing to a plan (a reroll build, a Constellation build, a Fortune build). Charters change `RunMods`, so every system that already reads mods picks them up for free.
 
 ## Skip Tags (v0.9)
 
@@ -1135,6 +1135,37 @@ Debt 6: win 0% to 0% (all satchels 1% to 1%), first-Tally pay 51% to 23%, losses
 Debts 3 and 6 are not impossible (Debt 6 already was), but they are now harsh early: 9% and 29% of their runs end on Night 1. If that is too much, the next step is to ease the Debt mods on Nights 1-2 rather than the base table.
 
 Not reached: the goal of about 2 Tallies per round on average. Nights 1-3 average 1.4 to 1.9 (the bot is a competent beginner; people play worse), and the first-Tally share is inside the 40-55% goal.
+
+### Spirit and Charter pricing, December 2026
+
+`scripts/systems-probe.ts` (the fresh-eyes audit) found that the balance bot wins more with Spirit Tiles or Charters taken out of the market: 31% at baseline, 56% with no Spirit Tiles, 40% with no Charters (Plain Satchel, Debt 1). `scripts/pricing-probe.ts` (parallel; `--use` prints how each Spirit was used) measured why, 400 to 600 runs per row, 95% error about ±5 points.
+
+**Diagnosis**
+- **Spirits: the price, not the bot or the power.** Given away free, Spirit Tiles take the bot to 89% (it then buys 8.5 and merges them), so the abilities are strong. The bot plays them sensibly: a Spirit is in the bag for about 22 Tallies a run, sits on the Loom in about 35% of them and scores in the same share; "while held" Spirits are held in 60 to 65% of the Tallies they are in the bag for, and win about as often as the rest. It rarely upgrades (final level 1.2 on average), as the upgrade costs more than a duplicate. The loss is that about $22 of Spirits crowds out Fortune and other packs: with no Spirits the bot opens 7.2 packs instead of 3.4, and with no packs at all it wins 19%. Win rate is steeply price-sensitive (old bot): Spirits $1 cheaper 33%, $2 cheaper 49%, $3 cheaper 55%, $4 cheaper 71%, $2 dearer 40%.
+- **Spirits against trinkets** (two random items of one rarity given free; the win-rate gain over the 31% baseline): common Spirit +9, trinket +14.5; uncommon Spirit +18, trinket +11; rare Spirit +22.5, trinket +30; legendary Spirit +23.5. Both cost about the same by rarity, so common and rare Spirits were the dearer buys.
+- **Charters: the bot, then the effect, then the price.** The bot signed any Charter it could pay for before looking at the shelves, and 5 of the 13 tier-1 Charters were worth nothing to it (Tinderbox, Haggler, Lantern Row and Spirit Shelf measured -3 to -11 points when given free, Peddler's Pass -3). At $5 it signed 5 a run and won 19%. The tier-2 Charters are the prize: given free on top of their tier-1, Insomniac +37, Moneylender's Seal +41, Observatory +37, Crystal Ball +27, Prismatic Glass +16, Pardon +12, Bottomless Pocket +4. But a tier-2 is one card in about 13 on any Night, so a tier-1 is mostly a ticket for it. A $10 Charter is also most of a market ($12 held on average).
+- **Bot change** (`scripts/bot.ts`): the Charter now competes with the shelf items on a worth the bot assigns (`CHARTER_WORTH`, from the free-Charter measurements; a Charter it cannot use is not bought), instead of being signed first. Alone, this takes the baseline from 31% to 41.5% and makes Charters neutral (41.5% with them, 39.8% without), so the "$10 Charters lose runs" reading was mostly the bot. `RunRecord.spiritUse` records how each Spirit was used.
+
+**Change** (Plain Satchel, Debt 1, ablation deltas against the baseline of the same row)
+
+| | before | after |
+|---|---|---|
+| Spirit Tiles | common $4–5, uncommon $5–7, rare $8–9, legendary $8–9 | common $2–3, uncommon $3–4, rare $5–6, legendary $6–7 |
+| Spirit Pack | $6 | $5 |
+| Charters, tier 1 / tier 2 | $10 / $12 | $8 / $12; cheap pairs $6 / $9 |
+
+Upgrades (price + 2 × level) and sale prices follow the Spirit's price. No Spirit or Charter ability changed. Commons came down $2, uncommons $2 to $3, rares $3 (they were the weakest buy against rare trinkets) and legendaries $2.
+
+| Debt 1, Plain, bot | win | no Spirit Tiles | no Charters |
+|---|---|---|---|
+| before (old bot, old prices), 300 to 400 runs | 31.0% | 54.8% (+23.8) | 39.8% (+8.8) |
+| old prices, new bot | 41.5% | 64.8% (+23.3) | 39.8% (-1.7) |
+| after (new prices), 600 runs | 61.8% | 67.2% (+5.4) | 61.5% (-0.3) |
+| after, on top of the difficulty-curve branch (`claude/difficulty-curve-dec-2026`, c0b22a4), 600 runs | 62.3% | 65.7% (+3.4) | 62.8% (+0.5) |
+
+The deltas hold on the new curve. The absolute Debt 1 win rate roughly doubles (31% to 62%), a third of that from the bot's Charter play and the rest from the Spirit prices, so the curve needs to be tuned after this lands, not before. The "no Spirit Tiles" gap is at the edge of the ±5 target (error ±2.8 on a gap). It is held up by Fortune packs, the bot's best buy, which a bot with no Spirits opens 8.9 of a run: if Fortune packs are ever trimmed, Spirits can cost a little more.
+
+**Notes for the market redesign.** Prices are set against trinkets rarity by rarity, not against how often a Spirit is offered, so they hold if Spirits share slots with trinkets. Recommendation: offer the Charter from Night 3, not Night 1 (a first-run player with $9 sees an item they cannot afford, and a tier-1 is only a ticket); and offer a tier-2 with a higher chance once its tier-1 is signed, because one in 13 makes the tier-1 a poor lottery ticket. Wilbur's lines quote no prices; only `buyKey` treats a ware costing $10 or more as dear, and no Spirit now does.
 
 ## Roadmap to Steam
 1. **Feel pass** (first version done in v0.4):
