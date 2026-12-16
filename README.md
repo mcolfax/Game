@@ -105,6 +105,13 @@ tile placement where one tile can count toward up to four scoring lines at once.
 - **v0.15.2, the payout fits the window:** in a windowed Mac app the payout sheet no longer scrolls: receipt lines stay on one row, and on the compact stage the Collector's sheet sits beside its receipt. The Toss offer drops its line of rules, and Glim's Book, the Calling Card and the Bookie's Whistle say what they do without the rules for when Glim comes.
 - **v0.15.3, two challenges about Glim:** **Closed Book** (Glim never turns up: no wagers, no Toss and none of his kit) and **On the Hook** (start with Glim's Book; every wager he posts must be taken and every Toss flipped, with no Pass and no "Not tonight"). The Challenges screen fits all eight without scrolling, and On the Hook, Spirits Only and Closed Book have new icons.
 
+**v0.20 adds** (2026-12-16), a tenser start, fairer prices and characters who know you:
+
+- **A new difficulty curve:** Nights 1 to 3 ask for more (Night 1 Dusk 3,900, was 2,000), so the first Tally pays a round about half the time instead of nearly always, and the later Nights are re-measured to match. Runs now tend to end on Nights 4 to 6 instead of piling up on Nights 7 and 8. The Reckoning scales from Night 8 and is heavier too.
+- **Cheaper Spirit Tiles:** commons $2–3, uncommons $3–4, rares $5–6, legendaries $6–7 (upgrades and sell prices follow), and the Spirit Pack is $5. They were priced so high that buying one usually cost a run more than it gave.
+- **Cheaper Charters:** tier 1 is $8 (was $10); five little-used pairs are $6 and $9. Tier 2 stays $12.
+- **Lines that fit the moment:** the Moon, Wilbur and Glim only say what makes sense for you. A new player hears a welcome instead of remarks about past runs, and a first loss gets its own lines. 20 new lines.
+
 **v0.19 adds** (2026-12-15), clearer modifiers, faster Tallies and a trimmed Glim:
 
 - **Speed up a Tally:** click, tap, Space, Enter or the pad's A while a Tally plays and it runs at 4×, to the same result.

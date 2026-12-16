@@ -132,10 +132,10 @@ export const GREET_FRIEND = [
 
 export const GREET_FIRST = [
   `A fresh night! The Moon's ledger does love a clean page. So do I. Fewer corrections.`,
-  `Night one again! Fear not. Every great fortune begins with a modest first market and an unwise loan.`,
+  `[[runs1]] Night one again! Fear not. Every great fortune begins with a modest first market and an unwise loan.`,
   `A new debt, a new beginning. I always say: begin well, and at least you will be cheerfully doomed.`,
   `Welcome to the first night! The stock is fresh, the prices are fresh, and the optimism is, frankly, obligatory.`,
-  `Another run begins! I put the kettle on the moment I heard the tiles shuffling.`,
+  `[[runs1]] Another run begins! I put the kettle on the moment I heard the tiles shuffling.`,
   `A clean Loom and a full purse. Do not look at the tithe. It is a long way off. Look at my trinkets instead.`,
   `Night one! Do not mind the Moon. She starts out gentle. She always does. Then she does the other thing.`,
   `A fresh start! I have always thought a new beginning was the most expensive thing in the market. Do buy something.`,

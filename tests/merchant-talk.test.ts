@@ -5,6 +5,7 @@ import {
 import { BEATS, BEAT_GAP, dueBeat, relationship, type StoryCtx } from '../src/ui/merchant-story';
 import { COLLECTOR_LINES, SATCHEL_LINES } from '../src/ui/merchant-lines';
 import { GAGS, GAG_NIGHTS, GAGS_PER_RUN, activeGags, pickGag } from '../src/ui/merchant-gags';
+import { SEASONED } from '../src/ui/dialogue-gates';
 import { BOSSES } from '../src/game/bosses';
 import { SATCHELS } from '../src/game/satchels';
 
@@ -46,7 +47,7 @@ describe('Wilbur Fizzlebottom: barks', () => {
       const seen = new Set<string>();
       let prev = '';
       for (let i = 0; i < n * 3; i++) {
-        const { say } = pickMerchantLine(id, { night: 3, gold: 9 });
+        const { say } = pickMerchantLine(id, { night: 3, gold: 9, gate: SEASONED });
         if (i < n) seen.add(say);
         if (n > 1) expect(say, id).not.toBe(prev);
         prev = say;

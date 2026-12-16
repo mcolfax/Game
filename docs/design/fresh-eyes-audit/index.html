@@ -1,0 +1,276 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Fresh-eyes audit</title>
+<meta name="claude:search" content="A fresh-eyes review of Debt to the Moon v0.19.1: a first run played as a new player through the real interface, with screenshots and notes, and a systems audit that measures how much each game system changes a bot's win rate. Ends with a ranked list of what to stage, fix, fold or cut. A game design audit and playtest report.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,600;9..144,800&family=Atkinson+Hyperlegible:wght@400;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--bg:#0e0c1d;--bg2:#17142c;--panel:#1f1a39;--line:#3b3466;--ink:#efe6d2;--muted:#a59fc2;--gold:#e8b04a;--red:#e5533a;--teal:#4cc7a0;--tile:#f6eedc;--tink:#2a2438}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:72px}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.6 'Atkinson Hyperlegible',system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:Fraunces,Georgia,serif;line-height:1.08;margin:0 0 .4em;font-weight:800}
+h1{font-size:clamp(34px,5vw,52px)}
+h2{font-size:clamp(26px,3.4vw,36px);margin-top:.2em}
+h3{font-size:21px;font-weight:600}
+p{margin:0 0 1em;max-width:70ch}
+a{color:var(--gold)}
+.band{padding-block:clamp(28px,4vw,60px);padding-inline:max(5vw,16px)}
+.wrap{max-width:1240px;margin:0 auto}
+.alt{background:var(--bg2)}
+.lede{font-size:19px;color:var(--ink)}
+.muted{color:var(--muted)}
+.small{font-size:14px;color:var(--muted)}
+nav.scroll{display:flex;gap:18px;padding:12px max(5vw,16px);background:var(--panel);border-bottom:1px solid var(--line);overflow-x:auto;white-space:nowrap}
+nav a{text-decoration:none;color:var(--ink);font-weight:700;font-size:15px;flex:none}
+@media(min-width:900px){nav.scroll{position:sticky;top:0;z-index:5}}
+.hero{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,1fr);gap:clamp(20px,4vw,48px);align-items:start}
+@media(max-width:860px){.hero{grid-template-columns:minmax(0,1fr)}}
+.verdicts{display:grid;gap:12px;margin:18px 0 0;padding:0;list-style:none}
+.verdicts li{background:var(--panel);border:1px solid var(--line);padding:14px 16px}
+.verdicts b{color:var(--gold)}
+.chart{background:var(--tile);color:var(--tink);padding:20px 20px 14px;border:2px solid #000;box-shadow:6px 6px 0 #000}
+.chart h3{color:var(--tink);font-size:20px}
+.row{display:grid;grid-template-columns:minmax(0,11em) minmax(0,1fr) 3.4em;gap:10px;align-items:center;margin:7px 0;font-size:15px}
+.track{background:#e2d6ba;height:20px;position:relative}
+.bar{height:100%;background:#7d7596}
+.bar.up{background:#c2402a}.bar.down{background:#2a8f6f}.bar.base{background:#2a2438}
+.track .mark{position:absolute;top:-4px;bottom:-4px;width:2px;background:#2a2438}
+.row .v{font-variant-numeric:tabular-nums;text-align:right;font-weight:700}
+.key{display:flex;flex-wrap:wrap;gap:6px 16px;font-size:13px;margin-top:10px;color:#4a4360}
+.key i{display:inline-block;width:12px;height:12px;margin-right:6px;vertical-align:-1px}
+.steps{display:grid;gap:clamp(22px,3vw,36px)}
+.step{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:clamp(16px,3vw,32px);align-items:start}
+.step.flip{grid-template-columns:minmax(0,1fr) minmax(0,1.15fr)}
+.step.flip figure{order:2}
+@media(max-width:860px){.step,.step.flip{grid-template-columns:minmax(0,1fr)}.step.flip figure{order:0}}
+figure{margin:0}
+figure img{width:100%;height:auto;display:block;border:2px solid #000;box-shadow:5px 5px 0 #000}
+figcaption{font-size:14px;color:var(--muted);margin-top:8px}
+.phone{max-width:300px}
+.tag{display:inline-block;font-size:13px;font-weight:700;padding:2px 8px;margin-right:6px;border:1px solid currentColor}
+.t-keep{color:var(--teal)}.t-fix{color:var(--gold)}.t-cut{color:var(--red)}
+.facts{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:12px;margin:18px 0}
+.fact{background:var(--panel);border:1px solid var(--line);padding:14px}
+.fact b{display:block;font-family:Fraunces,Georgia,serif;font-size:34px;line-height:1;color:var(--gold)}
+.fact span{font-size:14px;color:var(--muted)}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:15px}
+th,td{padding:10px 10px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}
+th{font-size:14px;color:var(--muted);font-weight:700}
+td:nth-child(3){font-variant-numeric:tabular-nums;white-space:nowrap}
+ol.plan{padding-left:1.3em;max-width:80ch}
+ol.plan li{margin:0 0 14px}
+ol.plan b{color:var(--gold)}
+ul{max-width:72ch}
+@media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start;white-space:normal!important}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal;color:var(--muted)}.stack td:empty{display:none}.row{grid-template-columns:minmax(0,8.5em) minmax(0,1fr) 3em;font-size:14px}}
+</style>
+<script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+</head>
+<body>
+
+<nav class="scroll" aria-label="Sections">
+  <a href="#summary">Summary</a>
+  <a href="#playthrough">Playthrough</a>
+  <a href="#systems">Systems audit</a>
+  <a href="#plan">What to do</a>
+  <a href="#method">Method</a>
+</nav>
+
+<section class="band" id="summary">
+  <div class="wrap hero">
+    <div>
+      <p class="small">Debt to the Moon v0.19.1 · fresh-eyes playthrough and systems audit · 16 December 2026</p>
+      <h1>The core is good. It lacks tension early and focus throughout.</h1>
+      <p class="lede">I played a first run on a brand-new profile through the real interface, at desktop and phone sizes. I also measured every major system by removing it and replaying 300 to 400 bot runs. The Loom, the Tally and the art hold up well. What's missing is shape.</p>
+      <ul class="verdicts">
+        <li><b>The first three Nights have no tension.</b> Five of the six rounds on Nights 1 and 2 were paid by the first Tally. The bot almost never loses before Night 4, then hits a wall at Nights 5 to 8.</li>
+        <li><b>Everything arrives at once.</b> The first screen has 12 concepts to read before the first tile. The first market has six shelves. Glim offers a bet on Night 2.</li>
+        <li><b>Several systems do nothing measurable, and two make runs worse.</b> Glim, Constellations and pattern levels move the bot's win rate by less than the noise. Buying Spirit Tiles and Charters at their current prices loses runs.</li>
+      </ul>
+    </div>
+    <div class="chart" role="img" aria-label="Bot win rate at Debt 1 when each system is removed. Baseline 31%. Without Spirit Tiles in the market 56%, without Charters 40%, without pattern levels 34%, with Glim's wagers 31%, without Constellations 29%, without trinkets 28%, without Burns 27%, without Fortunes 26%, without booster packs 19%.">
+      <h3>Bot win rate with one system taken out</h3>
+      <p class="small" style="color:#4a4360;margin:0 0 8px">Debt 1, Plain Satchel. The line marks the baseline of 31%. Differences under about 5 points are noise.</p>
+      <div id="bars"></div>
+      <div class="key"><span><i style="background:#c2402a"></i>wins more without it: the system hurts</span><span><i style="background:#2a8f6f"></i>wins less without it: the system carries runs</span><span><i style="background:#7d7596"></i>within noise</span></div>
+    </div>
+  </div>
+</section>
+
+<section class="band alt" id="playthrough">
+  <div class="wrap">
+    <h2>The playthrough: a new player's first run</h2>
+    <p>The script played on a fresh profile, clicking through the real interface. It skipped Training, as most new players will. It placed tiles where the game's own projection scored best, bought what it could afford, and passed on Glim's bets. It hurried Tallies after the first. The run lasted about 14 minutes of automated play and ended on Night 6 Dusk. A person reading the screens would take much longer. The page threw no errors.</p>
+    <div class="facts">
+      <div class="fact"><b>5 of 6</b><span>rounds on Nights 1–2 paid by the first Tally</span></div>
+      <div class="fact"><b>8 of 9</b><span>rounds on Nights 1–3 paid with Tallies to spare</span></div>
+      <div class="fact"><b>$0–16</b><span>the purse all run: never enough to earn interest</span></div>
+      <div class="fact"><b>Night 6</b><span>Dusk: the build made about 8,800 per Tally against a 37,800 debt</span></div>
+    </div>
+
+    <div class="steps">
+      <div class="step">
+        <figure><img src="menu.webp" alt="Main menu on first launch with eight entries: New Run, Daily Moon, Endless Week, Challenges (locked), Training, Collection, Records, Rules" width="1280" height="800" loading="lazy"><figcaption>First launch, after the welcome sheet.</figcaption></figure>
+        <div>
+          <h3>Menu and welcome: clean, with one odd line</h3>
+          <p>The welcome sheet is well judged: Training is offered and easy to skip. The menu reads well, but a player with no runs sees Daily Moon and Endless Week next to New Run, which spreads attention before they know the game.</p>
+          <p>The Moon's greeting on first launch was "Averages are cruel. Here is yours." With no runs played there is no average yet. First-launch lines should come from a pool that assumes nothing.</p>
+        </div>
+      </div>
+
+      <div class="step flip">
+        <figure><img src="first-deal.webp" alt="The first play screen: an empty 3 by 3 Loom, a hand of five Knots, and side panels with the Collector, a Skip Tag button, the debt scale, Chips and Mult, Tallies, Burns, Purse, Tithe, Fortunes, Patterns, Bag and Tonight" width="1280" height="800" loading="lazy"><figcaption>Night 1, Dusk, before the first tile.</figcaption></figure>
+        <div>
+          <h3>The first deal asks for 12 concepts before one tile</h3>
+          <p>Before placing anything, the screen shows the Loom, the hand, a Collector (named on round one, with a rule), a Skip Dusk for a Coupon Tag button, the debt scale, Chips × Mult, Tallies, Burns, Purse, Tithe, Fortune slots, Patterns, Bag, and the Tonight card with three debts. That's about 125 words.</p>
+          <p>Tonight's Collector was the Thief, whose rule disables a trinket each Tally. On Night 1 the player owns no trinkets, so the first boss rule they read does nothing. In another attempt the Tonight card listed the Tax Man's debt (1,150) below Midnight's (2,500), which makes the boss look like the easy round.</p>
+          <p>The Loom itself is excellent: the line arrows and tags make it clear what scores.</p>
+        </div>
+      </div>
+
+      <div class="step">
+        <figure><img src="first-market.webp" alt="The first Night Market: shelves for trinkets, Spirit Tiles, tiles, Constellations, a Charter and two booster packs, with Wilbur's chatter, a tip and an achievement toast" width="1280" height="800" loading="lazy"><figcaption>The first Night Market, with $9 in the purse.</figcaption></figure>
+        <div>
+          <h3>The first market is beautiful and too full</h3>
+          <p>The art is the game's strongest asset: the packs, trinkets and Wilbur all look like a shipped game. But the first visit opens six kinds of goods (trinkets, Spirit Tiles, tiles, Constellations, a Charter, booster packs) plus Reroll, Erase, Bag, two Fortune slots, Wilbur's line, an achievement toast and a tip about merging Spirits and earning interest. That's 160 to 180 words, with $9 to spend.</p>
+          <p>Balatro's first shop has two cards, a voucher and two packs. This one asks the player to understand everything before they can tell what matters.</p>
+        </div>
+      </div>
+
+      <div class="step flip">
+        <figure><img src="glim-night2.webp" alt="Glim's Trade Up wager on Night 2: trade a Shard Lamp for a Rubbing Paper if Midnight is cleared with the first Tally, with the hand face down" width="1280" height="800" loading="lazy"><figcaption>Night 2, Midnight: Glim's Trade Up, with the hand face down.</figcaption></figure>
+        <div>
+          <h3>Glim arrives on Night 2 with 210 words</h3>
+          <p>The bookie offered Trade Up before the deal: stake a trinket the player had owned for one round, for another they had never seen, on a condition about the first Tally. Spirit's Due followed on Night 3 and another wager on Night 4. Each is a full sheet to read while the hand waits face down.</p>
+          <p>The writing and portrait are charming. The decision is not: the bot wins at the same rate whether it takes every wager, passes every wager, or never meets Glim.</p>
+        </div>
+      </div>
+
+      <div class="step">
+        <figure><img src="collector-paid.webp" alt="The Collector's payout: a SENT HOME stamp over the Gatekeeper, a parting line, and a market receipt with the debt paid, earnings and purse" width="1280" height="800" loading="lazy"><figcaption>Night 2, the Collector sent home.</figcaption></figure>
+        <div>
+          <h3>The payoff moments land: keep them</h3>
+          <p>The stamped receipt, the Collector's parting line and the ledger of dots are the best feedback in the game. The Tally's pacing, with tiles hopping, plates colliding and digits rolling, also works, and the speed-up on click is right.</p>
+          <p>The weak spot is what leads into these moments. With Nights 1 to 3 paid in one Tally, the payout arrives before any suspense has built. Here the Gatekeeper asked for 3,600 when Midnight had asked for 6,300.</p>
+        </div>
+      </div>
+
+      <div class="step flip">
+        <figure><img src="night6-wall.webp" alt="Night 6 Dusk: the scale shows 26,350 plus 6,700 of 37,800 on the last Tally, with five trinkets and three level 1 Spirit Tiles" width="1280" height="800" loading="lazy"><figcaption>Night 6, Dusk, last Tally: 26,350 + 6,700 of 37,800.</figcaption></figure>
+        <div>
+          <h3>Then the wall</h3>
+          <p>Night 5 was paid with nothing to spare. On Night 6 Dusk the same build made about 8,800 a Tally against a debt of 37,800, and the run ended. The player held five trinkets and three Spirit Tiles, all still at level 1, and had never had more than $16.</p>
+          <p>The balance report shows the same curve at scale: of 351 Debt 1 losses, 7 happen before Night 4 and 209 on Nights 7 and 8. Early rounds teach nothing about risk, and late rounds punish a build the player had no reason to think was weak.</p>
+        </div>
+      </div>
+
+      <div class="step">
+        <figure><img src="run-end.webp" alt="The run-end screen: The Moon Collects, a statement of account stamped UNPAID, and a What went wrong panel" width="1280" height="800" loading="lazy"><figcaption>The run-end screen (captured on a forced loss).</figcaption></figure>
+        <div>
+          <h3>The end screen reports; it doesn't teach</h3>
+          <p>The statement of account looks great. But "What went wrong" restates the shortfall ("You paid X of Y, short by Z") rather than giving a reason to try again. One concrete pointer, such as "your Pairs were still level 1" or "you spent $20 on Spirits that scored 3 times", would turn a loss into a plan for the next run.</p>
+          <p>This is the moment that decides whether someone starts run two.</p>
+        </div>
+      </div>
+
+      <div class="step flip">
+        <figure class="phone"><img src="phone-play.webp" alt="The play screen on a 390 by 844 phone: status panel, Loom and hand in one column" width="390" height="844" loading="lazy"><figcaption>Phone, upright, Night 1.</figcaption></figure>
+        <div>
+          <h3>On a phone it plays well</h3>
+          <p>At 390 × 844 the play screen fits, and the hand, Burn and Tally are in thumb reach. Patterns, Bag and Tonight sit below the fold, so a phone player never sees the coming debts unless they scroll. The market becomes a long scroll, and a card's description sheet covers the shelf below it.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="band" id="systems">
+  <div class="wrap">
+    <h2>Systems audit: what each system adds against what it costs to read</h2>
+    <p>"Effect" is the bot's Debt 1 win rate with the system removed, from a baseline of 31%, over 300 runs (400 for Burns and Glim). With 300 runs a difference under about 5 points is noise. Reading cost is how much text and how many new rules the system puts in front of a first-run player.</p>
+    <div class="scroll">
+      <table class="stack">
+        <thead><tr><th>System</th><th>First met</th><th>Effect when removed</th><th>Reading cost</th><th>Verdict</th></tr></thead>
+        <tbody id="sys"></tbody>
+      </table>
+    </div>
+    <p class="small" style="margin-top:14px">Not measured: Seals, Editions, Enhancements, Evolutions, Skip Tags (the bot never skips) and the Pawned, Borrowed and Bound deals (from Debt 3). Their verdicts rest on the playthrough and the content count alone.</p>
+  </div>
+</section>
+
+<section class="band alt" id="plan">
+  <div class="wrap">
+    <h2>What to do, in order</h2>
+    <ol class="plan">
+      <li><b>Reshape the difficulty curve.</b> Raise the Night 1 to 3 debts until the first Tally pays a round about half the time. Soften Nights 6 to 8 so the overall win rate stays where it is. Tension should start in the first ten minutes, not the fortieth. Rerun <code>npm run balance</code> and check where runs end, not just the win rate.</li>
+      <li><b>Stage the systems across the first run.</b> On Night 1, offer trinkets, tiles and one pack. Add Spirit Tiles on Night 2 and the Charter Office from Night 3. Show Skip Tags only after the first run. Let Glim appear only after the first win, or from Night 4. The full game can stay, but it arrives in layers.</li>
+      <li><b>Fix the two shopping traps.</b> Spirit Tiles and Charters, as priced, cost the bot more than they return. A new player buys them because they look important. Check the bot's Spirit play first. If it holds up, lower their prices or raise their level-1 power until buying one is at least neutral.</li>
+      <li><b>Fold or cut what moves nothing.</b> Glim's five wagers, the Toss and nine kit items change no outcomes. Keep him as one occasional event with one clear bet, or make him opt-in. Constellations and pattern levels are also within noise, so fold them into Star packs. Merge Seals into Editions or Enhancements: 15 tile modifiers is more than the Loom needs.</li>
+      <li><b>Teach on the end screen.</b> Replace the restated shortfall with one specific cause and one suggestion drawn from the run's own log.</li>
+      <li><b>Turn the chatter down.</b> About 900 lines across Wilbur, the Moon, Glim and the Collectors give the game its voice. Cap it at one line per market visit and per Collector, so the lines stay a treat.</li>
+      <li><b>Add music.</b> One track loops for the whole run. Add separate cues for the market, Collector rounds and the finale, even as variations of Smoky Shuffle.</li>
+      <li><b>Then put it in front of strangers.</b> Run 5 to 8 blind playtests on the staged build and watch where they hesitate. The bot can't tell you what's confusing; people can.</li>
+    </ol>
+  </div>
+</section>
+
+<section class="band" id="method">
+  <div class="wrap">
+    <h2>Method and caveats</h2>
+    <ul>
+      <li><b>Playthrough:</b> build at commit 653f050 (v0.19.1), served locally with outside network blocked, so no playtest or leaderboard data was sent. The script used Playwright on a fresh profile at 1280 × 800, plus Nights 1 to 3 at 390 × 844 with touch. Moves came from the game's own score projection; it bought the first affordable ware and passed on every wager. This is one seed and one play style.</li>
+      <li><b>Systems probe:</b> <code>scripts/systems-probe.ts</code> (committed with this report) runs the balance bot from <code>scripts/bot.ts</code> on the Plain Satchel at Debt 1. Glim, Burns, pattern levels and trinkets were removed using the Closed Book, Ashless, Paper Moon and Spirits Only rules, so those challenges' other rules are part of each difference. Charters, packs, Constellations, Spirit Tiles and Fortunes were removed from the market as the bot walked in.</li>
+      <li><b>The bot is a competent beginner, not a person.</b> The Spirit Tile result in particular may reflect how the bot plays Spirits (it holds "while held" Spirits in hand), and the money it saves goes mostly into Fortune packs, the strongest buy it knows. Treat the numbers as flags to investigate, not verdicts.</li>
+      <li><b>Checked and dropped:</b> a tile tooltip that seemed to stay over the Loom during a Tally came from the test script's forced clicks and did not happen with normal clicks.</li>
+    </ul>
+  </div>
+</section>
+
+<script>
+{
+  const base = 31.3;
+  const bars = [
+    ['No Spirit Tiles in market', 56.0],
+    ['No Charters', 40.3],
+    ['No pattern levels', 34.3],
+    ['Glim on, every wager taken', 30.8],
+    ['Baseline', base],
+    ['No Constellations', 28.7],
+    ['No trinkets', 27.7],
+    ['No Burns', 27.0],
+    ['No Fortunes', 26.3],
+    ['No booster packs', 19.0],
+  ];
+  const max = 60;
+  document.getElementById('bars').innerHTML = bars.map(([n, v]) => {
+    const d = v - base, cls = n === 'Baseline' ? 'base' : Math.abs(d) < 5 ? '' : d > 0 ? 'up' : 'down';
+    return `<div class="row"><span>${n}</span><span class="track"><span class="bar ${cls}" style="display:block;width:${(v / max * 100).toFixed(1)}%"></span><span class="mark" style="left:${(base / max * 100).toFixed(1)}%"></span></span><span class="v">${v.toFixed(0)}%</span></div>`;
+  }).join('');
+
+  const K = { keep: ['t-keep', 'Keep'], fix: ['t-fix', 'Rework'], stage: ['t-fix', 'Stage later'], fold: ['t-cut', 'Fold'], cut: ['t-cut', 'Cut back'] };
+  const sys = [
+    ['Loom, 8 lines and patterns', 'First tile', 'The core', 'Low: the Loom shows it', 'keep', 'The best thing in the game. Every change should protect how readable it is.'],
+    ['Booster packs (mostly Fortune packs)', 'First market', '31% → 19%', 'Medium', 'keep', 'The strongest lever in the game. Make packs the centre of the early market.'],
+    ['Fortunes (about 25 kinds)', 'First market', '31% → 26%', 'High: about 25 effects', 'keep', 'They matter. Trim to the 12 to 15 that create distinct choices.'],
+    ['Burns', 'First deal', '31% → 27%', 'Low', 'keep', 'Cheap to learn and gives agency over a bad hand.'],
+    ['Trinkets (about 75)', 'First market', '31% → 28%', 'Medium', 'fix', 'Too weak to define a build. Fewer, louder trinkets would give runs an identity.'],
+    ['Spirit Tiles (over 80)', 'First market', '31% → 56%', 'High: levels, merges, triggers', 'fix', 'A trap as priced: the bot wins far more without buying them. Check the bot, then reprice or buff level 1.'],
+    ['Charters (26)', 'First market, $10', '31% → 40%', 'Medium', 'fix', '$10 is too much of a beginner\'s purse. Offer from Night 3, or lower the price.'],
+    ['Constellations and pattern levels', 'First market', '31% → 29% / 34%', 'Medium', 'fold', 'No measurable effect. Fold into Star packs.'],
+    ["Glim: 5 wagers, the Toss, 9 kit items", 'Night 1–2', '31% → 30–31%', 'Very high: about 200 words a visit', 'cut', 'Lots of reading for no measurable effect. Make him one rare event with one bet, or opt-in after a first win.'],
+    ['Skip Tags (10)', 'Round one', 'Not measured', 'Medium', 'stage', 'A button on the first screen that a new player can\'t judge. Show after the first run.'],
+    ['Collectors (25 + 3 finales)', 'Round one', 'Not measured', 'Medium: one rule each', 'keep', 'Strong variety. Make Night 1\'s Collector gentle and order the Tonight card so the boss reads as the climax.'],
+    ['Tile modifiers: 7 Enhancements, 4 Editions, 4 Seals', 'Packs and Fortunes', 'Not measured', 'High: 15 modifiers', 'fold', 'v0.19 spent a release just telling them apart. Merge Seals into the other two.'],
+    ['Evolutions (6)', 'Night 3+', 'Not measured', 'Low until it happens', 'keep', 'A good secret. Keep it hidden until it fires.'],
+    ['Character dialogue (about 900 lines)', 'Every screen', 'Not measured', 'Medium: a line on every screen', 'fix', 'The voice is a selling point. Ration it so it stays one.'],
+  ];
+  document.getElementById('sys').innerHTML = sys.map(([n, f, e, r, k, note]) =>
+    `<tr><td><b>${n}</b></td><td>${f}</td><td>${e}</td><td>${r}</td><td><span class="tag ${K[k][0]}">${K[k][1]}</span>${note}</td></tr>`).join('');
+}
+</script>
+</body>
+</html>

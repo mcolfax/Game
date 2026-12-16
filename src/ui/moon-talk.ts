@@ -14,6 +14,7 @@
 import { MOON_LINES_MORE } from './moon-lines-more';
 import { sfx } from './audio';
 import { createBagStore } from './shuffle-bags';
+import { okFor, splitTags, type GateCtx, type GateTag } from './dialogue-gates';
 
 export type TalkKey =
   | 'continue' | 'new' | 'daily' | 'weekly' | 'challengesLocked' | 'challengesOpen'
@@ -23,10 +24,37 @@ export type TalkKey =
   // The Moon's words when the debt is paid in full (see winQuip).
   | 'winBase' | 'winHard' | 'winDaily' | 'winHerself' | 'winEclipse' | 'winBlood'
   // Menu chatter once the Reckoning has been won and the ledger closed.
-  | 'paid';
+  | 'paid'
+  // For someone who has never finished a run: the menu's welcome (see menuKey), and the parting words on a first loss.
+  | 'firstLaunch' | 'firstLoss';
 
 /** {n} is the night; on the fail screen {boss} is the Collector's name and {short} how far short the run fell. */
 const BASE_MOON_LINES: Record<TalkKey, string[]> = {
+  // Nothing here may assume a run, a win, a record, a Satchel or a past visit: the player has done nothing yet.
+  firstLaunch: [
+    'Ah. A new face. Sit. You owe me money, though we have not been formally introduced.',
+    'Welcome to my night market. Everything in it is lovely, and nearly all of it is on credit.',
+    'You have borrowed a great deal from me. Do not worry about when. I wrote it down.',
+    'Eight nights, a tithe each, and a Collector waiting at the end of every one. That is the whole arrangement. I find it charming.',
+    'Weave three tiles into a line and it scores. Score enough and I am paid. Fall short and I am paid anyway, only less happily.',
+    'I am the Moon. I lend, you owe, and between us there is a very polite sort of arithmetic.',
+    'Press New Run when you are ready. Or take the lessons, if you would like to be harder to ruin. They are free. Everything else is not.',
+    'Do not mind the ledger yet. It is blank. We will fill it together, mostly with you.',
+    'A new debtor! I shall try to be gentle. I have never once managed it, but I shall try.',
+    'Take your time. The market never closes, and neither does my account of you.',
+    'Your debt is eight nights long. Pay it, and I shall find some other reason to talk to you.',
+    'Nothing here has happened yet. Do enjoy that. It will not last.',
+  ],
+  firstLoss: [
+    'Your first fall. They are the dearest in lessons and the cheapest in coin.',
+    'Do not look so stricken. Everyone loses the first time. Many lose the second time too. I am very fond of those.',
+    'The Collector sends regards and an invoice, as is customary. Next time you will know what they want.',
+    'That was a first attempt. I have framed worse. Not many, but some.',
+    'You still owe me, naturally. But you owe me a little more cleverly now.',
+    'Try the lessons if you would like to lose more slowly. I charge nothing for them. It is a fault of mine.',
+    'Debt does not forget a first meeting. Come back. The tiles will be shuffled again.',
+    'A first loss is a very good teacher. A terrible one, but a good one.',
+  ],
   paid: [
     'Your ledger is closed. I keep looking for something to add to it.',
     'Nothing owed. It is the strangest thing. I do not know where to put my hands.',
@@ -40,17 +68,17 @@ const BASE_MOON_LINES: Record<TalkKey, string[]> = {
     'Debtor, customer, friend. I have not decided. The ledger is blank.',
   ],
   continue: [
-    'Night {n} already? I remember every coin you still owe.',
+    '[[!reckoning]] Night {n} already? I remember every coin you still owe.',
     'Welcome back. I kept your seat warm and your balance warmer.',
-    "Dusk again. The tithe has been waiting patiently. I haven't.",
+    "[[dusk,!reckoning]] Dusk again. The tithe has been waiting patiently. I haven't.",
     'You left mid-debt. Rude, but bold.',
     'Pick up where you left off. I never put anything down.',
     'Your Loom is exactly as you abandoned it.',
     'Ah, my favorite customer. By balance, anyway.',
-    'Night {n} of eight. Do try to keep up.',
+    '[[!reckoning]] Night {n} of eight. Do try to keep up.',
     "Back so soon? The debt didn't shrink while you were away.",
     'I saved your place. I save everything of yours, actually.',
-    "Night {n}. The Collector hasn't forgotten your face.",
+    "[[!reckoning]] Night {n}. The Collector hasn't forgotten your face.",
     'Ah, the return of the borrower. Sit down.',
     'Your satchel is where you left it. Lighter, I suspect.',
     'Pick it back up. The tiles are getting cold.',
@@ -66,14 +94,14 @@ const BASE_MOON_LINES: Record<TalkKey, string[]> = {
     'I love a clean ledger. So much room to fill.',
     'Sign here. And here. Mostly here.',
     'Eight nights to pay me back. No pressure.',
-    'Back for more? Wonderful.',
+    '[[runs1]] Back for more? Wonderful.',
     'A blank Loom. Try not to fill it with regret.',
-    'Another run, another chance to disappoint me creatively.',
+    '[[runs1]] Another run, another chance to disappoint me creatively.',
     "Choose wisely. Or quickly. I'm charging by the minute.",
-    'New satchel, same old interest rates.',
-    'Begin again. The market never closes.',
+    '[[runs1]] New satchel, same old interest rates.',
+    '[[runs1]] Begin again. The market never closes.',
     'Every legend starts in debt. Yours certainly does.',
-    'Ready to owe me something new?',
+    '[[runs1]] Ready to owe me something new?',
     "I'll deal the tiles. You deal with the consequences.",
     "Start the night. I'll warm up the ledger.",
   ],
@@ -89,7 +117,7 @@ const BASE_MOON_LINES: Record<TalkKey, string[]> = {
     'Everyone gets the same bad deal today. How fair of me.',
     "One seed, one day, every gambler in the market. Don't embarrass yourself.",
     'Same tiles for everyone. Excuses are harder to find.',
-    "Today's offer expires at midnight. So does my patience.",
+    "Today's offer expires with the day. So does my patience.",
     "Compare yourself to strangers. It's a healthy habit.",
     'A new daily moon. Same old you.',
     "Everyone shares today's luck. Some just use it better.",
@@ -154,38 +182,38 @@ const BASE_MOON_LINES: Record<TalkKey, string[]> = {
     'Learn the lines, and the Loom will learn to fear you.',
   ],
   collection: [
-    'Pretty things you have earned. Mostly mine, really.',
+    '[[runs1]] Pretty things you have earned. Mostly mine, really.',
     'So much left to unlock. So much left to owe.',
-    'A fine collection. Imagine if it were full.',
+    '[[runs1]] A fine collection. Imagine if it were full.',
     "Admire it. Touch nothing I haven't priced.",
-    'Everything I let you keep is technically on loan.',
+    '[[runs1]] Everything I let you keep is technically on loan.',
     "Unlocks are just promises I haven't broken yet.",
     'Window shopping? Free of charge. Unusual for this market.',
-    "Everything you've found, arranged for my admiration.",
+    "[[runs1]] Everything you've found, arranged for my admiration.",
     'So many shiny things. So few of them paid for.',
     'Locked things are just secrets with a price.',
     "Browse freely. I'll note what you covet.",
-    "Look how little you've unlocked. Truly moving.",
-    'A museum of your near-misses.',
+    "[[runs1]] Look how little you've unlocked. Truly moving.",
+    '[[runs1]] A museum of your near-misses.',
     'Each unlock is a story. Most end badly.',
   ],
   records: [
-    'Ah, the history of your losses. Painful.',
+    '[[losses1]] Ah, the history of your losses. Painful.',
     "Numbers don't lie. I do, but numbers don't.",
-    'Your record is... character-building.',
-    "Every run you've lost is a story I enjoyed.",
+    '[[runs1]] Your record is... character-building.',
+    "[[losses1]] Every run you've lost is a story I enjoyed.",
     'Even the Moon keeps score.',
     'Statistics: the polite word for regrets.',
     'Wins are in here too, somewhere. Allegedly.',
     "Let's see how much you owe me so far.",
-    "Every night you survived, written down. Every night you didn't, too.",
+    "[[runs1]] Every night you survived, written down. Every night you didn't, too.",
     'The ledger remembers. So do I.',
-    'Your best run is in here. Somewhere. Beneath the rest.',
-    'Look at those numbers. Admire them. Weep a little.',
+    '[[runs1]] Your best run is in here. Somewhere. Beneath the rest.',
+    '[[runs1]] Look at those numbers. Admire them. Weep a little.',
     'History is just debt that has already happened.',
     'Check the daily boards. See who beat you.',
-    'A long record of brave decisions. Some even worked.',
-    'Averages are cruel. Here is yours.',
+    '[[runs3]] A long record of brave decisions. Some even worked.',
+    '[[runs1]] Averages are cruel. Here is yours.',
   ],
   rules: [
     'Three tiles a line. Even you can manage that.',
@@ -198,7 +226,7 @@ const BASE_MOON_LINES: Record<TalkKey, string[]> = {
     'The rules are generous. I am only slightly generous.',
     'Place tiles. Make lines. Pay the tithe. Repeat until broken.',
     'Rules: I win, mostly. Do read the footnotes.',
-    'A quick refresher, for the forgetful.',
+    '[[runs1]] A quick refresher, for the forgetful.',
     'Know your patterns. Echo, Chain, Triad. Know them well.',
     'The Loom has nine cells and no sympathy.',
     "It's simple. You score, I collect. Marvelous.",
@@ -206,12 +234,12 @@ const BASE_MOON_LINES: Record<TalkKey, string[]> = {
     'Every rule here exists to help you. Mostly.',
   ],
   failCollector: [
-    'So close. Do remember that closeness pays nothing.',
+    '[[near]] So close. Do remember that closeness pays nothing.',
     '{boss} sends regards. And an invoice.',
-    "You were {short} short. I'd call that a rounding error if I were kind.",
+    "[[near]] You were {short} short. I'd call that a rounding error if I were kind.",
     "The Collector doesn't do charity. Neither do I.",
     "I'll keep your satchel warm. For a fee.",
-    'Night {n}. Brave. Brief, but brave.',
+    '[[early]] Night {n}. Brave. Brief, but brave.',
     '{boss} left happy. I\'m told that\'s rare.',
     'You should see your face. I have, and I treasure it.',
     'A Collector always gets paid. Sometimes in lessons.',
@@ -219,19 +247,19 @@ const BASE_MOON_LINES: Record<TalkKey, string[]> = {
     'Another Collector sent home satisfied. Thank you for your service.',
     "Don't look so glum. The ledger looks delightful.",
     "Hand them the tiles, they'll hand you a lesson.",
-    'You wove well. Just not well enough. Such is commerce.',
+    '[[near]] You wove well. Just not well enough. Such is commerce.',
     'There is always the next night. For someone else, today.',
     "It's only debt. Eternal, compounding debt.",
   ],
   failHour: [
-    'Short again. The ledger is nothing if not consistent.',
+    '[[losses2]] Short again. The ledger is nothing if not consistent.',
     "You were {short} short. I'll round up. In my favor.",
     'The hour ended. You, regrettably, did not finish.',
-    'Night {n}, and already out of road.',
+    '[[early]] Night {n}, and already out of road.',
     'The clock is the only creditor that never negotiates. Except me.',
-    "Close doesn't count. I checked.",
+    "[[near]] Close doesn't count. I checked.",
     "I'd say 'better luck next time', but luck is mine to allot.",
-    "Every hour has a price. This one was a little out of your range.",
+    "[[far]] Every hour has a price. This one was a little out of your range.",
     "You'll have wanted a few more lines about now.",
     'A lovely attempt, charmingly insufficient.',
     'Debt is patient. You, evidently, are not.',
@@ -243,14 +271,14 @@ const BASE_MOON_LINES: Record<TalkKey, string[]> = {
   ],
   failTithe: [
     'My tithe grows. Your gold, less so.',
-    'You spent it all? Bold. Wrong, but bold.',
+    '[[bust]] You spent it all? Bold. Wrong, but bold.',
     'Keep some gold back next time. Hope is not currency.',
     '{short} short of my tithe. How very you.',
     'The Night Market was lovely, wasn\'t it? Shame about the bill.',
     'Interest has no sense of humor. Neither do I, tonight.',
     'Saving is a skill. You have other skills.',
     'I did warn you. In small print.',
-    'A purse emptied on trinkets is a purse emptied.',
+    '[[bust]] A purse emptied on trinkets is a purse emptied.',
     "You can't tithe in good intentions. I tried.",
     'I do admire a spender. Specifically, yours.',
     'The tithe is not a suggestion. It is a tithe.',
@@ -299,7 +327,7 @@ const BASE_MOON_LINES: Record<TalkKey, string[]> = {
     'Eight nights, and not a coin owed. Insufferable.',
     'You may keep the dawn. It suits you.',
     'I have held a great many debts. None so cheerfully lost.',
-    'The ledger is closed. I may need a moment.',
+    'The books balance. I may need a moment.',
     'Dawn, debt-free. I shall pretend I am not impressed.',
     'Take your tiles and go. Do come back. I mean that.',
     'Not one thread out of place. Rude, really.',
@@ -325,8 +353,8 @@ const BASE_MOON_LINES: Record<TalkKey, string[]> = {
   ],
   winDaily: [
     'Today\'s moon, paid in full. Tomorrow I bring another.',
-    'Paid before the day is out. You are efficient.',
-    'The Daily Moon, settled. Come back at midnight.',
+    "Today's moon, paid before you could be talked out of it. You are efficient.",
+    'The Daily Moon, settled. Come back when the next one rises.',
     'Same seed as everyone, and you still beat it.',
     'Today belongs to you. Enjoy it. It expires.',
     'A tidy day\'s work. Your name looks well on the ledger.',
@@ -359,9 +387,14 @@ const BASE_MOON_LINES: Record<TalkKey, string[]> = {
   ],
 };
 
-export const MOON_LINES: Record<TalkKey, string[]> = Object.fromEntries(
-  (Object.keys(BASE_MOON_LINES) as TalkKey[]).map((k) => [k, [...BASE_MOON_LINES[k], ...(MOON_LINES_MORE[k] ?? [])]]),
-) as Record<TalkKey, string[]>;
+// Lines may carry gate tags (`[[runs1]] text`, see dialogue-gates.ts); the pools below are the clean text, and
+// MOON_GATES[key][i] holds the tags of line i.
+const SPLIT = Object.fromEntries(
+  (Object.keys(BASE_MOON_LINES) as TalkKey[]).map((k) => [k, splitTags([...BASE_MOON_LINES[k], ...(MOON_LINES_MORE[k] ?? [])])]),
+) as Record<TalkKey, ReturnType<typeof splitTags>>;
+
+export const MOON_LINES: Record<TalkKey, string[]> = Object.fromEntries(Object.entries(SPLIT).map(([k, v]) => [k, v.lines])) as Record<TalkKey, string[]>;
+export const MOON_GATES: Record<TalkKey, GateTag[][]> = Object.fromEntries(Object.entries(SPLIT).map(([k, v]) => [k, v.gates])) as Record<TalkKey, GateTag[][]>;
 
 // ---------- the shuffle bag ----------
 
@@ -376,9 +409,31 @@ let reckoningPaid = false;
 export const setReckoningPaid = (v: boolean): void => { reckoningPaid = v; };
 const PAID_KEYS = new Set<TalkKey>(['continue', 'new', 'daily', 'weekly', 'records', 'collection', 'rules']);
 
-export function pickLine(key: TalkKey, ctx: { night?: number; boss?: string; short?: string; debt?: number } = {}, rnd: () => number = Math.random): string {
+/** Set by the menu: what the Moon may know of the player (profile, and the saved run if there is one). Strict until set. */
+let menuGate: GateCtx = {};
+export const setMenuGate = (c: GateCtx): void => { menuGate = c; };
+/** The first line of this launch is the welcome, for a player who has never finished a run. */
+let welcomed = false;
+/** Test hook: the next menu line is this launch's first again. */
+export const _forgetWelcome = (): void => { welcomed = false; };
+/** Items with nothing to show yet when no run has been played: they get the welcome pool instead of their own. */
+const WELCOME_KEYS = new Set<TalkKey>(['new', 'records', 'collection']);
+
+/**
+ * Which pool a menu item's line comes from. A player with no finished run and no run in progress is a first-timer:
+ * the first line of the launch, and every line about the items that would otherwise talk about a history, come from
+ * `firstLaunch`, which assumes nothing. Once the Reckoning is won her chatter sometimes turns grudging (`paid`).
+ */
+export function menuKey(key: TalkKey, g: GateCtx, first = false, rnd: () => number = Math.random): TalkKey {
+  const newcomer = (g.runs ?? 0) === 0 && g.night === undefined;
+  if (newcomer && (first || WELCOME_KEYS.has(key))) return 'firstLaunch';
+  return reckoningPaid && PAID_KEYS.has(key) && rnd() < 0.4 ? 'paid' : key;
+}
+
+export function pickLine(key: TalkKey, ctx: { night?: number; boss?: string; short?: string; debt?: number; gate?: GateCtx } = {}, rnd: () => number = Math.random): string {
   const pool = MOON_LINES[key];
-  const i = bagStore.deal(key, pool.length, rnd);
+  // Only the lines that fit the player's situation are dealt; a call with no `gate` is treated as a player who has done nothing yet.
+  const i = bagStore.deal(key, pool.length, rnd, okFor(MOON_GATES[key], ctx.gate));
   return pool[i].replace('{n}', String(ctx.night ?? 1)).replace('{boss}', ctx.boss ?? 'The Collector').replace('{short}', ctx.short ?? '').replaceAll('{d}', String(ctx.debt ?? 0));
 }
 
@@ -445,9 +500,10 @@ function say(key: TalkKey): void {
   const b = liveBubble();
   if (!b) return;
   talk.key = key;
-  const spoken: TalkKey = reckoningPaid && PAID_KEYS.has(key) && Math.random() < 0.4 ? 'paid' : key;
-  talk.text = said.get(key) ?? pickLine(spoken, { night: Number(b.box.dataset.night) || 1 });
+  const spoken = menuKey(key, menuGate, !welcomed);
+  talk.text = said.get(key) ?? pickLine(spoken, { night: Number(b.box.dataset.night) || 1, gate: menuGate });
   said.set(key, talk.text);
+  welcomed = true;
   b.p.textContent = talk.text;
   talk.fs = fitText(b.p);
   talk.visible = true;
@@ -536,20 +592,23 @@ export function failCause(reason: string, hour: number): FailCause {
 }
 
 /** One quip for a lost run, picked once when the screen first shows (the caller keeps it, so it never changes). */
-export function failQuip(c: { reason: string; hour: number; night: number; boss: string; short: string }, rnd: () => number = Math.random): string {
+export function failQuip(c: { reason: string; hour: number; night: number; boss: string; short: string; gate?: GateCtx }, rnd: () => number = Math.random): string {
   const cause = failCause(c.reason, c.hour);
+  const gate: GateCtx = { ...c.gate, night: c.night, hour: c.hour };
+  // The very first run, lost: she says so (this run is already counted in `runs`).
+  if (gate.runs === 1 && !gate.wins) return pickLine('firstLoss', { night: c.night, boss: c.boss, short: c.short, gate }, rnd);
   const key: TalkKey = c.night <= 2 && rnd() < 0.4 ? 'failEarly' : c.night >= 7 && rnd() < 0.4 ? 'failLate'
     : cause === 'collector' ? 'failCollector' : cause === 'hour' ? 'failHour' : cause === 'tithe' ? 'failTithe' : 'failBag';
-  return pickLine(key, { night: c.night, boss: c.boss, short: c.short }, rnd);
+  return pickLine(key, { night: c.night, boss: c.boss, short: c.short, gate }, rnd);
 }
 
 // ---------- the Moon's words on a won run ----------
 
 /** One quip for a won run, picked once when the screen first shows (the caller keeps it). */
-export function winQuip(c: { debt: number; daily: boolean; bossId: string; night: number }, rnd: () => number = Math.random): string {
+export function winQuip(c: { debt: number; daily: boolean; bossId: string; night: number; gate?: GateCtx }, rnd: () => number = Math.random): string {
   const fin: TalkKey | null = c.bossId === 'moon_herself' ? 'winHerself' : c.bossId === 'eclipse' ? 'winEclipse' : c.bossId === 'blood_moon' ? 'winBlood' : null;
   const key: TalkKey = c.daily && rnd() < 0.35 ? 'winDaily'
     : (c.debt >= 8 && rnd() < 0.6) || (c.debt >= 3 && rnd() < 0.25) ? 'winHard'
     : fin && rnd() < 0.6 ? fin : 'winBase';
-  return pickLine(key, { night: c.night, debt: c.debt }, rnd);
+  return pickLine(key, { night: c.night, debt: c.debt, gate: { ...c.gate, night: c.night } }, rnd);
 }

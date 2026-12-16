@@ -1,5 +1,6 @@
 import { describe, it, expect, beforeEach } from 'vitest';
-import { MOON_LINES, pickLine, failCause, failQuip, winQuip, _forgetBagCache, type TalkKey } from '../src/ui/moon-talk';
+import { eligible, SEASONED } from '../src/ui/dialogue-gates';
+import { MOON_LINES, MOON_GATES, pickLine, failCause, failQuip, winQuip, _forgetBagCache, type TalkKey } from '../src/ui/moon-talk';
 
 const keys = Object.keys(MOON_LINES) as TalkKey[];
 
@@ -8,16 +9,17 @@ describe('Moon talk', () => {
 
   it('has plenty of lines per item and none duplicated', () => {
     for (const k of keys) {
-      expect(MOON_LINES[k].length, k).toBeGreaterThanOrEqual(/^(winHerself|winEclipse|winBlood)$/.test(k) ? 11 : /^(failEarly|failLate|winHard|winDaily|paid)$/.test(k) ? 14 : 20);
+      expect(MOON_LINES[k].length, k).toBeGreaterThanOrEqual(/^(winHerself|winEclipse|winBlood)$/.test(k) ? 11 : /^(firstLaunch|firstLoss)$/.test(k) ? 8 : /^(failEarly|failLate|winHard|winDaily|paid)$/.test(k) ? 14 : 20);
       expect(new Set(MOON_LINES[k]).size, k).toBe(MOON_LINES[k].length);
     }
   });
 
   it('plays every line once before any repeats', () => {
     for (const k of keys) {
-      const n = MOON_LINES[k].length;
+      // every line that fits the player's situation, once
+      const n = MOON_LINES[k].filter((_, i) => eligible(MOON_GATES[k][i], SEASONED)).length;
       const seen = new Set<string>();
-      for (let i = 0; i < n; i++) seen.add(pickLine(k, { night: 3 }));
+      for (let i = 0; i < n; i++) seen.add(pickLine(k, { night: 3, gate: SEASONED }));
       expect(seen.size, k).toBe(n);
     }
   });
@@ -26,7 +28,7 @@ describe('Moon talk', () => {
     for (const k of keys) {
       let prev = '';
       for (let i = 0; i < MOON_LINES[k].length * 6; i++) {
-        const line = pickLine(k, { night: 2 });
+        const line = pickLine(k, { night: 2, gate: SEASONED });
         expect(line).not.toBe(prev);
         prev = line;
       }
@@ -34,7 +36,7 @@ describe('Moon talk', () => {
   });
 
   it('fills in the night number', () => {
-    const all = Array.from({ length: MOON_LINES.continue.length }, () => pickLine('continue', { night: 5 }));
+    const all = Array.from({ length: MOON_LINES.continue.length }, () => pickLine('continue', { night: 5, gate: SEASONED }));
     expect(all.some((l) => l.includes('Night 5'))).toBe(true);
     expect(all.every((l) => !l.includes('{n}'))).toBe(true);
   });
