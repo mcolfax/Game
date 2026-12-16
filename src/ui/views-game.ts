@@ -31,6 +31,7 @@ import { TAG_BY_ID } from '../game/tags';
 import { tileHtml, trinketInfoHtml, trinketSlotHtml, spiritInfoHtml, ENH_INFO, SUIT_NAME, tileName, g, fortuneInfoHtml } from './components';
 import { moonArt, moonPath, moonPhaseSvg, scaleHtml, type MoonMood } from './icons';
 import { failCause, failQuip, winQuip } from './moon-talk';
+import { gateCtxFromProfile } from './dialogue-gates';
 import { ledgerStatus } from '../game/ledger';
 import { collectorExit, collectorSaysFor } from './collector-lines';
 import { ledgerSummary, dailyReach, prettyDay, prettyWeek, weekReach, boardHtml as dailyBoardHtml, pauseModal, settingsModal, quickRefHtml, inboxModal } from './views-menu';
@@ -1073,7 +1074,7 @@ function winEndView(r: RunState): string {
   const hours = r.stats.hours ?? [];
   const boss = BOSS_BY_ID[r.bossId];
   const exit = boss ? { ...collectorExit(boss.id), say: collectorSaysFor(r, boss.id) } : undefined;
-  r.stats.quip ||= winQuip({ debt: r.debt, daily: !!r.daily, bossId: r.bossId, night: r.night });
+  r.stats.quip ||= winQuip({ debt: r.debt, daily: !!r.daily, bossId: r.bossId, night: r.night, gate: gateCtxFromProfile(S.profile) });
   let tithes = 0;
   for (let n = 1; n <= NIGHTS; n++) tithes += titheFor(r, n);
   const woven = hours.reduce((a, h) => a + (h.paid ? h.score : 0), 0);
@@ -1176,7 +1177,7 @@ function lostEndView(r: RunState): string {
     : [[cause === 'tithe' ? 'Tithe due' : boss ? `${boss.name} wanted` : `${HOUR_NAMES[r.hour]} wanted`, `${cause === 'tithe' ? '$' : ''}${fmt(owed)}`], [cause === 'tithe' ? 'Gold in hand' : 'Woven', `${cause === 'tithe' ? '$' : ''}${fmt(had)}`]];
   const stamp = cause === 'tithe' ? 'SHORT' : cause === 'bag' ? 'EMPTY' : 'UNPAID';
   const mood: MoonMood = cause === 'tithe' ? 'smug' : cause === 'bag' ? 'grin' : 'laugh';
-  r.stats.quip ||= failQuip({ reason: r.gameOverReason, hour: r.hour, night: r.night, boss: boss?.name ?? 'The Collector', short: cause === 'tithe' ? `$${fmt(short)}` : fmt(short) });
+  r.stats.quip ||= failQuip({ reason: r.gameOverReason, hour: r.hour, night: r.night, boss: boss?.name ?? 'The Collector', short: cause === 'tithe' ? `$${fmt(short)}` : fmt(short), gate: { ...gateCtxFromProfile(S.profile), reckoning: !!r.reckoning, ratio: owed > 0 ? had / owed : 0 } });
   const tip = boss && BOSS_TIPS[boss.id] ? BOSS_TIPS[boss.id] : r.stats.death;
   const teachName = boss ? boss.name : cause === 'tithe' ? 'The tithe' : cause === 'bag' ? 'The empty bag' : `${HOUR_NAMES[r.hour]} unpaid`;
   const sub = boss ? `Collector · Night ${r.night}` : 'What went wrong';

@@ -15,6 +15,7 @@ import type { Mood, StoryLine } from './merchant-story';
 import type { WagerId } from '../game/types';
 import { WAGERS } from '../game/wagers';
 import { createBagStore } from './shuffle-bags';
+import { okFor, splitTags, type GateCtx, type GateTag } from './dialogue-gates';
 import {
   CHAT, CHAT_DONE, GLIM_BEATS, PITCH, PITCH_AFTER_LOST, PITCH_AFTER_PASS, PITCH_AFTER_WON, PITCH_BOSS, PITCH_BROKE,
   PITCH_FIRST, PITCH_KIND, PITCH_LATE, PITCH_RICH, PITCH_RUN_LOST, PITCH_RUN_WON, RESULT_LOST, RESULT_LOST_KIND,
@@ -33,7 +34,7 @@ const byKind = (f: (id: WagerId) => string[], prefix: string) =>
   Object.fromEntries(WAGERS.map((w) => [`${prefix}:${w.id}`, f(w.id)]));
 
 /** Every pool, and the face he says it with. */
-export const GLIM_POOLS: Record<GlimPool, { lines: string[]; mood: Mood }> = Object.fromEntries(Object.entries({
+export const GLIM_POOLS: Record<GlimPool, { lines: string[]; mood: Mood; /** The gate tags of each line (see dialogue-gates.ts); `[[tag]]` prefixes are stripped from `lines`. */ gates: GateTag[][] }> = Object.fromEntries(Object.entries({
   pitch: [PITCH, 'open'], pitchAfterPass: [PITCH_AFTER_PASS, 'wry'], pitchAfterWon: [PITCH_AFTER_WON, 'wry'],
   pitchAfterLost: [PITCH_AFTER_LOST, 'glad'], pitchLate: [PITCH_LATE, 'open'], pitchBroke: [PITCH_BROKE, 'wry'],
   pitchRich: [PITCH_RICH, 'glad'], pitchFirst: [PITCH_FIRST, 'open'], pitchRunLost: [PITCH_RUN_LOST, 'wry'],
@@ -45,7 +46,7 @@ export const GLIM_POOLS: Record<GlimPool, { lines: string[]; mood: Mood }> = Obj
   // Each kind's own line from game/wagers.ts leads its pool.
   ...Object.fromEntries(Object.entries(byKind((id) => [WAGERS.find((w) => w.id === id)!.sayWin, ...RESULT_WON_KIND[id]], 'won')).map(([k, v]) => [k, [v, 'sour']])),
   ...Object.fromEntries(Object.entries(byKind((id) => [WAGERS.find((w) => w.id === id)!.sayLose, ...RESULT_LOST_KIND[id]], 'lost')).map(([k, v]) => [k, [v, 'glad']])),
-} as Record<string, [string[], Mood]>).map(([k, [lines, mood]]) => [k, { lines, mood }])) as Record<GlimPool, { lines: string[]; mood: Mood }>;
+} as Record<string, [string[], Mood]>).map(([k, [raw, mood]]) => { const { lines, gates } = splitTags(raw); return [k, { lines, mood, gates }]; })) as Record<GlimPool, { lines: string[]; mood: Mood; gates: GateTag[][] }>;
 
 // ---------------------------------------------------------------- the shuffle bag
 
@@ -54,7 +55,7 @@ const bagStore = createBagStore('dttm.glimtalk', (key) => GLIM_POOLS[key as Glim
 /** Test hook: forget the in-memory bags so they are reloaded from storage. */
 export function _forgetGlimBags(): void { bagStore.forget(); }
 
-export interface GlimCtx { night?: number; gold?: number; tithe?: number; beaten?: number }
+export interface GlimCtx { night?: number; gold?: number; tithe?: number; beaten?: number; /** What he may know of the player; none means a player who has done nothing yet. */ gate?: GateCtx }
 
 /** Fill in a line's placeholders. */
 export function fillGlim(say: string, c: GlimCtx = {}): string {
@@ -66,7 +67,7 @@ export function fillGlim(say: string, c: GlimCtx = {}): string {
 export function pickGlimLine(id: GlimPool, ctx: GlimCtx = {}, rnd: () => number = Math.random): GlimSay {
   const pool = GLIM_POOLS[id];
   if (!pool) throw new Error(`No Glim lines for ${id}`);
-  const i = bagStore.deal(id, pool.lines.length, rnd);
+  const i = bagStore.deal(id, pool.lines.length, rnd, okFor(pool.gates, ctx.gate));
   return { say: fillGlim(pool.lines[i], ctx), mood: pool.mood };
 }
 

@@ -22,6 +22,7 @@ import {
 } from './game/run';
 import { reckKey, reckLine, roundOpenKey, tallyKey, type ReckKey } from './ui/reckoning-talk';
 import { collectorSaysFor } from './ui/collector-lines';
+import { gateCtxFromProfile, type GateCtx } from './ui/dialogue-gates';
 import { FORTUNE_BY_ID, FORTUNES } from './game/fortunes';
 import { TRINKET_BY_ID } from './game/trinkets';
 import { scoreTally, projectTally, previewLines, fmt, type ScoreResult } from './game/scoring';
@@ -1174,11 +1175,14 @@ function moonSay(r: RunState, key: ReckKey): void {
   r.moonSays = reckLine(reckKey(key, { beaten: S.profile.reckoningWon, lost }), { sat: SATCHEL_BY_ID[r.satchelId]?.name, n: S.profile.wins, short: fmt(Math.max(0, r.target - r.score)), lost });
 }
 
+/** What the characters may know of the player now: the profile, and where this run stands (see ui/dialogue-gates.ts). */
+const runGate = (r: RunState): GateCtx => ({ ...gateCtxFromProfile(S.profile), night: r.night, hour: r.hour, reckoning: !!r.reckoning });
+
 /** Wilbur speaks in the Night Market. The line is kept in S.ui so the market can be rebuilt without it changing. */
 function merchantSay(key: PoolId, keep: { bought?: number } = {}): void {
   const r = S.run;
   if (!r || r.reckoning) return;
-  const { say, mood } = pickMerchantLine(key, { night: r.night, gold: r.gold });
+  const { say, mood } = pickMerchantLine(key, { night: r.night, gold: r.gold, gate: runGate(r) });
   const was = S.ui.merchant;
   S.ui.merchant = { say, mood, bought: keep.bought ?? was?.bought ?? 0, queue: [], once: was?.once ?? [], mine: was?.mine ?? [], chats: was?.chats };
 }
@@ -1308,7 +1312,7 @@ function wilburPaid(gold: number): void {
 
 const glimRound = (r: RunState) => `${r.seedText}|${r.night}|${r.hour}|${r.reckoning ? 1 : 0}`;
 const glimNight = (r: RunState) => `${r.seedText}|${r.night}`;
-const glimCtx = (r: RunState) => ({ night: r.night, gold: r.gold, tithe: titheFor(r, r.night), beaten: S.profile.glim.won });
+const glimCtx = (r: RunState) => ({ night: r.night, gold: r.gold, tithe: titheFor(r, r.night), beaten: S.profile.glim.won, gate: runGate(r) });
 
 /** On each render: a line for any moment of his that has just begun (an offer, his card, the Toss). */
 function glimTalks(r: RunState): void {

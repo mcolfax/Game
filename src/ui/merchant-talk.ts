@@ -19,6 +19,7 @@ import {
 import { MERCHANT_LINES_MORE } from './merchant-lines-more';
 import { relationship, type Mood } from './merchant-story';
 import { createBagStore } from './shuffle-bags';
+import { okFor, splitTags, type GateCtx, type GateTag, type GatedLines } from './dialogue-gates';
 
 export type MerchantMood = Mood;
 
@@ -63,7 +64,7 @@ const BASE_MERCHANT_LINES: Record<MerchantKey, string[]> = {
     'Step right up! I accept gold, tiles, and anything that floats.',
     'Do not mention the landing. I have been told I get quiet when it comes up.',
     'Everything here has been personally inspected by me. For a few seconds.',
-    'Back again! The Moon says customers are a privilege. I say they are rent money.',
+    '[[returning]] Back again! The Moon says customers are a privilege. I say they are rent money.',
   ],
   greetBoss: [
     'The Collector is next, friend. I would buy something with a lot of bang. I am an expert in bang.',
@@ -185,7 +186,7 @@ const BASE_MERCHANT_LINES: Record<MerchantKey, string[]> = {
     'Hm, hm. Used. I see. Good bones. Half. No. Half. Fine.',
     'Sold back to me, is it? I always get them in the end.',
     'Parting is such sweet profit, friend.',
-    'Ah, I remember this one. I sold it to you for more. Do not ask me about the math.',
+    'Ah, I know this one. I would have sold it to you for more. Do not ask me about the math.',
     'Gold in your pocket, less clutter in your life. That is called wisdom. I got it from a broken radio.',
     'It will go to a better home. A shelf. Mine.',
   ],
@@ -264,19 +265,28 @@ const BASE_MERCHANT_LINES: Record<MerchantKey, string[]> = {
   greetWagerWon: GREET_WAGER_WON, greetWagerLost: GREET_WAGER_LOST, tossHeads: TOSS_HEADS, tossTails: TOSS_TAILS, tossPass: TOSS_PASS,
 };
 
-export const MERCHANT_LINES: Record<MerchantKey, string[]> = Object.fromEntries(
-  (Object.keys(BASE_MERCHANT_LINES) as MerchantKey[]).map((k) => [k, [...BASE_MERCHANT_LINES[k], ...(MERCHANT_LINES_MORE[k] ?? [])]]),
-) as Record<MerchantKey, string[]>;
+// Lines may carry gate tags (`[[returning]] text`, see dialogue-gates.ts); the pools are the clean text, and
+// MERCHANT_GATES[key][i] holds the tags of line i.
+const SPLIT = Object.fromEntries(
+  (Object.keys(BASE_MERCHANT_LINES) as MerchantKey[]).map((k) => [k, splitTags([...BASE_MERCHANT_LINES[k], ...(MERCHANT_LINES_MORE[k] ?? [])])]),
+) as Record<MerchantKey, GatedLines>;
+
+export const MERCHANT_LINES: Record<MerchantKey, string[]> = Object.fromEntries(Object.entries(SPLIT).map(([k, v]) => [k, v.lines])) as Record<MerchantKey, string[]>;
+export const MERCHANT_GATES: Record<MerchantKey, GateTag[][]> = Object.fromEntries(Object.entries(SPLIT).map(([k, v]) => [k, v.gates])) as Record<MerchantKey, GateTag[][]>;
 
 // ---------- the shuffle bag ----------
 
-/** The lines of a pool, and the mood they are said in. */
-function poolOf(id: string): { lines: string[]; mood: MerchantMood } | null {
-  if (id.startsWith('boss:')) { const l = COLLECTOR_LINES[id.slice(5)]; return l ? { lines: l, mood: 'wry' } : null; }
-  if (id.startsWith('evo:')) { const l = EVO_LINES[id.slice(4)]; return l ? { lines: l, mood: 'wry' } : null; }
-  if (id.startsWith('sat:')) { const l = SATCHEL_LINES[id.slice(4)]; return l ? { lines: l, mood: 'open' } : null; }
+/** The Collector, Satchel and Evolution pools are written in other files; their tags are stripped here, once. */
+const splitCache = new Map<string[], GatedLines>();
+const splitOnce = (raw: string[]): GatedLines => { let s = splitCache.get(raw); if (!s) splitCache.set(raw, s = splitTags(raw)); return s; };
+
+/** The lines of a pool, the tags of each, and the mood they are said in. */
+export function poolOf(id: string): { lines: string[]; gates: GateTag[][]; mood: MerchantMood } | null {
+  const other = id.startsWith('boss:') ? COLLECTOR_LINES[id.slice(5)] : id.startsWith('evo:') ? EVO_LINES[id.slice(4)] : id.startsWith('sat:') ? SATCHEL_LINES[id.slice(4)] : undefined;
+  if (other) return { ...splitOnce(other), mood: id.startsWith('sat:') ? 'open' : 'wry' };
+  if (id.includes(':')) return null;
   const l = MERCHANT_LINES[id as MerchantKey];
-  return l ? { lines: l, mood: MOOD[id as MerchantKey] } : null;
+  return l ? { lines: l, gates: MERCHANT_GATES[id as MerchantKey], mood: MOOD[id as MerchantKey] } : null;
 }
 export const hasPool = (id: string): boolean => poolOf(id) !== null;
 
@@ -285,13 +295,13 @@ const bagStore = createBagStore('dttm.merchanttalk', (key) => poolOf(key)?.lines
 /** Test hook: forget the in-memory bags so they are reloaded from storage. */
 export function _forgetMerchantBags(): void { bagStore.forget(); }
 
-export interface MerchantCtx { night?: number; gold?: number; cost?: number }
+export interface MerchantCtx { night?: number; gold?: number; cost?: number; /** What he may know of the player; none means a player who has done nothing yet. */ gate?: GateCtx }
 
 /** The next line for a situation. Every line plays once before any repeats; a new bag never opens on the last line played. */
 export function pickMerchantLine(id: PoolId, ctx: MerchantCtx = {}, rnd: () => number = Math.random): MerchantSay {
   const pool = poolOf(id);
   if (!pool) throw new Error(`No merchant lines for ${id}`);
-  const i = bagStore.deal(id, pool.lines.length, rnd);
+  const i = bagStore.deal(id, pool.lines.length, rnd, okFor(pool.gates, ctx.gate));
   const say = pool.lines[i]
     .replaceAll('{n}', String(ctx.night ?? 1))
     .replaceAll('{gold}', String(ctx.gold ?? 0))

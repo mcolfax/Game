@@ -83,7 +83,7 @@ export const RECKONING_MULT = [1.7, 2, 2.6];
 /** The name of the round being played: a Reckoning round, or Dusk, Midnight or The Collector. */
 export const hourName = (run: Pick<RunState, 'reckoning' | 'hour'>, hour = run.hour): string => (run.reckoning ? RECKONING_NAMES[hour] : HOUR_NAMES[hour]);
 // Tuned with `npm run balance` (see docs/balance-report.md).
-export const TARGET_BASE = [2000, 5000, 10000, 16000, 26000, 42000, 66000, 110000];
+export const TARGET_BASE = [3900, 6900, 12500, 22000, 42000, 68000, 96000, 135000];
 export const HOUR_MULT = [1, 1.4, 2];
 // Nights 4-8 were 11, 14, 17, 21, 25 until v0.13.8: late Nights left almost nothing to spend after the tithe.
 export const TITHES = [4, 6, 8, 10, 11, 12, 14, 16];
@@ -1059,7 +1059,7 @@ export const PACKS: Record<PackKind, { name: string; glyph: string; cost: number
   fortune: { name: 'Fortune Pack', glyph: '❦', cost: 4, options: 3, desc: 'Choose a Fortune. Use it on tiles from your bag, or keep it.' },
   tile: { name: 'Tile Pack', glyph: '▦', cost: 4, options: 4, desc: 'Choose a tile to add to your bag. Often enhanced or sealed.' },
   star: { name: 'Star Pack', glyph: '✵', cost: 4, options: 3, desc: 'Choose a pattern to level up.' },
-  spirit: { name: 'Spirit Pack', glyph: '✺', cost: 6, options: 2, desc: 'Choose a Spirit Tile.' },
+  spirit: { name: 'Spirit Pack', glyph: '✺', cost: 5, options: 2, desc: 'Choose a Spirit Tile.' },
 };
 const PACK_WEIGHT: Record<PackKind, number> = { fortune: 40, tile: 25, star: 20, spirit: 15 };
 /** How many bag tiles a Fortune Pack deals for targeting. */
