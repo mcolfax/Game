@@ -134,6 +134,8 @@ describe("Glim's talk", () => {
     await page.screenshot({ path: process.env.SHOTS ? `${process.env.SHOTS}/toss-tails.png` : undefined });
     await page.keyboard.press('Enter');
     await page.waitForSelector('.toss-overlay', { state: 'detached' });
+    // Wilbur speaks on tap: the first poke shows the line he said about the toss.
+    await page.locator('.merchant-pic').click({ force: true });
     expect(MERCHANT_LINES.tossTails).toContain(await page.locator('.merchant-bubble .say p').innerText());
     await page.screenshot({ path: process.env.SHOTS ? `${process.env.SHOTS}/wilbur-tails.png` : undefined });
   }, 120_000);

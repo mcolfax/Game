@@ -454,7 +454,7 @@ function render() {
   }
   // Wilbur greets you once per market visit, and goes quiet in the Reckoning (the Moon holds the stage there).
   if (S.screen === 'game' && r && r.phase === 'shop' && !r.reckoning && !r.tutorial) {
-    if (!S.ui.merchant) wilburArrives(r);
+    if (!S.ui.merchant) { S.ui.wilburOpen = false; S.ui.pockets = false; wilburArrives(r); }
   } else S.ui.merchant = null;
   if (S.screen === 'game' && r && !r.tutorial) glimTalks(r);
   let html = '';
@@ -1756,7 +1756,11 @@ function act(name: string, el: HTMLElement, e: Event) {
     }
     // ---- market
     case 'ware': { const k = el.dataset.i ?? null; S.ui.ware = S.ui.ware === k ? null : k; if (S.ui.ware !== null && r && r.hour === 2 && !r.reckoning && wilburOnce('collector')) merchantSay(hasPool(`boss:${r.bossId}`) ? `boss:${r.bossId}` : 'greetBoss'); sfx.select(); render(); break; }
-    case 'merchant': wilburChats(); sfx.select(); patchMerchantBubble(); break;
+    case 'merchant':
+      // Wilbur speaks on tap: the first poke shows his line, later pokes chat as before.
+      if (!S.ui.wilburOpen) { S.ui.wilburOpen = true; S.ui.wilburSeen = S.ui.merchant?.say ?? ''; sfx.select(); patchMerchantBubble(); break; }
+      wilburChats(); sfx.select(); patchMerchantBubble(); break;
+    case 'pockets': S.ui.pockets = !S.ui.pockets; sfx.select(); render(); break;
     case 'buy': {
       S.ui.ware = null; S.ui.packOpt = -1;
       const i = Number(el.dataset.i), item = r?.shop[i];

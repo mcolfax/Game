@@ -40,6 +40,7 @@ describe('Night Market descriptions', () => {
   it('poking Wilbur changes his line without redrawing the rest of the market', async () => {
     const page = await marketPage(s);
     await page.evaluate(() => { for (const el of document.querySelectorAll('.screen.shop .ware-slot, .screen.shop .btn')) (el as unknown as { __kept: boolean }).__kept = true; });
+    await page.locator('.merchant-pic').click({ force: true }); // on tap: the first poke shows his line
     const before = await page.locator('.merchant-bubble p').innerText();
     for (let i = 0; i < 4; i++) await page.locator('.merchant-pic').click({ force: true });
     const after = await page.locator('.merchant-bubble p').innerText();

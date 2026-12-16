@@ -120,7 +120,11 @@ export function merchantBubble(): string {
   const mood = m.flash ?? m.mood; // a passing reaction, or the face of the line he is saying
   const url = artUrl('merchant', mood);
   const face = url ? `<img class="art-img merchant-face" src="${url}" alt="" draggable="false">` : '<span class="merchant-face fallback" aria-hidden="true">☉</span>';
-  const more = m.queue.length > 0;
+  // On tap: the portrait alone until you poke it; a gold ring says he has a new line you have not read.
+  const open = S.ui.wilburOpen;
+  const more = open ? m.queue.length > 0 : S.ui.wilburSeen !== m.say;
+  const portrait = `<button class="merchant-pic" data-act="merchant" aria-label="${open ? (m.queue.length ? 'Hear more from Wilbur' : 'Chat with Wilbur') : 'Wilbur has something to say'}" title="${open ? (m.queue.length ? 'He has more to say' : 'Poke Wilbur') : 'Hear Wilbur'}">${face}</button>`;
+  if (!open) return `<div class="merchant-bubble tap mood-${mood}${more ? ' more' : ''}">${portrait}</div>`;
   return `<div class="merchant-bubble mood-${mood}${more ? ' more' : ''}"><button class="merchant-pic" data-act="merchant" aria-label="${more ? 'Hear more from Wilbur' : 'Chat with Wilbur'}" title="${more ? 'He has more to say' : 'Poke Wilbur'}">${face}</button><div class="say" role="status"><div class="who">Wilbur Fizzlebottom</div><p>${esc(m.say)}${more ? ' <span class="more-cue" aria-hidden="true">▸</span>' : ''}</p></div></div>`;
 }
 
@@ -657,14 +661,6 @@ function wareFace(item: ShopItem, r: RunState): { art: string; name: string; kin
 
 /** The type shown on each market card's ribbon (colour per type is in style.css). */
 const WARE_TYPE: Record<string, string> = { trinket: 'Trinket', spirit: 'Spirit', tile: 'Tile', star: 'Constellation', pack: 'Pack', charter: 'Charter' };
-/** Stalls are grouped on labelled shelves, one per kind of item. */
-const STALL_GROUPS: { kind: ShopItem['kind']; ty: string; title: string; note: string }[] = [
-  { kind: 'trinket', ty: 'trinket', title: 'Trinkets', note: 'Held effects' },
-  { kind: 'spirit', ty: 'spirit', title: 'Spirit Tiles', note: 'Join your bag' },
-  { kind: 'tile', ty: 'tile', title: 'Tiles', note: 'Join your bag' },
-  { kind: 'star', ty: 'star', title: 'Constellations', note: 'Level a pattern' },
-];
-
 /** One market slot: price tag, card, and (when selected) its details with the Buy button. */
 function wareSlot(key: string, face: { art: string; name: string; kind: string; cls: string; tip: string; detail: string; badge?: string }, cost: number, sold: boolean, buy: string, r: RunState): string {
   const open = S.ui.ware === key && !sold;
@@ -851,12 +847,9 @@ export function shopView(r: RunState): string {
   const boss = r.hour === 2 || r.reckoning ? BOSS_BY_ID[r.bossId] : null;
   const eraseCost = price(r, ERASER_COST);
   const goods = r.shop.map((it, i) => [it, i] as const);
-  const wares = STALL_GROUPS.map((gr) => {
-    const mine = goods.filter(([it]) => it.kind === gr.kind);
-    const cards = mine.map(([it, i]) => shopCard(it, i, r)).join('');
-    // --n: a shelf's share of the row grows with its items, so a lone card isn't left in a wide empty box.
-    return cards ? `<div class="stall-group t-${gr.ty}" style="--n:${mine.length}"><h3><span class="chip">${gr.title}</span><small>${gr.note}</small></h3><div class="ware-row">${cards}</div></div>` : '';
-  }).join('');
+  // One shelf of mixed slots: any of them can be a trinket, Spirit Tile, tile or Constellation (the ribbon on each card says which).
+  const slots = goods.filter(([it]) => it.kind !== 'pack');
+  const wares = slots.length ? `<div class="stall-group shelf" style="--n:${slots.length}"><h3><span class="chip">On the shelf</span><small>Reroll swaps these</small></h3><div class="ware-row">${slots.map(([it, i]) => shopCard(it, i, r)).join('')}</div></div>` : '';
   const packs = goods.filter(([it]) => it.kind === 'pack').map(([it, i]) => shopCard(it, i, r)).join('');
   const nextLabel = r.reckoning ? (r.hour === 0 ? 'Face the Moon' : `Into ${hourName(r)}`) : r.hour === 2 ? 'Face the Collector' : r.hour === 0 ? `Begin Night ${r.night}` : `Into ${HOUR_NAMES[r.hour]}`;
   return `<div class="screen shop">
@@ -876,7 +869,8 @@ export function shopView(r: RunState): string {
           <button class="btn mkt-reroll" data-act="reroll" ${r.gold >= r.rerollCost ? '' : 'disabled'}>Reroll <b>${r.rerollCost === 0 ? 'free' : `$${r.rerollCost}`}</b></button>
           <div class="mkt-minor">
             <button class="btn" data-act="eraser" ${!r.eraserUsed && r.gold >= eraseCost && r.bag.length > 12 ? '' : 'disabled'} title="Remove one tile from your bag for good">${r.eraserUsed ? 'Eraser used' : `Erase a tile $${eraseCost}`}</button>
-            <button class="btn" data-act="bag">Bag (${r.bag.length})</button>
+            <button class="btn pockets-btn" data-act="pockets" aria-expanded="${S.ui.pockets}">Pockets ${S.ui.pockets ? '▴' : '▾'}</button>
+            ${S.ui.pockets ? `<button class="btn" data-act="bag">Bag (${r.bag.length})</button>` : ''}
           </div>
           <div class="mkt-notes">
             ${r.reckoning ? '' : (() => { const m = tossTitheMark(r); return `<div class="mkt-tithe ${m.cls}"><span>Tithe at dawn</span><b style="${m.style}">${m.icon}$${titheFor(r, r.night)}</b></div>`; })()}

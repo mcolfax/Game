@@ -408,7 +408,7 @@ export const SATCHEL_LINES: Record<string, string[]> = {
   festival: [
     `The Festival Satchel! How festive! Lanterns, ribbons, confetti. I once attended a festival. I did not leave for three days.`,
     `Festive! I always say a good party helps the business. I say that mainly to myself, in the mirror.`,
-    `A third Spirit stall! You have made me build an annex. I built it out of a tea tray. It will hold. Probably.`,
+    `More Spirits on the shelf! You have made me build an annex. I built it out of a tea tray. It will hold. Probably.`,
     `The Festival Satchel! Spirits two gold cheaper. I am losing money and I have never been happier. That is festivals for you.`,
     `A festival in my crater! I shall hang lanterns. I already have lanterns. I shall hang them more festively.`,
   ],

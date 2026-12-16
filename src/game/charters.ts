@@ -49,15 +49,15 @@ export const CHARTERS: CharterDef[] = [
     { id: 'silver_tongue', name: 'Silver Tongue', glyph: '〜', desc: 'Your first reroll in every market is free.', apply: (m) => { m.freeRerolls++; } },
   ),
   ...pair(
-    { id: 'lantern_row', name: 'Lantern Row', glyph: '⚴', desc: '+1 Spirit Tile stall in the Night Market.', apply: (m) => { m.spiritStalls++; } },
-    { id: 'night_bazaar', name: 'Night Bazaar', glyph: '⛫', desc: '+1 trinket stall in the Night Market.', apply: (m) => { m.trinketStalls++; } },
+    { id: 'lantern_row', name: 'Lantern Row', glyph: '⚴', desc: 'Spirit Tiles show up twice as often in the Night Market.', apply: (m) => { m.spiritWeight += 20; } },
+    { id: 'night_bazaar', name: 'Night Bazaar', glyph: '⛫', desc: '+1 slot on the Night Market shelf.', apply: (m) => { m.marketSlots++; } },
   ),
   ...pair(
     { id: 'spirit_shelf', name: 'Spirit Shelf', glyph: '⛩', desc: '+1 Spirit Tile slot (6 total).', apply: (m) => { m.spiritSlots++; } },
     { id: 'grand_shelf', name: 'Grand Shelf', glyph: '⛪', desc: '+1 more Spirit Tile slot (7 total).', apply: (m) => { m.spiritSlots++; } },
   ),
   ...pair(
-    { id: 'star_chart', name: 'Star Almanac', glyph: '☌', desc: '+1 Constellation stall in the Night Market.', apply: (m) => { m.starStalls++; } },
+    { id: 'star_chart', name: 'Star Almanac', glyph: '☌', desc: 'Constellations show up three times as often in the Night Market.', apply: (m) => { m.starWeight += 20; } },
     { id: 'observatory', name: 'Observatory', glyph: '⎊', desc: 'Constellations and Star Pack picks raise a pattern 2 levels instead of 1.', apply: (m) => { m.starLevels++; } },
   ),
   ...pair(

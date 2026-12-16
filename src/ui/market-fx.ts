@@ -3,8 +3,8 @@
 // so they stay still, which also shows exactly what changed. Below Full motion the stock just changes.
 import { frames, beat, motion } from './motion';
 
-/** The cards a reroll replaces: trinkets, spirits and tiles (Constellations and packs are kept, see reroll() in run.ts). */
-const stalls = () => [...document.querySelectorAll<HTMLElement>('.ware-slot .ware[data-i]:not(.t-star):not(.t-pack)')].filter((el) => /^\d+$/.test(el.dataset.i ?? ''));
+/** The cards a reroll replaces: every card on the mixed shelf (packs and the Charter are kept, see reroll() in run.ts). */
+const stalls = () => [...document.querySelectorAll<HTMLElement>('.ware-slot .ware[data-i]:not(.t-pack)')].filter((el) => /^\d+$/.test(el.dataset.i ?? ''));
 
 let flipping = false;
 /** True while a reroll is still turning the old cards away (the click is ignored until it lands). */
