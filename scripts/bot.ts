@@ -54,6 +54,8 @@ export interface RunRecord {
    *  'waiting'; passed; won; lost). `pay` is what a win paid and `stake` what a loss cost. */
   /** Feats the run recorded (run.stats.feats): achievements' one-offs and secret Loom patterns ('loom:tapestry'). */
   feats?: string[];
+  /** playRun's `rounds` mode: every Dusk, Midnight and Collector as it ended: Tallies used and whether the debt was paid. */
+  rounds?: Array<{ night: number; hour: number; used: number; paid: boolean }>;
   bets?: Array<{ id: WagerId; night: number; hour: number; state: WagerPost['state']; pay: number; stake: number }>;
   /** `log` mode: each Call Your Shot taken: the Loom's projection it was made on, and the Tally that decided it. */
   shots?: Array<{ night: number; tiles: number; base: number; total: number; target: number; left: number }>;
@@ -312,7 +314,7 @@ function shop(run: RunState, r: Rng, favPatterns: PatternId[], rec: RunRecord) {
  *  `noKit`: Glim's kit (the wager items) is locked, as on a profile that has not won a wager yet. `give`: items the bot
  *  holds from the start (trinket, Spirit Tile or Charter ids: scripts/kit-probe.ts). */
 export interface BotBets {
-  over?: boolean; overEvery?: boolean; overX?: number; overScan?: boolean; tallies?: boolean; every?: boolean; toss?: boolean; log?: boolean; noKit?: boolean; give?: string[];
+  over?: boolean; overEvery?: boolean; overX?: number; overScan?: boolean; tallies?: boolean; rounds?: boolean; every?: boolean; toss?: boolean; log?: boolean; noKit?: boolean; give?: string[];
   /** Called as the bot leaves each market that leads to a Collector round, before the round starts (scripts/collector-bite.ts). */
   atCollector?: (run: RunState) => void;
 }
@@ -389,6 +391,7 @@ export function playRun(seed: string, satchelId: string, debt: number, botSeed =
       }
       for (const l of res.lines) patternCount[l.pattern] = (patternCount[l.pattern] ?? 0) + 1;
       rec.bestByNight[run.night - 1] = Math.max(rec.bestByNight[run.night - 1] ?? 0, res.total);
+      if (b.rounds && run.phase !== 'play' && !run.reckoning) (rec.rounds ??= []).push({ night: run.night, hour: run.hour, used: (run.talliesMax ?? run.talliesLeft) - run.talliesLeft, paid: run.score >= run.target });
       if (run.phase !== 'play') rec.ratioByHour.push({ night: run.night, hour: run.hour, ratio: run.score / run.target });
       if (rec.reck && run.phase !== 'play') rec.reck.ratio[run.hour] = run.score / run.target;
     } else if (run.phase === 'reward') {

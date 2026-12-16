@@ -1102,6 +1102,39 @@ Balance is tested with a bot that plays complete runs: `npm run balance`, about 
 - Legendary spirits appear rarely (Night 3 on, 4 in 101 Spirit offers), so there is little data on them yet.
 - Legendary Spirit Tiles now cost $8 and $9 (were $10 and $12): the bot could afford only 9% of legendary offers while keeping its tithe reserve (none bought in 200 Debt 1 runs); at $8/$9 it is 21%, with Debt 1 and Debt 3 win rates unchanged at 36% and 11%. Probe: `scripts/legendary-probe.ts`.
 
+## Difficulty curve, December 2026
+
+**Problem (v0.19.1).** A fresh-eyes playthrough paid 5 of 6 rounds on Nights 1-2 with the first Tally. The bot agreed:
+70% of Night 1-3 rounds paid on Tally 1 (Dusk 99% on Night 1), only 7 of 351 Debt 1 losses came before Night 4, and 209 piled up on Nights 7-8. Early play taught nothing about risk, then there was a wall.
+
+**Change.** Only the base curve moved (`TARGET_BASE` in `src/game/run.ts`); `HOUR_MULT`, Collector multipliers, Debt mods and the Reckoning are untouched (the Reckoning is Night 8's base times its own multiples, so it is 24% lighter than before: 110k to 84k).
+Early Nights are steeper, late Nights gentler.
+
+| Night | 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 |
+|---|---|---|---|---|---|---|---|---|
+| Before | 2,000 | 5,000 | 10,000 | 16,000 | 26,000 | 42,000 | 66,000 | 110,000 |
+| After | 3,800 | 6,600 | 11,500 | 17,000 | 25,000 | 37,000 | 54,000 | 84,000 |
+
+**Save compatibility.** A round's target is stored on the run (`run.target`) when the round starts, so a run saved mid-round keeps its old target. Targets for later rounds are recomputed from the new table, so a resumed run meets the new curve from its next round on.
+
+**Measured** with `scripts/curve-probe.ts` (Plain Satchel, Debt 1, 300 runs; per-round Tally counts come from playRun's `rounds` option).
+
+| | Before | After |
+|---|---|---|
+| Win rate, Debt 1 | 30% | 34% |
+| Nights 1-3, paid by Tally 1 | 70% | 45% |
+| Night 1 Dusk, paid by Tally 1 | 99% | 59% |
+| Avg Tallies, Nights 1-3 rounds | 1.01 to 1.66 | 1.41 to 1.86 |
+| Losses on Nights 2-4 | 38 | 59 |
+| Losses on Nights 7-8 | 104 | 88 |
+| Losses by Night 1..8 | 0 2 9 27 30 39 48 56 | 2 10 21 28 21 27 39 49 |
+
+Debt 3 (100 runs): win 12% to 6%, Nights 1-3 first-Tally pay 59% to 30%, losses by Night 0 4 18 17 11 12 15 11 to 9 15 22 18 12 11 4 3.
+Debt 6: win 0% to 1% (noise), first-Tally pay 51% to 23%, losses by Night 1 9 30 35 12 10 1 2 to 29 24 23 15 5 3 0 0.
+Debts 3 and 6 are not impossible (Debt 6 already was), but they are now harsh early: 9% and 29% of their runs end on Night 1. If that is too much, the next step is to ease the Debt mods on Nights 1-2 rather than the base table.
+
+Not reached: the goal of about 2 Tallies per round on average. Nights 1-3 average 1.4 to 1.9 (the bot is a competent beginner; people play worse), and the first-Tally share is inside the 40-55% goal.
+
 ## Roadmap to Steam
 1. **Feel pass** (first version done in v0.4):
    - **Done:** glowing line traces, spirit name callouts with a bell, screen shake and a short pause on big ×Mult hits, an "on fire" glow once a Tally covers the rest of the round, a PAID stamp with a coin burst, a count-up that runs longer for bigger Tallies, and generated music with different moods for the menu, the round and the market. Music, sound and screen shake can each be turned off, and screen shake also respects the system's reduced-motion setting.

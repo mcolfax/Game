@@ -83,7 +83,7 @@ export const RECKONING_MULT = [1.7, 2, 2.6];
 /** The name of the round being played: a Reckoning round, or Dusk, Midnight or The Collector. */
 export const hourName = (run: Pick<RunState, 'reckoning' | 'hour'>, hour = run.hour): string => (run.reckoning ? RECKONING_NAMES[hour] : HOUR_NAMES[hour]);
 // Tuned with `npm run balance` (see docs/balance-report.md).
-export const TARGET_BASE = [2000, 5000, 10000, 16000, 26000, 42000, 66000, 110000];
+export const TARGET_BASE = [3800, 6600, 11500, 17000, 25000, 37000, 54000, 84000];
 export const HOUR_MULT = [1, 1.4, 2];
 // Nights 4-8 were 11, 14, 17, 21, 25 until v0.13.8: late Nights left almost nothing to spend after the tithe.
 export const TITHES = [4, 6, 8, 10, 11, 12, 14, 16];
