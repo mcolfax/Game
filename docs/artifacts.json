@@ -619,6 +619,26 @@
       "about": "A new Collector, The Carousel, to replace The Tide: four rules for when it slides the Loom's rows, columns or outer ring, three ways the tiles move, three ways the player sees it coming and three portraits, each as a live 3×3 demo, with picks and notes.",
       "repo": "docs/design/carousel-options.html",
       "outcome": "Picked: C, the ring turns at the Tally; 2, the carousel ride; i, an arrow on the Loom; portrait a, the whole carousel. Built after v0.17.0 in place of The Tide, at debt ×0.95 (DESIGN.md, The Carousel)."
+    },
+    {
+      "title": "Simpler Night Market: options",
+      "slug": "83448fd0-58c0-4fb4-a342-2301b304368d",
+      "url": "https://claude.ai/artifact/HD9nui4KFR1E8s8icJMEbv",
+      "date": "2026-12-16",
+      "area": "market",
+      "kind": "page",
+      "about": "Four working mock-ups of a Balatro-style Night Market (2 to 3 mixed rerollable slots, packs, Charter) beside today's busy one, with picks for where pattern upgrades live and what moves into a drawer, and a recommendation.",
+      "repo": "docs/design/market-options/index.html"
+    },
+    {
+      "title": "Fresh-eyes audit",
+      "slug": "bfe2c55b-3b6f-456f-838d-0a1aada0249a",
+      "url": "https://claude.ai/artifact/QhJaM7Ko6d3sgq8GeHyKgV",
+      "date": "2026-12-16",
+      "area": "game",
+      "kind": "page",
+      "about": "A first run of v0.19.1 played as a new player through the real interface, with screenshots and notes, and a systems audit that measures how much removing each system changes the bot's win rate, ending in a ranked list of what to stage, fix, fold or cut.",
+      "repo": "docs/design/fresh-eyes-audit/index.html"
     }
   ]
 }
