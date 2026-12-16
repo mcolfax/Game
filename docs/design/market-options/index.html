@@ -1,0 +1,569 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="claude:viewport-fit-sides" content="cover">
+<title>Simpler Night Market</title>
+<meta name="claude:search" content="A decision board for a pixel-art night-market roguelike: how to simplify the shop. It shows today's busy market, four working mock-ups (with a real Reroll button) of a Balatro-style shop with a few mixed item slots, booster packs and a Charter, then small picks for where pattern upgrades live and what moves into a drawer, and a recommendation. Looks like a dark indigo ledger with pixel item art. Also: shop layout options, Balatro voucher comparison.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,600;9..144,800&family=JetBrains+Mono:wght@500;700&family=Atkinson+Hyperlegible:wght@400;700&display=swap" rel="stylesheet">
+<style>
+/* Layout: one long ledger. A sticky picks bar, then Today, the four layouts as working mocks, two small decisions, and the recommendation.
+   Tokens are the game's own (src/style.css :root). Single dark look, like the game. */
+:root{color-scheme:dark;--bg:#0e0c1d;--bg2:#17142c;--panel:#1f1a39;--panel2:#282247;--line:#3b3466;--ink:#efe6d2;--muted:#b0aacb;--gold:#e8b04a;--gold2:#ffd98a;--chips:#4cc7a0;--mult:#c98cf2;--danger:#ff8a70;--k:#06040e;--tile:#f6eedc;--tile-edge:#c9b68b;--coin:#b47a12;--moon:#2d4c9c;--knot:#b4321f;
+  --display:'Fraunces',Georgia,serif;--mono:'JetBrains Mono',ui-monospace,Menlo,monospace;--body:'Atkinson Hyperlegible','Fraunces',Georgia,sans-serif}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:90px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 var(--display);overflow-x:clip}
+.band{padding-block:clamp(28px,4vw,52px);padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+.alt{background:var(--bg2);border-block:2px solid var(--line)}
+.wrap{max-width:1180px;margin:0 auto}
+h1{font-size:clamp(32px,4.6vw,50px);line-height:1.05;margin:0 0 12px;font-weight:800;letter-spacing:-.02em;text-wrap:balance}
+h2{font-size:clamp(25px,3vw,33px);line-height:1.1;margin:0 0 8px;text-wrap:balance}
+h3{font-size:21px;line-height:1.15;margin:0}
+p{margin:0 0 10px}
+.lede{font-size:18px;max-width:66ch}
+.muted{color:var(--muted)}.sm{font-size:14px}
+.num,code{font-family:var(--mono)}
+code{font-size:.84em;background:#0008;padding:1px 5px;overflow-wrap:anywhere}
+.eyebrow{font:700 12px/1 var(--mono);letter-spacing:.14em;text-transform:uppercase;color:var(--gold2);margin:0 0 10px;display:block}
+header.band{background:linear-gradient(#0b0a1f,#141238 70%,var(--bg));border-bottom:2px solid var(--line)}
+.n{background:var(--panel);border:2px solid var(--k);box-shadow:inset 2px 2px 0 #ffffff10,inset -2px -2px 0 #0004,0 4px 0 var(--k)}
+.btn{font:700 14px/1.15 var(--mono);min-height:44px;padding:8px 14px;background:var(--panel2);color:var(--ink);border:2px solid var(--k);box-shadow:0 4px 0 var(--k);cursor:pointer;position:relative;top:0}
+.btn:active{top:4px;box-shadow:none}
+.btn.gold{background:var(--gold);color:#1a1530;box-shadow:0 4px 0 #8a5a12}
+.btn[aria-pressed=true]{background:var(--chips);color:#06140e;box-shadow:0 4px 0 #1d6b52}
+.btn[disabled]{opacity:.45;cursor:default}
+.btn:focus-visible,a:focus-visible,.ware:focus-visible{outline:3px solid var(--gold2);outline-offset:3px}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+img.px{image-rendering:pixelated}
+
+/* picks bar */
+.picks{background:var(--bg2);border-bottom:2px solid var(--line);padding-block:10px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));z-index:20}
+@media(min-width:900px){.picks{position:sticky;top:0}}
+.picks .wrap{display:grid;gap:8px}
+.pk-row{display:flex;flex-wrap:wrap;gap:6px 14px;align-items:center}
+.pk-g{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.pk-g>b{font:700 11px var(--mono);letter-spacing:.1em;text-transform:uppercase;color:var(--muted);margin-right:2px}
+.picks .btn{min-height:36px;padding:4px 10px;font-size:13px;box-shadow:0 3px 0 var(--k)}
+.picks .btn[aria-pressed=true]{box-shadow:0 3px 0 #1d6b52}
+.answer{font:700 14px var(--mono);color:var(--gold2);display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.answer output{background:#0008;padding:6px 10px;border:2px solid var(--k);overflow-wrap:anywhere}
+
+/* facts */
+.facts{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px;margin:18px 0}
+.fact{padding:12px 14px}.fact b{display:block;font:700 clamp(22px,3vw,30px)/1.1 var(--mono)}
+.fact span{font-size:14px;color:var(--muted)}
+
+/* the market mock */
+.mock{padding:12px;display:grid;gap:12px;background:var(--panel)}
+.mk-head{display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center;justify-content:space-between}
+.mk-head h4{margin:0;font-size:19px}
+.mk-head .sub{font-size:13px;color:var(--muted)}
+.purse{font:700 18px var(--mono);color:var(--gold2);background:#0008;border:2px solid var(--k);padding:4px 10px}
+.mk{display:grid;grid-template-columns:150px minmax(0,1fr);gap:14px;align-items:start}
+.mk-side{display:grid;gap:8px}
+.mk-side .btn{width:100%;min-height:40px;font-size:13px}
+.mk-side .next{background:var(--gold);color:#1a1530;box-shadow:0 4px 0 #8a5a12}
+.mk-side small{display:block;font-weight:500;font-size:11px;opacity:.8}
+.tithe{font:700 12px var(--mono);color:var(--muted);display:flex;justify-content:space-between;gap:6px;padding:6px 8px;background:#0006;border:2px solid var(--k)}
+.tithe b{color:var(--ink)}
+.boss{font-size:12px;line-height:1.35;color:var(--danger);padding:6px 8px;border:2px solid var(--danger);background:#0005}
+.boss b{display:block;font-size:13px}
+.mk-main{display:grid;gap:12px}
+.shelf{display:grid;gap:6px}
+.shelf>h5{margin:0;font:700 12px var(--mono);letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
+.shelf>h5 small{font-weight:500;letter-spacing:0;text-transform:none;margin-left:6px}
+.shelves{display:flex;flex-wrap:wrap;gap:12px 18px}
+.ware-row{display:flex;flex-wrap:wrap;gap:8px}
+.ware{width:104px;padding:7px 4px 8px;display:flex;flex-direction:column;align-items:center;gap:3px;text-align:center;background:var(--panel2);color:var(--ink);border:2px solid var(--k);box-shadow:inset 2px 2px 0 #ffffff10,inset -2px -2px 0 #0004,0 3px 0 var(--k);font:inherit;cursor:pointer}
+.ware:hover{border-color:var(--gold2)}
+.ware .price{font:700 13px var(--mono);color:#1a1530;background:var(--gold);padding:1px 7px;border:2px solid var(--k);margin-top:-14px}
+.ware .art{width:64px;height:64px;display:grid;place-items:center}
+.ware .art img{width:64px;height:64px;image-rendering:pixelated}
+.ware .nm{font:600 13px/1.15 var(--display);min-height:2.3em;display:grid;place-items:center}
+.ware .kd{font:500 11px/1.1 var(--mono);color:var(--muted)}
+.ware.sold{opacity:.4;cursor:default}.ware.sold:hover{border-color:var(--k)}
+.ware.cant .price{background:var(--line);color:var(--muted)}
+.ware.charter{border-color:var(--gold)}
+.ware.big{border-color:var(--mult)}
+.slotrow{padding-top:14px}
+.mtile{width:46px;height:50px;background:var(--tile);border:2px solid var(--k);border-bottom-width:6px;border-bottom-color:var(--tile-edge);display:grid;place-items:center;font:700 22px/1 var(--mono);color:#2a2236;position:relative}
+.mtile i{font-style:normal;font-size:16px}
+.mtile.enh{box-shadow:0 0 0 2px var(--gold2)}
+.mtile.omen{background:#241a3a;color:var(--gold2)}
+.drawer{padding:8px;display:grid;gap:8px;border:2px dashed var(--line);background:#0004}
+.drawer[hidden]{display:none}
+.drawer .row .btn{min-height:36px;font-size:13px}
+.say{display:grid;grid-template-columns:44px minmax(0,1fr);gap:8px;align-items:center;font-size:14px;padding:6px 8px;background:#0005;border:2px solid var(--k)}
+.say img{width:44px;height:44px;image-rendering:pixelated;background:#0005;border:2px solid var(--k)}
+.say .who{font:700 11px var(--mono);color:var(--gold2);display:block}
+.say .line{margin:0}
+.wil-tap{display:flex;align-items:center;gap:8px}
+.wil-tap img{width:36px;height:36px;image-rendering:pixelated;border:2px solid var(--k);background:#0005}
+.static .ware,.static .btn{pointer-events:none}
+.chip{display:inline-block;font:700 12px/1 var(--mono);padding:5px 7px;border:2px solid var(--k);background:var(--gold);color:#1a1530}
+.chip.jade{background:var(--chips)}.chip.vio{background:var(--mult)}.chip.red{background:var(--danger)}
+.count{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0}
+
+/* option cards */
+.opt{display:grid;gap:14px;padding:clamp(14px,2vw,22px);margin-top:22px}
+.opt-h{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:14px;align-items:center}
+.letter{font:800 40px/1 var(--mono);color:var(--gold2);background:#0008;border:2px solid var(--k);width:62px;height:62px;display:grid;place-items:center}
+.opt-h p{margin:0;color:var(--muted)}
+.opt-body{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:20px;align-items:start}
+.spec{display:grid;grid-template-columns:auto 1fr;gap:6px 12px;font-size:15px;margin:0 0 12px}
+.spec dt{font:700 11px var(--mono);letter-spacing:.08em;text-transform:uppercase;color:var(--muted);padding-top:3px}
+.spec dd{margin:0}
+.pc{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.pc ul{margin:4px 0 0;padding-left:18px;font-size:15px}
+.pc h6{margin:0;font:700 12px var(--mono);letter-spacing:.08em;text-transform:uppercase}
+.pro h6{color:var(--chips)}.con h6{color:var(--danger)}
+.w{display:flex;flex-wrap:wrap;gap:4px;margin-top:2px}
+.w span{font:700 12px var(--mono);padding:3px 6px;background:#0008;border:2px solid var(--k)}
+.mini{padding:10px 12px;margin-top:10px;font-size:15px}
+
+/* small decisions */
+.dec{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:14px;margin-top:16px}
+.dc{padding:14px;display:grid;gap:8px;align-content:start}
+.dc .tl{display:flex;gap:10px;align-items:center}
+.dc .tl .letter{width:44px;height:44px;font-size:26px}
+.dc p{margin:0;font-size:15px}
+.sub4{margin-top:22px}
+.sub4>h3{margin-bottom:2px}
+.rec{border:2px solid var(--gold);padding:clamp(16px,2.4vw,28px);background:var(--panel);box-shadow:inset 2px 2px 0 #ffffff10,0 4px 0 var(--k)}
+.rec .big{font:800 clamp(24px,3.4vw,34px)/1.15 var(--mono);color:var(--gold2);margin:6px 0 14px;overflow-wrap:anywhere}
+.rec ul{margin:6px 0 12px;padding-left:20px;max-width:74ch}
+.rec li{margin-bottom:6px}
+table{border-collapse:collapse;width:100%;font-size:14px}
+th,td{padding:6px 8px;border-bottom:2px solid var(--line);text-align:left;vertical-align:top}
+th{font:700 11px var(--mono);letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
+.tw{overflow-x:auto}
+.tag-sample{font:700 11px var(--mono);letter-spacing:.08em;color:var(--mult);text-transform:uppercase}
+
+@media(max-width:860px){
+  .opt-body{grid-template-columns:minmax(0,1fr)}
+  .mk{grid-template-columns:minmax(0,1fr)}
+  .mk-side{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .mk-side .tithe,.mk-side .boss{grid-column:1/-1}
+}
+@media(max-width:520px){
+  .opt-h{grid-template-columns:auto minmax(0,1fr)}
+  .opt-h .btn{grid-column:1/-1}
+  .pc{grid-template-columns:minmax(0,1fr)}
+  .ware{width:calc(50% - 4px)}
+  .ware-row{width:100%}
+  .letter{width:50px;height:50px;font-size:30px}
+}
+@media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+</style>
+</head>
+<body>
+
+<header class="band"><div class="wrap">
+  <span class="eyebrow">Debt to the Moon · decision page · no game code changed</span>
+  <h1>A simpler Night Market</h1>
+  <p class="lede">The first market shows six kinds of goods at once, plus Reroll, Erase, Bag, Fortune slots and Wilbur's chatter. Balatro shows five things. Below are four ways to get there, each with a Reroll button that really rerolls. Everything on the mocks is <b>sample content</b> built from real item names, prices and art.</p>
+  <p class="sm muted">Answer in labels, for example <code>A + iii + Wilbur on tap</code>. The bar below builds that line as you click, with a copy button.</p>
+</div></header>
+
+<div class="picks" role="region" aria-label="Your picks"><div class="wrap">
+  <div class="pk-row">
+    <div class="pk-g" data-pick="layout"><b>Layout</b></div>
+    <div class="pk-g" data-pick="pat"><b>Pattern upgrades</b></div>
+  </div>
+  <div class="pk-row">
+    <div class="pk-g" data-pick="erase"><b>Erase a tile</b></div>
+    <div class="pk-g" data-pick="bag"><b>Bag</b></div>
+    <div class="pk-g" data-pick="wilbur"><b>Wilbur</b></div>
+    <div class="pk-g" data-pick="fort"><b>Fortune slots</b></div>
+  </div>
+  <div class="answer">Your answer: <output id="answer" aria-live="polite"></output><button class="btn" id="copy" type="button">Copy</button><span class="sm muted" id="copied" role="status"></span></div>
+</div></div>
+
+<section class="band" id="today"><div class="wrap">
+  <span class="eyebrow">Today</span>
+  <h2>The first market now</h2>
+  <p class="lede">Nine goods across six shelves, then five more things around the edges. Pattern levels barely move the bot's win rate, yet they get a whole shelf. Booster packs are the strongest lever there is.</p>
+  <div class="facts">
+    <div class="n fact"><b>31% → 19%</b><span>Bot win rate with packs, then with packs removed. Packs are the strongest lever.</span></div>
+    <div class="n fact"><b>&lt; noise</b><span>Effect of Constellations (pattern levels) on the bot's win rate.</span></div>
+    <div class="n fact"><b id="todayCounts">…</b><span>Goods and words at rest on the mock below (cards closed). <span class="muted">The brief estimated 160 to 180 words with details open.</span></span></div>
+  </div>
+  <div class="n mock static" id="m-today" aria-label="Today's market, static mock"></div>
+  <p class="sm muted" style="margin-top:10px"><span class="tag-sample">Sample</span> A mock rebuilt from <code>shopView</code> in <code>src/ui/views-game.ts</code> and <code>rollShop</code> in <code>src/game/run.ts</code>: 2 trinkets, 2 Spirit Tiles, 1 tile, 1 Constellation, the Charter and 2 packs, then Reroll, Erase, Bag, Fortune slots, tithe, Collector warning and Wilbur. About $9 to spend.</p>
+</div></section>
+
+<section class="band alt" id="layouts"><div class="wrap">
+  <span class="eyebrow">Decision 1</span>
+  <h2>Layout: how many slots, how many packs</h2>
+  <p class="lede">Each mock is playable. You have <span class="num">$9</span>. Click a card to buy it, press Reroll to reroll the mixed slots. The weights shown are the ones the mock uses, and they follow your Pattern upgrades pick (decision 2). The Wilbur, Erase, Bag and Fortune choices from decision 3 apply to every mock too.</p>
+  <p class="sm muted">The brief suggested a fourth option, "Constellations only in Star packs". That is really decision 2, so it lives there (pick ii) and works with any layout. Option C below is a different idea instead.</p>
+  <div id="opts"></div>
+</div></section>
+
+<section class="band" id="patterns"><div class="wrap">
+  <span class="eyebrow">Decision 2</span>
+  <h2>Where pattern upgrades live</h2>
+  <p class="lede">A pattern upgrade is today's Constellation: level a pattern, once. Pick one. The mocks above change when you do.</p>
+  <div class="dec" id="patDec"></div>
+</div></section>
+
+<section class="band alt" id="drawer"><div class="wrap">
+  <span class="eyebrow">Decision 3</span>
+  <h2>What else leaves the main screen</h2>
+  <p class="lede">Four small leftovers. Each can stay, or go into a <b>Pockets</b> drawer (one button, opens a strip under the shelves). Wilbur has a third way: he stays quiet until you poke him. Pick one for each row. Your picks show in the mocks.</p>
+  <div id="decDrawer"></div>
+</div></section>
+
+<section class="band" id="rec"><div class="wrap">
+  <span class="eyebrow">Recommendation</span>
+  <div class="rec">
+    <h2>A + iii + Wilbur on tap, Erase and Bag in Pockets, Fortune slots stay</h2>
+    <p class="big">A + iii + Wilbur on tap + Erase to drawer + Bag to drawer</p>
+    <ul>
+      <li><b>A, because packs are what the bot's win rate follows.</b> Dropping packs cost 12 points of win rate, so keep two. Two mixed slots and the Charter is the same count as Balatro, which already reads at a glance. Option B cuts a pack to buy a third slot, the wrong trade. C makes the market feel like a slot machine you can fish for packs in. D hides the Charter most Nights, and the Charter is a run-long pick people like.</li>
+      <li><b>iii, with the Constellation share kept small (10%).</b> Pattern levels did not move the bot, so they do not deserve a shelf or a third of the slots. As a rare slot roll they keep the Balatro planet-card feeling you asked for, and the Star Pack stays as the place to go looking for them on purpose.</li>
+      <li><b>Wilbur on tap, Erase and Bag in the drawer.</b> These are the three things you look at least. Wilbur's welcome and reroll lines stay, one poke away. Fortune slots stay on screen, because you use them in the market and holding them is a decision.</li>
+      <li><b>What it does to the screen:</b> goods go from 9 to 5, words at rest drop from 124 on today's mock to about 70 with the drawer and Wilbur on tap (the live counts in the mocks show it), and Reroll means one thing: new slots.</li>
+    </ul>
+    <p class="sm muted">Not measured: how the bot plays a two-slot market. Fewer goods also means the Night Market stall mods (more trinket, Spirit, Star or pack stalls) and the Star Almanac Charter need new meanings, for example "+1 slot" and "Star packs more often". I would settle those after you pick.</p>
+  </div>
+</div></section>
+
+<script>
+/* ---------- sample data: real names, prices and art from src/game and src/assets/art ---------- */
+const IMG = (p) => 'img/' + p + '.webp';
+const TRINKETS = [
+  { id: 'jade_frog', name: 'Jade Frog', cost: 4 }, { id: 'brass_coin', name: 'Brass Coin', cost: 4 },
+  { id: 'magpie', name: 'Magpie', cost: 5 }, { id: 'hourglass', name: 'Hourglass', cost: 8 },
+  { id: 'red_thread', name: 'Red Thread', cost: 4 }, { id: 'clay_pig', name: 'Clay Pig', cost: 5 },
+];
+const SPIRITS = [
+  { id: 'peddler', name: 'Peddler', cost: 5, r: 'common' }, { id: 'kite_flyer', name: 'Kite Flyer', cost: 4, r: 'common' },
+  { id: 'fox_spirit', name: 'Fox of Many Tails', cost: 8, r: 'rare' }, { id: 'lucky_koi', name: 'Lucky Koi', cost: 8, r: 'rare' },
+  { id: 'moon_rabbit', name: 'Moon Rabbit', cost: 8, r: 'rare' },
+];
+const STARS = [
+  { id: 'echo', name: 'The Twin Mirrors', pat: 'Echo' }, { id: 'triad', name: 'The Three Sisters', pat: 'Triad' },
+  { id: 'chain', name: 'The Serpent', pat: 'Chain' }, { id: 'stair', name: 'The Ladder', pat: 'Stair' },
+  { id: 'thread', name: 'The Loom', pat: 'Thread' }, { id: 'pair', name: 'The Lovers', pat: 'Pair' },
+  { id: 'prism', name: 'The Lantern', pat: 'Prism' },
+];
+const SUITS = [{ n: 'Coin', g: '◉', c: 'var(--coin)' }, { n: 'Moon', g: '☾', c: 'var(--moon)' }, { n: 'Knot', g: '✢', c: 'var(--knot)' }];
+const ENH = [['', 0], ['Gilded', 1], ['Glass', 1], ['Lucky', 1]];
+const PACKS = {
+  fortune: { name: 'Fortune Pack', cost: 4 }, tile: { name: 'Tile Pack', cost: 4 },
+  star: { name: 'Star Pack', cost: 4 }, spirit: { name: 'Spirit Pack', cost: 6 },
+};
+const CHARTERS = [{ id: 'star_chart', name: 'Star Almanac', cost: 10 }, { id: 'spirit_shelf', name: 'Spirit Shelf', cost: 10 }];
+const REROLL = 2, PURSE = 9;
+
+/* ---------- roll weights per pick (my proposals; the game's own pack weights are fortune 40, tile 25, star 20, spirit 15) ---------- */
+const PATS = {
+  i:   { label: 'i',   name: 'Slot item only', slot: { trinket: 45, spirit: 20, tile: 15, star: 20 }, pack: { fortune: 50, tile: 30, star: 0, spirit: 20 },
+         one: 'Slots are the only way to level a pattern. Simple, but a Constellation can fail to show up for a whole run.' },
+  ii:  { label: 'ii',  name: 'Star Pack only', slot: { trinket: 55, spirit: 25, tile: 20, star: 0 }, pack: { fortune: 35, tile: 20, star: 30, spirit: 15 },
+         one: 'Slots only ever hold things you keep. You pick 1 of 3 patterns, but only when a Star Pack happens to show.' },
+  iii: { label: 'iii', name: 'Both', slot: { trinket: 50, spirit: 20, tile: 20, star: 10 }, pack: { fortune: 40, tile: 25, star: 20, spirit: 15 },
+         one: 'Closest to Balatro (planets in slots and in Celestial Packs). The cost is one more kind of thing in a slot.' },
+  iv:  { label: 'iv',  name: 'New Sky Pack', slot: { trinket: 55, spirit: 25, tile: 20, star: 0 }, pack: { fortune: 50, tile: 30, star: 0, spirit: 20 },
+         one: 'A new pack (Sky Pack, 3 patterns, $3) is guaranteed as one of the packs. Pattern levels become a sure thing, at the price of a fixed pack.' },
+};
+
+/* ---------- layouts ---------- */
+const LAYOUTS = {
+  A: { name: 'Balatro-faithful', slots: 2, packs: 2, charter: 'always', rerollPacks: false,
+       sum: '2 mixed slots, 2 packs and the Charter.',
+       reroll: 'The 2 slots. Packs and the Charter stay put.',
+       pros: ['Same shape as Balatro, so the idea is instantly readable.', 'Keeps both packs, the strongest lever.', 'Reroll means one thing.'],
+       cons: ['Two slots is a thin shelf for the 6 trinkets, spirits and tiles that used to be offered.', 'The Charter is still in every market.'] },
+  B: { name: 'Three slots, one pack', slots: 3, packs: 1, charter: 'always', rerollPacks: false,
+       sum: '3 mixed slots, 1 pack and the Charter.',
+       reroll: 'The 3 slots. The pack and the Charter stay put.',
+       pros: ['More to browse and more reasons to reroll.', 'One fewer pack to read.'],
+       cons: ['Cuts packs, and removing packs is what cost the bot 12 points of win rate.', 'Only one pack kind per market, so you may see none you want.'] },
+  C: { name: 'Two slots, rerolling the packs too', slots: 2, packs: 2, charter: 'always', rerollPacks: true,
+       sum: '2 mixed slots, 2 packs and the Charter, but Reroll redraws the packs as well.',
+       reroll: 'The 2 slots and the 2 packs. The Charter stays put.',
+       pros: ['Packs are where the power is, so the reroll fishes there.', 'Reroll money has a clear reward: a better pack.'],
+       cons: ['Strongest lever becomes rerollable, which probably makes the bot (and a human) stronger and needs a balance pass.', 'You can reroll away a pack you wanted.'] },
+  D: { name: 'Charter only before the Collector', slots: 2, packs: 2, charter: 'collector', rerollPacks: false,
+       sum: '2 mixed slots and 2 packs. The Charter appears only in the market before the Collector (my reading of "Collector nights").',
+       reroll: 'The 2 slots. Packs stay put.',
+       pros: ['The lightest market on most turns: 4 goods.', 'The Charter becomes an event once a Night, before the big fight.'],
+       cons: ['Fewer Charter buys per run, so the run-long upgrades arrive more slowly.', 'The Charter pool and its price may need re-tuning.'] },
+};
+
+/* ---------- state ---------- */
+const S = { layout: 'A', pat: 'iii', erase: 'stay', bag: 'stay', wilbur: 'keep', fort: 'stay' };
+const PICKS = {
+  layout: [['A', 'A'], ['B', 'B'], ['C', 'C'], ['D', 'D']],
+  pat: [['i', 'i'], ['ii', 'ii'], ['iii', 'iii'], ['iv', 'iv']],
+  erase: [['stay', 'Stays'], ['drawer', 'Drawer']],
+  bag: [['stay', 'Stays'], ['drawer', 'Drawer']],
+  wilbur: [['keep', 'Keep Wilbur'], ['tap', 'On tap'], ['off', 'Remove']],
+  fort: [['stay', 'Stays'], ['drawer', 'Drawer']],
+};
+const mocks = {};
+
+/* ---------- rolling ---------- */
+function weighted(w) {
+  const keys = Object.keys(w); const tot = keys.reduce((a, k) => a + w[k], 0);
+  let r = Math.random() * tot;
+  for (const k of keys) { r -= w[k]; if (r < 0) return k; }
+  return keys[0];
+}
+const pickOne = (a) => a[Math.floor(Math.random() * a.length)];
+function rollSlot(used) {
+  const kind = weighted(PATS[S.pat].slot);
+  const free = (arr) => arr.filter((x) => !used.has(kind + x.id));
+  let it;
+  if (kind === 'trinket') { const t = pickOne(free(TRINKETS)); it = { kind, key: kind + t.id, name: t.name, cost: t.cost, art: IMG('trinket-' + t.id), kd: 'Trinket' }; }
+  else if (kind === 'spirit') { const t = pickOne(free(SPIRITS)); it = { kind, key: kind + t.id, name: t.name, cost: t.cost, art: IMG('spirit-' + t.id), kd: 'Spirit · ' + t.r }; }
+  else if (kind === 'star') { const t = pickOne(free(STARS)); it = { kind, key: kind + t.id, name: t.name, cost: 3, art: IMG('star-' + t.id), kd: t.pat + ' → Lv 2' }; }
+  else {
+    const omen = Math.random() < 0.1; const su = pickOne(SUITS); const rank = 1 + Math.floor(Math.random() * 9); const e = pickOne(ENH);
+    it = omen ? { kind, key: 'tileomen' + rank, name: 'Omen', cost: 6, tile: { omen: true }, kd: 'Wild tile' }
+      : { kind, key: 'tile' + su.n + rank + e[0], name: `${su.n} ${rank}`, cost: e[1] ? 3 : 2, tile: { su, rank, enh: !!e[1] }, kd: e[0] ? e[0] + ' tile' : 'Tile for your bag' };
+  }
+  used.add(it.key);
+  return it;
+}
+function rollPack(usedP, forceSky) {
+  if (forceSky) return { kind: 'pack', key: 'pack-sky', name: 'Sky Pack', cost: 3, art: IMG('pack-star'), kd: 'Pick 1 of 3 patterns', sky: true };
+  const w = { ...PATS[S.pat].pack }; for (const k of usedP) w[k] = 0;
+  if (!Object.values(w).some((v) => v > 0)) { for (const k in w) w[k] = 1; }
+  const k = weighted(w); const big = Math.random() < 0.25; usedP.add(k);
+  return { kind: 'pack', key: 'pack-' + k + big, name: (big ? 'Big ' : '') + PACKS[k].name, cost: PACKS[k].cost + (big ? 2 : 0), art: IMG('pack-' + k), kd: big ? 'Pick 2 of 5' : 'Pick 1', big, pk: k };
+}
+function rollSlots(m) { m.slots = []; const used = new Set(); for (let i = 0; i < m.cfg.slots; i++) m.slots.push(rollSlot(used)); }
+function rollPacks(m) {
+  m.packs = []; const used = new Set(); const sky = S.pat === 'iv';
+  for (let i = 0; i < m.cfg.packs; i++) m.packs.push(rollPack(used, sky && i === 0));
+}
+function newMarket(m) {
+  m.purse = PURSE; m.rerolls = 0; m.charter = pickOne(CHARTERS);
+  m.line = 'Welcome, welcome! Mind the nose cone, it is also the counter.'; m.drawer = false; m.wilTap = false; m.collector = false;
+  rollSlots(m); rollPacks(m);
+}
+
+/* ---------- drawing ---------- */
+const esc = (s) => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;');
+function ware(it, i, grp, m, extra) {
+  const cant = !it.sold && m && m.purse < it.cost;
+  const art = it.tile ? tileHtml(it.tile) : `<img src="${it.art}" alt="" width="64" height="64" draggable="false">`;
+  return `<button type="button" class="ware${it.sold ? ' sold' : ''}${cant ? ' cant' : ''}${extra || ''}" data-g="${grp}" data-i="${i}" ${it.sold ? 'aria-disabled="true"' : ''}>
+    <span class="price">${it.sold ? 'Sold' : '$' + it.cost}</span><span class="art">${art}</span><span class="nm">${esc(it.name)}</span><span class="kd">${esc(it.kd)}</span></button>`;
+}
+function tileHtml(t) {
+  if (t.omen) return '<span class="mtile omen" aria-hidden="true">◈</span>';
+  return `<span class="mtile${t.enh ? ' enh' : ''}" style="color:${t.su.c}" aria-hidden="true">${t.rank}<i>${t.su.g}</i></span>`;
+}
+function wilbur(m) {
+  if (S.wilbur === 'off') return '';
+  const face = `<img src="img/merchant-open.webp" alt="" width="44" height="44">`;
+  if (S.wilbur === 'tap' && !m.wilTap) return `<div class="wil-tap"><button type="button" class="btn" data-act="wil" aria-label="Chat with Wilbur" style="min-height:40px;padding:2px 8px">${face.replace('width="44" height="44"', 'width="32" height="32" style="width:32px;height:32px"')}<span class="sr" style="margin-left:6px">Poke Wilbur</span></button></div>`;
+  return `<div class="say">${face}<div><span class="who">Wilbur Fizzlebottom</span><p class="line">${esc(m.line)}</p></div></div>`;
+}
+function fortuneTray() {
+  return `<div class="row" aria-label="Fortune slots"><span class="chip vio">Fortune ❦</span><span class="chip vio">Fortune ❦</span><span class="chip" style="background:var(--panel2);color:var(--muted)">empty</span></div>`;
+}
+function drawMock(id) {
+  const m = mocks[id]; const root = document.getElementById('m-' + id);
+  const c = m.cfg; const nm = id === 'today';
+  const bagBtn = `<button type="button" class="btn" data-act="bag">Bag (14)</button>`;
+  const eraseBtn = `<button type="button" class="btn" data-act="erase">Erase a tile $3</button>`;
+  const inDrawer = [];
+  const sideBtns = [];
+  if (S.erase === 'drawer') inDrawer.push(eraseBtn); else sideBtns.push(eraseBtn);
+  if (S.bag === 'drawer') inDrawer.push(bagBtn); else sideBtns.push(bagBtn);
+  let fort = '';
+  if (S.fort === 'drawer') inDrawer.push(fortuneTray()); else fort = fortuneTray();
+  const hasCharter = c.charter === 'always' || (c.charter === 'collector' && m.collector);
+  const rr = m.purse >= REROLL;
+  const charterHtml = hasCharter ? `<div class="shelf"><h5>Charter <small>lasts all run</small></h5><div class="ware-row slotrow">${ware({ ...m.charterItem, kind: 'charter', art: IMG('charter-' + m.charter.id), name: m.charter.name, cost: m.charter.cost, kd: 'Charter', key: 'charter', sold: m.charterSold }, 0, 'charter', m, ' charter')}</div></div>` : '';
+  const modeSel = c.charter === 'collector' ? `<label class="sm"><input type="checkbox" data-act="collector" ${m.collector ? 'checked' : ''}> Show the market before the Collector</label>` : '';
+  root.innerHTML = `
+    <div class="mk-head"><div><h4>The Night Market</h4><div class="sub">Click anything for details. Everything has a price.</div></div>
+      <div class="row">${fort}<span class="purse" aria-label="Money">$${m.purse}</span></div></div>
+    ${modeSel}
+    <div class="mk">
+      <aside class="mk-side">
+        <button type="button" class="btn next" data-act="next">Begin Night 2 →<small>Debt 1,900</small></button>
+        <button type="button" class="btn" data-act="reroll" ${rr ? '' : 'disabled'}>Reroll <b>$${REROLL}</b></button>
+        ${sideBtns.join('')}
+        <div class="tithe"><span>Tithe at dawn</span><b>$6</b></div>
+        ${nm ? '<div class="boss"><b>The Sleeper</b>Hands are drawn face down.</div>' : ''}
+      </aside>
+      <div class="mk-main">
+        ${wilbur(m)}
+        ${nm ? todayShelves(m) : `<div class="shelves">
+          <div class="shelf"><h5>Slots <small>${c.slots} for sale · rerollable</small></h5><div class="ware-row slotrow">${m.slots.map((it, i) => ware(it, i, 'slot', m)).join('')}</div></div>
+          <div class="shelf"><h5>Booster packs</h5><div class="ware-row slotrow">${m.packs.map((it, i) => ware(it, i, 'pack', m)).join('')}</div></div>
+          ${charterHtml}
+        </div>`}
+        ${inDrawer.length ? `<div><button type="button" class="btn" data-act="drawer" aria-expanded="${m.drawer}">Pockets ${m.drawer ? '▴' : '▾'}</button></div><div class="drawer" ${m.drawer ? '' : 'hidden'}><div class="row">${inDrawer.join('')}</div></div>` : ''}
+      </div>
+    </div>`;
+  if (!nm) updateCounts(id);
+}
+function todayShelves(m) {
+  const g = (t, note, items, grp) => `<div class="shelf"><h5>${t} <small>${note}</small></h5><div class="ware-row slotrow">${items.map((it, i) => ware(it, i, grp, null)).join('')}</div></div>`;
+  return `<div class="shelves">
+    ${g('Trinkets', 'Held effects', m.today.trinkets, 't')}
+    ${g('Spirit Tiles', 'Join your bag', m.today.spirits, 's')}
+    ${g('Tiles', 'Join your bag', m.today.tiles, 'ti')}
+    ${g('Constellations', 'Level a pattern', m.today.stars, 'st')}
+    ${g('Charter', 'lasts all run', m.today.charter, 'c')}
+    ${g('Booster packs', '', m.today.packs, 'p')}
+  </div>`;
+}
+const words = (el) => (el.innerText.trim().match(/\S+/g) || []).length;
+function updateCounts(id) {
+  const m = mocks[id]; const root = document.getElementById('m-' + id);
+  const goods = root.querySelectorAll('.ware').length;
+  const target = document.getElementById('cnt-' + id);
+  if (target) target.innerHTML = `<span class="chip jade">${goods} goods</span><span class="chip">${words(root)} words on screen</span>`;
+}
+
+/* ---------- option cards ---------- */
+function buildOptions() {
+  const box = document.getElementById('opts');
+  box.innerHTML = Object.keys(LAYOUTS).map((k) => {
+    const L = LAYOUTS[k];
+    return `<article class="n opt" id="opt-${k}">
+      <div class="opt-h"><div class="letter" aria-hidden="true">${k}</div><div><h3>${k}. ${L.name}</h3><p>${L.sum}</p></div>
+        <button type="button" class="btn" data-layout="${k}" aria-pressed="false">Pick ${k}</button></div>
+      <div class="opt-body">
+        <div><div class="n mock" id="m-${k}"></div><div class="count" id="cnt-${k}"></div></div>
+        <div>
+          <dl class="spec">
+            <dt>Reroll covers</dt><dd>${L.reroll} Costs $${REROLL}.</dd>
+            <dt>Constellations</dt><dd id="where-${k}"></dd>
+            <dt>Slot weights</dt><dd><div class="w" id="w-${k}"></div></dd>
+            <dt>Pack weights</dt><dd><div class="w" id="pw-${k}"></div></dd>
+          </dl>
+          <div class="pc"><div class="pro"><h6>Pros</h6><ul>${L.pros.map((x) => `<li>${x}</li>`).join('')}</ul></div>
+            <div class="con"><h6>Cons</h6><ul>${L.cons.map((x) => `<li>${x}</li>`).join('')}</ul></div></div>
+        </div></div>
+    </article>`;
+  }).join('');
+}
+function refreshSpec() {
+  const P = PATS[S.pat];
+  const names = { trinket: 'Trinket', spirit: 'Spirit', tile: 'Tile', star: 'Constellation' };
+  const pn = { fortune: 'Fortune', tile: 'Tile', star: 'Star', spirit: 'Spirit' };
+  const where = { i: 'Slots only, never in a pack.', ii: 'Star Pack only, never in a slot.', iii: 'A rare slot roll and the Star Pack.', iv: 'The new Sky Pack, guaranteed as a pack. Never in a slot.' }[S.pat];
+  for (const k in LAYOUTS) {
+    document.getElementById('where-' + k).textContent = where;
+    document.getElementById('w-' + k).innerHTML = Object.entries(P.slot).map(([a, b]) => `<span>${names[a]} ${b}%</span>`).join('');
+    const pw = S.pat === 'iv' ? `<span>Sky Pack always</span>` : '';
+    document.getElementById('pw-' + k).innerHTML = pw + Object.entries(P.pack).filter(([, b]) => b > 0).map(([a, b]) => `<span>${pn[a]} ${b}</span>`).join('');
+  }
+}
+
+/* ---------- decisions ---------- */
+function buildDecisions() {
+  document.getElementById('patDec').innerHTML = Object.entries(PATS).map(([k, p]) => `
+    <div class="n dc"><div class="tl"><div class="letter" aria-hidden="true">${k}</div><h3>${p.name}</h3></div><p>${p.one}</p>
+    <div class="w">${Object.entries(p.slot).map(([a, b]) => `<span>${({ trinket: 'Trinket', spirit: 'Spirit', tile: 'Tile', star: 'Star' })[a]} ${b}%</span>`).join('')}</div>
+    <button type="button" class="btn" data-pick-set="pat:${k}" aria-pressed="false">Pick ${k}</button></div>`).join('');
+  const rows = [
+    ['erase', 'Erase a tile', 'Removes one tile from the bag for good, once per market, $3. Needs a bag over 12.', 'Stays: always one tap. Drawer: one tap more, and a button that is disabled early on stops cluttering.'],
+    ['bag', 'Bag', 'Opens the bag view. Players look at it, but not every market.', 'Stays: the Left panel may already show it on desktop. Drawer: a shorter side column.'],
+    ['wilbur', 'Wilbur\'s line', 'The stallkeeper\'s speech bubble. About 15 to 25 words every market.', 'Keep: the market stays a place with a person. On tap: his face is a button, the line shows when poked and after a reroll. Remove: quietest, loses the character.'],
+    ['fort', 'Fortune slots', 'The Fortunes you hold, used on tiles from your bag.', 'Stays: they are actionable. Drawer: only if you rarely hold them.'],
+  ];
+  document.getElementById('decDrawer').innerHTML = rows.map(([key, title, what, trade]) => `
+    <div class="n dc sub4" style="margin-top:12px"><h3>${title}</h3><p>${what}</p><p class="sm muted">${trade}</p>
+    <div class="row">${PICKS[key].map(([v, l]) => `<button type="button" class="btn" data-pick-set="${key}:${v}" aria-pressed="false">${l}</button>`).join('')}</div></div>`).join('');
+}
+function buildPickBar() {
+  document.querySelectorAll('.pk-g').forEach((g) => {
+    const key = g.dataset.pick;
+    PICKS[key].forEach(([v, l]) => {
+      const b = document.createElement('button'); b.type = 'button'; b.className = 'btn'; b.textContent = l; b.dataset.pickSet = key + ':' + v; b.setAttribute('aria-pressed', 'false'); g.appendChild(b);
+    });
+  });
+}
+function answerText() {
+  const parts = [S.layout, S.pat];
+  parts.push(S.wilbur === 'keep' ? 'keep Wilbur' : S.wilbur === 'tap' ? 'Wilbur on tap' : 'no Wilbur');
+  if (S.erase === 'drawer') parts.push('Erase to drawer');
+  if (S.bag === 'drawer') parts.push('Bag to drawer');
+  if (S.fort === 'drawer') parts.push('Fortunes to drawer');
+  return parts.join(' + ');
+}
+function syncUI() {
+  document.querySelectorAll('[data-pick-set]').forEach((b) => { const [k, v] = b.dataset.pickSet.split(':'); b.setAttribute('aria-pressed', S[k] === v ? 'true' : 'false'); });
+  document.querySelectorAll('[data-layout]').forEach((b) => { b.setAttribute('aria-pressed', S.layout === b.dataset.layout ? 'true' : 'false'); b.textContent = S.layout === b.dataset.layout ? 'Picked ' + b.dataset.layout : 'Pick ' + b.dataset.layout; });
+  document.getElementById('answer').textContent = answerText();
+  refreshSpec();
+}
+
+/* ---------- events ---------- */
+document.addEventListener('click', (e) => {
+  const t = e.target.closest('button, input'); if (!t) return;
+  if (t.dataset.pickSet) {
+    const [k, v] = t.dataset.pickSet.split(':'); const patChanged = k === 'pat' && S.pat !== v; S[k] = v;
+    if (patChanged) for (const id of Object.keys(LAYOUTS)) { rollSlots(mocks[id]); rollPacks(mocks[id]); }
+    syncUI(); for (const id of Object.keys(LAYOUTS)) drawMock(id); return;
+  }
+  if (t.dataset.layout) { S.layout = t.dataset.layout; syncUI(); return; }
+  if (t.id === 'copy') {
+    const txt = answerText(); const done = (ok) => { document.getElementById('copied').textContent = ok ? 'Copied' : 'Select the text to copy'; setTimeout(() => { document.getElementById('copied').textContent = ''; }, 2000); };
+    try { navigator.clipboard.writeText(txt).then(() => done(true), () => done(false)); } catch (_) { done(false); }
+    return;
+  }
+  const root = t.closest('.mock'); if (!root || root.id === 'm-today') return;
+  const id = root.id.slice(2); const m = mocks[id];
+  const act = t.dataset.act;
+  if (act === 'collector') { m.collector = t.checked; drawMock(id); return; }
+  if (act === 'drawer') { m.drawer = !m.drawer; drawMock(id); return; }
+  if (act === 'wil') { m.wilTap = true; drawMock(id); return; }
+  if (act === 'reroll') {
+    if (m.purse < REROLL) return; m.purse -= REROLL; m.rerolls++;
+    const keep = m.slots.map((it) => it.sold ? it : null);
+    const used = new Set(m.slots.filter((it) => it.sold).map((it) => it.key));
+    m.slots = m.slots.map((it) => it.sold ? it : rollSlot(used));
+    if (m.cfg.rerollPacks) { const usedP = new Set(); m.packs = m.packs.map((it, i) => it.sold ? it : rollPack(usedP, S.pat === 'iv' && i === 0)); }
+    m.line = 'Fresh stock! Same Wilbur. Same waistcoat.'; m.wilTap = S.wilbur === 'tap' ? true : m.wilTap;
+    drawMock(id); return;
+  }
+  if (t.classList.contains('ware')) {
+    const g = t.dataset.g; const i = +t.dataset.i;
+    const it = g === 'slot' ? m.slots[i] : g === 'pack' ? m.packs[i] : null;
+    if (g === 'charter') { if (!m.charterSold && m.purse >= m.charter.cost) { m.purse -= m.charter.cost; m.charterSold = true; drawMock(id); } return; }
+    if (!it || it.sold || m.purse < it.cost) return;
+    m.purse -= it.cost; it.sold = true; drawMock(id);
+  }
+});
+
+/* ---------- boot ---------- */
+buildPickBar(); buildOptions(); buildDecisions();
+for (const k of Object.keys(LAYOUTS)) { mocks[k] = { cfg: LAYOUTS[k], charterSold: false, charterItem: {} }; newMarket(mocks[k]); }
+mocks.today = { cfg: { slots: 0, charter: 'always' }, purse: PURSE, charter: CHARTERS[0], line: 'Welcome, welcome! Mind the nose cone, it is also the counter.',
+  today: {
+    trinkets: [{ name: 'Jade Frog', cost: 4, art: IMG('trinket-jade_frog'), kd: 'Trinket' }, { name: 'Magpie', cost: 5, art: IMG('trinket-magpie'), kd: 'Trinket' }],
+    spirits: [{ name: 'Kite Flyer', cost: 4, art: IMG('spirit-kite_flyer'), kd: 'Spirit · common' }, { name: 'Lucky Koi', cost: 8, art: IMG('spirit-lucky_koi'), kd: 'Spirit · rare' }],
+    tiles: [{ name: 'Coin 7', cost: 3, tile: { su: SUITS[0], rank: 7, enh: true }, kd: 'Gilded tile' }],
+    stars: [{ name: 'The Lovers', cost: 3, art: IMG('star-pair'), kd: 'Pair → Lv 2' }],
+    charter: [{ name: 'Star Almanac', cost: 10, art: IMG('charter-star_chart'), kd: 'Charter' }],
+    packs: [{ name: 'Fortune Pack', cost: 4, art: IMG('pack-fortune'), kd: 'Pick 1' }, { name: 'Tile Pack', cost: 4, art: IMG('pack-tile'), kd: 'Pick 1' }],
+  } };
+function drawAll() {
+  syncUI(); drawMock('today'); for (const k of Object.keys(LAYOUTS)) drawMock(k);
+  const root = document.getElementById('m-today'); const goods = root.querySelectorAll('.ware').length;
+  document.getElementById('todayCounts').textContent = goods + ' goods · ' + words(root) + ' words';
+}
+drawAll();
+/* Today stays as the game ships it: its own Wilbur / drawer picks do not apply. */
+const fixToday = () => { const keep = { ...S }; Object.assign(S, { erase: 'stay', bag: 'stay', wilbur: 'keep', fort: 'stay' }); drawMock('today'); Object.assign(S, keep); const root = document.getElementById('m-today'); document.getElementById('todayCounts').textContent = root.querySelectorAll('.ware').length + ' goods · ' + words(root) + ' words'; };
+document.addEventListener('click', (e) => { if (e.target.closest('[data-pick-set]')) fixToday(); });
+fixToday();
+if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => { fixToday(); for (const k of Object.keys(LAYOUTS)) updateCounts(k); });
+</script>
+</body>
+</html>
