@@ -10,7 +10,7 @@ export interface CollectorExit { say: string; lifted: string }
 
 export const COLLECTOR_EXIT: Record<string, CollectorExit> = {
   tax_man: { say: 'Paid in full. I will file this under regrettable.', lifted: 'Every cell is open again.' },
-  fog: { say: 'The fog lifts. You always did see too much.', lifted: 'Your suits are no longer hidden in your hand.' },
+  fog: { say: 'The fog lifts. You see too much, you know.', lifted: 'Your suits are no longer hidden in your hand.' },
   ox: { say: 'One Tally fewer, and still you won. Bah.', lifted: 'You have all your Tallies back.' },
   weaver: { say: 'Cross my diagonals, would you. Fine.', lifted: 'Diagonal lines score again.' },
   glutton: { say: 'I would have eaten you whole. Next time.', lifted: 'Your hand is back to full size.' },

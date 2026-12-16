@@ -171,7 +171,7 @@ export const COLLECTOR_EXIT_MORE: Record<string, string[]> = {
     `Go on, before I start up again.`,
   ],
   ferryman: [
-    `Your best tiles stay yours. I shall row home empty. Again.`,
+    `Your best tiles stay yours. I shall row home empty.`,
     `No fare, for tonight. The river does not forget a favor.`,
     `You crossed without paying the fare I wanted. Consider it a gift.`,
     `I pole back to the far bank. Do not drown yet. I get paid for those.`,

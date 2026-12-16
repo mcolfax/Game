@@ -1058,6 +1058,16 @@ The full spec is **[docs/design-language.md](docs/design-language.md)**; this is
 - **Accessibility:** Motion levels, colour-vision palettes, High contrast, a Plain font, rarity marks and Tap-first inspecting (details in the design language page).
 - **Audio:** soft pentatonic plucks that climb in pitch as a Tally chains, a wind-chime feel and not a casino jingle. Music (v0.9): one recorded theme, "Smoky Shuffle", looped with a crossfade. When a run is lost it goes through a low-pass filter with a slow wobble and slows slightly, so it sounds underwater, and recovers when you leave the end screen.
 - **Tone:** wry folk tale. The Moon is a sleepy creditor, and the Collectors are odd night-market characters.
+- **Character lines fit the situation:** a line may only assume what every player can have at the moment it plays. If it says
+  "again", "last time", "your record", "your best", names a win or a loss, says the run came close (or did not), or leans on the
+  Night, the hour or the Reckoning, tag it with a gate: `[[runs1]] Back for more? Wonderful.` (`src/ui/dialogue-gates.ts`;
+  `!` negates, several tags are comma separated). The shuffle bag deals only eligible lines, every eligible line still plays
+  once before any repeats, and a call that passes no context is treated as a player who has done nothing yet. A new pool must
+  pass the gate tests (every line reachable, every tagged line held back where its gate fails, something to say to a newcomer).
+  Add new lines at the end of a pool so saved bags stay valid. Do not claim anything about the player's clock (the Daily turns
+  over at 00:00 UTC), and do not name a removed mechanic. A player with no finished run and no run in progress hears the Moon's
+  `firstLaunch` pool on the menu; the first lost run gets `firstLoss`. The audit, with every pool and what it assumes, is in
+  [docs/dialogue-audit.md](docs/dialogue-audit.md).
 - **Known art gaps:** the booster packs are chunkier than the other item art; the Tally payout sheet and the mid-round scoring effects (line traces, popups, banner, the "on fire" glow, the PAID stamp) still use soft glows and eased motion.
 
 ## Balance notes

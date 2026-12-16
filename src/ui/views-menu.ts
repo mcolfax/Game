@@ -29,7 +29,8 @@ import type { Edition, Seal } from '../game/types';
 import { S, type CollectionTab, type RecordsTab } from './store';
 import { g, sealMark, spiritInfoHtml, trinketInfoHtml, fortuneInfoHtml, ENH_INFO, esc as escHtml } from './components';
 import { moonArt, moonPath, suitInked } from './icons';
-import { talk as talkState, talkBubbleHtml, setReckoningPaid, type TalkKey } from './moon-talk';
+import { talk as talkState, talkBubbleHtml, setReckoningPaid, setMenuGate, type TalkKey } from './moon-talk';
+import { gateCtxFromProfile } from './dialogue-gates';
 import { artIcon, artUrl, collectorPic } from './art';
 import { LESSONS } from './tutorial';
 import { CHALLENGES, CHALLENGE_UNLOCK_NIGHT, CHALLENGE_BY_ID } from '../game/challenges';
@@ -101,6 +102,8 @@ export function menuView(): string {
   const saved = loadRun();
   const p = S.profile;
   setReckoningPaid(!!p.reckoningWon);
+  // What the Moon may know: the profile, and the saved run when there is one (no run: no night, so the player may be a newcomer).
+  setMenuGate({ ...gateCtxFromProfile(p), ...(saved ? { night: saved.night, hour: saved.hour, reckoning: !!saved.reckoning } : {}) });
   const lessonsLeft = LESSONS.length - p.lessonsDone.length;
   const unlocked = UNLOCKS.filter((u) => p.unlocks.includes(unlockKey(u))).length;
   const chOpen = p.furthestNight >= CHALLENGE_UNLOCK_NIGHT;
