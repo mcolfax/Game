@@ -1132,15 +1132,9 @@ The Reckoning scales from Night 8, so its rounds are 23% heavier than before (11
 
 Debt 3 and Debt 6 win rates (all satchels, `npm run balance`): 14% and 1% before, 12% and 1% now. Debt 3 and 6 are still harsh early; whether to ease their Debt mods on Nights 1-2 is the owner's call and was left alone.
 
-<<<<<<< HEAD
 Losses are now centred on Nights 4-6 (the Collectors there with a still-small build) instead of Nights 7-8, and Night 2-3 losses exist but are few: the first two Nights teach tension through second Tallies (about 55% of rounds need one), not through failure. Night 1 Dusk is at 56%, slightly under the 60-70% aim.
 
 ## Spirit and Charter pricing, December 2026
-=======
-Not reached: the goal of about 2 Tallies per round on average. Nights 1-3 average 1.4 to 1.9 (the bot is a competent beginner; people play worse), and the first-Tally share is inside the 40-55% goal.
-
-### Spirit and Charter pricing, December 2026
->>>>>>> origin/claude/difficulty-curve-dec-2026
 
 `scripts/systems-probe.ts` (the fresh-eyes audit) found that the balance bot wins more with Spirit Tiles or Charters taken out of the market: 31% at baseline, 56% with no Spirit Tiles, 40% with no Charters (Plain Satchel, Debt 1). `scripts/pricing-probe.ts` (parallel; `--use` prints how each Spirit was used) measured why, 400 to 600 runs per row, 95% error about ±5 points.
 
