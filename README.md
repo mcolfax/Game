@@ -112,7 +112,7 @@ tile placement where one tile can count toward up to four scoring lines at once.
 - **Trinket deals** have their own colours and corner badges: Bound (cream padlock), Borrowed (lime, rounds left) and Pawned (pink pawn sign).
 - **Fortunes** say when they would change nothing ("Already Inked") or replace something ("Replace Glass").
 - **Legendary Spirit Tiles** cost $8 and $9 (were $10 and $12).
-- **Glim** offers five wagers plus the Toss: Let It Ride, Top That, One and Done and Second Wind are gone (a run saved with one riding still loads).
+- **Glim** offers five wagers plus the Toss: Let It Ride, Top That, One and Done and Second Wind are gone (a run saved with one riding still loads), and Cold Hands, nearly always won, comes up half as often as the rest.
 - **Fewer repeats:** the Tonight card no longer repeats the tithe or the Collector's rule, and eight items that shared a name with another were renamed.
 
 **v0.18 adds** (2026-12-14), rule-benders and The Carousel:
