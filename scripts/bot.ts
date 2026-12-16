@@ -35,6 +35,9 @@ export interface RunRecord {
   bought: string[];
   offered: string[];
   gold: number[];
+  /** Per Spirit Tile id owned at any Tally: Tallies it was in the bag for, Tallies it sat on the Loom, Tallies it was in a
+   *  scoring line, Tallies it was held in hand with a "while held" ability, and the $ spent buying and upgrading it. */
+  spiritUse?: Record<string, { owned: number; placed: number; scored: number; held: number; paid: number; levelEnd: number }>;
   /** Set when the run went on into the Reckoning: rounds paid (0-3) and the ratio reached in the last one. */
   reck?: { paid: number; won: boolean; ratio: number[] };
   /** Toss coins flipped (playRun's `toss` mode). */
@@ -54,6 +57,8 @@ export interface RunRecord {
    *  'waiting'; passed; won; lost). `pay` is what a win paid and `stake` what a loss cost. */
   /** Feats the run recorded (run.stats.feats): achievements' one-offs and secret Loom patterns ('loom:tapestry'). */
   feats?: string[];
+  /** playRun's `rounds` mode: every Dusk, Midnight and Collector as it ended: Tallies used and whether the debt was paid. */
+  rounds?: Array<{ night: number; hour: number; used: number; paid: boolean }>;
   bets?: Array<{ id: WagerId; night: number; hour: number; state: WagerPost['state']; pay: number; stake: number }>;
   /** `log` mode: each Call Your Shot taken: the Loom's projection it was made on, and the Tally that decided it. */
   shots?: Array<{ night: number; tiles: number; base: number; total: number; target: number; left: number }>;
@@ -187,15 +192,28 @@ export function playTally(run: RunState, take = false) {
     place(run, m[0], landingCell(run, m[1]));
   }
   rode = wagerNow(run)?.state === 'taken';
+  const heldNow = run.hand.filter(isHeldSpirit).map((t) => t.id);
+  const placedNow = run.grid.filter((t): t is Tile => !!t?.spirit).map((t) => t.id);
   const res = scoreTally(run);
+  lastUse = { held: heldNow, placed: placedNow, scored: [...new Set(res.lines.flatMap((l) => l.tiles.filter((t) => t.spirit).map((t) => t.id)))] };
   applyTally(run, res);
   return res;
 }
+/** Which Spirit Tiles (by tile id) were held, placed and in a scoring line in the last Tally (for RunRecord.spiritUse). */
+let lastUse: { held: number[]; placed: number[]; scored: number[] } = { held: [], placed: [], scored: [] };
 /** Whether a wager was riding on the last Tally playTally played, and the tiles on the Loom at its last in-round offer. */
 let rode = false, shotTiles = 0;
 
 // ---------------------------------------------------------------- shopping
 
+/** What the bot thinks a Charter is worth, on the same scale as SPIRIT_TIER (a common Spirit is 3). A player reads the card: a
+ *  Charter whose effect the bot does not use (Burns, rerolls, extra Spirit stalls and slots, Glim) is not worth the gold, and a
+ *  tier-1 whose follow-up is strong is worth a little extra as a way in. Measured by giving each Charter free (scripts/pricing-probe.ts). */
+const CHARTER_WORTH: Record<string, number> = {
+  deep_pocket: 5, bottomless_pocket: 5, night_owl: 4.5, insomniac: 6, savings_jar: 3, moneylender: 6, star_chart: 3, observatory: 6,
+  gilded_lens: 3, prism: 5, fortune_tent: 3, crystal_ball: 6, clemency: 4.5, pardon: 5, peddlers_pass: 2.5, wholesaler: 4,
+  lantern_row: 1, night_bazaar: 4, kindling: 1, bonfire: 1, haggler: 1, silver_tongue: 1, spirit_shelf: 1, grand_shelf: 1, glims_book: 0, glims_favour: 0,
+};
 const SPIRIT_TIER = { common: 3, uncommon: 4, rare: 5.5, legendary: 7.5 } as const;
 const TRINKET_TIER = { common: 3, uncommon: 4, rare: 5.5 } as const;
 
@@ -203,6 +221,12 @@ function reserve(run: RunState): number {
   // Next shop is before run.hour; the tithe falls due after hour 2 of this night.
   const tithe = titheFor(run, run.night);
   return run.hour === 2 ? tithe : run.hour === 1 ? Math.ceil(tithe * 0.6) : Math.ceil(tithe * 0.3);
+}
+
+/** Note $ spent on a Spirit Tile (RunRecord.spiritUse). */
+function spend(rec: RunRecord, id: string, cost: number) {
+  const u = ((rec.spiritUse ??= {})[id] ??= { owned: 0, placed: 0, scored: 0, held: 0, paid: 0, levelEnd: 1 });
+  u.paid += cost;
 }
 
 function openedPack(run: RunState, favPatterns: PatternId[], rec: RunRecord) {
@@ -245,14 +269,12 @@ function shop(run: RunState, r: Rng, favPatterns: PatternId[], rec: RunRecord) {
     if (it.kind === 'spirit') rec.offered.push('s:' + it.tile!.spirit!.id);
     if (it.kind === 'trinket') rec.offered.push('t:' + it.trinketId);
   }
-  // Charters are permanent: sign one whenever it leaves the tithe reserve intact.
-  if (run.charterOffer) {
-    rec.offered.push('c:' + run.charterOffer);
-    const id = run.charterOffer;
-    if (run.gold - charterCost(run) >= reserve(run) && buyCharter(run)) rec.bought.push('c:' + id);
-  }
+  if (run.charterOffer) rec.offered.push('c:' + run.charterOffer);
   const noise = () => 1 + 0.6 * next(r);
   for (let round = 0; round < 2; round++) {
+    // The Charter stall competes with the shelves: ranked by what the bot thinks the card is worth, bought like any item.
+    const cid = run.charterOffer;
+    const charter = cid ? { i: -1, v: (CHARTER_WORTH[cid] ?? 2) * noise() } : null;
     const scored = run.shop.map((it, i) => {
       let v = 0;
       if (it.sold) return { i, v: -1 };
@@ -273,14 +295,20 @@ function shop(run: RunState, r: Rng, favPatterns: PatternId[], rec: RunRecord) {
       }
       if (it.edition && it.edition !== 'base') v += 1.5;
       return { i, v: v * noise() };
-    }).sort((a, b) => b.v - a.v);
+    });
+    if (charter) scored.push(charter);
+    scored.sort((a, b) => b.v - a.v);
     for (const { i, v } of scored) {
       if (v < 2) continue;
+      if (i < 0) {
+        if (run.charterOffer && run.gold - charterCost(run) >= reserve(run) && buyCharter(run)) rec.bought.push('c:' + cid);
+        continue;
+      }
       const it = run.shop[i];
       if (run.gold - it.cost < reserve(run)) continue;
       if (!checkBuy(run, i).ok) continue;
       if (buy(run, i)) {
-        if (it.kind === 'spirit') rec.bought.push('s:' + it.tile!.spirit!.id);
+        if (it.kind === 'spirit') { rec.bought.push('s:' + it.tile!.spirit!.id); spend(rec, it.tile!.spirit!.id, it.cost); }
         if (it.kind === 'trinket') rec.bought.push('t:' + it.trinketId);
         if (it.kind === 'pack') openedPack(run, favPatterns, rec);
       }
@@ -288,7 +316,7 @@ function shop(run: RunState, r: Rng, favPatterns: PatternId[], rec: RunRecord) {
     // Upgrade spirits with spare money.
     for (const t of spirits(run)) {
       const cost = spiritUpgradeCost(t, run.mods.priceAdd);
-      if (t.spirit!.level < MAX_SPIRIT_LEVEL && run.gold - cost >= reserve(run) + 6) upgradeSpirit(run, t.id);
+      if (t.spirit!.level < MAX_SPIRIT_LEVEL && run.gold - cost >= reserve(run) + 6 && upgradeSpirit(run, t.id)) spend(rec, t.spirit!.id, cost);
     }
     // One reroll when rich and there is room.
     const room = run.trinkets.length < trinketSlots(run) || spirits(run).length < 5;
@@ -312,7 +340,7 @@ function shop(run: RunState, r: Rng, favPatterns: PatternId[], rec: RunRecord) {
  *  `noKit`: Glim's kit (the wager items) is locked, as on a profile that has not won a wager yet. `give`: items the bot
  *  holds from the start (trinket, Spirit Tile or Charter ids: scripts/kit-probe.ts). */
 export interface BotBets {
-  over?: boolean; overEvery?: boolean; overX?: number; overScan?: boolean; tallies?: boolean; every?: boolean; toss?: boolean; log?: boolean; noKit?: boolean; give?: string[];
+  over?: boolean; overEvery?: boolean; overX?: number; overScan?: boolean; tallies?: boolean; rounds?: boolean; every?: boolean; toss?: boolean; log?: boolean; noKit?: boolean; give?: string[];
   /** Called as the bot leaves each market that leads to a Collector round, before the round starts (scripts/collector-bite.ts). */
   atCollector?: (run: RunState) => void;
 }
@@ -362,6 +390,14 @@ export function playRun(seed: string, satchelId: string, debt: number, botSeed =
     if (run.phase === 'play') {
       const scan = b.overScan && run.hour < 2 && run.night > 1 && !run.reckoning ? copyRun(run) : null;
       const res = playTally(run, !!b.every || !!run.mustBet);
+      for (const t of run.bag) if (t.spirit) {
+        const u = ((rec.spiritUse ??= {})[t.spirit.id] ??= { owned: 0, placed: 0, scored: 0, held: 0, paid: 0, levelEnd: 1 });
+        u.owned++;
+        if (lastUse.placed.includes(t.id)) u.placed++;
+        if (lastUse.scored.includes(t.id)) u.scored++;
+        if (lastUse.held.includes(t.id)) u.held++;
+        u.levelEnd = t.spirit.level;
+      }
       const cs = wagerNow(run);
       if (b.log && cs?.id === 'callYourShot' && (cs.state === 'won' || cs.state === 'lost') && !(rec.shots ?? []).some((x) => x.night === run.night && x.base === cs.base)) {
         (rec.shots ??= []).push({ night: run.night, tiles: shotTiles, base: cs.base ?? 0, total: res.total, target: run.target, left: run.target - (run.score - res.total) });
@@ -389,6 +425,7 @@ export function playRun(seed: string, satchelId: string, debt: number, botSeed =
       }
       for (const l of res.lines) patternCount[l.pattern] = (patternCount[l.pattern] ?? 0) + 1;
       rec.bestByNight[run.night - 1] = Math.max(rec.bestByNight[run.night - 1] ?? 0, res.total);
+      if (b.rounds && run.phase !== 'play' && !run.reckoning) (rec.rounds ??= []).push({ night: run.night, hour: run.hour, used: (run.talliesMax ?? run.talliesLeft) - run.talliesLeft, paid: run.score >= run.target });
       if (run.phase !== 'play') rec.ratioByHour.push({ night: run.night, hour: run.hour, ratio: run.score / run.target });
       if (rec.reck && run.phase !== 'play') rec.reck.ratio[run.hour] = run.score / run.target;
     } else if (run.phase === 'reward') {
