@@ -1035,7 +1035,7 @@ export const PACKS: Record<PackKind, { name: string; glyph: string; cost: number
   fortune: { name: 'Fortune Pack', glyph: '❦', cost: 4, options: 3, desc: 'Choose a Fortune. Use it on tiles from your bag, or keep it.' },
   tile: { name: 'Tile Pack', glyph: '▦', cost: 4, options: 4, desc: 'Choose a tile to add to your bag. Often enhanced or sealed.' },
   star: { name: 'Star Pack', glyph: '✵', cost: 4, options: 3, desc: 'Choose a pattern to level up.' },
-  spirit: { name: 'Spirit Pack', glyph: '✺', cost: 6, options: 2, desc: 'Choose a Spirit Tile.' },
+  spirit: { name: 'Spirit Pack', glyph: '✺', cost: 5, options: 2, desc: 'Choose a Spirit Tile.' },
 };
 const PACK_WEIGHT: Record<PackKind, number> = { fortune: 40, tile: 25, star: 20, spirit: 15 };
 /** How many bag tiles a Fortune Pack deals for targeting. */
