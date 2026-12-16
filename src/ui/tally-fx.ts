@@ -6,7 +6,7 @@
 //   - Odometer: the total rolls in on digit reels.
 //   - Fire: a small pixel fire under the plates, in four tiers by how far past the debt the Tally runs.
 //   - Coins: the Tally's gold arcs into the purse, which counts up coin by coin.
-import { FRAME, beat, frames, motion } from './motion';
+import { FRAME, tallyBeat as beat, frames, motion } from './motion';
 import { rectOf } from './rects';
 import { arcSpark, freezeParticles, spark } from './particles';
 import { reducedMotion } from './a11y';
