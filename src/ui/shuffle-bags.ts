@@ -5,8 +5,13 @@
 export type Bag = { rest: number[]; last: number };
 
 export interface BagStore {
-  /** Deal the index of the next line from a pool of `size` lines, and save the bags. */
-  deal(key: string, size: number, rnd: () => number): number;
+  /**
+   * Deal the index of the next line from a pool of `size` lines, and save the bags. With `ok`, only lines it accepts are
+   * dealt (see dialogue-gates.ts): a new bag holds just the eligible lines, so every eligible line plays once before
+   * any repeats, and a line that has become ineligible since the bag was shuffled is dropped from it when it comes up.
+   * If no line is eligible the pool is dealt whole rather than left silent.
+   */
+  deal(key: string, size: number, rnd: () => number, ok?: (i: number) => boolean): number;
   /** Test hook: forget the in-memory bags so they are reloaded from storage. */
   forget(): void;
 }
@@ -36,11 +41,13 @@ export function createBagStore(storageKey: string, sizeOf: (key: string) => numb
   }
 
   return {
-    deal(key, size, rnd) {
+    deal(key, size, rnd, ok) {
       const all = load();
       const bag = all[key] ?? (all[key] = { rest: [], last: -1 });
+      if (ok) while (bag.rest.length && !ok(bag.rest[bag.rest.length - 1])) bag.rest.pop();
       if (!bag.rest.length) {
-        const order = Array.from({ length: size }, (_, i) => i);
+        let order = Array.from({ length: size }, (_, i) => i);
+        if (ok) { const fit = order.filter(ok); if (fit.length) order = fit; }
         for (let i = order.length - 1; i > 0; i--) { const j = Math.floor(rnd() * (i + 1)); [order[i], order[j]] = [order[j], order[i]]; }
         const n = order.length;
         if (n > 1 && order[n - 1] === bag.last) [order[n - 1], order[0]] = [order[0], order[n - 1]]; // pop() takes from the end

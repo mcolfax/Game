@@ -122,7 +122,7 @@ export const PITCH_RICH = [
 export const PITCH_FIRST = [
   'New run, new luck! Fresh luck. Unopened. Smells nice.',
   'Night {n} and I’m already itching. Bet?',
-  'Welcome back. I kept your spot. Nobody else wanted it.',
+  '[[glimMet]] Welcome back. I kept your spot. Nobody else wanted it.',
   'First bet of the run. First bets are lucky. Second bets are luckier. Then it gets complicated.',
 ];
 
