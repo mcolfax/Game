@@ -110,6 +110,7 @@ tile placement where one tile can count toward up to four scoring lines at once.
 - **Fewer things at once, laid out like Balatro's shop:** two mixed slots (each rolls a trinket, Spirit Tile, tile or Constellation, with a ribbon saying which), two booster packs and this Night's Charter. Reroll redraws the two slots only.
 - **Constellations join the slots**, so a pattern upgrade can turn up on a reroll as well as in packs.
 - **Wilbur speaks when you tap him** (a gold ring says he has something new), and the Bag moves into a Pockets drawer.
+- **Includes v0.20.1:** the Tally counts up at twice the pace at Normal speed.
 
 **v0.20 adds** (2026-12-16), a tenser start, fairer prices and characters who know you:
 
