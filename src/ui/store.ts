@@ -144,7 +144,7 @@ const SETTINGS_KEY = 'dttm.settings';
 S.ui.portrait = isPhone();
 try {
   const s = JSON.parse(localStorage.getItem(SETTINGS_KEY) ?? '{}');
-  if (typeof s.speed === 'number') S.ui.speed = s.speed;
+  if (typeof s.speed === 'number') S.ui.speed = Math.min(3, Math.max(1, Math.round(s.speed))); // 1-3; older saves could hold 4
   if (typeof s.muted === 'boolean') S.ui.muted = s.muted;
   if (typeof s.music === 'boolean') S.ui.music = s.music;
   if (typeof s.shake === 'boolean') S.ui.shake = s.shake;

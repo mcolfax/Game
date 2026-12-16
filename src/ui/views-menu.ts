@@ -647,7 +647,7 @@ export function settingsModal(): string {
       <div class="set-row sound-check"><div class="set-text"><b>Sound check</b><small class="muted" data-sound-diag>${audioDiag()}</small></div><button class="btn" data-act="sound-test">Test sound</button></div>
       <h3>Play</h3>
       ${inApp ? setRow('Send crash reports', 'Anonymous: errors, slowdowns and crashes, with the game version and what screen you were on. No name or personal details.', 'reports', onOff, b(S.ui.reports)) : ''}
-      ${setRow('Game speed', 'How fast scoring plays out.', 'speed', [['1', 'Normal'], ['2', 'Fast'], ['4', 'Fastest']], String(S.ui.speed))}
+      ${setRow('Game speed', 'How fast scoring plays out.', 'speed', [['1', 'Normal'], ['2', 'Fast'], ['3', 'Fastest']], String(S.ui.speed))}
       ${setRow('Glim’s wagers', S.screen === 'game' && S.run?.noGlim
         ? 'This is a Closed Book run: Glim stays away until it ends, whichever you pick here.'
         : S.screen === 'game' && S.run?.mustBet
