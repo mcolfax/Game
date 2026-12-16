@@ -1410,7 +1410,7 @@ async function doTally() {
   S.ui.animating = true;
   tallyPlaying = true;
   pace.hurry = false;
-  if (!r.tutorial && S.ui.speed < 4) hint('hurry', `${matchMedia('(hover: none)').matches ? 'Tap' : 'Click'} to speed up the count`, 'play');
+  if (!r.tutorial && S.ui.speed < 3) hint('hurry', `${matchMedia('(hover: none)').matches ? 'Tap' : 'Click'} to speed up the count`, 'play');
   S.ui.selected = [];
   // While the Tally plays the Loom's animated backdrop holds still (loom-bg.ts): its per-frame redraw competes
   // with the score animation for the same thread.
@@ -1950,7 +1950,7 @@ function act(name: string, el: HTMLElement, e: Event) {
     }
     case 'copy-seed': copySeed(el.dataset.code || (r ? runShareCode(r) : null)); break;
     case 'close-bg': if (e.target === el) { S.ui.modal = null; render(); } break;
-    case 'speed': S.ui.speed = S.ui.speed >= 4 ? 1 : S.ui.speed * 2; saveSettings(); renderToggles(); break;
+    case 'speed': S.ui.speed = S.ui.speed >= 3 ? 1 : S.ui.speed + 1; saveSettings(); renderToggles(); break;
     case 'mute': S.ui.muted = !S.ui.muted; setMuted(S.ui.muted); saveSettings(); renderToggles(); break;
     case 'music': S.ui.music = !S.ui.music; if (S.ui.music) startMusic(); else stopMusic(); saveSettings(); renderToggles(); break;
     case 'shake': S.ui.shake = !S.ui.shake; saveSettings(); render(); break;
