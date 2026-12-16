@@ -105,6 +105,12 @@ tile placement where one tile can count toward up to four scoring lines at once.
 - **v0.15.2, the payout fits the window:** in a windowed Mac app the payout sheet no longer scrolls: receipt lines stay on one row, and on the compact stage the Collector's sheet sits beside its receipt. The Toss offer drops its line of rules, and Glim's Book, the Calling Card and the Bookie's Whistle say what they do without the rules for when Glim comes.
 - **v0.15.3, two challenges about Glim:** **Closed Book** (Glim never turns up: no wagers, no Toss and none of his kit) and **On the Hook** (start with Glim's Book; every wager he posts must be taken and every Toss flipped, with no Pass and no "Not tonight"). The Challenges screen fits all eight without scrolling, and On the Hook, Spirits Only and Closed Book have new icons.
 
+**v0.21 adds** (2026-12-16), a simpler Night Market:
+
+- **Fewer things at once, laid out like Balatro's shop:** two mixed slots (each rolls a trinket, Spirit Tile, tile or Constellation, with a ribbon saying which), two booster packs and this Night's Charter. Reroll redraws the two slots only.
+- **Constellations join the slots**, so a pattern upgrade can turn up on a reroll as well as in packs.
+- **Wilbur speaks when you tap him** (a gold ring says he has something new), and the Bag moves into a Pockets drawer.
+
 **v0.20 adds** (2026-12-16), a tenser start, fairer prices and characters who know you:
 
 - **A new difficulty curve:** Nights 1 to 3 ask for more (Night 1 Dusk 3,900, was 2,000), so the first Tally pays a round about half the time instead of nearly always, and the later Nights are re-measured to match. Runs now tend to end on Nights 4 to 6 instead of piling up on Nights 7 and 8. The Reckoning scales from Night 8 and is heavier too.

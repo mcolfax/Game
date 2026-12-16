@@ -2,7 +2,7 @@
 
 > *A night-market roguelike of tiles, lines and lunar debt.*
 
-**Status:** this document describes the live release, **v0.20.0** (2026-12-16). Counts below are checked against the code: 76 trinkets, 82 Spirit Tiles, 26 Fortunes, 26 Charters, 10 Skip Tags, 8 Challenges, 31 Collectors (25 regular, 3 finales and the Moon's 3 Reckoning rounds), 3 secret Loom patterns, 43 achievements. For how the game *looks*, see [docs/design-language.md](docs/design-language.md).
+**Status:** this document describes the live release, **v0.21.0** (2026-12-16). Counts below are checked against the code: 76 trinkets, 82 Spirit Tiles, 26 Fortunes, 26 Charters, 10 Skip Tags, 8 Challenges, 31 Collectors (25 regular, 3 finales and the Moon's 3 Reckoning rounds), 3 secret Loom patterns, 43 achievements. For how the game *looks*, see [docs/design-language.md](docs/design-language.md).
 
 ## Pitch
 
