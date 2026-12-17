@@ -55,6 +55,12 @@ function paint(): void {
 async function restart(): Promise<void> {
   const { relaunch } = await import('@tauri-apps/plugin-process');
   markClosing(); // (or the next launch would report this restart as a crash)
+  // On a Mac the native command reopens the .app through the system, so the Dock keeps one icon (relaunch()
+  // starts the bare executable, which leaves a second tile). It returns false elsewhere, and we fall through.
+  try {
+    const { invoke } = await import('@tauri-apps/api/core');
+    if (await invoke<boolean>('restart_app')) return;
+  } catch { /* fall back to the stock relaunch */ }
   await relaunch();
 }
 
