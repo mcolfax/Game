@@ -421,6 +421,7 @@ function setOption(key: string, val: string): void {
     case 'crisp': S.ui.crisp = val === 'on'; refitStage(); break;
     case 'marks': S.ui.marks = val === 'on'; break;
     case 'kbdHints': S.ui.kbdHints = val === 'on'; break;
+    case 'preview': S.ui.preview = val === 'on'; previewCell = -1; break;
     case 'wagers': S.ui.wagers = val === 'on'; break;
     case 'reports': S.ui.reports = val === 'on'; break;
     case 'swapXY': S.ui.swapXY = val === 'on'; break;
@@ -722,7 +723,7 @@ let previewCell = -1;
 function setProjection(cell: number, tileId?: number) {
   const r = S.run;
   const wrap = $('#cmWrap');
-  if (!r || !wrap || S.ui.animating || r.phase !== 'play') return;
+  if (!r || !wrap || S.ui.animating || r.phase !== 'play' || !S.ui.preview) return;
   document.querySelectorAll('.cell-proj').forEach((e) => e.remove());
   document.querySelectorAll('.cell.landing').forEach((e) => e.classList.remove('landing'));
   const id = tileId ?? S.ui.selected[S.ui.selected.length - 1];
@@ -1131,6 +1132,8 @@ function playEvent(ev: ScoreEvent, i: number) {
   if (run && ev.tone !== 'info') {
     const now = ev.chips * ev.mult, was = tallyFx.running;
     tallyFx.running = now;
+    const scoreEl = $('#score');
+    if (scoreEl) scoreEl.textContent = fmt(run.score + now); // the debt's running total climbs with the Tally
     scaleSet((run.score + now) / Math.max(1, run.target), false, now > was);
     if (now > was) scaleFeed(ev.tone === 'chips' || ev.tone === 'pattern' ? chipsEl : multEl, Math.max(1, Math.min(3, Math.ceil(((now - was) / Math.max(1, run.target)) * 12))));
   }
@@ -1460,16 +1463,14 @@ async function doTally() {
   document.querySelectorAll('.lit').forEach((e) => e.classList.remove('lit'));
   // The compact stage writes the total on the scale, as what it adds ("+N"); the larger layouts, under the plates.
   const onScale = document.documentElement.classList.contains('stage-small');
-  const totalEl = onScale ? $('#ledgerGain') : $('#cmTotal');
+  const totalEl = onScale ? (S.ui.preview ? $('#ledgerGain') : $('#score')) : $('#cmTotal'); // with previews off the scale's score number is the readout
   const ratio = res.total / ref;
   // Chips and Mult collide, and the total rolls out of the join on digit reels.
   if (res.events.length) { await collidePlates(); sfx.collide(); }
   if (totalEl) {
-    rollText(totalEl, onScale ? '+' : '= ', res.total, 450 / speed());
-    if (onScale) totalEl.classList.toggle('nil', !res.total); // a Tally that adds nothing rolls the same grey "+0" the scale showed
-    totalEl.classList.toggle('big', ratio >= 1);
-    totalEl.classList.toggle('huge', ratio >= 3);
-    bump(totalEl, 'show');
+    if (!onScale || S.ui.preview) rollText(totalEl, onScale ? '+' : '= ', res.total, 450 / speed());
+    if (onScale && S.ui.preview) totalEl.classList.toggle('nil', !res.total); // a Tally that adds nothing rolls the same grey "+0" the scale showed
+    if (!onScale || S.ui.preview) { totalEl.classList.toggle('big', ratio >= 1); totalEl.classList.toggle('huge', ratio >= 3); bump(totalEl, 'show'); }
   }
   const landed = performance.now() + 450 / speed(); // when the reels have settled on the total
   sfx.total();
@@ -1483,7 +1484,7 @@ async function doTally() {
   const over = r.score < r.target * SCALE_BREAK && r.score + res.total >= r.target * SCALE_BREAK;
   // The scale already levelled as the Tally built (playEvent), so the count-up only counts the number: moving the beam
   // with it too sent the beam and the pile back to where the round stood before the Tally, then filled them again.
-  await countUp($<HTMLElement>('#score'), r.score, r.score + res.total, Math.min(1400, 600 + 250 * Math.log2(1 + ratio)), (v) => {
+  await countUp($<HTMLElement>('#score'), r.score + Math.min(tallyFx.running, res.total), r.score + res.total, Math.min(1400, 600 + 250 * Math.log2(1 + ratio)), (v) => {
     if (over) scaleStrain(Math.max(0, Math.min(1, (v / Math.max(1, r.target) - 0.9) / 1.1)));
   });
   const paid = !already && r.score + res.total >= r.target;

@@ -1,4 +1,4 @@
-// The score preview on phones. Once a line is complete, the left panel shows what the Loom would score if you Tallied
+// The score preview on phones (Settings > Accessibility > Score previews, switched on here). Once a line is complete, the left panel shows what the Loom would score if you Tallied
 // now, and dragging a tile over an empty cell shows it for that placement. The compact stage (a phone held sideways, most
 // windows) writes it on the scale as "+N"; a phone held upright, or a big screen, writes it under the plates. The Steam
 // Deck is the control: the compact stage with room to spare.
@@ -82,6 +82,7 @@ describe.each(VIEWPORTS)('score preview at $name', (vp) => {
     const errors: string[] = [];
     page.on('pageerror', (e) => errors.push(e.message));
     const press = (sel: string) => (vp.phone ? page.tap(sel) : page.click(sel));
+    await page.addInitScript(() => localStorage.setItem('dttm.settings', JSON.stringify({ preview: true }))); // previews are an Accessibility setting, off by default
     await page.goto(`${s.url}/?e2e`);
     await page.keyboard.press('Space');
     const turn = await page.waitForSelector('#turn-phone [data-turn="upright"]', { timeout: 3000 }).catch(() => null);
