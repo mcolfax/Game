@@ -96,6 +96,7 @@ tile placement where one tile can count toward up to four scoring lines at once.
 
 **v0.15 adds** (up to v0.15.3, 2026-12-12):
 - **More of Glim's wagers:** **Over the Line** (from Night 4, finish the round at three times its debt).
+- **Last Call (v0.22.0):** when a round runs out of Tallies short of its debt, Glim now and then (once a run, never while another wager is in play) offers one more Tally against a debt marked up to four times the shortfall. Pay it and the run goes on with tonight's tithe $9 higher; pass or miss and the run ends.
 - **Stake wagers:** **Spirit's Due** puts up a Spirit Tile, and a win levels it up as if a twin had merged in. **Trade Up** puts up a trinket on clearing the round with your first Tally, and a win swaps it for a better one. Lose either and Glim pockets the item.
 - **Glim's kit:** seven wager items unlock the first time you win a wager: Notched Stick, Hand Warmer, Peeking Glass, The Slip Runner, Marked Coin, and the Charters Glim's Book and Glim's Favour.
 - **Glim is rarer:** he turns up on about half the Nights and never posts the same kind twice running. Call Your Shot now asks for 2× what the Loom shows.
