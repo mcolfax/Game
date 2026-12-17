@@ -648,7 +648,7 @@
       "date": "2026-12-17",
       "area": "market",
       "kind": "page",
-      "about": "Four mock-ups of how the market's three shelves (On the shelf, Charter, Booster packs) could stop floating in oversized boxes: top-left anchor, shrink-wrap, one counter, or bigger shelf cards.",
+      "about": "Four layouts for the market's three shelves (On the shelf, Charter, Booster packs) as real game screenshots, each with a flip back to today's screen: top-left anchor, shrink-wrap, one counter, or bigger shelf cards.",
       "repo": "docs/design/market-shelf-options/index.html"
     }
   ]
