@@ -4,6 +4,9 @@
 // which changes how the round ends: paying the debt no longer ends it while the line is short, and after each Tally that
 // leaves it there Glim asks: keep going, or stop and lose.
 //
+// Last Call is the odd one out: never posted by the seed, but offered when a round runs out of Tallies short of its debt, to
+// save the run with one more Tally against a marked-up debt, for a bigger tithe at dawn (lastCallOffer, below).
+//
 // Two stake wagers put one of the player's items on the line instead of money, taken before the deal, and only posted
 // to a player who has something to stake. Glim names the item. Spirit's Due: a Spirit Tile below level 3 must score
 // before the round is paid; win and it goes up a level, as a merge would. Trade Up: clear the round with its first Tally;
@@ -46,7 +49,7 @@
 // (`glimNightly`) brings Glim every Night.
 import type { RunState, Tile, TrinketInst, WagerId, WagerPost } from './types';
 import { int, makeRng, next, seedFromString } from './rng';
-import { HOUR_NAMES, MAX_SPIRIT_LEVEL, NIGHTS, gridFull, makeTrinket, payRound, spirits, titheFor } from './run';
+import { HOUR_NAMES, MAX_SPIRIT_LEVEL, NIGHTS, concedeRound, gridFull, makeTrinket, payRound, spirits, titheFor } from './run';
 import { fmt, projectTally, type ScoreResult } from './scoring';
 import { TRINKETS, TRINKET_BY_ID } from './trinkets';
 import { SPIRIT_BY_ID } from './spirits';
@@ -103,6 +106,14 @@ export const OVER_X = 3;
 export const OVER_NIGHT = 4;
 /** Cold Hands: how often Glim picks it, against 1 for every other kind. */
 export const COLD_WEIGHT = 0.5;
+/** Last Call: the extra Tally's debt is what the round was short by, times this (Glim's markup). */
+export const LAST_X = 4;
+/** Last Call: what a saved run costs, added to the tithe at dawn. */
+export const LAST_TITHE = 9;
+/** Last Call: how often Glim makes the offer when a run would end (at most once a run; the roll is the seed's). */
+export const LAST_CHANCE = 0.5;
+/** The chance in force: LAST_CHANCE, unless a probe sets its own (scripts/last-probe.ts). */
+export const lastCallTuning = { chance: LAST_CHANCE };
 /** The line in words, for the bet: "three times its 2,600 debt". */
 const OVER_WORDS: Record<number, string> = { 1.5: 'half again over', 2: 'twice', 2.5: 'two and a half times', 3: 'three times' };
 
@@ -184,6 +195,16 @@ export const WAGERS: readonly WagerDef[] = [
     loseWhen: 'if your first Tally leaves the round unpaid',
     sayWin: 'A fair trade. I’d have liked it fairer.',
     sayLose: 'Mine now. It’ll count my winnings.',
+  },
+  {
+    // Not posted by the seed (ok is never true): offered by lastCallOffer when a round is about to end the run.
+    id: 'lastCall', name: 'Last Call', when: 'during', odds: 'long', slip: '{need}+',
+    bet: 'You’re out of Tallies and {round} is {base} short. One more Tally, with the debt marked up to <b class="wg-need">{need}</b>. Pay it and the run goes on.',
+    judge: (run) => (run.score >= run.target ? 'won' : null),
+    ok: () => false,
+    loseWhen: 'if that one Tally falls short',
+    sayWin: 'Saved! By a hair. I’ll be wanting my cut at dawn.',
+    sayLose: 'Last call, and the bar’s closed. Told you it was long odds.',
   },
 ];
 
@@ -493,6 +514,7 @@ export function takeWager(run: RunState): boolean {
   // Glim asked (Over the Line, on a paid round short of the line): Take is "Keep going", and the round plays on.
   if (c.ask) { delete c.ask; return true; }
   c.state = 'taken';
+  if (c.id === 'lastCall') startLastCall(run, c);
   return true;
 }
 
@@ -514,6 +536,7 @@ export function passWager(run: RunState): boolean {
     return true;
   }
   c.state = 'passed';
+  if (c.id === 'lastCall') concedeRound(run); // Last Call passed: the run ends as it would have
   return true;
 }
 
@@ -550,7 +573,8 @@ function decide(run: RunState, c: WagerPost, v: 'won' | 'lost') {
   const def = WAGER_BY_ID[c.id];
   // A stake wager: a win improves the item now; a loss costs no tithe, and Glim takes the item when the round is paid.
   if (def.stakes && v === 'won') winStake(run, c);
-  if (v === 'lost' && !def.stakes) {
+  // Last Call costs its tithe when it is won (the run is saved); a loss ends the run, and costs nothing more.
+  if (c.id === 'lastCall' ? v === 'won' : v === 'lost' && !def.stakes) {
     c.was = titheFor(run, run.night);
     run.wager!.tithe[run.night] = wagerTithe(run, run.night) + wagerStake(c);
     c.now = titheFor(run, run.night);
@@ -587,4 +611,45 @@ export function takeStake(run: RunState): void {
     run.drawPile = run.drawPile.filter(kept);
   }
   if (c.uid != null) run.trinkets = run.trinkets.filter((t) => t.uid !== c.uid);
+}
+
+// ---------------------------------------------------------------- Last Call
+
+/**
+ * A round is about to end the run (loseRound, out of Tallies with tiles still in hand): now and then Glim makes one last
+ * offer. Once a run, from any round but the Reckoning, and not while another wager is in play, whenever Glim's offers are on (and in the Daily and Weekly too). The
+ * round is held, with his post up on offer in place of the round's own wager. Returns true if it was made.
+ */
+export function lastCallOffer(run: RunState): boolean {
+  if (run.reckoning || glimAway(run) || run.talliesLeft > 0 || run.hand.length === 0) return false;
+  if (run.grid.filter((t) => t).length + run.hand.length < 3) return false; // not enough tiles to make a line
+  const w = (run.wager ??= { cur: null, tithe: {} });
+  if (w.lastCall) return false;
+  // Not while another wager is in play this round (taken and riding, or already won or lost): it would take its place.
+  const cur = wagerNow(run);
+  if (cur && (cur.state === 'taken' || cur.state === 'won' || cur.state === 'lost')) return false;
+  // One roll a run, on its own stream: reloading cannot change it, and it never shifts the bag or the shop.
+  if (next(makeRng(seedFromString(`${run.seedText}|lastcall|${run.night}|${run.hour}`))) >= lastCallTuning.chance) return false;
+  w.lastCall = true;
+  const gap = Math.max(1, run.target - run.score);
+  w.cur = { id: 'lastCall', night: run.night, hour: run.hour, state: 'offer', base: gap, need: run.score + Math.ceil(gap * LAST_X), pay: 0, stake: LAST_TITHE };
+  return true;
+}
+
+/** Last Call taken: one more Tally on the Loom as it stands, against the marked-up debt. */
+function startLastCall(run: RunState, c: WagerPost) {
+  run.talliesLeft = 1;
+  run.target = c.need ?? run.target;
+  const h = run.stats.hours.at(-1);
+  if (h && h.night === run.night && h.hour === run.hour) h.target = run.target;
+  run.log.push(`Glim's Last Call: one more Tally, and the debt is now ${run.target}`);
+}
+
+/** The round is lost with a taken Last Call riding (loseRound): it is lost, and the run ends. */
+export function lastCallLost(run: RunState): void {
+  const c = wagerNow(run);
+  if (c?.id === 'lastCall' && c.state === 'taken') {
+    decide(run, c, 'lost');
+    run.stats.death = `Glim's Last Call fell short. ${run.stats.death}`;
+  }
 }

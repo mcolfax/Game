@@ -1516,7 +1516,7 @@ async function doTally() {
   const bet = wagerNow(r)?.state;
   if (riding && (bet === 'won' || bet === 'lost')) wagerSettled(r, bet);
   // Over the Line, riding: Glim holds the paid round open and asks, keep going?
-  const offered = (waiting || riding) && wagerOnOffer(r);
+  const offered = (waiting || riding || wagerNow(r)?.id === 'lastCall') && wagerOnOffer(r); // (Last Call: the round was about to end the run)
   if (offered) wagerOffered(r, render);
   const tollPaid = goldBefore + res.gold - r.gold;
   const after = r as RunState;
@@ -1895,6 +1895,14 @@ function act(name: string, el: HTMLElement, e: Event) {
     } break;
     case 'wager-pass': if (r && passWager(r)) {
       S.ui.glim.last = { seed: r.seedText, state: 'passed' };
+      if ((r.phase as RunState['phase']) === 'gameover') {
+        // Last Call, let go: the box clears and the Loom acts the run's end out before the end screen.
+        S.ui.animating = true;
+        document.querySelector('.wager-overlay')?.remove();
+        sfx.lose();
+        void endingScene('loss').then(() => { S.ui.animating = false; render(); });
+        break;
+      }
       sfx.select(); answerWager(r, false, render); render();
       if ((r.phase as RunState['phase']) === 'reward') sfx.win(); // Over the Line's "Stop here": the round pays
     } break;

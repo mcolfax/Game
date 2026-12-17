@@ -304,6 +304,24 @@ one. Taken every time it is posted, blind (the bot keeps going every time), it i
 Then raised to 3×, with every wager measured at once (the balance check above): from Night 4, a round reaches three times
 its debt 44% of the time at Debt 1 and 39% at Debt 3 (2.5×: 57% and 52%), and taken every time it is won 49% and 33%.
 
+#### Last Call
+Glim's one rescue. When a round runs out of Tallies short of its debt, with tiles still in hand, Glim sometimes holds the
+run's end and makes a last offer (`lastCallOffer` in `src/game/wagers.ts`, called from `loseRound`). It is not posted by
+the seed like the other wagers; it comes only at the moment a run would end, with Glim's offers on (it can come in the
+Daily and the Weekly, and never in the Reckoning, a tutorial, a practice fight or the Closed Book).
+- **Offered:** at most once a run, never while another wager is in play that round (taken and riding, or already won or lost), and only on a roll of `LAST_CHANCE` (0.5) from the seed, on its own stream, so reloading
+  changes nothing. It takes the place of the round's own wager.
+- **Take it ("One more Tally"):** one extra Tally on the Loom as it stands, with the debt marked up to the score so far
+  plus `LAST_X` (4) times what the round was short by. Pay it and the round is paid, with the usual pay, and the run goes
+  on. The price is on the tithe: tonight's tithe at dawn is `LAST_TITHE` ($9) higher (Glim's Toss still doubles or waives it).
+- **Pass ("Let it end"), or fall short:** the run ends as it would have. A lost Last Call costs nothing more.
+- Shown as the in-round box (label "Glim · last call"), a slip in the Skip row ("Last Call · 24,000+", "Tithe +$9"), and
+  on a win Glim's card and a red "Tithe +$9" line on the receipt. Odds word: Long.
+- Balance: `npx tsx scripts/last-probe.ts [runs] [satchel] [debts] [markups]` plays the extra Tally on a copy at every
+  offer, so one pass answers for any markup. Runs die about 15% of the debt short (median), and the bot wins it at
+  1.5× 53–67%, 2× 43–55%, 3× 32–45%, **4× 26–31%** (Debt 1, 3, 6), 5× 20–26%. The target was 25–30%, "decently hard but
+  worth it to save a run", so 4×: a near miss is a fair shot, a bad round nearly hopeless.
+
 #### Glim's kit: items that care about wagers
 Picked from the "Wager items" board and resized for the rarer wagers. They unlock together, once, the first time the
 player wins one of Glim's wagers (Collection › Unlocks lists them as "Wager items · Glim's kit"; the Daily keeps them
