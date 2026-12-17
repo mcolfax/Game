@@ -265,7 +265,7 @@ function pips(left: number, max: number, kind: 'tally' | 'burn', just: boolean, 
   const label = `${left} of ${m}`;
   if (m > cap) return `<span class="pip-row" role="img" aria-label="${label}">${pip(kind, left > 0, false)}<em>×${left}</em></span>`;
   const marks = Array.from({ length: m }, (_, i) => pip(kind, i < left, just && i === left)).join('');
-  return `<span class="pip-row" role="img" aria-label="${label}">${marks}${left <= 0 ? '<em class="pip-none">none left</em>' : ''}</span>`;
+  return `<span class="pip-row" role="img" aria-label="${label}">${marks}</span>`;
 }
 
 /** Tonight's tithe after Glim's Toss: a class for its colour, and a few words for its title. */
