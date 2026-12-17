@@ -24,7 +24,7 @@
 // asks how far through its moment it is when drawn and CSS carries on from there (--el, a negative delay). --k scales
 // it all with the Game speed setting. Reduced motion fades in place; Off shows each end state at once.
 import type { RunState, Tile, WagerPost } from '../game/types';
-import { ODDS_WORD, WAGER_BY_ID, mustTake, prizeName, stakeName, wagerBet, wagerNow, wagerOnOffer, wagerPay, wagerSlipWords, wagerStake } from '../game/wagers';
+import { LAST_TITHE, ODDS_WORD, WAGER_BY_ID, mustTake, prizeName, stakeName, wagerBet, wagerNow, wagerOnOffer, wagerPay, wagerSlipWords, wagerStake } from '../game/wagers';
 import { titheFor } from '../game/run';
 import { SPIRIT_BY_ID } from '../game/spirits';
 import { TRINKET_BY_ID } from '../game/trinkets';
@@ -245,14 +245,18 @@ export function wagerOverlay(r: RunState): string {
   const mk = MAKES[c.id];
   const fx = mid ? `<div class="wg-spot" aria-hidden="true"></div>${leaving || !mk ? '' : `<div class="wg-tok" data-from="${mk.from}" aria-hidden="true"><span class="wg-tok-a">${mk.plus ? '+' : ''}${fmt(c.base ?? 0)}${mk.x ? `<i>${mk.x}</i>` : ''}</span><span class="wg-tok-b">${fmt(c.need ?? 0)}</span></div>`}` : '';
   const stake = wagerStake(c);
+  const last = c.id === 'lastCall'; // the run's last chance: no Tally left, one more on offer
   const terms = def.stakes
     ? ''
+    : last
+    ? `<div class="wg-term"><span class="k">Take it</span><span class="v win">One more Tally: reach ${fmt(c.need ?? 0)}. The run goes on, tithe at dawn +${money(stake)} <small>(${money(tithe)} → ${money(tithe + stake)})</small></span></div>
+      <div class="wg-term"><span class="k">Pass, or fall short</span><span class="v lose">The run ends here</span></div>`
     : ask
     ? `<div class="wg-term"><span class="k">Keep going</span><span class="v win">Reach ${fmt(c.need ?? 0)}: ${money(wagerPay(def, c, r))} ${oddsBadge(def.odds)}</span></div>
       <div class="wg-term"><span class="k">Stop here</span><span class="v lose">Tithe at dawn +${money(stake)} <small>(${money(tithe)} → ${money(tithe + stake)})</small></span></div>`
     : `<div class="wg-term"><span class="k">If you win</span><span class="v win">${money(wagerPay(def, c, r))} ${oddsBadge(def.odds)}</span></div>
       <div class="wg-term"><span class="k">If you lose</span><span class="v lose">Tithe at dawn +${money(stake)} <small>(${money(tithe)} → ${money(tithe + stake)})</small></span></div>`;
-  const label = ask ? 'Glim · the debt is paid' : mid ? 'Glim · a wager' : 'Glim · before the deal';
+  const label = last ? 'Glim · last call' : ask ? 'Glim · the debt is paid' : mid ? 'Glim · a wager' : 'Glim · before the deal';
   const left = r.talliesLeft;
   const bet = ask
     ? `The debt is paid. Glim’s line is <b class="wg-need">${fmt(c.need ?? 0)}</b>, ${fmt(Math.max(0, (c.need ?? 0) - r.score))} to go, with ${left} ${left === 1 ? 'Tally' : 'Tallies'} left. Each one you play is $1 less on the receipt.`
@@ -271,10 +275,10 @@ export function wagerOverlay(r: RunState): string {
       ${terms}
     </div>`}
     <div class="wg-btns">
-      <button class="btn primary" data-act="wager-take" ${hold ? 'disabled' : ''}>${ask ? 'Keep going' : 'Take it'} ${S.ui.kbdHints ? kbd('Enter') : ''}</button>
+      <button class="btn primary" data-act="wager-take" ${hold ? 'disabled' : ''}>${ask ? 'Keep going' : last ? 'One more Tally' : 'Take it'} ${S.ui.kbdHints ? kbd('Enter') : ''}</button>
       ${mustTake(r) // On the Hook: no Pass, only a note where it would be
         ? '<span class="wg-hooked">On the Hook<small>every wager is taken</small></span>'
-        : `<button class="btn" data-act="wager-pass" ${hold ? 'disabled' : ''}>${ask ? 'Stop here' : 'Pass'} ${S.ui.kbdHints ? kbd('Esc') : ''}</button>`}
+        : `<button class="btn" data-act="wager-pass" ${hold ? 'disabled' : ''}>${ask ? 'Stop here' : last ? 'Let it end' : 'Pass'} ${S.ui.kbdHints ? kbd('Esc') : ''}</button>`}
     </div>
   </div></div>`;
 }
@@ -291,10 +295,11 @@ export function wagerSlip(r: RunState): string {
   const stamping = missed && !!miss && miss.key === key && motion() !== 'off' && since(miss.t0) < (STAMP_MS + 200) * k();
   const el = printing ? since(answer!.t0) : stamping ? since(miss!.t0) : 0;
   const what = c.state === 'won' ? 'won'
-    : missed ? (staked ? `missed: Glim keeps the ${stakeName(c)} when the round is paid` : `missed: tonight’s tithe went up $${wagerStake(c)}`)
+    : missed ? (c.id === 'lastCall' ? 'missed: the run is over' : staked ? `missed: Glim keeps the ${stakeName(c)} when the round is paid` : `missed: tonight’s tithe went up $${wagerStake(c)}`)
     : staked ? `riding, your ${stakeName(c)} staked` : 'riding';
   // A stake wager's slip shows the item, and what a win makes of it (the next level, or the rare).
   const amount = staked ? `<b class="wg-to">→ ${c.tile != null ? `Lv ${(c.lv ?? 1) + 1}` : smallPic('trinket', c.prize)}</b>`
+    : c.id === 'lastCall' ? `<b>Tithe +${money(wagerStake(c))}</b>`
     : `<b>+${money(wagerPay(def, c, r))}</b>`;
   const ico = staked ? `<span class="wg-ico wg-ico-stake">${smallPic(c.tile != null ? 'spirit' : 'trinket', c.item)}</span>` : glimImg('open', 'wg-ico');
   // Taken just now: the item lifts out of its slot in the top bar and drops onto the slip (placeWagerFx sets its path).
@@ -334,6 +339,7 @@ export function wagerCard(r: RunState): string {
   const done = motion() === 'off' || el > (face + 800) * k();
   const stake = def.stakes ? (w.tile != null ? (won ? 'wg-merge' : 'wg-pocket') : won ? 'wg-swap' : 'wg-pocket') : '';
   const big = def.stakes ? stakeBig(r, w, stake, done)
+    : w.id === 'lastCall' ? `<div class="wg-big lose">Tithe ${money(w.was ?? 0)} → ${money(w.now ?? 0)}</div>`
     : won ? `<div class="wg-big win">+${money(wagerPay(def, w, r))}</div>` : `<div class="wg-big lose">Tithe ${money(w.was ?? 0)} → ${money(w.now ?? 0)}</div>`;
   return `<div class="overlay wager-overlay wg-card-ov ${done ? 'wg-done' : ''}" style="--k:${k()};--el:${-Math.round(el)}ms"><div class="sheet wager wg-card ${stake} ${won ? 'wg-won' : 'wg-lost'} ${done ? 'wg-done' : ''}" role="dialog" aria-modal="true" aria-labelledby="wg-card-title" style="--face:${face}ms">
     <div class="wg-por big">${glimImg('open', 'wg-p wg-p1', '')}${glimImg(won ? 'sour' : 'glad', 'wg-p wg-p2', won ? 'Glim, soured' : 'Glim, pleased')}</div>
@@ -394,6 +400,11 @@ export function wagerInfoHtml(id: string, hour: number, state: string, run?: Run
       : state === 'lost' ? `<p class="small"><b>Missed.</b> Glim keeps ${item}${c?.gone ? '' : ' when the round is paid'}.</p>`
       : '<p class="small">Riding on this round.</p>';
     return `<div class="info"><b>${def.name}</b> <small>Glim’s wager · a stake, not money</small><p>${wagerBet(def, hour, c)} Win: ${win}. Lose: Glim keeps ${item}, ${def.loseWhen}.</p>${now2}</div>`;
+  }
+  if (id === 'lastCall') {
+    const stake = wagerStake(c) || LAST_TITHE;
+    const now3 = state === 'won' ? '<p class="small"><b>Won.</b> The run goes on.</p>' : state === 'lost' ? '<p class="small"><b>Missed.</b> The run is over.</p>' : '<p class="small">One Tally, riding.</p>';
+    return `<div class="info"><b>${def.name}</b> <small>Glim’s wager · ${ODDS_WORD[def.odds]} odds</small><p>Out of Tallies, Glim gave one more, with the debt marked up${c?.need != null ? ` to ${fmt(c.need)}` : ''}. Win: the round is paid and the run goes on, with tonight’s tithe +$${stake}. Lose: the run ends, ${def.loseWhen}.</p>${now3}</div>`;
   }
   const now = state === 'won' ? '<p class="small"><b>Won.</b> It pays with the round.</p>'
     : state === 'lost' ? `<p class="small"><b>Missed.</b> Tonight’s tithe went up $${wagerStake(c)}.</p>`

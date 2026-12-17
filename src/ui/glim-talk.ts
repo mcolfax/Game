@@ -85,6 +85,7 @@ export interface PitchCtx {
 
 /** Which pool an offer's opener comes from: the special occasions often win; otherwise the wager's own or any. */
 export function pitchKey(c: PitchCtx, rnd: () => number = Math.random): GlimPool {
+  if (c.kind === 'lastCall') return 'pitch:lastCall'; // (the run is about to end: no small talk about the Night or the purse)
   if (c.first) {
     if (c.lastRun && rnd() < 0.5) return c.lastRun === 'won' ? 'pitchRunWon' : 'pitchRunLost';
     if (rnd() < 0.6) return 'pitchFirst';
@@ -100,7 +101,7 @@ export function pitchKey(c: PitchCtx, rnd: () => number = Math.random): GlimPool
 /** Which pool his card's line comes from: the wager's own half the time (a stake wager's, always). `state` is how it went for the player. */
 export function resultKey(state: 'won' | 'lost', kind: WagerId, rnd: () => number = Math.random): GlimPool {
   // (a stake wager always speaks for itself: the general lines are about money and the tithe)
-  if (WAGERS.find((w) => w.id === kind)?.stakes) return `${state}:${kind}`;
+  if (kind === 'lastCall' || WAGERS.find((w) => w.id === kind)?.stakes) return `${state}:${kind}`;
   return rnd() < 0.5 ? `${state}:${kind}` : state;
 }
 

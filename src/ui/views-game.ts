@@ -559,7 +559,7 @@ function rewardOverlay(r: RunState): string {
   rows.push(tallyRow('tot', 'Earned', rw.total, '+$', next()));
   rows.push(tallyRow('rc-purse', 'In your purse', after, '$', next()));
   if (stake && !stake.won) rows.push(wordsRow('wg-line wg-lost wg-wide', stake.label, stake.text, next()));
-  else if (rw.wager?.state === 'lost') rows.push(tallyRow('wg-line wg-lost', lostLineLabel(rw.wager), wagerStake(rw.wager), 'Tithe +$', next()));
+  else if (rw.wager?.state === 'lost' || (rw.wager?.id === 'lastCall' && rw.wager.state === 'won')) rows.push(tallyRow('wg-line wg-lost', lostLineLabel(rw.wager), wagerStake(rw.wager), 'Tithe +$', next()));
   const call = r.hour === 2 && !reck ? r.toss?.calls[r.night] : undefined; // Glim's Toss, tonight
   if (rw.tithe) {
     rows.push(tallyRow('tithe', call === 'tails' ? "The Moon's tithe, doubled" : "The Moon's tithe", rw.tithe, '−$', next()));

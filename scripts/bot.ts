@@ -44,6 +44,8 @@ export interface RunRecord {
   tosses?: number;
   /** Each Over the Line taken (playRun's `over` mode): where, whether it was won, and the Tallies spent chasing the line
    *  after the debt was paid (each one $1 off the receipt). */
+  lastOffers?: Array<{ night: number; hour: number; gap: number; target: number; got: number }>;
+  lasts?: Array<{ night: number; hour: number; won: boolean }>;
   overs?: Array<{ night: number; hour: number; won: boolean; chased: number; paid: boolean }>;
   /** Every Tally of a Dusk or Midnight from Night 2 (playRun's `tallies` mode): lines scored, its total, and the round
    *  as it stood after it (for the Hot Hand probe and Over the Line's line scan). */
@@ -340,7 +342,7 @@ function shop(run: RunState, r: Rng, favPatterns: PatternId[], rec: RunRecord) {
  *  `noKit`: Glim's kit (the wager items) is locked, as on a profile that has not won a wager yet. `give`: items the bot
  *  holds from the start (trinket, Spirit Tile or Charter ids: scripts/kit-probe.ts). */
 export interface BotBets {
-  over?: boolean; overEvery?: boolean; overX?: number; overScan?: boolean; tallies?: boolean; rounds?: boolean; every?: boolean; toss?: boolean; log?: boolean; noKit?: boolean; give?: string[];
+  over?: boolean; overEvery?: boolean; last?: boolean; lastX?: number; overX?: number; overScan?: boolean; tallies?: boolean; rounds?: boolean; every?: boolean; toss?: boolean; log?: boolean; noKit?: boolean; give?: string[];
   /** Called as the bot leaves each market that leads to a Collector round, before the round starts (scripts/collector-bite.ts). */
   atCollector?: (run: RunState) => void;
 }
@@ -381,6 +383,21 @@ export function playRun(seed: string, satchelId: string, debt: number, botSeed =
     }
     if (wagerOnOffer(run)) {
       const id = wagerNow(run)!.id;
+      if (id === 'lastCall') {
+        // Glim's Last Call, on a run about to end: `last` takes it (`lastX`: a markup of the probe's own).
+        // What one more Tally scores from here, played on a copy, so any markup can be judged from the one pass.
+        const cp = copyRun(run);
+        cp.wager!.cur = null;
+        cp.talliesLeft = 1;
+        const before = cp.score;
+        playTally(cp);
+        (rec.lastOffers ??= []).push({ night: run.night, hour: run.hour, gap: run.target - run.score, target: run.target, got: cp.score - before });
+        if (b.last) {
+          if (b.lastX) { const c = wagerNow(run)!; c.need = run.score + Math.ceil((run.target - run.score) * b.lastX); }
+          takeWager(run);
+        } else passWager(run);
+        continue;
+      }
       // (On the Hook takes every wager: Pass does nothing there.)
       if (b.every || run.mustBet) takeWager(run);
       else if (id === 'overTheLine' && b.over) { if (!wagerNow(run)!.ask) paidAt = -1; else if (paidAt < 0) paidAt = run.talliesLeft; takeWager(run); }
@@ -419,6 +436,8 @@ export function playRun(seed: string, satchelId: string, debt: number, botSeed =
           scored: [...new Set(res.lines.flatMap((l) => l.tiles.filter((t) => t.spirit).map((t) => t.id)))],
           own: run.bag.filter((t) => t.spirit && t.spirit.level < 3).map((t) => t.id) });
       }
+      const lc = wagerNow(run);
+      if (lc?.id === 'lastCall' && (lc.state === 'won' || lc.state === 'lost') && run.phase !== 'play') (rec.lasts ??= []).push({ night: run.night, hour: run.hour, won: lc.state === 'won' });
       const ol = wagerNow(run);
       if (ol?.id === 'overTheLine' && (ol.state === 'won' || ol.state === 'lost') && run.phase !== 'play') {
         (rec.overs ??= []).push({ night: run.night, hour: run.hour, won: ol.state === 'won', chased: paidAt < 0 ? 0 : paidAt - run.talliesLeft, paid: run.score >= run.target });

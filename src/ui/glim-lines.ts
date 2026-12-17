@@ -65,6 +65,13 @@ export const PITCH_KIND: Record<WagerId, string[]> = {
     'Rare for common. Best deal I’ve ever offered. I offer it a lot.',
     'Clear it in one and it’s a straight swap. Don’t, and it’s a crooked one.',
   ],
+  lastCall: [
+    'Out of Tallies? The bar’s shut. For you. I’ve got a key.',
+    'One more Tally. My price, my markup. Say yes before I think better of it.',
+    'Last call! Last call! I love saying that. I never get to say it.',
+    'You’re done. Unless you’re not. Unless I’m feeling generous. I’m feeling generous.',
+    'I can keep the Moon waiting. One Tally’s worth. It’ll cost you at dawn.',
+  ],
 };
 
 /** You passed on his last offer this run. */
@@ -221,6 +228,7 @@ export const RESULT_WON_KIND: Record<WagerId, string[]> = {
   overTheLine: ['Over my line! I drew it too low. I always draw them too low.', 'Three times the debt. I’d frame it if I could afford a frame.'],
   spiritsDue: ['A level up, fair and square. Mostly square.', 'Look at it, all puffed up. Don’t let it near my odds.'],
   tradeUp: ['My lovely rare. Gone to a beginner. Look after it!', 'One Tally! I polished that rare for myself.'],
+  lastCall: ['You made it! Nobody makes it! Pay me at dawn.', 'Back from the dead. I’ll put it on your tab. It’s a long tab.'],
 };
 export const RESULT_LOST_KIND: Record<WagerId, string[]> = {
   coldHands: ['There it is! The Burn. I could set my clock by it. If I had a clock.', 'Burned! I saw your thumb twitch before you did.'],
@@ -228,6 +236,7 @@ export const RESULT_LOST_KIND: Record<WagerId, string[]> = {
   overTheLine: ['Short of my line! The line wins. The line always wins.', 'Should’ve stopped at paid. Paid is boring. Boring is safe.'],
   spiritsDue: ['It just sat there. Like me at a payout. Mine now.', 'Idle hands, idle tiles. I’ll find it work.'],
   tradeUp: ['Not in one! The trinket stays with me. I’ll keep it shiny.', 'A trade’s a trade. I got the good half.'],
+  lastCall: ['So close. So very, very close. Go home. Mind the Moon.', 'Last call is last call. The lights are going out. I’ll stay a minute.'],
 };
 
 // ---------------------------------------------------------------- the Toss (24 characters at most)
