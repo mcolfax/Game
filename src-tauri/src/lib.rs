@@ -102,12 +102,35 @@ mod clean_exit {
   }
 }
 
+/// Restart the app after an update. On macOS the stock `relaunch()` runs the executable directly, so the system
+/// does not tie the new process to the old Dock tile: the old icon closes and a second one opens. Here a helper
+/// waits for this process to exit, then reopens the `.app` through LaunchServices (`open`), the way a Dock click
+/// does, so the same tile carries over. Returns false (nothing done) when not running from a `.app` bundle.
+#[tauri::command]
+fn restart_app(app: tauri::AppHandle) -> bool {
+  #[cfg(target_os = "macos")]
+  {
+    let bundle = std::env::current_exe().ok().and_then(|exe| {
+      exe.ancestors().find(|p| p.extension().is_some_and(|e| e == "app")).map(|p| p.to_path_buf())
+    });
+    if let Some(bundle) = bundle {
+      let script = format!("while kill -0 {} 2>/dev/null; do sleep 0.2; done; /usr/bin/open \"$1\"", std::process::id());
+      if std::process::Command::new("/bin/sh").arg("-c").arg(script).arg("sh").arg(&bundle).spawn().is_ok() {
+        app.exit(0);
+        return true;
+      }
+    }
+  }
+  let _ = app;
+  false
+}
+
 #[cfg_attr(mobile, tauri::mobile_entry_point)]
 pub fn run() {
   tauri::Builder::default()
     .plugin(tauri_plugin_updater::Builder::new().build())
     .plugin(tauri_plugin_process::init())
-    .invoke_handler(tauri::generate_handler![clean_exit::last_clean_exit])
+    .invoke_handler(tauri::generate_handler![clean_exit::last_clean_exit, restart_app])
     .setup(|app| {
       if cfg!(debug_assertions) {
         app.handle().plugin(
