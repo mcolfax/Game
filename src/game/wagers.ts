@@ -617,7 +617,7 @@ export function takeStake(run: RunState): void {
 
 /**
  * A round is about to end the run (loseRound, out of Tallies with tiles still in hand): now and then Glim makes one last
- * offer. Once a run, from any round but the Reckoning, whenever Glim's offers are on (and in the Daily and Weekly too). The
+ * offer. Once a run, from any round but the Reckoning, and not while another wager is in play, whenever Glim's offers are on (and in the Daily and Weekly too). The
  * round is held, with his post up on offer in place of the round's own wager. Returns true if it was made.
  */
 export function lastCallOffer(run: RunState): boolean {
@@ -625,6 +625,9 @@ export function lastCallOffer(run: RunState): boolean {
   if (run.grid.filter((t) => t).length + run.hand.length < 3) return false; // not enough tiles to make a line
   const w = (run.wager ??= { cur: null, tithe: {} });
   if (w.lastCall) return false;
+  // Not while another wager is in play this round (taken and riding, or already won or lost): it would take its place.
+  const cur = wagerNow(run);
+  if (cur && (cur.state === 'taken' || cur.state === 'won' || cur.state === 'lost')) return false;
   // One roll a run, on its own stream: reloading cannot change it, and it never shifts the bag or the shop.
   if (next(makeRng(seedFromString(`${run.seedText}|lastcall|${run.night}|${run.hour}`))) >= lastCallTuning.chance) return false;
   w.lastCall = true;

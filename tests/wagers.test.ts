@@ -933,6 +933,21 @@ describe('Last Call: one more Tally when a run would end', () => {
     expect(r.phase).toBe('gameover');
   });
 
+  it('is not offered while another wager is in play this round', () => {
+    for (const state of ['taken', 'won', 'lost'] as const) {
+      let tried = 0;
+      for (let i = 0; i < 400 && tried < 60; i++) {
+        const r = run(`LC${i}`, 3, 0);
+        r.wager = { cur: { id: 'coldHands', night: 3, hour: 0, state }, tithe: {} };
+        r.talliesLeft = 1;
+        applyTally(r, tally(100));
+        expect(r.phase).toBe('gameover');
+        expect(r.wager.lastCall).toBeUndefined();
+        tried++;
+      }
+    }
+  });
+
   it('passed: the run ends as it would have', () => {
     const r = lost();
     expect(passWager(r)).toBe(true);

@@ -309,7 +309,7 @@ Glim's one rescue. When a round runs out of Tallies short of its debt, with tile
 run's end and makes a last offer (`lastCallOffer` in `src/game/wagers.ts`, called from `loseRound`). It is not posted by
 the seed like the other wagers; it comes only at the moment a run would end, with Glim's offers on (it can come in the
 Daily and the Weekly, and never in the Reckoning, a tutorial, a practice fight or the Closed Book).
-- **Offered:** at most once a run, and only on a roll of `LAST_CHANCE` (0.5) from the seed, on its own stream, so reloading
+- **Offered:** at most once a run, never while another wager is in play that round (taken and riding, or already won or lost), and only on a roll of `LAST_CHANCE` (0.5) from the seed, on its own stream, so reloading
   changes nothing. It takes the place of the round's own wager.
 - **Take it ("One more Tally"):** one extra Tally on the Loom as it stands, with the debt marked up to the score so far
   plus `LAST_X` (4) times what the round was short by. Pay it and the round is paid, with the usual pay, and the run goes
