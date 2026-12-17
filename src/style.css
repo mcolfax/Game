@@ -1524,7 +1524,10 @@ html.tallying body:has(#app .overlay) .fx { visibility: hidden; }
 
 /* ---- Skip Tags */
 .skip-btn { display: flex; align-items: center; justify-content: center; gap: 6px; width: 100%; margin-top: -4px; padding: 5px 8px; border-radius: 9px; border: 1px dashed #e8b04a66; background: transparent; color: var(--gold2); font: inherit; font-size: 0.8rem; cursor: pointer; }
-.skip-btn span { color: var(--muted); }
+/* Two tidy lines ("Skip Dusk for" over the Tag) instead of letting the label break mid-phrase in the narrow panel. */
+.skip-btn { flex-direction: column; gap: 1px; text-align: center; line-height: 1.2; }
+.skip-btn span { color: var(--muted); white-space: nowrap; }
+.skip-btn b { display: inline-flex; align-items: center; justify-content: center; gap: 4px; max-width: 100%; text-wrap: balance; }
 .skip-btn:hover { background: #2a2414; border-style: solid; }
 /* The round is under way: the offer is closed, but the row keeps its place so nothing below it moves. */
 .skip-btn.closed { opacity: 0.4; cursor: default; filter: grayscale(0.6); }
