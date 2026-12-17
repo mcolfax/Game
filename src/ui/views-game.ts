@@ -206,7 +206,7 @@ function justScored(r: RunState): number | null {
 /** Live Chips × Mult for the Loom as it stands, before you Tally (like Balatro's hand preview). */
 export function projectionHtml(r: RunState, res?: { chips: number; mult: number; total: number; lines: unknown[]; read: number }, previewing = false): string {
   const live = r.phase === 'play' && !S.ui.animating;
-  const p = res ?? (live ? projectTally(r) : null);
+  const p = res ?? (live && S.ui.preview ? projectTally(r) : null);
   // Riding Call Your Shot or Over the Line: what counts is the number Glim called, or what is left to Glim's line.
   const bet = betTarget(r);
   const toLine = lineTarget(r) != null;
@@ -225,7 +225,7 @@ export function projectionHtml(r: RunState, res?: { chips: number; mult: number;
   } else {
     // At rest the box only hints: a finished Tally's score has already gone into the scale's running total. A complete
     // line with no pattern scores nothing, so then the hint says that instead of asking for a line that is already there.
-    const hint = !live ? '' : p?.read ? 'no complete line makes a pattern' : 'complete a line to see its score';
+    const hint = !live || !S.ui.preview ? '' : p?.read ? 'no complete line makes a pattern' : 'complete a line to see its score';
     total = `<div class="cm-total" id="cmTotal"><small class="cm-hint">${hint}</small></div>`;
   }
   return `<div class="cm-wrap" id="cmWrap"><div class="cm ${p && p.lines.length && live ? 'is-proj' : ''}">
@@ -238,6 +238,7 @@ export function projectionHtml(r: RunState, res?: { chips: number; mult: number;
  *  complete lines make no pattern; a Tally rolls its total here, and it stays on show a moment after. */
 export function scaleGainHtml(r: RunState, res?: { total: number; lines: unknown[]; read: number }, previewing = false): string {
   const live = r.phase === 'play' && !S.ui.animating;
+  if (!S.ui.preview) return '<div class="ledger-gain" id="ledgerGain"></div>'; // the score number counts up as the Tally plays instead
   const p = res ?? (live ? projectTally(r) : null);
   const when = previewing ? 'Placed here, the Loom would score' : 'Tally now and the Loom scores';
   if (p?.read && !p.lines.length) return `<div class="ledger-gain nil" id="ledgerGain" title="${when} nothing: no complete line makes a pattern.">+0</div>`;
@@ -277,7 +278,7 @@ function leftPanel(r: RunState): string {
   S.ui.justSpent = ''; // the hop plays once, on the first draw after the spend
   const f = Math.min(1, r.score / Math.max(1, r.target));
   const line = lineTarget(r); // Over the Line riding on a paid round: the numbers read against Glim's line
-  const proj = r.phase === 'play' && !S.ui.animating ? projectTally(r) : undefined; // scored once for the plates and the scale
+  const proj = r.phase === 'play' && !S.ui.animating && S.ui.preview ? projectTally(r) : undefined; // scored once for the plates and the scale
   return `<aside class="panel left ${r.hour === 2 ? 'boss-hour' : ''}">
     ${hourCard(r)}
     <div class="ledger" title="Pay the round's debt before your Tallies run out. The scale levels as you pay.">
