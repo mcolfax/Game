@@ -1,6 +1,7 @@
 import type { Suit } from '../game/types';
 import { artUrl } from './art';
 import { S } from './store';
+import { createBagStore } from './shuffle-bags';
 
 /** The Moon's moods (src/assets/art/moon/<mood>.webp); views pick one with moonMood(). */
 export type MoonMood = 'smug' | 'greedy' | 'impatient' | 'furious' | 'grin' | 'stunned' | 'laugh' | 'reckoning' | 'reckoning1' | 'reckoning2' | 'paid';
@@ -81,11 +82,12 @@ let scalePaidShown = false;
 export const BREAKS = ['snap', 'split', 'buckle', 'burst'] as const;
 export type ScaleBreak = (typeof BREAKS)[number];
 let breakKind: ScaleBreak = BREAKS[Math.floor(Math.random() * BREAKS.length)];
-/** A break style at random, never the same as the last one. */
-export function nextBreak(last: ScaleBreak, rnd: () => number = Math.random): ScaleBreak {
-  const others = BREAKS.filter((b) => b !== last);
-  return others[Math.min(others.length - 1, Math.floor(rnd() * others.length))];
+const breakBags = createBagStore('dttm:scale-breaks', () => BREAKS.length);
+/** The next break style: all four play once before any repeats, never the same as the last, and the bag is saved so a relaunch continues it. */
+export function nextBreak(rnd: () => number = Math.random): ScaleBreak {
+  return BREAKS[breakBags.deal('scale', BREAKS.length, rnd)];
 }
+export const forgetBreaks = (): void => breakBags.forget();
 const PILE_MAX = 21;
 /** Where gold bar i sits in the left pan, in sprite pixels from the pan's hanging ring: rows of 6, 5, 4, 3, 2, 1 stacked on
  *  the dish (Pawnbroker's brass: the dish's rim is row 30, so the bottom row rests just inside it, behind the chains). */
@@ -162,10 +164,10 @@ export function scaleStrain(amp: number): void {
   el.classList.toggle('strain', a > 0.02);
 }
 
-/** The scale gives way, a different way each time (nextBreak): Snap (the beam cracks and falls off the post with both pans),
+/** The scale gives way, a different way each time (nextBreak, a shuffle bag): Snap (the beam cracks and falls off the post with both pans),
  *  Split (the beam breaks in two at the hub and the gold sprays out), Buckle (the post folds halfway up and the top topples)
  *  or Burst (the gold erupts from the pan, the pans fly off and the beam spins away). */
-export function scaleBreak(kind: ScaleBreak = nextBreak(breakKind)): void {
+export function scaleBreak(kind: ScaleBreak = nextBreak()): void {
   const el = document.querySelector<HTMLElement>('.pscale');
   if (!el) return;
   breakKind = kind;
