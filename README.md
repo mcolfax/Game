@@ -111,6 +111,7 @@ tile placement where one tile can count toward up to four scoring lines at once.
 - **Constellations join the slots**, so a pattern upgrade can turn up on a reroll as well as in packs.
 - **Wilbur speaks when you tap him** (a gold ring says he has something new), and the Bag moves into a Pockets drawer.
 - **Includes v0.20.1 and v0.20.2:** the Tally counts up at twice the pace at Normal speed, and Game speed tops out at 3×.
+- **v0.21.1 and v0.21.2** (2026-12-17): a lost run's last Tally shows as spent as soon as the round ends, and the Tallies and Burns rows drop their "none left" label (the empty sockets say it).
 
 **v0.20 adds** (2026-12-16), a tenser start, fairer prices and characters who know you:
 
