@@ -1531,6 +1531,9 @@ async function doTally() {
   // end of the run waits for it; a click or a key cuts the wait short. If the round goes on, you can play at once and
   // the total stays on show a while longer (at least 1.5s after the redraw), until you place a tile.
   const readUntil = landed + readMs(speed() / TALLY_BASE);
+  // The round is over, but the panel is not redrawn until the end screen: spend the Tally's stick now, so a lost run
+  // does not show its last Tally as still there.
+  if (after.phase !== 'play') spendTallyPip(r.talliesLeft);
   if (after.phase !== 'play') await readPause(readUntil - performance.now());
   else keepScored(res.total, Math.max(readUntil, performance.now() + 1500));
   tutEvent('tally');
@@ -1551,6 +1554,24 @@ async function doTally() {
 }
 
 // ---------------------------------------------------------------- actions
+
+/** Patch the Tallies row in place (a full redraw would wipe the Loom the ending scene still needs): hollow the sticks
+ *  past `left`, hop the one just spent, and update the number and its label. */
+function spendTallyPip(left: number) {
+  const row = document.querySelector('.counters .pip-row');
+  const sticks = row ? [...row.querySelectorAll<SVGElement>('.pip-tally')] : [];
+  sticks.forEach((s, i) => {
+    const on = i < left;
+    s.classList.toggle('on', on);
+    s.classList.toggle('off', !on);
+    s.classList.toggle('just', !on && i === left);
+  });
+  if (sticks.length && left <= 0 && !row!.querySelector('.pip-none')) row!.insertAdjacentHTML('beforeend', '<em class="pip-none">none left</em>');
+  const em = row?.querySelector('em:not(.pip-none)'); // past 8 sticks: one mark and ×n
+  if (em) { em.textContent = `×${left}`; sticks[0]?.classList.toggle('on', left > 0); sticks[0]?.classList.toggle('off', left <= 0); }
+  const n = document.querySelector('.counters .c-tally');
+  if (n) n.textContent = String(left);
+}
 
 function refreshInbox() {
   if (!isPlaytestOwner()) return;
