@@ -16,7 +16,7 @@ import { offerable } from './kit';
 import { TAGS, TAG_BY_ID } from './tags';
 import { CHALLENGE_BY_ID, challengeOf } from './challenges';
 import { rollToss } from './toss';
-import { WAGER_BY_ID, postWager, settleWager, takeStake, settleWagerOnBurn, wagerAsk, wagerMoment, wagerNow, wagerOnOffer, wagerPay, wagerTaken, wagerTithe } from './wagers';
+import { WAGER_BY_ID, lastCallLost, lastCallOffer, postWager, settleWager, takeStake, settleWagerOnBurn, wagerAsk, wagerMoment, wagerNow, wagerOnOffer, wagerPay, wagerTaken, wagerTithe } from './wagers';
 
 export const RUN_VERSION = 3;
 
@@ -610,6 +610,12 @@ export function applyTally(run: RunState, res: ScoreResult): void {
 
 /** The round is lost (out of Tallies, or out of tiles: a bag shattered down to nothing), and with it the run. */
 export function loseRound(run: RunState): void {
+  if (lastCallOffer(run)) return; // Glim holds the round and makes one last offer (wagers.ts)
+  concedeRound(run);
+}
+
+/** The round is lost for good, and with it the run. */
+export function concedeRound(run: RunState): void {
   run.phase = 'gameover';
   run.gameOverReason = run.reckoning ? 'The Moon collected in person.' : run.hour === 2 ? 'The Collector left unpaid. The Moon remembers.' : `${HOUR_NAMES[run.hour]} passed and your ledger came up short.`;
   run.stats.death = deathCause(run);
@@ -617,6 +623,7 @@ export function loseRound(run: RunState): void {
     run.gameOverReason = 'Your bag ran out of tiles.';
     run.stats.death = `No tiles were left to draw with ${plural(run.talliesLeft, 'Tally', 'Tallies')} to go. ${run.stats.death}`;
   }
+  lastCallLost(run); // a Last Call that was taken and fell short (wagers.ts)
 }
 
 /** One-off feats that achievements look for. Called before the Tally is applied. */
@@ -681,7 +688,7 @@ export function computeReward(run: RunState): Reward {
   }
   const bet = wagerNow(run);
   // A stake wager pays its item, not money: its line on the receipt is drawn from reward.wager (ui/wager.ts).
-  if (bet?.state === 'won' && !WAGER_BY_ID[bet.id].stakes) lines.push({ label: WAGER_BY_ID[bet.id].name, amount: wagerPay(WAGER_BY_ID[bet.id], bet, run), wager: true });
+  if (bet?.state === 'won' && !WAGER_BY_ID[bet.id].stakes && bet.id !== 'lastCall') lines.push({ label: WAGER_BY_ID[bet.id].name, amount: wagerPay(WAGER_BY_ID[bet.id], bet, run), wager: true });
   const total = lines.reduce((a, l) => a + l.amount, 0);
   const reward: Reward = { lines, total, tithe: run.hour === 2 && !run.reckoning ? titheFor(run, run.night) : 0 };
   if (bet?.state === 'won' || bet?.state === 'lost') reward.wager = { ...bet };

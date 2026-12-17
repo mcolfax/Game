@@ -3207,7 +3207,7 @@ html[data-motion="full"] .wager button.wg-por.more { animation: wg-nudge 1.6s ea
 @keyframes wg-card-in { from { opacity: 0; transform: scale(0.85); } }
 .wg-card .wg-words { gap: 12px; }
 .wg-card .wg-big { font-family: var(--mono); font-weight: 700; font-size: 3rem; line-height: 1; white-space: nowrap; }
-.wg-card.wg-lost .wg-big { font-size: 2.1rem; }
+.wg-card.wg-lost .wg-big, .wg-card.wg-won .wg-big.lose { font-size: 2.1rem; }
 .wg-card .wg-say { margin: 0; font-style: italic; font-size: 1.15rem; line-height: 1.35; color: #fff4e0; }
 .wg-card .wg-btns { margin-top: 4px; }
 .wg-card .wg-btns .btn { flex: none; padding-left: 22px; padding-right: 22px; }
