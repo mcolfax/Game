@@ -3556,3 +3556,29 @@ html.stage-small .wg-card .wg-keep { font-size: 1.2rem; }
 .board-kind { display: flex; gap: 6px; margin: 0 0 10px; flex-wrap: wrap; }
 .board-kind .mini { font-size: 0.85rem; padding: 4px 12px; }
 .board-kind .mini.on { background: var(--gold); color: #14102a; border-color: var(--gold); }
+
+/* ---- Night Market, wide layout: the shelf is the main buy, so it gets a spotlit panel of its own with the cards
+   scaled up, and the Charter and booster packs stack in a rail beside it, the same height. (The yellow stall bar and
+   the centred headings of the old three-box layout go; phones and narrow windows keep the stacked layout above.) */
+@media (min-width: 861px) {
+  .mkt { align-items: stretch; }
+  .mkt-main { display: grid; grid-template-columns: minmax(0, 1fr) 340px; gap: 12px; align-items: stretch; }
+  .mkt-lower { display: flex !important; flex-direction: column; gap: 12px; }
+  .mkt-lower > .mkt-shelf { height: auto; flex: 1; }
+  .mkt-lower > .charter-shelf { flex: 0 0 auto; }
+  .mkt-main > .mkt-shelf:first-child {
+    display: flex; flex-direction: column; justify-content: center; align-items: center;
+    background: radial-gradient(ellipse at 50% 55%, #3a2f6c 0, var(--panel) 70%);
+  }
+  .mkt-main > .mkt-shelf:first-child .stall-groups { flex: 0 0 auto; zoom: 1.3; justify-content: center; }
+  .stall-group, html.staged .stall-group { align-items: center; flex: 0 1 auto; border-left: 0; padding: 0; }
+  .mkt-shelf .ware-row { justify-content: center; gap: 12px; }
+  .mkt-lower .ware-slot { width: auto; }
+  .mkt-lower .charter-shelf .ware-slot { width: 122px; }
+  .mkt-lower > .mkt-shelf:last-child { display: flex; flex-direction: column; }
+  .mkt-lower > .mkt-shelf:last-child .ware-row { flex: 1; flex-wrap: nowrap; align-items: center; }
+  .mkt-lower > .mkt-shelf:last-child .ware-slot { flex: 1 1 0; min-width: 0; }
+  html.staged.roomy .mkt .mkt-main > .mkt-shelf:first-child .stall-groups { zoom: 1.4; }
+  html.staged.stage-small .mkt-main { grid-template-columns: minmax(0, 1fr) 280px; gap: 8px; }
+  html.staged.stage-small .mkt-main > .mkt-shelf:first-child .stall-groups { zoom: 1.45; }
+}

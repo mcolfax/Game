@@ -649,7 +649,8 @@
       "area": "market",
       "kind": "page",
       "about": "Round two of the market shelf layouts as real game screenshots, each with a flip back to today's screen: shelves standing on planks instead of boxes, Charter moved to the sidebar, and a spotlight shelf with a right-hand rail.",
-      "repo": "docs/design/market-shelf-options/index.html"
+      "repo": "docs/design/market-shelf-options/index.html",
+      "outcome": "Picked: G (spotlit shelf panel with scaled-up cards, Charter and booster packs stacked in a right-hand rail). Built in src/style.css, wide-layout block at the end (windows over 860px wide); phones keep the stacked layout."
     }
   ]
 }
