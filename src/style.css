@@ -3584,9 +3584,12 @@ html.stage-small .wg-card .wg-keep { font-size: 1.2rem; }
   .mkt-main > .mkt-shelf:first-child .stall-group { flex: 1 1 100%; max-width: 100%; min-width: 0; }
   .mkt-main > .mkt-shelf:first-child .stall-group > .ware-row, html.staged .mkt-main > .mkt-shelf:first-child .stall-group > .ware-row { flex-wrap: wrap; justify-content: center; }
   .mkt-main > .mkt-shelf:first-child .stall-group { zoom: var(--z, 1.3); }
-  .mkt-main > .mkt-shelf:first-child .stall-group.n3 { zoom: calc(var(--z, 1.3) * 0.88); }
+  .mkt-main > .mkt-shelf:first-child .stall-group.n3 { zoom: calc(var(--z, 1.3) * 0.72); }
   .mkt-main > .mkt-shelf:first-child .stall-group.n4 { zoom: calc(var(--z, 1.3) * 0.77); }
   .mkt-main > .mkt-shelf:first-child .stall-group.n5 { zoom: calc(var(--z, 1.3) * 0.69); }
+  .mkt-main > .mkt-shelf:first-child .stall-group:is(.n3, .n4, .n5) .ware-slot { flex: 0 1 122px; }
+  .mkt-main > .mkt-shelf:first-child .stall-group:is(.n3, .n4, .n5) > .ware-row { gap: 8px; }
+  .mkt-main > .mkt-shelf:first-child .stall-group.n4 .ware-slot { flex: 0 1 calc(50% - 8px); max-width: 150px; } /* four make two even rows of two */
   /* Three or four packs (the Spirit Pack tag adds one): a wider rail, packs in one smaller row, Charter a little smaller.
      Five or more wrap onto a second row. */
   .mkt-main:has(.mkt-lower > .mkt-shelf:last-child .ware-slot:nth-child(3)) { grid-template-columns: minmax(0, 1fr) 410px; }
