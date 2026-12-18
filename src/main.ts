@@ -679,6 +679,8 @@ function renderCoach() {
 // ---------------------------------------------------------------- tooltips
 
 function showTip(el: HTMLElement) {
+  // A tile being carried over the Loom: the descriptions of what it passes over stay hidden (they'd cover the cells it is aiming at).
+  if (touchDrag?.ghost) return hideTip();
   // Market wares have their own details box (click one); a second hover or hold box on top of it only doubles up.
   if (el.closest('.ware-slot') && (S.ui.ware !== null || S.ui.inspect === 'tap' || lastPointer !== 'mouse')) return hideTip();
   // A picked Spirit on the market table already shows its details card.
