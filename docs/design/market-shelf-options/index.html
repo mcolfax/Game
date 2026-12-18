@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Night Market shelves: tighter layout options</title>
+<meta name="claude:search" content="High-fidelity options board for a pixel-art roguelike's Night Market shop screen. Four layouts for the On the shelf, Charter and Booster packs areas are shown as real screenshots of the game, each with a toggle back to today's version, so a reviewer can pick one. Dark purple game UI, layout comparison.">
+<style>
+:root{color-scheme:dark;--bg:#14112a;--panel:#191536;--line:#3b3466;--ink:#efe6d2;--muted:#b0aacb;--gold:#e8b04a}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 system-ui,sans-serif;padding:24px 16px 60px}
+.wrap{max-width:1040px;margin:0 auto}
+h1{font-size:1.5rem;margin:0 0 4px}.lede{color:var(--muted);margin:0 0 22px;max-width:70ch}
+.opt{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:16px;margin:0 0 22px}
+.opt h2{margin:0 0 2px;font-size:1.1rem}.opt p{margin:0 0 12px;color:var(--muted);font-size:.9rem;max-width:80ch}
+.rec{display:inline-block;background:var(--gold);color:#14102a;font:700 .66rem monospace;padding:1px 7px;border-radius:3px;margin-left:8px;letter-spacing:.08em;vertical-align:middle}
+.flip{position:relative;border:1px solid var(--line);border-radius:10px;overflow:hidden;background:#000;line-height:0}
+.flip img{width:100%;height:auto;display:block;image-rendering:auto}
+.flip img.b{display:none}.flip.today img.a{display:none}.flip.today img.b{display:block}
+.bar{position:absolute;right:10px;bottom:10px;display:flex;gap:4px;line-height:1}
+.bar button{font:600 .78rem system-ui;color:var(--ink);background:#0e0c1dd9;border:1px solid var(--line);border-radius:6px;padding:7px 11px;cursor:pointer}
+.bar button.on{background:var(--gold);color:#14102a;border-color:var(--gold)}
+.pros{display:flex;gap:18px;flex-wrap:wrap;font-size:.84rem;color:var(--muted);margin-top:12px}.pros b{color:var(--ink)}
+.note{font-size:.82rem;color:var(--muted)}
+.steps{display:flex;gap:6px;flex-wrap:wrap;margin:0 0 10px}.steps button{font:600 .8rem system-ui;color:var(--ink);background:#0e0c1d;border:1px solid var(--line);border-radius:6px;padding:7px 12px;cursor:pointer}.steps button.on{background:var(--gold);color:#14102a;border-color:var(--gold)}.cap{margin:10px 0 0 !important}.flip.grow img[hidden]{display:none}
+</style>
+</head>
+<body><div class="wrap">
+<h1>Night Market: stop the shelves floating</h1>
+<p class="lede">Round two: structurally different ideas instead of tweaks to the old boxes. Real screenshots of the game with each layout applied (same shop contents every time). Use the buttons on each picture to flip between the option and today's screen.</p>
+<section class="opt" id="e"><h2>E · Shelves, not boxes</h2><p>The boxes are gone. Each group stands on its own wooden plank over the swirl, so the cards are grounded instead of floating in a panel. Centred, with the Charter and packs in a second row at a smaller scale.</p>
+<div class="flip" data-k="e"><img class="a" src="img/e.webp" alt="Option E"><img class="b" src="img/today.webp" alt="Today"><div class="bar"><button class="on" data-v="a">Option E</button><button data-v="b">Today</button></div></div>
+<div class="pros"><span><b>+</b> Nothing floats: every card has something to sit on, and the backdrop shows.</span><span><b>−</b> Three separate planks can read as scattered; the lower row is smaller than the shelf.</span></div></section>
+<section class="opt" id="f"><h2>F · Planks, Charter in the sidebar<span class="rec">BEST BALANCE</span></h2><p>The Charter is a single item, so it moves under 'Tithe at dawn' in the left column. That leaves one row: the shelf and the packs on matching planks.</p>
+<div class="flip" data-k="f"><img class="a" src="img/f.webp" alt="Option F"><img class="b" src="img/today.webp" alt="Today"><div class="bar"><button class="on" data-v="a">Option F</button><button data-v="b">Today</button></div></div>
+<div class="pros"><span><b>+</b> Fewest elements on the main area, one clear row, and the sidebar stops having empty space under it.</span><span><b>−</b> Charter is further from the shelf, and the planks need a little art polish.</span></div></section>
+<section class="opt" id="g"><h2>G · Spotlight and rail<span class="rec">FILLS THE SCREEN</span></h2><p>The shelf is the star: a big spotlit panel with the cards scaled up and centred. Charter and packs stack in a right-hand rail that matches its height.</p>
+<div class="flip" data-k="g"><img class="a" src="img/g.webp" alt="Option G"><img class="b" src="img/today.webp" alt="Today"><div class="bar"><button class="on" data-v="a">Option G</button><button data-v="b">Today</button></div></div>
+<div class="pros"><span><b>+</b> Both axes are used, the shelf (the main buy) gets the most weight, no dead corners.</span><span><b>−</b> Keeps panel boxes, so it is the least changed in style; the rail is a little tight for packs.</span></div></section>
+<section class="opt" id="grow"><h2>G as the market grows <span class="rec">BUILT</span></h2><p>Real screenshots of the built layout at the smallest window (1000×546) as unlocks add shelf slots and packs. Cards scale down and wrap into even rows; the Charter and packs rail widens with three packs and again with four or more (the shelf gives up some padding for it).</p>
+<div class="steps"><button class="on" data-i="0">Today</button><button class="" data-i="1">+1 shelf slot</button><button class="" data-i="2">+1 slot, +1 pack</button><button class="" data-i="3">+2 slots, +1 pack</button><button class="" data-i="4">Fully stocked</button></div><div class="flip grow" id="gimgs"><img src="img/g0.webp" alt="Today"><img src="img/g1.webp" alt="+1 shelf slot" hidden><img src="img/g2.webp" alt="+1 slot, +1 pack" hidden><img src="img/g3.webp" alt="+2 slots, +1 pack" hidden><img src="img/g4.webp" alt="Fully stocked" hidden></div><p class="cap" id="gcap">2 shelf slots, 2 packs</p></section>
+<section class="opt"><h2>Picked: G</h2><p style="margin:0">G is built into the game, and the growth states above are how it behaves with more items.</p><p class="note" style="margin-top:8px">Captured with the game's real styles plus overrides at 1000×546 px, 2×. I also tried AI image generation for layout concepts; it gave moody art but garbled text, so I did not use it.</p></section>
+</div>
+<script>
+const caps=["2 shelf slots, 2 packs", "3 slots (e.g. Night Bazaar Charter), 2 packs", "3 slots, 3 packs (e.g. a Spirit Pack tag)", "4 slots, 3 packs", "5 slots, 5 packs"],gi=[...document.querySelectorAll('#gimgs img')],gb=[...document.querySelectorAll('.steps button')];gb.forEach(b=>b.onclick=()=>{const i=+b.dataset.i;gi.forEach((m,j)=>m.hidden=j!==i);gb.forEach(x=>x.classList.toggle('on',x===b));document.getElementById('gcap').textContent=caps[i]});
+document.querySelectorAll('.flip[data-k]').forEach(f=>f.querySelectorAll('button').forEach(b=>b.onclick=()=>{f.classList.toggle('today',b.dataset.v==='b');f.querySelectorAll('button').forEach(x=>x.classList.toggle('on',x===b))}));
+</script>
+</body></html>

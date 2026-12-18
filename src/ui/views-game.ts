@@ -851,7 +851,7 @@ export function shopView(r: RunState): string {
   const goods = r.shop.map((it, i) => [it, i] as const);
   // One shelf of mixed slots: any of them can be a trinket, Spirit Tile, tile or Constellation (the ribbon on each card says which).
   const slots = goods.filter(([it]) => it.kind !== 'pack');
-  const wares = slots.length ? `<div class="stall-group shelf" style="--n:${slots.length}"><h3><span class="chip">On the shelf</span><small>Reroll swaps these</small></h3><div class="ware-row">${slots.map(([it, i]) => shopCard(it, i, r)).join('')}</div></div>` : '';
+  const wares = slots.length ? `<div class="stall-group shelf n${Math.min(slots.length, 5)}" style="--n:${slots.length}"><h3><span class="chip">On the shelf</span><small>Reroll swaps these</small></h3><div class="ware-row">${slots.map(([it, i]) => shopCard(it, i, r)).join('')}</div></div>` : '';
   const packs = goods.filter(([it]) => it.kind === 'pack').map(([it, i]) => shopCard(it, i, r)).join('');
   const nextLabel = r.reckoning ? (r.hour === 0 ? 'Face the Moon' : `Into ${hourName(r)}`) : r.hour === 2 ? 'Face the Collector' : r.hour === 0 ? `Begin Night ${r.night}` : `Into ${HOUR_NAMES[r.hour]}`;
   return `<div class="screen shop">

@@ -3556,3 +3556,52 @@ html.stage-small .wg-card .wg-keep { font-size: 1.2rem; }
 .board-kind { display: flex; gap: 6px; margin: 0 0 10px; flex-wrap: wrap; }
 .board-kind .mini { font-size: 0.85rem; padding: 4px 12px; }
 .board-kind .mini.on { background: var(--gold); color: #14102a; border-color: var(--gold); }
+
+/* ---- Night Market, wide layout: the shelf is the main buy, so it gets a spotlit panel of its own with the cards
+   scaled up, and the Charter and booster packs stack in a rail beside it, the same height. (The yellow stall bar and
+   the centred headings of the old three-box layout go; phones and narrow windows keep the stacked layout above.) */
+@media (min-width: 861px) {
+  .mkt { align-items: stretch; }
+  .mkt-main { display: grid; grid-template-columns: minmax(0, 1fr) 340px; gap: 12px; align-items: stretch; }
+  .mkt-lower { display: flex !important; flex-direction: column; gap: 12px; }
+  .mkt-lower > .mkt-shelf { height: auto; flex: 1; }
+  .mkt-lower > .charter-shelf { flex: 0 0 auto; }
+  .mkt-main > .mkt-shelf:first-child {
+    display: flex; flex-direction: column; justify-content: center; align-items: center;
+    background: radial-gradient(ellipse at 50% 55%, #3a2f6c 0, var(--panel) 70%);
+  }
+  .mkt-main > .mkt-shelf:first-child .stall-groups { --z: 1.3; flex: 0 0 auto; justify-content: center; }
+  .stall-group, html.staged .stall-group { align-items: center; flex: 0 1 auto; border-left: 0; padding: 0; }
+  .mkt-shelf .ware-row { justify-content: center; gap: 12px; }
+  .mkt-lower .ware-slot { width: auto; }
+  .mkt-lower .charter-shelf .ware-slot { width: 122px; }
+  .mkt-lower > .mkt-shelf:last-child { display: flex; flex-direction: column; }
+  .mkt-lower > .mkt-shelf:last-child .ware-row { flex: 1; flex-wrap: nowrap; align-items: center; }
+  .mkt-lower > .mkt-shelf:last-child .ware-slot { flex: 1 1 0; min-width: 0; }
+  /* More items on the shelf (Night Bazaar, the Lantern challenge) or in the rail (the Spirit Pack tag, or another pack
+     source later) scale the cards down and wrap them onto a second row rather than overflowing. */
+  .mkt-main > .mkt-shelf:first-child .stall-groups { width: 100%; }
+  .mkt-main > .mkt-shelf:first-child .stall-group { flex: 1 1 100%; max-width: 100%; min-width: 0; }
+  .mkt-main > .mkt-shelf:first-child .stall-group > .ware-row, html.staged .mkt-main > .mkt-shelf:first-child .stall-group > .ware-row { flex-wrap: wrap; justify-content: center; }
+  .mkt-main > .mkt-shelf:first-child .stall-group:not(.n3):not(.n4):not(.n5) > .ware-row, html.staged .mkt-main > .mkt-shelf:first-child .stall-group:not(.n3):not(.n4):not(.n5) > .ware-row { flex-wrap: nowrap; } /* one or two cards sit side by side */
+  .mkt-main > .mkt-shelf:first-child { padding: 8px 6px 10px; } /* the shelf gives up padding so the rail can have it */
+  .mkt-main > .mkt-shelf:first-child .stall-group { zoom: var(--z, 1.3); }
+  .mkt-main > .mkt-shelf:first-child .stall-group.n3 { zoom: calc(var(--z, 1.3) * 0.72); }
+  .mkt-main > .mkt-shelf:first-child .stall-group.n4 { zoom: calc(var(--z, 1.3) * 0.77); }
+  .mkt-main > .mkt-shelf:first-child .stall-group.n5 { zoom: calc(var(--z, 1.3) * 0.6); }
+  .mkt-main > .mkt-shelf:first-child .stall-group:is(.n3, .n4, .n5) .ware-slot { flex: 0 1 122px; }
+  .mkt-main > .mkt-shelf:first-child .stall-group:is(.n3, .n4, .n5) > .ware-row { gap: 8px; }
+  .mkt-main > .mkt-shelf:first-child .stall-group.n4 .ware-slot { flex: 0 1 calc(50% - 8px); max-width: 150px; } /* four make two even rows of two */
+  /* Three or four packs (the Spirit Pack tag adds one): a wider rail, packs in one smaller row, Charter a little smaller.
+     Five or more wrap onto a second row. */
+  .mkt-main:has(.mkt-lower > .mkt-shelf:last-child .ware-slot:nth-child(3)) { grid-template-columns: minmax(0, 1fr) 410px; }
+  .mkt-main:has(.mkt-lower > .mkt-shelf:last-child .ware-slot:nth-child(4)) { grid-template-columns: minmax(0, 1fr) 460px; }
+  .mkt-lower > .mkt-shelf:last-child .ware-row:has(.ware-slot:nth-child(4)) .ware-slot { zoom: 0.8; }
+  .mkt-lower > .mkt-shelf:last-child .ware-row:has(.ware-slot:nth-child(3)) { flex-wrap: nowrap; gap: 6px; }
+  .mkt-lower > .mkt-shelf:last-child .ware-row:has(.ware-slot:nth-child(5)) { flex-wrap: wrap; }
+  .mkt-lower > .mkt-shelf:last-child .ware-row:has(.ware-slot:nth-child(3)) .ware-slot { zoom: 0.72; flex: 1 1 0; }
+  .mkt-lower:has(.mkt-shelf:last-child .ware-slot:nth-child(3)) .charter-shelf .ware-slot { zoom: 0.8; }
+  html.staged.roomy .mkt .mkt-main > .mkt-shelf:first-child .stall-groups { --z: 1.4; }
+  html.staged.stage-small .mkt-main { grid-template-columns: minmax(0, 1fr) 280px; gap: 8px; }
+  html.staged.stage-small .mkt-main > .mkt-shelf:first-child .stall-groups { --z: 1.45; }
+}

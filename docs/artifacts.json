@@ -640,6 +640,17 @@
       "kind": "page",
       "about": "A first run of v0.19.1 played as a new player through the real interface, with screenshots and notes, and a systems audit that measures how much removing each system changes the bot's win rate, ending in a ranked list of what to stage, fix, fold or cut.",
       "repo": "docs/design/fresh-eyes-audit/index.html"
+    },
+    {
+      "title": "Night Market shelves: tighter layout options",
+      "slug": "b9c2538c-ff5e-41e0-9ab7-6bd469851901",
+      "url": "https://claude.ai/artifact/PwRXHHcSyCUvozKbKn6s8C",
+      "date": "2026-12-17",
+      "area": "market",
+      "kind": "page",
+      "about": "Round two of the market shelf layouts as real game screenshots, each with a flip back to today's screen: shelves standing on planks instead of boxes, Charter moved to the sidebar, and a spotlight shelf with a right-hand rail.",
+      "repo": "docs/design/market-shelf-options/index.html",
+      "outcome": "Picked: G (spotlit shelf panel with scaled-up cards, Charter and booster packs stacked in a right-hand rail). Built in src/style.css, wide-layout block at the end (windows over 860px wide); phones keep the stacked layout."
     }
   ]
 }
