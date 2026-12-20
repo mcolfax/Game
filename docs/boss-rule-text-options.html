@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Boss rule text: options</title>
+<meta name="claude:search" content="An option board comparing six ways to fit a boss's full rule text in a small game side panel without enlarging it or cutting the words. Each option is a small interactive pixel-styled mock-up of the boss card and board: a tap-to-expand popover, a caption on the board frame, rotating text, an intro card, a rule in the right-hand list and an icon grid.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Young+Serif&family=IBM+Plex+Mono:wght@500&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--bg:#1b1430;--panel:#2a2050;--edge:#4b3d8c;--boss:#3a1622;--red:#e5533a;--gold:#f3c14b;--ink:#efe6d2;--dim:#b4a9d6;--cell:#2f2766}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Young Serif",Georgia,serif;overflow-x:clip}
+header,main{max-width:1240px;margin:auto;padding:24px 16px}
+h1{font-size:clamp(32px,5vw,48px);line-height:1.05;margin:0 0 10px}
+header p{max-width:68ch;color:var(--dim);margin:0}
+main{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,370px),1fr));gap:20px;padding-top:4px}
+article{background:var(--panel);border:3px solid var(--edge);padding:16px;display:flex;flex-direction:column;gap:12px}
+article.pick{border-color:var(--gold)}
+h2{font-size:22px;line-height:1.1;margin:0}
+.tag{font:500 12px "IBM Plex Mono",monospace;color:var(--gold)}
+.note{font-size:15px;color:var(--dim);margin:0}
+.pc{font-size:14px;margin:0}.pc b{color:#4cc7a0}.pc i{color:#ff8d7a;font-style:normal;font-weight:700}
+.stage{position:relative;display:grid;grid-template-columns:150px 1fr;gap:8px;background:#140f26;padding:8px;min-height:220px;overflow:hidden}
+.card{background:var(--boss);border:2px solid var(--red);padding:8px;font-size:12px;line-height:1.35;position:relative;height:150px;overflow:hidden}
+.card .n{font:500 10px "IBM Plex Mono",monospace;color:var(--dim)}
+.card .t{font-size:15px;color:var(--gold)}
+.card .b{font-size:12px;margin:2px 0 4px}
+.card .r{color:#d8c7c0}
+.card .now{color:var(--gold)}
+.clamp{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.board{border:3px solid var(--red);background:#221a44;display:grid;place-items:center;position:relative;padding:22px 10px}
+.grid{display:grid;grid-template-columns:repeat(3,34px);gap:5px}
+.grid span{height:34px;background:var(--cell);border:2px solid #3e3487}
+.grid .x{background:repeating-linear-gradient(45deg,#4a2030 0 4px,#3a1622 4px 8px);border-color:var(--red)}
+.cap{position:absolute;left:50%;transform:translateX(-50%);background:var(--red);color:#fff;font:500 11px "IBM Plex Mono",monospace;padding:2px 8px;white-space:nowrap}
+.cap.top{top:-3px}.cap.bot{bottom:-3px;background:#2a2050;color:var(--gold);border:2px solid var(--red)}
+button{font:inherit;color:inherit;cursor:pointer;min-height:44px}
+.i{background:none;border:0;color:var(--gold);padding:0 4px;min-height:auto;font:500 12px "IBM Plex Mono",monospace;text-decoration:underline}
+.pop{position:absolute;inset:8px 8px auto 166px;background:#120c22;border:2px solid var(--gold);padding:10px;font-size:13px;z-index:2;display:none}
+.pop.on{display:block}
+.dots{position:absolute;bottom:4px;right:8px;display:flex;gap:4px}.dots i{width:6px;height:6px;background:#6b5a70}.dots i.on{background:var(--gold)}
+.fade{transition:opacity .4s}
+.intro{position:absolute;inset:0;background:#0d0919e6;display:grid;place-items:center;z-index:3}
+.intro div{background:var(--boss);border:3px solid var(--red);padding:14px;max-width:290px;text-align:center;font-size:13px}
+.intro strong{display:block;color:var(--gold);font-size:18px}
+.intro button,.ctl{background:var(--red);border:0;color:#fff;padding:0 14px;margin-top:8px}
+.ctl{background:var(--edge);font-size:14px;align-self:flex-start}
+.right{position:absolute;right:8px;top:8px;width:150px;background:var(--panel);border:2px solid var(--edge);padding:6px;font-size:11px;z-index:1}
+.right .row{display:flex;justify-content:space-between;opacity:.5}.right .row.cur{opacity:1;color:var(--gold)}
+.right p{margin:4px 0 0;color:var(--ink);font-size:11px}
+.icons{display:flex;gap:8px;align-items:center;margin-top:4px}
+.mini{display:grid;grid-template-columns:repeat(3,10px);gap:2px}.mini span{height:10px;background:var(--cell)}.mini .x{background:var(--red)}
+.arrow{font:500 11px "IBM Plex Mono",monospace;color:var(--dim)}
+@media(prefers-reduced-motion:reduce){.fade{transition:none}}
+</style></head><body>
+<header><h1>Fitting the boss rule without growing the panel</h1>
+<p>The Tax Man's card cuts off at "then a new cell…". Each mock below keeps the card the same size and the words the same length. Try each one. Gold border marks my pick (2 + 4 together). The mocks are simplified, not final art.</p></header>
+<main id="opts"></main>
+<script>
+{
+const R="One cell is barred: the center for the first Tally, then a new cell each Tally after.";
+const NOW="This Tally: the right edge is barred.";
+const head=`<div class="n">Night 1/8</div><div class="t">The Collector</div><div class="b">🎩 The Tax Man</div>`.replace('🎩 ','');
+const grid=`<div class="grid">${[0,1,2,3,4,5,6,7,8].map(i=>`<span class="${i==5?'x':''}"></span>`).join('')}</div>`;
+const O=[
+{k:"1",h:"Tap to expand",tag:"Clamp + popover",note:"The rule is clamped to two lines and ends with a link. Tapping it opens the full text over the board, and tapping anywhere closes it.",pro:"No space cost and works for any boss.",con:"Players have to discover the tap.",
+ s:`<div class="card">${head}<div class="r clamp">${R}</div><button class="i" data-pop>more</button><div class="now">${NOW}</div></div><div class="board">${grid}</div><div class="pop">${R}<br><span style="color:var(--gold)">${NOW}</span></div>`},
+{k:"2",h:"Rule on the board",tag:"Board-frame caption",pick:1,note:"'This Tally' moves onto the board's red frame, next to the barred cell. The card now has room for the whole general rule.",pro:"Shows the live rule where players look and fixes the overflow for free.",con:"Needs a caption style that reads at phone size.",
+ s:`<div class="card">${head}<div class="r">${R}</div></div><div class="board"><span class="cap top">Right edge barred</span>${grid}</div>`},
+{k:"3",h:"Rotating text",tag:"Crossfade pager",note:"The card switches between the general rule and 'This Tally' every 3 seconds, with dots showing the current page.",pro:"Always fits.",con:"Text moves while players think and is easy to miss.",
+ s:`<div class="card">${head}<div class="r fade" data-rot>${R}</div><div class="dots"><i class="on"></i><i></i></div></div><div class="board">${grid}</div>`},
+{k:"4",h:"Intro card, then short",tag:"Boss intro modal",pick:1,note:"When the boss night starts, a full rule card covers the board until it's dismissed. After that, the panel shows only 'This Tally', and tapping the boss name reopens the card.",pro:"Players learn the rule once and the panel stays clean.",con:"Adds one tap at the start of each boss night.",
+ s:`<div class="card">${head.replace('The Tax Man','<button class="i" data-reopen style="font-size:12px">The Tax Man ⓘ</button>')}<div class="now">${NOW}</div></div><div class="board">${grid}</div><div class="intro" data-intro><div><strong>The Tax Man</strong>${R}<br><button data-close>Got it</button></div></div>`},
+{k:"5",h:"Rule in Tonight list",tag:"Right panel row",note:"The active boss row in the Tonight list opens to show the rule, using space that is empty there. The left card keeps only 'This Tally'.",pro:"Uses space that is already free.",con:"Splits boss info across both sides of the screen.",
+ s:`<div class="card">${head}<div class="now">${NOW}</div></div><div class="board" style="margin-right:158px">${grid}</div><div class="right"><div class="row">✓ Dusk <s>3,500</s></div><div class="row">✓ Midnight <s>4,900</s></div><div class="row cur">▸ Tax Man 2,250</div><p>${R}</p></div>`},
+{k:"6",h:"Icons, not prose",tag:"Glyph rule",note:"A tiny grid shows which cell is barred now and which comes next, and the full text sits in a tooltip.",pro:"Compact and readable at a glance in any language.",con:"Each boss needs its own icons.",
+ s:`<div class="card">${head}<div class="icons"><div class="mini">${[0,1,2,3,4,5,6,7,8].map(i=>`<span class="${i==4?'x':''}"></span>`).join('')}</div><span class="arrow">→</span><div class="mini">${[0,1,2,3,4,5,6,7,8].map(i=>`<span class="${i==5?'x':''}"></span>`).join('')}</div></div><div class="r" style="margin-top:6px">1 barred cell, moves each Tally</div><div class="now">Now: right edge</div></div><div class="board">${grid}</div>`},
+];
+const el=document.getElementById('opts');
+el.innerHTML=O.map(o=>`<article class="${o.pick?'pick':''}"><span class="tag">Option ${o.k} · ${o.tag}${o.pick?' · pick':''}</span><h2>${o.h}</h2><div class="stage">${o.s}</div><p class="note">${o.note}</p><p class="pc"><b>+</b> ${o.pro}<br><i>−</i> ${o.con}</p>${o.k=="4"?'<button class="ctl" data-replay>Replay intro</button>':''}</article>`).join('');
+el.addEventListener('click',e=>{
+ const a=e.target.closest('article');if(!a)return;
+ const pop=a.querySelector('.pop');
+ if(e.target.matches('[data-pop]')){pop.classList.toggle('on');return}
+ if(pop)pop.classList.remove('on');
+ if(e.target.matches('[data-close]'))a.querySelector('[data-intro]').style.display='none';
+ if(e.target.matches('[data-reopen],[data-replay]'))a.querySelector('[data-intro]').style.display='grid';
+});
+const rot=document.querySelector('[data-rot]'),dots=rot.parentElement.querySelectorAll('.dots i');let p=0;
+setInterval(()=>{rot.style.opacity=0;setTimeout(()=>{p^=1;rot.textContent=p?NOW:R;rot.style.color=p?'var(--gold)':'';dots.forEach((d,i)=>d.classList.toggle('on',i==p));rot.style.opacity=1},400)},3000);
+}
+</script></body></html>
