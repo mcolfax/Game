@@ -651,6 +651,16 @@
       "about": "Round two of the market shelf layouts as real game screenshots, each with a flip back to today's screen: shelves standing on planks instead of boxes, Charter moved to the sidebar, and a spotlight shelf with a right-hand rail.",
       "repo": "docs/design/market-shelf-options/index.html",
       "outcome": "Picked: G (spotlit shelf panel with scaled-up cards, Charter and booster packs stacked in a right-hand rail). Built in src/style.css, wide-layout block at the end (windows over 860px wide); phones keep the stacked layout."
+    },
+    {
+      "title": "Collector backgrounds",
+      "slug": "9a81cc60-6dbe-4a2c-98ae-fe0eb4e03a86",
+      "url": "https://claude.ai/artifact/L5bPAQktapBBr6rF4Aam8h",
+      "date": "2026-12-22",
+      "area": "loom",
+      "kind": "page",
+      "about": "Proposed animated backgrounds for all 31 Collectors, moving next to today's, full or behind the real play screen, with a verdict and a feedback box on each.",
+      "repo": "docs/design/collector-backgrounds/index.html"
     }
   ]
 }
