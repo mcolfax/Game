@@ -3,7 +3,9 @@ import { artUrl } from './art';
 import { createBagStore } from './shuffle-bags';
 
 /** The Moon's moods (src/assets/art/moon/<mood>.webp); views pick one with moonMood(). */
-export type MoonMood = 'smug' | 'greedy' | 'impatient' | 'furious' | 'grin' | 'stunned' | 'laugh' | 'reckoning' | 'reckoning1' | 'reckoning2' | 'paid';
+export type MoonMood = 'smug' | 'greedy' | 'impatient' | 'furious' | 'grin' | 'stunned' | 'laugh' | 'reckoning' | 'reckoning1' | 'reckoning2' | 'paid'
+  // The title screen's, drawn at twice the detail (180 px of art rather than 90).
+  | 'title' | 'title_paid';
 
 // Hand-drawn-feeling suit glyphs as inline SVG (no image assets needed).
 export function suitSvg(suit: Suit, size = 40): string {

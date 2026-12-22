@@ -1209,15 +1209,21 @@ The deltas hold on the new curve. The absolute Debt 1 win rate roughly doubles (
    ~~Bundle fonts locally~~ (done: Fraunces and JetBrains Mono, OFL). A Tauri wrapper lives in `src-tauri/` and builds on Linux; it still needs testing on Windows and macOS, a Steamworks binding (achievement ids already use Steam's `ACH_` style) and cloud saves.
 6. Steam page, demo for Next Fest. ~~Controller support~~ (done: spatial navigation with face-button shortcuts; tested with a simulated pad, still needs a pass on real hardware and Steam Deck).
 
-## Title screen: Dawn Thread
+## Title screen: the Night Market at night
 
-The main menu is an editorial list on a gold thread; a bead slides to the row being pointed at, focused or padded onto. The saved-run panel (eight night-moons, tithe, Collector, satchel) appears only when there is a run to continue.
+The menu stands at the left of a low-res night scene (`src/ui/night-sky.ts`, styled in `src/title.css`): banded sky, stars, a cord of lanterns, rooftops with lit windows, and the Moon large on the right, partly behind the roofs. New Run is the one big button; the row being pointed at, focused or padded onto turns gold. The saved-run panel (eight night-moons, tithe, Collector, satchel) appears only when there is a run to continue. On upright phones the menu comes first and the Moon and her bubble sit under it.
+
+Her art (`art/moon/title`, `title_paid` once the Reckoning is won) is 180 px square and is only drawn at whole multiples of that in screen pixels (`crispSize`), so she steps down in size on smaller windows and is never blurred. The scene redraws about six times a second, only while Motion is Full and the window is visible.
 
 The Moon (its face never changes) answers each row from `src/ui/moon-talk.ts`: a short line in a speech bubble that fades after ~3.8 s. Nothing is said on first load. Lines come from a shuffled bag per row, so every line plays before any repeats and the same line never plays twice in a row; bags persist in localStorage. She has one line per row each time the menu opens: pointing at a row again repeats its line, so sweeping the menu does not run through her lines (the same rule as Wilbur's and Glim's).
 
 On touch there is no hover, so pressing and holding a row (~0.4 s) makes the Moon speak without opening it; a quick tap opens it. Locked rows use `aria-disabled` (not `disabled`) so they can still be held and heard.
 
 Rule: the bubble must never resize or move anything. It is a fixed-size box reserved at all times (opacity only); long lines shrink their own font via `fitText`. Keep that true for any new talking element. Bubble state lives in module scope because the whole screen re-renders on every state change.
+
+## New Run: the peddler's stall
+
+Unlocked satchels glow in the lit niches of a cabinet and locked ones wait in the dark with how to unlock them. The one being looked at stands large on the counter with its rule, and its niche is empty; reading a locked one does not change the pick, and the counter says which satchel Begin will take. The Debt buttons, the rules they stack, the seed box and Begin are on the counter's front, which is as tall as the longest rules list open, so choosing a Debt moves nothing. The wood, roof and lanterns are drawn on the canvas around the boxes the page lays out (`stallScene` in `src/ui/night-sky.ts`), so the stall fits every window.
 
 ## Win screens
 

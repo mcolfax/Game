@@ -90,13 +90,9 @@ b { font-weight: 700; }
 .sub { color: var(--muted); margin: 4px 0 12px; }
 
 /* ---------- title ---------- */
-.screen.title { min-height: 100vh; display: grid; place-items: center; padding: 24px 16px; text-align: center; }
-.title-inner { max-width: 620px; }
 .moon-art { image-rendering: pixelated; width: 150px; height: 150px; filter: drop-shadow(0 0 40px rgba(255, 217, 138, 0.45)); animation: float 6s ease-in-out infinite; }
 .title h1 { font-size: clamp(2.4rem, 7vw, 4.2rem); margin: 8px 0 4px; font-weight: 800; letter-spacing: -0.02em; line-height: 1; }
 .title h1 span { color: var(--gold); font-style: italic; }
-/* The title's tagline only: the description boxes' trait chips are also .tag, and took this margin (a tall chip row, and an edition tag stretched to fill it). Their slant is their own (.tag, below). */
-.title .tag { color: var(--gold2); font-style: italic; margin: 8px 0 14px; }
 .blurb { color: var(--muted); line-height: 1.55; }
 .title-actions { display: flex; flex-direction: column; align-items: center; gap: 12px; margin-top: 22px; }
 .seed-row { display: flex; gap: 8px; flex-wrap: wrap; justify-content: center; }
@@ -108,113 +104,6 @@ b { font-weight: 700; }
 @keyframes float { 50% { transform: translateY(-8px) rotate(-3deg); } }
 
 
-/* ---------- title: Dawn Thread ---------- */
-/* Responsive by container, not window: the stage (stage.ts) scales #app, so layout size is what counts.
-   Staged (any landscape window): .dawn-wrap is a size container, so rows, Moon and title scale with the stage height.
-   Unstaged (portrait phones, tall tablets, narrow windows): width-only container, the page scrolls if it must.
-   Everything that changes text is fixed-size (bubble, rows), so the Moon talking never moves anything. */
-.dawn-wrap { container: dawn / inline-size; width: 100%; }
-html.staged .dawn-wrap { container-type: size; height: 100%; }
-.screen.dawn {
-  --row: clamp(46px, 100svh / 16, 58px);
-  --moon: 112px; --bub: 112px;
-  --h1: clamp(2.2rem, 11cqw, 4.2rem);
-  display: grid; grid-template-columns: minmax(0, 540px); justify-content: center; justify-items: stretch; align-content: safe center;
-  gap: 18px 56px; text-align: left; padding: 28px 24px; min-height: 100vh; min-height: 100dvh;
-}
-html.staged .screen.dawn {
-  --row: clamp(38px, 100cqh / 18, 56px);
-  --moon: clamp(64px, 12.5cqh, 112px); --bub: var(--moon);
-  --h1: clamp(2rem, 7.4cqh, 4.2rem);
-  min-height: 0; height: 100%; padding-block: clamp(6px, 3cqh, 28px); gap: clamp(6px, 1.5cqh, 18px) 56px;
-}
-.screen.dawn.has-run { grid-template-columns: minmax(0, 540px) minmax(0, 270px); }
-.dawn-main { min-width: 0; }
-.dawn-head h1 { margin: 0; text-align: left; font-size: var(--h1); }
-.dawn-head .title-logo { display: block; width: min(100%, 540px); height: auto; max-height: calc(var(--h1) * 1.9); object-fit: contain; object-position: left center; image-rendering: pixelated; }
-.dawn-head .tag { margin: 10px 0 0; padding: 0; background: none; border-radius: 0; font: italic 1rem var(--display); text-transform: none; letter-spacing: 0; color: var(--gold2); }
-.dawn-talk { display: grid; grid-template-columns: var(--moon) minmax(0, 1fr); gap: 14px; align-items: center; margin: clamp(10px, 2.4cqh, 22px) 0 clamp(8px, 1.6cqh, 14px); }
-.dawn-talk .moon-art { width: var(--moon); height: var(--moon); }
-.dawn-bubble {
-  position: relative; height: var(--bub); display: flex; flex-direction: column; justify-content: center; overflow: hidden;
-  background: var(--panel); border: 1px solid var(--line); border-radius: 14px; padding: 8px 14px;
-  opacity: 0; transform: translateY(4px); transition: opacity .35s ease, transform .35s ease; pointer-events: none;
-}
-.dawn-bubble::before {
-  content: ''; position: absolute; left: -7px; top: 50%; width: 12px; height: 12px; margin-top: -6px;
-  background: var(--panel); border-left: 1px solid var(--line); border-bottom: 1px solid var(--line); transform: rotate(45deg);
-}
-.dawn-bubble.show { opacity: 1; transform: none; }
-.dawn-bubble .who { font-family: var(--mono); font-size: .62rem; letter-spacing: .12em; text-transform: uppercase; color: var(--gold); flex: none; margin-bottom: 3px; }
-.dawn-bubble p { margin: 0; flex: 1 1 0; min-height: 0; overflow: hidden; font-family: var(--display); font-style: italic; font-size: 1.05rem; line-height: 1.3; color: var(--ink); display: flex; align-items: center; }
-
-.dawn-list { list-style: none; margin: 0; padding: 0 0 0 26px; position: relative; --i: 0; }
-.dawn-list::before { content: ''; position: absolute; left: 7px; top: 8px; bottom: 8px; width: 2px; background: linear-gradient(var(--gold), rgba(232, 176, 74, .25)); border-radius: 1px; }
-.dawn-list::after {
-  content: ''; position: absolute; left: 1px; top: calc(var(--i) * var(--row) + var(--row) / 2 - 7px); width: 14px; height: 14px; border-radius: 50%;
-  background: radial-gradient(circle at 35% 35%, var(--gold2), var(--gold)); box-shadow: 0 0 12px rgba(255, 217, 138, .7);
-  transition: top .25s cubic-bezier(.3, .8, .3, 1);
-}
-.dawn-list li { margin: 0; }
-.dawn-item {
-  display: flex; justify-content: space-between; gap: 12px; width: 100%; height: var(--row);
-  padding: 0 14px; background: transparent; border: 0; border-bottom: 1px solid rgba(59, 52, 102, .55); border-radius: 0;
-  color: var(--ink); font: inherit; text-align: left; cursor: pointer; align-items: center;
-}
-.dawn-item b { font-family: var(--display); font-size: clamp(1.1rem, calc(var(--row) * .26), 1.4rem); font-weight: 700; white-space: nowrap; }
-.dawn-item small { font-family: var(--mono); font-size: .66rem; color: var(--muted); text-align: right; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.dawn-item.primary b { color: var(--gold2); }
-.dawn-item:hover:not([aria-disabled]), .dawn-item:focus-visible, .dawn-item.cur:not([aria-disabled]) { background: linear-gradient(90deg, rgba(232, 176, 74, .12), transparent); }
-.dawn-item:focus-visible { outline: 2px solid var(--gold); outline-offset: -2px; }
-.dawn-item { -webkit-touch-callout: none; -webkit-user-select: none; user-select: none; -webkit-tap-highlight-color: transparent; }
-.dawn-item[aria-disabled] { opacity: .5; cursor: not-allowed; }
-.dawn-item.pad-focus { outline: 2px solid var(--gold2); outline-offset: -2px; }
-.dawn-nav .fb-menu { margin: 10px 0 0 26px; }
-
-.dawn-status { align-self: center; background: var(--panel); border: 1px solid var(--line); border-radius: 14px; padding: 16px; }
-.dawn-nights { display: grid; grid-template-columns: repeat(8, 1fr); gap: 4px; list-style: none; margin: 0 0 14px; padding: 0; }
-.dawn-nights svg { width: 100%; height: auto; display: block; }
-.dawn-nights .dk { fill: #17142c; stroke: var(--line); stroke-width: 4; }
-.dawn-nights .lit { fill: #cdbb86; }
-.dawn-nights .now .lit { fill: var(--gold2); }
-.dawn-nights .now svg { filter: drop-shadow(0 0 5px rgba(255, 217, 138, .8)); }
-.dawn-status dl { margin: 0; display: grid; gap: 10px; }
-.dawn-status dl div { display: flex; justify-content: space-between; gap: 10px; align-items: baseline; }
-.dawn-status dt { font-family: var(--mono); font-size: .62rem; letter-spacing: .1em; text-transform: uppercase; color: var(--muted); }
-.dawn-status dd { margin: 0; font-family: var(--display); font-weight: 700; text-align: right; }
-
-.dawn-foot { grid-column: 1 / -1; text-align: center; min-width: 0; }
-.dawn-foot .fine { margin-top: 12px; }
-.dawn-foot .quit-btn { margin-top: 10px; }
-
-/* Not wide enough for the run panel beside the list: it goes under it (full width, compact). */
-@container dawn (max-width: 880px) {
-  .screen.dawn, .screen.dawn.has-run { grid-template-columns: minmax(0, 540px); gap: 14px; }
-  .dawn-status { justify-self: stretch; }
-}
-/* Phones and narrow windows. */
-@container dawn (max-width: 640px) {
-  .screen.dawn { --moon: 84px; --bub: 112px; padding: 16px 14px; gap: 12px; }
-  .screen.dawn, .screen.dawn.has-run { grid-template-columns: minmax(0, 1fr); }
-  .dawn-bubble p { font-size: 1rem; }
-  .dawn-item small { font-size: .62rem; }
-}
-@container dawn (max-width: 400px) {
-  .screen.dawn { --moon: 68px; --bub: 108px; }
-  .dawn-talk { gap: 10px; }
-  .dawn-bubble { padding: 6px 10px; }
-  .dawn-bubble p { font-size: .92rem; }
-  .dawn-item { padding: 0 8px; gap: 8px; }
-  .dawn-item small { max-width: 46%; }
-}
-@container dawn (max-width: 320px) {
-  .dawn-item small { display: none; }
-  .dawn-status dl div { flex-direction: column; gap: 0; align-items: flex-start; }
-  .dawn-status dd { text-align: left; }
-}
-/* Short stages (a wide window with little height): drop the long keyboard hint. */
-@container dawn (max-height: 940px) { .dawn-foot .fine .kbd-only { display: none; } .dawn-status { padding: 12px 14px; } .dawn-status dl { gap: 6px; } .dawn-nights { margin-bottom: 8px; } .dawn-bubble p { font-size: .98rem; } }
-@media (prefers-reduced-motion: reduce) { .dawn-bubble, .dawn-list::after { transition: none; } }
 
 
 /* ---------- run lost: the Moon's parting word, a stamped statement, and the lesson ---------- */
@@ -1046,25 +935,6 @@ html.stage-small .moon-ledger.no-moon .ml-text { display: none; }
 .screen.menu-screen { min-height: 100vh; padding: 16px; max-width: 1150px; margin: 0 auto; }
 .menu-bar { display: grid; grid-template-columns: auto 1fr auto; align-items: center; gap: 16px; margin-bottom: 16px; }
 .menu-bar h1 { margin: 0; text-align: center; font-size: 1.9rem; }
-.setup h2 { margin: 18px 0 2px; color: var(--gold2); }
-.satchels { display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 12px; margin-top: 10px; }
-.satchel { position: relative; text-align: left; background: var(--panel); border: 2px solid var(--line); border-radius: 14px; padding: 12px 14px; cursor: pointer; color: var(--ink); }
-.satchel:hover:not(:disabled) { border-color: var(--gold); }
-.satchel.chosen { border-color: var(--gold2); background: linear-gradient(180deg, #3a2f18, var(--panel)); box-shadow: 0 0 20px #e8b04a33; }
-.satchel.locked { opacity: 0.5; cursor: not-allowed; }
-.satchel .sat-glyph { font-size: 1.8rem; color: var(--gold2); display: block; }
-.satchel p { margin: 4px 0 0; color: var(--muted); font-size: 0.85rem; line-height: 1.35; }
-.debts { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 10px; }
-.debt { background: var(--panel); border: 2px solid var(--line); border-radius: 12px; padding: 8px 12px; cursor: pointer; color: var(--ink); min-width: 92px; text-align: center; }
-.debt b { display: block; font-family: var(--mono); font-size: 1.3rem; color: var(--danger); }
-.debt span { font-size: 0.78rem; }
-.debt.chosen { border-color: var(--danger); background: #3a1420; }
-.debt.locked { opacity: 0.4; cursor: not-allowed; }
-.debt-rules { display: flex; flex-wrap: wrap; gap: 4px 16px; margin-top: 10px; color: var(--muted); font-size: 0.88rem; }
-.setup-go { display: flex; gap: 10px; justify-content: flex-end; align-items: center; margin-top: 24px; flex-wrap: wrap; }
-.setup-go input { background: var(--bg2); border: 1px solid var(--line); border-radius: 10px; color: var(--ink); padding: 12px; font-family: var(--mono); width: 230px; text-transform: uppercase; }
-/* What the typed seed or share code will play (seed-share.ts). */
-.seed-hint { margin: 6px 0 0; min-height: 1.3em; text-align: right; color: var(--muted); font-size: 0.82rem; }
 .seed-hint .ok { color: var(--chips); }
 .seed-hint .warn { color: var(--gold); }
 .seed-cell { display: inline-flex; align-items: center; gap: 6px; flex-wrap: wrap; justify-content: flex-end; }
@@ -1911,7 +1781,7 @@ html.stage-small .pips { min-height: 18px; }
 /* Item art in place of a text symbol (artIcon): sized by the symbol's own font size. */
 .art-icon { width: 1.4em; height: 1.4em; object-fit: contain; display: inline-block; vertical-align: middle; filter: drop-shadow(0 1px 1px #0008); }
 .trinket .tg .art-icon { width: 1.7em; height: 1.7em; }
-.info-glyph .art-icon, .u-glyph .art-icon, .ch-glyph .art-icon, .sat-glyph .art-icon { width: 1.6em; height: 1.6em; }
+.info-glyph .art-icon, .u-glyph .art-icon, .ch-glyph .art-icon { width: 1.6em; height: 1.6em; }
 .sp-chip .art-icon { width: 1.25em; height: 1.25em; }
 .ware .ware-art > .art-img { max-width: 100%; }
 
@@ -2062,28 +1932,6 @@ html.stage-small .mkt-lower { gap: 8px; }
 .binder-pager { grid-column: 1 / -1; display: flex; align-items: center; justify-content: center; gap: 14px; color: var(--muted); font-family: var(--mono); font-size: 0.85rem; }
 .binder-pager .btn { padding: 6px 14px; }
 .binder-pager .btn[disabled] { opacity: 0.35; }
-/* ---------- New Run on the stage: satchels as a compact two-row picker, the chosen one described below ---------- */
-.satchel-detail { display: none; }
-html.staged .setup-screen { overflow: hidden; }
-html.staged .setup .sub { display: none; }
-html.staged .setup h2 { margin: 10px 0 0; font-size: 1.15rem; }
-html.staged .satchels { grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 8px; margin-top: 8px; }
-html.staged .satchel { display: flex; flex-direction: column; align-items: center; text-align: center; padding: 8px 4px; gap: 2px; min-width: 0; }
-html.staged .satchel b { font-size: 0.8rem; line-height: 1.15; max-width: 100%; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-html.staged .satchel p, html.staged .satchel .u-prog, html.staged .satchel .u-prog + small, html.staged .satchel .debt-sticker { display: none; }
-html.staged .satchel .sat-glyph { font-size: 1.5rem; height: 38px; display: grid; place-items: center; }
-html.staged .satchel .sat-glyph .art-icon { width: 38px; height: 38px; }
-html.staged .satchel.locked { cursor: pointer; opacity: 0.55; border-color: color-mix(in srgb, var(--danger) 55%, transparent); }
-html.staged .satchel.peek { opacity: 1; border-color: var(--gold2); }
-html.staged .satchel-detail { display: flex; gap: 12px; align-items: center; margin-top: 8px; padding: 8px 14px; background: var(--panel); border: 1px solid var(--line); border-radius: 12px; min-height: 64px; }
-html.staged .satchel-detail .sat-glyph { font-size: 1.8rem; color: var(--gold2); }
-html.staged .satchel-detail .sat-glyph .art-icon { width: 46px; height: 46px; }
-html.staged .satchel-detail p { margin: 2px 0 0; color: var(--muted); font-size: 0.9rem; }
-html.staged .satchel-detail.locked .sat-glyph { color: var(--muted); }
-html.staged .debts { flex-wrap: nowrap; margin-top: 8px; }
-html.staged .debt { flex: 1; min-width: 0; padding: 6px 4px; }
-html.staged .debt-rules { margin-top: 6px; font-size: 0.82rem; }
-html.staged .setup-go { margin-top: 12px; }
 
 /* ---------- Training on the stage: lessons in two columns, all on one screen ---------- */
 html.staged .training > .sub { margin: 0 0 10px; }
@@ -2127,7 +1975,7 @@ html.stage-small .lost-bubble p { font-size: 1rem; }
 .quick-ref-btn { display: none; }
 html.staged .training .ref-inline { display: none; }
 html.staged .quick-ref-btn { display: inline-flex; margin-top: 12px; }
-html.staged .training-screen, html.staged .setup-screen { overflow: hidden; }
+html.staged .training-screen { overflow: hidden; }
 .quick-ref-sheet { max-width: 1160px; width: min(1160px, 96%); }
 /* All four cards in one row, so the window fits a 1280x800 screen with its Close button and needs no scrolling. */
 .quick-ref-sheet .ref { margin-top: 0; }
@@ -2279,7 +2127,7 @@ html[data-contrast] :focus-visible { outline: 3px solid #fff; outline-offset: 2p
 :root { --ol: #06040e; --hi: #4b4388; --lo: #130f28; --fill: #1f1a39; --fill2: #181430; --fill3: #2a2350; }
 .overlay, html.staged .overlay { backdrop-filter: none !important; background: #06040ed9 !important; }
 /* big surfaces */
-.panel, .sheet, .handbar, .mkt-shelf, .dawn-bubble {
+.panel, .sheet, .handbar, .mkt-shelf {
   border: 0 !important; border-radius: 0 !important; background: var(--fill) !important;
   box-shadow: 0 -2px 0 #5a50a0, 0 2px 0 #5a50a0, -2px 0 0 #5a50a0, 2px 0 0 #5a50a0,
     0 -4px 0 var(--ol), -4px 0 0 var(--ol), 4px 0 0 var(--ol), 0 4px 0 var(--ol),
@@ -2330,7 +2178,7 @@ html[data-contrast] :focus-visible { outline: 3px solid #fff; outline-offset: 2p
 .tab.on { background: var(--gold) !important; color: #1a1530 !important; box-shadow: 0 -2px 0 var(--ol), -2px 0 0 var(--ol), 2px 0 0 var(--ol), 0 2px 0 var(--ol), inset 2px 2px 0 #fff0b8, inset -2px -2px 0 #a07018 !important; }
 .seg { border: 0 !important; box-shadow: 0 -2px 0 var(--ol), -2px 0 0 var(--ol), 2px 0 0 var(--ol), 0 2px 0 var(--ol) !important; }
 .seg-btn + .seg-btn { border-left: 2px solid var(--ol) !important; }
-.menu-btn, .dawn-item { border-radius: 0 !important; }
+.menu-btn { border-radius: 0 !important; }
 /* Everything else that was rounded: corners are square (the cut-corner look comes from the outlines above).
    Exceptions are things that are round by nature: the moon, lanterns, and Spirit art. */
 *, *::before, *::after { border-radius: 0 !important; }
@@ -2351,16 +2199,6 @@ html.roomy .handbar .btn small { white-space: nowrap; }
 html.roomy .handbar .btn { min-width: 150px; }
 /* The side columns must be as wide as those buttons, or Tally spills out of its column onto the panel border. */
 html.roomy .handbar { grid-template-columns: 150px 1fr 150px; }
-/* Main menu on a roomy stage: wider columns, taller rows and larger small text (it was set for a 1024 wide window). */
-html.roomy .screen.dawn { --row: clamp(46px, 100cqh / 15, 64px); grid-template-columns: minmax(0, 620px); }
-html.roomy .screen.dawn.has-run { grid-template-columns: minmax(0, 620px) minmax(0, 320px); }
-html.roomy .dawn-item small { font-size: .82rem; }
-html.roomy .dawn-item b { font-size: clamp(1.25rem, calc(var(--row) * .3), 1.6rem); }
-html.roomy .dawn-status dt { font-size: .76rem; }
-html.roomy .dawn-status dd { font-size: 1.05rem; }
-html.roomy .dawn-status { padding: 18px; }
-html.roomy .dawn-head .tag { font-size: 1.15rem; }
-html.roomy .dawn-foot .fine { font-size: .85rem; opacity: .85; }
 
 /* ---- Market art window: one frame for every kind of item (trinkets, Spirits, tiles, constellations, charters).
    The picture always sits inside the window, centred and whole: it used to size itself from its own pixels, so some
@@ -2607,7 +2445,7 @@ html.stage-small .panel.left .hour-card { padding-top: 6px; padding-bottom: 6px;
 html.stage-small .hour-card .boss p { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; line-clamp: 2; overflow: hidden; }
 /* A scale that already broke stays broken when the panel is redrawn (the success window opens over it): just the post, no replay. */
 .pscale.broke.settled .ps-arm, .pscale.broke.settled .ps-pan { animation: none; display: none; }
-   "+N" on the score's own line, between the score and what is owed: "0 +6,785 / 25,000" (green once it pays the round).
+/* "+N" on the score's own line, between the score and what is owed: "0 +6,785 / 25,000" (green once it pays the round).
    It is empty until a line is complete, a grey "+0" while the complete lines make no pattern, and a Tally rolls its
    total there. It sits on the dark floor with the score, never over the scale's art (on a line of its own above the
    score it landed on the beam and pans and was hard to read), and fit-numbers.ts shrinks the line to the box.
