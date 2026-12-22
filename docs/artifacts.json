@@ -670,7 +670,8 @@
       "area": "game",
       "kind": "page",
       "about": "A look-and-feel review of v0.22.6, now in its second round: eight proposals redrawn from the developer's notes (title screen, New Run, Wilbur's stall, Collector entrances, the count at the Loom, impact steps, left panel, a woven cloth per run), each a live mock-up against today's screen with a vote and a notes box, plus what round one settled and the eight small fixes built from it.",
-      "repo": "docs/design/polish-proposals/index.html"
+      "repo": "docs/design/polish-proposals/index.html",
+      "outcome": "Picked in round two and built on branch claude/serene-cori-d6lnyo: Wilbur's stall (src/stall.css), Collector entrances (src/ui/collector-entrance.ts), the count at the Loom (src/ui/count-fx.ts), impact steps (src/ui/impact.ts), the left panel with redrawn lanterns (src/round.css) and a woven cloth per run (src/ui/cloth.ts), plus the eight small fixes. Skipped in round one: endings that fill the screen, the Moon watching you play. Still open: the title screen and New Run (no pick yet), and the Collection cabinet and five type sizes beyond the left panel (approved, not built)."
     }
   ]
 }
