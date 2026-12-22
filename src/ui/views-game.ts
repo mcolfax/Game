@@ -465,7 +465,6 @@ function boardHtml(r: RunState): string {
       ${marker('r0', 'm-r0')}${marker('r1', 'm-r1')}${marker('r2', 'm-r2')}
       ${cells}
     </div>
-    <div class="banner" id="banner"></div>
   </main>`;
 }
 

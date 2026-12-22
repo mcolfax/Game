@@ -111,24 +111,6 @@ export function callout(el: Element | null, text: string, cls = '') {
   setTimeout(() => tag.remove(), 1300);
 }
 
-/** A name tag under an element near the top of the screen (the trinket rack). */
-export function calloutBelow(el: Element | null, text: string, cls = '') {
-  if (!el) return;
-  const r = rectOf(el);
-  const tag = document.createElement('div');
-  tag.className = `callout below ${cls}`;
-  tag.textContent = text;
-  tag.style.left = `${r.left + r.width / 2}px`;
-  tag.style.top = `${r.bottom + 8}px`;
-  addFx(tag);
-  // Keep the name on screen: a trinket in the first rack slot would have half its tag past the left edge.
-  const b = tag.getBoundingClientRect();
-  const k = tag.offsetWidth ? b.width / tag.offsetWidth : 1; // screen px per layout px (the stage scales the page)
-  const over = b.left < 4 ? 4 - b.left : b.right > innerWidth - 4 ? innerWidth - 4 - b.right : 0;
-  if (over) tag.style.left = `${r.left + r.width / 2 + over / k}px`;
-  setTimeout(() => tag.remove(), 1500);
-}
-
 /** Small coins bursting out of an element (e.g. when the debt is paid). */
 export function coinBurst(el: Element | null, count = 14) {
   if (!el || reducedMotion()) return;
@@ -145,28 +127,6 @@ export function coinBurst(el: Element | null, count = 14) {
     c.animate(
       [{ transform: 'translate(-50%,-50%) scale(0.4)', opacity: 1 }, { transform: `translate(calc(-50% + ${x}px), calc(-50% + ${y}px)) scale(1)`, opacity: 1, offset: 0.5 }, { transform: `translate(calc(-50% + ${x * 1.2}px), calc(-50% + ${y + 120}px)) scale(0.8)`, opacity: 0 }],
       { duration: 900 + Math.random() * 400, easing: 'cubic-bezier(.2,.7,.4,1)' },
-    ).onfinish = () => c.remove();
-  }
-}
-
-/** Gold flying from a scoring beat into the left pan of the debt scale: n small coins that arc over and drop in as the heap grows. */
-export function scaleFeed(from: Element | null, n = 1) {
-  const pan = document.querySelector('.pscale .ps-pan.l img');
-  if (!from || !pan || reducedMotion()) return;
-  const a = rectOf(from), b = rectOf(pan);
-  const x0 = a.left + a.width / 2, y0 = a.top + a.height / 2, x1 = b.left + b.width / 2, y1 = b.top + b.height * 0.45;
-  for (let i = 0; i < Math.min(3, n); i++) {
-    const c = document.createElement('div');
-    c.className = 'coin-p';
-    c.style.width = c.style.height = '8px';
-    c.style.left = `${x0}px`;
-    c.style.top = `${y0}px`;
-    addFx(c);
-    const dx = x1 - x0 + (Math.random() - 0.5) * 12, dy = y1 - y0;
-    const up = -(24 + Math.random() * 22);
-    c.animate(
-      [{ transform: 'translate(-50%,-50%) scale(.6)', opacity: 0 }, { transform: `translate(calc(-50% + ${dx * 0.5}px), calc(-50% + ${up}px)) scale(1)`, opacity: 1, offset: 0.4 }, { transform: `translate(calc(-50% + ${dx}px), calc(-50% + ${dy}px)) scale(.8)`, opacity: 1, offset: 0.92 }, { transform: `translate(calc(-50% + ${dx}px), calc(-50% + ${dy}px)) scale(.3)`, opacity: 0 }],
-      { duration: (520 + Math.random() * 160) / (S.ui.speed || 1), delay: i * 70, easing: 'cubic-bezier(.3,.6,.5,1)', fill: 'backwards' },
     ).onfinish = () => c.remove();
   }
 }
@@ -401,24 +361,6 @@ export function spiritFx(el: Element | null, rarity: string, q: number, chipsEl?
   burst(x, y + 10 * sc, n, R.r * sc, ['star', 'mote', 'dia'], [col, '#fff6d0', col], 180, 8 * Math.round(sc), 'rise', 1000);
   if (rarity === 'rare' || rarity === 'legendary') burst(x, y, Math.round(n / 2), R.r * 1.3 * sc, ['cross'], ['#fff6d0'], 320, 7 * Math.round(sc), 'fly', 700);
   if (chipsEl) { const b = geo(chipsEl); comet('star', x, y, b.x, b.y, col, -50, 560, 5, 9 * sc, 600); plateJuice(chipsEl, '#4cc7a0', 640); }
-}
-
-/** A Trinket fires: its rack slot jolts with a violet halo and a star, a comet with a trail arcs to the plate it changes, which squashes and sparks. */
-export function trinketFx(from: Element | null, to: Element | null, q: number) {
-  if (!from || q <= 0) return;
-  if (reducedMotion()) { fxBlink(from); return; }
-  const a = geo(from);
-  (from as HTMLElement).animate([{ transform: 'translateY(0) scale(1)' }, { transform: 'translateY(-5px) scale(1.12)', offset: 0.2 }, { transform: 'translateY(1px) scale(.97)', offset: 0.45 }, { transform: 'translateY(0) scale(1)' }], { duration: 700, easing: EASE });
-  glowAt(a.x, a.y, 64, '#c98cf2', 0.9, 0, 800);
-  sprite('star', a.x, a.y, 16, '#e4c4ff', 0, -4, 90, 40, 700, 'rise');
-  if (!to) return;
-  const b = geo(to);
-  const n = Math.max(3, Math.round(7 * q));
-  comet('dia', a.x, a.y, b.x, b.y, '#c98cf2', 46, 120, n, 12);
-  comet('mote', a.x, a.y, b.x, b.y, '#e4c4ff', 30, 140, Math.max(2, Math.round(4 * q)), 7);
-  ringAt(b.x, b.y, Math.max(44, b.h), '#c98cf2', 820, 3);
-  burst(b.x, b.y, 7, 36, ['star', 'mote'], ['#c98cf2', '#e4c4ff'], 820, 7, 'fly', 600);
-  plateJuice(to, '#c98cf2', 820);
 }
 
 /** A moon that crosses the tile in totality: starts half over it, slides across, the stage dims, a diamond-ring flare marks the middle. */

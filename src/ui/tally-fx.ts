@@ -2,26 +2,23 @@
 // clock (motion.ts), aimed at positions taken once at the start of the Tally (rects.ts).
 //   - Anticipation: a line's tiles hop in turn as the thread reaches them.
 //   - Hit-stop: a ×Mult source flashes white for two frames while everything else holds still.
-//   - Collision: the Chips and Mult plates slide into each other and the total comes out of the join.
 //   - Odometer: the total rolls in on digit reels.
 //   - Fire: a small pixel fire under the plates, in four tiers by how far past the debt the Tally runs.
 //   - Coins: the Tally's gold arcs into the purse, which counts up coin by coin.
 import { FRAME, tallyBeat as beat, frames, motion } from './motion';
 import { rectOf } from './rects';
-import { arcSpark, freezeParticles, spark } from './particles';
+import { arcSpark, freezeParticles } from './particles';
 import { reducedMotion } from './a11y';
 import { fmt } from '../game/scoring';
 import { sfx } from './audio';
 
 const COIN = 'M2 0h3v1h1v1h1v3h-1v1h-1v1h-3v-1h-1v-1h-1v-3h1v-1h1z';
-const STAR = 'M3 0h1v2h1v1h2v1h-2v1h-1v2h-1v-2h-1v-1h-2v-1h2v-1h1z';
-const MOTE = 'M2 2h3v3h-3z';
 
-/** One art pixel of a Loom tile, in layout px (tiles are 28 art px wide), and the stage's scale. Read once per Tally. */
-let U = 3, K = 1;
+/** One art pixel of a Loom tile, in layout px (tiles are 28 art px wide). Read once per Tally. */
+let U = 3;
 export function prepareTallyFx(): void {
   const tile = document.querySelector<HTMLElement>('[data-lcell] .tile');
-  if (tile?.offsetWidth) { U = tile.offsetWidth / 28; K = rectOf(tile).width / tile.offsetWidth || 1; }
+  if (tile?.offsetWidth) U = tile.offsetWidth / 28;
   fire.tier = -1;
 }
 
@@ -57,29 +54,7 @@ export function hitStop(src: Element | null, ms = 90): void {
   setTimeout(() => held.forEach((a) => { if (a.playState === 'paused') a.play(); }), ms);
 }
 
-// ---------------------------------------------------------------- collision and odometer
-
-/** The plates slide together and bump; resolves at the moment they meet. */
-export async function collidePlates(): Promise<void> {
-  const chips = document.getElementById('chips'), mult = document.getElementById('mult');
-  const x = document.querySelector('.cm .x');
-  if (!chips || !mult || !x || reducedMotion()) return;
-  const a = rectOf(chips), b = rectOf(mult), m = centre(x);
-  // How far each plate travels to touch the ×, in layout px (the stage may be scaled).
-  const dc = Math.max(0, (m.x - m.w / 2 - a.right) / K) + 3, dm = Math.max(0, (b.left - (m.x + m.w / 2)) / K) + 3;
-  const poses = (d: number, s: number) => [
-    { transform: 'none' }, { transform: `translateX(${s * d * 0.35}px)` }, { transform: `translateX(${s * d * 0.8}px)` },
-    { transform: `translateX(${s * d}px) scale(1.06, .92)` }, { transform: `translateX(${s * d * 0.3}px)` }, { transform: 'none' },
-  ];
-  const f = beat(60);
-  frames(chips, poses(dc, 1), f);
-  frames(mult, poses(dm, -1), f);
-  await new Promise((r) => setTimeout(r, f * 3));
-  for (let i = 0; i < 10; i++) {
-    const ang = (i / 10) * Math.PI * 2;
-    spark(i % 2 ? MOTE : STAR, m.x, m.y, i % 2 ? 7 : 10, i % 3 ? '#ffd98a' : '#fff6d0', Math.round(Math.cos(ang) * 34), Math.round(Math.sin(ang) * 22), 90, 0, 520);
-  }
-}
+// ---------------------------------------------------------------- odometer
 
 /** Show `text` with every digit on a reel that rolls up to it (the rightmost reels spin furthest). */
 export function rollText(el: HTMLElement | null, prefix: string, value: number, ms: number): void {

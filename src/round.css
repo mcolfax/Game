@@ -135,3 +135,47 @@ html.stage-small .panel.left .ledger .ledger-gain.show { animation: gain-in 0.35
 }
 @media (forced-colors: active), (prefers-contrast: more) { .panel.left .ledger .score { color: #fff; } }
 @keyframes stamp-c { from { transform: rotate(-8deg) scale(2.2); opacity: 0; } to { transform: rotate(-8deg) scale(1); opacity: 1; } }
+
+/* ---------- the count at the Loom (count-fx.ts) ----------
+   Everything the Tally is not using dims; the left panel, the Loom and the top bar's buttons stay lit. A tile in the hand
+   lights up again when it scores from there. */
+.screen.play :is(.rack, .sp-rack, .panel.right, .handbar > .btn, .hand-hint, .tile.in-hand) { transition: opacity 0.2s steps(4); }
+html.tallying .screen.play :is(.rack, .sp-rack, .panel.right, .handbar > .btn, .hand-hint, .tile.in-hand:not(.ping)) { opacity: 0.25 !important; }
+html.tallying .screen.play .handbar {
+  background: #1f1a3940 !important;
+  box-shadow: 0 -2px 0 #5a50a040, 0 2px 0 #5a50a040, -2px 0 0 #5a50a040, 2px 0 0 #5a50a040 !important;
+}
+.count { position: absolute; inset: 0; z-index: 25; pointer-events: none; --base: calc(var(--ph) * 0.57); }
+.count > * { position: absolute; }
+.count [hidden] { display: none; }
+.ct-plate {
+  --pw: calc(var(--w) * 0.467); top: var(--py); width: var(--pw); height: var(--ph); display: grid; place-items: center; white-space: nowrap;
+  font-family: var(--mono); font-weight: 700; font-size: min(var(--base), calc((var(--pw) - 16px) / (var(--len, 1) * 0.61)));
+}
+.ct-plate.c { left: var(--x); color: var(--chips); background: #10332a; box-shadow: inset 0 -4px 0 var(--chips), 0 0 0 3px #06040e; }
+.ct-plate.m { left: calc(var(--x) + var(--w) - var(--pw)); z-index: 1; color: var(--mult); background: #2c1a40; box-shadow: inset 0 -4px 0 var(--mult), 0 0 0 3px #06040e; }
+.ct-x { left: var(--x); width: var(--w); top: var(--py); height: var(--ph); display: grid; place-items: center; font-family: var(--mono); font-size: var(--t24); color: var(--ink); text-shadow: 0 2px 0 #06040e; }
+.count.done :is(.ct-plate, .ct-x), .count.bare :is(.ct-plate, .ct-x) { visibility: hidden; }
+.ct-name {
+  left: var(--x); width: var(--w); bottom: calc(100% - var(--y) + 14px); text-align: center; white-space: nowrap;
+  font-size: 2rem; font-weight: 800; line-height: 1.1; color: var(--gold2); text-shadow: 0 2px 0 #06040e;
+}
+.ct-trinket { left: var(--tx); width: var(--tw); top: calc(var(--y) + 66px); text-align: center; }
+.ct-trinket .art-img { display: block; width: 100%; height: var(--tw); object-fit: contain; image-rendering: pixelated; }
+.ct-trinket .tg { display: grid; place-items: center; height: var(--tw); font-size: 4rem; }
+.ct-trinket :is(b, em) { display: block; font-style: normal; line-height: 1.15; text-shadow: 0 1px 0 #06040e, 0 0 4px #06040e; }
+.ct-trinket b { font-size: var(--t18); }
+.ct-trinket em { font-family: var(--mono); font-weight: 700; font-size: var(--t18); color: var(--mult); }
+.ct-trinket em.is-chips { color: var(--chips); }
+.ct-trinket em:is(.is-gold, .is-info) { color: var(--gold2); }
+.ct-total {
+  left: var(--x); width: var(--w); top: calc(var(--y) + var(--h) / 2); translate: 0 -50%; text-align: center; white-space: nowrap; line-height: 1.3;
+  font-family: var(--mono); font-weight: 700; font-size: min(calc(var(--h) * 0.24), calc((var(--w) - 24px) / (var(--len, 1) * 0.61)));
+  color: var(--gold2); background: #06040e; box-shadow: 0 0 0 5px var(--gold);
+}
+html.stage-small .ct-name { font-size: 1.5rem; bottom: calc(100% - var(--y) + 6px); }
+@media (max-width: 640px) {
+  .ct-name { font-size: 1.5rem; bottom: calc(100% - var(--y) + 4px); background: #120f24ee; box-shadow: 0 0 0 2px var(--line); padding: 4px 0; }
+  .ct-trinket { left: var(--x); width: var(--w); top: auto; bottom: calc(100% - var(--y) + 4px); display: flex; align-items: center; justify-content: center; gap: 10px; padding: 2px 8px; box-sizing: border-box; background: #120f24ee; box-shadow: 0 0 0 2px var(--line); text-align: left; }
+  .ct-trinket :is(.art-img, .tg) { width: 52px; height: 52px; }
+}
