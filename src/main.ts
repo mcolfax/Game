@@ -681,6 +681,8 @@ function renderCoach() {
 function showTip(el: HTMLElement) {
   // A tile being carried over the Loom: the descriptions of what it passes over stay hidden (they'd cover the cells it is aiming at).
   if (touchDrag?.ghost) return hideTip();
+  // While a Tally plays, nothing opens over the Loom: a mouse left on the last tile placed would cover the count.
+  if (tallyPlaying && el.closest('.loom, .handbar')) return hideTip();
   // Market wares have their own details box (click one); a second hover or hold box on top of it only doubles up.
   if (el.closest('.ware-slot') && (S.ui.ware !== null || S.ui.inspect === 'tap' || lastPointer !== 'mouse')) return hideTip();
   // A picked Spirit on the market table already shows its details card.
@@ -1135,7 +1137,7 @@ function playEvent(ev: ScoreEvent, i: number) {
     const now = ev.chips * ev.mult, was = tallyFx.running;
     tallyFx.running = now;
     const scoreEl = $('#score');
-    if (scoreEl) scoreEl.textContent = fmt(run.score + now); // the debt's running total climbs with the Tally
+    if (scoreEl) scoreEl.textContent = fmt(Math.round(run.score + now)); // the debt's running total climbs with the Tally, in whole numbers
     scaleSet((run.score + now) / Math.max(1, run.target), false, now > was);
     if (now > was) scaleFeed(ev.tone === 'chips' || ev.tone === 'pattern' ? chipsEl : multEl, Math.max(1, Math.min(3, Math.ceil(((now - was) / Math.max(1, run.target)) * 12))));
   }
@@ -1420,6 +1422,7 @@ async function doTally() {
   // While the Tally plays the Loom's animated backdrop holds still (loom-bg.ts): its per-frame redraw competes
   // with the score animation for the same thread.
   document.documentElement.classList.add('tallying');
+  hideTip();
   render();
   tallyRun = r; // from here a redraw (a menu opened, a setting changed) leaves the board to the Tally (see render)
   holdRects(); // nothing is redrawn until the Tally ends: measure the targets once

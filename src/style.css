@@ -656,6 +656,8 @@ html.staged .panel.left.boss-hour .boss .boss-now { grid-column: 1 / -1; }
 .sheet.reward .btn { width: 100%; margin-top: 10px; }
 .sheet.help { max-width: 920px; width: min(920px, 94vw); }
 html.staged .sheet.help { width: min(920px, 92%); }
+/* The rules are longer than the sheet: its buttons stay in view at the foot while they scroll. */
+.sheet.help > .row-actions:last-child { position: sticky; bottom: -22px; margin-bottom: -22px; padding: 10px 0 14px; background: var(--panel); z-index: 2; }
 .help ol { padding-left: 20px; line-height: 1.5; }
 .sheet.pause { max-width: 460px; text-align: center; }
 .pause-list { display: flex; flex-direction: column; gap: 8px; margin: 12px 0 16px; }
@@ -1620,6 +1622,15 @@ html.tallying body:has(#app .overlay) .fx { visibility: hidden; }
 @media (max-width: 640px) {
   .stall-group > .ware-row { grid-template-columns: repeat(var(--n, 3), minmax(0, 150px)); justify-content: center; width: 100%; }
 }
+/* On a phone the goods come first: the way out and the Reroll share one row above them, the rest of the side column goes below. */
+@media (max-width: 640px) {
+  html:not(.staged) .mkt { grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr); gap: 10px; }
+  html:not(.staged) .mkt-side { display: contents; }
+  html:not(.staged) .mkt-next { grid-column: auto; padding: 8px 10px; font-size: 1rem; }
+  html:not(.staged) .mkt-reroll { padding: 8px 12px; }
+  html:not(.staged) .mkt-main { grid-column: 1 / -1; order: 1; }
+  html:not(.staged) .mkt-minor, html:not(.staged) .mkt-notes { grid-column: 1 / -1; order: 2; }
+}
 @media (max-width: 520px) {
   .mkt-lower { grid-template-columns: minmax(0, 1fr); }
   .mkt-lower .charter-shelf .ware-row { grid-template-columns: minmax(0, 150px); grid-auto-flow: row; justify-content: center; }
@@ -1898,7 +1909,7 @@ img.moon-img { object-fit: contain; display: block; margin-left: auto; margin-ri
 /* Chips x Mult: two tinted plates with a bare operator between them. The row itself has no frame, so the × cannot read as a button. */
 .panel.left .cm { gap: 5px; background: none !important; box-shadow: none !important; }
 .panel.left .cm .chips { color: #5fd3a2; background: #12211f !important; box-shadow: 0 0 0 2px #06040e, inset 0 -3px 0 #5fd3a255 !important; }
-.panel.left .cm .mult { color: #ff8a6e; background: #241518 !important; box-shadow: 0 0 0 2px #06040e, inset 0 -3px 0 #ff8a6e55 !important; }
+.panel.left .cm .mult { color: var(--mult); background: #211733 !important; box-shadow: 0 0 0 2px #06040e, inset 0 -3px 0 color-mix(in srgb, var(--mult) 33%, transparent) !important; }
 .panel.left .cm .x { width: 12px; text-align: center; font-size: 1rem; line-height: 1; color: #9b94b9; }
 
 .counters.ledger-rows { display: flex; flex-direction: column; gap: 0; border: none; padding: 0; text-align: left; }
@@ -2272,14 +2283,14 @@ html.staged .lessons.challenges { grid-template-columns: repeat(4, minmax(0, 1fr
 /* End of a run on the stage, continued: unlocks as one row of chips, the Daily Moon as one line, a tighter sent-home card. */
 html.staged .screen.end .unlocks { flex-direction: row; flex-wrap: nowrap; gap: 10px; padding: 6px 10px; margin-top: 8px; }
 html.staged .screen.end .unlocks h3 { margin: 0; font-size: 0.72rem; white-space: nowrap; flex: none; }
-html.staged .screen.end .unlock-cards { flex-wrap: nowrap; gap: 6px; min-width: 0; overflow: hidden; justify-content: flex-start; }
-html.staged .screen.end .unlock-card { width: auto; flex: 0 1 auto; min-width: 0; flex-direction: row; gap: 6px; padding: 4px 10px 4px 6px; border-radius: 999px; }
+html.staged .screen.end .unlock-cards { flex-wrap: wrap; gap: 6px; min-width: 0; justify-content: flex-start; }
+html.staged .screen.end .unlock-card { width: auto; flex: 0 0 auto; max-width: 100%; min-width: 0; flex-direction: row; gap: 6px; padding: 4px 10px 4px 6px; border-radius: 999px; }
 html.staged .screen.end .unlock-card .u-glyph { font-size: 1.05rem; width: 22px; height: 22px; display: grid; place-items: center; flex: none; }
 html.staged .screen.end .unlock-card .u-glyph img { width: 22px; height: 22px; }
 /* The win-stickers chip shows its ☾ badge where the others show an icon: the slot widens to hold it. */
 html.staged .screen.end .unlock-card.k-sticker .u-glyph { width: auto; }
 html.staged .screen.end .unlock-card small, html.staged .screen.end .unlock-card p { display: none; }
-html.staged .screen.end .unlock-card b { font-size: 0.82rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+html.staged .screen.end .unlock-card b { font-size: 0.82rem; white-space: nowrap; }
 html.staged .screen.end .daily-end { flex-direction: row; flex-wrap: wrap; justify-content: center; gap: 4px 10px; margin-top: 8px; padding: 6px 12px; max-width: none; }
 html.staged .screen.end .daily-end small, html.staged .screen.end .daily-end .daily-board { display: none; }
 html.staged .won-v2 .lost-board .teach { gap: 4px; }
@@ -2311,10 +2322,10 @@ html.staged .panel.left.boss-hour .fortune { min-height: 38px; }
 html.stage-small .panel.left.boss-hour .fortune { min-height: 32px; }
 html.stage-small .panel.left.boss-hour .boss small { display: none; }
 html.staged .panel.left.boss-hour .boss b { align-self: center; text-align: left; }
-html.stage-small .panel.left.boss-hour .counters.ledger-rows { display: grid; grid-template-columns: 1fr 1fr; column-gap: 8px; }
-html.stage-small .panel.left.boss-hour .counters.ledger-rows > .money-row { grid-column: 1 / -1; }
-html.stage-small .panel.left.boss-hour .counters.ledger-rows .pips { display: none; }
-html.stage-small .panel.left.boss-hour .counters.ledger-rows > div:not(.money-row) { display: flex; justify-content: space-between; align-items: baseline; border: 0; }
+html.staged .panel.left.boss-hour .counters.ledger-rows { display: grid; grid-template-columns: 1fr 1fr; column-gap: 8px; }
+html.staged .panel.left.boss-hour .counters.ledger-rows > .money-row { grid-column: 1 / -1; }
+html.staged .panel.left.boss-hour .counters.ledger-rows .pips { display: none; }
+html.staged .panel.left.boss-hour .counters.ledger-rows > div:not(.money-row) { display: flex; justify-content: space-between; align-items: baseline; border: 0; }
 html.stage-small .panel.left.boss-hour .boss small + b { grid-row: 1; }
 html.stage-small .lost-hero { grid-template-columns: 64px minmax(0, 1fr); }
 html.stage-small .lost-hero .lost-moon { width: 64px; height: 64px; }
@@ -2506,6 +2517,7 @@ html.roomy .panel.left .ledger-moon svg, html.roomy .panel.left .ledger-moon img
 html.roomy .panel.left .fortune { min-height: 40px; }
 html.roomy .panel.left .fortune .fn { display: none; }
 html.roomy .panel.left .cm-total:not(.pays) .need { display: none; }
+html.roomy:not(.stage-small) .panel.left:not(.boss-hour) .ledger { height: 182px; } /* so the Fortunes' row clears the panel's edge at 1440×900 */
 html.roomy .handbar .btn small { white-space: nowrap; }
 html.roomy .handbar .btn { min-width: 150px; }
 /* The side columns must be as wide as those buttons, or Tally spills out of its column onto the panel border. */
@@ -2602,7 +2614,7 @@ html.stage-small .market-right .fortune.empty::after { content: 'Fortune'; margi
 .sp-slot.rar-rare { border-color: color-mix(in srgb, var(--rar-rare) 70%, #0000); }
 .sp-slot.rar-legendary { border-color: color-mix(in srgb, var(--rar-legendary) 70%, #0000); }
 .sp-slot .tile { --ts: 38px; }
-.sp-slot .slot-lv { position: absolute; bottom: 2px; left: 50%; transform: translateX(-50%); font: 700 0.5rem/1 var(--mono); color: var(--gold2); background: #1b1630; padding: 1px 4px; border-radius: 3px; pointer-events: none; }
+.sp-slot .slot-lv { position: absolute; bottom: 2px; left: 50%; transform: translateX(-50%); font: 700 0.5rem/1 var(--mono); color: var(--gold2); background: #1b1630; padding: 1px 4px; border-radius: 3px; white-space: nowrap; pointer-events: none; }
 .sp-slot.open { border-color: var(--gold); box-shadow: 0 3px 0 #0008, 0 0 10px #e8b04a88; } /* no transform or filter here: they would make this slot the containing block of its fixed phone sheet */
 /* (the box is a .ware-pop: popfit.ts lifts it out and keeps it on screen) */
 .sp-pop .tip-actions { flex-direction: column; }
@@ -2837,6 +2849,14 @@ html.stage-small .panel.left .ledger::after { display: none; }
 html.stage-small .panel.left .ledger .ledger-nums { left: 120px; right: 6px; top: 50%; bottom: auto; translate: 0 -50%; }
 html.stage-small .panel.left .ledger .score { font-size: clamp(14px, calc(55cqw / (var(--len) * 0.62 + 2.5)), 1.5rem); }
 html.stage-small .panel.left .ledger .target { font-size: clamp(12px, calc(0.7 * 55cqw / (var(--len) * 0.62 + 2.5)), 1.05rem); }
+/* A Collector's rule takes the room, so there the larger stages stand the scale beside the figures too: the Fortunes stay in view. */
+html.staged:not(.stage-small) .panel.left.boss-hour .ledger { height: 100px; }
+html.staged:not(.stage-small) .panel.left.boss-hour .ledger .ledger-scale { left: 8px; top: 2px; translate: none; }
+html.staged:not(.stage-small) .panel.left.boss-hour .ledger .pscale { --u: 1px; }
+html.staged:not(.stage-small) .panel.left.boss-hour .ledger::after { display: none; }
+html.staged:not(.stage-small) .panel.left.boss-hour .ledger .ledger-nums { left: 114px; top: 50%; bottom: auto; translate: 0 -50%; }
+html.staged:not(.stage-small) .panel.left.boss-hour .ledger .score { font-size: clamp(14px, calc(55cqw / (var(--len) * 0.62 + 2.5)), 1.6rem); }
+html.staged:not(.stage-small) .panel.left.boss-hour .ledger .target { font-size: clamp(12px, calc(0.7 * 55cqw / (var(--len) * 0.62 + 2.5)), 1.1rem); }
 @media (forced-colors: active), (prefers-contrast: more) {
   .panel.left .ledger::after { background: #0e0c1d; }
   .panel.left .ledger .score { color: #fff; }
