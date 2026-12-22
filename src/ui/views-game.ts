@@ -5,7 +5,7 @@ import type { BestTally, HourLog, PackOption, RunState, ShopItem, Tile } from '.
 import {
   activeBoss, isSealed, openCells, markedTrinket, mirrored, tollFor, taxCell, handFace, hoardShare, playedThisRound, fareCell, handSize, titheFor, targetFor, sellPrice, canSell, trinketSlots, spirits, spiritSlots,
   checkBuy, price, spiritSellPrice, spiritUpgradeCost, MAX_SPIRIT_LEVEL, HOUR_NAMES, RECKONING_NAMES, hourName, canReckon, NIGHTS, ERASER_COST,
-  checkFortune, checkPick, fortuneSlots, itemCost, interestCap, PACKS, FORTUNE_SELL, checkCharter, canSkip, charterCost,
+  checkFortune, checkPick, fortuneSlots, itemCost, interestCap, PACKS, packShape, FORTUNE_SELL, checkCharter, canSkip, charterCost,
   canTally, SCALE_BREAK,
 } from '../game/run';
 import { FORTUNE_BY_ID } from '../game/fortunes';
@@ -114,19 +114,21 @@ export function moonBubble(r: RunState): string {
   return r.reckoning && r.moonSays ? `<div class="reck-bubble" role="status">${moonArt(r.phase === 'victory' ? 'paid' : reckFace(r.hour), 'moon-art reck-face')}<div><div class="who">The Moon</div><p>${esc(r.moonSays)}</p></div></div>` : '';
 }
 
-/** Wilbur's speech bubble in the Night Market; his portrait is a button (poke him for a quip). */
+/** Wilbur behind his counter: poke him for a quip, which opens in a bubble beside him. A gold "!" by his shoulder says
+ *  there is something new while the bubble is closed. */
 export function merchantBubble(): string {
   const m = S.ui.merchant;
   if (!m) return '';
   const mood = m.flash ?? m.mood; // a passing reaction, or the face of the line he is saying
   const url = artUrl('merchant', mood);
   const face = url ? `<img class="art-img merchant-face" src="${url}" alt="" draggable="false">` : '<span class="merchant-face fallback" aria-hidden="true">☉</span>';
-  // On tap: the portrait alone until you poke it; a gold ring says he has a new line you have not read.
   const open = S.ui.wilburOpen;
   const more = open ? m.queue.length > 0 : S.ui.wilburSeen !== m.say;
-  const portrait = `<button class="merchant-pic" data-act="merchant" aria-label="${open ? (m.queue.length ? 'Hear more from Wilbur' : 'Chat with Wilbur') : 'Wilbur has something to say'}" title="${open ? (m.queue.length ? 'He has more to say' : 'Poke Wilbur') : 'Hear Wilbur'}">${face}</button>`;
-  if (!open) return `<div class="merchant-bubble tap mood-${mood}${more ? ' more' : ''}">${portrait}</div>`;
-  return `<div class="merchant-bubble mood-${mood}${more ? ' more' : ''}"><button class="merchant-pic" data-act="merchant" aria-label="${more ? 'Hear more from Wilbur' : 'Chat with Wilbur'}" title="${more ? 'He has more to say' : 'Poke Wilbur'}">${face}</button><div class="say" role="status"><div class="who">Wilbur Fizzlebottom</div><p>${esc(m.say)}${more ? ' <span class="more-cue" aria-hidden="true">▸</span>' : ''}</p></div></div>`;
+  const label = open ? (more ? 'Hear more from Wilbur' : 'Chat with Wilbur') : more ? 'Wilbur has something to say' : 'Poke Wilbur';
+  const title = open ? (more ? 'He has more to say' : 'Poke Wilbur') : 'Hear Wilbur';
+  const bang = !open && more ? '<span class="merchant-bang" aria-hidden="true">!</span>' : '';
+  const say = open ? `<div class="say" role="status"><div class="who">Wilbur Fizzlebottom</div><p>${esc(m.say)}${more ? ' <span class="more-cue" aria-hidden="true">▸</span>' : ''}</p></div>` : '';
+  return `<div class="merchant-bubble mood-${mood}${open ? '' : ' tap'}${more ? ' more' : ''}"><button class="merchant-pic" data-act="merchant" aria-label="${label}" title="${title}">${face}${bang}</button>${say}</div>`;
 }
 
 function hourCard(r: RunState): string {
@@ -636,8 +638,7 @@ function wareFace(item: ShopItem, r: RunState): { art: string; name: string; kin
   }
   if (item.kind === 'pack') {
     const k = PACKS[item.packKind!];
-    const opts = k.options + (item.big ? 2 : 0);
-    const picks = item.big && item.packKind !== 'spirit' ? 2 : 1;
+    const { options: opts, picks } = packShape(item.packKind!, item.big);
     return {
       art: artImg('pack', item.packKind!) || `<span class="pack-glyph">${g(k.glyph)}</span>`, name: `${item.big ? 'Big ' : ''}${k.name}`, kind: `Pick ${picks} of ${opts}`,
       cls: `pack-card pack-${item.packKind} ${item.big ? 'big' : ''}`, tip: '',
@@ -678,10 +679,48 @@ function wareSlot(key: string, face: { art: string; name: string; kind: string; 
   </div>`;
 }
 
-function shopCard(item: ShopItem, i: number, r: RunState): string {
+function buyButton(i: number, r: RunState): string {
   const chk = checkBuy(r, i);
-  const buy = `<button class="btn ${chk.ok ? 'primary' : ''}" data-act="buy" data-i="${i}" ${chk.ok ? '' : 'disabled'}>${chk.label}</button>`;
-  return wareSlot(`${i}`, wareFace(item, r), itemCost(r, item), item.sold, buy, r);
+  return `<button class="btn ${chk.ok ? 'primary' : ''}" data-act="buy" data-i="${i}" ${chk.ok ? '' : 'disabled'}>${chk.label}</button>`;
+}
+
+function shopCard(item: ShopItem, i: number, r: RunState): string {
+  return wareSlot(`${i}`, wareFace(item, r), itemCost(r, item), item.sold, buyButton(i, r), r);
+}
+
+/** One good standing on Wilbur's counter: its picture, with a price tag and type ribbon on the counter below. What it
+ *  does is read on the counter front (see stallNote), so the good itself carries no words. */
+function stallWare(item: ShopItem, i: number, r: RunState): string {
+  const face = wareFace(item, r);
+  const cost = itemCost(r, item);
+  const open = S.ui.ware === `${i}` && !item.sold;
+  const ty = item.kind;
+  const price = item.sold ? 'Sold' : cost === 0 ? 'Free' : `$${cost}`;
+  return `<div class="ware-slot ${open ? 'open' : ''} ${item.sold ? 'sold' : ''}">
+    <div class="ware ${face.cls} t-${ty}" role="button" tabindex="0" aria-label="${esc2(`${face.name}, ${WARE_TYPE[ty]}, ${price}`)}" ${item.sold ? '' : `data-act="ware" data-i="${i}"`} ${face.tip && !open && !touchUI() ? `data-tip="${face.tip}"` : ''}>
+      <div class="ware-art">${face.art}</div>
+      <div class="price-tag ${item.sold || r.gold >= cost ? '' : 'short'}">${price}</div>
+      <div class="ware-rib">${WARE_TYPE[ty]}</div>${face.badge ?? ''}
+    </div>
+  </div>`;
+}
+
+/** The counter front: the details and Buy button of the good picked up (a bottom sheet on narrow screens). */
+function stallNote(r: RunState): string {
+  const i = r.shop.findIndex((it, n) => it.kind !== 'pack' && !it.sold && S.ui.ware === `${n}`);
+  if (i >= 0) return `<div class="ware-pop">${wareFace(r.shop[i], r).detail}${buyButton(i, r)}</div>`;
+  return `<div class="stall-hint"><b>On the counter</b><p>${touchUI() ? 'Tap' : 'Click'} something to read it. Reroll swaps everything here.</p></div>`;
+}
+
+/** The goods shelf: Wilbur's stall, under its awning. It stands empty in the Reckoning and the first lessons. */
+function stall(r: RunState): string {
+  const goods = r.shop.map((it, i) => [it, i] as const).filter(([it]) => it.kind !== 'pack');
+  const wilbur = r.reckoning || !S.ui.merchant ? '' : `<div class="merchant-slot">${merchantBubble()}</div>`;
+  return `<section class="mkt-shelf stall n${goods.length}" aria-label="${wilbur ? "Wilbur's stall" : 'The stall'}">
+    <div class="stall-awning" aria-hidden="true"></div>
+    <div class="stall-back">${wilbur}<div class="ware-row">${goods.map(([it, i]) => stallWare(it, i, r)).join('')}</div></div>
+    <div class="stall-front">${stallNote(r)}</div>
+  </section>`;
 }
 
 /** This Night's Charter (like a Balatro voucher): a one-time upgrade for the rest of the run. Stays through rerolls. */
@@ -849,10 +888,7 @@ export function shopView(r: RunState): string {
   const boss = r.hour === 2 || r.reckoning ? BOSS_BY_ID[r.bossId] : null;
   const eraseCost = price(r, ERASER_COST);
   const goods = r.shop.map((it, i) => [it, i] as const);
-  // One shelf of mixed slots: any of them can be a trinket, Spirit Tile, tile or Constellation (the ribbon on each card says which).
-  const slots = goods.filter(([it]) => it.kind !== 'pack');
-  const wares = slots.length ? `<div class="stall-group shelf n${Math.min(slots.length, 5)}" style="--n:${slots.length}"><h3><span class="chip">On the shelf</span><small>Reroll swaps these</small></h3><div class="ware-row">${slots.map(([it, i]) => shopCard(it, i, r)).join('')}</div></div>` : '';
-  const packs = goods.filter(([it]) => it.kind === 'pack').map(([it, i]) => shopCard(it, i, r)).join('');
+  const packs = goods.filter(([it]) => it.kind === 'pack').map(([it, i]) => shopCard(it, i, r));
   const nextLabel = r.reckoning ? (r.hour === 0 ? 'Face the Moon' : `Into ${hourName(r)}`) : r.hour === 2 ? 'Face the Collector' : r.hour === 0 ? `Begin Night ${r.night}` : `Into ${HOUR_NAMES[r.hour]}`;
   return `<div class="screen shop">
     ${topbar(r, true)}
@@ -862,7 +898,6 @@ export function shopView(r: RunState): string {
           <h1>The Night Market</h1>
           ${r.reckoning && r.moonSays ? moonBubble(r) : `<p class="sub">${touchUI() ? 'Tap' : 'Click'} anything for details. Everything has a price.</p>`}
         </div>
-        ${r.reckoning || !S.ui.merchant ? '' : `<div class="merchant-slot">${merchantBubble()}</div>`}
         <div class="market-right">${fortuneTray(r)}<div class="purse" title="Interest: $1 per $5 held, up to $${interestCap(r)}">$${r.gold}</div></div>
       </div>
       <div class="mkt">
@@ -881,10 +916,10 @@ export function shopView(r: RunState): string {
           </div>
         </aside>
         <div class="mkt-main">
-          <section class="mkt-shelf"><div class="stall-groups">${wares}</div></section>
+          ${stall(r)}
           <div class="mkt-lower">
             <section class="mkt-shelf charter-shelf"><h3>Charter <small>lasts all run</small>${r.charters.length ? `<span class="charter-owned">${charterChips(r.charters)}</span>` : ''}</h3><div class="ware-row">${charterStall(r)}</div></section>
-            ${packs ? `<section class="mkt-shelf"><h3>Booster packs</h3><div class="ware-row">${packs}</div></section>` : ''}
+            ${packs.length ? `<section class="mkt-shelf mkt-packs${packs.length > 2 ? ' rows' : ''}"><h3>Booster packs</h3><div class="ware-row">${packs.join('')}</div></section>` : ''}
           </div>
         </div>
       </div>

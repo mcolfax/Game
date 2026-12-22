@@ -30,11 +30,11 @@ describe('Night Market descriptions', () => {
     }
   }, 120_000);
 
-  it('Wilbur is drawn once, in the title row', async () => {
+  it('Wilbur is drawn once, in his stall', async () => {
     const page = await marketPage(s);
-    // (in his slot, which takes the row's height without adding to it: see .merchant-slot in style.css)
+    // (behind the counter of his stall: see stall.css)
     const where = await page.evaluate(() => [...document.querySelectorAll('.merchant-bubble')].map((e) => `${e.parentElement?.className} in ${e.parentElement?.parentElement?.className}`));
-    expect(where).toEqual(['merchant-slot in market-head']);
+    expect(where).toEqual(['merchant-slot in stall-back']);
   }, 120_000);
 
   it('poking Wilbur changes his line without redrawing the rest of the market', async () => {

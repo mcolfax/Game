@@ -1619,9 +1619,6 @@ html.tallying body:has(#app .overlay) .fx { visibility: hidden; }
 }
 /* A stall's row has as many columns as it has cards (a lone Tile or Constellation would otherwise get a third of
    the width); on a phone held upright the Charter sits above the packs, so four packs share the full width. */
-@media (max-width: 640px) {
-  .stall-group > .ware-row { grid-template-columns: repeat(var(--n, 3), minmax(0, 150px)); justify-content: center; width: 100%; }
-}
 /* On a phone the goods come first: the way out and the Reroll share one row above them, the rest of the side column goes below. */
 @media (max-width: 640px) {
   html:not(.staged) .mkt { grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr); gap: 10px; }
@@ -2130,9 +2127,6 @@ html.in-app input, html.in-app textarea { -webkit-user-select: text; user-select
 .ach-row.secret .u-glyph { color: var(--muted); }
 
 /* ---------- Market on the stage: everything on one screen, no scrolling (Steam Deck, laptops, phones on their side) ---------- */
-/* The stalls are always one row: with more wares each card shrinks instead of wrapping onto a second row. */
-html.staged .mkt-main > .mkt-shelf > .ware-row { flex-wrap: nowrap; justify-content: center; }
-html.staged .mkt-main > .mkt-shelf > .ware-row > .ware-slot { flex: 0 1 140px; min-width: 0; }
 html.stage-small .mkt { grid-template-columns: 172px minmax(0, 1fr); gap: 10px; }
 html.stage-small .mkt-side .btn.big { padding-top: 8px; padding-bottom: 8px; }
 html.stage-small .market { gap: 6px; }
@@ -2146,7 +2140,6 @@ html.stage-small .purse { font-size: 1.5rem; padding: 2px 12px; }
 html.stage-small .mkt-main { gap: 8px; }
 html.stage-small .mkt-shelf { padding: 6px 10px 8px; }
 html.stage-small .mkt-shelf > h3 { margin: 0 0 2px; }
-html.stage-small .mkt-main > .mkt-shelf > .ware-row { gap: 8px; }
 html.stage-small .ware { min-height: 0; padding: 6px 4px 6px; gap: 2px; }
 html.stage-small .ware .ware-art { height: 70px; }
 html.stage-small .ware-art .tile { --ts: 52px; }
@@ -2579,8 +2572,6 @@ html.staged.roomy .mkt { grid-template-columns: 188px minmax(0, 1fr); gap: 14px;
 html.staged.roomy .mkt .mkt-main { gap: 14px; }
 html.staged.roomy .mkt .mkt-shelf { padding: 10px 12px 14px; }
 html.staged.roomy .mkt .mkt-shelf > h3 { margin: 0 0 6px; font-size: 0.78rem; }
-html.staged.roomy .mkt .mkt-main > .mkt-shelf > .ware-row { gap: 12px; }
-html.staged.roomy .mkt .mkt-main > .mkt-shelf > .ware-row > .ware-slot { flex: 0 1 168px; }
 html.staged.roomy .mkt .ware { padding: 8px 6px 10px; gap: 5px; }
 html.staged.roomy .mkt .ware:not(.pack-card) .ware-art { --art-h: 120px; height: 120px; } /* (the compact stage sets height directly) */
 html.staged.roomy .mkt .ware:not(.pack-card) .ware-art .tile { --ts: 80px; }
@@ -2663,61 +2654,11 @@ html.stage-small .market-right .fortune.empty::after { content: 'Fortune'; margi
 .ware-rib { align-self: stretch; margin: -10px -6px 2px; padding: 3px 4px; border-radius: 10px 10px 0 0; background: var(--tc); color: #14102a; font-family: var(--mono); font-size: 0.6rem; font-weight: 700; letter-spacing: 0.12em; text-transform: uppercase; }
 @media (max-width: 640px) { .ware-rib { margin: -8px -4px 2px; } }
 html.stage-small .ware-rib { margin: -6px -4px 1px; padding: 2px 4px; font-size: 0.55rem; }
-.stall-group.shelf { --tc: var(--gold); }
-.stall-groups { display: flex; flex-wrap: wrap; justify-content: center; gap: 12px; }
-.stall-group { display: flex; flex-direction: column; gap: 6px; min-width: 0; border-left: 4px solid var(--tc); padding-left: 10px; }
-.stall-group h3 { margin: 0; display: flex; align-items: baseline; gap: 6px; flex-wrap: wrap; font-family: var(--mono); font-size: 0.66rem; letter-spacing: 0.1em; text-transform: uppercase; color: var(--muted); }
-.stall-group h3 .chip { background: var(--tc); color: #14102a; font-weight: 700; padding: 1px 7px; border-radius: 3px; }
-.stall-group h3 small { text-transform: none; letter-spacing: 0; font-size: 0.7rem; }
-html.staged .stall-groups { flex-wrap: nowrap; }
-html.staged .stall-group { flex: 0 1 auto; }
-html.staged .stall-group > .ware-row { flex-wrap: nowrap; justify-content: flex-start; }
-html.staged .stall-group .ware-slot { flex: 0 1 140px; min-width: 0; }
-html.stage-small .stall-groups { gap: 8px; }
-html.stage-small .stall-group { padding-left: 6px; gap: 3px; }
-html.stage-small .stall-group > .ware-row { gap: 8px; }
 /* Packs are a picture with the name printed over it, and sit on their own "Booster packs" shelf: no ribbon. */
 .ware.pack-card .ware-rib { display: none; }
-/* Headings take two lines in every group, so the cards below them line up whether or not the note wraps. */
-.stall-group h3 { min-height: 2.6em; align-content: flex-start; }
-
 /* Signature Tally effects are built in juice.ts as short-lived fixed elements; nothing to style here. */
 
-/* Shelves share the row in proportion to how many items they hold, and everything on them is centred
-   (heading, notes and cards), so a shelf with one item looks deliberate rather than half empty. */
-.stall-groups { align-items: stretch; }
-.stall-group, html.staged .stall-group { flex: var(--n, 1) 1 calc(var(--n, 1) * 110px); min-width: 138px; }
-.stall-group { align-items: center; padding-right: 8px; }
-.stall-group h3 small { white-space: nowrap; }
-.stall-group h3, html.stage-small .stall-group h3 { flex-direction: column; align-items: center; gap: 2px; text-align: center; }
-.stall-group > .ware-row, html.staged .stall-group > .ware-row { justify-content: center; }
-html.staged .stall-group .ware-slot { flex: 0 1 150px; }
-
-/* ---------- Wilbur Fizzlebottom, the Night Market's failed inventor ---------- */
-/* He sits in the title row, between the title and the purse, so he costs the market no height. */
-/* What he says never changes the row's height (a longer line pushed every shelf down a few pixels, and moved them away
-   from an open description box). His slot takes the height of the row, set by the title and the purse, or his
-   portrait's at least; size containment keeps his words out of that sum. The bubble grows inside the slot up to its
-   full height, and a line longer still is set a little smaller to fit (fitBubble in fit.ts), scrolling only past that. */
-.market-head > .merchant-slot { flex: 1 1 0; min-width: 0; align-self: stretch; contain: size; min-height: 62px; display: flex; align-items: center; }
-.merchant-slot > .merchant-bubble { flex: 1 1 auto; min-width: 0; max-height: 100%; }
-.merchant-bubble { display: flex; align-items: center; align-items: safe center; gap: 10px; box-sizing: border-box; min-height: 60px; overflow: auto; padding: 4px 12px 4px 5px; text-align: left;
-  background: var(--panel); border: 1px solid var(--gold); border-radius: 12px; scrollbar-width: thin; scrollbar-color: var(--line) transparent; }
-.merchant-bubble .merchant-pic { flex: none; width: 52px; height: 52px; padding: 0; border: 0; border-radius: 9px; background: #1a1230; cursor: pointer; overflow: hidden; }
-.merchant-bubble .merchant-pic:hover { box-shadow: 0 0 0 2px var(--gold2); }
-.merchant-bubble .merchant-pic:active { transform: translateY(1px); }
-.merchant-bubble .merchant-face { display: block; width: 100%; height: 100%; object-fit: contain; image-rendering: pixelated; }
-.merchant-bubble .merchant-face.fallback { display: grid; place-items: center; font-size: 1.5rem; color: var(--gold); }
-.merchant-bubble .who { font-family: var(--mono); font-size: .56rem; letter-spacing: .12em; text-transform: uppercase; color: var(--gold); }
-.merchant-bubble p { margin: 1px 0 0; font-family: var(--display); font-style: italic; font-size: .74rem; line-height: 1.18; }
-@media (max-width: 700px) { .market-head > .merchant-slot { flex: 1 1 100%; order: 3; contain: none; } .merchant-slot > .merchant-bubble { max-height: none; } }
-/* He has more to say: an arrow after the line, and a soft ring on his portrait that sits still for anyone who asked for less motion. */
-.merchant-slot > .merchant-bubble.tap { flex: 0 0 auto; min-height: 0; padding: 4px; }
 .pockets-btn { background: var(--panel2); }
-.merchant-bubble .more-cue { color: var(--gold2); font-style: normal; }
-.merchant-bubble.more .merchant-pic { box-shadow: 0 0 0 2px var(--gold); }
-html[data-motion="full"] .merchant-bubble.more .merchant-pic { animation: merchant-nudge 1.6s ease-in-out infinite; }
-@keyframes merchant-nudge { 50% { box-shadow: 0 0 0 2px var(--gold), 0 0 12px 2px #e8b04a88; } }
 
 /* The debt scale (pixel art, src/assets/art/scale): the beam levels as the round is repaid and swings past level when it is paid.
    One pixel of the sprites is --u screen pixels; the pans hang from the beam ends and stay level by turning against it. */
@@ -2881,11 +2822,6 @@ html.staged:not(.stage-small) .panel.left.boss-hour .ledger .target { font-size:
   .mkt-notes .boss-warn small { font-size: .7rem; line-height: 1.25; }
   .mkt-notes .boss-warn .bw-head { flex-wrap: nowrap; }
   .mkt-notes .boss-warn .collector-art.ca-md { width: 28px; height: 28px; flex: none; }
-  html.stage-small .market-head > .merchant-slot { min-height: 42px; }
-  html.stage-small .merchant-bubble { min-height: 0; padding: 1px 8px 1px 4px; gap: 6px; }
-  html.stage-small .merchant-bubble .merchant-pic { width: 38px; height: 38px; }
-  html.stage-small .merchant-bubble .who { display: none; }
-  html.stage-small .merchant-bubble p { margin: 0; font-size: .62rem; line-height: 1.1; }
 }
 /* The Collector's rule is also written out in the Tonight panel on the right, so the left card shows only its first lines when the stage is
    compact: the left panel must never need to scroll (the debt box and a Fortune below it need the room). */
@@ -3588,42 +3524,11 @@ html.stage-small .wg-card .wg-keep { font-size: 1.2rem; }
   .mkt-lower { display: flex !important; flex-direction: column; gap: 12px; }
   .mkt-lower > .mkt-shelf { height: auto; flex: 1; }
   .mkt-lower > .charter-shelf { flex: 0 0 auto; }
-  .mkt-main > .mkt-shelf:first-child {
-    display: flex; flex-direction: column; justify-content: center; align-items: center;
-    background: radial-gradient(ellipse at 50% 55%, #3a2f6c 0, var(--panel) 70%);
-  }
-  .mkt-main > .mkt-shelf:first-child .stall-groups { --z: 1.3; flex: 0 0 auto; justify-content: center; }
-  .stall-group, html.staged .stall-group { align-items: center; flex: 0 1 auto; border-left: 0; padding: 0; }
   .mkt-shelf .ware-row { justify-content: center; gap: 12px; }
   .mkt-lower .ware-slot { width: auto; }
   .mkt-lower .charter-shelf .ware-slot { width: 122px; }
   .mkt-lower > .mkt-shelf:last-child { display: flex; flex-direction: column; }
   .mkt-lower > .mkt-shelf:last-child .ware-row { flex: 1; flex-wrap: nowrap; align-items: center; }
   .mkt-lower > .mkt-shelf:last-child .ware-slot { flex: 1 1 0; min-width: 0; }
-  /* More items on the shelf (Night Bazaar, the Lantern challenge) or in the rail (the Spirit Pack tag, or another pack
-     source later) scale the cards down and wrap them onto a second row rather than overflowing. */
-  .mkt-main > .mkt-shelf:first-child .stall-groups { width: 100%; }
-  .mkt-main > .mkt-shelf:first-child .stall-group { flex: 1 1 100%; max-width: 100%; min-width: 0; }
-  .mkt-main > .mkt-shelf:first-child .stall-group > .ware-row, html.staged .mkt-main > .mkt-shelf:first-child .stall-group > .ware-row { flex-wrap: wrap; justify-content: center; }
-  .mkt-main > .mkt-shelf:first-child .stall-group:not(.n3):not(.n4):not(.n5) > .ware-row, html.staged .mkt-main > .mkt-shelf:first-child .stall-group:not(.n3):not(.n4):not(.n5) > .ware-row { flex-wrap: nowrap; } /* one or two cards sit side by side */
-  .mkt-main > .mkt-shelf:first-child { padding: 8px 6px 10px; } /* the shelf gives up padding so the rail can have it */
-  .mkt-main > .mkt-shelf:first-child .stall-group { zoom: var(--z, 1.3); }
-  .mkt-main > .mkt-shelf:first-child .stall-group.n3 { zoom: calc(var(--z, 1.3) * 0.72); }
-  .mkt-main > .mkt-shelf:first-child .stall-group.n4 { zoom: calc(var(--z, 1.3) * 0.77); }
-  .mkt-main > .mkt-shelf:first-child .stall-group.n5 { zoom: calc(var(--z, 1.3) * 0.6); }
-  .mkt-main > .mkt-shelf:first-child .stall-group:is(.n3, .n4, .n5) .ware-slot { flex: 0 1 122px; }
-  .mkt-main > .mkt-shelf:first-child .stall-group:is(.n3, .n4, .n5) > .ware-row { gap: 8px; }
-  .mkt-main > .mkt-shelf:first-child .stall-group.n4 .ware-slot { flex: 0 1 calc(50% - 8px); max-width: 150px; } /* four make two even rows of two */
-  /* Three or four packs (the Spirit Pack tag adds one): a wider rail, packs in one smaller row, Charter a little smaller.
-     Five or more wrap onto a second row. */
-  .mkt-main:has(.mkt-lower > .mkt-shelf:last-child .ware-slot:nth-child(3)) { grid-template-columns: minmax(0, 1fr) 410px; }
-  .mkt-main:has(.mkt-lower > .mkt-shelf:last-child .ware-slot:nth-child(4)) { grid-template-columns: minmax(0, 1fr) 460px; }
-  .mkt-lower > .mkt-shelf:last-child .ware-row:has(.ware-slot:nth-child(4)) .ware-slot { zoom: 0.8; }
-  .mkt-lower > .mkt-shelf:last-child .ware-row:has(.ware-slot:nth-child(3)) { flex-wrap: nowrap; gap: 6px; }
-  .mkt-lower > .mkt-shelf:last-child .ware-row:has(.ware-slot:nth-child(5)) { flex-wrap: wrap; }
-  .mkt-lower > .mkt-shelf:last-child .ware-row:has(.ware-slot:nth-child(3)) .ware-slot { zoom: 0.72; flex: 1 1 0; }
-  .mkt-lower:has(.mkt-shelf:last-child .ware-slot:nth-child(3)) .charter-shelf .ware-slot { zoom: 0.8; }
-  html.staged.roomy .mkt .mkt-main > .mkt-shelf:first-child .stall-groups { --z: 1.4; }
   html.staged.stage-small .mkt-main { grid-template-columns: minmax(0, 1fr) 280px; gap: 8px; }
-  html.staged.stage-small .mkt-main > .mkt-shelf:first-child .stall-groups { --z: 1.45; }
 }

@@ -1068,6 +1068,11 @@ export const PACKS: Record<PackKind, { name: string; glyph: string; cost: number
   star: { name: 'Star Pack', glyph: '✵', cost: 4, options: 3, desc: 'Choose a pattern to level up.' },
   spirit: { name: 'Spirit Pack', glyph: '✺', cost: 5, options: 2, desc: 'Choose a Spirit Tile.' },
 };
+
+/** How many cards a pack shows and how many of them you keep. */
+export function packShape(kind: PackKind, big = false): { options: number; picks: number } {
+  return { options: PACKS[kind].options + (big ? 2 : 0), picks: big && kind !== 'spirit' ? 2 : 1 };
+}
 const PACK_WEIGHT: Record<PackKind, number> = { fortune: 40, tile: 25, star: 20, spirit: 15 };
 /** How many bag tiles a Fortune Pack deals for targeting. */
 export const PACK_DEAL = 5;
@@ -1092,7 +1097,7 @@ export function packName(kind: PackKind, big: boolean): string {
 }
 
 function openPack(run: RunState, kind: PackKind, big: boolean): RunState['pack'] {
-  const n = PACKS[kind].options + (big ? 2 : 0);
+  const { options: n, picks } = packShape(kind, big);
   const options: PackOption[] = [];
   if (kind === 'fortune') {
     const pool = FORTUNES.filter((f) => !challengeOf(run)?.noFortunes?.includes(f.id) && offerable(run, f.id));
@@ -1107,7 +1112,7 @@ function openPack(run: RunState, kind: PackKind, big: boolean): RunState['pack']
     for (let i = 0; i < n; i++) options.push({ kind, tile: rollSpiritOffer(run, seen).tile });
   }
   const dealt = kind === 'fortune' ? shuffle(run.rng, run.bag.filter((t) => !t.spirit)).slice(0, PACK_DEAL) : [];
-  return { kind, name: packName(kind, big), options, picks: big && kind !== 'spirit' ? 2 : 1, taken: [], dealt };
+  return { kind, name: packName(kind, big), options, picks, taken: [], dealt };
 }
 
 export interface PickCheck {
