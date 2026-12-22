@@ -5,7 +5,7 @@ import { dueBeat } from './ui/merchant-story';
 import { pickGag } from './ui/merchant-gags';
 import { chatPool, dueGlimBeat, fillGlim, pickGlimLine, pitchKey, resultKey } from './ui/glim-talk';
 import './fonts.css';
-import { fitText, initStage, refitStage } from './ui/stage';
+import { fitText, initStage, refitStage, stageScale } from './ui/stage';
 import { initFitNumbers } from './ui/fit-numbers';
 import { fitPopovers, liftPopovers } from './ui/popfit';
 import { initUpdater, checkAtLaunch, applyAtLaunch, isBootUpdating } from './ui/updater';
@@ -187,6 +187,7 @@ const maxToasts = () => (matchMedia('(max-width: 640px)').matches ? 1 : 2);
  *  stage, so this works in screen pixels. */
 function placeToasts() {
   const s = toastRoot.style;
+  toastRoot.classList.toggle('slim', stageScale() < 0.8);
   const col = document.querySelector<HTMLElement>('.screen.play .panel.right, .screen.shop .mkt-side');
   const bar = document.querySelector<HTMLElement>('.screen:not(.play) .settings, .screen.play .settings');
   if (!document.documentElement.classList.contains('staged') || matchMedia('(max-width: 640px)').matches) {
