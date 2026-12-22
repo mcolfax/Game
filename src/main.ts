@@ -1111,7 +1111,7 @@ function playEvent(ev: ScoreEvent, i: number) {
     if (ev.tone === 'xmult') {
       // Hit-stop, for a blow: the source flashes white and the screen holds for a moment, then the hit lands.
       const big = /×([2-9]|1\d)/.test(ev.text), stop = how === 'blow';
-      if (stop) { hitStop(target?.querySelector('.tile') ?? target); sfx.hitstop(); }
+      if (stop) { hitStop(inst ? $('.ct-trinket .art-img') : target?.querySelector('.tile') ?? target); sfx.hitstop(); }
       setTimeout(() => sfx.xmult(big), stop ? 90 : 0);
     }
     if (ev.trinketUid !== undefined) bump(target, 'jiggle');

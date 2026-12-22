@@ -26,12 +26,13 @@ export function impactOf(gain: number, debt: number): Impact {
 const HOP: Record<Impact, number> = { nudge: 1.06, knock: 1.16, blow: 1.34 };
 const VIOLET = ['#c98cf2', '#efd6ff'], JADE = ['#4cc7a0', '#d2fbe9'], GOLD = ['#ffd98a', '#e8b04a', '#fff3cf'];
 
-/** Square sparks thrown out in a ring from the middle of `el`. */
+/** Square sparks thrown out in a ring from the middle of `el` (sizes are for a 1440 px wide window, less on a smaller one). */
 function sparks(el: Element, n: number, reach: number, size: number, colors: string[]): void {
   const r = rectOf(el), x = r.left + r.width / 2, y = r.top + r.height / 2;
+  const z = Math.min(1, Math.max(0.5, innerWidth / 1440));
   for (let k = 0; k < n; k++) {
-    const a = (k / n) * Math.PI * 2, d = reach * (1 + (k % 3) * 0.25);
-    spark('M0 0h7v7h-7z', x, y, size, colors[k % colors.length], Math.round(Math.cos(a) * d), Math.round(Math.sin(a) * d * 0.7), 0, 0, beat(1300));
+    const a = (k / n) * Math.PI * 2, d = reach * z * (1 + (k % 3) * 0.25);
+    spark('M0 0h7v7h-7z', x, y, size * z, colors[k % colors.length], Math.round(Math.cos(a) * d), Math.round(Math.sin(a) * d * 0.7), 0, 0, beat(1300));
   }
 }
 

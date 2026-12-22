@@ -124,6 +124,7 @@ html.stage-small .panel.left .counters.ledger-rows { gap: 0 12px; padding: 4px 8
 html.stage-small .panel.left .counters.ledger-rows b, html.stage-small .panel.left .counters.ledger-rows .money-row b { font-size: var(--t18); }
 html.stage-small:not(.roomy) .panel.left .pip { --pu: 1px; }
 html.stage-small .panel.left .ledger.previews .ledger-gain { display: block; order: -1; min-height: 1.12em; font-size: var(--t15); font-weight: 700; color: var(--gold2); }
+html.stage-small .panel.left .ledger .ledger-gain:empty { visibility: hidden; }
 html.stage-small .panel.left .ledger .ledger-gain.pays { color: #7be0b0; }
 html.stage-small .panel.left .ledger .ledger-gain.nil { color: var(--muted); }
 html.stage-small .panel.left .ledger .ledger-gain.show { animation: gain-in 0.35s steps(4); }
@@ -182,4 +183,4 @@ html.stage-small .ct-name { font-size: 1.5rem; bottom: calc(100% - var(--y) + 6p
 
 /* The debt is paid (impact.ts): the one hit that takes the whole screen. One gold frame, once: nothing strobes. */
 .paid-frame { position: fixed; inset: 0; z-index: 76; pointer-events: none; animation: paid-frame 0.7s steps(6) both; }
-@keyframes paid-frame { from { box-shadow: inset 0 0 0 46px #e8b04a; } to { box-shadow: inset 0 0 0 0 #e8b04a; } }
+@keyframes paid-frame { from { box-shadow: inset 0 0 0 min(46px, 5.1vmin) #e8b04a; } to { box-shadow: inset 0 0 0 0 #e8b04a; } }
