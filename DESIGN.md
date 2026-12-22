@@ -1231,7 +1231,7 @@ Unlocked satchels glow in the lit niches of a cabinet and locked ones wait in th
   The sheet never scrolls on the stage. Its widths follow the text size, so receipt lines do not wrap; on the compact
   stage (which can be as short as 640 px) the Collector and their line sit to the left of the receipt and its button
   rather than above them; and a receipt that is still too long steps the sheet's text down (`fitText` in `stage.ts`,
-  each payout on its own, never below 85%). `tests/e2e/viewports.e2e.ts` opens every Collector's payout, with their
+  each payout on its own, never below 85%, and never under the type floor). `tests/e2e/viewports.e2e.ts` opens every Collector's payout, with their
   longest line over an eight-line receipt, at each window size.
   Each Collector has eleven general parting lines (`collector-exit-more.ts`), plus two for being paid with the round's last Tally and two for being paid twice over or more; a Collector paid either way says one of those lines three times in five. Lines come from saved shuffle bags (`dttm.collectortalk`), so a Collector met again in a later run says something new. The line is chosen as the paying Tally lands and kept on the run (`run.collectorSays`), so the sheet, a reload and the final win screen all show the same one.
 - **Dawn, Debt-Free (final win)**: the Moon with one fixed quip (`winQuip`, stored in `stats.quip`; pools for base, hard debts, Daily, and each finale Collector), a jade PAID IN FULL statement, and a SENT HOME panel for the finale Collector.

@@ -477,7 +477,7 @@ export function talkBubbleHtml(night: number): string {
 }
 
 /** The box never changes size: a line too long for it shrinks until it fits. */
-export function fitText(p: HTMLElement, min = 12): number {
+export function fitText(p: HTMLElement, min = 13): number {
   p.style.fontSize = '';
   let s = parseFloat(getComputedStyle(p).fontSize);
   let shrunk = false;

@@ -306,7 +306,8 @@ function cabinetShape(): [rows: number, cols: number] {
 /** Rows and columns of goals on a page. */
 function goalShape(): [rows: number, cols: number] {
   if (upright()) return [10, 1];
-  return [document.documentElement.classList.contains('stage-small') ? 4 : 6, 2];
+  const c = document.documentElement.classList;
+  return [c.contains('stage-small') ? (c.contains('phone') ? 3 : 4) : 6, 2];
 }
 
 /** A size for 256px art that is a whole power of two of it in device pixels, at most `max` screen px (never under

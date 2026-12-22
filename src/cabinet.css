@@ -112,7 +112,6 @@ html.stage-small .binder-detail .info, html.stage-small .binder-detail .locked-c
 .goal.done .goal-state { color: var(--teal, #5fd0b0); }
 
 /* Upright: the details sit above the shelves and stay in view while they scroll. */
-html:not(.staged) .collection-screen { --t13: 13px; --t15: 15px; --t18: 18px; --t24: 24px; --t36: 36px; }
 @media (max-width: 760px) {
   html:not(.staged) .collection-screen .tabs { flex-wrap: wrap; }
   /* (A flex column, not the grid: a sticky grid item can't leave its own row.) */

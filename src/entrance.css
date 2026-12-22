@@ -7,8 +7,8 @@
 .ent-glyph { font-size: calc(var(--p) * 360); line-height: 1; color: var(--danger); }
 .ent-plate { position: absolute; left: 0; right: 0; top: calc(50% + var(--p) * 160); min-height: calc(var(--p) * 186); box-sizing: border-box; display: flex; flex-direction: column; justify-content: center; align-items: center; text-align: center; padding: calc(var(--p) * 14) 16px; background: #06040e; border-block: max(3px, calc(var(--p) * 5)) solid #b8341f; visibility: hidden; }
 .ent-plate b { font-size: max(26px, calc(var(--p) * 80)); font-weight: 800; line-height: 1.1; color: #ffd98a; }
-.ent-plate p { margin: calc(var(--p) * 6) 0 0; max-width: calc(var(--p) * 1200); font-size: max(13px, calc(var(--p) * 28)); line-height: 1.3; text-wrap: balance; }
-.ent-plate small { font-size: max(11px, calc(var(--p) * 18)); letter-spacing: 0.08em; text-transform: uppercase; color: #ff9a85; }
+.ent-plate p { margin: calc(var(--p) * 6) 0 0; max-width: calc(var(--p) * 1200); font-size: max(var(--t15), calc(var(--p) * 28)); line-height: 1.3; text-wrap: balance; }
+.ent-plate small { font-size: max(var(--t13), calc(var(--p) * 18)); letter-spacing: 0.08em; text-transform: uppercase; color: #ff9a85; }
 .ent-flash { position: absolute; background: #ffd98a; }
 .ent-flash.ring { background: none; box-shadow: 0 0 0 max(3px, calc(var(--p) * 5)) #ffd98a; }
 @media (orientation: portrait) {
@@ -16,8 +16,8 @@
   .ent-glyph { font-size: min(56vw, 30vh); }
   .ent-plate { top: calc(46% + min(82vw, 44vh) * 0.24); min-height: 0; padding-block: 14px; }
   .ent-plate b { font-size: min(10vw, 52px); }
-  .ent-plate p { max-width: 34em; font-size: clamp(14px, 4.2vw, 22px); }
-  .ent-plate small { font-size: 12px; }
+  .ent-plate p { font-size: var(--t18); max-width: 34em; }
+  .ent-plate small { font-size: var(--t13); }
 }
 
 /* The round is drawn but not seen until each part slides in. */

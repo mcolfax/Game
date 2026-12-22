@@ -1,7 +1,7 @@
 /* The run's cloth (ui/cloth.ts). Pixel art, so pictures stay pixelated; motion only in hard steps, and only at Full. */
 .cl-img { display: block; image-rendering: pixelated; filter: drop-shadow(0 5px 0 #06040e88); }
 .cl-roller { display: block; flex: none; height: 14px; margin: 0 8px; background: #9a5b36; box-shadow: inset 0 4px 0 #c98050, inset 0 -4px 0 #5a2f22, -6px 0 0 -2px #e8b04a, 6px 0 0 -2px #e8b04a, 0 0 0 2px #06040e; }
-.cl-note { margin: 10px 0 0; font-size: .85rem; line-height: 1.35; text-align: center; color: var(--ink); }
+.cl-note { margin: 10px 0 0; font-size: var(--t15); line-height: 1.35; text-align: center; color: var(--ink); }
 .cl-note b { color: var(--gold2); }
 .cl-rolled { display: block; margin-top: 6px; color: var(--muted); text-align: center; }
 /* A hanging cloth taller than its room shows its newest end. */
@@ -13,7 +13,7 @@
 .cl-in { display: none; }
 @container (min-height: 96px) {
   .cl-in { display: flex; flex-direction: column; height: calc(100% - 10px); margin-top: 10px; }
-  .cl-cap { flex: none; margin: 0 0 6px; font-size: .85rem; color: var(--gold2); text-align: center; }
+  .cl-cap { font-size: var(--t15); flex: none; margin: 0 0 6px; color: var(--gold2); text-align: center; }
   .cl-in .cl-roller { width: min(100% - 24px, 196px); align-self: center; }
   .cl-hang { width: min(100%, 212px); align-self: center; }
 }
@@ -57,13 +57,13 @@ html[data-motion="full"] .cl-unroll { animation: cl-unroll 1.1s steps(22, end) .
 .cl-thumb:hover { translate: 0 3px; }
 .cl-thumb.on { outline: 2px solid var(--gold2); outline-offset: 2px; }
 .cl-detail h3 { margin: 0; color: var(--gold2); }
-.cl-detail p { font-size: .82rem; margin: 4px 0 10px; }
+.cl-detail p { font-size: var(--t15); margin: 4px 0 10px; }
 .cl-big { position: relative; margin: 0 auto; }
 .cl-big { width: 216px; }
 .cl-big .cl-img { width: 100%; height: auto; }
 .cl-band { position: absolute; left: 0; right: 0; }
 .cl-band:hover, .cl-band:focus-visible { box-shadow: 0 0 0 2px #fff; outline: none; z-index: 2; }
-.cl-band > span { display: none; position: absolute; right: calc(100% + 10px); top: 50%; translate: 0 -50%; width: max-content; max-width: 200px; padding: 6px 10px; font-size: .82rem; text-align: left; color: var(--ink); background: #120e26; border: 1px solid var(--gold); border-radius: 8px; pointer-events: none; }
+.cl-band > span { display: none; position: absolute; right: calc(100% + 10px); top: 50%; translate: 0 -50%; width: max-content; max-width: 200px; padding: 6px 10px; font-size: var(--t15); text-align: left; color: var(--ink); background: #120e26; border: 1px solid var(--gold); border-radius: 8px; pointer-events: none; }
 .cl-band:hover > span, .cl-band:focus > span { display: block; }
 @media (max-width: 700px) {
   .cl-records { grid-template-columns: minmax(0, 1fr); }

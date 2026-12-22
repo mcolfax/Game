@@ -197,8 +197,9 @@ function placeToasts() {
   const last = col && [...col.children].reverse().find((e) => (e as HTMLElement).offsetHeight > 0);
   if (col && last) {
     const c = col.getBoundingClientRect();
-    const top = last.getBoundingClientRect().bottom + 8;
     const hand = document.querySelector('.handbar')?.getBoundingClientRect().top ?? document.querySelector('.screen.shop .mkt')?.getBoundingClientRect().bottom ?? c.bottom;
+    // (a column that reaches the hand bar, on a sideways phone, still leaves the toast on screen, over its foot)
+    const top = Math.min(last.getBoundingClientRect().bottom + 8, hand - 56);
     s.left = `${c.left}px`; s.width = `${c.width}px`; s.right = 'auto'; s.bottom = 'auto';
     const room = Math.max(48, hand - top - 8);
     s.top = `${top}px`; s.maxHeight = `${room}px`;

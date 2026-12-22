@@ -1,9 +1,8 @@
 /* The title screen (menuView) and New Run (setupView): the Night Market at night. The sky, rooftops, lanterns and the
    peddler's stall are drawn by ui/night-sky.ts on low-res canvases behind the page.
 
-   Type is five sizes, 13 / 15 / 18 / 24 / 36 px on the 1440x900 stage (where 1rem is 16.96px), and never under 13. */
+   Type is the five sizes of style.css (--t13 to --t36). */
 .dawn-wrap, .setup-screen {
-  --t13: max(13px, .767rem); --t15: max(14px, .885rem); --t18: 1.062rem; --t24: 1.415rem; --t36: 2.123rem;
   --soft: #b4adcf; --drop: 0 2px 0 #06040e;
 }
 html[data-contrast] .dawn-wrap, html[data-contrast] .setup-screen { --soft: var(--muted); }
@@ -94,7 +93,8 @@ html:not(.staged) .dawn-status { grid-column: 1 / -1; }
 html:not(.staged) .dawn-foot .kbd-only { display: none; }
 @container dawn (max-width: 520px) {
   html:not(.staged) .dawn-item:not(.big-item) { grid-template-columns: 9.4rem minmax(0, 1fr); gap: 8px; }
-  html:not(.staged) .dawn-item:not(.big-item) b { font-size: 1.25rem; }
+  html:not(.staged) .dawn-item:not(.big-item) b { font-size: var(--t18); }
+  html:not(.staged) .dawn-item small { white-space: normal; line-height: 1.2; }
 }
 @media (prefers-reduced-motion: reduce) { .dawn-bubble { transition: none; } }
 html:not([data-motion="full"]) .dawn-bubble { transition: none; }

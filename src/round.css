@@ -1,9 +1,7 @@
 /* The round's screen: the left panel, the count at the Loom and the weight of each hit. Loaded right after style.css.
 
    ---------- the left panel ----------
-   Five sizes of type and no others: 13, 15, 18, 24 and 36 px on the 1440x900 stage (where 1rem is 16.96px; the compact
-   stage scales them with its own rem). Long numbers step down through the same five (fit-numbers.ts). */
-:root { --t13: 0.767rem; --t15: 0.885rem; --t18: 1.062rem; --t24: 1.416rem; --t36: 2.123rem; }
+   Type is the five sizes of style.css (--t13 to --t36). Long numbers step down through the same five (fit-numbers.ts). */
 
 /* The lanterns (lanterns.ts): the lit one sways in hard steps. */
 .lanterns { display: block; flex: none; width: 60px; height: 24px; overflow: visible; }
@@ -30,7 +28,7 @@
   .panel.left > * { flex: none; }
 
   /* Round card: heading, icon, name, rule. */
-  .panel.left .hour-card { position: relative; font-size: var(--t15); }
+  .panel.left .hour-card { font-size: var(--t15); position: relative; }
   .panel.left .hc-top { position: static; }
   .panel.left .hc-top > span:last-child { position: absolute; right: 6px; top: 4px; }
   .panel.left .lanterns { width: 100px; height: 40px; }
@@ -39,11 +37,11 @@
   .panel.left .boss-next { font-size: var(--t15); gap: 8px; }
   .panel.left .boss { display: grid; grid-template-columns: auto minmax(0, 1fr); column-gap: 9px; row-gap: 2px; align-items: center; font-size: var(--t15); }
   .panel.left .boss > div { display: contents; }
-  .panel.left .boss .bg { grid-row: 1; grid-column: 1; font-size: var(--t24); }
+  .panel.left .boss .bg { font-size: var(--t24); grid-row: 1; grid-column: 1; }
   .panel.left .boss .bg :is(img, .collector-art) { width: 36px; height: 36px; }
   .panel.left .boss :is(small, b) { grid-column: 2; }
-  .panel.left .boss small { grid-row: 1; font-size: var(--t13); }
-  .panel.left .boss b { align-self: center; text-align: left; font-size: var(--t18); }
+  .panel.left .boss small { font-size: var(--t13); grid-row: 1; }
+  .panel.left .boss b { font-size: var(--t18); align-self: center; text-align: left; }
   .panel.left .boss small + b { grid-row: 2; }
   .panel.left .boss :is(p, .boss-now) { grid-column: 1 / -1; margin: 0; font-size: var(--t15); line-height: 1.27; }
   .panel.left .boss p { color: #cfc6dd; }
@@ -61,7 +59,7 @@
   .panel.left .pscale { --u: 0.86px; }
   .panel.left .ledger-moon svg { width: 76px; height: 76px; }
   .panel.left .ledger-nums { flex: 1; }
-  .panel.left .ledger-nums label { display: block; color: #f0c24a; font-size: var(--t13); line-height: 1.1; }
+  .panel.left .ledger-nums label { font-size: var(--t13); display: block; color: #f0c24a; line-height: 1.1; }
   .panel.left .ledger-line { display: flex; flex-flow: column nowrap; align-items: stretch; gap: 0; }
   .panel.left .ledger-line > :not(.ledger-gain) { display: block; }
   .panel.left .ledger-line > * { font-family: var(--mono); line-height: 1.12; white-space: nowrap; }
@@ -70,11 +68,11 @@
   .panel.left .ledger .owed :is(.of, .target) { font-size: inherit; color: inherit; }
   .panel.left .ledger .target.wg-line { color: #f0c24a; }
   /* PAID lands on the panel's own edge of the box, over the scale's post and clear of the figures. */
-  .panel.left .ledger .paid-stamp { left: 14px; top: 50%; translate: 0 -50%; font-size: var(--t18); padding: 0 7px; border-width: 2px; z-index: 3; transform: rotate(-8deg); animation: stamp-c 0.35s steps(4) both; }
+  .panel.left .ledger .paid-stamp { font-size: var(--t18); left: 14px; top: 50%; translate: 0 -50%; padding: 0 7px; border-width: 2px; z-index: 3; transform: rotate(-8deg); animation: stamp-c 0.35s steps(4) both; }
 
   /* Chips x Mult */
   .panel.left .cm :is(.chips, .mult) { height: 44px; box-sizing: border-box; padding: 0 6px; font-size: var(--t24); line-height: 42px; white-space: nowrap; }
-  .panel.left .cm-total { min-height: 2.6em; font-size: var(--t18); line-height: 1.15; }
+  .panel.left .cm-total { font-size: var(--t18); min-height: 2.6em; line-height: 1.15; }
   .panel.left .cm-total small { font-size: var(--t13); }
 
   /* Tallies, Burns, Purse and Tithe: two by two. */
@@ -100,7 +98,7 @@
   .panel.left .fortune { flex: 1 1 0; width: auto; min-width: 0; max-width: none; min-height: 0; height: 100%; gap: 0; padding: 2px; box-sizing: border-box; }
   .panel.left .fortune .fg.fg-art { flex: 0 1 64px; min-height: 0; width: 64px; max-width: 100%; }
   .panel.left .fortune .fg.fg-art .art-img { width: 100%; height: 100%; min-height: 0; object-fit: contain; }
-  .panel.left .fortune .fn { flex: none; font-size: var(--t13); line-height: 1.2; white-space: nowrap; }
+  .panel.left .fortune .fn { font-size: var(--t13); flex: none; line-height: 1.2; white-space: nowrap; }
   .panel.left .ft-slots:has(.fortune:nth-child(3)) .fn { display: none; }
   @container tray (max-height: 72px) { .panel.left .fortune .fn { display: none; } }
 }
@@ -159,7 +157,7 @@ html.tallying .screen.play .handbar {
 .count.done :is(.ct-plate, .ct-x), .count.bare :is(.ct-plate, .ct-x) { visibility: hidden; }
 .ct-name {
   left: var(--x); width: var(--w); bottom: calc(100% - var(--y) + 14px); text-align: center; white-space: nowrap;
-  font-size: 2rem; font-weight: 800; line-height: 1.1; color: var(--gold2); text-shadow: 0 2px 0 #06040e;
+  font-size: var(--t36); font-weight: 800; line-height: 1.1; color: var(--gold2); text-shadow: 0 2px 0 #06040e;
 }
 .ct-trinket { left: var(--tx); width: var(--tw); top: calc(var(--y) + 66px); text-align: center; }
 .ct-trinket .art-img { display: block; width: 100%; height: var(--tw); object-fit: contain; image-rendering: pixelated; }
@@ -174,9 +172,9 @@ html.tallying .screen.play .handbar {
   font-family: var(--mono); font-weight: 700; font-size: min(calc(var(--h) * 0.24), calc((var(--w) - 24px) / (var(--len, 1) * 0.61)));
   color: var(--gold2); background: #06040e; box-shadow: 0 0 0 5px var(--gold);
 }
-html.stage-small .ct-name { font-size: 1.5rem; bottom: calc(100% - var(--y) + 6px); }
+html.stage-small .ct-name { font-size: var(--t24); bottom: calc(100% - var(--y) + 6px); }
 @media (max-width: 640px) {
-  .ct-name { font-size: 1.5rem; bottom: calc(100% - var(--y) + 4px); background: #120f24ee; box-shadow: 0 0 0 2px var(--line); padding: 4px 0; }
+  .ct-name { font-size: var(--t24); bottom: calc(100% - var(--y) + 4px); background: #120f24ee; box-shadow: 0 0 0 2px var(--line); padding: 4px 0; }
   .ct-trinket { left: var(--x); width: var(--w); top: auto; bottom: calc(100% - var(--y) + 4px); display: flex; align-items: center; justify-content: center; gap: 10px; padding: 2px 8px; box-sizing: border-box; background: #120f24ee; box-shadow: 0 0 0 2px var(--line); text-align: left; }
   .ct-trinket :is(.art-img, .tg) { width: 52px; height: 52px; }
 }
