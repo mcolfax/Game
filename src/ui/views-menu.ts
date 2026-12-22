@@ -2,7 +2,7 @@ import { SATCHELS, SATCHEL_BY_ID, DEBTS } from '../game/satchels';
 import { audioDiag } from './audio';
 import { backdropStatus } from './pixel-bg';
 import { canFullscreen, inApp, isHandheld } from './native';
-import { isPhone } from './stage';
+import { isPhone, stageScale } from './stage';
 import { touchUI } from './input';
 import { COLOR_MODES, COLOR_ORDER } from './colorblind';
 import { playtestMode, isPlaytestOwner, GAME_VERSION } from './playtest';
@@ -25,10 +25,11 @@ import { ACHIEVEMENTS } from '../game/achievements';
 import { fmt } from '../game/scoring';
 import { loadRun, type Profile } from '../game/profile';
 import { UNLOCKS, isUnlocked, unlockFor, unlockKey, unlockName, unlockGlyph, KIND_LABEL, type UnlockDef } from '../game/unlocks';
-import type { Edition, Seal } from '../game/types';
+import type { Edition, Seal, Tile } from '../game/types';
 import { S, type CollectionTab, type RecordsTab } from './store';
-import { g, sealMark, spiritInfoHtml, trinketInfoHtml, fortuneInfoHtml, ENH_INFO, esc as escHtml } from './components';
-import { moonArt, moonPath, suitInked } from './icons';
+import { clothsTab } from './cloth';
+import { g, tileHtml, spiritInfoHtml, trinketInfoHtml, fortuneInfoHtml, ENH_INFO, esc as escHtml } from './components';
+import { moonArt, moonPath } from './icons';
 import { talk as talkState, talkBubbleHtml, setReckoningPaid, setMenuGate, type TalkKey } from './moon-talk';
 import { gateCtxFromProfile } from './dialogue-gates';
 import { artIcon, artUrl, collectorPic } from './art';
@@ -50,7 +51,7 @@ function debtSticker(p: Profile, satchelId: string): string {
 }
 
 function lockedCard(u: UnlockDef, p: Profile): string {
-  return `<div class="coll-card locked-card"><div class="info"><div class="info-head"><span class="info-glyph">⊘</span><div><b>Locked ${KIND_LABEL[u.kind]}</b><small>Unlock: ${u.cond}</small></div></div>${progressHtml(u, p)}</div></div>`;
+  return `<div class="info locked-card"><div class="info-head"><span class="info-glyph">⊘</span><div><b>Locked ${KIND_LABEL[u.kind]}</b><small>Unlock: ${u.cond}</small></div></div>${progressHtml(u, p)}</div>`;
 }
 
 function backBar(title: string): string {
@@ -270,15 +271,24 @@ export function trainingView(): string {
   </div>`;
 }
 
-/** One entry in the collection binder: a small tile on the page, and its full details when picked. */
-interface BinderEntry { key: string; icon: string; name: string; sub: string; cls: string; detail: () => string }
+/** One thing in the Collection's cabinet: it stands on a shelf, and is shown large with its details when picked. */
+interface BinderEntry { key: string; icon: string; name: string; sub: string; cls: string; mark?: string; detail: () => string }
 
-/** Entries shown per page: the grid always fits the screen, so nothing scrolls. */
-function binderPageSize(list: boolean): number {
-  const small = document.documentElement.classList.contains('stage-small');
-  const staged = document.documentElement.classList.contains('staged');
-  if (list) return small ? 6 : staged ? 8 : 10;
-  return small ? 18 : staged ? 24 : 24;
+const upright = () => !document.documentElement.classList.contains('staged') && window.innerWidth <= 760;
+
+/** Shelves and places per shelf: a page always fits the screen, so nothing scrolls (an upright phone scrolls a little). */
+function cabinetShape(): [rows: number, cols: number] {
+  if (upright()) return [4, 4];
+  return [document.documentElement.classList.contains('stage-small') ? 3 : 4, 6];
+}
+
+/** A size for 256px art that is a whole power of two of it in device pixels, at most `max` screen px (never under
+ *  `min` device px), given back in layout px. */
+function artSize(max: number, min: number): number {
+  const dpr = window.devicePixelRatio || 1;
+  let n = min;
+  while (n * 2 <= max * dpr && n < 1024) n *= 2;
+  return n / dpr / stageScale();
 }
 
 function pager(page: number, pages: number): string {
@@ -290,8 +300,15 @@ function pager(page: number, pages: number): string {
   </nav>`;
 }
 
+/** The win sticker standing by an item on its shelf. */
+const winMark = (won = 0) => (won ? `<i class="bi-mark" aria-hidden="true">☾︎ ${won}</i>` : '');
+
 /** A Collection card's second line, with its win sticker once it has one. */
 const wonSub = (label: string, won = 0) => (won ? `${label} · ☾︎ ${won}` : label);
+
+/** The details of an unlock or an achievement: its group, name, condition, progress and state. */
+const goalDetail = (group: string, name: string, cond: string, prog: string, state: string) =>
+  `<div class="info goal-info"><div class="info-head"><div><b>${name}</b><small>${group}</small></div></div><p>${cond}</p>${prog}${state ? `<p class="goal-state">${state}</p>` : ''}</div>`;
 
 const mysteryDetail = (label: string, hint = 'Not yet found. Come across it in a run to add it here.') =>
   `<div class="info mystery-info"><div class="info-head"><span class="info-glyph">?</span><div><b>???</b><small>${label}</small></div></div><p>${hint}</p></div>`;
@@ -305,13 +322,33 @@ function topTalliesHtml(p: Profile): string {
 }
 
 function collectionEntries(tab: CollectionTab, p: Profile): BinderEntry[] {
-  const demoTile = (cls: string, seal = '') => `<div class="tile suit-moon ${cls}"><span class="rank">5</span><span class="glyph">${suitInked('moon')}</span>${seal ? sealMark(seal as Seal) : ''}</div>`;
+  if (tab === 'achievements') {
+    return ACHIEVEMENTS.map((a): BinderEntry => {
+      const got = (p.achievements ?? []).includes(a.id);
+      if (a.secret && !got) return { key: a.id, icon: '?', name: '???', sub: a.group, cls: 'mystery', detail: () => goalDetail(a.group, '???', 'Secret achievement. Keep playing and you may stumble on it.', '', '') };
+      const pr = !got && a.progress ? a.progress(p) : null;
+      const prog = pr ? `<span class="u-prog"><i style="width:${Math.round((100 * pr[0]) / pr[1])}%"></i></span><small class="u-num">${pr[0]} / ${pr[1]}</small>` : '';
+      return { key: a.id, icon: artIcon('achievement', a.id, g(a.glyph)), name: a.name, sub: got ? `${a.group} · earned` : a.group, cls: got ? '' : 'unmet', detail: () => goalDetail(a.group, a.name, a.desc, prog, got ? 'Earned' : '') };
+    });
+  }
+  if (tab === 'unlocks') {
+    return (['satchel', 'spirit', 'trinket', 'kit'] as const).flatMap((k) => UNLOCKS.filter((u) => u.kind === k)).map((u): BinderEntry => {
+      const done = p.unlocks.includes(unlockKey(u));
+      const fallback = done ? g(unlockGlyph(u)) : '?';
+      const name = done ? unlockName(u) : '???';
+      return { key: unlockKey(u), icon: u.kind === 'kit' ? fallback : artIcon(u.kind, u.id, fallback), name, sub: KIND_LABEL[u.kind], cls: done ? '' : 'locked',
+        detail: () => goalDetail(KIND_LABEL[u.kind], name, u.cond, done ? '' : progressHtml(u, p), done ? 'Unlocked' : 'Locked') };
+    });
+  }
+  // Seals, Editions and Enhancements stand as a 5 of Moons wearing them (the plain tile's shape until found).
+  const demoTile = (enh: Tile['enh'] = 'none', edition: Edition = 'base', seal?: Seal) =>
+    tileHtml({ id: 0, suit: 'moon', rank: 5, enh, edition, seal }).replace(/ data-tip="[^"]*"/, '');
   if (tab === 'spirits') {
     return (['common', 'uncommon', 'rare', 'legendary'] as const).flatMap((rar) => SPIRITS.filter((s) => s.rarity === rar).map((s): BinderEntry => {
       const label = `${rar[0].toUpperCase()}${rar.slice(1)} Spirit Tile`;
-      if (!isUnlocked(p, 'spirit', s.id)) { const u = unlockFor('spirit', s.id)!; return { key: s.id, icon: '⊘', name: 'Locked', sub: label, cls: 'locked', detail: () => lockedCard(u, p) }; }
+      if (!isUnlocked(p, 'spirit', s.id)) { const u = unlockFor('spirit', s.id)!; return { key: s.id, icon: artIcon('spirit', s.id, '?'), name: 'Locked', sub: label, cls: 'locked', detail: () => lockedCard(u, p) }; }
       if (!p.seen.spirits.includes(s.id)) return { key: s.id, icon: artIcon('spirit', s.id, '?'), name: '???', sub: rar, cls: 'mystery', detail: () => mysteryDetail(label) };
-      return { key: s.id, icon: artIcon('spirit', s.id, g(s.glyph)), name: s.name, sub: wonSub(rar, p.itemWins.spirits[s.id]), cls: `rar-${rar}`, detail: () => `<div class="lv-toggle">Level: ${[1, 2, 3].map((l) => `<button class="mini ${l === S.ui.collectionLevel ? 'on' : ''}" data-act="col-level" data-lv="${l}">Lv ${l}</button>`).join('')}</div>${spiritInfoHtml(s, S.ui.collectionLevel, 'base')}` };
+      return { key: s.id, icon: artIcon('spirit', s.id, g(s.glyph)), name: s.name, sub: wonSub(rar, p.itemWins.spirits[s.id]), mark: winMark(p.itemWins.spirits[s.id]), cls: `rar-${rar}`, detail: () => `<div class="lv-toggle">Level: ${[1, 2, 3].map((l) => `<button class="mini ${l === S.ui.collectionLevel ? 'on' : ''}" data-act="col-level" data-lv="${l}">Lv ${l}</button>`).join('')}</div>${spiritInfoHtml(s, S.ui.collectionLevel, 'base')}` };
     })).concat(RECIPES.map((r): BinderEntry => {
       // Evolutions sit after the legendaries: found, a silhouette with a clue (both halves owned), or unknown.
       const d = SPIRIT_BY_ID[r.into];
@@ -323,10 +360,10 @@ function collectionEntries(tab: CollectionTab, p: Profile): BinderEntry[] {
   }
   if (tab === 'trinkets') {
     return TRINKETS.map((t): BinderEntry => {
-      if (!isUnlocked(p, 'trinket', t.id)) { const u = unlockFor('trinket', t.id)!; return { key: t.id, icon: '⊘', name: 'Locked', sub: 'Trinket', cls: 'locked', detail: () => lockedCard(u, p) }; }
+      if (!isUnlocked(p, 'trinket', t.id)) { const u = unlockFor('trinket', t.id)!; return { key: t.id, icon: artIcon('trinket', t.id, '?'), name: 'Locked', sub: 'Trinket', cls: 'locked', detail: () => lockedCard(u, p) }; }
       if (!p.seen.trinkets.includes(t.id)) return { key: t.id, icon: artIcon('trinket', t.id, '?'), name: '???', sub: 'Trinket', cls: 'mystery', detail: () => mysteryDetail('Trinket') };
       const pw = p.itemWins.pawned?.[t.id];
-      return { key: t.id, icon: artIcon('trinket', t.id, g(t.glyph)), name: t.name, sub: wonSub('Trinket', p.itemWins.trinkets[t.id]) + (pw ? ' · pawned' : ''), cls: pw ? 'pawn-won' : '', detail: () => trinketInfoHtml({ id: t.id, edition: 'base' }, null) };
+      return { key: t.id, icon: artIcon('trinket', t.id, g(t.glyph)), name: t.name, sub: wonSub('Trinket', p.itemWins.trinkets[t.id]) + (pw ? ' · pawned' : ''), mark: winMark(p.itemWins.trinkets[t.id]), cls: pw ? 'pawn-won' : '', detail: () => trinketInfoHtml({ id: t.id, edition: 'base' }, null) };
     });
   }
   if (tab === 'collectors') {
@@ -339,8 +376,8 @@ function collectionEntries(tab: CollectionTab, p: Profile): BinderEntry[] {
   }
   if (tab === 'fortunes') {
     const seals = SEAL_IDS.map((k): BinderEntry => p.seen.seals.includes(k)
-      ? { key: `seal-${k}`, icon: demoTile('mini-tile', k), name: SEALS[k].name, sub: 'Wax Seal', cls: '', detail: () => `<div class="info"><div class="variant-demo">${demoTile('', k)}</div><b>${SEALS[k].name}</b><small class="kind">Wax Seal</small><p>${SEALS[k].desc}</p></div>` }
-      : { key: `seal-${k}`, icon: '?', name: '???', sub: 'Wax Seal', cls: 'mystery', detail: () => mysteryDetail('Wax Seal') });
+      ? { key: `seal-${k}`, icon: demoTile('none', 'base', k), name: SEALS[k].name, sub: 'Wax Seal', cls: '', detail: () => `<div class="info"><b>${SEALS[k].name}</b><small class="kind">Wax Seal</small><p>${SEALS[k].desc}</p></div>` }
+      : { key: `seal-${k}`, icon: demoTile(), name: '???', sub: 'Wax Seal', cls: 'mystery', detail: () => mysteryDetail('Wax Seal') });
     const fortunes = FORTUNES.map((f): BinderEntry => p.seen.fortunes.includes(f.id)
       ? { key: f.id, icon: artIcon('fortune', f.id, g(f.glyph)), name: f.name, sub: 'Fortune', cls: '', detail: () => fortuneInfoHtml(f) }
       : { key: f.id, icon: artIcon('fortune', f.id, '?'), name: '???', sub: 'Fortune', cls: 'mystery', detail: () => mysteryDetail('Fortune') });
@@ -348,17 +385,17 @@ function collectionEntries(tab: CollectionTab, p: Profile): BinderEntry[] {
   }
   if (tab === 'variants') {
     const eds = (['gilt', 'lacquer', 'moonlit', 'eclipse'] as Edition[]).map((e): BinderEntry => p.seen.editions.includes(e)
-      ? { key: `ed-${e}`, icon: demoTile(`mini-tile ed-${e}`), name: EDITIONS[e].name, sub: 'Edition', cls: '', detail: () => `<div class="info"><div class="variant-demo">${demoTile(`ed-${e}`)}</div><b>${EDITIONS[e].name}</b><small class="kind">Edition</small><p>On a tile: ${EDITIONS[e].tileDesc}</p><p>On a trinket: ${EDITIONS[e].trinketDesc}</p></div>` }
-      : { key: `ed-${e}`, icon: '?', name: '???', sub: 'Edition', cls: 'mystery', detail: () => mysteryDetail('Edition') });
+      ? { key: `ed-${e}`, icon: demoTile('none', e), name: EDITIONS[e].name, sub: 'Edition', cls: '', detail: () => `<div class="info"><b>${EDITIONS[e].name}</b><small class="kind">Edition</small><p>On a tile: ${EDITIONS[e].tileDesc}</p><p>On a trinket: ${EDITIONS[e].trinketDesc}</p></div>` }
+      : { key: `ed-${e}`, icon: demoTile(), name: '???', sub: 'Edition', cls: 'mystery', detail: () => mysteryDetail('Edition') });
     const enhs = (['gilded', 'inked', 'ember', 'glass', 'lucky', 'iron', 'rooted'] as const).map((e): BinderEntry => p.seen.enhancements.includes(e)
-      ? { key: `enh-${e}`, icon: demoTile(`mini-tile enh-${e}`), name: ENH_INFO[e].label, sub: 'Enhancement', cls: '', detail: () => `<div class="info"><div class="variant-demo">${demoTile(`enh-${e}`)}</div><b>${ENH_INFO[e].label}</b><small class="kind">Enhancement</small><p>${ENH_INFO[e].desc}</p></div>` }
-      : { key: `enh-${e}`, icon: '?', name: '???', sub: 'Enhancement', cls: 'mystery', detail: () => mysteryDetail('Enhancement') });
+      ? { key: `enh-${e}`, icon: demoTile(e), name: ENH_INFO[e].label, sub: 'Enhancement', cls: '', detail: () => `<div class="info"><b>${ENH_INFO[e].label}</b><small class="kind">Enhancement</small><p>${ENH_INFO[e].desc}</p></div>` }
+      : { key: `enh-${e}`, icon: demoTile(), name: '???', sub: 'Enhancement', cls: 'mystery', detail: () => mysteryDetail('Enhancement') });
     return [...eds, ...enhs];
   }
   // satchels
   return SATCHELS.map((s): BinderEntry => {
     if (!isUnlocked(p, 'satchel', s.id)) return { key: s.id, icon: artIcon('satchel', s.id, '?'), name: '???', sub: 'Satchel', cls: 'mystery', detail: () => mysteryDetail('Satchel', `Unlock: ${unlockFor('satchel', s.id)?.cond ?? 'keep playing'}`) };
-    return { key: s.id, icon: artIcon('satchel', s.id, g(s.glyph)), name: s.name, sub: p.satchelWins[s.id] ? `Won to Debt ${p.satchelWins[s.id]}` : 'Satchel', cls: '',
+    return { key: s.id, icon: artIcon('satchel', s.id, g(s.glyph)), name: s.name, sub: p.satchelWins[s.id] ? `Won to Debt ${p.satchelWins[s.id]}` : 'Satchel', mark: winMark(p.satchelWins[s.id]), cls: '',
       detail: () => `<div class="info">${debtSticker(p, s.id)}<div class="info-head"><span class="info-glyph">${artIcon('satchel', s.id, g(s.glyph))}</span><div><b>${s.name}</b><small>${p.satchelWins[s.id] ? `Won up to Debt ${p.satchelWins[s.id]}` : 'Unlocked · not yet won'}</small></div></div><p>${s.desc}</p></div>` };
   });
 }
@@ -366,54 +403,40 @@ function collectionEntries(tab: CollectionTab, p: Profile): BinderEntry[] {
 export function collectionView(): string {
   const p = S.profile;
   const tab = S.ui.collectionTab;
-  const unlockedCount = UNLOCKS.filter((u) => p.unlocks.includes(unlockKey(u))).length;
-  const achCount = ACHIEVEMENTS.filter((a) => (p.achievements ?? []).includes(a.id)).length;
-  const tabs: [CollectionTab, string][] = [['unlocks', `Unlocks ${unlockedCount}/${UNLOCKS.length}`], ['achievements', `Achievements ${achCount}/${ACHIEVEMENTS.length}`], ['spirits', `Spirit Tiles ${p.seen.spirits.length}/${SPIRITS.length}`], ['trinkets', `Trinkets ${p.seen.trinkets.filter((id) => !TRINKET_BY_ID[id]?.retired).length}/${TRINKETS.length}`], ['collectors', `Collectors ${p.seen.bosses.filter((id) => BOSSES.some((b) => b.id === id)).length}/${BOSSES.length}`], ['fortunes', `Fortunes & Seals ${p.seen.fortunes.filter((id) => FORTUNES.some((f) => f.id === id)).length + p.seen.seals.length}/${FORTUNES.length + SEAL_IDS.length}`], ['variants', `Editions & Enhancements ${p.seen.editions.length + p.seen.enhancements.length}/11`], ['satchels', `Satchels ${SATCHELS.filter((s) => isUnlocked(p, 'satchel', s.id)).length}/${SATCHELS.length}`]];
-  let body = '';
-  if (tab === 'achievements' || tab === 'unlocks') {
-    // Lists: one page of rows at a time.
-    let rows: string[];
-    if (tab === 'achievements') {
-      rows = ACHIEVEMENTS.map((a) => {
-        const got = (p.achievements ?? []).includes(a.id);
-        if (a.secret && !got) return `<li class="unlock-row ach-row secret"><span class="u-glyph">?</span><div><small>${a.group}</small><b>???</b></div><div class="u-cond">Secret achievement. Keep playing and you may stumble on it.</div><span class="u-state"></span></li>`;
-        const pr = !got && a.progress ? a.progress(p) : null;
-        return `<li class="unlock-row ach-row ${got ? 'done' : ''}">
-          <span class="u-glyph">${artIcon('achievement', a.id, g(a.glyph))}</span>
-          <div><small>${a.group}</small><b>${a.name}</b></div>
-          <div class="u-cond">${a.desc}${pr ? `<span class="u-prog"><i style="width:${Math.round((100 * pr[0]) / pr[1])}%"></i></span><small>${pr[0]} / ${pr[1]}</small>` : ''}</div>
-          <span class="u-state">${got ? 'Earned' : ''}</span></li>`;
-      });
-    } else {
-      const done = (u: UnlockDef) => p.unlocks.includes(unlockKey(u));
-      rows = (['satchel', 'spirit', 'trinket', 'kit'] as const).flatMap((k) => UNLOCKS.filter((u) => u.kind === k)).map((u) => `<li class="unlock-row ${done(u) ? 'done' : ''}">
-        <span class="u-glyph">${done(u) ? g(unlockGlyph(u)) : '⊘'}</span>
-        <div><small>${KIND_LABEL[u.kind]}</small><b>${done(u) ? unlockName(u) : '???'}</b></div>
-        <div class="u-cond">${u.cond}${done(u) ? '' : progressHtml(u, p)}</div>
-        <span class="u-state">${done(u) ? 'Unlocked' : 'Locked'}</span></li>`);
-    }
-    const per = binderPageSize(true);
-    const pages = Math.max(1, Math.ceil(rows.length / per));
-    const page = Math.min(S.ui.collectionPage, pages - 1);
-    body = `<p class="sub binder-sub">${tab === 'achievements' ? `Milestones only: they don't unlock anything. ${achCount} of ${ACHIEVEMENTS.length} earned.` : 'Wins and milestones unlock new satchels, Spirit Tiles and trinkets for every future run.'}</p>
-      <ul class="unlock-list binder-list">${rows.slice(page * per, page * per + per).join('')}</ul>${pager(page, pages)}`;
-  } else {
-    const entries = collectionEntries(tab, p);
-    const per = binderPageSize(false);
-    const pages = Math.max(1, Math.ceil(entries.length / per));
-    const page = Math.min(S.ui.collectionPage, pages - 1);
-    const shown = entries.slice(page * per, page * per + per);
-    const pick = shown.find((e) => e.key === S.ui.collectionPick) ?? shown[0];
-    body = `<div class="binder">
-      <div class="binder-grid">${shown.map((e) => `<button class="binder-item ${e.cls} ${e === pick ? 'picked' : ''}" data-act="col-pick" data-id="${e.key}"><span class="bi-icon">${e.icon}</span><b>${e.name}</b><small>${e.sub}</small></button>`).join('')}</div>
-      <aside class="binder-detail">${pick ? pick.detail() : ''}</aside>
-      ${pager(page, pages)}
-    </div>`;
-  }
+  const tabs: [CollectionTab, string, number, number, string][] = [
+    ['unlocks', 'Unlocks', UNLOCKS.filter((u) => p.unlocks.includes(unlockKey(u))).length, UNLOCKS.length, 'unlocked'],
+    ['achievements', 'Achievements', ACHIEVEMENTS.filter((a) => (p.achievements ?? []).includes(a.id)).length, ACHIEVEMENTS.length, 'earned'],
+    ['spirits', 'Spirit Tiles', p.seen.spirits.length, SPIRITS.length, 'found'],
+    ['trinkets', 'Trinkets', p.seen.trinkets.filter((id) => !TRINKET_BY_ID[id]?.retired).length, TRINKETS.length, 'found'],
+    ['collectors', 'Collectors', p.seen.bosses.filter((id) => BOSSES.some((b) => b.id === id)).length, BOSSES.length, 'met'],
+    ['fortunes', 'Fortunes & Seals', p.seen.fortunes.filter((id) => FORTUNES.some((f) => f.id === id)).length + p.seen.seals.length, FORTUNES.length + SEAL_IDS.length, 'found'],
+    ['variants', 'Editions & Enhancements', p.seen.editions.length + p.seen.enhancements.length, 11, 'found'],
+    ['satchels', 'Satchels', SATCHELS.filter((s) => isUnlocked(p, 'satchel', s.id)).length, SATCHELS.length, 'unlocked'],
+  ];
+  const [, title, have, total, word] = tabs.find(([id]) => id === tab)!;
+  const note = tab === 'achievements' ? "Milestones only: they don't unlock anything." : tab === 'unlocks' ? 'Wins and milestones unlock new satchels, Spirit Tiles and trinkets for every future run.' : '';
+
+  const entries = collectionEntries(tab, p);
+  const [rows, cols] = cabinetShape();
+  const per = rows * cols;
+  const pages = Math.max(1, Math.ceil(entries.length / per));
+  const page = Math.min(S.ui.collectionPage, pages - 1);
+  const shown = entries.slice(page * per, page * per + per);
+  const pick = shown.find((e) => e.key === S.ui.collectionPick) ?? shown[0];
+  const item = (e: BinderEntry) => `<button class="binder-item ${e.cls} ${e === pick ? 'picked' : ''}" data-act="col-pick" data-id="${e.key}" aria-pressed="${e === pick}"><span class="bi-icon" aria-hidden="true">${e.icon}</span>${e.mark ?? ''}<span class="bi-name"><b>${e.name}</b> <small>${e.sub}</small></span></button>`;
+  const shelves = Array.from({ length: rows }, (_, r) => `<div class="cab-shelf">${shown.slice(r * cols, (r + 1) * cols).map(item).join('')}</div>`).join('');
+
+  const short = window.innerHeight < 720 || upright();
+  const size = `--item:${artSize(short ? 88 : 128, 64)}px;--hero:${artSize(upright() ? 176 : Math.min(256, window.innerHeight * 0.36), 128)}px;--cols:${cols};--rows:${rows}`;
   return `<div class="screen menu-screen collection-screen">
     ${backBar('Collection')}
-    <nav class="tabs">${tabs.map(([id, label]) => `<button class="tab ${tab === id ? 'on' : ''}" data-act="col-tab" data-id="${id}">${label}</button>`).join('')}</nav>
-    <section class="collection">${body}</section>
+    <nav class="tabs">${tabs.map(([id, name, n, of]) => `<button class="tab ${tab === id ? 'on' : ''}" data-act="col-tab" data-id="${id}">${name} ${n}/${of}</button>`).join('')}</nav>
+    <section class="collection"><div class="binder" style="${size}">
+      <header class="cab-head"><h2>${title}</h2><span>${have} of ${total} ${word}</span>${note ? `<p>${note}</p>` : ''}</header>
+      <div class="binder-grid">${shelves}</div>
+      <aside class="binder-detail">${pick ? `<div class="cab-hero ${pick.cls}" aria-hidden="true">${pick.icon}</div>${pick.detail()}` : ''}</aside>
+      ${pager(page, pages)}
+    </div></section>
   </div>`;
 }
 
@@ -515,6 +538,8 @@ export function recordsView(): string {
       <td>${new Date(h.date).toLocaleDateString()}</td><td>${SATCHEL_BY_ID[h.satchelId]?.name ?? h.satchelId}${h.challenge ? ` <small class="muted">· ${challengeName(h.challenge)}</small>` : ''}</td><td>${h.debt}</td>
       <td>${h.won ? (h.endless ? `Won · endless to N${h.night}` : h.reckoning === 'won' ? 'Won · Moon beaten' : h.reckoning === 'lost' ? 'Won · fell to the Moon' : 'Won') : `Night ${h.night} · ${HOUR_NAMES[h.hour]}`}</td><td>${fmt(h.bestTally)}</td><td><code>${escHtml(h.seed)}</code>${h.code ? ` <button class="mini copy-code" data-act="copy-seed" data-code="${escHtml(h.code)}" title="Copy this run's share code" aria-label="Copy the share code for seed ${escHtml(h.seed)}">Copy</button>` : ''}</td></tr>`),
       '<tr><th>Date</th><th>Satchel</th><th>Debt</th><th>Result</th><th>Best Tally</th><th>Seed</th></tr>', 'No runs yet. The Moon is waiting.');
+  } else if (tab === 'cloths') {
+    body = clothsTab(p.cloths ?? [], S.ui.clothPick, S.ui.recordsPage, S.ui.colorMode);
   } else {
     body = `<div class="stat-tiles">
         <div><label>Runs</label><b>${p.runs}</b></div><div><label>Wins</label><b>${p.wins}</b></div>
@@ -531,7 +556,7 @@ export function recordsView(): string {
            <button class="btn" data-act="reset-profile-no">Cancel</button>`
         : '<button class="btn" data-act="reset-profile">Reset all progress…</button>'}</div>`;
   }
-  const tabs: [RecordsTab, string][] = [['overview', 'Overview'], ['leaderboard', 'Leaderboards'], ['daily', 'Your Daily Moons'], ['runs', 'Recent runs']];
+  const tabs: [RecordsTab, string][] = [['overview', 'Overview'], ['leaderboard', 'Leaderboards'], ['daily', 'Your Daily Moons'], ['runs', 'Recent runs'], ['cloths', 'Cloths']];
   return `<div class="screen menu-screen records-screen">
     ${backBar('Records')}
     <nav class="tabs">${tabs.map(([id, label]) => `<button class="tab ${tab === id ? 'on' : ''}" data-act="rec-tab" data-id="${id}">${label}</button>`).join('')}</nav>

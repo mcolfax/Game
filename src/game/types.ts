@@ -332,6 +332,8 @@ export interface RunMods {
 
 export interface RunState {
   version: number;
+  /** The bands of the run's cloth, one per settled round. Absent on older saves. */
+  cloth?: Band[];
   seedText: string;
   /** Wilbur's running gags: the Night each last spoke this run (see ui/merchant-gags.ts). Absent on older saves. */
   wilburGags?: Record<string, number>;
@@ -468,8 +470,19 @@ export interface WagerPost {
 /** How a Toss was answered: the coin's face, or 'pass' for "Not tonight". */
 export type TossCall = 'heads' | 'tails' | 'pass';
 
+/** One settled round, as a band in the run's cloth (ui/cloth.ts): a keepsake with no effect on play. */
+export interface Band {
+  n: number; h: number;
+  /** The best pattern the round scored, and the suit most of its scoring tiles were. Absent if nothing scored. */
+  p?: PatternId; s?: RealSuit;
+  /** The Collector, on a Collector's round (or the Moon's, in the Reckoning). */
+  c?: string;
+}
+
 /** One hour of the run as it was played, for the end-of-run chart. */
-export interface HourLog { night: number; hour: number; target: number; score: number; tallies: number[]; bossId?: string; paid: boolean; skipped?: boolean }
+export interface HourLog { night: number; hour: number; target: number; score: number; tallies: number[]; bossId?: string; paid: boolean; skipped?: boolean;
+  /** Best pattern scored so far this hour, and scoring tiles by suit (REAL_SUITS order), for its cloth band. */
+  weave?: { p?: PatternId; s: number[] } }
 
 /** The run's highest Tally, snapshotted so the end screen can show where the score came from. */
 export interface BestTally {

@@ -1,6 +1,5 @@
 import type { Suit } from '../game/types';
 import { artUrl } from './art';
-import { S } from './store';
 import { createBagStore } from './shuffle-bags';
 
 /** The Moon's moods (src/assets/art/moon/<mood>.webp); views pick one with moonMood(). */
@@ -123,10 +122,10 @@ export function scaleHtml(f: number, paid: boolean, broken = false): string {
     <span class="ps-up"><img class="ps-post hi" src="${u('post')}" alt="" draggable="false"><span class="ps-arm">${half('l')}${half('r')}</span></span></span>`;
 }
 
-/** Move the scale on screen to f (0..1 of the debt repaid) without redrawing the panel: the beam eases to its new angle and loose
- *  coins land in the left pan to match (`land`: wait for the gold flying in from a scoring beat first). With `paid` it plays the swing
+/** Move the scale on screen to f (0..1 of the debt repaid) without redrawing the panel: the beam steps to its new angle and loose
+ *  coins land in the left pan to match. With `paid` it plays the swing
  *  past level. Used while a Tally plays. */
-export function scaleSet(f: number, paid = false, land = false): void {
+export function scaleSet(f: number, paid = false): void {
   const el = document.querySelector<HTMLElement>('.pscale');
   if (!el) return;
   const t = Math.max(0, Math.min(1, f));
@@ -149,8 +148,7 @@ export function scaleSet(f: number, paid = false, land = false): void {
   const have = pile.children.length, want = pileCount(t, paid);
   if (want < have) { for (let i = have; i > want; i--) pile.lastElementChild?.remove(); }
   else if (want > have) {
-    const wait = land && document.documentElement.dataset.motion === 'full' ? 480 / (S.ui.speed || 1) : 0;
-    pile.insertAdjacentHTML('beforeend', Array.from({ length: want - have }, (_, k) => pileCoin(have + k, Math.round(wait + k * 45))).join(''));
+    pile.insertAdjacentHTML('beforeend', Array.from({ length: want - have }, (_, k) => pileCoin(have + k, k * 45)).join(''));
   }
   pan.setAttribute('data-n', String(want));
 }

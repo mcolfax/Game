@@ -1,0 +1,112 @@
+/* The Collection is a cabinet (collectionView in ui/views-menu.ts): wooden shelves with each found thing standing on
+   them, lit from above, and the picked one shown large beside them. Five sizes of type (round.css). The art sizes,
+   --item and --hero, come from the view: they are whole multiples of the pixel art. */
+.screen.collection-screen { display: flex; flex-direction: column; gap: 10px; max-width: 1248px; }
+.collection-screen .menu-bar h1 { font-size: var(--t36); }
+.collection-screen .menu-bar .btn { font-size: var(--t15); }
+/* Categories stay on one row, shrinking to fit rather than wrapping. */
+.collection-screen .tabs { flex-wrap: nowrap; gap: 4px; }
+.collection-screen .tab { flex: 0 1 auto; min-width: 0; white-space: nowrap; padding-left: 8px; padding-right: 8px; font-size: var(--t13); }
+html.stage-small .screen.collection-screen { gap: 6px; }
+html.stage-small .collection-screen .menu-bar h1 { font-size: var(--t24); }
+html.stage-small .collection-screen .tab { padding: 4px 3px; }
+
+html.staged .collection-screen { overflow: hidden; }
+html.staged .collection-screen .collection { flex: 1; min-height: 0; display: flex; flex-direction: column; }
+html.staged .collection-screen .binder { flex: 1; min-height: 0; }
+
+.binder {
+  display: grid; grid-template-columns: minmax(0, 1fr) auto minmax(280px, 390px); grid-template-rows: auto minmax(0, 1fr);
+  grid-template-areas: "head pager detail" "shelves shelves detail"; gap: 12px 24px; padding-left: 12px;
+}
+html.stage-small .binder { grid-template-columns: minmax(0, 1fr) auto minmax(280px, 340px); gap: 8px 18px; }
+
+.cab-head { grid-area: head; display: flex; align-items: baseline; flex-wrap: wrap; column-gap: 14px; min-width: 0; }
+.cab-head h2 { margin: 0; color: var(--gold2); font-size: var(--t36); line-height: 1.1; }
+.cab-head span { color: var(--ink); font-family: var(--mono); font-size: var(--t18); }
+.cab-head p { flex-basis: 100%; margin: 2px 0 0; color: #b4adcf; font-size: var(--t13); }
+html.stage-small .cab-head h2 { font-size: var(--t24); }
+html.stage-small .cab-head span { font-size: var(--t15); }
+.binder > .binder-pager { grid-area: pager; grid-column: auto; align-self: center; font-size: var(--t13); color: #b4adcf; }
+.binder > .binder-pager .btn { font-size: var(--t13); }
+
+/* The shelves: a dark back in a wooden frame, and a plank under each row. */
+.binder-grid { grid-area: shelves; display: grid; grid-template-rows: repeat(var(--rows), minmax(calc(var(--item) + 26px), 1fr)); gap: 12px; min-height: 0; padding-bottom: 6px; }
+.cab-shelf {
+  position: relative; display: grid; grid-template-columns: repeat(var(--cols), minmax(0, 1fr)); grid-template-rows: minmax(0, 1fr); column-gap: 0;
+  padding: 0 4px 12px; background: #1a1030; box-shadow: 0 0 0 4px #5a2f22;
+}
+.cab-shelf::after { content: ''; position: absolute; left: -7px; right: -7px; bottom: 0; height: 12px; background: #9a5b36; box-shadow: inset 0 3px 0 #c98050, 0 4px 0 #3a1d18; }
+
+.binder-item {
+  position: relative; z-index: 1; display: flex; align-items: flex-end; justify-content: center; min-width: 0; min-height: 0; padding: 0;
+  background: none; border: 0; border-radius: 4px; color: var(--ink); font: inherit; cursor: pointer;
+}
+/* Lamplight falls on what has been found. */
+.binder-item:not(.mystery, .locked, .unmet)::before, .binder-item.picked::before, .binder-item:hover::before {
+  content: ''; position: absolute; inset: 6px 4px 0; z-index: -1; clip-path: polygon(28% 0, 72% 0, 100% 100%, 0 100%);
+  background: linear-gradient(#ffd98a38, #ffd98a12 70%, #ffd98a05);
+}
+.binder-item.picked::before, .binder-item:hover::before { background: linear-gradient(#ffd98a6b, #ffd98a2b 70%, #ffd98a14); }
+/* The picked one has a brass plate on the plank under it. */
+.binder-item.picked::after { content: ''; position: absolute; left: 18%; right: 18%; bottom: -10px; height: 7px; background: var(--gold2); box-shadow: 0 0 0 2px #06040e; }
+.binder-item.pawn-won { outline: 2px dashed var(--stk-pawned); outline-offset: -3px; }
+.binder-item:focus-visible, .binder-item.pad-focus { outline: 3px solid var(--gold2); outline-offset: 1px; }
+.bi-icon { display: grid; place-items: end center; width: var(--item); height: var(--item); line-height: 1; }
+.bi-mark { position: absolute; top: 2px; right: 2px; font: 700 var(--t13)/1.2 var(--mono); font-style: normal; color: var(--gold2); background: #06040ecc; padding: 0 4px; border-radius: 4px; }
+.bi-name { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+
+/* The art, on its shelf and large in the details. */
+.bi-icon, .cab-hero { font-size: calc(var(--item) * .7); color: var(--gold2); }
+.bi-icon :is(.art-icon, .collector-art) { width: var(--item); height: var(--item); image-rendering: pixelated; vertical-align: top; filter: none; }
+.bi-icon .tile { --ts: calc(var(--item) * .72); }
+.cab-hero { display: grid; place-items: center; align-self: center; width: var(--hero); height: var(--hero); flex: none; font-size: calc(var(--hero) * .6); line-height: 1;
+  background: radial-gradient(closest-side, #ffd98a3d 0 45%, #ffd98a1f 45% 75%, #ffd98a0f 75% 98%, #0000 98%); }
+.cab-hero :is(.art-icon, .collector-art) { width: var(--hero); height: var(--hero); image-rendering: pixelated; vertical-align: top; filter: none; }
+.cab-hero .tile { --ts: calc(var(--hero) * .6); }
+
+/* Not found yet: an indigo shape you can almost make out. (No red: that is for danger and debt.) */
+:is(.binder-item, .cab-hero):is(.mystery, .locked, .unmet) :is(img, .tile) { filter: brightness(0) invert(.25) sepia(1) hue-rotate(205deg) saturate(2.2); }
+:is(.binder-item, .cab-hero):is(.mystery, .locked, .unmet), :is(.binder-item, .cab-hero):is(.mystery, .locked, .unmet) .bi-icon { color: #6a62a8; }
+.cab-hero:is(.mystery, .locked, .unmet) { background: radial-gradient(closest-side, #8d86d626 0 60%, #8d86d612 60% 98%, #0000 98%); }
+
+/* The picked thing: large, then its name, kind and rule. */
+.binder-detail {
+  grid-area: detail; position: relative; display: flex; flex-direction: column; gap: 6px; min-height: 0; overflow-y: auto; scrollbar-width: thin; margin: 3px 3px 9px;
+  padding: 18px 20px; text-align: center; background: var(--panel); box-shadow: 0 0 0 3px #5a4fa8, 0 8px 0 3px #06040e;
+}
+.binder-detail > * { flex-shrink: 0; }
+.binder-detail .info { font-size: var(--t18); line-height: 1.35; }
+.binder-detail .info-glyph { display: none; }
+.binder-detail .info-head { justify-content: center; }
+.binder-detail .info b:first-of-type { display: block; color: var(--gold2); font-size: var(--t36); line-height: 1.15; letter-spacing: 0; }
+.binder-detail .info p b { display: inline; font-size: inherit; }
+.binder-detail :is(.info-head small, .kind) { display: block; margin-top: 4px; color: #b4adcf; font-family: var(--mono); font-size: var(--t13); text-transform: uppercase; letter-spacing: 0.08em; }
+.binder-detail .locked-card small { font-family: var(--display); font-size: var(--t18); text-transform: none; letter-spacing: 0; color: var(--ink); }
+.binder-detail .info :is(.face, .next-lv, .flavor, .ed-line), .binder-detail .evo-recipe { font-size: var(--t15); }
+.binder-detail .info :is(.tag, .ed-tag, .sticker), .binder-detail .mini, .binder-detail .u-num { font-size: var(--t13); }
+.binder-detail .info .muted { padding: 0; font-size: var(--t15); }
+.binder-detail .tags { justify-content: center; }
+.binder-detail .u-prog { margin: 12px 0 2px; }
+.binder-detail .goal-state { color: #b4adcf; font-family: var(--mono); font-size: var(--t13); text-transform: uppercase; }
+.binder-detail .lv-toggle { justify-content: center; margin-bottom: 8px; font-size: var(--t13); }
+.binder-detail .mini.on { background: var(--gold2) !important; color: #2a1b05; }
+html.stage-small .binder-detail { padding: 12px 14px; }
+html.stage-small .binder-detail .info b:first-of-type { font-size: var(--t24); }
+html.stage-small .binder-detail .info, html.stage-small .binder-detail .locked-card small { font-size: var(--t15); }
+
+/* Upright: the details sit above the shelves and stay in view while they scroll. */
+html:not(.staged) .collection-screen { --t13: 13px; --t15: 15px; --t18: 18px; --t24: 24px; --t36: 36px; }
+@media (max-width: 760px) {
+  html:not(.staged) .collection-screen .tabs { flex-wrap: wrap; }
+  /* (A flex column, not the grid: a sticky grid item can't leave its own row.) */
+  html:not(.staged) .binder { display: flex; flex-direction: column; padding: 0 7px; }
+  html:not(.staged) .binder > .binder-detail { order: 1; }
+  html:not(.staged) .binder > .binder-grid { order: 2; }
+  html:not(.staged) .binder > .binder-pager { order: 3; align-self: center; }
+  html:not(.staged) .binder-item { scroll-margin-top: calc(50dvh + 16px); }
+  html:not(.staged) .binder-detail { position: sticky; top: 6px; z-index: 5; display: block; max-height: 50dvh; padding: 12px; }
+  html:not(.staged) .binder-detail .cab-hero { margin: 0 auto; }
+  html:not(.staged) .binder-detail .info b:first-of-type { font-size: var(--t24); }
+  html:not(.staged) .binder-detail .info, html:not(.staged) .binder-detail .locked-card small { font-size: var(--t15); }
+}

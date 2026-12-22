@@ -1,0 +1,186 @@
+/* The round's screen: the left panel, the count at the Loom and the weight of each hit. Loaded right after style.css.
+
+   ---------- the left panel ----------
+   Five sizes of type and no others: 13, 15, 18, 24 and 36 px on the 1440x900 stage (where 1rem is 16.96px; the compact
+   stage scales them with its own rem). Long numbers step down through the same five (fit-numbers.ts). */
+:root { --t13: 0.767rem; --t15: 0.885rem; --t18: 1.062rem; --t24: 1.416rem; --t36: 2.123rem; }
+
+/* The lanterns (lanterns.ts): the lit one sways in hard steps. */
+.lanterns { display: block; flex: none; width: 60px; height: 24px; overflow: visible; }
+@media (prefers-reduced-motion: no-preference) {
+  html[data-motion="full"] .lanterns .ln.on { animation: lantern-sway 3.2s steps(8) infinite alternate; }
+}
+@keyframes lantern-sway { from { transform: rotate(-3deg); } to { transform: rotate(3deg); } }
+
+/* Chips x Mult: two tinted plates with a bare operator between them. The row itself has no frame, so the × cannot read as a button. */
+.panel.left .cm { gap: 5px; background: none !important; box-shadow: none !important; }
+.panel.left .cm .chips { color: var(--chips); background: #10332a !important; box-shadow: 0 0 0 3px #06040e, inset 0 -4px 0 var(--chips) !important; }
+.panel.left .cm .mult { color: var(--mult); background: #2c1a40 !important; box-shadow: 0 0 0 3px #06040e, inset 0 -4px 0 var(--mult) !important; }
+.panel.left .cm .x { width: 14px; text-align: center; font-size: var(--t18); line-height: 1; color: #9b94b9; }
+/* Score previews off (the default): nothing is written under the plates. */
+.cm-wrap.bare .cm-total { display: none; }
+.ledger-gain { display: none; }
+
+@media (max-width: 640px) {
+  .panel.left .cm-wrap.bare { grid-template-columns: 1fr; }
+}
+
+@media (min-width: 641px) {
+  .panel.left { justify-content: space-between; }
+  .panel.left > * { flex: none; }
+
+  /* Round card: heading, icon, name, rule. */
+  .panel.left .hour-card { position: relative; font-size: var(--t15); }
+  .panel.left .hc-top { position: static; }
+  .panel.left .hc-top > span:last-child { position: absolute; right: 6px; top: 4px; }
+  .panel.left .lanterns { width: 100px; height: 40px; }
+  .panel.left .night { font-size: var(--t13); font-weight: 700; letter-spacing: 0; }
+  .panel.left .hour-name { font-size: var(--t24); }
+  .panel.left .boss-next { font-size: var(--t15); gap: 8px; }
+  .panel.left .boss { display: grid; grid-template-columns: auto minmax(0, 1fr); column-gap: 9px; row-gap: 2px; align-items: center; font-size: var(--t15); }
+  .panel.left .boss > div { display: contents; }
+  .panel.left .boss .bg { grid-row: 1; grid-column: 1; font-size: var(--t24); }
+  .panel.left .boss .bg :is(img, .collector-art) { width: 36px; height: 36px; }
+  .panel.left .boss :is(small, b) { grid-column: 2; }
+  .panel.left .boss small { grid-row: 1; font-size: var(--t13); }
+  .panel.left .boss b { align-self: center; text-align: left; font-size: var(--t18); }
+  .panel.left .boss small + b { grid-row: 2; }
+  .panel.left .boss :is(p, .boss-now) { grid-column: 1 / -1; margin: 0; font-size: var(--t15); line-height: 1.27; }
+  .panel.left .boss p { color: #cfc6dd; }
+  .panel.left .boss .boss-now { color: var(--gold2); }
+  .panel.left .skip-btn { flex-flow: row wrap; column-gap: 6px; margin-top: 0; font-size: var(--t15); }
+  .panel.left .wg-slip { margin-top: 0; }
+  .panel.left .wg-paper { font-size: var(--t13); letter-spacing: 0; }
+
+  /* The debt: the scale beside its figures. */
+  .panel.left .ledger {
+    display: flex; align-items: center; gap: 10px; max-width: none; height: 91px; margin: 0; padding: 4px 14px 4px 8px; box-sizing: border-box;
+    background: #120f24; box-shadow: 0 0 0 2px #3b3466; text-align: right;
+  }
+  .panel.left .ledger-scale { overflow: visible; }
+  .panel.left .pscale { --u: 0.86px; }
+  .panel.left .ledger-moon svg { width: 76px; height: 76px; }
+  .panel.left .ledger-nums { flex: 1; }
+  .panel.left .ledger-nums label { display: block; color: #f0c24a; font-size: var(--t13); line-height: 1.1; }
+  .panel.left .ledger-line { display: flex; flex-flow: column nowrap; align-items: stretch; gap: 0; }
+  .panel.left .ledger-line > :not(.ledger-gain) { display: block; }
+  .panel.left .ledger-line > * { font-family: var(--mono); line-height: 1.12; white-space: nowrap; }
+  .panel.left .ledger .score { font-size: var(--t36); font-weight: 700; }
+  .panel.left .ledger .owed { font-size: var(--t18); color: #ff8a70; }
+  .panel.left .ledger .owed :is(.of, .target) { font-size: inherit; color: inherit; }
+  .panel.left .ledger .target.wg-line { color: #f0c24a; }
+  /* PAID lands on the panel's own edge of the box, over the scale's post and clear of the figures. */
+  .panel.left .ledger .paid-stamp { left: 14px; top: 50%; translate: 0 -50%; font-size: var(--t18); padding: 0 7px; border-width: 2px; z-index: 3; transform: rotate(-8deg); animation: stamp-c 0.35s steps(4) both; }
+
+  /* Chips x Mult */
+  .panel.left .cm :is(.chips, .mult) { height: 44px; box-sizing: border-box; padding: 0 6px; font-size: var(--t24); line-height: 42px; white-space: nowrap; }
+  .panel.left .cm-total { min-height: 2.6em; font-size: var(--t18); line-height: 1.15; }
+  .panel.left .cm-total small { font-size: var(--t13); }
+
+  /* Tallies, Burns, Purse and Tithe: two by two. */
+  .panel.left .counters.ledger-rows { display: grid; grid-template-columns: 1fr 1fr; gap: 2px 18px; padding: 5px 12px; }
+  .panel.left .counters.ledger-rows > .money-row { display: contents; }
+  .panel.left .counters.ledger-rows > div:not(.money-row), .panel.left .money-row > div {
+    display: flex; flex-direction: row; align-items: center; gap: 6px; min-width: 0; margin: 0; padding: 0; border: 0; text-align: left;
+  }
+  .panel.left .counters label { font-size: var(--t15); color: var(--ink); }
+  .panel.left .counters.ledger-rows b, .panel.left .counters.ledger-rows .money-row b { margin-left: auto; font-size: var(--t24); line-height: 1.35; }
+  .panel.left .pips { min-height: 0; flex-wrap: nowrap; }
+  .panel.left .pips em { font-size: var(--t13); }
+  .panel.left .pip-row { gap: 3px; flex-wrap: nowrap; }
+  .panel.left .pip { --pu: 2px; }
+  .panel.left .pip-row.many { gap: 2px; }
+  .panel.left .pip-row.many .pip { --pu: 1px; }
+
+  /* Fortunes: the tray takes what height is left, up to a 64px picture with its name; short of that the picture shrinks
+     and the name goes (a hover still tells it). */
+  .panel.left .fortune-tray { flex: 0 1 98px; min-height: 40px; padding: 4px !important; box-sizing: border-box; container: tray / size; background: none !important; box-shadow: none !important; }
+  .panel.left .ft-head { display: none; }
+  .panel.left .ft-slots { flex: 1; min-height: 0; display: flex; flex-wrap: nowrap; gap: 10px; }
+  .panel.left .fortune { flex: 1 1 0; width: auto; min-width: 0; max-width: none; min-height: 0; height: 100%; gap: 0; padding: 2px; box-sizing: border-box; }
+  .panel.left .fortune .fg.fg-art { flex: 0 1 64px; min-height: 0; width: 64px; max-width: 100%; }
+  .panel.left .fortune .fg.fg-art .art-img { width: 100%; height: 100%; min-height: 0; object-fit: contain; }
+  .panel.left .fortune .fn { flex: none; font-size: var(--t13); line-height: 1.2; white-space: nowrap; }
+  .panel.left .ft-slots:has(.fortune:nth-child(3)) .fn { display: none; }
+  @container tray (max-height: 72px) { .panel.left .fortune .fn { display: none; } }
+}
+
+/* The compact stage: the same panel with less of everything. What the Loom would score is written with the debt's
+   figures there ("+6,785", over the score, green once it pays the round), since there is no room under the plates. With
+   previews on it keeps its line even while empty, so placing tiles never moves the numbers under it. */
+html.stage-small .panel.left .ledger-nums label { display: none; }
+html.stage-small .panel.left .hour-card { padding: 6px 10px; }
+html.stage-small .panel.left .lanterns { width: 75px; height: 30px; }
+html.stage-small .panel.left .hour-name { line-height: 1.05; }
+html.stage-small .panel.left .boss small { display: none; }
+html.stage-small .panel.left .boss small + b { grid-row: 1; }
+html.stage-small .panel.left .boss .bg :is(img, .collector-art) { width: 28px; height: 28px; }
+html.stage-small .panel.left .boss :is(p, .boss-now), html.stage-small .panel.left .skip-btn, html.stage-small .panel.left .counters label { font-size: var(--t13); }
+html.stage-small .panel.left .skip-btn { padding: 4px 6px; }
+html.stage-small .panel.left .cm-total { display: none; }
+html.stage-small .panel.left .ledger .score { font-size: var(--t24); }
+html.stage-small .panel.left .ledger .owed { font-size: var(--t15); }
+html.stage-small .panel.left .counters.ledger-rows { gap: 0 12px; padding: 4px 8px; }
+html.stage-small .panel.left .counters.ledger-rows b, html.stage-small .panel.left .counters.ledger-rows .money-row b { font-size: var(--t18); }
+html.stage-small:not(.roomy) .panel.left .pip { --pu: 1px; }
+html.stage-small .panel.left .ledger.previews .ledger-gain { display: block; order: -1; min-height: 1.12em; font-size: var(--t15); font-weight: 700; color: var(--gold2); }
+html.stage-small .panel.left .ledger .ledger-gain:empty { visibility: hidden; }
+html.stage-small .panel.left .ledger .ledger-gain.pays { color: #7be0b0; }
+html.stage-small .panel.left .ledger .ledger-gain.nil { color: var(--muted); }
+html.stage-small .panel.left .ledger .ledger-gain.show { animation: gain-in 0.35s steps(4); }
+@keyframes gain-in { 0% { transform: translateY(0.3em); opacity: 0; } 100% { transform: none; opacity: 1; } }
+@media (min-width: 641px) and (max-height: 660px) {
+  html.stage-small .panel.left .ledger { height: 70px; }
+  html.stage-small .panel.left .pscale { --u: 0.66px; }
+  html.stage-small .panel.left .cm :is(.chips, .mult) { height: 36px; line-height: 34px; font-size: var(--t18); }
+}
+@media (forced-colors: active), (prefers-contrast: more) { .panel.left .ledger .score { color: #fff; } }
+@keyframes stamp-c { from { transform: rotate(-8deg) scale(2.2); opacity: 0; } to { transform: rotate(-8deg) scale(1); opacity: 1; } }
+
+/* ---------- the count at the Loom (count-fx.ts) ----------
+   Everything the Tally is not using dims; the left panel, the Loom and the top bar's buttons stay lit. A tile in the hand
+   lights up again when it scores from there. */
+.screen.play :is(.rack, .sp-rack, .panel.right, .handbar > .btn, .hand-hint, .tile.in-hand) { transition: opacity 0.2s steps(4); }
+html.tallying .screen.play :is(.rack, .sp-rack, .panel.right, .handbar > .btn, .hand-hint, .tile.in-hand:not(.ping)) { opacity: 0.25 !important; }
+html.tallying .screen.play .handbar {
+  background: #1f1a3940 !important;
+  box-shadow: 0 -2px 0 #5a50a040, 0 2px 0 #5a50a040, -2px 0 0 #5a50a040, 2px 0 0 #5a50a040 !important;
+}
+.count { position: absolute; inset: 0; z-index: 25; pointer-events: none; --base: calc(var(--ph) * 0.57); }
+.count > * { position: absolute; }
+.count [hidden] { display: none; }
+.ct-plate {
+  --pw: calc(var(--w) * 0.467); top: var(--py); width: var(--pw); height: var(--ph); display: grid; place-items: center; white-space: nowrap;
+  font-family: var(--mono); font-weight: 700; font-size: min(var(--base), calc((var(--pw) - 16px) / (var(--len, 1) * 0.61)));
+}
+.ct-plate.c { left: var(--x); color: var(--chips); background: #10332a; box-shadow: inset 0 -4px 0 var(--chips), 0 0 0 3px #06040e; }
+.ct-plate.m { left: calc(var(--x) + var(--w) - var(--pw)); z-index: 1; color: var(--mult); background: #2c1a40; box-shadow: inset 0 -4px 0 var(--mult), 0 0 0 3px #06040e; }
+.ct-x { left: var(--x); width: var(--w); top: var(--py); height: var(--ph); display: grid; place-items: center; font-family: var(--mono); font-size: var(--t24); color: var(--ink); text-shadow: 0 2px 0 #06040e; }
+.count.done :is(.ct-plate, .ct-x), .count.bare :is(.ct-plate, .ct-x) { visibility: hidden; }
+.ct-name {
+  left: var(--x); width: var(--w); bottom: calc(100% - var(--y) + 14px); text-align: center; white-space: nowrap;
+  font-size: 2rem; font-weight: 800; line-height: 1.1; color: var(--gold2); text-shadow: 0 2px 0 #06040e;
+}
+.ct-trinket { left: var(--tx); width: var(--tw); top: calc(var(--y) + 66px); text-align: center; }
+.ct-trinket .art-img { display: block; width: 100%; height: var(--tw); object-fit: contain; image-rendering: pixelated; }
+.ct-trinket .tg { display: grid; place-items: center; height: var(--tw); font-size: 4rem; }
+.ct-trinket :is(b, em) { display: block; font-style: normal; line-height: 1.15; text-shadow: 0 1px 0 #06040e, 0 0 4px #06040e; }
+.ct-trinket b { font-size: var(--t18); }
+.ct-trinket em { font-family: var(--mono); font-weight: 700; font-size: var(--t18); color: var(--mult); }
+.ct-trinket em.is-chips { color: var(--chips); }
+.ct-trinket em:is(.is-gold, .is-info) { color: var(--gold2); }
+.ct-total {
+  left: var(--x); width: var(--w); top: calc(var(--y) + var(--h) / 2); translate: 0 -50%; text-align: center; white-space: nowrap; line-height: 1.3;
+  font-family: var(--mono); font-weight: 700; font-size: min(calc(var(--h) * 0.24), calc((var(--w) - 24px) / (var(--len, 1) * 0.61)));
+  color: var(--gold2); background: #06040e; box-shadow: 0 0 0 5px var(--gold);
+}
+html.stage-small .ct-name { font-size: 1.5rem; bottom: calc(100% - var(--y) + 6px); }
+@media (max-width: 640px) {
+  .ct-name { font-size: 1.5rem; bottom: calc(100% - var(--y) + 4px); background: #120f24ee; box-shadow: 0 0 0 2px var(--line); padding: 4px 0; }
+  .ct-trinket { left: var(--x); width: var(--w); top: auto; bottom: calc(100% - var(--y) + 4px); display: flex; align-items: center; justify-content: center; gap: 10px; padding: 2px 8px; box-sizing: border-box; background: #120f24ee; box-shadow: 0 0 0 2px var(--line); text-align: left; }
+  .ct-trinket :is(.art-img, .tg) { width: 52px; height: 52px; }
+}
+
+/* The debt is paid (impact.ts): the one hit that takes the whole screen. One gold frame, once: nothing strobes. */
+.paid-frame { position: fixed; inset: 0; z-index: 76; pointer-events: none; animation: paid-frame 0.7s steps(6) both; }
+@keyframes paid-frame { from { box-shadow: inset 0 0 0 min(46px, 5.1vmin) #e8b04a; } to { box-shadow: inset 0 0 0 0 #e8b04a; } }
