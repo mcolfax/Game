@@ -669,7 +669,7 @@
       "date": "2026-12-22",
       "area": "game",
       "kind": "page",
-      "about": "A look-and-feel review of v0.22.6: twelve proposals (title screen, New Run, Wilbur's stall, endings, the Moon and Collectors on the round screen, the count at the Loom, impact steps, a woven cloth per run, left panel, type sizes, Collection), each a live mock-up against today's screen, with Yes, Maybe or Skip votes and a list of eight small fixes.",
+      "about": "A look-and-feel review of v0.22.6, now in its second round: eight proposals redrawn from the developer's notes (title screen, New Run, Wilbur's stall, Collector entrances, the count at the Loom, impact steps, left panel, a woven cloth per run), each a live mock-up against today's screen with a vote and a notes box, plus what round one settled and the eight small fixes built from it.",
       "repo": "docs/design/polish-proposals/index.html"
     }
   ]

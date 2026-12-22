@@ -1,94 +1,79 @@
-# Builds index.html for the polish proposals board: python3 build.py
-import json
+# Builds index.html for the polish proposals board: python3 build.py (from this folder, after npm ci)
+# Round one is in git history (commit c880cc0) and its answers are in the page's database, without the r2- prefix.
+import base64,json,os,re,subprocess
+# id, title, size, today's picture, what the developer said, intro, changes, tip, files, notes prompt
 P=[
-('g','Give it a place','The Steam page promises a lantern-lit market town under an enormous Moon. In the game, five menu screens and both endings sit on one flat colour (#0e0c1d).'),
+('g','Places','The title screen, New Run and the market, redrawn from your notes.'),
 ('title','The title screen is the market at night','Medium','menu',
- 'Your store art already draws this scene in code. The menu has the same logo on an empty page, with the Moon at 112 px and eight rows of equal weight. A new player with no runs reads the Endless Week row as loudly as New Run.',
- ['The Moon at full size, over rooftops, lanterns and lit windows. The scene is a port of <code>art/steam/make_steam.py</code>, so it needs no new art.','One lantern lights for each Night you have reached, so the menu shows your progress.','The Moon changes face as you point at menu rows, using the eleven faces you already have.','New Run (or Continue) is the one big button. Your Dawn Thread stays as the marker.'],
- 'Point at the menu rows and watch the Moon.','views-menu.ts, loom-gl.ts'),
+ ['The Moon looks too blurry','No face change on hover','We lose the quips'],
+ 'The blur was my mistake. Her art is 90 pixels wide, and I had stretched it to one and a half times that. She now sits on whole pixels.',
+ ['<b>Large</b> is 540 px, with the drawing’s detail doubled in code. If you like that size, I’d have her redrawn properly for it.','<b>Medium</b> is 360 px and is exactly today’s drawing.','Her face never changes. The quips are back, one per row, in the same words as now.','New Run is the one big button. All eight rows are here, including the locked one.'],
+ 'Point at the rows to hear her.','views-menu.ts, moon-talk.ts','Which Moon size? Anything else to change?'),
 ('setup','New Run is a stall of satchels','Medium','setup',
- 'Choosing how to owe the Moon should feel like picking up a bag. Today the thirteen satchels are thumbnails in a grid. On a new profile twelve are identical “???” boxes, over a half-empty screen.',
- ['Satchels hang from a rail. The one you pick comes down large, and its art can finally be seen.','Locked ones keep their silhouette and say what opens them, so there is something to want.','Training, Collection and Records share the same sky, with the camera at a different height. Going between them pans instead of cutting.'],
- 'Pick any satchel, locked ones too.','views-menu.ts'),
+ ['The bar and strings look bland. Come up with something better'],
+ 'Three replacements, all showing the real thirteen satchels. I’d build the niches: the satchels are biggest there, nothing dangles, and an empty lit niche shows which one you’ve taken.',
+ ['<b>Lit niches:</b> a peddler’s cabinet. Open satchels glow, locked ones wait in the dark, and your pick stands on the counter.','<b>Under the eaves:</b> a tiled roof, indigo shop curtains and braided cords on iron hooks. This is the closest to round one.','<b>On the counter:</b> two steps of goods under a striped awning, matching Wilbur’s stall.'],
+ 'Switch stalls, then pick a satchel.','views-menu.ts','Niches, eaves or counter?'),
 ('stall','Wilbur gets his stall back','Medium','shop',
- 'Layout G stays as you picked it. The trouble is the big centre panel: two cards float in an empty box, and Wilbur, the best portrait in the game, is a 52 px stamp beside the title.',
- ['Inside the same panel: an awning, a counter, hanging lanterns and Wilbur behind his goods. The rail on each side does not move.','He still talks only when poked. He looks pleased when you pick something up.','Goods stand on the counter with their price tags, lit from above, so dark items like the Skipping Stone stop vanishing into a black window.'],
- 'Click a ware, or poke Wilbur.','views-game.ts shopView, style.css'),
-('end','Endings that fill the screen','Medium','win',
- 'Winning a run and losing one share a layout: the same box in the middle of the same dark page. The writing is wonderful and the staging is not. On the win screen all six unlock names are also cut off.',
- ['<b>Paid:</b> dawn breaks, the lanterns go out, and the Moon shrinks and sheds a tear.','<b>Unpaid:</b> the Moon swells until it fills the sky and the windows go dark.','The statement of account sits to one side as a slip of paper, matching your receipts.'],
- 'Switch between the two endings.','views-game.ts endView, scene-fx.ts'),
-('g','Give it a cast','Collectors, the Moon and Wilbur are drawn at 256 px and up. During play a Collector is shown at 30 px, and the Moon isn’t on the round screen until the Reckoning.'),
-('moon','The Moon watches you play','Medium','dusk',
- 'The game is about owing the Moon, and until the final Reckoning it only appears between rounds. The right-hand panel is also 44 to 50% empty on every screen size I measured.',
- ['End the right panel where its content ends, and hang the Moon in the sky that frees up.','Its face follows the debt: smug, impatient, stunned, then paid.','It sinks as you spend Tallies while the sky warms, building on the dawn tint you already ship. You feel time running out without reading a counter.'],
- 'Drag both sliders.','views-game.ts rightPanel, loom-bg.ts'),
+ ['Don’t need Wilbur twice','Where do his quips live?','Show more items','Show more packs'],
+ 'Wilbur is only in the stall now. The small portrait beside the title is gone, and his words come out of him.',
+ ['His quip opens beside him. Poke him for the next one. When he has something new and the bubble is closed, a gold “!” waits by his shoulder.','<b>Goods:</b> 2 is normal, 3 comes with Night Bazaar, and 4 is the most the rules allow, in one challenge.','<b>Packs:</b> 2 is normal. Each Spirit Pack tag adds one, so from 3 up they become rows that keep their names readable.','The item you pick up is explained on the counter front, so the cards can be all picture.'],
+ 'Poke Wilbur, then try 4 goods and 4 packs.','views-game.ts shopView, style.css','What still needs work?'),
+('g','The round','These four are meant to be judged together. All of them run on real panels from the game, over the game’s real live backgrounds.'),
 ('boss','Collectors make an entrance','Medium','boss',
- 'A boss alarm plays, the screen wipes, and then a normal round appears with a 30 px icon in the corner. I recorded the arrival from the market: nothing on screen marks it as a boss fight. This was a Maybe on your motion board and was never settled.',
- ['Black silhouette, colour in three hard steps, name plate, rule. Two to three seconds, and any click skips it.','Then the Collector steps into the free corner on the right and stays there for the round.','The same routine works for all 31, using art you already have.'],
- 'Choose a Collector to replay it.','scene-fx.ts, main.ts (leave)'),
-('g','Give it rhythm','The Tally has excellent parts: hops, stitches, split-flap plates. They are spread around the edges of the screen and most play at one volume.'),
+ ['Better transition to the Loom','Keep today’s top-left card','No portrait bottom right','I like the custom backgrounds'],
+ 'There’s no cut any more. The Collector’s own background is there from the first frame, dark at first. It lights up with them and stays for the round.',
+ ['The portrait and the name plate shrink into today’s Collector card, so your eye is led to where the rule lives.','While they fly, the Loom drops in and the panels slide into place around it.','The top-left card is exactly today’s. The portrait at bottom right is gone.','About three seconds. A click skips it.'],
+ 'Choose a Collector to replay it.','scene-fx.ts, main.ts (leave), loom-bg.ts','How does the hand-off feel?'),
 ('tally','The count happens at the Loom','Large','tally',
- 'You watch the Loom, but the numbers climb in the left panel. From the middle of the Loom to the Mult plate is about 480 px at 1440×900 and 715 px at 1920×1080. Trinkets fire in the far corner, with their labels landing on top of the Night heading.',
- ['When a Tally starts, everything but the Loom dims and the two plates drop in directly beneath it.','A trinket that fires steps down beside the Loom at full size, does its job and goes home.','Chips and Mult collide, the product hangs for a beat, then it lands on the scale.'],
- 'Today is a real recording. Proposed uses the same Tally: 290 × 135.4 = 39,266.','main.ts playEvent, tally-fx.ts, juice.ts'),
+ ['The scale should fill too','Chips × Mult should update in the background'],
+ 'Both happen now. The left panel stays lit while the count plays at the Loom, and the rest dims.',
+ ['The scale fills line by line and tips when the debt is covered. No coins fly across the screen.','The panel’s Chips and Mult change in step with the big plates.','The paid total lands on the scale at the end, in whole numbers.'],
+ 'Today is a real recording. Proposed uses similar numbers: 290 × 135.4 = 39,266.','main.ts playEvent, tally-fx.ts, icons.ts scaleSet','Is the left panel the right brightness?'),
 ('loud','Save the biggest hit for the biggest moment','Small','flash',
- 'Every ×Mult gets the same full-screen white flash and red vignette, whether it is ×1.25 or ×5. When everything is the climax, paying the debt has nowhere left to go.',
- ['Four steps of impact, chosen by how much of the debt the hit is worth.','Only paying the debt off touches the whole screen, in gold.','The white flash goes. It hides the number at the moment you most want to read it.'],
- 'Press them in order.','juice.ts xmultFx'),
+ ['Show it with the new count above'],
+ 'This is the same Tally, played against three different debts. Each hit is sized by how much of the debt it’s worth, so the same ×2.55 is a nudge at 600,000 and a blow at 30,000.',
+ ['<b>Nudge</b>, under 4% of the debt: the number hops.','<b>Knock</b>, 4 to 25%: sparks from the plate.','<b>Blow</b>, over 25%: more sparks, and the Loom jolts.','<b>Debt paid:</b> the only one that takes the whole screen, in gold.'],
+ 'Play all three. The label above the Loom names each step.','juice.ts xmultFx','Are the steps far enough apart?'),
+('left','A left panel that fits','Small','ferry',
+ ['Show how this plays with the other ideas'],
+ 'Here is the whole round together: your Collector card, the new count, the scale, the impact steps and the slimmer panel. Even with the longest rule, everything fits at 1440×900.',
+ ['The Collector card keeps today’s layout: heading, icon, name, rule.','The scale sits beside its figures instead of above them. That saved height is what brings the Fortunes back.','Fortunes are drawn at 64 px, more than twice today’s size.','Type uses the five sizes you approved.'],
+ 'Play the Tally in both rounds.','views-game.ts leftPanel, style.css','Anything you miss from today’s panel?'),
+('g','The keepsake','You asked where the cloth lives, when it appears and what happens next.'),
 ('cloth','Every run weaves a cloth','Large','',
- 'This is the one new idea here, and my favourite. You play on a loom and nothing is ever woven. Let each round add a band of cloth, its motif set by the patterns you scored and its colours by your suits.',
- ['It grows on a roller under the Loom during the run, and hangs beside the statement at the end.','A win finishes with a gold hem. A loss leaves the threads frayed where you stopped.','No two are alike, so Records becomes a wall of cloths and a run has a picture worth sharing.'],
- 'Weave a few. Every band is one round.','new cloth.ts, tally-card.ts'),
-('g','Let it be read','Small text and small art are doing the most damage to an otherwise beautiful round screen.'),
-('left','A left panel that shows the art','Small','',
- 'At 1440×900, a common laptop window, a long Collector rule makes the left panel overflow by 76 px and pushes your Fortune slots out of sight. Where they do fit, a 256 px drawing is shown at 30 px in a slot 137 px wide.',
- ['The Collector’s portrait goes to 72 px and its rule is said once.','Fortunes are drawn at 64 px, twice today’s size.','The brass scale stays, beside its figures as on your compact layout. Chips × Mult folds away until there is something to count.'],
- '','views-game.ts leftPanel'),
-('type','Five sizes of type, with a floor','Small','',
- 'Your design language sets a 15 px floor for reading text. At 1440×900 the round screen uses about 36 different sizes, and roughly 75 to 79 of its 86 to 91 pieces of text are under 15 px. The smallest is 7 px. A Steam Deck window gets larger text than a bigger laptop does.',
- ['Five sizes: 13 for labels, 15 for reading, 18 for names, 24 for numbers, 36 for titles.','Text scales up with the window and never drops as it grows.','Fraunces and JetBrains Mono stay.'],
- '','style.css, stage.ts'),
-('shelf','The Collection is a cabinet','Medium','col',
- 'On a new profile this is a wall of black shapes on black, each in a red border. Your palette keeps red for danger and debt. It should be the screen that makes you want one more run.',
- ['Shelves, with each found item lit from above.','Missing ones show as indigo silhouettes you can almost make out.','The item you pick is shown at its full 256 px, with its rule.'],
- 'Pick an item from the shelf.','views-menu.ts collectionView'),
+ ['Where does it live?','When does it show up?','What happens next?'],
+ 'It’s a keepsake with no effect on play, so it can’t upset the balance. You meet it four times.',
+ ['<b>In a round:</b> it hangs in the empty foot of the right panel, showing your last few rounds. It doesn’t move while you play.','<b>Round settled:</b> one new band weaves in beside the receipt, set by your best pattern and main suit. This is the moment it grows.','<b>Run ends:</b> the whole cloth unrolls beside the statement. A win gets a gold hem, a loss is left frayed.','<b>In Records:</b> a new Cloths tab keeps them all. Point at a band to see its round.'],
+ 'Step through the four moments.','new cloth.ts, views-game.ts, views-menu.ts, profile.ts','Worth building? Any moment you’d drop?'),
 ]
-FIX=[
-('Fortune slots vanish on Collector rounds','At 1440×900 the left panel needs 714 px and has 638. The slots are below the edge, and only scrolling the panel reaches them.'),
-('A tile’s tooltip covers the Loom during a Tally','Place the last tile, leave the pointer there and press Space. The tooltip sat over the Loom for nearly two seconds of the count. The earlier audit put this down to test clicks, but it happens with ordinary mouse movement.'),
-('Mult is two colours','The plate in the round panel is coral (#ff8a6e). Popups, rules and the Patterns window use violet (#c98cf2), as your design language says.'),
-('The running total shows tenths','It reads “10,862.4” while counting. Whole numbers are easier to follow.'),
-('“Lv 1” wraps onto two lines','On every Spirit Tile in the top rack, at 7 to 11 px.'),
-('Unlock names are cut off on the win screen','“Scribe’s …”, “Hollow …”, “8 …”: all six in my run.'),
-('Goods start low on a phone','At 390×844 the first ware begins 660 px down, under the Fortunes, Wilbur and four buttons.'),
-('How to Play hides its button','The sheet scrolls at all three desktop sizes I tried, so its buttons are cut off by the bottom edge or hidden below it.'),
-]
-FIX_IDS=['fix-fortune', 'fix-tooltip', 'fix-mult', 'fix-tenths', 'fix-lv', 'fix-unlocks', 'fix-phone', 'fix-howto'] # keys of saved notes: never reuse or rename
-def note(i,t,lab='Your notes',ph='What you like, what to change'):
+OK=[('Five sizes of type, with a floor','Yes. It touches every screen, so I’d build it together with the left panel.'),('The Collection is a cabinet','Yes. It stands alone, so it can be built any time.'),('Endings that fill the screen','Skipped. The endings stay as they are.'),('The Moon watches you play','Skipped. She stays off the round screen.')]
+FIX=json.load(open('fixes.json'))
+def note(i,t,lab='Your notes',ph=''):
     return f'<label class="note"><span>{lab}<span class="sr">: {t}</span></span><textarea id="n-{i}" data-id="{i}" data-t="{t}" rows="2" maxlength="8000" placeholder="{ph}"></textarea></label>'
-def stage(i,now):
-    seg='' if not now else f'<div class="seg" role="group" aria-label="Compare"><button data-v="now" aria-pressed="false">Today</button><button data-v="new" aria-pressed="true">Proposed</button></div>'
-    img=f'<div class="now" hidden><img loading="lazy" src="img/now-{now}.webp" alt="The screen as it is today"></div>' if now and now!='tally' else ('<div class="now" hidden><div id="reel" role="img" aria-label="Recording of a Tally in the current game"></div></div>' if now else '')
-    return seg,img
-o=[];n=0
+o=[]
 for p in P:
     if p[0]=='g': o.append(f'<div class="group"><h2>{p[1]}</h2><p>{p[2]}</p></div>');continue
-    i,t,size,now,why,ch,tip,files=p;n+=1
-    seg,img=stage(i,now)
-    ctl=f'<div class="ctl">{seg}<div class="extra" id="x-{i}"></div></div>'
-    o.append(f'''<section id="{i}" class="prop"><div class="stage" id="s-{i}">{img}<div class="new"></div></div>{ctl}
-<div class="txt"><div><h3>{t}</h3><p>{why}</p>{f'<p class="tip">{tip}</p>' if tip else ''}</div><div><ul>{''.join(f'<li>{c}</li>' for c in ch)}</ul><p class="meta">{size} job · {files}</p>
-<fieldset class="vote" data-id="{i}" data-t="{t}"><legend class="sr">Your call on: {t}</legend>{''.join(f'<label><input type="radio" id="v-{i}-{v}" name="v-{i}" value="{v}"><span>{v}</span></label>' for v in ('Yes','Maybe','Skip'))}</fieldset>{note(i,t)}</div></div></section>''')
-fix=''.join(f'<li><b>{a}</b><span>{b}</span>{note(i,a)}</li>' for i,(a,b) in zip(FIX_IDS,FIX,strict=True))
-h=open('page.html').read().replace('{{PROPS}}','\n'.join(o)).replace('{{FIX}}',fix).replace('{{ALL}}',note('overall','Overall','Anything else','Overall thoughts, or something I missed'))
-open('index.html','w').write(h);print(n,'proposals',len(h))
-# The published page is one file: every committed picture and board.js inlined. It is written to dist/ (not committed).
-import base64,os,re,subprocess
-D={}
-for f in sorted(subprocess.check_output(['git','ls-files','img'],text=True).split()):
-    k,x=os.path.basename(f).rsplit('.',1);D[k]=f'data:image/{x};base64,'+base64.b64encode(open(f,'rb').read()).decode()
-s=re.sub(r'img/([\w-]+)\.(webp|png)',lambda m:D[m[1]] if m[1] in D else m[0],h)
-j=open('board.js').read().replace("const I=n=>`img/${n}.webp`","const PICS="+json.dumps(D)+",I=n=>PICS[n]").replace('src="img/title.png"','src="${I(\'title\')}"')
-s=s.replace('<script src="board.js"></script>','<script>\n'+j+'\n</script>')
-os.makedirs('dist',exist_ok=True);open('dist/index.html','w').write(s);print('dist',len(s),'left over:',re.findall(r'img/[\w$]+',s))
+    i,t,size,now,said,why,ch,tip,files,ph=p;k='r2-'+i
+    seg='' if not now else '<div class="seg" role="group" aria-label="Compare"><button data-v="now" aria-pressed="false">Today</button><button data-v="new" aria-pressed="true">Proposed</button></div>'
+    img='' if not now else '<div class="now" hidden><div id="reel" role="img" aria-label="Recording of a Tally in the current game"></div></div>' if now=='tally' else f'<div class="now" hidden><img loading="lazy" src="img/now-{now}.webp" alt="The screen as it is today"></div>'
+    o.append(f'''<section id="{i}" class="prop"><div class="stage" id="s-{i}">{img}<div class="new"></div></div><div class="ctl">{seg}<div class="extra" id="x-{i}"></div></div>
+<div class="txt"><div><h3>{t}</h3><p class="said"><span>You said</span> {' · '.join(said)}</p><p>{why}</p><p class="tip">{tip}</p></div><div><ul>{''.join(f'<li>{c}</li>' for c in ch)}</ul><p class="meta">{size} job · {files}</p>
+<fieldset class="vote" data-id="{k}" data-t="{t}"><legend class="sr">Your call on: {t}</legend>{''.join(f'<label><input type="radio" id="v-{k}-{v}" name="v-{k}" value="{v}"><span>{v}</span></label>' for v in ('Yes','Maybe','Skip'))}</fieldset>{note(k,t,ph=ph)}</div></div></section>''')
+li=lambda L:''.join(f'<li><b>{a}</b><span>{b}</span></li>' for a,b in L)
+h=open('page.html').read().replace('{{PROPS}}','\n'.join(o)).replace('{{OK}}',li(OK)).replace('{{FIX}}',li(FIX)).replace('{{ALL}}',note('r2-overall','Overall','Anything else','Overall thoughts, or something I missed'))
+open('index.html','w').write(h);print(len(h))
+# The Collectors' backgrounds are the game's own code, bundled.
+subprocess.check_call(['npx','esbuild','../../../src/ui/loom-scenes.ts','--bundle','--minify','--format=iife','--global-name=SC','--log-level=error','--outfile=scenes.js'])
+# The published page is one file: every picture and script it uses, inlined. It is written to dist/ (not committed).
+j=open('board.js').read();D={}
+src=h+j
+for f in sorted(os.listdir('img')):
+    n,x=f.rsplit('.',1);D[n]=f'data:image/{x};base64,'+base64.b64encode(open('img/'+f,'rb').read()).decode()
+# Only pictures the page can ask for: names written out in board.js or index.html, and the families it builds names for.
+D={k:v for k,v in D.items() if k in ('title','moon-a','moon-b') or re.search(r'(?<![\w-])'+re.escape(k)+r'(?![\w-])',src) or k.startswith(('ui-','satchel-','c-','t-','pk-','sc-'))}
+s=re.sub(r'img/([\w-]+)\.(webp|png)',lambda m:D[m[1]] if m[1] in D and 'now' in m[1] else m[0],h)
+a="const I=n=>`img/${n}.webp`";assert a in j
+j=j.replace(a,"const PICS="+json.dumps(D)+",I=n=>PICS[n]??console.error('missing picture',n)").replace('src="img/title.png"','src="${I(\'title\')}"')
+s=s.replace('<script src="scenes.js"></script><script src="board.js"></script>','<script>\n'+open('scenes.js').read()+'\n'+j+'\n</script>')
+os.makedirs('dist',exist_ok=True);open('dist/index.html','w').write(s);print('dist',len(s),'left over:',re.findall(r'img/[\w$-]+',s))
