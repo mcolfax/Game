@@ -5,7 +5,11 @@
 // should sit on one line, that the page itself does not scroll on a landscape screen, and that the page throws no errors.
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import type { Page } from 'playwright';
+import { SPIRITS } from '../../src/game/spirits';
 import { serve, type Served } from './helpers';
+
+/** The Spirits with the two longest names: the worst case for a market card's name line. */
+const LONGEST_SPIRITS = [...SPIRITS].sort((a, b) => b.name.length - a.name.length).slice(0, 2);
 
 type VP = { name: string; w: number; h: number; touch?: boolean; phone?: boolean };
 const VIEWPORTS: VP[] = [
@@ -119,9 +123,8 @@ describe.each(VIEWPORTS)('new features fit at $name $w x $h', (vp) => {
       const ts = r.shop.filter((x) => x.kind === 'trinket');
       ['pawned', 'borrowed', 'bound'].forEach((k, i) => { if (ts[i]) ts[i].sticker = k; });
       for (const x of r.shop) if (x.kind === 'tile') { x.tile.suit = 'knot'; x.tile.enh = 'rooted'; }
-      // The longest names in the game, so the label check covers the worst case whatever the market rolled.
-      const sp = ['celestial_weaver', 'sleeping_dragon'], tr = ['collectors_ledger', 'lucky_envelope'];
-      for (const x of r.shop) if (x.kind === 'spirit' && x.tile?.spirit) x.tile.spirit.id = sp.shift() ?? x.tile.spirit.id;
+      // Long trinket names (the longest Spirit names get a market of their own below).
+      const tr = ['collectors_ledger', 'lucky_envelope'];
       for (const x of ts.slice(3)) x.trinketId = tr.shift() ?? x.trinketId;
       if (ts[0]) ts[0].trinketId = 'collectors_ledger';
       r.shop.push({ kind: 'pack', packKind: 'fortune', big: true, cost: 6, sold: false }, { kind: 'pack', packKind: 'spirit', big: true, cost: 6, sold: false }, { kind: 'pack', packKind: 'tile', big: true, cost: 6, sold: false });
@@ -130,6 +133,13 @@ describe.each(VIEWPORTS)('new features fit at $name $w x $h', (vp) => {
     await check('market', { oneLine: ['.screen.shop .mkt .ware-kind', '.screen.shop .mkt .ware-name'], boxes: ['.ware.stk-pawned', '.ware.stk-borrowed', '.ware.stk-bound'] });
     const ware = await page.$('.ware.stk-borrowed');
     if (ware) { await ware.click(); await check('market-detail', { boxes: ['.ware-pop'] }); await page.keyboard.press('Escape'); }
+
+    // The same market with the two longest Spirit names on the shelf, stocked by hand so it never depends on the roll.
+    await dttm(page, `(d, ids) => { const r = d.S.run; d.S.ui.ware = null;
+      const shelf = ids.map((id, i) => ({ kind: 'spirit', edition: 'base', cost: 6, sold: false, tile: { ...structuredClone(r.bag[i]), id: 900001 + i, spirit: { id, level: 1 } } }));
+      r.shop = [...shelf, ...r.shop.filter((x) => x.kind === 'pack')]; d.render(); }`, LONGEST_SPIRITS.map((x) => x.id));
+    expect(await page.locator('.screen.shop .spirit-card .ware-name').allTextContents()).toEqual(LONGEST_SPIRITS.map((x) => x.name));
+    await check('market-long-names', { oneLine: ['.screen.shop .mkt .ware-kind', '.screen.shop .mkt .ware-name'] });
 
     // An Evolution at dawn, landed.
     await dttm(page, `(d) => { d.S.run.evolvedNow = [{ spirit: 'lady_lanterns', trinket: 'paper_lantern', into: 'lantern_festival', tileId: 1 }]; d.render(); }`);

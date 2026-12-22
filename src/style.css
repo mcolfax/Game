@@ -3602,6 +3602,9 @@ html.stage-small .wg-card .wg-keep { font-size: 1.2rem; }
   .mkt-lower > .mkt-shelf:last-child .ware-row:has(.ware-slot:nth-child(3)) .ware-slot { zoom: 0.72; flex: 1 1 0; }
   .mkt-lower:has(.mkt-shelf:last-child .ware-slot:nth-child(3)) .charter-shelf .ware-slot { zoom: 0.8; }
   html.staged.roomy .mkt .mkt-main > .mkt-shelf:first-child .stall-groups { --z: 1.4; }
+  /* A roomy card pads its sides more, so at 122px the longest names ("The Celestial Weaver") ended in an ellipsis even at
+     their smallest size. The shelf has room to spare: wider cards show them in full, and larger. */
+  html.staged.roomy .mkt .mkt-main > .mkt-shelf:first-child .stall-group:not(.n4) .ware-slot { flex: 0 1 136px; width: 136px; }
   html.staged.stage-small .mkt-main { grid-template-columns: minmax(0, 1fr) 280px; gap: 8px; }
   html.staged.stage-small .mkt-main > .mkt-shelf:first-child .stall-groups { --z: 1.45; }
 }
