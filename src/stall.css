@@ -133,3 +133,7 @@ html.stage-small .screen.shop .mkt .stall { --tags: 46px; --note: 110px; --strip
   & .ware.pack-card .ware-kind { align-self: start; text-transform: none; font-size: .7rem; color: var(--muted); }
 }
 html.stage-small .screen.shop .mkt .mkt-lower .mkt-packs.rows { & .ware-row { gap: 7px; } & .ware.pack-card.pack-card { min-height: 46px; padding-block: 3px; } & .ware.pack-card .ware-art { height: 40px; } }
+
+/* Tall packs (Star, Tile) shrink to the row's height instead of hanging over its frame. */
+.screen.shop .mkt .mkt-lower .mkt-packs.rows .ware.pack-card .ware-art img { width: 100%; height: 100%; max-height: 100%; min-height: 0; object-fit: contain; }
+html.stage-small .screen.shop .mkt .mkt-lower .mkt-packs.rows .ware.pack-card .ware-art { height: 36px; }
