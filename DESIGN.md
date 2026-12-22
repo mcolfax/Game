@@ -1086,7 +1086,7 @@ The full spec is **[docs/design-language.md](docs/design-language.md)**; this is
   over at 00:00 UTC), and do not name a removed mechanic. A player with no finished run and no run in progress hears the Moon's
   `firstLaunch` pool on the menu; the first lost run gets `firstLoss`. The audit, with every pool and what it assumes, is in
   [docs/dialogue-audit.md](docs/dialogue-audit.md).
-- **Known art gaps:** the booster packs are chunkier than the other item art; the Tally payout sheet and the mid-round scoring effects (line traces, popups, banner, the "on fire" glow, the PAID stamp) still use soft glows and eased motion.
+- **Known art gaps:** the booster packs are chunkier than the other item art; the Tally payout sheet and the mid-round scoring effects (line traces, popups, the PAID stamp) still use soft glows and eased motion.
 
 ## Balance notes
 Balance is tested with a bot that plays complete runs: `npm run balance`, about 1,000 runs in roughly 4 minutes on
@@ -1195,7 +1195,7 @@ The deltas hold on the new curve. The absolute Debt 1 win rate roughly doubles (
 
 ## Roadmap to Steam
 1. **Feel pass** (first version done in v0.4):
-   - **Done:** glowing line traces, spirit name callouts with a bell, screen shake and a short pause on big ×Mult hits, an "on fire" glow once a Tally covers the rest of the round, a PAID stamp with a coin burst, a count-up that runs longer for bigger Tallies, and generated music with different moods for the menu, the round and the market. Music, sound and screen shake can each be turned off, and screen shake also respects the system's reduced-motion setting.
+   - **Done:** glowing line traces, spirit name callouts with a bell, a count at the Loom (big Chips and Mult plates, the total landing on the debt scale), hits sized by their share of the round's debt with only the paying one taking the whole screen, a PAID stamp with a coin burst, and generated music with different moods for the menu, the round and the market. Music, sound and screen shake can each be turned off, and screen shake also respects the system's reduced-motion setting.
    - **Done in v0.7:** touch drag-and-drop with a ghost tile and live preview, a Fortune cast animation, the Moon ledger, queued toasts.
    - **Next:** recorded music.
 2. **Content:** ~~seals, Fortunes, booster packs~~ (done in v0.5, along with 16 spirits, 5 Collectors and 6 trinkets). ~~About 60 trinkets, a final Collector~~ (done in v0.6: 62 trinkets, 3 final Collectors). ~~More spirits~~ (done in v0.7: 80). ~~Charters~~ (done in v0.8: 22; 24 since v0.9.28 added the Spirit Shelf and Grand Shelf).

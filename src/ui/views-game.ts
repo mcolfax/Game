@@ -1,4 +1,5 @@
 import { stickerLine, BORROW_ROUNDS } from '../game/stickers';
+import { lanternsSvg } from './lanterns';
 import { KIND_LABEL } from '../game/unlocks';
 import { CHALLENGE_BY_ID } from '../game/challenges';
 import type { BestTally, HourLog, PackOption, RunState, ShopItem, Tile } from '../game/types';
@@ -140,7 +141,7 @@ function hourCard(r: RunState): string {
     : `<div class="boss-next" data-tip="collector:${tonight.id}">${collectorPic(tonight.id, g(tonight.glyph), 'sm')}<span>${tonight.finale ? 'Final Collector' : 'Collector'}: <b>${tonight.name}</b></span></div>`;
   return `<div class="hour-card ${boss ? 'is-boss' : ''} ${tonight?.finale ? 'is-finale' : ''} ${r.reckoning ? 'is-reck' : ''}">
     <div class="hc-top"><span class="night">${r.reckoning ? 'The Reckoning' : `Night ${r.night}<span>/${r.endless ? '∞' : NIGHTS}</span>`}</span>
-      <span class="hour-dots" title="Round ${r.hour + 1} of 3">${[0, 1, 2].map((h) => `<i class="${h < r.hour ? 'done' : h === r.hour ? 'now' : ''}"></i>`).join('')}</span></div>
+      <span title="Round ${r.hour + 1} of 3">${lanternsSvg(r.hour)}</span></div>
     <div class="hour-name">${r.reckoning ? `Round ${r.hour + 1} of 3` : boss ? 'The Collector' : HOUR_NAMES[r.hour]}</div>
     ${collector}
   </div>
@@ -230,13 +231,13 @@ export function projectionHtml(r: RunState, res?: { chips: number; mult: number;
     const hint = !live || !S.ui.preview ? '' : p?.read ? 'no complete line makes a pattern' : 'complete a line to see its score';
     total = `<div class="cm-total" id="cmTotal"><small class="cm-hint">${hint}</small></div>`;
   }
-  return `<div class="cm-wrap" id="cmWrap"><div class="cm ${p && p.lines.length && live ? 'is-proj' : ''}">
+  return `<div class="cm-wrap ${S.ui.preview ? '' : 'bare'}" id="cmWrap"><div class="cm ${p && p.lines.length && live ? 'is-proj' : ''}">
       <div class="chips" id="chips">${chips}</div><span class="x">×</span><div class="mult" id="mult">${mult}</div>
     </div>${total}</div>`;
 }
 
 /** The compact stage has no room for a total beside the plates, so what the Loom would score is written in the debt
- *  box, on the score's own line between the score and what is owed ("0 +6,785 / 25,000"), green once it pays the round. Empty until a line is complete, and a grey "+0" while the
+ *  box, on a line of its own over the score ("+6,785"), green once it pays the round. Empty until a line is complete, and a grey "+0" while the
  *  complete lines make no pattern; a Tally rolls its total here, and it stays on show a moment after. */
 export function scaleGainHtml(r: RunState, res?: { total: number; lines: unknown[]; read: number }, previewing = false): string {
   const live = r.phase === 'play' && !S.ui.animating;
@@ -268,7 +269,7 @@ function pips(left: number, max: number, kind: 'tally' | 'burn', just: boolean, 
   const label = `${left} of ${m}`;
   if (m > cap) return `<span class="pip-row" role="img" aria-label="${label}">${pip(kind, left > 0, false)}<em>×${left}</em></span>`;
   const marks = Array.from({ length: m }, (_, i) => pip(kind, i < left, just && i === left)).join('');
-  return `<span class="pip-row" role="img" aria-label="${label}">${marks}</span>`;
+  return `<span class="pip-row ${m > 3 ? 'many' : ''}" role="img" aria-label="${label}">${marks}</span>`;
 }
 
 /** Tonight's tithe after Glim's Toss: a class for its colour, and a few words for its title. */
@@ -283,10 +284,10 @@ function leftPanel(r: RunState): string {
   const proj = r.phase === 'play' && !S.ui.animating && S.ui.preview ? projectTally(r) : undefined; // scored once for the plates and the scale
   return `<aside class="panel left ${r.hour === 2 ? 'boss-hour' : ''}">
     ${hourCard(r)}
-    <div class="ledger" title="Pay the round's debt before your Tallies run out. The scale levels as you pay.">
+    <div class="ledger ${S.ui.preview ? 'previews' : ''}" title="Pay the round's debt before your Tallies run out. The scale levels as you pay.">
       ${(() => { const sc = scaleHtml(f, r.score >= r.target, r.score >= r.target * SCALE_BREAK); return sc ? `<span class="ledger-scale">${sc}</span>` : `<span class="ledger-moon">${moonPhaseSvg(f, { size: 54, mood: moonMood(r) })}</span>`; })()}
-      <div class="ledger-nums" style="--len:${fmt(Math.max(r.score, line ?? r.target)).length * 2 + 3}"><label ${line != null ? 'class="wg-line-lbl" title="The debt is paid. Over the Line: reach Glim’s line, or stop"' : ''}>${line != null ? 'Glim’s line' : 'Owed this round'}</label>
-        <div class="ledger-line"><b id="score" class="score">${fmt(r.score)}</b>${scaleGainHtml(r, proj)}<span class="of">/</span><b class="target ${line != null ? 'wg-line' : ''}">${fmt(line ?? r.target)}</b></div></div>
+      <div class="ledger-nums">${line != null ? '<label class="wg-line-lbl" title="The debt is paid. Over the Line: reach Glim’s line, or stop">Glim’s line</label>' : ''}
+        <div class="ledger-line"><b id="score" class="score">${fmt(r.score)}</b>${scaleGainHtml(r, proj)}<span class="owed"><span class="of">/</span> <b class="target ${line != null ? 'wg-line' : ''}">${fmt(line ?? r.target)}</b></span></div></div>
     </div>
     ${projectionHtml(r, proj)}
     <div class="counters ledger-rows">
@@ -466,7 +467,6 @@ function boardHtml(r: RunState): string {
       ${marker('r0', 'm-r0')}${marker('r1', 'm-r1')}${marker('r2', 'm-r2')}
       ${cells}
     </div>
-    <div class="banner" id="banner"></div>
   </main>`;
 }
 
