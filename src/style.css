@@ -327,8 +327,9 @@ html.stage-small .sheet.rw-collector h2 { font-size: var(--t24); margin: 2px 0; 
 .boss { display: flex; gap: 10px; align-items: center; font-size: var(--t15); }
 .boss .bg { font-size: 1.6rem; color: var(--danger); line-height: 1; }
 .boss small { display: block; color: var(--muted); font-size: var(--t13); text-transform: uppercase; letter-spacing: 0.08em; }
-.boss p { margin: 2px 0 0; color: var(--muted); }
-.boss .boss-now { display: block; margin-top: 3px; font-style: normal; ; color: var(--gold); }
+.boss[data-tip] { cursor: help; }
+.boss p { margin: 2px 0 0; color: var(--muted); display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 3; line-clamp: 3; overflow: hidden; } /* the whole rule is in its description */
+.boss .boss-now { display: block; margin-top: 3px; font-style: normal; color: var(--gold); }
 html.staged .panel.left.boss-hour .boss .boss-now { grid-column: 1 / -1; }
 /* Before the Collector's round: one quiet line, rule on hover. */
 .boss-next { display: flex; align-items: center; gap: 6px; font-size: var(--t15); color: var(--muted); cursor: help; }
@@ -2482,7 +2483,7 @@ html.stage-small .panel.left .hour-card { padding-top: 6px; padding-bottom: 6px;
 }
 /* The Collector's rule is also written out in the Tonight panel on the right, so the left card shows only its first lines when the stage is
    compact: the left panel must never need to scroll (the debt box and a Fortune below it need the room). */
-html.stage-small .hour-card .boss p { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; line-clamp: 2; overflow: hidden; }
+html.stage-small .hour-card .boss p { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 3; line-clamp: 3; overflow: hidden; }
 /* A scale that already broke stays broken when the panel is redrawn (the success window opens over it): just the post, no replay. */
 .pscale.broke.settled .ps-arm, .pscale.broke.settled .ps-pan { animation: none; display: none; }
 /* "+N" on the score's own line, between the score and what is owed: "0 +6,785 / 25,000" (green once it pays the round).

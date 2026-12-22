@@ -1,0 +1,181 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Boss rule text: options</title>
+<meta name="claude:search" content="An option board comparing six ways to fit a Collector's full rule text in a small game side panel without enlarging it or cutting the words. Pick any of the game's Collectors and every option re-renders with its real rule and per-Tally status line, and a fit matrix measures which options overflow for which Collector.">
+<link href="https://fonts.googleapis.com/css2?family=Young+Serif&family=IBM+Plex+Mono:wght@500&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--bg:#1b1430;--panel:#2a2050;--edge:#4b3d8c;--boss:#3a1622;--red:#e5533a;--gold:#f3c14b;--ink:#efe6d2;--dim:#b4a9d6;--cell:#2f2766;--ok:#4cc7a0;--bad:#ff8d7a}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Young Serif",Georgia,serif;overflow-x:clip}
+header,main,section{max-width:1240px;margin:auto;padding:20px 16px}
+h1{font-size:clamp(32px,5vw,46px);line-height:1.05;margin:0 0 10px}
+header p,section>p{max-width:72ch;color:var(--dim);margin:0 0 12px}
+h2{font-size:22px;line-height:1.1;margin:0}
+.pick-bar{display:flex;flex-wrap:wrap;gap:6px;margin-top:14px}
+.pick-bar button{background:var(--panel);border:2px solid var(--edge);color:var(--ink);font-size:14px;padding:0 10px;min-height:44px;cursor:pointer}
+.pick-bar button[aria-pressed=true]{border-color:var(--gold);color:var(--gold)}
+.pick-bar button.cut::after{content:" ✂";color:var(--bad)}
+button:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+main{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,380px),1fr));gap:18px}
+article{background:var(--panel);border:3px solid var(--edge);padding:16px;display:flex;flex-direction:column;gap:10px}
+article.pick{border-color:var(--gold)}
+.tag{font:500 12px "IBM Plex Mono",monospace;color:var(--gold)}
+.note{font-size:15px;color:var(--dim);margin:0}
+.verdict{font:500 13px "IBM Plex Mono",monospace;margin:0}.verdict.ok{color:var(--ok)}.verdict.bad{color:var(--bad)}
+.stage{position:relative;display:grid;grid-template-columns:190px 1fr;gap:8px;background:#140f26;padding:8px;min-height:230px;overflow:hidden}
+.card{background:var(--boss);border:2px solid var(--red);padding:8px;font-size:12px;line-height:1.35;position:relative;height:170px;overflow:hidden}
+.card.over{box-shadow:inset 0 -18px 12px -6px #ff8d7a66}
+.n{font:500 10px "IBM Plex Mono",monospace;color:var(--dim)}
+.t{font-size:15px;color:var(--gold)}
+.b{font-size:12px;margin:2px 0 4px}
+.r{color:#d8c7c0}.now{color:var(--gold);display:block;margin-top:3px}
+.clamp{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.board{border:3px solid var(--red);background:#221a44;display:grid;place-items:center;position:relative;padding:26px 8px}
+.grid{display:grid;grid-template-columns:repeat(3,32px);gap:5px}
+.grid span{height:32px;background:var(--cell);border:2px solid #3e3487}
+.grid .x{background:repeating-linear-gradient(45deg,#4a2030 0 4px,#3a1622 4px 8px);border-color:var(--red)}
+.grid .off{opacity:.35}
+.cap{position:absolute;left:6px;right:6px;top:-3px;text-align:center;background:var(--red);color:#fff;font:500 11px/1.3 "IBM Plex Mono",monospace;padding:2px 6px}
+.i{background:none;border:0;color:var(--gold);padding:0 2px;font:500 12px "IBM Plex Mono",monospace;text-decoration:underline;cursor:pointer}
+.pop{position:absolute;inset:8px 8px auto 206px;background:#120c22;border:2px solid var(--gold);padding:10px;font-size:13px;z-index:2;display:none;max-height:calc(100% - 16px);overflow:auto}
+.pop.on{display:block}
+.dots{position:absolute;bottom:4px;right:8px;display:flex;gap:4px}.dots i{width:6px;height:6px;background:#6b5a70}.dots i.on{background:var(--gold)}
+.fade{transition:opacity .35s}
+.intro{position:absolute;inset:0;background:#0d0919e6;display:grid;place-items:center;z-index:3;padding:8px}
+.intro div{background:var(--boss);border:3px solid var(--red);padding:12px;max-width:320px;text-align:center;font-size:13px;max-height:100%;overflow:auto}
+.intro strong{display:block;color:var(--gold);font-size:18px}
+.intro button,.ctl{background:var(--red);border:0;color:#fff;padding:0 14px;margin-top:8px;min-height:44px;font:inherit;cursor:pointer}
+.ctl{background:var(--edge);font-size:14px;align-self:flex-start}
+.right{background:var(--panel);border:2px solid var(--edge);padding:6px;font-size:11px;height:214px;overflow:hidden}
+.right .row{display:flex;justify-content:space-between;gap:4px;opacity:.5}.right .row.cur{opacity:1;color:var(--gold)}
+.right p{margin:4px 0 0}
+.icons{display:flex;gap:6px;align-items:center;margin:4px 0}
+.mini{display:grid;grid-template-columns:repeat(3,11px);gap:2px}.mini span{height:11px;background:var(--cell)}.mini .x{background:var(--red)}.mini .on{background:var(--ok)}
+.arrow{font:500 11px "IBM Plex Mono",monospace;color:var(--dim)}
+table{border-collapse:collapse;width:100%;font-size:14px}
+th,td{border-bottom:1px solid var(--edge);padding:6px 8px;text-align:center}
+th:first-child,td:first-child{text-align:left}
+td.ok{color:var(--ok)}td.bad{color:var(--bad)}td.part{color:var(--gold)}
+tr.sel td{background:#33285f}
+.scroll{overflow-x:auto}
+.key{font-size:14px;color:var(--dim)}
+#probe{position:absolute;left:-9999px;top:0;visibility:hidden}
+@media(prefers-reduced-motion:reduce){.fade{transition:none}}
+</style></head><body>
+<header><h1>Fitting every Collector's rule without growing the panel</h1>
+<p>Each option is tried against all the Collectors in <code>src/game/bosses.ts</code>, using their real rule text with the "Asks for …" line added. Collectors whose rule changes every Tally also get a sample "This Tally" status line. Pick a Collector to see how all six options render. A ✂ marks the Collectors that overflow the current panel. The gold border shows my pick.</p>
+<div class="pick-bar" id="bar"></div></header>
+<main id="opts"></main>
+<section><h2>Fit across all Collectors</h2>
+<p>This page measures each cell by rendering that option's card at the current panel size. ✓ means it fits, ✂ means it overflows, and ~ means it fits but relies on a text fallback because the option's main idea doesn't apply to that Collector.</p>
+<div class="scroll"><table id="fit"></table></div>
+<p class="key">The status lines are samples. The real ones come from <code>bossNow()</code> in <code>src/ui/views-game.ts</code>, and the trinket and tile names in them will differ.</p></section>
+<div id="probe"></div>
+<script>
+{
+const C=[
+["tax_man","The Tax Man","⊘","One cell is barred: the center for the first Tally, then a new cell after every Tally.",.4,"This Tally: the right edge is barred.","Right edge barred",{x:[5]}],
+["fog","The Fog","≋","Suits in your hand are hidden until placed.",0,"","Suits hidden"],
+["ox","The Ox","♉","One fewer Tally this round.",.85,"","−1 Tally"],
+["weaver","The Weaver","✕","Diagonal lines do not score.",.7,"","Diagonals off",{off:"d"}],
+["glutton","The Glutton","◒","Hand size −2.",.85,"","Hand −2"],
+["thief","The Thief","⚿","Before each Tally the Thief marks one of your trinkets at random: it does nothing that Tally.",0,"This Tally: Lucky Lantern is marked.","Marked: Lucky Lantern"],
+["crooked","The Crooked Mirror","⇋","Rows do not score.",.5,"","Rows off",{off:"r"}],
+["ash","The Ash Widow","✧","No Burns this round.",0,"","No Burns"],
+["hollow_monk","The Hollow Monk","◌","Spirit Tile abilities do nothing this round.",0,"","Spirits silent"],
+["ink_thief","The Ink Thief","✑","Enhancements, Editions and Seals on tiles do nothing this round.",.7,"","Tiles plain"],
+["gate","The Gatekeeper","⛩","Columns do not score.",.5,"","Columns off",{off:"c"}],
+["sleeper","The Sleeper","☽","Every pattern scores at level 1.",.75,"","All patterns Lv 1"],
+["spider","The Spider","✳","Only the four lines through the center score.",.55,"","Center lines only",{off:"s"}],
+["carousel","The Carousel","↻","When you Tally, the eight outer tiles ride one step clockwise round the center before the Loom is read.",.95,"At the Tally the outer tiles ride one step clockwise: the line tags read the Loom after the turn.","Ring turns ↻ at Tally"],
+["ferryman","The Ferryman","⚓","Before each Tally the Ferryman takes the highest-numbered tile on the Loom as his fare: it scores nothing, and its lines stay open.",.6,"This Tally he takes your 8 Moon, in the top edge.","Fare: 8 Moon, top edge",{x:[1]}],
+["wanderer","The Wanderer","⇝","Hand size −1 and one fewer Burn this round.",0,"","Hand −1 · Burns −1"],
+["toll_keeper","The Toll Keeper","⚖","Every Tally pays a toll: $2, then $1 more each Tally. A Tally you cannot pay for scores half.",1.1,"This Tally's toll: $3.","Toll $3"],
+["parrot","The Parrot","❧","Each time a pattern scores this round, its bonus pays half what it paid the time before.",.55,"Scored this round: Pair ×2, Three of a Kind ×1, Flush ×1.","Repeats pay half"],
+["miser","The Miser","⛀","The debt grows 4% for every $5 you hold when the round starts.",0,"You came in with $12: the debt is 8% bigger.","Debt +8%"],
+["hawker","The Hawker","⚑","Tiles fill the Loom in reading order: you choose the tile, not the cell.",.95,"","Fills in reading order"],
+["juggler","The Juggler","◎","Hand size +2, but one fewer Tally.",.9,"","Hand +2 · −1 Tally"],
+["funhouse","The Funhouse","⟲","The Loom is upside down for the first Tally and turns over after every Tally: upside down, patterns read backwards, left for right and top for bottom.",.95,"This Tally: the Loom is upside down.","Upside down"],
+["masked_guest","The Masked Guest","☺","Two impostors join your tiles for the round: they look ordinary in hand, but placed they unmask as blanks that score nothing and break their lines. Spirit Tiles in hand wear a false face too.",.65,"Impostors unmasked: 1 of 2.","Impostors 1 of 2"],
+["star_eater","The Star Eater","✶","Your highest-level pattern scores at level 1.",.85,"","Top pattern Lv 1"],
+["corners","The Warden","⊞","One corner is barred (a different one each Night).",.45,"","Top-left barred",{x:[0]}],
+["moon_herself","The Moon Herself","◯","Lines that scored in your last Tally rest for the next one.",.75,"","2 lines resting",{off:"rest"},"Finale"],
+["eclipse","The Eclipse","●","The center cell is barred and the suits in your hand are hidden.",.33,"","Center barred · suits hidden",{x:[4]},"Finale"],
+["blood_moon","The Blood Moon","◉","Every pattern scores at level 1, and before each Tally one of your trinkets is marked at random: it does nothing that Tally.",.55,"This Tally: Lucky Lantern is marked.","Lv 1 · Marked: Lucky Lantern",null,"Finale"],
+["reck_principal","The Principal","◍","Pay in order: tiles fill the Loom in reading order. You choose the tile, not the cell.",0,"","Fills in reading order",null,"Reckoning"],
+["reck_interest","The Vig","◔","Every Tally that leaves you short raises the debt by 12%.",0,"","Short = debt +12%",null,"Reckoning"],
+["reck_penalty","The Penalty","◕","Lines that scored in your last Tally rest for the next one. One fewer Burn.",0,"","2 lines resting · Burns −1",{off:"rest"},"Reckoning"],
+].map(([id,name,glyph,d,m,now,cap,board,kind])=>({id,name,glyph,now,cap,board:board||{},kind:kind||"Night 4/8",desc:d+(m&&m!==1?` Asks for ${Math.round(Math.abs(1-m)*100)}% ${m<1?'less':'more'}.`:'')}));
+const LINES={d:[0,4,8,2,6],r:[0,1,2,3,4,5,6,7,8],c:[0,1,2,3,4,5,6,7,8],s:[1,3,4,5,7],rest:[0,1,2]};
+const grid=(c,cls="grid")=>`<div class="${cls}">${[0,1,2,3,4,5,6,7,8].map(i=>`<span class="${(c.board.x||[]).includes(i)?'x':''}"></span>`).join('')}</div>`;
+const head=(c,nameHtml)=>`<div class="n">${c.kind}</div><div class="t">The Collector</div><div class="b">${nameHtml||c.name}</div>`;
+const nowL=c=>c.now?`<span class="now">${c.now}</span>`:'';
+const icon=c=>{
+ const b=c.board;if(b.x)return `<div class="icons">${grid(c,"mini")}<span class="arrow">${c.id=="tax_man"?"moves each Tally":"barred"}</span></div>`;
+ if(b.off){const on=b.off=="rest"?[3,4,5,6,7,8]:LINES[b.off];return `<div class="icons"><div class="mini">${[0,1,2,3,4,5,6,7,8].map(i=>`<span class="${b.off=="rest"?(on.includes(i)?'on':'x'):(b.off=="s"?(on.includes(i)?'on':''):'x')}"></span>`).join('')}</div><span class="arrow">${c.cap}</span></div>`}
+ return null};
+const O=[
+{k:"current",h:"Today, for reference",tag:"Current panel",note:"This is how the card works now: the rule and the status line stacked together.",
+ card:c=>`${head(c)}<div class="r">${c.desc}</div>${nowL(c)}`,s:(c,card)=>`<div class="card">${card}</div><div class="board">${grid(c)}</div>`},
+{k:"1",h:"Tap to expand",tag:"Clamp + popover",note:"The rule is clamped to two lines with a 'more' link that opens the full text over the board. The status line stays visible under it.",
+ card:c=>`${head(c)}<div class="r clamp">${c.desc}</div><button class="i" data-pop>more</button>${nowL(c)}`,
+ s:(c,card)=>`<div class="card">${card}</div><div class="board">${grid(c)}</div><div class="pop">${c.desc}${c.now?`<br><span style="color:var(--gold)">${c.now}</span>`:''}</div>`},
+{k:"2",h:"Status on the board",tag:"Board-frame caption",pick:1,note:"A short caption on the board frame states what the rule means for this Tally. The card keeps the full rule and drops the status line.",
+ card:c=>`${head(c)}<div class="r">${c.desc}</div>`,s:(c,card)=>`<div class="card">${card}</div><div class="board"><span class="cap">${c.cap}</span>${grid(c)}</div>`,
+ part:c=>!c.board.x&&!c.board.off},
+{k:"3",h:"Rotating text",tag:"Crossfade pager",note:"The card switches between the rule and the status line every 3.5 seconds. Collectors with no status line don't rotate.",
+ card:c=>`${head(c)}<div class="r fade" data-rot>${c.desc}</div>`,pages:c=>[c.desc,c.now].filter(Boolean),
+ s:(c,card)=>`<div class="card">${card}${c.now?'<div class="dots"><i class="on"></i><i></i></div>':''}</div><div class="board">${grid(c)}</div>`},
+{k:"4",h:"Intro card, then short",tag:"Boss intro modal",pick:1,note:"When the Collector arrives, a full rule card opens and stays until it's dismissed. After that, the panel shows only the status line, or the caption if the Collector has none, and tapping the name reopens the card.",
+ card:c=>`${head(c,`<button class="i" data-reopen style="font-size:12px">${c.name} ⓘ</button>`)}<span class="now">${c.now||c.cap}</span>`,
+ s:(c,card)=>`<div class="card">${card}</div><div class="board">${grid(c)}</div><div class="intro" data-intro><div><strong>${c.glyph} ${c.name}</strong>${c.desc}<br><button data-close>Got it</button></div></div>`},
+{k:"5",h:"Rule in the Tonight list",tag:"Right panel row",note:"The Collector's row in the Tonight list expands to show the rule. The left card keeps only the status line.",
+ card:c=>`${head(c)}${c.now?`<span class="now">${c.now}</span>`:`<span class="r">${c.cap}</span>`}`,
+ right:c=>`<div class="row">✓ Dusk <s>3,500</s></div><div class="row">✓ Midnight <s>4,900</s></div><div class="row cur">▸ ${c.name}</div><p>${c.desc}</p>`,
+ s:(c,card,o)=>`<div class="card">${card}</div><div class="right">${o.right(c)}</div>`},
+{k:"6",h:"Icons, not prose",tag:"Glyph rule",note:"A tiny Loom shows which cells are barred or which lines are off. A Collector whose rule has nothing to draw on the Loom falls back to the caption text.",
+ card:c=>`${head(c)}${icon(c)||`<div class="r">${c.cap}</div>`}${icon(c)?'':`<span class="r" style="opacity:.7">(no icon: hand, gold or trinket rule)</span>`}${nowL(c)}`,
+ s:(c,card)=>`<div class="card">${card}</div><div class="board">${grid(c)}</div>`,part:c=>!icon(c)},
+];
+const probe=document.getElementById('probe');
+function over(html,cls="card"){probe.innerHTML=`<div class="${cls}" style="width:190px">${html}</div>`;const e=probe.firstChild;return e.scrollHeight>e.clientHeight+1}
+function fits(o,c){
+ if(o.pages)return !o.pages(c).some(p=>over(`${head(c)}<div class="r">${p}</div>`));
+ if(o.right&&over(o.right(c),"right"))return false;
+ return !over(o.card(c))}
+let FIT;
+let sel=Math.max(0,C.findIndex(c=>c.id=="masked_guest"));
+const bar=document.getElementById('bar'),main=document.getElementById('opts'),tbl=document.getElementById('fit');
+function init(){
+FIT=C.map(c=>O.map(o=>fits(o,c)));
+bar.innerHTML=C.map((c,i)=>`<button data-i="${i}" class="${FIT[i][0]?'':'cut'}">${c.name.replace(/^The /,'')}</button>`).join('');
+tbl.innerHTML=`<thead><tr><th>Collector</th>${O.map(o=>`<th>${o.k=="current"?"Now":o.k}</th>`).join('')}</tr></thead><tbody>${C.map((c,i)=>`<tr data-i="${i}"><td>${c.name}</td>${O.map((o,j)=>{const ok=FIT[i][j],p=ok&&o.part&&o.part(c);return `<td class="${!ok?'bad':p?'part':'ok'}">${!ok?'✂':p?'~':'✓'}</td>`}).join('')}</tr>`).join('')}</tbody>
+<tfoot><tr><td><b>Fits</b></td>${O.map((o,j)=>`<td>${FIT.filter(f=>f[j]).length}/${C.length}</td>`).join('')}</tr></tfoot>`;
+draw()}
+let timer;
+function draw(){
+ const c=C[sel];
+ bar.querySelectorAll('button').forEach((b,i)=>b.setAttribute('aria-pressed',i==sel));
+ tbl.querySelectorAll('tbody tr').forEach((r,i)=>r.classList.toggle('sel',i==sel));
+ main.innerHTML=O.map((o,j)=>{const ok=FIT[sel][j],p=ok&&o.part&&o.part(c);
+  return `<article class="${o.pick?'pick':''}"><span class="tag">${o.k=="current"?"":"Option "+o.k+" · "}${o.tag}${o.pick?' · pick':''}</span><h2>${o.h}</h2>
+  <div class="stage">${o.s(c,o.card(c),o)}</div>
+  <p class="verdict ${ok?'ok':'bad'}">${ok?(p?'~ Fits, but this Collector gets the text fallback':'✓ Fits for '+c.name):'✂ Overflows for '+c.name} · fits ${FIT.filter(f=>f[j]).length} of ${C.length}</p>
+  <p class="note">${o.note}</p>${o.k=="4"?'<button class="ctl" data-replay>Replay intro</button>':''}</article>`}).join('');
+ main.querySelectorAll('.card').forEach(e=>e.classList.toggle('over',e.scrollHeight>e.clientHeight+1));
+ clearInterval(timer);const rot=main.querySelector('[data-rot]');
+ if(c.now&&rot){let p=0;const dots=rot.parentElement.querySelectorAll('.dots i');
+  timer=setInterval(()=>{rot.style.opacity=0;setTimeout(()=>{p^=1;rot.textContent=p?c.now:c.desc;rot.style.color=p?'var(--gold)':'';dots.forEach((d,i)=>d.classList.toggle('on',i==p));rot.style.opacity=1},350)},3500)}
+}
+bar.addEventListener('click',e=>{const b=e.target.closest('[data-i]');if(b){sel=+b.dataset.i;draw()}});
+tbl.addEventListener('click',e=>{const r=e.target.closest('tr[data-i]');if(r){sel=+r.dataset.i;draw();scrollTo({top:0,behavior:'smooth'})}});
+main.addEventListener('click',e=>{
+ const a=e.target.closest('article');if(!a)return;const pop=a.querySelector('.pop');
+ if(e.target.matches('[data-pop]')){pop.classList.toggle('on');return}
+ if(pop)pop.classList.remove('on');
+ if(e.target.matches('[data-close]'))a.querySelector('[data-intro]').style.display='none';
+ if(e.target.matches('[data-reopen],[data-replay]'))a.querySelector('[data-intro]').style.display='grid';
+});
+(document.fonts?document.fonts.ready:Promise.resolve()).then(init);
+}
+</script></body></html>
