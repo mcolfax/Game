@@ -679,8 +679,9 @@
       "date": "2026-12-20",
       "area": "look",
       "kind": "page",
-      "about": "Six ways to fit a boss rule that overflows the boss card without enlarging the panel or shortening the text.",
-      "repo": "docs/boss-rule-text-options.html"
+      "about": "Six ways to fit a Collector rule that overflows the Collector card without enlarging the panel or shortening the text, tried against every Collector with a fit table.",
+      "repo": "docs/boss-rule-text-options.html",
+      "outcome": "Option 4 built on top of the polish work (claude/polish-cabinet): the Collector entrance shows the whole rule, then the card shows only where the rule stands this Tally, or the rule without its Asks for line; hovering or holding the card brings back the whole rule (src/ui/views-game.ts, tests/e2e/collector-card.e2e.ts). The Hawker and the Parrot gained status lines so they fit too."
     },
     {
       "title": "Debt to the Moon: polish preview",
@@ -689,7 +690,7 @@
       "date": "2026-12-22",
       "area": "game",
       "kind": "page",
-      "about": "A playable build of branch claude/serene-cori-d6lnyo for trying the picks from the Polish proposals board before release: Wilbur's stall, Collector entrances, the count at the Loom, impact steps, the new left panel and the woven cloth."
+      "about": "A playable build of branch claude/serene-cori-d6lnyo for trying the picks from the Polish proposals board before release: Wilbur's stall, Collector entrances, the count at the Loom, impact steps, the new left panel, the woven cloth, the title screen, New Run and the Collection cabinet."
     },
     {
       "title": "Polish proposals",
@@ -700,7 +701,7 @@
       "kind": "page",
       "about": "A look-and-feel review of v0.22.6, now in its second round: eight proposals redrawn from the developer's notes (title screen, New Run, Wilbur's stall, Collector entrances, the count at the Loom, impact steps, left panel, a woven cloth per run), each a live mock-up against today's screen with a vote and a notes box, plus what round one settled and the eight small fixes built from it.",
       "repo": "docs/design/polish-proposals/index.html",
-      "outcome": "Picked in round two and built on branch claude/serene-cori-d6lnyo: Wilbur's stall (src/stall.css), Collector entrances (src/ui/collector-entrance.ts), the count at the Loom (src/ui/count-fx.ts), impact steps (src/ui/impact.ts), the left panel with redrawn lanterns (src/round.css) and a woven cloth per run (src/ui/cloth.ts), plus the eight small fixes. Skipped in round one: endings that fill the screen, the Moon watching you play. Still open: the title screen and New Run (no pick yet), and the Collection cabinet and five type sizes beyond the left panel (approved, not built)."
+      "outcome": "Picked in round two and built on branch claude/serene-cori-d6lnyo: Wilbur's stall (src/stall.css), Collector entrances (src/ui/collector-entrance.ts), the count at the Loom (src/ui/count-fx.ts), impact steps (src/ui/impact.ts), the left panel with redrawn lanterns (src/round.css) and a woven cloth per run (src/ui/cloth.ts), plus the eight small fixes. Skipped in round one: endings that fill the screen, the Moon watching you play. Then the title screen as the market at night with the large Moon and New Run as lit niches (src/title.css, src/ui/night-sky.ts), and the Collection cabinet (src/cabinet.css), with Unlocks and Achievements kept as lists. Still to build: the five type sizes on the remaining screens."
     }
   ]
 }

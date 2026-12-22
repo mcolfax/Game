@@ -137,8 +137,12 @@ function hourCard(r: RunState): string {
   const boss = activeBoss(r);
   const tonight = BOSS_BY_ID[r.bossId];
   // In the Collector's round its rule is the headline; before that, one quiet line (the rule is a hover away).
+  // A Collector whose rule changes from Tally to Tally shows only where it stands now: the full rule was read in its
+  // entrance, and hovering, holding or the controller's A brings it back (data-tip). One whose rule stays put shows the rule,
+  // less its "Asks for …" (the scale shows the debt).
+  const now = boss ? bossNow(r) : '';
   const collector = r.tutorial && !boss ? '' : boss
-    ? `<div class="boss"><span class="bg">${collectorPic(boss.id, g(boss.glyph))}</span><div>${boss.finale ? '<small>The final Collector</small>' : ''}<b>${boss.name}</b><p>${boss.desc}</p>${bossNow(r)}</div></div>`
+    ? `<div class="boss" data-tip="collector:${boss.id}"><span class="bg">${collectorPic(boss.id, g(boss.glyph))}</span><div>${boss.finale ? '<small>The final Collector</small>' : ''}<b>${boss.name}</b>${now || `<p>${boss.desc.replace(ASKS, '')}</p>`}</div></div>`
     : `<div class="boss-next" data-tip="collector:${tonight.id}">${collectorPic(tonight.id, g(tonight.glyph), 'sm')}<span>${tonight.finale ? 'Final Collector' : 'Collector'}: <b>${tonight.name}</b></span></div>`;
   return `<div class="hour-card ${boss ? 'is-boss' : ''} ${tonight?.finale ? 'is-finale' : ''} ${r.reckoning ? 'is-reck' : ''}">
     <div class="hc-top"><span class="night">${r.reckoning ? 'The Reckoning' : `Night ${r.night}<span>/${r.endless ? '∞' : NIGHTS}</span>`}</span>
@@ -148,6 +152,9 @@ function hourCard(r: RunState): string {
   </div>
   ${skipButton(r)}`;
 }
+
+/** The "Asks for 40% less." a Collector's rule ends with: the card leaves it to the scale, which shows the debt itself. */
+const ASKS = / Asks for \d+% (?:less|more)\.$/;
 
 const CELL_NAMES = ['top-left corner', 'top edge', 'top-right corner', 'left edge', 'center', 'right edge', 'bottom-left corner', 'bottom edge', 'bottom-right corner'];
 
@@ -177,7 +184,11 @@ function bossNow(r: RunState): string {
   if (boss.repeatsHalve && r.phase === 'play') {
     const played = playedThisRound(r);
     const xs = PATTERN_ORDER.filter((p) => played[p]).map((p) => `${PATTERNS[p].name} ×${played[p]}`);
-    if (xs.length) parts.push(`Scored this round: ${xs.join(', ')}.`);
+    parts.push(xs.length ? `Scored this round: ${xs.join(', ')}.` : 'Nothing scored yet: every pattern pays in full.');
+  }
+  if (boss.inOrder && r.phase === 'play') {
+    const next = openCells(r)[0];
+    if (next !== undefined) parts.push(`Your next tile goes in the ${CELL_NAMES[next]}.`);
   }
   if (boss.hoardTax) {
     const pct = Math.round(hoardShare(r) * 100);

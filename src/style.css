@@ -426,7 +426,8 @@ html.stage-small .sheet.rw-collector h2 { font-size: 1.35rem; margin: 2px 0; }
 .boss { display: flex; gap: 10px; align-items: center; font-size: 0.85rem; }
 .boss .bg { font-size: 1.6rem; color: var(--danger); line-height: 1; }
 .boss small { display: block; color: var(--muted); font-size: 0.7rem; text-transform: uppercase; letter-spacing: 0.08em; }
-.boss p { margin: 2px 0 0; color: var(--muted); }
+.boss[data-tip] { cursor: help; }
+.boss p { margin: 2px 0 0; color: var(--muted); display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 3; line-clamp: 3; overflow: hidden; } /* the whole rule is in its description */
 .boss .boss-now { display: block; margin-top: 3px; font-style: normal; font-size: 0.85em; color: var(--gold); }
 html.staged .panel.left.boss-hour .boss .boss-now { grid-column: 1 / -1; }
 /* Before the Collector's round: one quiet line, rule on hover. */
