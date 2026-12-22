@@ -109,6 +109,7 @@ export function fitStage(app: HTMLElement): void {
     root.style.removeProperty('font-size');
     app.style.cssText = '';
     root.style.removeProperty('--sh');
+    root.style.removeProperty('--spx');
     pointWidthRules(null);
     return;
   }
@@ -120,6 +121,7 @@ export function fitStage(app: HTMLElement): void {
   const w = iw / scale;
   const h = ih / scale;
   root.classList.add('staged');
+  root.style.setProperty('--spx', `${Math.min(1.1, Math.max(1, 1 / scale)).toFixed(3)}px`); // the type floor (style.css)
   root.classList.toggle('stage-small', small);
   // Snapping down makes everything a little smaller than the window could show, so text takes that back
   // (up to a quarter), plus a touch extra: the stage's text was reported as small on a handheld.

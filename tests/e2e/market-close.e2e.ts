@@ -30,11 +30,11 @@ describe('Night Market descriptions', () => {
     }
   }, 120_000);
 
-  it('Wilbur is drawn once, in the title row', async () => {
+  it('Wilbur is drawn once, in his stall', async () => {
     const page = await marketPage(s);
-    // (in his slot, which takes the row's height without adding to it: see .merchant-slot in style.css)
+    // (behind the counter of his stall: see stall.css)
     const where = await page.evaluate(() => [...document.querySelectorAll('.merchant-bubble')].map((e) => `${e.parentElement?.className} in ${e.parentElement?.parentElement?.className}`));
-    expect(where).toEqual(['merchant-slot in market-head']);
+    expect(where).toEqual(['merchant-slot in stall-back']);
   }, 120_000);
 
   it('poking Wilbur changes his line without redrawing the rest of the market', async () => {
@@ -81,6 +81,7 @@ describe('Night Market descriptions', () => {
       const r = d.S.run;
       r.phase = 'play'; r.hour = 2; r.bossId = 'funhouse'; r.tallied = 0; r.grid = Array(9).fill(null); d.S.ui.selected = [r.hand[0].id];
       d.render();
+      document.querySelector<HTMLElement>('#ent')?.click(); // skip the Collector's entrance (see skipEntrance in helpers.ts)
       (document.querySelector('[data-cell="0"]') as HTMLElement).click();
       return { atVisual0: !!document.querySelector('[data-cell="0"] .tile'), logical: r.grid.findIndex((t) => t !== null) };
     });

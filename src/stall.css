@@ -1,0 +1,142 @@
+/* Wilbur's stall: the Night Market's goods shelf (stall() in ui/views-game.ts). A striped awning, Wilbur large behind a
+   wooden counter, the goods standing on it with their price tags and type ribbons, and the counter front, where the
+   good you pick up is explained. The prefix outranks the general market card rules in style.css. */
+.screen.shop .mkt .stall {
+  --art: 130px;   /* height of a good standing on the counter */
+  --tags: 56px;   /* the counter top, with each price tag and ribbon */
+  --note: 190px;  /* the counter front: tall enough for the longest rule, and fixed, so picking something up never moves the stall */
+  --stripe: 44px;
+  display: flex; flex-direction: column; min-width: 0; padding: 0;
+  background: linear-gradient(#2a1a44 0 30%, #241640 30% 55%, #1c1232 55%) !important;
+
+  & .stall-awning { flex: none; height: calc(var(--stripe) * 1.3);
+    background: repeating-linear-gradient(90deg, #b8341f 0 var(--stripe), #efe6d2 var(--stripe) calc(var(--stripe) * 2)); position: relative; margin-bottom: calc(var(--stripe) * .42); }
+  /* the scalloped hem */
+  & .stall-awning::after { content: ''; position: absolute; top: 100%; left: 0; right: 0; height: calc(var(--stripe) * .42);
+    background: repeating-linear-gradient(90deg, #8f2616 0 var(--stripe), #cfc3a5 var(--stripe) calc(var(--stripe) * 2));
+    mask: linear-gradient(#000 50%, #0000 50%), repeating-linear-gradient(90deg, #0000 0 calc(var(--stripe) * .2), #000 calc(var(--stripe) * .2) calc(var(--stripe) * .8), #0000 calc(var(--stripe) * .8) var(--stripe)); }
+
+  & .stall-back { flex: 1 0 auto; position: relative; display: flex; flex-direction: column; justify-content: flex-end; min-height: calc(var(--art) * 2 + var(--tags)); }
+  /* the counter top, then the planks of its front */
+  & .stall-back::after { content: ''; position: absolute; left: 0; right: 0; bottom: 0; height: var(--tags); background: #9a5b36; box-shadow: inset 0 5px 0 #c98050; }
+  & .stall-front { flex: none; height: var(--note); box-sizing: border-box; padding: 8px 12px 10px;
+    background: repeating-linear-gradient(90deg, #5a2f22 0 100px, #4a251b 100px 104px); }
+
+  /* ---- Wilbur: his feet are hidden behind the goods, which reach no higher than his chest */
+  & .merchant-slot { position: absolute; top: 2px; left: 4px; right: 8px; bottom: calc(var(--tags) + var(--art) * .65); }
+  & .merchant-bubble { display: flex; align-items: flex-start; gap: 14px; height: 100%; overflow: auto; scrollbar-width: thin; scrollbar-color: var(--line) transparent; }
+  & .merchant-pic { flex: none; position: relative; height: 100%; aspect-ratio: 1; max-width: 50%; padding: 0; border: 0; background: radial-gradient(closest-side, #6a4a9a55 70%, #0000 71%); cursor: pointer; }
+  & .merchant-face { display: block; width: 100%; height: 100%; object-fit: contain; object-position: bottom; image-rendering: pixelated; filter: none; }
+  & .merchant-face.fallback { display: grid; place-items: center; font-size: 4rem; color: var(--gold); }
+  & .merchant-pic:hover .merchant-face { filter: brightness(1.12); }
+  & .merchant-pic:active { transform: translateY(2px); }
+  & .merchant-bang { position: absolute; top: 14%; right: 0; width: 30px; height: 30px; display: grid; place-items: center; background: var(--gold2); color: #1a1433; font: 700 1.25rem/1 var(--mono); box-shadow: 0 0 0 3px #06040e; }
+  /* (margins, not offsets, so a line that would reach down to the goods counts as overflow: fitBubble shrinks it) */
+  & .say { position: relative; flex: 0 1 280px; min-width: 0; margin: 12px 3px calc(var(--art) * .4) 0; padding: 8px 12px 10px; text-align: left; background: #17142c; box-shadow: 0 0 0 3px var(--line), 0 6px 0 3px #06040e; }
+  & .say::before { content: ''; position: absolute; left: -9px; top: 28px; border: 8px solid #0000; border-left: 0; border-right: 9px solid var(--line); }
+  & .who { font-size: var(--t13); font-family: var(--mono); font-weight: 700; letter-spacing: .12em; text-transform: uppercase; color: var(--gold); }
+  & .say p { font-size: var(--t15); margin: 2px 0 0; font-family: var(--display); font-style: italic; line-height: 1.3; }
+  & .more-cue { color: var(--gold2); font-style: normal; }
+
+  /* ---- the goods */
+  & .ware-row { position: relative; z-index: 1; display: flex; flex-wrap: nowrap; justify-content: space-evenly; align-items: flex-end; gap: 8px; padding: 0 6px; pointer-events: none; }
+  & .ware-slot { flex: 0 1 158px; width: auto; min-width: 0; transform: none; pointer-events: auto; }
+  & .ware { width: 100%; min-height: 0; height: calc(var(--art) + var(--tags)); padding: 0; gap: 0; justify-content: flex-start; background: none !important; box-shadow: none !important; transform: none; position: relative; }
+  & .ware .ware-art { flex: none; width: 100%; height: var(--art); background: none; box-shadow: none; overflow: visible; }
+  & .ware .ware-art > .art-img { inset: 0; width: 100%; height: 100%; object-position: 50% 100%; image-rendering: pixelated; }
+  & .ware .ware-art .tile { --ts: calc(var(--art) * .72); }
+  & .ware .ware-art > :is(.tile, .tile-wrap, .ware-glyph) { align-self: end; margin-bottom: 4px; }
+  & .ware:is(.rar-rare, .rarity-rare, .rar-legendary) .ware-art { filter: drop-shadow(0 0 8px var(--kc)); }
+  & .ware:is(.ed-gilt, .ed-lacquer, .ed-moonlit, .ed-eclipse) .ware-art { filter: drop-shadow(0 0 6px #fff8); }
+  & .price-tag { font-size: var(--t18); margin-top: 8px; padding: 0 10px; line-height: 1.4; }
+  & .ware-rib { align-self: center; max-width: 100%; box-sizing: border-box; margin: 5px 0 0; padding: 1px 6px; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; letter-spacing: .04em; }
+  & .ware .stk-badge { top: 0; left: 0; }
+  & .ware:hover .ware-art, & .ware-slot.open .ware-art { translate: 0 -8px; }
+  & .ware-slot.open .price-tag { outline: 3px solid #fff3cf; }
+  & .ware-slot.sold .ware-art { opacity: .25; translate: none; }
+
+  /* ---- the counter front */
+  & .stall-hint, & .stall-front .ware-pop { height: 100%; box-sizing: border-box; background: #1a1030; box-shadow: 0 0 0 3px #c98050; padding: 6px 12px; text-align: left; }
+  & .stall-hint { display: grid; align-content: center; text-align: center; }
+  & .stall-hint b { font-size: var(--t18); font-family: var(--display); color: var(--gold2); }
+  & .stall-hint p { margin: 2px 0 0; line-height: 1.3; }
+}
+
+/* Wide layouts read the good on the counter front; narrower ones keep the bottom sheet (style.css). */
+@media (min-width: 861px) {
+  .screen.shop .mkt .stall .stall-front .ware-pop { position: static; display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 10px; width: auto; transform: none; animation: none; border: 0; overflow: hidden;
+    & > .info { align-self: stretch; min-height: 0; overflow: auto; scrollbar-width: thin; }
+    /* name, rank and tags share a line, so what it does is in view without scrolling; the flavour line stays in the hover tip */
+    & > .info > small, & .info-head small { display: inline; margin-left: 6px; }
+    & .info-head, & .info-head > div { display: inline; }
+    & .tags { display: inline-flex; margin: 0 0 0 8px; vertical-align: middle; }
+    & .flavor, & .face { display: none; } /* (the tile on the counter shows what it counts as) */
+    & > .info p { font-size: var(--t15); margin: 2px 0; line-height: 1.22; }
+    & > .btn { width: auto; min-width: 104px; margin-right: 2px; }
+    &::before { display: none; }
+  }
+}
+@media (max-width: 860px) {
+  .screen.shop .mkt .stall { --note: 14px; }
+  .screen.shop .mkt .stall .stall-hint { display: none; }
+}
+
+/* ---- the compact stage */
+html.staged .screen.shop .mkt .stall { --art: clamp(70px, calc(var(--sh) * .15), 150px); }
+html.stage-small .screen.shop .mkt .stall { --tags: 46px; --note: 110px; --stripe: 30px;
+  & .price-tag { font-size: var(--t18); margin-top: 6px; }
+  & .ware-rib { font-size: var(--t13); margin-top: 3px; }
+  & .say { margin-top: 6px; padding: 5px 9px 6px; }
+  & .who { display: none; }
+  & .say p { font-size: var(--t15); line-height: 1.2; }
+  & .stall-hint b { font-size: var(--t18); }
+  & .stall-hint p, & .stall-front .ware-pop > .info p { font-size: var(--t15); }
+}
+
+@media (min-width: 861px) { html.stage-small .screen.shop .mkt .stall { --note: clamp(110px, calc(var(--sh) * .27), 220px); } }
+
+/* ---- a phone upright: a shorter stall, so the goods still come first */
+@media (max-width: 640px) {
+  html:not(.staged) .screen.shop .mkt .stall { --art: 70px; --tags: 48px; --stripe: 16px;
+    & .stall-back { min-height: calc(var(--art) * 2.2 + var(--tags)); }
+    & .merchant-slot { left: 0; right: 6px; }
+    & .who { display: none; }
+    & .ware-row { gap: 4px; padding: 0 2px; }
+    & .price-tag { font-size: var(--t18); margin-top: 6px; }
+    & .ware-rib { font-size: var(--t13); padding: 1px 3px; letter-spacing: 0; }
+    & .merchant-bubble { gap: 10px; }
+    & .merchant-pic { max-width: 34%; }
+    & .say { margin-top: 3px; margin-bottom: calc(var(--art) * .35); padding: 4px 8px 5px; }
+    & .say p { font-size: var(--t15); line-height: 1.18; margin: 0; }
+  }
+}
+
+/* ---- motion, in steps like the rest of the pixel art (none for Motion off, gentle or reduced motion) */
+@media (prefers-reduced-motion: no-preference) {
+  html[data-motion="full"] .screen.shop .mkt .stall {
+    & .ware-art { transition: translate .15s steps(3); }
+    & .say { animation: stall-say .18s steps(3); }
+    & .merchant-bang { animation: stall-bang .9s steps(2) infinite; }
+  }
+}
+@keyframes stall-say { from { translate: -8px 0; opacity: 0; } }
+@keyframes stall-bang { 50% { translate: 0 -5px; } }
+
+/* ---- three or more packs: rows of art, name, picks and price (one or two stand as cards) */
+.screen.shop .mkt .mkt-lower .mkt-packs.rows {
+  & .ware-row { display: flex; flex-direction: column; flex-wrap: nowrap; justify-content: center; align-items: stretch; gap: 10px; }
+  & .ware-slot { flex: 0 1 auto; width: 100%; max-width: none; position: relative; }
+  & .price-tag { position: absolute; right: 10px; top: 50%; translate: 0 -50%; border-radius: 0; }
+  & .ware.pack-card.pack-card { line-height: 1.15; display: grid; grid-template-columns: 46px minmax(0, 1fr); grid-template-rows: auto auto; align-content: center; column-gap: 10px; width: 100%; height: auto; min-height: 58px; padding: 6px 64px 6px 6px; text-align: left; transform: none; }
+  & .ware.pack-card .ware-art { position: static; grid-row: 1 / 3; width: 46px; height: 50px; --art-h: 50px; }
+  & .ware.pack-card .ware-art .art-img { position: static; width: 100%; height: 100%; }
+  & .ware.pack-card .ware-art .ware-glyph { width: 40px; height: 40px; font-size: 1.3rem; }
+  & .ware.pack-card :is(.ware-name, .ware-kind) { grid-column: 2; text-align: left; align-self: center; text-shadow: none; }
+  & .ware.pack-card .ware-name { font-size: var(--t18); align-self: end; }
+  & .ware.pack-card .ware-kind { font-size: var(--t13); align-self: start; text-transform: none; color: var(--muted); }
+}
+html.stage-small .screen.shop .mkt .mkt-lower .mkt-packs.rows { & .ware-row { gap: 7px; } & .ware.pack-card.pack-card { min-height: 46px; padding-block: 3px; } & .ware.pack-card .ware-art { height: 40px; } }
+
+/* Tall packs (Star, Tile) shrink to the row's height instead of hanging over its frame. */
+.screen.shop .mkt .mkt-lower .mkt-packs.rows .ware.pack-card .ware-art img { width: 100%; height: 100%; max-height: 100%; min-height: 0; object-fit: contain; }
+html.stage-small .screen.shop .mkt .mkt-lower .mkt-packs.rows .ware.pack-card .ware-art { height: 36px; }

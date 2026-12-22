@@ -24,7 +24,7 @@ Roles, regardless of which faces win:
 | Display | game title, screen titles, menu rows, buttons, item names | one face, set in whole-pixel sizes |
 | Prose | rules, tooltips, Moon speech, flavour text | highly readable; never below 15 px |
 | Numerals | scores, money, counts, prices | one face everywhere so a number always looks like a number |
-| Micro label | rarity, "OWED THIS ROUND", key hints | uppercase, wide tracking, small |
+| Micro label | rarity, key hints | uppercase, wide tracking, small |
 Any new face must be bundled locally (OFL), like Fraunces and JetBrains Mono today.
 
 ## 4. Colour
@@ -64,14 +64,14 @@ something comes says so loosely ("Glim turns up on more Nights"); the exact rule
 2. Every image is pixel-snapped and integer-scaled.
 3. Panels follow section 5; no leftover soft shadows or pill buttons.
 4. Has a real empty state (no blank half-screens, no bare `???` walls).
-5. Text passes the 15 px floor at the default size and at "Text size: large".
+5. Text uses one of the five sizes (section "Tiles and chrome", Type), at the default size and at "Text size: large".
 6. Reads on a 1280×800 Steam Deck screen and with the controller.
 
 ## 8. Known gaps
 **Closed since v1:** tile and suit art (pixel tiles), soft-UI panels (Notched chrome, all corners square), the serif-vs-pixel logo mismatch (the pixel one-line logo), the settings sprawl (one Settings window), stale art docs.
 **Open (as of v0.9.29):**
 - **Tally payout sheet** (`.sheet.reward`, `.tally`, `.rw-*`): the panel is Notched but its contents are not. It still has dotted leaders, 1 px hairlines, a bouncy stamp, a faded Collector picture with a thin tinted border, and vector SVG moons.
-- **Mid-round scoring on the Loom page** (`src/ui/juice.ts`, `playEvent` in `src/main.ts`): the line trace is a glowing stroke, popups are rounded coloured pills with eased rise, the "on fire" state is a blurred flame gradient, the total uses text-shadow glows, and the score plates keep a blurred inner shadow. None of these follow section 5 yet.
+- **Mid-round scoring on the Loom page** (`src/ui/juice.ts`, `playEvent` in `src/main.ts`): the line trace is a glowing stroke, popups are coloured pills with eased rise. Neither follows section 5 yet.
 - **Booster pack art** is chunkier than the rest of the item art.
 - **Rules text wall and empty Records / Collection states** were listed in v1 and have not been re-audited.
 
@@ -86,4 +86,6 @@ The window is a fixed-size sheet (500 px, capped at 92% of the stage height) so 
 - **Seals** keep one shape each (circle, diamond, square, triangle), so colour is never the only cue; the Spirit rarity ring is a mask coloured by `--rc`, so colour-blind palettes still apply.
 - **Chrome is Notched**: flat fills, a 2px outline with the corner pixel cut out, a light bevel top-left and a dark one bottom-right, a hard drop edge, buttons with a 4–6px lip that presses down 4px. All corners are square. Outlines are box-shadows and sit outside the layout box, so scrolling containers keep a few px of padding.
 - **Sharp pixels setting** (Display, default on): the stage scale is rounded down to half steps (`snapScale` in `src/ui/stage.ts`), and the layout gets the extra room, so lines stay crisp. Off fills the window exactly.
-- **Tallies and Burns** (left panel, and the phone strip) are pixel sprites: a jade tally stick (5 × 9 art pixels) per Tally and a red flame (7 × 9) per Burn, drawn as inline SVG with crisp edges and coloured from `--chips` and `--danger`, so the colour-blind palettes apply. Spent ones stay as hollow sockets (sticks) or grey ash (flames), so the round's starting count stays visible. One art pixel is 3 CSS px (2 px on the compact stage and on phones). The digit stays beside the sprites, and "none left" is text. Using one hops its sprite once in three steps with a gold outline (`S.ui.justSpent`, skipped when motion is Off). Past 8 it shows one sprite and ×n. The round's maximum is `run.talliesMax` / `run.burnsMax`, set in `startHour` and raised by Sand Glass, Kindling and the Rickshaw Runner; older saves without them show only what is left. Chosen from `Left panel Tallies and Burns counters: options` (option 1).
+- **Type** (every screen; `--t13` to `--t36` in `src/style.css`): five sizes, at 1440x900 13 px for labels, 15 for reading, 18 for names, 24 for numbers, 36 for titles. 13, 15 and 18 have a floor in layout px (13, 15, 17) that rises up to a tenth on a scaled-down stage (`--spx`, `stage.ts`); a sideways phone still draws them under 13 screen px (about 9), because the stage is scaled to 0.6. Exempt: the logo, glyphs used as pictures, digits drawn on tiles and racks, and the large moments (count plates and total, entrance names, the wager and toss figures). `tests/type-scale.test.ts` lists them and fails on any other size. Text that does not fit wraps or the layout makes room. Long left-panel numbers step down through the same five (`fit-numbers.ts`).
+- **The count** (`src/ui/count-fx.ts`) happens at the Loom while everything but the left panel dims. **Impact** (`src/ui/impact.ts`): a hit is sized by its share of the round's debt: nudge under 4% (the number hops), knock to 25% (sparks), blow over 25% (more sparks, the Loom jolts). Only paying the debt takes the whole screen, with one gold frame that never strobes.
+- **Tallies and Burns** (left panel, and the phone strip) are pixel sprites: a jade tally stick (5 × 9 art pixels) per Tally and a red flame (7 × 9) per Burn, drawn as inline SVG with crisp edges and coloured from `--chips` and `--danger`, so the colour-blind palettes apply. Spent ones stay as hollow sockets (sticks) or grey ash (flames), so the round's starting count stays visible. One art pixel is 2 CSS px (1 px on short windows, and in the left panel when a round starts with more than three). The digit stays beside the sprites, and "none left" is text. Using one hops its sprite once in three steps with a gold outline (`S.ui.justSpent`, skipped when motion is Off). Past 8 it shows one sprite and ×n. The round's maximum is `run.talliesMax` / `run.burnsMax`, set in `startHour` and raised by Sand Glass, Kindling and the Rickshaw Runner; older saves without them show only what is left. Chosen from `Left panel Tallies and Burns counters: options` (option 1).

@@ -430,19 +430,19 @@ nothing): the coin must be flipped, and the Toss comes even with Glim's wagers o
 - Canvas picks: UX 6B, animation 6B·A.
 
 ### Night Market (shop)
-Wilbur Fizzlebottom keeps the stall: a pompous, impeccably dressed gentleman inventor whose every invention has failed, the grandest being a homemade rocket that reached the Moon and crashed. The Moon keeps the wreck as collateral and he sells it off as "ancient trinkets". He greets you on arrival, reacts to what you buy, sell, erase and reroll, grumbles when you cannot pay, and chats if you poke his portrait (lines in `src/ui/merchant-talk.ts`, art in `src/assets/art/merchant/`). He goes quiet in the Reckoning, where the Moon speaks instead.
+Wilbur Fizzlebottom keeps the stall: a pompous, impeccably dressed gentleman inventor whose every invention has failed, the grandest being a homemade rocket that reached the Moon and crashed. The Moon keeps the wreck as collateral and he sells it off as "ancient trinkets". He greets you on arrival, reacts to what you buy, sell, erase and reroll, grumbles when you cannot pay, and chats if you poke him (lines in `src/ui/merchant-talk.ts`, art in `src/assets/art/merchant/`). He goes quiet in the Reckoning, where the Moon speaks instead.
 
-Nothing that talks or explains moves the market. Wilbur's bubble takes the height of the title row and never changes it, so a long line is set up to a fifth smaller to fit (`fitBubble` in `src/ui/fit.ts`) instead of pushing the shelves down (the Title screen's rule for talking elements). A description box (a ware's, trinket's, Spirit's or Fortune's) is lifted out of the page before the stage's text fit measures it, so a long one never makes the screen's text step down, and is placed against its item at rest (`src/ui/popfit.ts`). `tests/e2e/steady.e2e.ts` checks both at four window sizes.
+Nothing that talks or explains moves the market. Wilbur's bubble opens beside him inside his stall (`src/stall.css`), whose size it never changes: a long line is set up to a fifth smaller to stay clear of the goods (`fitBubble` in `src/ui/fit.ts`) (the Title screen's rule for talking elements). A description box (a ware's, trinket's, Spirit's or Fortune's) is lifted out of the page before the stage's text fit measures it, so a long one never makes the screen's text step down, and is placed against its item at rest (`src/ui/popfit.ts`). `tests/e2e/steady.e2e.ts` checks both at four window sizes.
 
-His story unfolds across runs (thirteen beats in `src/ui/merchant-story.ts`, progress in `profile.wilbur`): the stall, the crash and the Moon's lease, his failed inventions, the cat Admiral Biscuit and his sister Philippa, the Mark Five he is secretly building, the Moon's offer, and, once the Reckoning is won, his decision to stay. Beats are paced by markets visited, gold spent at his stall and wins. The first line of a beat shows on arrival and poking his portrait brings the rest (an arrow on the bubble says there is more). What he has told unlocks deeper chat, and his greetings warm from stranger to regular to friend. He also has a line for each Collector and Satchel, and reacts to a lost or won last run, the Daily Moon, rare wares, Charters, pack picks and shopping sprees. He knows Glim ("old sport": the two of them once bet on the Mark Four landing gently, and both lost): arriving after a round where you won or lost one of Glim's wagers, he has a word about it half the time, and when Glim's Toss closes he reacts to heads, tails or "Not tonight" (a face only, if he is partway through a story or gag).
+His story unfolds across runs (thirteen beats in `src/ui/merchant-story.ts`, progress in `profile.wilbur`): the stall, the crash and the Moon's lease, his failed inventions, the cat Admiral Biscuit and his sister Philippa, the Mark Five he is secretly building, the Moon's offer, and, once the Reckoning is won, his decision to stay. Beats are paced by markets visited, gold spent at his stall and wins. The first line of a beat shows on arrival and poking him brings the rest (an arrow on the bubble says there is more). What he has told unlocks deeper chat, and his greetings warm from stranger to regular to friend. He also has a line for each Collector and Satchel, and reacts to a lost or won last run, the Daily Moon, rare wares, Charters, pack picks and shopping sprees. He knows Glim ("old sport": the two of them once bet on the Mark Four landing gently, and both lost): arriving after a round where you won or lost one of Glim's wagers, he has a word about it half the time, and when Glim's Toss closes he reacts to heads, tails or "Not tonight" (a face only, if he is partway through a story or gag).
 
 Each run also gets three of his six **running gags** (`src/ui/merchant-gags.ts`, chosen from the run's seed), which escalate with the Night and pay off on Night 8: Gerald the leaky oxygen tank (it was soup all along), the fork-antenna radio (the signal is the Moon humming), the free samples (they form a committee), the flight recorder (played in installments up to the crash), the tab he owes the player, and the ever-more-absurd improvements to the stall. A gag speaks at most once a Night, in place of a greeting.
 
 Between rounds you visit the Night Market, laid out like Balatro's shop (picked on the "Simpler Night Market" board, option A + iii):
-- A shelf of **2 mixed slots**. Each slot rolls its own kind: a **Trinket** 50%, a **Spirit Tile** 20%, a **Tile** 20% or a **Constellation** 10%. The ribbon on each card says which. Trinkets are passive powers on your rack (5 slots, order matters, sell for half) and can come with an Edition. Legendary Spirits only appear from Night 3. Tiles are often enhanced, sometimes have an Edition, and are sometimes an Omen. A Constellation levels up a pattern. The slot weights live in `SLOT_WEIGHT` in `src/game/run.ts`; charters, satchels and challenges nudge them through the `marketSlots` and `*Weight` mods.
-- 2 **Booster packs** (see *Fortunes, packs and seals*), and this Night's **Charter**. They stay put when you reroll.
+- Wilbur's stall, with **2 mixed slots** standing on its counter under an awning (it stands empty in the Reckoning and the first lessons). Pick one up to read it and buy it on the counter front (a bottom sheet on narrow screens). Each slot rolls its own kind: a **Trinket** 50%, a **Spirit Tile** 20%, a **Tile** 20% or a **Constellation** 10%. The ribbon under each one says which. Trinkets are passive powers on your rack (5 slots, order matters, sell for half) and can come with an Edition. Legendary Spirits only appear from Night 3. Tiles are often enhanced, sometimes have an Edition, and are sometimes an Omen. A Constellation levels up a pattern. The slot weights live in `SLOT_WEIGHT` in `src/game/run.ts`; charters, satchels and challenges nudge them through the `marketSlots` and `*Weight` mods.
+- 2 **Booster packs** (see *Fortunes, packs and seals*; three or more are listed as rows), and this Night's **Charter**. They stay put when you reroll.
 - **Reroll** ($2, +$1 each time) redraws the slots only. **Erase** a plain tile from your bag ($3, once per visit) sits beside it.
-- **Wilbur speaks on tap**: his portrait shows alone, with a gold ring when he has a line you have not read; poking it opens the line, and later pokes chat as before.
+- **Wilbur speaks on tap**: a gold "!" waits by his shoulder when he has a line you have not read; poking him opens it in a bubble beside him, and later pokes chat as before.
 - The **Bag** lives in a **Pockets** drawer (the Bag is also on the side of the play screen, and V opens it anywhere).
 - **Measured after the change** (v0.20.0 balance, Plain satchel, Debt 1, 600 bot runs each): `scripts/curve-probe.ts` 35% wins and 44% of Nights 1 to 3 paid by the first Tally; `scripts/systems-probe.ts` config 0 36% wins (17.1 rounds, 9.7 packs opened, 1.3 Charters bought). Before the v0.20.0 curve the same market change read 41% against 32% on 300 runs. The target bands are 30 to 35% and 40 to 55%, so `TARGET_BASE` was left alone.
 - Your Spirit Tiles sit in the **top bar** beside the Trinket rack, on every screen. Only unlocked slots are drawn. In the market, tap one to Upgrade or Sell it.
@@ -883,8 +883,8 @@ Look: a coloured frame on the ware and on the rack slot (gold for Pawned, blue f
 deal in small caps under the name (`Bound · no sale`, `Borrowed · 3 left`, `Pawned · $1`), and a round counter on a
 Borrowed trinket. The frames pulse once at the start of each Hour; a toast names any trinket that crumbles.
 The satchel screen's Debt 3, 4 and 5 descriptions say which sticker each one adds.
-Winning a run while holding a Pawned trinket marks it in the Collection: a dashed pawn-gold frame on its card,
-"pawned" on its line, and a **Pawned ☾ N** chip beside its win sticker (N is the highest Debt won that way;
+Winning a run while holding a Pawned trinket marks it in the Collection: a dashed pawn-gold frame on its shelf,
+"pawned" in its name for screen readers, and a **Pawned ☾ N** chip beside its win sticker (N is the highest Debt won that way;
 `itemWins.pawned` in the profile).
 
 ## Achievements (v0.7)
@@ -949,7 +949,9 @@ Each round has its own painted Loom background (`src/ui/collector-paintings.ts`)
 - **Saving:** the run auto-saves after every action. **Continue** on the main menu resumes it.
 - **Records:** the Records screen tracks runs, wins, best Tally, furthest Night, highest Debt beaten, and the last 25 runs.
 - **Collection:** a compendium of spirits, trinkets, Collectors, editions and satchels.
-  - Spirits, trinkets and Collectors stay greyed out until you've seen them in a run.
+  - It is a cabinet: wooden shelves, with the picked item shown large beside them (above them on an upright phone).
+  - Unlocks and Achievements are lists instead: every goal shows what it takes and your progress.
+  - Spirits, trinkets and Collectors stand as indigo silhouettes until you've seen them in a run.
   - Spirits can be previewed at any level.
 - **Seeds:** you can enter a seed to replay a run with the same draws. A run's **share code** (`K7P2QXM-AABAUN`)
   also carries its Satchel, Debt, Challenge and which unlockables could turn up, so a friend who pastes it plays the
@@ -969,7 +971,8 @@ Each round has its own painted Loom background (`src/ui/collector-paintings.ts`)
 ## Permanent unlocks
 Like Balatro's decks and jokers, wins and milestones permanently unlock new content. Locked spirits and
 trinkets never appear in the Night Market, so every unlock adds to the pool for all future runs. The
-Collection has an **Unlocks** tab listing every entry with its condition and a progress bar. New unlocks
+Collection has an **Unlocks** tab: every entry stands on a shelf, and picking one shows its condition and a progress
+bar. New unlocks
 appear as cards on the end screen, or as a toast the moment they happen mid-run.
 
 **Satchels.** The first six are unlocked by milestones. After that, winning with a satchel unlocks the next one:
@@ -997,7 +1000,7 @@ Balatro's stake stickers. The sticker changes colour as the Debt rises.
 that ended holding it (in the trinket rack, or in the bag for a Spirit Tile), like Balatro's joker stickers. Challenge
 wins do not count (the same rule as Satchel stickers); the Daily Moon does. Kept in `profile.itemWins`, raised by
 `recordItemWins` when a won run is recorded, never lowered. It shows beside the item's name in every description (the
-Night Market, the rack, the Collection) and on its Collection card ("Trinket · ☾ 3"). The run-won screen lists the
+Night Market, the rack, the Collection) and beside it on its Collection shelf ("☾ 3"). The run-won screen lists the
 stickers the run raised: a strip of item icons with their new ☾, or, when the run also unlocked something, one card in
 the Unlocked strip (the sheet never scrolls). Debts 7 and 8 have a gold sticker, Satchels' included.
 
@@ -1086,7 +1089,7 @@ The full spec is **[docs/design-language.md](docs/design-language.md)**; this is
   over at 00:00 UTC), and do not name a removed mechanic. A player with no finished run and no run in progress hears the Moon's
   `firstLaunch` pool on the menu; the first lost run gets `firstLoss`. The audit, with every pool and what it assumes, is in
   [docs/dialogue-audit.md](docs/dialogue-audit.md).
-- **Known art gaps:** the booster packs are chunkier than the other item art; the Tally payout sheet and the mid-round scoring effects (line traces, popups, banner, the "on fire" glow, the PAID stamp) still use soft glows and eased motion.
+- **Known art gaps:** the booster packs are chunkier than the other item art; the Tally payout sheet and the mid-round scoring effects (line traces, popups, the PAID stamp) still use soft glows and eased motion.
 
 ## Balance notes
 Balance is tested with a bot that plays complete runs: `npm run balance`, about 1,000 runs in roughly 4 minutes on
@@ -1195,7 +1198,7 @@ The deltas hold on the new curve. The absolute Debt 1 win rate roughly doubles (
 
 ## Roadmap to Steam
 1. **Feel pass** (first version done in v0.4):
-   - **Done:** glowing line traces, spirit name callouts with a bell, screen shake and a short pause on big ×Mult hits, an "on fire" glow once a Tally covers the rest of the round, a PAID stamp with a coin burst, a count-up that runs longer for bigger Tallies, and generated music with different moods for the menu, the round and the market. Music, sound and screen shake can each be turned off, and screen shake also respects the system's reduced-motion setting.
+   - **Done:** glowing line traces, spirit name callouts with a bell, a count at the Loom (big Chips and Mult plates, the total landing on the debt scale), hits sized by their share of the round's debt with only the paying one taking the whole screen, a PAID stamp with a coin burst, and generated music with different moods for the menu, the round and the market. Music, sound and screen shake can each be turned off, and screen shake also respects the system's reduced-motion setting.
    - **Done in v0.7:** touch drag-and-drop with a ghost tile and live preview, a Fortune cast animation, the Moon ledger, queued toasts.
    - **Next:** recorded music.
 2. **Content:** ~~seals, Fortunes, booster packs~~ (done in v0.5, along with 16 spirits, 5 Collectors and 6 trinkets). ~~About 60 trinkets, a final Collector~~ (done in v0.6: 62 trinkets, 3 final Collectors). ~~More spirits~~ (done in v0.7: 80). ~~Charters~~ (done in v0.8: 22; 24 since v0.9.28 added the Spirit Shelf and Grand Shelf).
@@ -1206,9 +1209,11 @@ The deltas hold on the new curve. The absolute Debt 1 win rate roughly doubles (
    ~~Bundle fonts locally~~ (done: Fraunces and JetBrains Mono, OFL). A Tauri wrapper lives in `src-tauri/` and builds on Linux; it still needs testing on Windows and macOS, a Steamworks binding (achievement ids already use Steam's `ACH_` style) and cloud saves.
 6. Steam page, demo for Next Fest. ~~Controller support~~ (done: spatial navigation with face-button shortcuts; tested with a simulated pad, still needs a pass on real hardware and Steam Deck).
 
-## Title screen: Dawn Thread
+## Title screen: the Night Market at night
 
-The main menu is an editorial list on a gold thread; a bead slides to the row being pointed at, focused or padded onto. The saved-run panel (eight night-moons, tithe, Collector, satchel) appears only when there is a run to continue.
+The menu stands at the left of a low-res night scene (`src/ui/night-sky.ts`, styled in `src/title.css`): banded sky, stars, a cord of lanterns, rooftops with lit windows, and the Moon large on the right, partly behind the roofs. New Run is the one big button; the row being pointed at, focused or padded onto turns gold. The saved-run panel (eight night-moons, tithe, Collector, satchel) appears only when there is a run to continue. On upright phones the menu comes first and the Moon and her bubble sit under it.
+
+Her art (`art/moon/title`, `title_paid` once the Reckoning is won) is 180 px square and is only drawn at whole multiples of that in screen pixels (`crispSize`), so she steps down in size on smaller windows and is never blurred. The scene redraws about six times a second, only while Motion is Full and the window is visible.
 
 The Moon (its face never changes) answers each row from `src/ui/moon-talk.ts`: a short line in a speech bubble that fades after ~3.8 s. Nothing is said on first load. Lines come from a shuffled bag per row, so every line plays before any repeats and the same line never plays twice in a row; bags persist in localStorage. She has one line per row each time the menu opens: pointing at a row again repeats its line, so sweeping the menu does not run through her lines (the same rule as Wilbur's and Glim's).
 
@@ -1216,16 +1221,31 @@ On touch there is no hover, so pressing and holding a row (~0.4 s) makes the Moo
 
 Rule: the bubble must never resize or move anything. It is a fixed-size box reserved at all times (opacity only); long lines shrink their own font via `fitText`. Keep that true for any new talking element. Bubble state lives in module scope because the whole screen re-renders on every state change.
 
+## New Run: the peddler's stall
+
+Unlocked satchels glow in the lit niches of a cabinet and locked ones wait in the dark with how to unlock them. The one being looked at stands large on the counter with its rule, and its niche is empty; reading a locked one does not change the pick, and the counter says which satchel Begin will take. The Debt buttons, the rules they stack, the seed box and Begin are on the counter's front, which is as tall as the longest rules list open, so choosing a Debt moves nothing. The wood, roof and lanterns are drawn on the canvas around the boxes the page lays out (`stallScene` in `src/ui/night-sky.ts`), so the stall fits every window.
+
 ## Win screens
 
 - **Collector cleared (nights 1–7)**: no Moon. The Collector's stamped SENT HOME portrait, a parting line and the rule lifted (`collector-lines.ts`), the eight-night track, then the payout lines tally one after another (`tally.ts`, CSS delays) and reveal the purse and what is left after the tithe. Finished or reduced-motion sheets show final figures instantly.
   The sheet never scrolls on the stage. Its widths follow the text size, so receipt lines do not wrap; on the compact
   stage (which can be as short as 640 px) the Collector and their line sit to the left of the receipt and its button
   rather than above them; and a receipt that is still too long steps the sheet's text down (`fitText` in `stage.ts`,
-  each payout on its own, never below 85%). `tests/e2e/viewports.e2e.ts` opens every Collector's payout, with their
+  each payout on its own, never below 85%, and never under the type floor). `tests/e2e/viewports.e2e.ts` opens every Collector's payout, with their
   longest line over an eight-line receipt, at each window size.
   Each Collector has eleven general parting lines (`collector-exit-more.ts`), plus two for being paid with the round's last Tally and two for being paid twice over or more; a Collector paid either way says one of those lines three times in five. Lines come from saved shuffle bags (`dttm.collectortalk`), so a Collector met again in a later run says something new. The line is chosen as the paying Tally lands and kept on the run (`run.collectorSays`), so the sheet, a reload and the final win screen all show the same one.
 - **Dawn, Debt-Free (final win)**: the Moon with one fixed quip (`winQuip`, stored in `stats.quip`; pools for base, hard debts, Daily, and each finale Collector), a jade PAID IN FULL statement, and a SENT HOME panel for the finale Collector.
 
 ### Practice seeds
 Typing `@NAME` as the seed (setup screen) jumps straight to one fight: any Collector by id (`@FOG`, `@TAX_MAN`, `@HOLLOW_MONK`…), the finale (`@MOON`, `@ECLIPSE`, `@BLOOD`) or a Reckoning round (`@RECKONING`, `@VIG`, `@PENALTY`). It works with any Satchel and Debt. A practice run records nothing (no wins, ledger, unlocks or achievements), and Retry replays the same fight. Plain seeds such as `tc7` (The Tax Man) still just fix the Night 1 Collector in a normal run.
+
+## The cloth
+
+Every run weaves a cloth: a keepsake with no effect on play, scoring or balance, and no draw from the run's random
+numbers. Each settled round (won or lost; skipped rounds weave nothing) adds one band to `RunState.cloth`: night,
+round, the best pattern scored, the suit most scoring tiles were, and the Collector. `src/ui/cloth.ts` draws it from
+those bands alone: a motif per pattern, a thread colour per suit (colour-blind modes change the threads and count the
+suit in dots on the left edge), diamonds edged in gold for Collectors, a gold hem for a win and a frayed end for a
+loss. It hangs in the right panel's leftover height (never pushing it), weaves in beside the receipt, unrolls beside
+the end statement on wide windows, and finished runs' cloths are kept in Records › Cloths (the newest 60, up to 96
+bands each). Saves from before cloths simply have fewer bands.

@@ -1,17 +1,19 @@
 import { stickerLine, BORROW_ROUNDS } from '../game/stickers';
+import { lanternsSvg } from './lanterns';
 import { KIND_LABEL } from '../game/unlocks';
 import { CHALLENGE_BY_ID } from '../game/challenges';
 import type { BestTally, HourLog, PackOption, RunState, ShopItem, Tile } from '../game/types';
 import {
   activeBoss, isSealed, openCells, markedTrinket, mirrored, tollFor, taxCell, handFace, hoardShare, playedThisRound, fareCell, handSize, titheFor, targetFor, sellPrice, canSell, trinketSlots, spirits, spiritSlots,
   checkBuy, price, spiritSellPrice, spiritUpgradeCost, MAX_SPIRIT_LEVEL, HOUR_NAMES, RECKONING_NAMES, hourName, canReckon, NIGHTS, ERASER_COST,
-  checkFortune, checkPick, fortuneSlots, itemCost, interestCap, PACKS, FORTUNE_SELL, checkCharter, canSkip, charterCost,
+  checkFortune, checkPick, fortuneSlots, itemCost, interestCap, PACKS, packShape, FORTUNE_SELL, checkCharter, canSkip, charterCost,
   canTally, SCALE_BREAK,
 } from '../game/run';
 import { FORTUNE_BY_ID } from '../game/fortunes';
 import { SEALS, SEAL_IDS } from '../game/seals';
 import { previewLines, fmt, projectTally, rootChips } from '../game/scoring';
 import { PATTERNS, PATTERN_ORDER, patternValue } from '../game/patterns';
+import { endCloth, panelCloth, rewardCloth } from './cloth';
 import { LOOM_PATTERNS } from '../game/loom-patterns';
 import { TRINKET_BY_ID } from '../game/trinkets';
 import { SPIRIT_BY_ID } from '../game/spirits';
@@ -114,19 +116,21 @@ export function moonBubble(r: RunState): string {
   return r.reckoning && r.moonSays ? `<div class="reck-bubble" role="status">${moonArt(r.phase === 'victory' ? 'paid' : reckFace(r.hour), 'moon-art reck-face')}<div><div class="who">The Moon</div><p>${esc(r.moonSays)}</p></div></div>` : '';
 }
 
-/** Wilbur's speech bubble in the Night Market; his portrait is a button (poke him for a quip). */
+/** Wilbur behind his counter: poke him for a quip, which opens in a bubble beside him. A gold "!" by his shoulder says
+ *  there is something new while the bubble is closed. */
 export function merchantBubble(): string {
   const m = S.ui.merchant;
   if (!m) return '';
   const mood = m.flash ?? m.mood; // a passing reaction, or the face of the line he is saying
   const url = artUrl('merchant', mood);
   const face = url ? `<img class="art-img merchant-face" src="${url}" alt="" draggable="false">` : '<span class="merchant-face fallback" aria-hidden="true">☉</span>';
-  // On tap: the portrait alone until you poke it; a gold ring says he has a new line you have not read.
   const open = S.ui.wilburOpen;
   const more = open ? m.queue.length > 0 : S.ui.wilburSeen !== m.say;
-  const portrait = `<button class="merchant-pic" data-act="merchant" aria-label="${open ? (m.queue.length ? 'Hear more from Wilbur' : 'Chat with Wilbur') : 'Wilbur has something to say'}" title="${open ? (m.queue.length ? 'He has more to say' : 'Poke Wilbur') : 'Hear Wilbur'}">${face}</button>`;
-  if (!open) return `<div class="merchant-bubble tap mood-${mood}${more ? ' more' : ''}">${portrait}</div>`;
-  return `<div class="merchant-bubble mood-${mood}${more ? ' more' : ''}"><button class="merchant-pic" data-act="merchant" aria-label="${more ? 'Hear more from Wilbur' : 'Chat with Wilbur'}" title="${more ? 'He has more to say' : 'Poke Wilbur'}">${face}</button><div class="say" role="status"><div class="who">Wilbur Fizzlebottom</div><p>${esc(m.say)}${more ? ' <span class="more-cue" aria-hidden="true">▸</span>' : ''}</p></div></div>`;
+  const label = open ? (more ? 'Hear more from Wilbur' : 'Chat with Wilbur') : more ? 'Wilbur has something to say' : 'Poke Wilbur';
+  const title = open ? (more ? 'He has more to say' : 'Poke Wilbur') : 'Hear Wilbur';
+  const bang = !open && more ? '<span class="merchant-bang" aria-hidden="true">!</span>' : '';
+  const say = open ? `<div class="say" role="status"><div class="who">Wilbur Fizzlebottom</div><p>${esc(m.say)}${more ? ' <span class="more-cue" aria-hidden="true">▸</span>' : ''}</p></div>` : '';
+  return `<div class="merchant-bubble mood-${mood}${open ? '' : ' tap'}${more ? ' more' : ''}"><button class="merchant-pic" data-act="merchant" aria-label="${label}" title="${title}">${face}${bang}</button>${say}</div>`;
 }
 
 function hourCard(r: RunState): string {
@@ -138,7 +142,7 @@ function hourCard(r: RunState): string {
     : `<div class="boss-next" data-tip="collector:${tonight.id}">${collectorPic(tonight.id, g(tonight.glyph), 'sm')}<span>${tonight.finale ? 'Final Collector' : 'Collector'}: <b>${tonight.name}</b></span></div>`;
   return `<div class="hour-card ${boss ? 'is-boss' : ''} ${tonight?.finale ? 'is-finale' : ''} ${r.reckoning ? 'is-reck' : ''}">
     <div class="hc-top"><span class="night">${r.reckoning ? 'The Reckoning' : `Night ${r.night}<span>/${r.endless ? '∞' : NIGHTS}</span>`}</span>
-      <span class="hour-dots" title="Round ${r.hour + 1} of 3">${[0, 1, 2].map((h) => `<i class="${h < r.hour ? 'done' : h === r.hour ? 'now' : ''}"></i>`).join('')}</span></div>
+      <span title="Round ${r.hour + 1} of 3">${lanternsSvg(r.hour)}</span></div>
     <div class="hour-name">${r.reckoning ? `Round ${r.hour + 1} of 3` : boss ? 'The Collector' : HOUR_NAMES[r.hour]}</div>
     ${collector}
   </div>
@@ -228,13 +232,13 @@ export function projectionHtml(r: RunState, res?: { chips: number; mult: number;
     const hint = !live || !S.ui.preview ? '' : p?.read ? 'no complete line makes a pattern' : 'complete a line to see its score';
     total = `<div class="cm-total" id="cmTotal"><small class="cm-hint">${hint}</small></div>`;
   }
-  return `<div class="cm-wrap" id="cmWrap"><div class="cm ${p && p.lines.length && live ? 'is-proj' : ''}">
+  return `<div class="cm-wrap ${S.ui.preview ? '' : 'bare'}" id="cmWrap"><div class="cm ${p && p.lines.length && live ? 'is-proj' : ''}">
       <div class="chips" id="chips">${chips}</div><span class="x">×</span><div class="mult" id="mult">${mult}</div>
     </div>${total}</div>`;
 }
 
 /** The compact stage has no room for a total beside the plates, so what the Loom would score is written in the debt
- *  box, on the score's own line between the score and what is owed ("0 +6,785 / 25,000"), green once it pays the round. Empty until a line is complete, and a grey "+0" while the
+ *  box, on a line of its own over the score ("+6,785"), green once it pays the round. Empty until a line is complete, and a grey "+0" while the
  *  complete lines make no pattern; a Tally rolls its total here, and it stays on show a moment after. */
 export function scaleGainHtml(r: RunState, res?: { total: number; lines: unknown[]; read: number }, previewing = false): string {
   const live = r.phase === 'play' && !S.ui.animating;
@@ -266,7 +270,7 @@ function pips(left: number, max: number, kind: 'tally' | 'burn', just: boolean, 
   const label = `${left} of ${m}`;
   if (m > cap) return `<span class="pip-row" role="img" aria-label="${label}">${pip(kind, left > 0, false)}<em>×${left}</em></span>`;
   const marks = Array.from({ length: m }, (_, i) => pip(kind, i < left, just && i === left)).join('');
-  return `<span class="pip-row" role="img" aria-label="${label}">${marks}</span>`;
+  return `<span class="pip-row ${m > 3 ? 'many' : ''}" role="img" aria-label="${label}">${marks}</span>`;
 }
 
 /** Tonight's tithe after Glim's Toss: a class for its colour, and a few words for its title. */
@@ -281,10 +285,10 @@ function leftPanel(r: RunState): string {
   const proj = r.phase === 'play' && !S.ui.animating && S.ui.preview ? projectTally(r) : undefined; // scored once for the plates and the scale
   return `<aside class="panel left ${r.hour === 2 ? 'boss-hour' : ''}">
     ${hourCard(r)}
-    <div class="ledger" title="Pay the round's debt before your Tallies run out. The scale levels as you pay.">
+    <div class="ledger ${S.ui.preview ? 'previews' : ''}" title="Pay the round's debt before your Tallies run out. The scale levels as you pay.">
       ${(() => { const sc = scaleHtml(f, r.score >= r.target, r.score >= r.target * SCALE_BREAK); return sc ? `<span class="ledger-scale">${sc}</span>` : `<span class="ledger-moon">${moonPhaseSvg(f, { size: 54, mood: moonMood(r) })}</span>`; })()}
-      <div class="ledger-nums" style="--len:${fmt(Math.max(r.score, line ?? r.target)).length * 2 + 3}"><label ${line != null ? 'class="wg-line-lbl" title="The debt is paid. Over the Line: reach Glim’s line, or stop"' : ''}>${line != null ? 'Glim’s line' : 'Owed this round'}</label>
-        <div class="ledger-line"><b id="score" class="score">${fmt(r.score)}</b>${scaleGainHtml(r, proj)}<span class="of">/</span><b class="target ${line != null ? 'wg-line' : ''}">${fmt(line ?? r.target)}</b></div></div>
+      <div class="ledger-nums">${line != null ? '<label class="wg-line-lbl" title="The debt is paid. Over the Line: reach Glim’s line, or stop">Glim’s line</label>' : ''}
+        <div class="ledger-line"><b id="score" class="score">${fmt(r.score)}</b>${scaleGainHtml(r, proj)}<span class="owed"><span class="of">/</span> <b class="target ${line != null ? 'wg-line' : ''}">${fmt(line ?? r.target)}</b></span></div></div>
     </div>
     ${projectionHtml(r, proj)}
     <div class="counters ledger-rows">
@@ -343,6 +347,7 @@ function rightPanel(r: RunState): string {
     </button>
     ${tonightCard(r)}
     ${r.tutorial ? '' : runInfoCard(r)}
+    ${r.tutorial ? '' : panelCloth(r.cloth ?? [], S.ui.colorMode)}
   </aside>`;
 }
 
@@ -464,7 +469,6 @@ function boardHtml(r: RunState): string {
       ${marker('r0', 'm-r0')}${marker('r1', 'm-r1')}${marker('r2', 'm-r2')}
       ${cells}
     </div>
-    <div class="banner" id="banner"></div>
   </main>`;
 }
 
@@ -590,7 +594,7 @@ function rewardOverlay(r: RunState): string {
     </div>
     ${wagerCardGhost(r)}
     <button class="btn primary big" data-act="collect">${reck && r.hour === 2 ? 'Collect Your Dawn' : rw.tithe ? (after < rw.tithe ? 'Face the Moon' : 'Pay the Tithe') : call === 'heads' ? 'Greet the Dawn' : 'To the Night Market'}</button>
-  </div></div>`;
+  </div>${r.tutorial ? '' : rewardCloth(r.cloth ?? [], S.ui.colorMode, Math.round(elapsed))}</div>`;
 }
 
 export function playView(r: RunState): string {
@@ -638,8 +642,7 @@ function wareFace(item: ShopItem, r: RunState): { art: string; name: string; kin
   }
   if (item.kind === 'pack') {
     const k = PACKS[item.packKind!];
-    const opts = k.options + (item.big ? 2 : 0);
-    const picks = item.big && item.packKind !== 'spirit' ? 2 : 1;
+    const { options: opts, picks } = packShape(item.packKind!, item.big);
     return {
       art: artImg('pack', item.packKind!) || `<span class="pack-glyph">${g(k.glyph)}</span>`, name: `${item.big ? 'Big ' : ''}${k.name}`, kind: `Pick ${picks} of ${opts}`,
       cls: `pack-card pack-${item.packKind} ${item.big ? 'big' : ''}`, tip: '',
@@ -680,10 +683,48 @@ function wareSlot(key: string, face: { art: string; name: string; kind: string; 
   </div>`;
 }
 
-function shopCard(item: ShopItem, i: number, r: RunState): string {
+function buyButton(i: number, r: RunState): string {
   const chk = checkBuy(r, i);
-  const buy = `<button class="btn ${chk.ok ? 'primary' : ''}" data-act="buy" data-i="${i}" ${chk.ok ? '' : 'disabled'}>${chk.label}</button>`;
-  return wareSlot(`${i}`, wareFace(item, r), itemCost(r, item), item.sold, buy, r);
+  return `<button class="btn ${chk.ok ? 'primary' : ''}" data-act="buy" data-i="${i}" ${chk.ok ? '' : 'disabled'}>${chk.label}</button>`;
+}
+
+function shopCard(item: ShopItem, i: number, r: RunState): string {
+  return wareSlot(`${i}`, wareFace(item, r), itemCost(r, item), item.sold, buyButton(i, r), r);
+}
+
+/** One good standing on Wilbur's counter: its picture, with a price tag and type ribbon on the counter below. What it
+ *  does is read on the counter front (see stallNote), so the good itself carries no words. */
+function stallWare(item: ShopItem, i: number, r: RunState): string {
+  const face = wareFace(item, r);
+  const cost = itemCost(r, item);
+  const open = S.ui.ware === `${i}` && !item.sold;
+  const ty = item.kind;
+  const price = item.sold ? 'Sold' : cost === 0 ? 'Free' : `$${cost}`;
+  return `<div class="ware-slot ${open ? 'open' : ''} ${item.sold ? 'sold' : ''}">
+    <div class="ware ${face.cls} t-${ty}" role="button" tabindex="0" aria-label="${esc2(`${face.name}, ${WARE_TYPE[ty]}, ${price}`)}" ${item.sold ? '' : `data-act="ware" data-i="${i}"`} ${face.tip && !open && !touchUI() ? `data-tip="${face.tip}"` : ''}>
+      <div class="ware-art">${face.art}</div>
+      <div class="price-tag ${item.sold || r.gold >= cost ? '' : 'short'}">${price}</div>
+      <div class="ware-rib">${WARE_TYPE[ty]}</div>${face.badge ?? ''}
+    </div>
+  </div>`;
+}
+
+/** The counter front: the details and Buy button of the good picked up (a bottom sheet on narrow screens). */
+function stallNote(r: RunState): string {
+  const i = r.shop.findIndex((it, n) => it.kind !== 'pack' && !it.sold && S.ui.ware === `${n}`);
+  if (i >= 0) return `<div class="ware-pop">${wareFace(r.shop[i], r).detail}${buyButton(i, r)}</div>`;
+  return `<div class="stall-hint"><b>On the counter</b><p>${touchUI() ? 'Tap' : 'Click'} something to read it. Reroll swaps everything here.</p></div>`;
+}
+
+/** The goods shelf: Wilbur's stall, under its awning. It stands empty in the Reckoning and the first lessons. */
+function stall(r: RunState): string {
+  const goods = r.shop.map((it, i) => [it, i] as const).filter(([it]) => it.kind !== 'pack');
+  const wilbur = r.reckoning || !S.ui.merchant ? '' : `<div class="merchant-slot">${merchantBubble()}</div>`;
+  return `<section class="mkt-shelf stall n${goods.length}" aria-label="${wilbur ? "Wilbur's stall" : 'The stall'}">
+    <div class="stall-awning" aria-hidden="true"></div>
+    <div class="stall-back">${wilbur}<div class="ware-row">${goods.map(([it, i]) => stallWare(it, i, r)).join('')}</div></div>
+    <div class="stall-front">${stallNote(r)}</div>
+  </section>`;
 }
 
 /** This Night's Charter (like a Balatro voucher): a one-time upgrade for the rest of the run. Stays through rerolls. */
@@ -851,11 +892,8 @@ export function shopView(r: RunState): string {
   const boss = r.hour === 2 || r.reckoning ? BOSS_BY_ID[r.bossId] : null;
   const eraseCost = price(r, ERASER_COST);
   const goods = r.shop.map((it, i) => [it, i] as const);
-  // One shelf of mixed slots: any of them can be a trinket, Spirit Tile, tile or Constellation (the ribbon on each card says which).
-  const slots = goods.filter(([it]) => it.kind !== 'pack');
-  const wares = slots.length ? `<div class="stall-group shelf n${Math.min(slots.length, 5)}" style="--n:${slots.length}"><h3><span class="chip">On the shelf</span><small>Reroll swaps these</small></h3><div class="ware-row">${slots.map(([it, i]) => shopCard(it, i, r)).join('')}</div></div>` : '';
-  const packs = goods.filter(([it]) => it.kind === 'pack').map(([it, i]) => shopCard(it, i, r)).join('');
-  const nextLabel = r.reckoning ? (r.hour === 0 ? 'Face the Moon' : `Into ${hourName(r)}`) : r.hour === 2 ? 'Face the Collector' : r.hour === 0 ? `Begin Night ${r.night}` : `Into ${HOUR_NAMES[r.hour]}`;
+  const packs = goods.filter(([it]) => it.kind === 'pack').map(([it, i]) => shopCard(it, i, r));
+  const nextLabel = r.reckoning ? (r.hour === 0 ? 'Face the Moon' : `Into ${hourName(r)}`) : r.hour === 2 ? 'Face the Collector' : r.hour === 0 ? `Begin Night ${r.night}` : `Into ${HOUR_NAMES[r.hour]}`;
   return `<div class="screen shop">
     ${topbar(r, true)}
     <div class="market">
@@ -864,12 +902,11 @@ export function shopView(r: RunState): string {
           <h1>The Night Market</h1>
           ${r.reckoning && r.moonSays ? moonBubble(r) : `<p class="sub">${touchUI() ? 'Tap' : 'Click'} anything for details. Everything has a price.</p>`}
         </div>
-        ${r.reckoning || !S.ui.merchant ? '' : `<div class="merchant-slot">${merchantBubble()}</div>`}
         <div class="market-right">${fortuneTray(r)}<div class="purse" title="Interest: $1 per $5 held, up to $${interestCap(r)}">$${r.gold}</div></div>
       </div>
       <div class="mkt">
         <aside class="mkt-side">
-          <button class="btn primary big mkt-next" data-act="leave">${nextLabel} →<small>Debt ${fmt(targetFor(r, r.night, r.hour))}</small></button>
+          <button class="btn primary big mkt-next" data-act="leave">${nextLabel} →<small>Debt ${fmt(targetFor(r, r.night, r.hour))}</small></button>
           <button class="btn mkt-reroll" data-act="reroll" ${r.gold >= r.rerollCost ? '' : 'disabled'}>Reroll <b>${r.rerollCost === 0 ? 'free' : `$${r.rerollCost}`}</b></button>
           <div class="mkt-minor">
             <button class="btn" data-act="eraser" ${!r.eraserUsed && r.gold >= eraseCost && r.bag.length > 12 ? '' : 'disabled'} title="Remove one tile from your bag for good">${r.eraserUsed ? 'Eraser used' : `Erase a tile $${eraseCost}`}</button>
@@ -883,10 +920,10 @@ export function shopView(r: RunState): string {
           </div>
         </aside>
         <div class="mkt-main">
-          <section class="mkt-shelf"><div class="stall-groups">${wares}</div></section>
+          ${stall(r)}
           <div class="mkt-lower">
             <section class="mkt-shelf charter-shelf"><h3>Charter <small>lasts all run</small>${r.charters.length ? `<span class="charter-owned">${charterChips(r.charters)}</span>` : ''}</h3><div class="ware-row">${charterStall(r)}</div></section>
-            ${packs ? `<section class="mkt-shelf"><h3>Booster packs</h3><div class="ware-row">${packs}</div></section>` : ''}
+            ${packs.length ? `<section class="mkt-shelf mkt-packs${packs.length > 2 ? ' rows' : ''}"><h3>Booster packs</h3><div class="ware-row">${packs.join('')}</div></section>` : ''}
           </div>
         </div>
       </div>
@@ -1068,6 +1105,7 @@ function reckEndView(r: RunState): string {
       </div>
       <div class="end-details">${runDetailsHtml(r)}</div>
     </div>
+    ${endCloth(r.cloth ?? [], r.phase === 'victory', S.ui.colorMode)}
   </div>`;
 }
 
@@ -1124,6 +1162,7 @@ function winEndView(r: RunState): string {
       </div>
       <div class="end-details">${runDetailsHtml(r)}</div>
     </div>
+    ${endCloth(r.cloth ?? [], r.phase === 'victory', S.ui.colorMode)}
   </div>`;
 }
 
@@ -1220,6 +1259,7 @@ function lostEndView(r: RunState): string {
       ${unlockedNowHtml()}
       <div class="end-details">${runDetailsHtml(r)}</div>
     </div>
+    ${endCloth(r.cloth ?? [], r.phase === 'victory', S.ui.colorMode)}
   </div>`;
 }
 
