@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <title>Collector backgrounds</title>
-<meta name="claude:search" content="Debt to the Moon, round three: 31 proposed animated backgrounds, one for each Collector, shown moving next to round two and today's, full or behind the real game screen, with a verdict and a free-text feedback box on each.">
+<meta name="claude:search" content="Debt to the Moon: the 31 animated backgrounds, one for each Collector, shown moving next to the old one, full or behind the real game screen, with a verdict and a free-text feedback box on each.">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,600;9..144,800&display=swap" rel="stylesheet">
@@ -72,10 +72,10 @@ dialog .cap{position:absolute;left:12px;top:max(12px,env(safe-area-inset-top));b
 </head>
 <body class="game">
 <div class="wrap"><header>
-<h1>Collector backgrounds, round three</h1>
-<p>Twenty-five of the thirty-one are settled. These are the last six. Five are small fixes from your notes, and the Toll Keeper has three new versions to choose from.</p>
+<h1>Collector backgrounds, final check</h1>
+<p>All thirty-one are now built into the game. Two are worth a last look: the Star Eater has a new black hole, and the Ash Widow was left without a verdict in round three.</p>
 <p>The board opens on “In the game”, so you can see what the Loom and panels hide.</p>
-<p class="sub">Nothing in the game has changed yet.</p>
+<p class="sub">Players will see these once a release goes out.</p>
 </header></div>
 <nav class="bar" aria-label="View"><div class="wrap">
 <div class="seg" role="group" aria-label="What to show"><button id="vGame" aria-pressed="true">In the game</button><button id="vFull" aria-pressed="false">Full scene</button></div>
@@ -89,18 +89,18 @@ dialog .cap{position:absolute;left:12px;top:max(12px,env(safe-area-inset-top));b
 <p class="saved" id="saved-overall" role="status"></p>
 <div class="row"><button id="copy">Copy all feedback</button></div></section></div>
 <dialog id="big" aria-label="Large view"><canvas id="bigc"></canvas><div class="cap" id="bigcap"></div><div class="row"><button id="bprev">Previous</button><button id="bnext">Next</button><button id="bclose">Close</button></div></dialog>
-<script src="engine.js"></script><script src="scenes.js"></script><script src="scenes-round-2.js"></script><script src="data.js"></script><script src="today.js"></script>
+<script src="engine.js"></script><script src="scenes.js"></script><script src="scenes-round-3.js"></script><script src="data.js"></script><script src="today.js"></script>
 <script>
 {
 const $=(s,r=document)=>r.querySelector(s),mk=(t,c,x)=>{const e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;return e};
-const SAID={toll_keeper:'Redo it.',fog:'Tweak it: put the swirl behind the Loom board.',thief:'Lose the running character, keep everything else.',ash:'Tweak it: fix the steam towards the top. There’s a harsh straight line that shouldn’t be there.',ferryman:'Tweak it: lose the lantern, keep everything else.',sleeper:'Tweak it: the mask is hidden by the Loom.'};
-const DONE={toll_keeper:'Three versions this time. A is a toll machine, B is a pin board, C is a night queue on a mountain pass.',fog:'The swirl is now centered behind the Loom, and its arms show all the way round.',thief:'The runner is gone. The searchlight still sweeps and the windows still go dark.',ash:'The plume now rises out of the peak itself, and the straight edge is gone.',ferryman:'The lamp and its post are gone. The small paper lanterns on the water are still there.',sleeper:'The mask is a little smaller and higher, so all of it shows above the Loom.'};
-const VERS={toll_keeper:[['new','A'],['b','B'],['c','C'],['r1','Round two'],['old','Today']]};
-const kind=i=>SC1[i]?'new':'ship';
-const GROUPS=[['new','The last six','Your note, what I did about it, and a fresh box for what you think now.'],['ship','Settled','You marked these “Ship it”. The boxes still work if you have second thoughts.']];
+const SAID={star_eater:'Tweak it: would be great to make the black hole/mouth look more like a black hole.',ash:'Round two: fix the steam towards the top. There’s a harsh straight line that shouldn’t be there.'};
+const DONE={star_eater:'The teeth are gone. It is now a black disc with a bright rim, and a wide ring of burning light that bends up and over it. All of it sits above the Loom.',ash:'The plume rises out of the peak itself, and the straight edge is gone.'};
+const VERS={};
+const kind=i=>SAID[i]?'new':'ship';
+const GROUPS=[['new','Last look','Your note, what I did about it, and a fresh box for what you think now.'],['ship','Settled','You marked these “Ship it”, or picked them. The boxes still work if you have second thoughts.']];
 const VERD=[['ship','Ship it'],['tweak','Tweak it'],['redo','Redo it']];
 const IDS=GROUPS.flatMap(([g])=>Object.keys(SC).filter(i=>kind(i)===g));
-const verds=id=>id==='toll_keeper'?[['a','Pick A'],['b','Pick B'],['c','Pick C'],['redo','None of these']]:VERD;
+const verds=id=>VERD;
 const cards={},fb={};
 const still=matchMedia('(prefers-reduced-motion: reduce)');
 let playing=!still.matches,game=true,clock=20,E=null;
@@ -113,7 +113,7 @@ for(const [g,title,line] of GROUPS){list.append(mk('h2','',title),mk('p','sub',l
   const im=mk('img');im.alt='';const msg=mk('div','msg','Drawing the scene'),tag=mk('div','tag','New');
   st.append(cv,mk('div','veil'),im,msg,tag);
   let plc,se;const n=mk('div','notes');n.append(mk('h3','',I.name),plc=mk('p','place',S.place),se=mk('p','',S.see),mk('p','rule','Rule: '+I.rule));if(SAID[id]){const d=mk('div','said');d.append(mk('p','','You said: “'+SAID[id]+'”'),mk('p','',DONE[id]));n.append(d)}
-  const r=mk('div','row'),big=mk('button','','Fill the screen'),vs=VERS[id]||(SC1[id]?[['new','New'],['r1','Round two'],['old','Today']]:[['new','Proposed'],['old','Today']]);const sg=mk('div','seg');sg.setAttribute('role','group');sg.setAttribute('aria-label','Version of '+I.name);for(const [k,l] of vs){const b=mk('button','',l);b.dataset.k=k;b.setAttribute('aria-pressed',k==='new');b.onclick=()=>pick(id,k,l);sg.append(b)}r.append(sg,big);
+  const r=mk('div','row'),big=mk('button','','Fill the screen'),vs=VERS[id]||(SC1[id]?[['new','New'],['r1','Round three'],['old','Today']]:[['new','Proposed'],['old','Today']]);const sg=mk('div','seg');sg.setAttribute('role','group');sg.setAttribute('aria-label','Version of '+I.name);for(const [k,l] of vs){const b=mk('button','',l);b.dataset.k=k;b.setAttribute('aria-pressed',k==='new');b.onclick=()=>pick(id,k,l);sg.append(b)}r.append(sg,big);
   const v=mk('div','row verd');v.setAttribute('role','group');v.setAttribute('aria-label','Verdict on '+I.name);
   for(const [k,l] of verds(id)){const b=mk('button','',l);b.dataset.v=k;b.setAttribute('aria-pressed','false');b.onclick=()=>{const f=fb[id];f.verdict=f.verdict===k?'':k;paint(id);touch(id,0)};v.append(b)}
   const bxx=mk('div','box'),lb=mk('label','','Your feedback'),ta=mk('textarea');ta.id='note-'+id;lb.htmlFor=ta.id;ta.dataset.note=id;ta.placeholder='What works, what to change';bxx.append(lb,ta);
@@ -135,7 +135,7 @@ const start=()=>{E=makeEngine(KIT,SPRITES);if(!E)return;
  E.canvas.addEventListener('webglcontextrestored',()=>{start();for(const i of IDS){cards[i].ready={};cards[i].dirty=true}})};
 start();const noGL=!E;
 const key=c=>c.ver==='new'||c.ver==='old'?c.id:c.id+'@'+c.ver;
-const src=c=>c.ver==='r1'?SC1[c.id]:c.ver==='b'||c.ver==='c'?ALT[c.id+'_'+c.ver]:SC[c.id];
+const src=c=>c.ver==='r1'?SC1[c.id]:SC[c.id];
 const ready=c=>{const id=c.id,k=key(c),from=src(c);if(c.ready[k])return true;if(!E||c.busy)return false;c.busy=true;const en=E;
  en.load(id).then(()=>{c.busy=false;if(en!==E)return;const err=en.compile(k,from.glsl);if(err){c.fail=true;c.msg.textContent='This scene could not be drawn on this device.';console.warn(id,err)}else{c.ready[k]=true;c.dirty=true}});return false};
 const drawToday=(c,W,H,x)=>{const k=W+'x'+H;if(!c.today||c.todayK!==k){c.todayK=k;const im=new ImageData(W,H);c.today={r:makeToday(c.id,W,H),im,b:new Uint32Array(im.data.buffer)}}c.today.r.draw(c.today.b,Math.floor(clock*12)/12);if(x.canvas.width!==W||x.canvas.height!==H){x.canvas.width=W;x.canvas.height=H}x.putImageData(c.today.im,0,0)};
@@ -154,7 +154,7 @@ const tick=now=>{requestAnimationFrame(tick);const gap=now-last;if(gap<46)return
  vis.forEach((c,i)=>{if(c.dirty||(playing&&i<move))c.dirty=!show(c,480,300,c.x)})};
 requestAnimationFrame(tick);
 // ---- large view
-const openBig=id=>{bigId=id;bigDirty=true;const c=cards[id];$('#bigcap').textContent=INFO[id].name+(c.ver==='old'?' (today)':c.ver==='r1'?' (round two)':VERS[id]?' ('+c.tag.textContent+')':'');if(!big.open)big.showModal()};
+const openBig=id=>{bigId=id;bigDirty=true;const c=cards[id];$('#bigcap').textContent=INFO[id].name+(c.ver==='old'?' (today)':c.ver==='r1'?' (round three)':VERS[id]?' ('+c.tag.textContent+')':'');if(!big.open)big.showModal()};
 const step=d=>openBig(IDS[(IDS.indexOf(bigId)+d+IDS.length)%IDS.length]);
 $('#bprev').onclick=()=>step(-1);$('#bnext').onclick=()=>step(1);$('#bclose').onclick=()=>big.close();
 big.addEventListener('close',()=>{const c=cards[bigId];bigId=null;for(const i of IDS)cards[i].dirty=true;c.a.scrollIntoView({block:'nearest'})});
@@ -166,7 +166,7 @@ $('#vGame').onclick=()=>setGame(true);$('#vFull').onclick=()=>setGame(false);
 const pl=$('#play'),setPlay=p=>{playing=p;pl.textContent=p?'Pause motion':'Play motion'};pl.removeAttribute('aria-pressed');pl.onclick=()=>setPlay(!playing);setPlay(playing);
 still.addEventListener('change',()=>setPlay(!still.matches));
 // ---- feedback: kept in this browser at once, then saved with the page so Claude can read it
-const KEY='collector-backgrounds-3';let store={};try{store=JSON.parse(localStorage.getItem(KEY)||'{}')||{}}catch{}
+const KEY='collector-backgrounds-4';let store={};try{store=JSON.parse(localStorage.getItem(KEY)||'{}')||{}}catch{}
 const ALL=[...IDS,'overall'];
 for(const id of ALL){const s=store[id]||{};fb[id]={verdict:s.verdict||'',note:s.note||'',dirty:!!s.dirty,busy:false,timer:0}}
 const keep=()=>{const o={};for(const id of ALL){const f=fb[id];if(f.verdict||f.note||f.dirty)o[id]={verdict:f.verdict,note:f.note,dirty:f.dirty}}try{localStorage.setItem(KEY,JSON.stringify(o))}catch{}};
@@ -188,11 +188,11 @@ const giveUp=()=>{waiting=false;for(const id of ALL)if(fb[id].dirty)say(id,LOCAL
 (async()=>{const late=setTimeout(giveUp,10000);
  let db=null;try{db=window.claude&&await claude.use('db')}catch{}
  if(!db){clearTimeout(late);giveUp();return}
- const c=db.collection('feedback-3');
+ const c=db.collection('feedback-4');
  c.onSnapshot(s=>{clearTimeout(late);
   for(const d of s.docs){const f=fb[d.id];if(!f||f.dirty||f.busy)continue;const v=d.data();const note=String(v.note??''),ver=verds(d.id).some(x=>x[0]===v.verdict)?v.verdict:'';if(note===f.note&&ver===f.verdict)continue;if(document.activeElement===$('#note-'+d.id))continue;f.note=note;f.verdict=ver;paint(d.id)}
   keep();if(!col&&!s.metadata?.fromCache){col=c;waiting=false;for(const id of ALL)if(fb[id].dirty)save(id)}},e=>{console.warn(e);clearTimeout(late);if(!col)giveUp()})})();
-$('#copy').onclick=async()=>{const out=['Collector backgrounds feedback, round three'];for(const id of ALL){const f=fb[id];if(!f.verdict&&!f.note.trim())continue;const v=verds(id).find(x=>x[0]===f.verdict);out.push('- '+(id==='overall'?'Overall':INFO[id].name)+(v?' ['+v[1]+']':'')+(f.note.trim()?': '+f.note.trim():''))}
+$('#copy').onclick=async()=>{const out=['Collector backgrounds feedback, final check'];for(const id of ALL){const f=fb[id];if(!f.verdict&&!f.note.trim())continue;const v=verds(id).find(x=>x[0]===f.verdict);out.push('- '+(id==='overall'?'Overall':INFO[id].name)+(v?' ['+v[1]+']':'')+(f.note.trim()?': '+f.note.trim():''))}
  if(out.length===1){say('overall','There is no feedback to copy yet.');return}
  try{await navigator.clipboard.writeText(out.join('\n'));say('overall','Copied.')}catch{say('overall','The browser blocked copying.',true)}};
 }

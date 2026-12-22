@@ -1,6 +1,9 @@
 import { describe, expect, it } from 'vitest';
 import { BOSSES } from '../src/game/bosses';
+import { existsSync, readdirSync } from 'node:fs';
 import { COLLECTOR_SCENES, MARKET_SWIRL, makeRenderer, makeSwirlRenderer, sceneFor } from '../src/ui/loom-scenes';
+import { COLLECTOR_PAINTINGS, SPRITED } from '../src/ui/collector-paintings';
+import { paintLayout } from '../src/ui/loom-bg';
 
 describe('loom background scenes', () => {
   it('has a scene for every Collector, and none for ids that do not exist', () => {
@@ -49,5 +52,32 @@ describe('loom background scenes', () => {
       return a.join(',');
     });
     expect(new Set(frames).size).toBe(3);
+  });
+});
+
+describe("the Collectors' paintings", () => {
+  it('has one for every Collector, and none for ids that do not exist', () => {
+    expect(Object.keys(COLLECTOR_PAINTINGS).sort()).toEqual(BOSSES.map((b) => b.id).sort());
+  });
+
+  it('has the portrait of every scene that shows one, and no spare ones', () => {
+    const uses = Object.keys(COLLECTOR_PAINTINGS).filter((id) => /\bsp\(/.test(COLLECTOR_PAINTINGS[id])).sort();
+    expect([...SPRITED].sort()).toEqual(uses);
+    for (const id of uses) expect(existsSync(`src/assets/art/backdrop/${id}.webp`), id).toBe(true);
+    expect(readdirSync('src/assets/art/backdrop').length).toBe(uses.length);
+  });
+
+  it('always leaves the subject its strip of sky above the Loom, and says where the Loom is', () => {
+    // Where the Loom's panel really sits at each window size (measured in the game).
+    const at = (w: number, h: number, l: number, t: number, r: number, b: number) => ({ w, h, l: paintLayout(w, h, { left: l, top: t, width: r - l, height: b - t }) });
+    for (const { w, h, l } of [at(1280, 800, 399, 148, 891, 548), at(1920, 1080, 683, 237, 1247, 709), at(844, 390, 291, 66, 559, 277), at(1024, 768, 276, 139, 758, 529), at(2560, 1080, 1003, 237, 1567, 709), at(820, 1180, 187, 134, 633, 522)]) {
+      const [cx, cy, hw, hh] = l.loom;
+      expect(Math.abs(l.W / l.H - w / h), `${w}x${h} shape`).toBeLessThan(0.03);
+      expect(cy - hh, `${w}x${h} sky`).toBeGreaterThan(0.225); // units of 240 pixels
+      expect(hw, `${w}x${h} Loom`).toBeGreaterThan(0.37);
+      expect(Math.abs(cx)).toBeLessThan(0.02);
+      expect(l.W * l.H).toBeLessThan(330_000);
+    }
+    expect(paintLayout(1280, 800, null)).toEqual({ W: 480, H: 300, loom: [0, 0.545, 0.385, 0.311] });
   });
 });
