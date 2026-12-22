@@ -5,7 +5,7 @@ import { dueBeat } from './ui/merchant-story';
 import { pickGag } from './ui/merchant-gags';
 import { chatPool, dueGlimBeat, fillGlim, pickGlimLine, pitchKey, resultKey } from './ui/glim-talk';
 import './fonts.css';
-import { fitText, initStage, refitStage } from './ui/stage';
+import { fitText, initStage, refitStage, stageScale } from './ui/stage';
 import { initFitNumbers } from './ui/fit-numbers';
 import { fitPopovers, liftPopovers } from './ui/popfit';
 import { initUpdater, checkAtLaunch, applyAtLaunch, isBootUpdating } from './ui/updater';
@@ -16,6 +16,8 @@ import './entrance.css';
 import { collectorEntrance, entrancesOn } from './ui/collector-entrance';
 import './round.css';
 import './cabinet.css';
+import './title.css';
+import { paintNight } from './ui/night-sky';
 import './cloth.css';
 import { BOSS_BY_ID } from './game/bosses';
 import { SATCHEL_BY_ID } from './game/satchels';
@@ -185,6 +187,7 @@ const maxToasts = () => (matchMedia('(max-width: 640px)').matches ? 1 : 2);
  *  stage, so this works in screen pixels. */
 function placeToasts() {
   const s = toastRoot.style;
+  toastRoot.classList.toggle('slim', stageScale() < 0.8);
   const col = document.querySelector<HTMLElement>('.screen.play .panel.right, .screen.shop .mkt-side');
   const bar = document.querySelector<HTMLElement>('.screen:not(.play) .settings, .screen.play .settings');
   if (!document.documentElement.classList.contains('staged') || matchMedia('(max-width: 640px)').matches) {
@@ -196,8 +199,9 @@ function placeToasts() {
   const last = col && [...col.children].reverse().find((e) => (e as HTMLElement).offsetHeight > 0);
   if (col && last) {
     const c = col.getBoundingClientRect();
-    const top = last.getBoundingClientRect().bottom + 8;
     const hand = document.querySelector('.handbar')?.getBoundingClientRect().top ?? document.querySelector('.screen.shop .mkt')?.getBoundingClientRect().bottom ?? c.bottom;
+    // (a column that reaches the hand bar, on a sideways phone, still leaves the toast on screen, over its foot)
+    const top = Math.min(last.getBoundingClientRect().bottom + 8, hand - 56);
     s.left = `${c.left}px`; s.width = `${c.width}px`; s.right = 'auto'; s.bottom = 'auto';
     const room = Math.max(48, hand - top - 8);
     s.top = `${top}px`; s.maxHeight = `${room}px`;
@@ -546,6 +550,7 @@ function render() {
     // press whatever was clicked last.
     if (focused instanceof HTMLElement && focused.isConnected && app.contains(focused)) focused.blur();
   }
+  if (lastScreenKind.split(':')[0] !== S.screen) window.scrollTo(0, 0); // a new screen starts at its top (upright, pages scroll)
   lastScreenKind = S.screen === 'game' && r ? `game:${r.phase}` : S.screen;
   lastBase = midTally ? '' : baseKey; // (after a redraw mid-Tally the page is not what baseKey says: the next one patches it all)
   lastBubble = bubbleKey;
@@ -581,6 +586,7 @@ function render() {
   liftPopovers();
   fitText();
   fitPopovers();
+  paintNight();
   placeRevealFx();
   placeWagerFx();
   markRarity(app);

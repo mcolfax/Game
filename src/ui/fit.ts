@@ -1,14 +1,11 @@
-// Keep every market card's name and kind line on a single line: text that does not fit is shrunk
-// just enough (down to MIN of its size; NAME_MIN for a name), and anything still too long ends in an ellipsis (CSS). Wilbur's line is
-// fitted to his bubble the same way (fitBubble). Runs after each render of the market; it only touches font sizes,
-// never content, and never the size of anything around the text.
+// Keep every market card's name and kind line on a single line: a name that does not fit is shrunk just enough, but
+// never under the smallest type size (13 layout px), and anything still too long wraps rather than being cut off.
+// Wilbur's line is fitted to his bubble the same way (fitBubble). Runs after each render of the market; it only touches
+// font sizes and wrapping, never content.
 
 const SEL = '.screen.shop :is(.ware-name, .ware-kind)';
-// The longest card in the game, "The Celestial Weaver" / "Spirit · legendary", needs 0.66 for its kind line and 0.57 for its
-// name on a 1280 x 800 screen, where the stage draws both 1.4 times larger (so the text still shows at about 13 px or more).
-const MIN = 0.64;
-const NAME_MIN = 0.55;
-const PHONE_FLOOR = 9;
+// (--spx: stage.ts raises the floor, in layout px, when the stage is scaled down.)
+const floor = () => 13 * (parseFloat(document.documentElement.style.getPropertyValue('--spx')) || 1);
 
 // Exact (sub-pixel) width of the text; scrollWidth rounds, which hides overflows under a pixel.
 const range = document.createRange();
@@ -22,8 +19,7 @@ export function fit(): void {
   if (!els.length) return;
   // In passes, all the cards at once: every reset, then every measurement, then every resize, and so on. Measuring
   // right after changing a size makes the browser lay the page out again, once per line instead of once per pass.
-  for (const el of els) el.style.fontSize = '';
-  const phone = document.documentElement.classList.contains('phone');
+  for (const el of els) el.style.fontSize = el.style.whiteSpace = '';
   let over: { el: HTMLElement; w: number; base: number; min: number; k: number }[] = [];
   for (const el of els) {
     const w = el.getBoundingClientRect().width - 1; // a pixel of slack so the ellipsis never shows
@@ -31,10 +27,10 @@ export function fit(): void {
     const tw = textWidth(el);
     if (tw <= w) continue;
     const base = parseFloat(getComputedStyle(el).fontSize);
-    // On a phone nothing goes under 9 px (a longer name ends in an ellipsis instead).
-    const min = Math.max(el.classList.contains('ware-name') ? NAME_MIN : MIN, phone ? Math.min(1, PHONE_FLOOR / base) : 0);
+    const min = Math.min(1, floor() / base);
     over.push({ el, w, base, min, k: Math.max(min, (w / tw) * 0.98) });
   }
+  const shrunk = over;
   for (const o of over) o.el.style.fontSize = `${o.k * o.base}px`;
   // text width is not exactly proportional to font size (rounding, kerning): nudge down until it fits
   for (let i = 0; i < 8 && over.length; i++) {
@@ -44,6 +40,7 @@ export function fit(): void {
       o.el.style.fontSize = `${o.k * o.base}px`;
     }
   }
+  for (const o of shrunk) if (textWidth(o.el) > o.w) o.el.style.whiteSpace = 'normal';
 }
 
 // Wilbur's line fills his bubble, whose height is set by the title row and never by what he says (style.css). A line
@@ -57,7 +54,7 @@ export function fitBubble(): void {
   const fits = () => bubble.scrollHeight <= bubble.clientHeight + 1;
   if (fits()) return;
   const base = parseFloat(getComputedStyle(line).fontSize);
-  for (let k = 0.95; k >= BUBBLE_MIN - 1e-6; k -= 0.05) {
+  for (let k = 0.95; k >= Math.max(BUBBLE_MIN, floor() / base) - 1e-6; k -= 0.05) {
     line.style.fontSize = `${(base * k).toFixed(2)}px`;
     if (fits()) return;
   }

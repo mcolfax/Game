@@ -1,4 +1,4 @@
-// The left panel's figures use five sizes of type (13, 15, 18, 24 and 36 px at 1440x900: --t13 to --t36 in round.css). A
+// The left panel's figures use five sizes of type (13, 15, 18, 24 and 36 px at 1440x900: --t13 to --t36 in style.css). A
 // number too long for its place (12,480 chips, a score in the millions) steps down to the next of those sizes instead of
 // being cut off, and past the smallest it is squeezed to fit. Every way a number is written (a redraw, the count-up, the
 // rolling reels) changes the DOM, so one observer covers them all.
@@ -9,12 +9,10 @@ function fit(el: HTMLElement): void {
   el.style.fontSize = '';
   const over = () => el.scrollWidth > el.clientWidth + 1;
   if (!el.clientWidth || !over()) return;
-  const css = getComputedStyle(document.documentElement), rem = parseFloat(css.fontSize), full = parseFloat(getComputedStyle(el).fontSize);
+  const full = parseFloat(getComputedStyle(el).fontSize);
   for (const v of SIZES) {
-    const size = parseFloat(css.getPropertyValue(v)) * rem;
-    if (size >= full - 0.5) continue;
-    el.style.fontSize = `var(${v})`;
-    if (!over()) return;
+    el.style.fontSize = `var(${v})`; // read back computed: a size is a max() of px and rem (style.css)
+    if (parseFloat(getComputedStyle(el).fontSize) < full - 0.5 && !over()) return;
   }
   el.style.fontSize = `calc(var(--t13) * ${Math.max(0.5, (el.clientWidth / el.scrollWidth) * 0.97).toFixed(3)})`;
 }
