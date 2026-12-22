@@ -64,6 +64,9 @@ FIX=[
 ('Goods start low on a phone','At 390×844 the first ware begins 660 px down, under the Fortunes, Wilbur and four buttons.'),
 ('How to Play hides its button','The sheet scrolls at all three desktop sizes I tried, so its buttons are cut off by the bottom edge or hidden below it.'),
 ]
+FIX_IDS=['fix-fortune', 'fix-tooltip', 'fix-mult', 'fix-tenths', 'fix-lv', 'fix-unlocks', 'fix-phone', 'fix-howto'] # keys of saved notes: never reuse or rename
+def note(i,t,lab='Your notes',ph='What you like, what to change'):
+    return f'<label class="note"><span>{lab}<span class="sr">: {t}</span></span><textarea id="n-{i}" data-id="{i}" data-t="{t}" rows="2" maxlength="8000" placeholder="{ph}"></textarea></label>'
 def stage(i,now):
     seg='' if not now else f'<div class="seg" role="group" aria-label="Compare"><button data-v="now" aria-pressed="false">Today</button><button data-v="new" aria-pressed="true">Proposed</button></div>'
     img=f'<div class="now" hidden><img loading="lazy" src="img/now-{now}.webp" alt="The screen as it is today"></div>' if now and now!='tally' else ('<div class="now" hidden><div id="reel" role="img" aria-label="Recording of a Tally in the current game"></div></div>' if now else '')
@@ -76,9 +79,9 @@ for p in P:
     ctl=f'<div class="ctl">{seg}<div class="extra" id="x-{i}"></div></div>'
     o.append(f'''<section id="{i}" class="prop"><div class="stage" id="s-{i}">{img}<div class="new"></div></div>{ctl}
 <div class="txt"><div><h3>{t}</h3><p>{why}</p>{f'<p class="tip">{tip}</p>' if tip else ''}</div><div><ul>{''.join(f'<li>{c}</li>' for c in ch)}</ul><p class="meta">{size} job · {files}</p>
-<fieldset class="vote" data-id="{i}" data-t="{t}"><legend class="sr">Your call on: {t}</legend>{''.join(f'<label><input type="radio" id="v-{i}-{v}" name="v-{i}" value="{v}"><span>{v}</span></label>' for v in ('Yes','Maybe','Skip'))}</fieldset></div></div></section>''')
-fix=''.join(f'<li><b>{a}</b><span>{b}</span></li>' for a,b in FIX)
-h=open('page.html').read().replace('{{PROPS}}','\n'.join(o)).replace('{{FIX}}',fix)
+<fieldset class="vote" data-id="{i}" data-t="{t}"><legend class="sr">Your call on: {t}</legend>{''.join(f'<label><input type="radio" id="v-{i}-{v}" name="v-{i}" value="{v}"><span>{v}</span></label>' for v in ('Yes','Maybe','Skip'))}</fieldset>{note(i,t)}</div></div></section>''')
+fix=''.join(f'<li><b>{a}</b><span>{b}</span>{note(i,a)}</li>' for i,(a,b) in zip(FIX_IDS,FIX,strict=True))
+h=open('page.html').read().replace('{{PROPS}}','\n'.join(o)).replace('{{FIX}}',fix).replace('{{ALL}}',note('overall','Overall','Anything else','Overall thoughts, or something I missed'))
 open('index.html','w').write(h);print(n,'proposals',len(h))
 # The published page is one file: every committed picture and board.js inlined. It is written to dist/ (not committed).
 import base64,os,re,subprocess

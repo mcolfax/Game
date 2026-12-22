@@ -165,8 +165,33 @@ $$('.sh').forEach((b,i)=>b.onclick=()=>det(i));det(2);
 /* ---- compare, votes ---- */
 function show(sec,v){$$('.seg button',sec).forEach(b=>b.setAttribute('aria-pressed',b.dataset.v===v));$('.now',sec).hidden=v!=='now';$('.new',sec).hidden=v==='now'}
 $$('.seg button').forEach(b=>b.onclick=()=>show(b.closest('section'),b.dataset.v));
-const KEY='dttm.polish.votes';let V={};try{V=JSON.parse(localStorage.getItem(KEY))||{}}catch{}
-const count=()=>{const n=Object.keys(V).length;$('#cnt').textContent=n?`${n} of ${$$('.vote').length} picked`:'No picks yet'};
-$$('.vote').forEach(f=>$$('input',f).forEach(r=>{r.checked=V[f.dataset.id]===r.value;r.onchange=()=>{V[f.dataset.id]=r.value;try{localStorage.setItem(KEY,JSON.stringify(V))}catch{}count()}}));count();
-$('#copy').onclick=async()=>{const t='Polish proposals, my picks\n'+$$('.vote').map(f=>`${V[f.dataset.id]||'(no pick)'}: ${f.dataset.t}`).join('\n');try{await navigator.clipboard.writeText(t);$('#copy').textContent='Copied';setTimeout(()=>$('#copy').textContent='Copy my picks',1600)}catch{$('#fallback').hidden=false;$('#picks').value=t;$('#picks').select()}};
+/* Feedback: one database document per item, so Claude can read it and it follows the owner between devices.
+   This browser keeps a copy too: `dirty` marks what the database has not confirmed yet. */
+const KEY='dttm.polish.feedback',items={};
+$$('.note textarea').forEach(t=>items[t.dataset.id]={t,title:t.dataset.t,radios:$$(`input[name="v-${t.dataset.id}"]`),vote:'',note:'',dirty:false});
+const all=Object.entries(items),say=t=>{if($('#sv').textContent!==t)$('#sv').textContent=t};
+try{const old=JSON.parse(localStorage.getItem('dttm.polish.votes'))||{},mine=JSON.parse(localStorage.getItem(KEY));
+ for(const[id,o]of all){const m=mine?mine[id]:old[id]&&{vote:old[id],note:'',dirty:true};if(m)Object.assign(o,{vote:m.vote||'',note:m.note||'',dirty:!!m.dirty})}}catch{}
+const keep=()=>{try{localStorage.setItem(KEY,JSON.stringify(Object.fromEntries(all.map(([id,o])=>[id,{vote:o.vote,note:o.note,dirty:o.dirty}]))))}catch{}};
+const fillIn=o=>{o.radios.forEach(r=>r.checked=r.value===o.vote);if(o.t.value!==o.note)o.t.value=o.note};
+const count=()=>{const v=all.filter(([,o])=>o.vote).length,n=all.filter(([,o])=>o.note.trim()).length;$('#cnt').textContent=v||n?`${v} of ${$$('.vote').length} picked, ${n} note${n===1?'':'s'}`:'No picks yet'};
+let col=null,ready=false,off=false;
+const status=()=>say(!all.some(([,o])=>o.dirty)?(ready&&all.some(([,o])=>o.vote||o.note)?'Saved':''):off?'Kept in this browser only':'Saving…');
+async function push(id){const o=items[id];clearTimeout(o.timer);if(!ready||!o.dirty||o.busy)return;
+ o.busy=true;const sent={title:o.title,vote:o.vote,note:o.note,at:Date.now()};let ok=true;
+ try{await col.doc(id).set(sent);off=false;if(o.vote===sent.vote&&o.note===sent.note)o.dirty=false}catch{ok=false;off=true}
+ o.busy=false;keep();status();if(o.dirty)o.timer=setTimeout(()=>push(id),ok?300:8000)}
+const edit=(id,wait)=>{const o=items[id];o.dirty=true;keep();count();status();clearTimeout(o.timer);o.timer=setTimeout(()=>push(id),wait)};
+for(const[id,o]of all){fillIn(o);o.t.oninput=()=>{o.note=o.t.value;edit(id,700)};o.t.onblur=()=>push(id);o.radios.forEach(r=>r.onchange=()=>{o.vote=r.value;edit(id,0)})}
+const flush=()=>all.forEach(([id])=>push(id));addEventListener('pagehide',flush);document.addEventListener('visibilitychange',()=>{if(document.hidden)flush()});
+count();status();
+(async()=>{const wait=setTimeout(()=>{if(!ready){off=true;status()}},10000);
+ try{const db=window.claude&&await window.claude.use('db');if(!db)throw 0;col=db.collection('feedback');
+  col.onSnapshot(s=>{if(s.metadata&&s.metadata.fromCache&&!ready)return;clearTimeout(wait);off=false;
+   s.docs.forEach(d=>{const o=items[d.id],x=d.data();if(!o||o.dirty||o.busy)return;o.vote=String(x.vote||'');o.note=String(x.note||'');fillIn(o)});
+   keep();count();if(!ready){ready=true;flush()}status()},()=>{off=true;status()})
+ }catch{clearTimeout(wait);off=true;status()}})();
+$('#copy').onclick=async()=>{const line=([id,o])=>{const n=o.note.trim();return(o.radios.length?`${o.vote||'(no pick)'}: `:'')+o.title+(n?'\n  '+n.replace(/\n/g,'\n  '):'')};
+ const t='Polish proposals, my feedback\n'+all.filter(([,o])=>o.radios.length||o.note.trim()).map(line).join('\n');
+ try{await navigator.clipboard.writeText(t);$('#copy').textContent='Copied';setTimeout(()=>$('#copy').textContent='Copy my feedback',1600)}catch{$('#fallback').hidden=false;$('#picks').value=t;$('#picks').select()}};
 }

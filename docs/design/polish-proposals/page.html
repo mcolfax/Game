@@ -5,7 +5,7 @@
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,400;0,9..144,600;0,9..144,800;1,9..144,400&family=JetBrains+Mono:wght@500;700&display=swap">
 <style>
 :root{color-scheme:dark;--bg:#0e0c1d;--p1:#1f1a39;--p2:#282247;--line:#5a4fa8;--ink:#efe6d2;--mut:#b4adcf;--gold:#e8b04a;--g2:#ffd98a;--red:#b8341f;--chips:#4cc7a0;--mult:#c98cf2;--k:#06040e}
-*{box-sizing:border-box;min-width:0}html{scroll-padding-top:16px}
+*{box-sizing:border-box;min-width:0}html{scroll-padding:16px 0 96px}
 body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.55 Fraunces,Georgia,serif;overflow-x:clip;padding-bottom:84px}
 h1,h2,h3{line-height:1.08;margin:0;text-wrap:balance;font-weight:800}p{margin:.6em 0}
 code,.mono{font-family:'JetBrains Mono',Menlo,monospace}code{font-size:.84em;overflow-wrap:anywhere}
@@ -46,6 +46,7 @@ canvas,.px,.stage img{image-rendering:pixelated}
 .tip{color:var(--g2);font-style:italic}.meta{color:var(--mut);font-size:15px}
 .vote{border:0;padding:0;margin:14px 0 0}.vote label{position:relative}.vote input{position:absolute;opacity:0;inset:0;width:100%;height:100%;margin:0;cursor:pointer}
 .vote span{min-width:84px}.vote input:checked+span{background:var(--chips);color:#07231a;box-shadow:none}.vote label:nth-child(3) input:checked+span{background:var(--g2)}.vote label:nth-child(4) input:checked+span{background:#8d86ad;color:#0e0c1d}.vote input:focus-visible+span{outline:3px solid var(--g2);outline-offset:3px}
+.note{display:grid;gap:6px;margin-top:16px}.fix li .note>span,.note>span{color:var(--ink);font-weight:600;font-size:16px}.note textarea{width:100%;min-height:76px;field-sizing:content;max-height:420px;resize:vertical;font:17px/1.5 Fraunces,Georgia,serif;color:var(--ink);background:#17142c;border:2px solid var(--line);border-radius:0;padding:10px 14px}.note textarea::placeholder{color:var(--mut);opacity:1}.fix li .note{margin-top:10px}.fix li .note textarea{min-height:54px}
 .fix{padding-top:clamp(56px,8vw,104px)}.fix h2,.ord h2{font-size:clamp(28px,3.6vw,42px)}
 .fix ol{list-style:none;margin:24px 0 0;padding:0;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,420px),1fr));gap:0 48px}
 .fix li{padding:14px 0;border-top:2px solid var(--p2)}.fix li b,.fix li span{display:block}.fix li span{color:var(--mut)}
@@ -68,13 +69,13 @@ canvas,.px,.stage img{image-rendering:pixelated}
 .ty{padding:clamp(18px,3.4cqw,40px);display:grid;gap:14px}.ty>div{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 12px;font-family:'JetBrains Mono',monospace;font-weight:700}.ty h4{margin:0;font-size:18px}.ty .o span.u{color:#ff8a70}
 .ty .n span{display:grid;margin-right:22px}.ty .n small{font:400 15px Fraunces,serif;color:var(--mut)}
 @media(max-width:760px){.lead .wrap,.group,.txt{grid-template-columns:minmax(0,1fr)}.ord ol{grid-template-columns:repeat(2,minmax(0,1fr))}.hero .in{padding-top:52vw}.panels{gap:14px}.lp{aspect-ratio:auto}.panels figcaption{font-size:15px}}
-@media(max-width:480px){.ord ol,.panels{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:480px){.bar{gap:10px;font-size:15px;line-height:1.3;justify-content:space-between}.bar button{font-size:15px;padding:8px 12px;white-space:nowrap}.ord ol,.panels{grid-template-columns:minmax(0,1fr)}}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style></head><body>
 <header class="hero"><canvas id="hero" aria-hidden="true"></canvas><div class="in wrap"><img class="logo" src="img/title.png" alt="Debt to the Moon" width="1070" height="158"><nav class="menu" id="menu" aria-label="Mock title menu"><i></i><button class="big" data-f="grin">New Run</button><button data-f="smug">Daily Moon</button><button data-f="greedy">Endless Week</button><button data-f="impatient">Training</button><button data-f="stunned">Collection</button><button data-f="laugh">Records</button></nav></div></header>
 <div class="lead"><div class="wrap"><h1>The art is ready. Most screens hide it.</h1><div><p>That is a working mock-up of your title screen, built from art already in the repository. I played v0.22.6 on desktop, Steam Deck and phone sizes, then compared every screen with your design language and your earlier picks.</p><p>The tiles, the receipt, the brass scale, the Loom scenes and the writing are excellent, so I left them alone. What’s missing is a place to be, characters at a size you can see, and a Tally that happens where you are looking.</p><p><b>If you only do three:</b> <a href="#title">the title screen</a>, <a href="#boss">Collector entrances</a> and <a href="#tally">the count at the Loom</a>. Do <a href="#fixes">the small fixes</a> either way.</p></div></div></div>
 <main>{{PROPS}}
-<section class="fix" id="fixes"><h2>Small fixes, whatever you pick</h2><p>Each of these I saw or measured in the current build. None needs a design decision.</p><ol>{{FIX}}</ol></section></main>
+<section class="fix" id="fixes"><h2>Small fixes, whatever you pick</h2><p>Each of these I saw or measured in the current build. None needs a design decision.</p><ol>{{FIX}}</ol>{{ALL}}</section></main>
 <div class="ord"><div class="wrap"><h2>The order I’d build them in</h2><ol><li><b>Fix and tidy</b>The small fixes, the left panel, the type sizes and the impact steps. The round screen gets better at once.</li><li><b>Build the sky</b>One scene renderer drives the title screen, New Run and both endings.</li><li><b>Bring in the cast</b>The Moon in the free corner, Collector entrances, and Wilbur at his stall.</li><li><b>Restage the Tally</b>The biggest change to feel, so it wants playtesting. Then the cabinet and the cloth.</li></ol><p style="max-width:70ch;margin-top:28px">All of it follows your Motion setting: Reduced keeps the pictures and drops the movement. The mock-ups were checked for look, not for speed on a Steam Deck. Text on them, such as debts and unlock hints, is sample content.</p></div></div>
-<div class="bar"><span id="cnt" aria-live="polite">No picks yet</span><button id="copy">Copy my picks</button></div><div id="fallback" hidden><textarea id="picks" readonly aria-label="Your picks"></textarea></div>
+<div class="bar"><span id="cnt">No picks yet</span><span id="sv" class="meta" role="status"></span><button id="copy">Copy my feedback</button></div><div id="fallback" hidden><textarea id="picks" readonly aria-label="Your feedback"></textarea></div>
 <script src="board.js"></script></body></html>
