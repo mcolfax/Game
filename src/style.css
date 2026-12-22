@@ -545,7 +545,7 @@ html.staged .panel.left.boss-hour .boss .boss-now { grid-column: 1 / -1; }
 .sheet.help { max-width: 920px; width: min(920px, 94vw); }
 html.staged .sheet.help { width: min(920px, 92%); }
 /* The rules are longer than the sheet: its buttons stay in view at the foot while they scroll. */
-.sheet.help > .row-actions:last-child { position: sticky; bottom: -22px; margin-bottom: -22px; padding: 10px 0 14px; background: var(--panel); z-index: 2; }
+.sheet.help > .row-actions:last-child { position: sticky; bottom: -22px; margin: 0 -22px -22px; padding: 10px 22px 14px; background: var(--panel); z-index: 2; }
 .help ol { padding-left: 20px; line-height: 1.5; }
 .sheet.pause { max-width: 460px; text-align: center; }
 .pause-list { display: flex; flex-direction: column; gap: 8px; margin: 12px 0 16px; }

@@ -893,7 +893,7 @@ export function shopView(r: RunState): string {
   const eraseCost = price(r, ERASER_COST);
   const goods = r.shop.map((it, i) => [it, i] as const);
   const packs = goods.filter(([it]) => it.kind === 'pack').map(([it, i]) => shopCard(it, i, r));
-  const nextLabel = r.reckoning ? (r.hour === 0 ? 'Face the Moon' : `Into ${hourName(r)}`) : r.hour === 2 ? 'Face the Collector' : r.hour === 0 ? `Begin Night ${r.night}` : `Into ${HOUR_NAMES[r.hour]}`;
+  const nextLabel = r.reckoning ? (r.hour === 0 ? 'Face the Moon' : `Into ${hourName(r)}`) : r.hour === 2 ? 'Face the Collector' : r.hour === 0 ? `Begin Night ${r.night}` : `Into ${HOUR_NAMES[r.hour]}`;
   return `<div class="screen shop">
     ${topbar(r, true)}
     <div class="market">
@@ -906,7 +906,7 @@ export function shopView(r: RunState): string {
       </div>
       <div class="mkt">
         <aside class="mkt-side">
-          <button class="btn primary big mkt-next" data-act="leave">${nextLabel} →<small>Debt ${fmt(targetFor(r, r.night, r.hour))}</small></button>
+          <button class="btn primary big mkt-next" data-act="leave">${nextLabel} →<small>Debt ${fmt(targetFor(r, r.night, r.hour))}</small></button>
           <button class="btn mkt-reroll" data-act="reroll" ${r.gold >= r.rerollCost ? '' : 'disabled'}>Reroll <b>${r.rerollCost === 0 ? 'free' : `$${r.rerollCost}`}</b></button>
           <div class="mkt-minor">
             <button class="btn" data-act="eraser" ${!r.eraserUsed && r.gold >= eraseCost && r.bag.length > 12 ? '' : 'disabled'} title="Remove one tile from your bag for good">${r.eraserUsed ? 'Eraser used' : `Erase a tile $${eraseCost}`}</button>
