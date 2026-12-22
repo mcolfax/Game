@@ -182,6 +182,15 @@
       "outcome": "Shipped B (commit 1927604), with the Skip offer kept as its own button rather than folded into the round card: the plates take the row, \"+N\" sits on the scale, Purse and Tithe take one line each."
     },
     {
+      "title": "Debt to the Moon: Collector backgrounds preview",
+      "slug": "eca3542e-7964-4ff4-8c64-75a7e461be21",
+      "url": "https://claude.ai/artifact/WDpgJwDo2D2VqoHxZAKaV6",
+      "date": "2026-12-22",
+      "area": "game",
+      "kind": "page",
+      "about": "A playable build of branch claude/quirky-sagan-7qztmq for checking the 31 new Collector backgrounds on a real phone, with a panel that jumps to any Collector and shows the frame rate."
+    },
+    {
       "title": "Debt to the Moon: upright phone preview",
       "slug": "2d579533-1a02-4401-a260-ffa09ee7151a",
       "url": "https://claude.ai/artifact/6bkAZp7yodifD3JZYSgvYR",
