@@ -15,10 +15,13 @@ import { gzipSync } from 'node:zlib';
  *  Script raised from 260 KB to 300 KB at v0.16.0, when it reached 272 KB. The 17 KB that v0.16 added is spread over about
  *  thirty modules of new features (the Tally card, evolutions, trinkets that act, tile and rack effects, stickers, Loom
  *  patterns, Endless Week), none of them over 3 KB; the build holds no inlined data, and terser would save only 1.8 KB.
- *  Raised to 330 KB for the Collectors' painted backgrounds: 31 shaders, 28 KB, which no picture or video could do for less. */
+ *  Raised to 330 KB for the Collectors' painted backgrounds: 31 shaders, 28 KB, which no picture or video could do for less.
+ *  Styles raised from 45 KB to 52 KB for the polish pass, when they reached 48.2 KB (main was at 44.6 KB). The 3.6 KB is
+ *  the stall, the Collector entrances, the count, the cloth, the title screen, New Run and the cabinet, all drawn in CSS;
+ *  unused rules come to under 1 KB, so clearing them would not have made room. */
 const BUDGET = {
   script: 330 * 1024, // gzipped: the whole game is in here; inlined art or a heavy library shows up at once
-  styles: 45 * 1024,  // gzipped
+  styles: 52 * 1024,  // gzipped
   total: 6 * 1024 * 1024, // everything as stored (the web build; the desktop app bundles the same files)
 };
 
