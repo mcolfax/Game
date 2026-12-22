@@ -188,7 +188,8 @@
       "date": "2026-12-22",
       "area": "game",
       "kind": "page",
-      "about": "A playable build of branch claude/quirky-sagan-7qztmq for checking the 31 new Collector backgrounds on a real phone, with a panel that jumps to any Collector and shows the frame rate."
+      "about": "A playable build of branch claude/quirky-sagan-7qztmq for checking the 31 new Collector backgrounds on a real phone, with a panel that jumps to any Collector and shows the frame rate.",
+      "outcome": "The backgrounds shipped in v0.23.0 (commit 9705bce)."
     },
     {
       "title": "Debt to the Moon: upright phone preview",
@@ -700,7 +701,7 @@
       "area": "loom",
       "kind": "page",
       "about": "Proposed animated backgrounds for all 31 Collectors, moving next to today's, full or behind the real play screen, with a verdict and a feedback box on each.",
-      "outcome": "All 31 built into the game in commit 7205597 (src/ui/collector-paintings.ts) after three rounds of notes. The Toll Keeper is version B, the pin board. The Star Eater's black hole and the Ash Widow's fixed plume await a last look.",
+      "outcome": "All 31 shipped in v0.23.0 (commit 9705bce, src/ui/collector-paintings.ts) after three rounds of notes. The Toll Keeper is version B, the pin board; the Star Eater is a black hole.",
       "repo": "docs/design/collector-backgrounds/index.html"
     }
   ]
