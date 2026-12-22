@@ -1,6 +1,7 @@
 // Persistent player profile (unlocks, collection, history) and run save/resume.
 // Everything is wrapped so the game still works when storage is unavailable.
-import type { BestTally, RunState } from './types';
+import type { Band, BestTally, RunState } from './types';
+import { PATTERN_ORDER, REAL_SUITS } from './patterns';
 import { BOSS_BY_ID } from './bosses';
 import { betterDaily, dailyResult, type DailyResult } from './daily';
 import { betterWeekly, weeklyResult, type WeeklyResult } from './weekly';
@@ -67,6 +68,8 @@ export interface Profile {
   /** Highest debt level unlocked for new runs. */
   maxDebt: number;
   history: RunSummary[];
+  /** Cloths of finished runs, newest first (at most CLOTH_CAP). */
+  cloths?: SavedCloth[];
   /** Achievement ids earned (see achievements.ts). */
   achievements: string[];
   /** Final Collectors beaten in a winning run. */
@@ -214,9 +217,46 @@ export function keepTopTally(p: Profile, run: RunState): number {
   return list.indexOf(rec);
 }
 
+export const CLOTH_CAP = 60;
+/** An endless cloth keeps this many of its latest bands; the rest are only counted. */
+export const CLOTH_BANDS = 96;
+/** A finished run's cloth. `b` is one token per band (see packBands); `x` counts older bands rolled up out of it. */
+export interface SavedCloth { seed: string; date: number; satchelId: string; debt: number; won: boolean; b: string; x?: number }
+
+const SUIT_KEY = 'cmk';
+/** "night.round pattern suit[:collector]", e.g. "3.0 2c" or "1.2 6k:tide"; "-" where nothing scored. */
+export const packBands = (bands: Band[]): string => bands.map((b) =>
+  `${b.n}.${b.h}${b.p ? PATTERN_ORDER.indexOf(b.p) : '-'}${b.s ? SUIT_KEY[REAL_SUITS.indexOf(b.s)] : '-'}${b.c ? `:${b.c}` : ''}`).join(' ');
+export function unpackBands(s: string): Band[] {
+  return s.split(' ').flatMap((t) => {
+    const m = /^(\d+)\.(\d)([\d-])([cmk-])(?::(.+))?$/.exec(t);
+    if (!m) return [];
+    const b: Band = { n: Number(m[1]), h: Number(m[2]) };
+    if (m[3] !== '-') b.p = PATTERN_ORDER[Number(m[3])];
+    if (m[4] !== '-') b.s = REAL_SUITS[SUIT_KEY.indexOf(m[4])];
+    if (m[5]) b.c = m[5];
+    return [b];
+  });
+}
+
+/** Keep the finished run's cloth. A run that went on (Endless, the Reckoning) replaces the one kept at its win. */
+function keepCloth(p: Profile, run: RunState): void {
+  const bands = run.cloth ?? [];
+  if (!bands.length) return;
+  const list = (p.cloths ??= []);
+  const same = (run.endless || !!run.reckoning) && list[0]?.seed === run.seedText ? list.shift() : undefined;
+  const rolled = Math.max(0, bands.length - CLOTH_BANDS);
+  list.unshift({
+    seed: run.seedText, date: Date.now(), satchelId: run.satchelId, debt: run.debt,
+    won: same?.won || run.phase === 'victory', b: packBands(bands.slice(rolled)), ...(rolled ? { x: rolled } : {}),
+  });
+  p.cloths = list.slice(0, CLOTH_CAP);
+}
+
 export function recordRunEnd(p: Profile, run: RunState): UnlockNote[] {
   const beforeDebt = p.maxDebt;
   keepTopTally(p, run);
+  keepCloth(p, run);
   if (run.endless) {
     // The win was recorded at victory; an endless run only extends that entry.
     p.furthestNight = Math.max(p.furthestNight, run.night);

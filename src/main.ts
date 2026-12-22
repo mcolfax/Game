@@ -11,6 +11,7 @@ import { fitPopovers, liftPopovers } from './ui/popfit';
 import { initUpdater, checkAtLaunch, applyAtLaunch, isBootUpdating } from './ui/updater';
 import { inApp, isFullscreen, setFullscreen, quitApp } from './ui/native';
 import './style.css';
+import './cloth.css';
 import { BOSS_BY_ID } from './game/bosses';
 import { SATCHEL_BY_ID } from './game/satchels';
 import type { RunState, ScoreEvent, Tile } from './game/types';
@@ -1992,7 +1993,8 @@ function act(name: string, el: HTMLElement, e: Event) {
     case 'portrait': S.ui.portrait = !S.ui.portrait; saveSettings(); refitStage(); render(); break;
     case 'text-size': S.ui.textSize = S.ui.textSize === 'auto' ? 'large' : S.ui.textSize === 'large' ? 'normal' : 'auto'; saveSettings(); refitStage(); render(); break;
     case 'quit': void quitApp(); break;
-    case 'rec-tab': S.ui.recordsTab = el.dataset.id as RecordsTab; S.ui.recordsPage = 0; if (S.ui.recordsTab === 'leaderboard') refreshShownBoard(); render(); break;
+    case 'rec-tab': S.ui.recordsTab = el.dataset.id as RecordsTab; S.ui.recordsPage = 0; S.ui.clothPick = 0; if (S.ui.recordsTab === 'leaderboard') refreshShownBoard(); render(); break;
+    case 'cloth-pick': S.ui.clothPick = Number(el.dataset.n); render(); break;
     case 'rec-page': S.ui.recordsPage = Math.max(0, Number(el.dataset.n)); render(); break;
     case 'inbox': S.ui.modal = 'inbox'; refreshInbox(); render(); break;
     case 'quick-ref': S.ui.modal = 'quick-ref'; render(); break;

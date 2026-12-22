@@ -27,6 +27,7 @@ import { loadRun, type Profile } from '../game/profile';
 import { UNLOCKS, isUnlocked, unlockFor, unlockKey, unlockName, unlockGlyph, KIND_LABEL, type UnlockDef } from '../game/unlocks';
 import type { Edition, Seal } from '../game/types';
 import { S, type CollectionTab, type RecordsTab } from './store';
+import { clothsTab } from './cloth';
 import { g, sealMark, spiritInfoHtml, trinketInfoHtml, fortuneInfoHtml, ENH_INFO, esc as escHtml } from './components';
 import { moonArt, moonPath, suitInked } from './icons';
 import { talk as talkState, talkBubbleHtml, setReckoningPaid, setMenuGate, type TalkKey } from './moon-talk';
@@ -515,6 +516,8 @@ export function recordsView(): string {
       <td>${new Date(h.date).toLocaleDateString()}</td><td>${SATCHEL_BY_ID[h.satchelId]?.name ?? h.satchelId}${h.challenge ? ` <small class="muted">· ${challengeName(h.challenge)}</small>` : ''}</td><td>${h.debt}</td>
       <td>${h.won ? (h.endless ? `Won · endless to N${h.night}` : h.reckoning === 'won' ? 'Won · Moon beaten' : h.reckoning === 'lost' ? 'Won · fell to the Moon' : 'Won') : `Night ${h.night} · ${HOUR_NAMES[h.hour]}`}</td><td>${fmt(h.bestTally)}</td><td><code>${escHtml(h.seed)}</code>${h.code ? ` <button class="mini copy-code" data-act="copy-seed" data-code="${escHtml(h.code)}" title="Copy this run's share code" aria-label="Copy the share code for seed ${escHtml(h.seed)}">Copy</button>` : ''}</td></tr>`),
       '<tr><th>Date</th><th>Satchel</th><th>Debt</th><th>Result</th><th>Best Tally</th><th>Seed</th></tr>', 'No runs yet. The Moon is waiting.');
+  } else if (tab === 'cloths') {
+    body = clothsTab(p.cloths ?? [], S.ui.clothPick, S.ui.recordsPage, S.ui.colorMode);
   } else {
     body = `<div class="stat-tiles">
         <div><label>Runs</label><b>${p.runs}</b></div><div><label>Wins</label><b>${p.wins}</b></div>
@@ -531,7 +534,7 @@ export function recordsView(): string {
            <button class="btn" data-act="reset-profile-no">Cancel</button>`
         : '<button class="btn" data-act="reset-profile">Reset all progress…</button>'}</div>`;
   }
-  const tabs: [RecordsTab, string][] = [['overview', 'Overview'], ['leaderboard', 'Leaderboards'], ['daily', 'Your Daily Moons'], ['runs', 'Recent runs']];
+  const tabs: [RecordsTab, string][] = [['overview', 'Overview'], ['leaderboard', 'Leaderboards'], ['daily', 'Your Daily Moons'], ['runs', 'Recent runs'], ['cloths', 'Cloths']];
   return `<div class="screen menu-screen records-screen">
     ${backBar('Records')}
     <nav class="tabs">${tabs.map(([id, label]) => `<button class="tab ${tab === id ? 'on' : ''}" data-act="rec-tab" data-id="${id}">${label}</button>`).join('')}</nav>
