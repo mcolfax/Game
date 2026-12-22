@@ -3,7 +3,7 @@
 // any point (no WebGL, a driver that refuses a shader, a lost context), the canvas is swapped for a plain one and the JS
 // renderer carries on from the next frame.
 import { dawnEase, makeRenderer, type LoomRenderer, type Scene } from './loom-scenes';
-import { makeGlBackground, type GlBackground } from './loom-gl';
+import { makeGlBackground, type GlBackground, type LoomRect } from './loom-gl';
 import { crumb } from './diag';
 
 export interface PixelBg {
@@ -11,6 +11,10 @@ export interface PixelBg {
   readonly el: HTMLCanvasElement;
   /** Draw `scene` at time `time` (s) at W×H pixels, scaled up to fill the window with hard pixel edges. */
   draw(scene: Scene, W: number, H: number, time: number): void;
+  /** Get a Collector's painting ready (see loom-gl.ts): 'no' when there is none, or no GPU to draw it. */
+  prepare(id: string): 'ready' | 'wait' | 'no';
+  /** Draw a painting that is ready. False if the GPU failed: draw the plain scene from now on. */
+  paint(id: string, W: number, H: number, time: number, loom: LoomRect): boolean;
   /** How near dawn the round is, 0..1: the sky creeps there over the next frames drawn, or jumps there with `snap`. */
   setDawn(k: number, snap?: boolean): void;
   /** While the backdrop is hidden: let go of the GPU canvas's full-window buffers (the next draw sizes it again). */
@@ -98,6 +102,11 @@ export function createPixelBg(className: string, makeJs: (scene: Scene, W: numbe
     ctx = el.getContext('2d');
   };
   if (!gl) useJs('');
+  const fitCanvas = () => {
+    const k = Math.min(window.devicePixelRatio || 1, MAX_SIDE / Math.max(1, innerWidth, innerHeight));
+    const bw = Math.max(1, Math.round(innerWidth * k)), bh = Math.max(1, Math.round(innerHeight * k));
+    if (el.width !== bw || el.height !== bh) { el.width = bw; el.height = bh; }
+  };
 
   return {
     get el() { return el; },
@@ -105,9 +114,7 @@ export function createPixelBg(className: string, makeJs: (scene: Scene, W: numbe
       const d = dawn.step();
       if (gl) {
         try {
-          const k = Math.min(window.devicePixelRatio || 1, MAX_SIDE / Math.max(1, innerWidth, innerHeight));
-          const bw = Math.max(1, Math.round(innerWidth * k)), bh = Math.max(1, Math.round(innerHeight * k));
-          if (el.width !== bw || el.height !== bh) { el.width = bw; el.height = bh; }
+          fitCanvas();
           gl.draw(scene, W, H, time, d);
           return;
         } catch (e) {
@@ -123,6 +130,18 @@ export function createPixelBg(className: string, makeJs: (scene: Scene, W: numbe
       if (cpu.dawn !== d) { cpu.dawn = d; cpu.r.setDawn(d, true); }
       cpu.r.draw(buf!, time);
       ctx.putImageData(img, 0, 0);
+    },
+    prepare(id) { return gl ? gl.prepare(id) : 'no'; },
+    paint(id, W, H, time, loom) {
+      if (!gl) return false;
+      try {
+        fitCanvas();
+        gl.paint(id, W, H, time, loom, dawn.step());
+        return true;
+      } catch (e) {
+        useJs(e instanceof Error ? e.message : String(e));
+        return false;
+      }
     },
     setDawn(k, snap) { dawn.set(k, snap); },
     sleep() {

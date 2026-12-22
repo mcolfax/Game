@@ -2091,6 +2091,9 @@ html.staged .loom-bg { width: 100%; height: 100%; }
   content: ''; position: fixed; inset: 0; z-index: -1; pointer-events: none;
   background: radial-gradient(ellipse at 50% 48%, #0000 30%, #07051aa6 100%), #0b081c66;
 }
+/* The Collectors' painted scenes (loom-bg.ts sets the class) are composed round the Loom, so they need less of it. */
+html.painted .screen.play::after { background: radial-gradient(ellipse at 50% 48%, #0000 45%, #07051a73 100%), #0b081c24; }
+html.painted .rack-count { background: #0c0920cc; color: var(--ink); padding: 2px 5px; }
 html:has(.screen.play) { background: #0c0920; }
 body:has(.screen.play) { background: transparent; }
 

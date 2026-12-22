@@ -182,6 +182,15 @@
       "outcome": "Shipped B (commit 1927604), with the Skip offer kept as its own button rather than folded into the round card: the plates take the row, \"+N\" sits on the scale, Purse and Tithe take one line each."
     },
     {
+      "title": "Debt to the Moon: Collector backgrounds preview",
+      "slug": "eca3542e-7964-4ff4-8c64-75a7e461be21",
+      "url": "https://claude.ai/artifact/WDpgJwDo2D2VqoHxZAKaV6",
+      "date": "2026-12-22",
+      "area": "game",
+      "kind": "page",
+      "about": "A playable build of branch claude/quirky-sagan-7qztmq for checking the 31 new Collector backgrounds on a real phone, with a panel that jumps to any Collector and shows the frame rate."
+    },
+    {
       "title": "Debt to the Moon: upright phone preview",
       "slug": "2d579533-1a02-4401-a260-ffa09ee7151a",
       "url": "https://claude.ai/artifact/6bkAZp7yodifD3JZYSgvYR",
@@ -651,6 +660,17 @@
       "about": "Round two of the market shelf layouts as real game screenshots, each with a flip back to today's screen: shelves standing on planks instead of boxes, Charter moved to the sidebar, and a spotlight shelf with a right-hand rail.",
       "repo": "docs/design/market-shelf-options/index.html",
       "outcome": "Picked: G (spotlit shelf panel with scaled-up cards, Charter and booster packs stacked in a right-hand rail). Built in src/style.css, wide-layout block at the end (windows over 860px wide); phones keep the stacked layout."
+    },
+    {
+      "title": "Collector backgrounds",
+      "slug": "9a81cc60-6dbe-4a2c-98ae-fe0eb4e03a86",
+      "url": "https://claude.ai/artifact/L5bPAQktapBBr6rF4Aam8h",
+      "date": "2026-12-22",
+      "area": "loom",
+      "kind": "page",
+      "about": "Proposed animated backgrounds for all 31 Collectors, moving next to today's, full or behind the real play screen, with a verdict and a feedback box on each.",
+      "outcome": "All 31 built into the game in commit 7205597 (src/ui/collector-paintings.ts) after three rounds of notes. The Toll Keeper is version B, the pin board. The Star Eater's black hole and the Ash Widow's fixed plume await a last look.",
+      "repo": "docs/design/collector-backgrounds/index.html"
     }
   ]
 }
