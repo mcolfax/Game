@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Polish proposals</title>
+<meta name="claude:search" content="A design review board for Debt to the Moon, a pixel-art night-market tile roguelike. Twelve proposals for its screens, characters, motion and type, each with a live mock-up to compare against the current game, plus a list of small fixes. The reader votes Yes, Maybe or Skip and copies the picks. Dark indigo with gold lanterns.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,400;0,9..144,600;0,9..144,800;1,9..144,400&family=JetBrains+Mono:wght@500;700&display=swap">
+<style>
+:root{color-scheme:dark;--bg:#0e0c1d;--p1:#1f1a39;--p2:#282247;--line:#5a4fa8;--ink:#efe6d2;--mut:#b4adcf;--gold:#e8b04a;--g2:#ffd98a;--red:#b8341f;--chips:#4cc7a0;--mult:#c98cf2;--k:#06040e}
+*{box-sizing:border-box;min-width:0}html{scroll-padding-top:16px}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.55 Fraunces,Georgia,serif;overflow-x:clip;padding-bottom:84px}
+h1,h2,h3{line-height:1.08;margin:0;text-wrap:balance;font-weight:800}p{margin:.6em 0}
+code,.mono{font-family:'JetBrains Mono',Menlo,monospace}code{font-size:.84em;overflow-wrap:anywhere}
+button{font:inherit;color:inherit;cursor:pointer}img{max-width:100%;display:block}
+:focus-visible{outline:3px solid var(--g2);outline-offset:3px}.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+canvas,.px,.stage img{image-rendering:pixelated}
+.wrap,.group,.prop,.fix{max-width:1240px;margin-inline:auto;padding-inline:clamp(16px,4vw,40px)}
+/* first screen: the proposed title screen, in use */
+.hero{position:relative;min-height:min(94svh,860px);display:grid;align-items:end;overflow:hidden}
+.hero canvas{position:absolute;inset:0;width:100%;height:100%}
+.hero .in{position:relative;width:100%;padding-block:92px 44px;display:grid;gap:22px;justify-items:start}
+.logo{width:min(560px,88vw);height:auto;image-rendering:auto}
+.menu{position:relative;padding-left:26px;display:grid;gap:4px;justify-items:start}
+.menu::before{content:'';position:absolute;left:5px;top:0;bottom:0;width:2px;background:linear-gradient(var(--g2),#e8b04a33)}
+.menu i{position:absolute;left:0;width:12px;height:12px;background:var(--g2);top:0;transition:transform .16s steps(4)}
+.menu button{background:none;border:0;padding:0 12px;min-height:44px;font-weight:600;font-size:21px;text-shadow:0 2px 0 var(--k)}
+.menu button:hover,.menu button:focus{color:var(--g2)}
+.menu .big{background:var(--red);font-size:26px;font-weight:800;padding:8px 26px;box-shadow:0 0 0 2px var(--k),inset 0 2px 0 #ef6a4a,0 7px 0 #5b160d,0 7px 0 2px var(--k);margin-bottom:14px}.menu .big:hover,.menu .big:focus{color:#fff}
+.menu .big:active{transform:translateY(4px)}
+.lead{background:var(--g2);color:#1a1433;padding-block:clamp(28px,4vw,52px)}
+.lead .wrap{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:20px 56px}
+.lead h1{font-size:clamp(34px,4.6vw,52px)}.lead p{margin:0 0 .7em}.lead a{color:#6e1d14;font-weight:600}
+.group{padding-top:clamp(56px,8vw,104px);display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.3fr);gap:8px 48px;align-items:end}
+.group h2{font-size:clamp(32px,4.4vw,50px);color:var(--g2)}.group p{color:var(--mut);max-width:62ch;margin:0}
+.prop{padding-top:clamp(32px,4vw,52px)}
+.stage{container-type:inline-size;position:relative;aspect-ratio:1440/900;overflow:hidden;background:var(--bg);box-shadow:0 0 0 3px var(--k),0 0 0 6px var(--line),0 12px 0 3px var(--k);margin:6px}
+.stage .now,.stage .new{position:absolute;inset:0;--p:calc(100cqw/1440)}.stage .now img{width:100%;height:100%;image-rendering:auto}
+.stage canvas.bg{position:absolute;inset:0;width:100%;height:100%}[hidden]{display:none!important}
+.a{position:absolute}.stage .shot{image-rendering:auto;max-width:none}
+#s-left,#s-type{aspect-ratio:auto}#s-left .new,#s-type .new{position:relative}
+.ctl{display:flex;flex-wrap:wrap;gap:12px 20px;align-items:center;margin:24px 6px 0}
+.seg,.extra,.vote{display:flex;flex-wrap:wrap;gap:8px}.extra{align-items:center}
+.seg button,.extra button,.vote span,.bar button{min-height:44px;padding:8px 16px;background:var(--p2);border:0;box-shadow:inset 0 0 0 2px var(--line);font-size:16px;font-weight:600;display:grid;place-items:center}
+.seg button[aria-pressed=true],.extra button[aria-pressed=true]{background:var(--g2);color:#1a1433;box-shadow:none}
+.extra label{display:grid;gap:2px;font-size:15px;color:var(--mut)}input[type=range]{width:200px;height:28px;accent-color:var(--g2)}
+.txt{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:8px 48px;margin:22px 6px 0}
+.txt h3{font-size:clamp(25px,2.8vw,33px)}.txt ul{margin:.2em 0 0;padding-left:1.1em}.txt li{margin-bottom:.45em}.txt li::marker{color:var(--gold);content:'▪ '}
+.tip{color:var(--g2);font-style:italic}.meta{color:var(--mut);font-size:15px}
+.vote{border:0;padding:0;margin:14px 0 0}.vote label{position:relative}.vote input{position:absolute;opacity:0;inset:0;width:100%;height:100%;margin:0;cursor:pointer}
+.vote span{min-width:84px}.vote input:checked+span{background:var(--chips);color:#07231a;box-shadow:none}.vote label:nth-child(3) input:checked+span{background:var(--g2)}.vote label:nth-child(4) input:checked+span{background:#8d86ad;color:#0e0c1d}.vote input:focus-visible+span{outline:3px solid var(--g2);outline-offset:3px}
+.fix{padding-top:clamp(56px,8vw,104px)}.fix h2,.ord h2{font-size:clamp(28px,3.6vw,42px)}
+.fix ol{list-style:none;margin:24px 0 0;padding:0;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,420px),1fr));gap:0 48px}
+.fix li{padding:14px 0;border-top:2px solid var(--p2)}.fix li b,.fix li span{display:block}.fix li span{color:var(--mut)}
+.ord{background:#4a1a3a;margin-top:clamp(56px,8vw,96px);padding-block:clamp(36px,5vw,64px)}
+.ord ol{padding:0;margin:26px 0 0;list-style:none;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:20px 28px}.ord li b{display:block;font-size:21px;color:var(--g2);margin-bottom:4px}
+.bar{position:fixed;inset:auto 0 0 0;z-index:9;background:var(--k);border-top:2px solid var(--line);padding:9px max(16px,4vw);display:flex;gap:14px;align-items:center;justify-content:center}.bar button{background:var(--red);box-shadow:none}
+#fallback{position:fixed;inset:auto 16px 76px;z-index:9;margin:auto;max-width:640px}#fallback textarea{width:100%;height:220px;font:16px/1.4 'JetBrains Mono',monospace;background:var(--p1);color:var(--ink);border:2px solid var(--line);padding:12px}
+/* mock parts */
+.card{background:var(--p1);box-shadow:0 0 0 calc(var(--p)*3) var(--line),0 calc(var(--p)*8) 0 calc(var(--p)*3) var(--k)}
+.fz{font-weight:800;line-height:1.1}.num{font-family:'JetBrains Mono',monospace;font-weight:700}
+.hit{background:none;border:0;padding:0}
+.tag{position:absolute;background:var(--g2);color:#1a1433;font:700 calc(var(--p)*28)/1.4 'JetBrains Mono',monospace;padding:0 calc(var(--p)*12);box-shadow:0 0 0 calc(var(--p)*3) var(--k);transform:translateX(-50%)}
+.sil{filter:brightness(0) invert(.25) sepia(1) hue-rotate(205deg) saturate(2.2)}
+.dim{opacity:.22}.pan{transition:opacity .25s steps(4)}
+#reel{position:absolute;inset:0;background:url(img/tally-now.webp) 0 0/600% 600%}
+.panels{display:grid;grid-template-columns:repeat(2,minmax(0,320px));justify-content:center;gap:clamp(16px,6cqw,90px);padding:clamp(16px,3cqw,36px);align-items:start}.panels figure{margin:0}.panels figcaption{padding-bottom:12px;color:var(--mut)}.panels img.shot{width:100%}
+.lp{background:var(--p1);box-shadow:0 0 0 3px var(--line);padding:12px;display:grid;gap:10px;aspect-ratio:320/642;align-content:space-between}.lp>div{background:#17142c;box-shadow:0 0 0 2px #3b3466;padding:10px 12px}
+.lp .who{background:#3a1220;box-shadow:0 0 0 2px #7a2436;display:grid;grid-template-columns:72px 1fr;gap:4px 12px;align-items:center}.lp .who p{grid-column:1/-1;margin:0;font-size:15px;line-height:1.35}
+.lp .row{display:flex;justify-content:space-between;align-items:center}.lp .fo{display:grid;grid-template-columns:1fr 1fr;gap:8px;background:none;box-shadow:none;padding:0}.lp .fo div{background:#33204a;box-shadow:0 0 0 2px var(--line);padding:4px;text-align:center;font-size:13px}.lp .fo img{width:64px;margin:auto}
+.ty{padding:clamp(18px,3.4cqw,40px);display:grid;gap:14px}.ty>div{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 12px;font-family:'JetBrains Mono',monospace;font-weight:700}.ty h4{margin:0;font-size:18px}.ty .o span.u{color:#ff8a70}
+.ty .n span{display:grid;margin-right:22px}.ty .n small{font:400 15px Fraunces,serif;color:var(--mut)}
+@media(max-width:760px){.lead .wrap,.group,.txt{grid-template-columns:minmax(0,1fr)}.ord ol{grid-template-columns:repeat(2,minmax(0,1fr))}.hero .in{padding-top:52vw}.panels{gap:14px}.lp{aspect-ratio:auto}.panels figcaption{font-size:15px}}
+@media(max-width:480px){.ord ol,.panels{grid-template-columns:minmax(0,1fr)}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style></head><body>
+<header class="hero"><canvas id="hero" aria-hidden="true"></canvas><div class="in wrap"><img class="logo" src="img/title.png" alt="Debt to the Moon" width="1070" height="158"><nav class="menu" id="menu" aria-label="Mock title menu"><i></i><button class="big" data-f="grin">New Run</button><button data-f="smug">Daily Moon</button><button data-f="greedy">Endless Week</button><button data-f="impatient">Training</button><button data-f="stunned">Collection</button><button data-f="laugh">Records</button></nav></div></header>
+<div class="lead"><div class="wrap"><h1>The art is ready. Most screens hide it.</h1><div><p>That is a working mock-up of your title screen, built from art already in the repository. I played v0.22.6 on desktop, Steam Deck and phone sizes, then compared every screen with your design language and your earlier picks.</p><p>The tiles, the receipt, the brass scale, the Loom scenes and the writing are excellent, so I left them alone. What’s missing is a place to be, characters at a size you can see, and a Tally that happens where you are looking.</p><p><b>If you only do three:</b> <a href="#title">the title screen</a>, <a href="#boss">Collector entrances</a> and <a href="#tally">the count at the Loom</a>. Do <a href="#fixes">the small fixes</a> either way.</p></div></div></div>
+<main>{{PROPS}}
+<section class="fix" id="fixes"><h2>Small fixes, whatever you pick</h2><p>Each of these I saw or measured in the current build. None needs a design decision.</p><ol>{{FIX}}</ol></section></main>
+<div class="ord"><div class="wrap"><h2>The order I’d build them in</h2><ol><li><b>Fix and tidy</b>The small fixes, the left panel, the type sizes and the impact steps. The round screen gets better at once.</li><li><b>Build the sky</b>One scene renderer drives the title screen, New Run and both endings.</li><li><b>Bring in the cast</b>The Moon in the free corner, Collector entrances, and Wilbur at his stall.</li><li><b>Restage the Tally</b>The biggest change to feel, so it wants playtesting. Then the cabinet and the cloth.</li></ol><p style="max-width:70ch;margin-top:28px">All of it follows your Motion setting: Reduced keeps the pictures and drops the movement. The mock-ups were checked for look, not for speed on a Steam Deck. Text on them, such as debts and unlock hints, is sample content.</p></div></div>
+<div class="bar"><span id="cnt" aria-live="polite">No picks yet</span><button id="copy">Copy my picks</button></div><div id="fallback" hidden><textarea id="picks" readonly aria-label="Your picks"></textarea></div>
+<script src="board.js"></script></body></html>

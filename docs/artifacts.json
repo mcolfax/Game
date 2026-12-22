@@ -651,6 +651,26 @@
       "about": "Round two of the market shelf layouts as real game screenshots, each with a flip back to today's screen: shelves standing on planks instead of boxes, Charter moved to the sidebar, and a spotlight shelf with a right-hand rail.",
       "repo": "docs/design/market-shelf-options/index.html",
       "outcome": "Picked: G (spotlit shelf panel with scaled-up cards, Charter and booster packs stacked in a right-hand rail). Built in src/style.css, wide-layout block at the end (windows over 860px wide); phones keep the stacked layout."
+    },
+    {
+      "title": "Boss rule text: options",
+      "slug": "889acfe6-ab1f-464a-b68a-8116cc8184be",
+      "url": "https://claude.ai/artifact/HsNkcDtr4ttj3uSBdL7GEH",
+      "date": "2026-12-20",
+      "area": "look",
+      "kind": "page",
+      "about": "Six ways to fit a boss rule that overflows the boss card without enlarging the panel or shortening the text.",
+      "repo": "docs/boss-rule-text-options.html"
+    },
+    {
+      "title": "Polish proposals",
+      "slug": "5e62ea27-d1c9-4b71-a03d-31922406f7a0",
+      "url": "https://claude.ai/artifact/Cf1CscE5cFkLS1vQ1AA6pF",
+      "date": "2026-12-22",
+      "area": "game",
+      "kind": "page",
+      "about": "A look-and-feel review of v0.22.6: twelve proposals (title screen, New Run, Wilbur's stall, endings, the Moon and Collectors on the round screen, the count at the Loom, impact steps, a woven cloth per run, left panel, type sizes, Collection), each a live mock-up against today's screen, with Yes, Maybe or Skip votes and a list of eight small fixes.",
+      "repo": "docs/design/polish-proposals/index.html"
     }
   ]
 }
