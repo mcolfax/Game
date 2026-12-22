@@ -81,6 +81,7 @@ describe('Night Market descriptions', () => {
       const r = d.S.run;
       r.phase = 'play'; r.hour = 2; r.bossId = 'funhouse'; r.tallied = 0; r.grid = Array(9).fill(null); d.S.ui.selected = [r.hand[0].id];
       d.render();
+      document.querySelector<HTMLElement>('#ent')?.click(); // skip the Collector's entrance (see skipEntrance in helpers.ts)
       (document.querySelector('[data-cell="0"]') as HTMLElement).click();
       return { atVisual0: !!document.querySelector('[data-cell="0"] .tile'), logical: r.grid.findIndex((t) => t !== null) };
     });

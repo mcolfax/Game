@@ -9,6 +9,7 @@
 //   Up / Down past the last (first) option of a menu or sheet wraps round to the first (last)
 // Works on every screen, because every interactive element carries a `data-act`.
 
+import { entrancePad } from './collector-entrance';
 import { S } from './store';
 import { sfx } from './audio';
 
@@ -233,6 +234,9 @@ function poll(now: number): void {
   const any = pad.buttons.some((x) => x.pressed) || Math.abs(ax) > STICK || Math.abs(ay) > STICK || Math.abs(ry) > STICK;
   if (Math.abs(ry) > 0.2) scrollSheet(ry * 0.03);
   if (any) onActivity();
+  // A Collector's entrance takes every button: a fresh press skips it, and does nothing else.
+  const fresh = Object.values(BTN).filter((i) => b(i) && !held.has(`b${i}`));
+  if (entrancePad(fresh.length > 0)) { fresh.forEach((i) => held.set(`b${i}`, now)); raf = requestAnimationFrame(poll); return; }
   if (any && !active) { active = true; document.documentElement.classList.add('pad'); paint(); held.clear(); for (let i = 0; i < pad.buttons.length; i++) if (pad.buttons[i].pressed) held.set(`b${i}`, now); }
   else if (active) {
     edge('up', b(BTN.UP) || ay < -STICK, true, () => move('up'), now);

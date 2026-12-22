@@ -3,7 +3,7 @@
 // "Collector paid" sheet shows the same line after a redraw and after a reload.
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import type { Page } from 'playwright';
-import { serve, type Served } from './helpers';
+import { serve, skipEntrance, type Served } from './helpers';
 import { collectorSayPool, collectorMoodPool } from '../../src/ui/collector-lines';
 
 let s: Served;
@@ -33,6 +33,7 @@ async function collectorRound(bossId: string): Promise<Page> {
     d.startHour(r);
     d.render();
   }, bossId);
+  await skipEntrance(page);
   return page;
 }
 

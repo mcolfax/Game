@@ -42,3 +42,10 @@ export async function marketPage(s: Served, opts: { width?: number; height?: num
   await page.waitForSelector('.screen.shop');
   return page;
 }
+
+/** A Collector's round opens with their entrance, which holds all input: skip it (after the dither wipe, if one is
+ *  running). Does nothing when there is none. */
+export async function skipEntrance(page: Page): Promise<void> {
+  await page.waitForFunction(() => !document.querySelector('canvas.wipe'));
+  await page.evaluate(() => document.querySelector<HTMLElement>('#ent')?.click());
+}

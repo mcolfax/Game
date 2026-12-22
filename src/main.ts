@@ -11,6 +11,8 @@ import { fitPopovers, liftPopovers } from './ui/popfit';
 import { initUpdater, checkAtLaunch, applyAtLaunch, isBootUpdating } from './ui/updater';
 import { inApp, isFullscreen, setFullscreen, quitApp } from './ui/native';
 import './style.css';
+import './entrance.css';
+import { collectorEntrance, entrancesOn } from './ui/collector-entrance';
 import { BOSS_BY_ID } from './game/bosses';
 import { SATCHEL_BY_ID } from './game/satchels';
 import type { RunState, ScoreEvent, Tile } from './game/types';
@@ -583,6 +585,7 @@ function render() {
   renderCoach();
   dropStaleHint();
   placeToasts();
+  collectorEntrance(r, render);
   fitToasts();
 }
 
@@ -1917,7 +1920,7 @@ function act(name: string, el: HTMLElement, e: Event) {
     case 'pack-skip': if (r) { S.ui.packOpt = -1; closePack(r); merchantSay('packSkip'); resetFortuneUi(); tutEvent('pack'); render(); } break;
     case 'leave': {
       if (!r || wipeBusy() || leaving) break;
-      const go = () => { leaving = false; void ditherWipe(() => { S.ui.ware = null; resetFortuneUi(); leaveShop(r); if (r.reckoning) moonSay(r, roundOpenKey(r.hour)); tutEvent('leave'); S.ui.selected = []; S.ui.lastTotal = null; if (activeBoss(r)) sfx.collector(); else sfx.place(); render(); }); };
+      const go = () => { leaving = false; void ditherWipe(() => { S.ui.ware = null; resetFortuneUi(); leaveShop(r); if (r.reckoning) moonSay(r, roundOpenKey(r.hour)); tutEvent('leave'); S.ui.selected = []; S.ui.lastTotal = null; if (!activeBoss(r)) sfx.place(); else if (!entrancesOn(r)) sfx.collector(); render(); }); };
       // Leaving without buying a thing gets a parting line, and a moment to read it.
       if (!r.reckoning && S.ui.merchant && !S.ui.merchant.bought && motion() !== 'off') { merchantSay('leaveEmpty'); patchMerchantBubble(); leaving = true; window.setTimeout(go, 1100); } else go();
       break;
