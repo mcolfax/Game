@@ -1,0 +1,207 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Main menu options</title>
+<meta name="claude:search" content="Options board for the main menu of Debt to the Moon, a pixel-art roguelike. Four quieter title screens beside today's busy one: the previous menu restored, a tightened version of it, one with only a large Moon, and a centred one with two buttons. Three are live mock-ups you can hover, tap or arrow through, with a desktop and phone switch.">
+<style>
+@font-face{font-family:Fraunces;font-weight:100 900;src:url(fonts/fraunces.woff2) format('woff2')}
+@font-face{font-family:'JetBrains Mono';font-weight:500;src:url(fonts/jbmono.woff2) format('woff2')}
+:root{color-scheme:dark;--bg:#0e0c1d;--ink:#efe6d2;--soft:#b4adcf;--line:#2c2650;--gold:#e8b04a;--gold2:#ffd98a;--red:#a3301f;--display:Fraunces,Georgia,serif;--mono:'JetBrains Mono',ui-monospace,monospace}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:#1d1838;color:var(--ink);font:16px/1.55 system-ui,sans-serif;overflow-x:clip}
+main{max-width:1180px;margin:0 auto;padding:36px 16px 72px}
+h1{font:800 clamp(32px,5vw,46px)/1.05 var(--display);margin:0 0 10px}
+h2{font:800 26px/1.15 var(--display);margin:0 0 6px}
+p{margin:0 0 10px;max-width:68ch}
+main>section{margin-top:52px}
+.bar{position:sticky;top:0;z-index:5;display:flex;flex-wrap:wrap;gap:8px;align-items:center;padding:10px 0;margin-top:18px;background:#1d1838}
+.bar button{font:600 15px system-ui;min-height:44px;padding:0 18px;color:var(--ink);background:none;border:2px solid #5a4fa8;cursor:pointer}
+.bar button[aria-pressed=true]{background:var(--gold2);border-color:var(--gold2);color:#1a1430}
+.bar span{color:var(--soft);font-size:14px}
+button:focus-visible{outline:3px solid var(--gold2);outline-offset:2px}
+.pair{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
+figure{margin:0}figcaption{font-size:14px;color:var(--soft);margin-top:8px}
+img{max-width:100%}
+.shot{display:block;width:100%;height:auto;background:var(--bg)}
+.pair figure>.frame{margin:0}
+.pros{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:4px 32px;margin-top:14px;font-size:15px}
+.pros p{margin:0}.pros b{color:var(--gold2)}
+.pick{font:600 14px system-ui;color:#1a1430;background:var(--gold2);padding:2px 9px;margin-left:8px;vertical-align:4px;white-space:nowrap}
+.frame{position:relative;overflow:hidden;background:var(--bg);margin-top:14px;width:100%;aspect-ratio:16/9}
+.phone .frame{aspect-ratio:390/844;width:min(100%,390px);margin-inline:auto}
+.only-p{display:none}.phone .only-p{display:block}.phone .only-d{display:none}
+
+/* the mock-ups: laid out at 1440x810 or 390x844, then scaled to the frame */
+.st{position:absolute;left:0;top:0;width:1440px;height:810px;transform-origin:0 0;background:var(--bg);font-family:var(--display);line-height:1.2}
+.phone .st{width:390px;height:844px}
+.st button{font:inherit;color:inherit;background:none;border:0;padding:0;text-align:left;cursor:pointer}
+.st ul{list-style:none;margin:0;padding:0}
+.st p{margin:0;max-width:none}
+.st img{display:block;image-rendering:pixelated;max-width:none}
+.st small{font:500 15px/1.3 var(--mono);color:var(--soft)}
+.it b{font-weight:800;white-space:nowrap}
+.cur b{color:var(--gold2)}
+.say{font-style:italic;color:var(--ink)}
+.foot{display:flex;align-items:center;gap:22px;color:var(--soft)}
+.foot button{font:700 17px var(--display);color:var(--soft)}
+.foot button:hover{color:var(--gold2)}
+.foot small{font-size:13px;opacity:.75}
+.eight{display:flex;gap:7px}.eight i{width:15px;height:15px;border-radius:50%;border:2px solid #4b4288}
+.eight i.f{background:#cdbb86;border-color:#cdbb86}.eight i.n{background:linear-gradient(90deg,transparent 50%,var(--gold2) 50%);border-color:var(--gold2)}
+
+/* B: the old menu, tightened */
+.b{display:flex;flex-direction:column;justify-content:center;padding-left:400px}
+.b>*{width:640px}
+.b .logo{width:560px}
+.b .talk{display:flex;gap:22px;align-items:center;height:112px;margin:22px 0 18px}
+.b .talk img{width:90px;height:90px;flex:none}
+.b .say{font-size:23px;line-height:1.3}
+.b ul{position:relative;padding-left:28px}
+.b ul::before{content:'';position:absolute;left:7px;top:22px;bottom:22px;width:2px;background:#4b4288}
+.b .knot{position:absolute;left:1px;top:16px;width:14px;height:14px;background:var(--gold2)}
+.b .it{display:flex;align-items:center;justify-content:space-between;gap:16px;width:100%;height:46px}
+.b .it b{font-size:25px}
+.b .sv{display:flex;align-items:center;gap:16px}
+.b .foot{margin-top:24px;padding-left:28px}
+.phone .b{padding:0 20px}.phone .b>*{width:100%}
+.phone .b .talk{gap:14px;height:104px;margin:16px 0 14px}.phone .b .say{font-size:19px}
+.phone .b .it{height:54px}.phone .b .it b{font-size:22px}
+.phone .b .eight{display:none}
+
+/* C: just the Moon */
+.c .logo{position:absolute;left:96px;top:92px;width:500px}
+.c ul{position:absolute;left:96px;top:212px;width:560px}
+.c .it{display:grid;grid-template-columns:200px 1fr;align-items:center;width:100%;height:50px}
+.c .it b{font-size:27px}.c .it small{visibility:hidden}.c .it.cur small{visibility:visible}
+.c .moon{position:absolute;left:772px;top:84px;width:540px;height:540px}
+.c .say{position:absolute;left:772px;top:654px;width:540px;height:64px;text-align:center;font-size:23px;line-height:1.35}
+.c .foot{position:absolute;left:96px;bottom:44px}
+.phone .c .logo{left:20px;top:28px;width:350px}
+.phone .c .moon{left:105px;top:98px;width:180px;height:180px}
+.phone .c .say{left:20px;top:288px;width:350px;height:52px;font-size:18px}
+.phone .c ul{left:20px;top:352px;width:350px}
+.phone .c .it{height:46px;grid-template-columns:1fr auto}.phone .c .it b{font-size:22px}
+.phone .c .it small{visibility:visible}
+.phone .c .foot{left:20px;bottom:18px}
+
+/* D: two doors */
+.d{display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center}
+.d .logo{width:640px}
+.d .moon{width:180px;height:180px;margin:34px 0 16px}
+.d .say{font-size:23px;height:34px;width:900px}
+.d .big{display:flex;gap:20px;margin:30px 0 44px}
+.d .big button{width:300px;height:92px;text-align:center;border:3px solid #5a4fa8}
+.d .big b{display:block;font-size:29px}
+.d .big small{color:inherit;opacity:.85}
+.d .big .go{background:var(--red);border-color:var(--red)}
+.d .big .cur{border-color:var(--gold2)}
+.d .rest{display:flex;gap:38px}
+.d .rest b{font-size:21px;font-weight:700}
+.d .hint{height:22px;margin-top:14px}
+.d .foot{margin-top:44px}
+.phone .d .logo{width:350px}.phone .d .moon{margin:20px 0 10px}
+.phone .d .say{width:340px;height:52px;font-size:18px}
+.phone .d .big{flex-direction:column;gap:12px;margin:18px 0 22px}.phone .d .big button{width:350px;height:78px}
+.phone .d .rest{display:grid;grid-template-columns:1fr 1fr;gap:0 24px;width:350px}
+.phone .d .rest .it{height:46px;width:100%}.phone .d .rest b{font-size:20px}
+.phone .d .hint{display:none}.phone .d .foot{margin-top:20px}
+@media(max-width:640px){.pros,.pair:not(.phone .pair){grid-template-columns:minmax(0,1fr);gap:14px}}
+</style>
+</head>
+<body><main id="top">
+<h1>A quieter main menu</h1>
+<p>Four options, from the old menu exactly as it was to one with only two buttons. B, C and D are live: hover, tap or use the arrow keys. All use the game's own art, fonts and lines, on one flat background.</p>
+<div class="bar" role="group" aria-label="Screen size"><button id="desk" aria-pressed="true">Desktop</button><button id="phone" aria-pressed="false">Phone</button><span>Switches every option below</span></div>
+
+<section style="margin-top:20px">
+<h2>Today, v0.24.0</h2>
+<p>Lanterns, a cord, twinkling stars, glow rings, rooftops and lit windows all sit behind the text. On top are a red block, nine captions, a speech box and a stats box. Nothing is allowed to be the quiet part.</p>
+<div class="frame"><img class="shot only-d" src="img/today.webp" alt="Today's main menu on desktop"><img class="shot only-p" src="img/today-phone.webp" alt="Today's main menu on a phone"></div>
+</section>
+
+<section>
+<h2>A. The old menu, put back</h2>
+<p>v0.23.0 exactly as it shipped: a real screenshot, not a redraw.</p>
+<div class="frame"><img class="shot only-d" src="img/old.webp" alt="The previous main menu on desktop"><img class="shot only-p" src="img/old-phone.webp" alt="The previous main menu on a phone"></div>
+<div class="pros"><p><b>For:</b> known quantity, and the thread and single highlight work.</p><p><b>Against:</b> its captions use smaller text than the new five sizes, the saved-run box floats alone on the right, and phones cut captions off.</p></div>
+</section>
+
+<section>
+<h2>B. The old menu, tightened<span class="pick">My pick</span></h2>
+<p>The same thread, small Moon and list, with the leftovers removed. One column in the middle. The saved-run box becomes eight small moons on the Continue row. The tagline, row lines and Moon glow go. Captions shrink to a count or a date, and rows with nothing to report have none.</p>
+<div class="frame"><div class="st b" data-o="b"></div></div>
+<div class="pros"><p><b>For:</b> closest to what you liked, every status still visible at a glance, and nothing is cut off on phones.</p><p><b>Against:</b> the Moon is small again, and the saved run's tithe, Collector and satchel are no longer on this screen.</p></div>
+</section>
+
+<section>
+<h2>C. Just the Moon</h2>
+<p>Keeps the one strong thing about today's screen, the big Moon, and drops everything around her. On desktop only the row you are on shows its caption. Her line sits under her with no box.</p>
+<div class="frame"><div class="st c" data-o="c"></div></div>
+<div class="pros"><p><b>For:</b> the most character for the least clutter, and the smallest change to build.</p><p><b>Against:</b> on desktop you have to land on a row to see its progress, and a big face is still a lot of picture.</p></div>
+</section>
+
+<section>
+<h2>D. Two buttons</h2>
+<p>Continue and New Run are the only big things. The other seven are one plain line of names, with a caption for whichever you are on.</p>
+<div class="frame"><div class="st d" data-o="d"></div></div>
+<div class="pros"><p><b>For:</b> the fastest to read, and the way into a run is obvious.</p><p><b>Against:</b> Daily Moon and Endless Week lose prominence, and arrow keys and controllers need new left and right handling.</p></div>
+</section>
+</main>
+<script>
+{
+// key, name, short caption, full caption, one of the Moon's own lines from the game
+const items=[
+['continue','Continue','Night 2, Dusk','Night 2, Dusk','I saved your place. I save everything of yours, actually.'],
+['new','New Run','','Choose a satchel and a Debt','Every great fortune starts with an enormous loan.'],
+['daily','Daily Moon','Dec 22','Dec 22, same seed for all','Everyone gets the same bad deal today. How fair of me.'],
+['week','Endless Week','6 days left','Biggest Tally wins, 6 days left','Only one Tally counts here. Make it obscene.'],
+['chal','Challenges','0/8','0/8 won','Every challenge is a dare. I do enjoy dares.'],
+['train','Training','8 to go','8 lessons to go','Even the Moon was a student once. Briefly.'],
+['coll','Collection','17/33','17/33 unlocked','So much left to unlock. So much left to owe.'],
+['rec','Records','1 win','22 runs, 1 win, ledger 2/12','Even the Moon keeps score.'],
+['rules','Rules','','How a night is played','A reminder: I always collect.']];
+const OPEN='Begin. I shall watch with the warm interest of a creditor.';
+const logo='<img class="logo" src="img/logo.png" alt="Debt to the Moon">';
+const foot='<div class="foot"><button>Settings</button><button>Quit</button><small>v0.24.0</small></div>';
+const eight='<span class="eight" aria-hidden="true"><i class="f"></i><i class="n"></i>'+'<i></i>'.repeat(6)+'</span>';
+const row=(i,cap,extra='')=>`<button class="it" data-i="${i}"><b>${items[i][1]}</b>${cap===null?'':`<span class="sv">${extra}<small>${cap}</small></span>`}</button>`;
+const all=items.map((_,i)=>i);
+const build={
+b:()=>`${logo}<div class="talk"><img src="img/moon-small.webp" alt="The Moon"><p class="say"></p></div><ul>${'<li class="knot" aria-hidden="true"></li>'}${all.map(i=>`<li>${row(i,items[i][2],i?'':eight)}</li>`).join('')}</ul>${foot}`,
+c:()=>`${logo}<ul>${all.map(i=>`<li>${row(i,phone?items[i][2]:items[i][3])}</li>`).join('')}</ul><img class="moon" src="img/moon.webp" alt="The Moon"><p class="say"></p>${foot}`,
+d:()=>`${logo}<img class="moon" src="img/moon.webp" alt="The Moon"><p class="say"></p><div class="big"><button class="it go" data-i="0"><b>Continue</b><small>Night 2, Dusk</small></button><button class="it" data-i="1"><b>New Run</b></button></div><div class="rest">${all.slice(2).map(i=>row(i,null)).join('')}</div><small class="hint"></small>${foot}`};
+let phone=innerWidth<640;
+const stages=[...document.querySelectorAll('.st')];
+function pick(st,i,talk=true){
+  st.querySelectorAll('.it').forEach(e=>e.classList.toggle('cur',+e.dataset.i===i));
+  st.dataset.cur=i;
+  if(talk)st.querySelector('.say').textContent=items[i][4];
+  const k=st.querySelector('.knot'),h=st.querySelector('.hint'),e=st.querySelector(`.it[data-i="${i}"]`);
+  if(k)k.style.top=e.offsetTop+e.offsetHeight/2-7+'px';
+  if(h)h.textContent=i>1?items[i][3]:'';
+}
+function fit(){for(const st of stages)st.style.transform=`scale(${st.parentElement.clientWidth/(phone?390:1440)})`}
+function draw(){
+  document.body.classList.toggle('phone',phone);
+  desk.setAttribute('aria-pressed',!phone);phoneB.setAttribute('aria-pressed',phone);
+  for(const st of stages){st.innerHTML=build[st.dataset.o]();st.querySelector('.say').textContent=OPEN;pick(st,0,false)}
+  fit();
+}
+const desk=document.getElementById('desk'),phoneB=document.getElementById('phone');
+desk.onclick=()=>{phone=false;draw()};phoneB.onclick=()=>{phone=true;draw()};
+for(const st of stages){
+  const on=e=>{const b=e.target.closest('.it');if(b&&st.dataset.cur!==b.dataset.i)pick(st,+b.dataset.i)};
+  st.addEventListener('mouseover',on);st.addEventListener('focusin',on);st.addEventListener('click',on);
+  st.addEventListener('keydown',e=>{
+    const d={ArrowDown:1,ArrowRight:1,ArrowUp:-1,ArrowLeft:-1}[e.key];if(!d)return;
+    e.preventDefault();st.querySelector(`.it[data-i="${(+st.dataset.cur+d+9)%9}"]`).focus();
+  });
+}
+draw();
+const ro=new ResizeObserver(fit);ro.observe(document.querySelector('main'));
+document.fonts?.ready.then(fit);
+}
+</script>
+</body></html>

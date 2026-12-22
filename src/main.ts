@@ -701,6 +701,8 @@ function showTip(el: HTMLElement) {
   if (tallyPlaying && el.closest('.loom, .handbar')) return hideTip();
   // Market wares have their own details box (click one); a second hover or hold box on top of it only doubles up.
   if (el.closest('.ware-slot') && (S.ui.ware !== null || S.ui.inspect === 'tap' || lastPointer !== 'mouse')) return hideTip();
+  // Something already bought is only a faint outline on the stall: it is described where it went, not here.
+  if (el.closest('.ware-slot.sold')) return hideTip();
   // A picked Spirit on the market table already shows its details card.
   if (el.closest('.sp-slot.open, .trinket.open')) return hideTip();
   // An opened Fortune shows its details in the panel under the tray; no second description on top of it.
