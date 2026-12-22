@@ -2291,6 +2291,8 @@ html.staged .screen.end .unlock-card .u-glyph img { width: 22px; height: 22px; }
 html.staged .screen.end .unlock-card.k-sticker .u-glyph { width: auto; }
 html.staged .screen.end .unlock-card small, html.staged .screen.end .unlock-card p { display: none; }
 html.staged .screen.end .unlock-card b { font-size: 0.82rem; white-space: nowrap; }
+/* A short window has no height for a second row of unlocks: one row, names whole, swiped or scrolled sideways. */
+@media (max-height: 660px) { html.staged .screen.end .unlock-cards { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; } }
 html.staged .screen.end .daily-end { flex-direction: row; flex-wrap: wrap; justify-content: center; gap: 4px 10px; margin-top: 8px; padding: 6px 12px; max-width: none; }
 html.staged .screen.end .daily-end small, html.staged .screen.end .daily-end .daily-board { display: none; }
 html.staged .won-v2 .lost-board .teach { gap: 4px; }

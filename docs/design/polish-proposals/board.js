@@ -192,10 +192,25 @@ let bootL=0;opts('loud','Same Tally, owing',['600,000','120,000','30,000'],i=>{R
 /* ---- the left panel with everything above ---- */
 const FE=[[0,1,2,'Chain',46,7],[3,4,5,'Chain',98,15],[0,3,6,'Prism',142,23],[1,4,7,'Prism',181,32],[2,4,6,'Prism',214,41]],FA=[['shard_lamp','Shard Lamp','×2.55 Mult',214,104.6],['snowball','Snowball','+40 Chips',254,104.6],['snowball','Snowball','+13 Mult',254,117.6]];
 const tick=(n,c)=>`<span class="tks">${`<i style="background:${c}"></i>`.repeat(n)}</span>`;
+/* The round's three lanterns, drawn pixel by pixel: Dusk and Midnight in amber paper, the Collector's larger and red.
+   hour = the round being played: earlier lanterns have burnt out, that one is lit, later ones wait dark. */
+const lanterns=hour=>{const out=[],P=(x,y,w,h,c)=>out.push(`<rect x="${x}" y="${y}" width="${w}" height="${h}" fill="${c}"/>`);
+ for(let x=0;x<50;x++)P(x,(1+1.6*Math.sin(x/49*Math.PI))|0,1,1,'#8a7a5a');
+ [[8,7,0],[22,7,1],[39,9,2]].forEach(([cx,h,i])=>{const st=i<hour?0:i===hour?1:2,big=i>1,hw=big?[3,4,5,5,5,5,5,4,3]:[2,3,4,4,4,3,2],top=5;
+  const [edge,rib,body,hi]=st===2?['#2f2950','#241f40','#2a2449','#3a3362']:big?(st?['#a3231a','#c8402a','#e85a38','#ff8a52']:['#4d1a1c','#5e2220','#702a24','#84372c']):st?['#b8661c','#dc8a2c','#f5ab45','#ffcf78']:['#54331f','#633d24','#74492b','#875834'];
+  const cap=st===2?'#4d4568':st?'#ffd98a':'#8a7a5a';
+  out.push(`<g class="ln${st===1?' on':''}" style="transform-origin:${cx+.5}px 3px">`);
+  if(st===1)out.push(`<circle cx="${cx+.5}" cy="${top+h/2}" r="${h+3}" fill="${big?'#ff6a3a':'#ffb45a'}" opacity=".16"/><circle cx="${cx+.5}" cy="${top+h/2}" r="${h}" fill="${big?'#ff6a3a':'#ffb45a'}" opacity=".2"/>`);
+  P(cx,2,1,2,'#8a7a5a');P(cx-1-(big?1:0),top-1,3+(big?2:0),1,cap);
+  hw.forEach((w,y)=>{const Y=top+y;P(cx-w,Y,w*2+1,1,y%2?rib:body);P(cx-w,Y,1,1,edge);P(cx+w,Y,1,1,edge);if(y%2===0)P(cx-w+1,Y,1,1,hi)});
+  if(st===1){P(cx-1,top+2,3,h-3,'#ffe39a');P(cx,top+1,1,h-2,'#fff6d2')}
+  P(cx-1-(big?1:0),top+h,3+(big?2:0),1,cap);P(cx,top+h+1,1,big?4:3,st===2?'#4d4568':big?'#c8402a':'#b0662a');if(big&&st!==2){P(cx-1,top+h+3,1,2,'#8f2616');P(cx+1,top+h+3,1,2,'#8f2616')}
+  out.push('</g>')});
+ return`<svg class="lans" viewBox="0 0 50 20" shape-rendering="crispEdges" role="img" aria-label="Round ${hour+1} of 3">${out.join('')}</svg>`};
 const newLeft=`<div class="a nl" style="${at(16,82,316,638)}"><div class="who"></div><div class="led">${scale(.86)}<div class="sco num"><b></b><span></span></div></div><div class="lpl">${plate(0,0,132,44,24)}</div><div class="cnt"><div>Tallies ${tick(3,'#4cc7a0')}<b class="num" style="color:var(--chips)">3</b></div><div>Burns ${tick(2,'#ff8a70')}<b class="num" style="color:#ff8a70">2</b></div><div>Purse<b class="num" style="color:var(--g2)">$23</b></div><div>Tithe<b class="num">$11</b></div></div><div class="fo"><div><img src="${I('f-ink')}" alt="">Ink Brush</div><div><img src="${I('f-dice')}" alt="">Dice Brush</div></div></div>`;
 fresh('left',LV+ui('left')+newLeft);const LL=live($('#s-left canvas.bg'),'ferryman'),R3=rig('left',{target:36300,impact:1});
-const LW=[['ferryman','ferryman',`<div class="hd">Night 5 <span>/ 8</span></div><div class="fz t">The Collector</div><div class="nm"><img src="${I('c-ferryman')}" alt=""><b>The Ferryman</b></div><p>Before each Tally he takes the highest-numbered tile on the Loom as his fare: it scores nothing, and its lines stay open. Asks for 40% less.</p><p class="nw">This Tally: your 9 of Moons, bottom right.</p>`,36300,FE,FA],['dusk',null,`<div class="hd">Night 5 <span>/ 8</span></div><div class="fz t">Dusk</div><div class="nm"><img src="${I('c-spider')}" alt=""><span>Collector: <b>The Spider</b></span></div><div class="sk">Skip Dusk for a <b>Leaf Tag</b></div>`,30000,LN,AD]];
-let bootF=0;opts('left','Round',['A Collector with a long rule','An ordinary round'],i=>{const[u,s,h,t,l,a]=LW[i];setUi('left',u);LL.set(s);$('#s-left .who').innerHTML=h;$('#s-left .who').classList.toggle('boss',!i);Object.assign(R3.o,{target:t,lines:l,adds:a});R3.reset();if(bootF)R3.play()});bootF=1;playBtn('left',R3.play);
+const LW=[['ferryman','ferryman',`${lanterns(2)}<div class="hd">Night 5 <span>/ 8</span></div><div class="fz t">The Collector</div><div class="nm"><img src="${I('c-ferryman')}" alt=""><b>The Ferryman</b></div><p>Before each Tally he takes the highest-numbered tile on the Loom as his fare: it scores nothing, and its lines stay open. Asks for 40% less.</p><p class="nw">This Tally: your 9 of Moons, bottom right.</p>`,36300,FE,FA],['dusk',null,`${lanterns(0)}<div class="hd">Night 5 <span>/ 8</span></div><div class="fz t">Dusk</div><div class="nm"><img src="${I('c-spider')}" alt=""><span>Collector: <b>The Spider</b></span></div><div class="sk">Skip Dusk for a <b>Leaf Tag</b></div>`,30000,LN,AD],['dusk',null,`${lanterns(1)}<div class="hd">Night 5 <span>/ 8</span></div><div class="fz t">Midnight</div><div class="nm"><img src="${I('c-spider')}" alt=""><span>Collector: <b>The Spider</b></span></div><div class="sk">Skip Midnight for a <b>Leaf Tag</b></div>`,52900,LN,AD]];
+let bootF=0;opts('left','Round',['Collector','Dusk','Midnight'],i=>{const[u,s,h,t,l,a]=LW[i];setUi('left',u);LL.set(s);$('#s-left .who').innerHTML=h;$('#s-left .who').classList.toggle('boss',!i);Object.assign(R3.o,{target:t,lines:l,adds:a});R3.reset();if(bootF)R3.play()});bootF=1;playBtn('left',R3.play);
 
 /* ---- cloth ---- */
 const DY={Coins:'#e8b04a',Moons:'#4a6fd0',Knots:'#c8402a'},IV='#f0e4c6',SU=Object.keys(DY),HR=['Dusk','Midnight','Collector'];
