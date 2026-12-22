@@ -883,8 +883,8 @@ Look: a coloured frame on the ware and on the rack slot (gold for Pawned, blue f
 deal in small caps under the name (`Bound · no sale`, `Borrowed · 3 left`, `Pawned · $1`), and a round counter on a
 Borrowed trinket. The frames pulse once at the start of each Hour; a toast names any trinket that crumbles.
 The satchel screen's Debt 3, 4 and 5 descriptions say which sticker each one adds.
-Winning a run while holding a Pawned trinket marks it in the Collection: a dashed pawn-gold frame on its card,
-"pawned" on its line, and a **Pawned ☾ N** chip beside its win sticker (N is the highest Debt won that way;
+Winning a run while holding a Pawned trinket marks it in the Collection: a dashed pawn-gold frame on its shelf,
+"pawned" in its name for screen readers, and a **Pawned ☾ N** chip beside its win sticker (N is the highest Debt won that way;
 `itemWins.pawned` in the profile).
 
 ## Achievements (v0.7)
@@ -949,7 +949,8 @@ Each round has its own animated Loom background (`reckon` field in `src/ui/loom-
 - **Saving:** the run auto-saves after every action. **Continue** on the main menu resumes it.
 - **Records:** the Records screen tracks runs, wins, best Tally, furthest Night, highest Debt beaten, and the last 25 runs.
 - **Collection:** a compendium of spirits, trinkets, Collectors, editions and satchels.
-  - Spirits, trinkets and Collectors stay greyed out until you've seen them in a run.
+  - It is a cabinet: wooden shelves, with the picked item shown large beside them (above them on an upright phone).
+  - Spirits, trinkets and Collectors stand as indigo silhouettes until you've seen them in a run.
   - Spirits can be previewed at any level.
 - **Seeds:** you can enter a seed to replay a run with the same draws. A run's **share code** (`K7P2QXM-AABAUN`)
   also carries its Satchel, Debt, Challenge and which unlockables could turn up, so a friend who pastes it plays the
@@ -969,7 +970,8 @@ Each round has its own animated Loom background (`reckon` field in `src/ui/loom-
 ## Permanent unlocks
 Like Balatro's decks and jokers, wins and milestones permanently unlock new content. Locked spirits and
 trinkets never appear in the Night Market, so every unlock adds to the pool for all future runs. The
-Collection has an **Unlocks** tab listing every entry with its condition and a progress bar. New unlocks
+Collection has an **Unlocks** tab: every entry stands on a shelf, and picking one shows its condition and a progress
+bar. New unlocks
 appear as cards on the end screen, or as a toast the moment they happen mid-run.
 
 **Satchels.** The first six are unlocked by milestones. After that, winning with a satchel unlocks the next one:
@@ -997,7 +999,7 @@ Balatro's stake stickers. The sticker changes colour as the Debt rises.
 that ended holding it (in the trinket rack, or in the bag for a Spirit Tile), like Balatro's joker stickers. Challenge
 wins do not count (the same rule as Satchel stickers); the Daily Moon does. Kept in `profile.itemWins`, raised by
 `recordItemWins` when a won run is recorded, never lowered. It shows beside the item's name in every description (the
-Night Market, the rack, the Collection) and on its Collection card ("Trinket · ☾ 3"). The run-won screen lists the
+Night Market, the rack, the Collection) and beside it on its Collection shelf ("☾ 3"). The run-won screen lists the
 stickers the run raised: a strip of item icons with their new ☾, or, when the run also unlocked something, one card in
 the Unlocked strip (the sheet never scrolls). Debts 7 and 8 have a gold sticker, Satchels' included.
 

@@ -15,6 +15,7 @@ import './stall.css';
 import './entrance.css';
 import { collectorEntrance, entrancesOn } from './ui/collector-entrance';
 import './round.css';
+import './cabinet.css';
 import './cloth.css';
 import { BOSS_BY_ID } from './game/bosses';
 import { SATCHEL_BY_ID } from './game/satchels';
