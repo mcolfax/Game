@@ -78,7 +78,71 @@ async function settingsLine(page: Page): Promise<string> {
   });
 }
 
+/** Puts the run on a Collector's round and waits for their background to settle. */
+async function meet(page: Page, id: string): Promise<void> {
+  await page.evaluate((boss) => {
+    const d = (window as unknown as { __dttm: { S: { run: { hour: number; bossId: string; night: number }; ui: { modal: string | null } }; render: () => void } }).__dttm;
+    Object.assign(d.S.run, { hour: 2, bossId: boss, night: 4 });
+    d.S.ui.modal = null; d.render();
+  }, id);
+  await page.waitForSelector(`.screen.play[data-scene="${id}"]`);
+}
+const painted = (page: Page) => page.evaluate(() => document.documentElement.classList.contains('painted'));
+
 describe('pixel backdrops', () => {
+  it("every Collector's painting compiles, fills the picture, moves, and never flashes", async () => {
+    const page = await playPage({ init: GPU });
+    const res = await page.evaluate(async () => {
+      type Rect = [number, number, number, number];
+      const { bg } = (window as unknown as { __dttm: { bg: { COLLECTOR_PAINTINGS: Record<string, string>;
+        makeGlBackground: (c: HTMLCanvasElement, o: { allowSoftware: boolean }) => { prepare: (id: string) => string; paint: (id: string, W: number, H: number, t: number, l: Rect, dawn?: number) => void; read: () => Uint8Array } } } }).__dttm;
+      const gl = bg.makeGlBackground(document.createElement('canvas'), { allowSoftware: true });
+      const W = 240, H = 150, loom: Rect = [0, 0.27, 0.19, 0.155];
+      const lum = (d: Uint8Array) => { const o = new Float32Array(W * H); for (let i = 0; i < o.length; i++) o[i] = (d[i * 4] * 0.3 + d[i * 4 + 1] * 0.59 + d[i * 4 + 2] * 0.11) / 255; return o; };
+      const out: { id: string; state: string; colours: number; moved: number; jump: number; dawn: number }[] = [];
+      for (const id of Object.keys(bg.COLLECTOR_PAINTINGS)) {
+        let state = gl.prepare(id);
+        for (let i = 0; state === 'wait' && i < 500; i++) { await new Promise((r) => setTimeout(r, 10)); state = gl.prepare(id); }
+        if (state !== 'ready') { out.push({ id, state, colours: 0, moved: 0, jump: 0, dawn: 0 }); continue; }
+        const at = (t: number, dawn = 0) => { gl.paint(id, W, H, t, loom, dawn); return gl.read(); };
+        const a = at(20), colours = new Set(new Uint32Array(a.buffer)).size;
+        const la = lum(a), lb = lum(at(23)), ld = at(20, 1);
+        let moved = 0, dawn = 0;
+        for (let i = 0; i < la.length; i++) { if (Math.abs(la[i] - lb[i]) > 0.04) moved++; if (Math.abs(a[i * 4] - ld[i * 4]) > 4) dawn++; }
+        // The share of the picture that gets much brighter or darker from one frame to the next, at its worst.
+        let jump = 0, was = la;
+        for (let f = 1; f <= 40; f++) {
+          const now = lum(at(20 + f * 0.05)); let n = 0;
+          for (let i = 0; i < now.length; i++) if (Math.abs(now[i] - was[i]) > 0.3) n++;
+          jump = Math.max(jump, n / now.length); was = now;
+        }
+        out.push({ id, state, colours, moved: moved / la.length, jump, dawn: dawn / la.length });
+      }
+      return out;
+    });
+    expect(res.length).toBe(31);
+    const bad = res.filter((r) => r.state !== 'ready' || r.colours < 25 || r.moved < 0.01 || r.jump > 0.1 || r.dawn < 0.3);
+    expect(bad, JSON.stringify(bad)).toEqual([]);
+  });
+
+  it("a Collector's round shows their painting on the GPU, and the plain scene without one", async () => {
+    const page = await playPage({ init: GPU });
+    expect(await painted(page)).toBe(false); // an ordinary round
+    expect(await page.$eval('.screen.play', (e) => (e as HTMLElement).dataset.next)).not.toBe(''); // the next Collector is named ahead
+    await meet(page, 'sleeper');
+    await page.waitForFunction(() => document.documentElement.classList.contains('painted'));
+    expect(await backdropColours(page)).toBeGreaterThan(60);
+    // The GPU goes away mid-round: that Collector's plain scene takes over.
+    await page.evaluate(() => document.querySelector<HTMLCanvasElement>('canvas.loom-bg')!.getContext('webgl')!.getExtension('WEBGL_lose_context')!.loseContext());
+    await page.waitForFunction(() => document.querySelector<HTMLCanvasElement>('canvas.loom-bg')?.dataset.renderer === 'js');
+    await page.waitForFunction(() => !document.documentElement.classList.contains('painted'));
+    expect(await backdropColours(page)).toBeGreaterThan(4);
+    const plain = await playPage({ init: NO_WEBGL });
+    await meet(plain, 'sleeper');
+    expect(await backdropColours(plain)).toBeGreaterThan(4);
+    expect(await painted(plain)).toBe(false);
+  });
+
   it('every scene, at every size, moment and hour of dawn, looks the same drawn on the GPU as drawn in JS', async () => {
     const page = await playPage({ init: GPU });
     const res = await page.evaluate(() => {

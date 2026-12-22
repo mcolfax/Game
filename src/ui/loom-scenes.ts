@@ -32,7 +32,8 @@ const STD_EARLY: Scene['pal'] = ['#0b0a1f', '#141238', '#1e1c52', '#2b3068', '#7
 const STD_LATE: Scene['pal'] = ['#0d0818', '#1b0f2f', '#2f1348', '#46185c', '#92602e'];
 const STD_PARTS: Part[] = [{ s: 'embers', c: '#ffd98a', n: 0.7 }, { s: 'glints', c: '#cfd6ff', n: 0.7 }];
 
-/** One scene per Collector id (src/game/bosses.ts). Colours come from the portraits in src/assets/art/collector. */
+/** One plain scene per Collector id (src/game/bosses.ts), shown where their painting (collector-paintings.ts) can't be:
+ *  without a GPU, or while its shader is not ready. Colours come from the portraits in src/assets/art/collector. */
 export const COLLECTOR_SCENES: Record<string, Scene> = {
   // The ledger: a ruled grid of columns drifting upward, paper-pale glints like figures being tallied.
   tax_man: S('lattice', ['#0c0a0d', '#1a1519', '#2c2429', '#4a3b3a', '#8a7667'], [{ s: 'glints', c: '#ddcec1', n: 0.8 }], { ang: 0, size: 6.5, mirror: 0 }, 0.7),

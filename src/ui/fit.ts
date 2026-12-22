@@ -4,9 +4,10 @@
 // never content, and never the size of anything around the text.
 
 const SEL = '.screen.shop :is(.ware-name, .ware-kind)';
-const MIN = 0.68;
-// A name may go a little smaller than the kind line: the longest ("The Celestial Weaver") needs it on a 1366 x 768 screen.
-const NAME_MIN = 0.6;
+// The longest card in the game, "The Celestial Weaver" / "Spirit · legendary", needs 0.66 for its kind line and 0.57 for its
+// name on a 1280 x 800 screen, where the stage draws both 1.4 times larger (so the text still shows at about 13 px or more).
+const MIN = 0.64;
+const NAME_MIN = 0.55;
 const PHONE_FLOOR = 9;
 
 // Exact (sub-pixel) width of the text; scrollWidth rounds, which hides overflows under a pixel.
