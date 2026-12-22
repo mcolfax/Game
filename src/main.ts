@@ -1139,11 +1139,10 @@ function playEvent(ev: ScoreEvent, i: number) {
     if (how === 'blow') sfx.fire(1);
   };
   if (ev.tone === 'xmult' && how === 'blow') setTimeout(land, 90); else land();
-  // The debt scale takes the running Tally as it builds: its beam levels and gold piles up in the left pan.
+  // The debt scale takes the running Tally as it builds: its beam levels and gold piles up in the left pan. The points
+  // beside it wait for the total to fly over and land on them (landTotal, in doTally).
   const run = S.run;
   if (run && ev.tone !== 'info') {
-    const scoreEl = $('#score');
-    if (scoreEl) scoreEl.textContent = fmt(Math.floor(run.score + now)); // the debt's running total climbs with the Tally, in whole numbers
     scaleSet((run.score + now) / Math.max(1, run.target));
   }
 }

@@ -1,7 +1,7 @@
 // The count at the Loom. While a Tally plays, big Chips and Mult plates sit under the Loom and count there: the pattern
 // being scored is named above it, and a trinket that fires is held up beside it with what it does. The left panel stays
-// lit and keeps step (plates, scale, running total) while the rest of the screen dims (html.tallying in round.css). At
-// the end the plates slide together, the total stands large over the Loom, then drops onto the scale.
+// lit and keeps step (plates and scale) while the rest of the screen dims (html.tallying in round.css). At the end the
+// plates slide together, the total stands large over the Loom, then flies to the scale, and only then do the points rise.
 //
 // The layer belongs to the play screen, so a window opened mid-Tally covers it and a jolt moves it with everything else.
 // Its places are measured from the Loom, which differs per stage; an upright phone has no room beside the Loom, so
