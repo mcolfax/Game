@@ -14,6 +14,9 @@ export const motion = (): FxLevel => S.ui.fx;
 export const pace = { hurry: false };
 /** The Tally counts at twice the pace the other effects use: its "Normal" is 2x clock time, which is how it feels right. */
 export const TALLY_BASE = 2;
+/** Beats of a Tally that are there to be read, in Tally time (halve them for milliseconds at Normal): a trinket's card
+ *  the first time it fires, the same trinket firing again, the settled total over the Loom, and the total on the scale. */
+export const READ = { trinket: 2000, again: 1100, total: 2600, landed: 900 };
 /** The Tally speed now (in clock multiples): the Game speed setting times TALLY_BASE, or 4x the base while hurrying. */
 export const tallySpeed = (): number => TALLY_BASE * (pace.hurry ? Math.max(4, S.ui.speed || 1) : S.ui.speed || 1);
 
