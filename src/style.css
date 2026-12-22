@@ -2678,6 +2678,11 @@ html.stage-small .stall-group > .ware-row { gap: 8px; }
 .stall-group h3, html.stage-small .stall-group h3 { flex-direction: column; align-items: center; gap: 2px; text-align: center; }
 .stall-group > .ware-row, html.staged .stall-group > .ware-row { justify-content: center; }
 html.staged .stall-group .ware-slot { flex: 0 1 150px; }
+/* An upright phone holds two cards side by side at a readable size: three or more wrap into rows of two, an odd one centred. */
+@media (max-width: 640px) {
+  .stall-group:is(.n3, .n4, .n5) > .ware-row { display: flex; flex-wrap: wrap; justify-content: center; }
+  .stall-group:is(.n3, .n4, .n5) .ware-slot { flex: 0 1 calc(50% - 4px); width: auto; max-width: 150px; }
+}
 
 /* ---------- Wilbur Fizzlebottom, the Night Market's failed inventor ---------- */
 /* He sits in the title row, between the title and the purse, so he costs the market no height. */

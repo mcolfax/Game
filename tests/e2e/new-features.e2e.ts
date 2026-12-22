@@ -134,12 +134,16 @@ describe.each(VIEWPORTS)('new features fit at $name $w x $h', (vp) => {
     const ware = await page.$('.ware.stk-borrowed');
     if (ware) { await ware.click(); await check('market-detail', { boxes: ['.ware-pop'] }); await page.keyboard.press('Escape'); }
 
-    // The same market with the two longest Spirit names on the shelf, stocked by hand so it never depends on the roll.
-    await dttm(page, `(d, ids) => { const r = d.S.run; d.S.ui.ware = null;
-      const shelf = ids.map((id, i) => ({ kind: 'spirit', edition: 'base', cost: 6, sold: false, tile: { ...structuredClone(r.bag[i]), id: 900001 + i, spirit: { id, level: 1 } } }));
-      r.shop = [...shelf, ...r.shop.filter((x) => x.kind === 'pack')]; d.render(); }`, LONGEST_SPIRITS.map((x) => x.id));
-    expect(await page.locator('.screen.shop .spirit-card .ware-name').allTextContents()).toEqual(LONGEST_SPIRITS.map((x) => x.name));
-    await check('market-long-names', { oneLine: ['.screen.shop .mkt .ware-kind', '.screen.shop .mkt .ware-name'] });
+    // The same market with the longest Spirit names on the shelf, stocked by hand so it never depends on the roll: the
+    // usual two cards, then the three and five that extra market slots can bring.
+    for (const n of [2, 3, 5]) {
+      const stock = Array.from({ length: n }, (_, i) => LONGEST_SPIRITS[i % LONGEST_SPIRITS.length]);
+      await dttm(page, `(d, ids) => { const r = d.S.run; d.S.ui.ware = null;
+        const shelf = ids.map((id, i) => ({ kind: 'spirit', edition: 'base', cost: 6, sold: false, tile: { ...structuredClone(r.bag[i]), id: 900001 + i, spirit: { id, level: 1 } } }));
+        r.shop = [...shelf, ...r.shop.filter((x) => x.kind === 'pack')]; d.render(); }`, stock.map((x) => x.id));
+      expect(await page.locator('.screen.shop .spirit-card .ware-name').allTextContents()).toEqual(stock.map((x) => x.name));
+      await check(`market-long-names-${n}`, { oneLine: ['.screen.shop .mkt .ware-kind', '.screen.shop .mkt .ware-name'] });
+    }
 
     // An Evolution at dawn, landed.
     await dttm(page, `(d) => { d.S.run.evolvedNow = [{ spirit: 'lady_lanterns', trinket: 'paper_lantern', into: 'lantern_festival', tileId: 1 }]; d.render(); }`);
