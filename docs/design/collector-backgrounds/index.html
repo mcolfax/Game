@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <title>Collector backgrounds</title>
-<meta name="claude:search" content="Debt to the Moon: 31 proposed animated backgrounds, one for each Collector, shown moving next to today's, full or behind the real game screen, with a verdict and a free-text feedback box on each.">
+<meta name="claude:search" content="Debt to the Moon, round two: 31 proposed animated backgrounds, one for each Collector, shown moving next to round one and today's, full or behind the real game screen, with a verdict and a free-text feedback box on each.">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,600;9..144,800&display=swap" rel="stylesheet">
@@ -47,6 +47,7 @@ button:active{transform:translate(2px,2px);box-shadow:1px 1px 0 var(--k)}
 .notes{padding:20px 22px 22px;display:flex;flex-direction:column;gap:10px;min-width:0}
 .place{color:var(--ink);font-style:italic}
 .rule{color:var(--muted);font-size:15.5px;line-height:1.45}
+.said{background:var(--bg2);border:2px solid var(--line);padding:10px 12px;font-size:16px;line-height:1.45}.said p+p{margin-top:4px;color:var(--gold2)}
 .row{display:flex;flex-wrap:wrap;gap:8px}
 .row button{flex:1 1 auto}
 .verd button[aria-pressed=true]{color:#120c1e;font-weight:600}
@@ -69,54 +70,59 @@ dialog .cap{position:absolute;left:12px;top:max(12px,env(safe-area-inset-top));b
 @media(max-width:560px){.bar{position:static}html{scroll-padding-top:12px}.bar select{max-width:none;flex-basis:100%}.notes{padding:16px}.seg{flex:1}.seg button{flex:1;padding-inline:8px}}
 </style>
 </head>
-<body>
+<body class="game">
 <div class="wrap"><header>
-<h1>A place for every Collector</h1>
-<p>Each of the 31 Collectors gets a scene of their own, drawn around the parts of the screen you can see while you play: above the Loom, down both sides, and under it. They show full here. Switch to “In the game” to see them behind the real play screen, and use “Show today’s” on any card to compare.</p>
-<p class="sub">These are drafts and nothing in the game has changed. The new scenes use a finer pixel grid (480 across, today’s use 320), move at 20 steps a second instead of 12, and sit under a lighter shade. On an upright phone the panels cover nearly all of the background, so you would see these on desktop and in landscape.</p>
+<h1>Collector backgrounds, round two</h1>
+<p>Your notes are in. Seventeen scenes changed, and they come first. Eight of those are new ideas, and each one is now a place built around the Collector’s rule, with no characters in it. The twelve you marked “Ship it” are untouched, at the end.</p>
+<p>The board opens on “In the game”, so you can see what the Loom and panels hide. On each card, compare with round one or with today’s game.</p>
+<p class="sub">Nothing in the game has changed yet.</p>
 </header></div>
 <nav class="bar" aria-label="View"><div class="wrap">
-<div class="seg" role="group" aria-label="What to show"><button id="vFull" aria-pressed="true">Full scene</button><button id="vGame" aria-pressed="false">In the game</button></div>
+<div class="seg" role="group" aria-label="What to show"><button id="vGame" aria-pressed="true">In the game</button><button id="vFull" aria-pressed="false">Full scene</button></div>
 <button id="play" aria-pressed="false">Pause motion</button>
 <select id="jump" aria-label="Go to a Collector"></select>
 <span class="count" id="count" role="status"></span>
 </div></nav>
 <main class="wrap" id="list"></main>
 <div class="wrap"><section class="overall" aria-labelledby="ovh"><h2 id="ovh" style="margin:0 0 10px">Anything about all of them</h2>
-<div class="box"><label for="note-overall">Overall feedback</label><textarea id="note-overall" data-note="overall" placeholder="Brightness, speed, style, what to do first"></textarea></div>
+<div class="box"><label for="note-overall">Overall feedback</label><textarea id="note-overall" data-note="overall" placeholder="Brightness, speed, style, or whether to start building"></textarea></div>
 <p class="saved" id="saved-overall" role="status"></p>
 <div class="row"><button id="copy">Copy all feedback</button></div></section></div>
 <dialog id="big" aria-label="Large view"><canvas id="bigc"></canvas><div class="cap" id="bigcap"></div><div class="row"><button id="bprev">Previous</button><button id="bnext">Next</button><button id="bclose">Close</button></div></dialog>
-<script src="engine.js"></script><script src="scenes.js"></script><script src="data.js"></script><script src="today.js"></script>
+<script src="engine.js"></script><script src="scenes.js"></script><script src="scenes-round-1.js"></script><script src="data.js"></script><script src="today.js"></script>
 <script>
 {
 const $=(s,r=document)=>r.querySelector(s),mk=(t,c,x)=>{const e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;return e};
-const GROUPS=[['reg','Collectors of the Nights','One of these takes the third round of each Night.'],['final','The last Night','One of these three stands between you and the end of the run.'],['reck','The Reckoning','The Moon comes for the debt herself, in three rounds.']];
+const SAID={tax_man:'Tweak it: lose the character. Try something else.',fog:'Lose the eyes.',ox:'Redo it.',spider:'Tweak it: lose the spider, keep the web and everything else.',carousel:'Redo it.',ferryman:'Tweak it: remove the floating boat. Make sure the static lantern isn’t hidden by the Loom.',wanderer:'Tweak it: work on the silhouette on the top, or swap it for something else.',toll_keeper:'Redo it: this isn’t a toll at all.',hawker:'Redo it.',juggler:'Tweak it: I like everything but the hands at the bottom. Maybe just remove those?',masked_guest:'Redo it.',corners:'Redo it.',moon_herself:'Tweak it: the moon gets pretty hidden behind the Loom.',blood_moon:'Tweak it: the trees shouldn’t be mirror images of each other.',reck_principal:'Redo it.',reck_interest:'Tweak it: I don’t love the moon icon, but everything else looks good.',reck_penalty:'Redo it.'};
+const DONE={tax_man:'He is gone. An abacus and paper tapes take his place, in front of the same ledger wall.',fog:'Eyes gone. The village and the fog are as they were.',ox:'New idea: a constellation over a wheat field.',spider:'Spider and thread gone. The web, moon and dew are as they were.',carousel:'New idea: no horses. The whole roof turns the way the tiles do.',ferryman:'Boat gone. The lamp now stands above the Loom, where nothing covers it.',wanderer:'The walker is swapped for a cairn and lines of flags.',toll_keeper:'New idea: a real toll, with a barrier, coin slots and a price that climbs.',hawker:'New idea: a wall of goods, lit in the order his rule makes you play.',juggler:'Hands gone. Everything else is as it was.',masked_guest:'New idea: hanging masks, some of them hollow, like his impostors.',corners:'New idea: a prison tower seen from above, with one corner lit red.',moon_herself:'She is smaller and higher, so her whole face shows above the Loom.',blood_moon:'Two different trees now, in shape, lean and height.',reck_principal:'New idea: the loan as one huge coin around the Loom.',reck_interest:'The moon icon is swapped for a turning coin.',reck_penalty:'New idea: the coin from the first round, breaking apart.'};
+const kind=i=>SC1[i]?'new':(i==='weaver'||i==='glutton')?'open':'ship';
+const GROUPS=[['new','Changed for round two','Your note, what I did about it, and a fresh box for what you think now.'],['open','Still need a verdict','You didn’t mark these two in round one, so they are the same as before.'],['ship','Marked “Ship it”','Unchanged. The boxes still work if you have second thoughts.']];
 const VERD=[['ship','Ship it'],['tweak','Tweak it'],['redo','Redo it']];
-const IDS=GROUPS.flatMap(([g])=>Object.keys(SC).filter(i=>INFO[i].group===g));
+const IDS=GROUPS.flatMap(([g])=>Object.keys(SC).filter(i=>kind(i)===g));
 const cards={},fb={};
 const still=matchMedia('(prefers-reduced-motion: reduce)');
-let playing=!still.matches,game=false,clock=20,E=null;
+let playing=!still.matches,game=true,clock=20,E=null;
 // ---- cards
 const list=$('#list'),jump=$('#jump');jump.append(new Option('Go to a Collector',''));
 for(const [g,title,line] of GROUPS){list.append(mk('h2','',title),mk('p','sub',line));
- for(const id of IDS.filter(i=>INFO[i].group===g)){const I=INFO[id],S=SC[id];
+ for(const id of IDS.filter(i=>kind(i)===g)){const I=INFO[id],S=SC[id];
   const a=mk('article','card');a.id='c-'+id;
   const st=mk('div','stage'),cv=mk('canvas');cv.width=480;cv.height=300;cv.setAttribute('role','img');cv.setAttribute('aria-label',I.name+': '+S.see);
   const im=mk('img');im.alt='';const msg=mk('div','msg','Drawing the scene'),tag=mk('div','tag','New');
   st.append(cv,mk('div','veil'),im,msg,tag);
-  const n=mk('div','notes');n.append(mk('h3','',I.name),mk('p','place',S.place),mk('p','',S.see),mk('p','rule','Rule: '+I.rule));
-  const r=mk('div','row'),old=mk('button','','Show today’s'),big=mk('button','','Fill the screen');r.append(old,big);
+  const n=mk('div','notes');n.append(mk('h3','',I.name),mk('p','place',S.place),mk('p','',S.see),mk('p','rule','Rule: '+I.rule));if(SAID[id]){const d=mk('div','said');d.append(mk('p','','You said: “'+SAID[id]+'”'),mk('p','',DONE[id]));n.append(d)}
+  const r=mk('div','row'),big=mk('button','','Fill the screen'),vs=[['new',SC1[id]?'New':'Proposed']];if(SC1[id])vs.push(['r1','Round one']);vs.push(['old','Today']);const sg=mk('div','seg');sg.setAttribute('role','group');sg.setAttribute('aria-label','Version of '+I.name);for(const [k,l] of vs){const b=mk('button','',l);b.dataset.k=k;b.setAttribute('aria-pressed',k==='new');b.onclick=()=>pick(id,k,l);sg.append(b)}r.append(sg,big);
   const v=mk('div','row verd');v.setAttribute('role','group');v.setAttribute('aria-label','Verdict on '+I.name);
   for(const [k,l] of VERD){const b=mk('button','',l);b.dataset.v=k;b.setAttribute('aria-pressed','false');b.onclick=()=>{const f=fb[id];f.verdict=f.verdict===k?'':k;paint(id);touch(id,0)};v.append(b)}
   const bxx=mk('div','box'),lb=mk('label','','Your feedback'),ta=mk('textarea');ta.id='note-'+id;lb.htmlFor=ta.id;ta.dataset.note=id;ta.placeholder='What works, what to change';bxx.append(lb,ta);
   const sv=mk('p','saved');sv.id='saved-'+id;sv.setAttribute('role','status');
   n.append(r,v,bxx,sv);a.append(st,n);list.append(a);
   jump.append(new Option(I.name,id));
-  const c=cards[id]={a,st,cv,x:cv.getContext('2d'),im,msg,tag,v,old:false,seen:0,dirty:true,ready:false};
-  old.onclick=()=>{c.old=!c.old;c.dirty=true;st.classList.toggle('old',c.old);tag.textContent=c.old?'Today':'New';old.textContent=c.old?'Show the new one':'Show today’s'};
+  const c=cards[id]={a,st,cv,x:cv.getContext('2d'),im,msg,tag,v,old:false,seen:0,dirty:true,ver:'new',ready:{}};
+  tag.textContent=vs[0][1];c.sg=sg;
   big.onclick=()=>openBig(id);
  }}
+const pick=(id,k,l)=>{const c=cards[id];c.ver=k;c.old=k==='old';c.dirty=true;c.st.classList.toggle('old',c.old);c.tag.textContent=l;for(const b of c.sg.children)b.setAttribute('aria-pressed',b.dataset.k===k)};
 jump.onchange=()=>{if(jump.value)cards[jump.value].a.scrollIntoView({behavior:playing?'smooth':'auto',block:'start'});jump.value=''};
 // ---- drawing: only what is on screen
 const io=new IntersectionObserver(es=>{for(const e of es){const c=cards[e.target.dataset.id];c.seen=e.intersectionRatio;if(c.seen){c.dirty=true;if(game)load(c)}}},{threshold:[0,.05,.25,.5,.75,1]});
@@ -124,16 +130,17 @@ for(const id of IDS){cards[id].st.dataset.id=id;cards[id].id=id;io.observe(cards
 const load=c=>{if(!c.im.src)c.im.src='game-ui/'+c.id+'.webp'};
 const start=()=>{E=makeEngine(KIT,SPRITES);if(!E)return;
  E.canvas.addEventListener('webglcontextlost',e=>{e.preventDefault();E=null});
- E.canvas.addEventListener('webglcontextrestored',()=>{start();for(const i of IDS){cards[i].ready=false;cards[i].dirty=true}})};
+ E.canvas.addEventListener('webglcontextrestored',()=>{start();for(const i of IDS){cards[i].ready={};cards[i].dirty=true}})};
 start();const noGL=!E;
-const ready=id=>{const c=cards[id];if(c.ready)return true;if(!E||c.busy)return false;c.busy=true;const en=E;
- en.load(id).then(()=>{c.busy=false;if(en!==E)return;const err=en.compile(id,SC[id].glsl);if(err){c.fail=true;c.msg.textContent='This scene could not be drawn on this device.';console.warn(id,err)}else{c.ready=true;c.dirty=true}});return false};
+const key=c=>c.ver==='r1'?c.id+'@1':c.id;
+const ready=c=>{const id=c.id,k=key(c);if(c.ready[k])return true;if(!E||c.busy)return false;c.busy=true;const en=E;
+ en.load(id).then(()=>{c.busy=false;if(en!==E)return;const err=en.compile(k,(k===id?SC:SC1)[id].glsl);if(err){c.fail=true;c.msg.textContent='This scene could not be drawn on this device.';console.warn(id,err)}else{c.ready[k]=true;c.dirty=true}});return false};
 const drawToday=(c,W,H,x)=>{const k=W+'x'+H;if(!c.today||c.todayK!==k){c.todayK=k;const im=new ImageData(W,H);c.today={r:makeToday(c.id,W,H),im,b:new Uint32Array(im.data.buffer)}}c.today.r.draw(c.today.b,Math.floor(clock*12)/12);if(x.canvas.width!==W||x.canvas.height!==H){x.canvas.width=W;x.canvas.height=H}x.putImageData(c.today.im,0,0)};
-const drawNew=(c,W,H,x)=>{if(x.canvas.width!==W||x.canvas.height!==H){x.canvas.width=W;x.canvas.height=H}E.draw(c.id,W,H,clock);x.drawImage(E.canvas,0,0)};
+const drawNew=(c,W,H,x)=>{if(x.canvas.width!==W||x.canvas.height!==H){x.canvas.width=W;x.canvas.height=H}E.draw(key(c),W,H,clock,c.id);x.drawImage(E.canvas,0,0)};
 let last=0,slow=0,bigId=null;
 const show=(c,W,H,x)=>{if(c.old){drawToday(c,W===480?320:Math.round(W*2/3),Math.round(H*2/3),x);c.msg.textContent='';return true}
- if(noGL){c.msg.textContent='This browser cannot draw the new scenes (WebGL is off). “Show today’s” still works.';return true}
- if(c.fail)return true;if(!E||!ready(c.id))return false;drawNew(c,W,H,x);c.msg.textContent='';return true};
+ if(noGL){c.msg.textContent='This browser cannot draw the new scenes (WebGL is off). “Today” still works.';return true}
+ if(c.fail)return true;if(!E||!ready(c))return false;drawNew(c,W,H,x);c.msg.textContent='';return true};
 let bigDirty=true;const big=$('#big'),bx=$('#bigc').getContext('2d');
 const tick=now=>{requestAnimationFrame(tick);const gap=now-last;if(gap<46)return;last=now;
  slow=slow*.9+Math.min(gap,400)*.1;
@@ -144,7 +151,7 @@ const tick=now=>{requestAnimationFrame(tick);const gap=now-last;if(gap<46)return
  vis.forEach((c,i)=>{if(c.dirty||(playing&&i<move))c.dirty=!show(c,480,300,c.x)})};
 requestAnimationFrame(tick);
 // ---- large view
-const openBig=id=>{bigId=id;bigDirty=true;const c=cards[id];$('#bigcap').textContent=INFO[id].name+(c.old?' (today)':'');if(!big.open)big.showModal()};
+const openBig=id=>{bigId=id;bigDirty=true;const c=cards[id];$('#bigcap').textContent=INFO[id].name+(c.ver==='old'?' (today)':c.ver==='r1'?' (round one)':'');if(!big.open)big.showModal()};
 const step=d=>openBig(IDS[(IDS.indexOf(bigId)+d+IDS.length)%IDS.length]);
 $('#bprev').onclick=()=>step(-1);$('#bnext').onclick=()=>step(1);$('#bclose').onclick=()=>big.close();
 big.addEventListener('close',()=>{const c=cards[bigId];bigId=null;for(const i of IDS)cards[i].dirty=true;c.a.scrollIntoView({block:'nearest'})});
@@ -156,13 +163,13 @@ $('#vGame').onclick=()=>setGame(true);$('#vFull').onclick=()=>setGame(false);
 const pl=$('#play'),setPlay=p=>{playing=p;pl.textContent=p?'Pause motion':'Play motion'};pl.removeAttribute('aria-pressed');pl.onclick=()=>setPlay(!playing);setPlay(playing);
 still.addEventListener('change',()=>setPlay(!still.matches));
 // ---- feedback: kept in this browser at once, then saved with the page so Claude can read it
-const KEY='collector-backgrounds';let store={};try{store=JSON.parse(localStorage.getItem(KEY)||'{}')||{}}catch{}
+const KEY='collector-backgrounds-2';let store={};try{store=JSON.parse(localStorage.getItem(KEY)||'{}')||{}}catch{}
 const ALL=[...IDS,'overall'];
 for(const id of ALL){const s=store[id]||{};fb[id]={verdict:s.verdict||'',note:s.note||'',dirty:!!s.dirty,busy:false,timer:0}}
 const keep=()=>{const o={};for(const id of ALL){const f=fb[id];if(f.verdict||f.note||f.dirty)o[id]={verdict:f.verdict,note:f.note,dirty:f.dirty}}try{localStorage.setItem(KEY,JSON.stringify(o))}catch{}};
 const say=(id,m,bad)=>{const e=$('#saved-'+id);if(e.textContent!==m)e.textContent=m;e.classList.toggle('bad',!!bad)};
 const paint=id=>{const f=fb[id],ta=$('#note-'+id);if(document.activeElement!==ta&&ta.value!==f.note)ta.value=f.note;if(cards[id])for(const b of cards[id].v.children)b.setAttribute('aria-pressed',b.dataset.v===f.verdict);
- const n=IDS.filter(i=>fb[i].verdict||fb[i].note.trim()).length;$('#count').textContent=n+' of '+IDS.length+' reviewed';
+ const need=IDS.filter(i=>kind(i)!=='ship'),n=need.filter(i=>fb[i].verdict||fb[i].note.trim()).length;$('#count').textContent=n+' of '+need.length+' reviewed';
  for(const o of jump.options)if(o.value){const v=VERD.find(x=>x[0]===fb[o.value].verdict);o.textContent=INFO[o.value].name+(v?' ('+v[1]+')':fb[o.value].note.trim()?' (note)':'')}};
 let col=null,waiting=true;
 const LOCAL='Kept in this browser only. Use “Copy all feedback” at the end to send it.';
@@ -178,11 +185,11 @@ const giveUp=()=>{waiting=false;for(const id of ALL)if(fb[id].dirty)say(id,LOCAL
 (async()=>{const late=setTimeout(giveUp,10000);
  let db=null;try{db=window.claude&&await claude.use('db')}catch{}
  if(!db){clearTimeout(late);giveUp();return}
- const c=db.collection('feedback');
+ const c=db.collection('feedback-2');
  c.onSnapshot(s=>{clearTimeout(late);
   for(const d of s.docs){const f=fb[d.id];if(!f||f.dirty||f.busy)continue;const v=d.data();const note=String(v.note??''),ver=VERD.some(x=>x[0]===v.verdict)?v.verdict:'';if(note===f.note&&ver===f.verdict)continue;if(document.activeElement===$('#note-'+d.id))continue;f.note=note;f.verdict=ver;paint(d.id)}
   keep();if(!col&&!s.metadata?.fromCache){col=c;waiting=false;for(const id of ALL)if(fb[id].dirty)save(id)}},e=>{console.warn(e);clearTimeout(late);if(!col)giveUp()})})();
-$('#copy').onclick=async()=>{const out=['Collector backgrounds feedback'];for(const id of ALL){const f=fb[id];if(!f.verdict&&!f.note.trim())continue;const v=VERD.find(x=>x[0]===f.verdict);out.push('- '+(id==='overall'?'Overall':INFO[id].name)+(v?' ['+v[1]+']':'')+(f.note.trim()?': '+f.note.trim():''))}
+$('#copy').onclick=async()=>{const out=['Collector backgrounds feedback, round two'];for(const id of ALL){const f=fb[id];if(!f.verdict&&!f.note.trim())continue;const v=VERD.find(x=>x[0]===f.verdict);out.push('- '+(id==='overall'?'Overall':INFO[id].name)+(v?' ['+v[1]+']':'')+(f.note.trim()?': '+f.note.trim():''))}
  if(out.length===1){say('overall','There is no feedback to copy yet.');return}
  try{await navigator.clipboard.writeText(out.join('\n'));say('overall','Copied.')}catch{say('overall','The browser blocked copying.',true)}};
 }
