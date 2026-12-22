@@ -1965,10 +1965,9 @@ html.staged .screen.end { overflow: hidden; padding: 10px 16px; }
 html.staged .screen.end .sheet { margin: 0; padding: 16px 22px; max-height: 100%; overflow: hidden; }
 html.staged .screen.end .title-actions { margin: 10px 0 0; }
 html.phone.staged .screen.end .title-actions { margin-top: 4px; gap: 8px; }
-html.phone.staged .stmt .st-head { margin-bottom: 4px; }
 html.phone.staged .lost-bubble { min-height: 0; padding-block: 4px; }
 html.phone.staged .lost-bubble p { font-size: var(--t15); }
-html.phone.staged .stmt .st-head h2 { letter-spacing: 0.04em; }
+html.stage-small .stmt .st-head h2 { letter-spacing: 0.04em; } /* (so the stamp stays beside it: an end screen has no height to spare) */
 html.staged .lost-hero { grid-template-columns: 96px minmax(0, 1fr); gap: 14px; }
 html.staged .lost-hero .lost-moon { width: 96px; height: 96px; }
 html.staged .lost-bubble { height: auto; min-height: 72px; padding: 8px 16px; }
@@ -2033,7 +2032,20 @@ html.staged .screen.end .unlocks h3::after { content: 'Unlocked'; font-size: var
 html.stage-small .lost-hero { grid-template-columns: 64px minmax(0, 1fr); }
 html.stage-small .lost-hero .lost-moon { width: 64px; height: 64px; }
 html.stage-small .lost-bubble { min-height: 56px; padding: 6px 14px; }
-html.stage-small .lost-board { margin-top: 8px; }
+/* The compact stage is 640 tall: the longest Collector rule must still leave the end screen's buttons inside the sheet,
+   so the Collector's column is the wider one and set tight. */
+html.stage-small .lost-board { margin-block: 6px 2px; }
+html.stage-small .won-v2 .lost-board { grid-template-columns: minmax(0, 2fr) minmax(0, 3fr); }
+html.stage-small .lost-board .teach { padding-block: 6px; gap: 2px; }
+html.stage-small .lost-board .teach > img, html.stage-small .lost-board .teach > .collector-pic, html.stage-small .lost-board .teach .collector-art { width: 56px; height: 56px; }
+html.stage-small .lost-board .teach .tip { line-height: 1.25; padding-top: 3px; }
+html.stage-small .lost-board .teach .say { line-height: 1.25; }
+html.stage-small .stmt { padding: 8px 16px 10px; }
+html.stage-small .stmt .st-head { margin-bottom: 4px; }
+html.stage-small .won-v2 .stmt .stamp { font-size: var(--t18); }
+html.stage-small .st-rows { gap: 1px; }
+html.stage-small .st-track { margin-top: 6px; }
+html.stage-small .stmt .st-foot { padding-top: 4px; }
 html.stage-small .screen.end .sheet { padding-top: 12px; padding-bottom: 12px; }
 html.staged .lesson.challenge { padding: 10px 12px; gap: 6px; }
 html.staged .lesson.challenge .ch-head { gap: 8px; }
