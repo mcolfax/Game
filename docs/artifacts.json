@@ -668,8 +668,9 @@
       "date": "2026-12-20",
       "area": "look",
       "kind": "page",
-      "about": "Six ways to fit a boss rule that overflows the boss card without enlarging the panel or shortening the text.",
-      "repo": "docs/boss-rule-text-options.html"
+      "about": "Six ways to fit a Collector rule that overflows the Collector card without enlarging the panel or shortening the text, tried against every Collector with a fit table.",
+      "repo": "docs/boss-rule-text-options.html",
+      "outcome": "Option 4 built on top of the polish work (claude/polish-cabinet): the Collector entrance shows the whole rule, then the card shows only where the rule stands this Tally, or the rule without its Asks for line; hovering or holding the card brings back the whole rule (src/ui/views-game.ts, tests/e2e/collector-card.e2e.ts). The Hawker and the Parrot gained status lines so they fit too."
     },
     {
       "title": "Debt to the Moon: polish preview",
