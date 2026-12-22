@@ -15,6 +15,8 @@ import './stall.css';
 import './entrance.css';
 import { collectorEntrance, entrancesOn } from './ui/collector-entrance';
 import './round.css';
+import './title.css';
+import { paintNight } from './ui/night-sky';
 import './cloth.css';
 import { BOSS_BY_ID } from './game/bosses';
 import { SATCHEL_BY_ID } from './game/satchels';
@@ -544,6 +546,7 @@ function render() {
     // press whatever was clicked last.
     if (focused instanceof HTMLElement && focused.isConnected && app.contains(focused)) focused.blur();
   }
+  if (lastScreenKind.split(':')[0] !== S.screen) window.scrollTo(0, 0); // a new screen starts at its top (upright, pages scroll)
   lastScreenKind = S.screen === 'game' && r ? `game:${r.phase}` : S.screen;
   lastBase = midTally ? '' : baseKey; // (after a redraw mid-Tally the page is not what baseKey says: the next one patches it all)
   lastBubble = bubbleKey;
@@ -579,6 +582,7 @@ function render() {
   liftPopovers();
   fitText();
   fitPopovers();
+  paintNight();
   placeRevealFx();
   placeWagerFx();
   markRarity(app);

@@ -47,4 +47,18 @@ describe("The Moon's menu chatter", () => {
     await page.waitForSelector('.dawn-list .dawn-item');
     expect(await point(page, a)).not.toBe(first);
   }, 120_000);
+
+  it('draws the Moon at a whole multiple of her art, and never changes her face as the player points at rows', async () => {
+    const page = await menu();
+    const moon = () => page.$eval('.night-moon', (e) => { const r = e.getBoundingClientRect(); return { src: (e as HTMLImageElement).src, w: r.width * devicePixelRatio, art: (e as HTMLImageElement).naturalWidth }; });
+    for (const [width, height] of [[1440, 900], [1280, 800], [1280, 600], [1024, 768]]) {
+      await page.setViewportSize({ width, height });
+      await page.waitForTimeout(300);
+      const m = await moon();
+      expect(Math.abs(m.w / m.art - Math.round(m.w / m.art)), `${width}x${height}: ${m.w}px`).toBeLessThan(0.01);
+    }
+    const before = await moon();
+    for (const row of ['daily', 'training', 'rules']) await point(page, row);
+    expect((await moon()).src).toBe(before.src);
+  }, 120_000);
 });

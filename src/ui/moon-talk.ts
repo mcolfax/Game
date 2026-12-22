@@ -451,7 +451,7 @@ export const talk = {
   /** Font size the text was shrunk to (0: the stylesheet's size). */
   fs: 0,
   visible: false,
-  /** Index of the menu row the thread's bead sits on. */
+  /** Index of the menu row she is talking about (or last did). */
   idx: 0,
 };
 
@@ -505,7 +505,7 @@ function say(key: TalkKey): void {
   said.set(key, talk.text);
   welcomed = true;
   b.p.textContent = talk.text;
-  talk.fs = fitText(b.p);
+  talk.fs = fitText(b.p, 13);
   talk.visible = true;
   b.box.classList.add('show');
   clearTimeout(hideT);
@@ -518,7 +518,6 @@ function activate(item: HTMLElement, now = false): void {
   const idx = Number(item.dataset.idx);
   if (Number.isFinite(idx)) {
     talk.idx = idx;
-    list.style.setProperty('--i', String(idx));
     list.querySelectorAll('.dawn-item.cur').forEach((e) => e.classList.remove('cur'));
     item.classList.add('cur');
   }
@@ -551,7 +550,7 @@ export function initMoonTalk(): void {
   // The gamepad's highlight is a class, not focus: gamepad.ts announces each move.
   document.addEventListener('padfocus', (e) => { const it = from(e.target); if (it) activate(it); });
 
-  // Touch has no hover, so a press-and-hold plays the part: the Moon speaks, the bead moves, and lifting the finger
+  // Touch has no hover, so a press-and-hold plays the part: the Moon speaks, the row lights up, and lifting the finger
   // does not open the row. A quick tap is an ordinary click.
   let holdT = 0, sx = 0, sy = 0, swallow: HTMLElement | null = null, swallowT = 0;
   const cancelHold = () => clearTimeout(holdT);

@@ -58,9 +58,9 @@ function backBar(title: string): string {
   return `<header class="menu-bar"><button class="btn" data-act="menu">← Menu</button><h1>${title}</h1><span></span></header>`;
 }
 
-/** Row of the Dawn Thread list: the whole row is the button, so it keeps its data-act. */
-function dawnItem(i: number, act: string, talk: TalkKey, name: string, note: string, opts: { primary?: boolean; disabled?: boolean } = {}): string {
-  return `<li><button class="dawn-item${opts.primary ? ' primary' : ''}${i === talkState.idx ? ' cur' : ''}" data-act="${act}" data-idx="${i}" data-talk="${talk}"${opts.disabled ? ' aria-disabled="true"' : ''}><b>${name}</b><small>${note}</small></button></li>`;
+/** Row of the title menu: the whole row is the button, so it keeps its data-act. `big` draws its name as the one big button. */
+function dawnItem(i: number, act: string, talk: TalkKey, name: string, note: string, opts: { primary?: boolean; big?: boolean; disabled?: boolean } = {}): string {
+  return `<li><button class="dawn-item${opts.primary ? ' primary' : ''}${opts.big ? ' big-item' : ''}${i === talkState.idx ? ' cur' : ''}" data-act="${act}" data-idx="${i}" data-talk="${talk}"${opts.disabled ? ' aria-disabled="true"' : ''}><b>${name}</b><small>${note}</small></button></li>`;
 }
 
 /** Eight small moons, one per night: paid nights full, tonight lit gold, the rest waxing toward full. */
@@ -111,7 +111,7 @@ export function menuView(): string {
   let i = 0;
   const items = [
     saved ? dawnItem(i++, 'continue', 'continue', 'Continue', saved.reckoning ? `The Reckoning · ${RECKONING_NAMES[saved.hour]}` : `Night ${saved.night} · ${HOUR_NAMES[saved.hour]}`, { primary: true }) : '',
-    dawnItem(i++, 'setup', 'new', 'New Run', 'satchel & Debt', { primary: !saved }),
+    dawnItem(i++, 'setup', 'new', 'New Run', 'satchel & Debt', { primary: !saved, big: true }),
     dawnItem(i++, 'daily', 'daily', 'Daily Moon', dailyNote(p)),
     dawnItem(i++, 'weekly', 'weekly', 'Endless Week', weeklyNote(p)),
     dawnItem(i++, 'challenges', chOpen ? 'challengesOpen' : 'challengesLocked', 'Challenges', chOpen ? `${p.challengesWon.length}/${CHALLENGES.length} won` : `reach Night ${CHALLENGE_UNLOCK_NIGHT} to unlock`, { disabled: !chOpen }),
@@ -129,28 +129,29 @@ export function menuView(): string {
         <div><dt>Satchel</dt><dd>${SATCHEL_BY_ID[saved.satchelId]?.name ?? ''}</dd></div>
       </dl>
     </aside>` : '';
-  return `<div class="dawn-wrap"><div class="screen title dawn${saved ? ' has-run' : ''}">
+  return `<div class="dawn-wrap">
+    <canvas class="night-back" aria-hidden="true"></canvas>
+    ${moonArt(p.reckoningWon ? 'title_paid' : 'title', 'night-moon')}
+    <canvas class="night-front" aria-hidden="true"></canvas>
+    <div class="screen title dawn${saved ? ' has-run' : ''}">
     <div class="dawn-main">
-      <header class="dawn-head">
-        <h1>${artUrl('logo', 'title') ? `<img class="title-logo" src="${artUrl('logo', 'title')}" alt="Debt to the Moon" draggable="false">` : 'Debt to the <span>Moon</span>'}</h1>
-        <p class="tag">A night-market roguelike of tiles, lines and lunar debt.</p>
-      </header>
-      <div class="dawn-talk">
-        ${moonArt(p.reckoningWon ? 'paid' : 'smug')}
-        ${talkBubbleHtml(saved?.night ?? 1)}
-      </div>
-      <nav class="dawn-nav" aria-label="Main menu">
-        <ul class="dawn-list" style="--i:${talkState.idx}">${items}</ul>
+      <h1 class="dawn-head">${artUrl('logo', 'title') ? `<img class="title-logo" src="${artUrl('logo', 'title')}" alt="Debt to the Moon" draggable="false">` : 'Debt to the <span>Moon</span>'}</h1>
+      <nav class="dawn-nav" aria-label="Main menu" data-night>
+        <ul class="dawn-list">${items}</ul>
         ${playtestMode() === 'on' ? '<button class="btn fb-menu" data-act="feedback">✎ Send feedback</button>' : ''}
       </nav>
     </div>
-    ${status}
+    <div class="dawn-side">
+      <div class="night-moon-space" data-night></div>
+      ${talkBubbleHtml(saved?.night ?? 1)}
+      ${status}
+    </div>
     <div class="dawn-foot">
       <button class="btn" data-act="settings" data-from="menu">⚙ Settings</button>
       ${inApp ? '<button class="btn quit-btn" data-act="quit">Quit</button>' : ''}
       <p class="fine"><span class="ver">${GAME_VERSION}</span> <span class="kbd-only">· keyboard: ↑ ↓ Enter in the menu · 1–9 select · Q W E / A S D / Z X C place · B burn · Space tally${inApp ? ' · Esc leaves fullscreen' : ''}</span></p>
     </div>
-  </div>`;
+  </div></div>`;
 }
 
 export function challengesView(): string {
