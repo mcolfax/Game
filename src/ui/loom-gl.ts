@@ -8,17 +8,33 @@
 // `image-rendering: pixelated` on a WebGL canvas). Each field below mirrors its JS twin in loom-scenes.ts line for line;
 // tests/e2e/backgrounds.e2e.ts checks that the two agree.
 import { CRATERS, DAWN_BANDS, dawnPalette, drawParticles, lightStep, penaltyGap, skylineAt, type FieldKind, type Scene } from './loom-scenes';
+import { COLLECTOR_PAINTINGS, PAINT_KIT, PAINT_MAIN, SPRITED } from './collector-paintings';
+import { artUrl } from './art';
+
+/** Where the Loom's panel is, in a painting's units (the picture's own pixels / 240): centre x, centre below the top edge,
+ *  half width, half height. */
+export type LoomRect = readonly [number, number, number, number];
 
 /** Draws scenes onto one canvas. Throws if the GPU path fails at any point (the caller then falls back to plain JS). */
 export interface GlBackground {
   /** Draw `scene` at time `time` (seconds, before the scene's speed) at W×H pixels, scaled up to fill the canvas, with
    *  the sky `dawn` (0..1) of the way to dawn. */
   draw(scene: Scene, W: number, H: number, time: number, dawn?: number): void;
+  /** Get a Collector's painting (collector-paintings.ts) ready: 'wait' while its shader compiles and its portrait loads
+   *  (call again soon), 'no' if there is none or this graphics card refused it. Compiling happens off the main thread
+   *  where the browser can (KHR_parallel_shader_compile). */
+  prepare(id: string): 'ready' | 'wait' | 'no';
+  /** Draw a painting that is ready, `time` seconds in. */
+  paint(id: string, W: number, H: number, time: number, loom: LoomRect, dawn?: number): void;
   /** The last frame's pixels at W×H (row 0 at the top, RGBA), for tests. */
   read(): Uint8Array;
   /** The graphics card drawing it, as the browser names it (Settings > Display, and the diagnostics). */
   readonly gpu: string;
 }
+
+/** A painting's whole shader: the kit, its scene and the finish, with #rrggbb turned into colours. */
+export const paintingSource = (id: string): string => (PAINT_KIT + COLLECTOR_PAINTINGS[id] + PAINT_MAIN)
+  .replace(/#([0-9a-f]{6})\b/gi, (_, h: string) => `vec3(${[0, 2, 4].map((i) => (parseInt(h.slice(i, i + 2), 16) / 255).toFixed(4)).join(',')})`);
 
 const PRELUDE = `
 precision highp float;
@@ -353,6 +369,48 @@ export function makeGlBackground(cv: HTMLCanvasElement, opts: { allowSoftware?: 
   };
   let pts = new Float32Array(6 * 256);
 
+  // The scaled-up picture on the canvas, hard-edged.
+  const blit = (tex: WebGLTexture) => {
+    g.bindFramebuffer(g.FRAMEBUFFER, null);
+    g.viewport(0, 0, cv.width, cv.height);
+    g.useProgram(blitProg);
+    g.activeTexture(g.TEXTURE0);
+    g.bindTexture(g.TEXTURE_2D, tex);
+    g.uniform1i(g.getUniformLocation(blitProg, 'uImg'), 0);
+    g.uniform2f(g.getUniformLocation(blitProg, 'uOut'), cv.width, cv.height);
+    fullscreen(blitProg);
+    if (g.isContextLost()) throw new Error('context lost');
+  };
+
+  // The Collectors' paintings, each compiled the first time it is asked for.
+  interface Painting { p: WebGLProgram; state: 'compiling' | 'linked' | 'no'; tex: WebGLTexture | null; loading: boolean; u: Record<string, WebGLUniformLocation | null> }
+  const paintings = new Map<string, Painting>();
+  const parallel = g.getExtension('KHR_parallel_shader_compile') as { COMPLETION_STATUS_KHR: number } | null;
+  const startPainting = (id: string): Painting => {
+    const p = g.createProgram()!;
+    for (const [type, src] of [[g.VERTEX_SHADER, FULLSCREEN_VS], [g.FRAGMENT_SHADER, paintingSource(id)]] as const) {
+      const s = g.createShader(type)!;
+      g.shaderSource(s, src); g.compileShader(s); g.attachShader(p, s);
+    }
+    g.linkProgram(p); // asking how it went would wait for it, so that is left to prepare()
+    const it: Painting = { p, state: 'compiling', tex: null, loading: SPRITED.has(id), u: {} };
+    if (it.loading) {
+      const img = new Image(), url = artUrl('backdrop', id);
+      img.onload = () => {
+        it.loading = false;
+        if (g.isContextLost()) return;
+        g.activeTexture(g.TEXTURE0);
+        g.pixelStorei(g.UNPACK_FLIP_Y_WEBGL, true);
+        it.tex = texture(1, 1, g.RGBA, null);
+        g.texImage2D(g.TEXTURE_2D, 0, g.RGBA, g.RGBA, g.UNSIGNED_BYTE, img);
+        g.pixelStorei(g.UNPACK_FLIP_Y_WEBGL, false);
+      };
+      img.onerror = () => { it.loading = false; it.state = 'no'; };
+      if (url) img.src = url; else { it.loading = false; it.state = 'no'; }
+    }
+    return it;
+  };
+
   return {
     gpu,
     draw(scene, W, H, time, dawn = 0) {
@@ -436,15 +494,37 @@ export function makeGlBackground(cv: HTMLCanvasElement, opts: { allowSoftware?: 
       }
 
       // 3. Scale it up to the canvas, hard-edged.
-      g.bindFramebuffer(g.FRAMEBUFFER, null);
-      g.viewport(0, 0, cv.width, cv.height);
-      g.useProgram(blitProg);
-      g.activeTexture(g.TEXTURE0);
-      g.bindTexture(g.TEXTURE_2D, tgt.tex);
-      g.uniform1i(g.getUniformLocation(blitProg, 'uImg'), 0);
-      g.uniform2f(g.getUniformLocation(blitProg, 'uOut'), cv.width, cv.height);
-      fullscreen(blitProg);
+      blit(tgt.tex);
+    },
+    prepare(id) {
+      if (!Object.prototype.hasOwnProperty.call(COLLECTOR_PAINTINGS, id) || g.isContextLost()) return 'no';
+      let it = paintings.get(id);
+      if (!it) { it = startPainting(id); paintings.set(id, it); if (parallel) return 'wait'; }
+      if (it.state === 'compiling') {
+        if (parallel && !g.getProgramParameter(it.p, parallel.COMPLETION_STATUS_KHR)) return 'wait';
+        if (g.getProgramParameter(it.p, g.LINK_STATUS)) {
+          it.state = 'linked';
+          for (const n of ['S', 't', 'tx', 'uLoom', 'uDawn']) it.u[n] = g.getUniformLocation(it.p, n);
+        } else it.state = 'no';
+      }
+      return it.state === 'no' ? 'no' : it.loading ? 'wait' : 'ready';
+    },
+    paint(id, W, H, time, loom, dawn = 0) {
+      const it = paintings.get(id);
       if (g.isContextLost()) throw new Error('context lost');
+      if (!it || it.state !== 'linked') throw new Error(`painting ${id} is not ready`);
+      const tgt = targetFor(W, H);
+      g.bindFramebuffer(g.FRAMEBUFFER, tgt.fb);
+      g.viewport(0, 0, W, H);
+      g.disable(g.BLEND);
+      g.useProgram(it.p);
+      g.uniform2f(it.u.S, W, H);
+      g.uniform1f(it.u.t, time);
+      g.uniform4f(it.u.uLoom, ...(loom as [number, number, number, number]));
+      g.uniform1f(it.u.uDawn, dawn);
+      if (it.tex) { g.activeTexture(g.TEXTURE0); g.bindTexture(g.TEXTURE_2D, it.tex); g.uniform1i(it.u.tx, 0); }
+      fullscreen(it.p);
+      blit(tgt.tex);
     },
     read() {
       if (!target) return new Uint8Array(0);
