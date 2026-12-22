@@ -282,6 +282,12 @@ function cabinetShape(): [rows: number, cols: number] {
   return [document.documentElement.classList.contains('stage-small') ? 3 : 4, 6];
 }
 
+/** Rows and columns of goals on a page. */
+function goalShape(): [rows: number, cols: number] {
+  if (upright()) return [10, 1];
+  return [document.documentElement.classList.contains('stage-small') ? 4 : 6, 2];
+}
+
 /** A size for 256px art that is a whole power of two of it in device pixels, at most `max` screen px (never under
  *  `min` device px), given back in layout px. */
 function artSize(max: number, min: number): number {
@@ -306,9 +312,27 @@ const winMark = (won = 0) => (won ? `<i class="bi-mark" aria-hidden="true">☾�
 /** A Collection card's second line, with its win sticker once it has one. */
 const wonSub = (label: string, won = 0) => (won ? `${label} · ☾︎ ${won}` : label);
 
-/** The details of an unlock or an achievement: its group, name, condition, progress and state. */
-const goalDetail = (group: string, name: string, cond: string, prog: string, state: string) =>
-  `<div class="info goal-info"><div class="info-head"><div><b>${name}</b><small>${group}</small></div></div><p>${cond}</p>${prog}${state ? `<p class="goal-state">${state}</p>` : ''}</div>`;
+/** Unlocks and Achievements are lists: every goal is read at a glance, with what it takes and how far along it is. */
+function goalRow(icon: string, group: string, name: string, cond: string, prog: string, state: string, cls: string): string {
+  return `<li class="goal ${cls}"><span class="goal-pic" aria-hidden="true">${icon}</span><div class="goal-text"><small>${group}</small><b>${name}</b><p>${cond}</p>${prog ? `<div class="goal-prog">${prog}</div>` : ''}</div>${state ? `<span class="goal-state">${state}</span>` : ''}</li>`;
+}
+
+function goalRows(tab: 'unlocks' | 'achievements', p: Profile): string[] {
+  if (tab === 'achievements') {
+    return ACHIEVEMENTS.map((a) => {
+      const got = (p.achievements ?? []).includes(a.id);
+      if (a.secret && !got) return goalRow('?', a.group, '???', 'Secret achievement. Keep playing and you may stumble on it.', '', '', 'mystery');
+      const pr = !got && a.progress ? a.progress(p) : null;
+      const prog = pr ? `<span class="u-prog"><i style="width:${Math.round((100 * pr[0]) / pr[1])}%"></i></span><small class="u-num">${pr[0]} / ${pr[1]}</small>` : '';
+      return goalRow(artIcon('achievement', a.id, g(a.glyph)), a.group, a.name, a.desc, prog, got ? 'Earned' : '', got ? 'done' : 'unmet');
+    });
+  }
+  return (['satchel', 'spirit', 'trinket', 'kit'] as const).flatMap((k) => UNLOCKS.filter((u) => u.kind === k)).map((u) => {
+    const done = p.unlocks.includes(unlockKey(u));
+    const fallback = done ? g(unlockGlyph(u)) : '?';
+    return goalRow(u.kind === 'kit' ? fallback : artIcon(u.kind, u.id, fallback), KIND_LABEL[u.kind], done ? unlockName(u) : '???', u.cond, done ? '' : progressHtml(u, p), done ? 'Unlocked' : 'Locked', done ? 'done' : 'locked');
+  });
+}
 
 const mysteryDetail = (label: string, hint = 'Not yet found. Come across it in a run to add it here.') =>
   `<div class="info mystery-info"><div class="info-head"><span class="info-glyph">?</span><div><b>???</b><small>${label}</small></div></div><p>${hint}</p></div>`;
@@ -321,25 +345,7 @@ function topTalliesHtml(p: Profile): string {
   return `<section class="top-tallies"><h3>Biggest Tallies</h3><div class="tt-wrap"><table class="rec-table"><tr><th>#</th><th>Tally</th><th>When</th><th>Run</th><th>Date</th><th></th></tr>${rows}</table></div></section>`;
 }
 
-function collectionEntries(tab: CollectionTab, p: Profile): BinderEntry[] {
-  if (tab === 'achievements') {
-    return ACHIEVEMENTS.map((a): BinderEntry => {
-      const got = (p.achievements ?? []).includes(a.id);
-      if (a.secret && !got) return { key: a.id, icon: '?', name: '???', sub: a.group, cls: 'mystery', detail: () => goalDetail(a.group, '???', 'Secret achievement. Keep playing and you may stumble on it.', '', '') };
-      const pr = !got && a.progress ? a.progress(p) : null;
-      const prog = pr ? `<span class="u-prog"><i style="width:${Math.round((100 * pr[0]) / pr[1])}%"></i></span><small class="u-num">${pr[0]} / ${pr[1]}</small>` : '';
-      return { key: a.id, icon: artIcon('achievement', a.id, g(a.glyph)), name: a.name, sub: got ? `${a.group} · earned` : a.group, cls: got ? '' : 'unmet', detail: () => goalDetail(a.group, a.name, a.desc, prog, got ? 'Earned' : '') };
-    });
-  }
-  if (tab === 'unlocks') {
-    return (['satchel', 'spirit', 'trinket', 'kit'] as const).flatMap((k) => UNLOCKS.filter((u) => u.kind === k)).map((u): BinderEntry => {
-      const done = p.unlocks.includes(unlockKey(u));
-      const fallback = done ? g(unlockGlyph(u)) : '?';
-      const name = done ? unlockName(u) : '???';
-      return { key: unlockKey(u), icon: u.kind === 'kit' ? fallback : artIcon(u.kind, u.id, fallback), name, sub: KIND_LABEL[u.kind], cls: done ? '' : 'locked',
-        detail: () => goalDetail(KIND_LABEL[u.kind], name, u.cond, done ? '' : progressHtml(u, p), done ? 'Unlocked' : 'Locked') };
-    });
-  }
+function collectionEntries(tab: Exclude<CollectionTab, 'unlocks' | 'achievements'>, p: Profile): BinderEntry[] {
   // Seals, Editions and Enhancements stand as a 5 of Moons wearing them (the plain tile's shape until found).
   const demoTile = (enh: Tile['enh'] = 'none', edition: Edition = 'base', seal?: Seal) =>
     tileHtml({ id: 0, suit: 'moon', rank: 5, enh, edition, seal }).replace(/ data-tip="[^"]*"/, '');
@@ -416,27 +422,37 @@ export function collectionView(): string {
   const [, title, have, total, word] = tabs.find(([id]) => id === tab)!;
   const note = tab === 'achievements' ? "Milestones only: they don't unlock anything." : tab === 'unlocks' ? 'Wins and milestones unlock new satchels, Spirit Tiles and trinkets for every future run.' : '';
 
-  const entries = collectionEntries(tab, p);
-  const [rows, cols] = cabinetShape();
-  const per = rows * cols;
-  const pages = Math.max(1, Math.ceil(entries.length / per));
-  const page = Math.min(S.ui.collectionPage, pages - 1);
-  const shown = entries.slice(page * per, page * per + per);
-  const pick = shown.find((e) => e.key === S.ui.collectionPick) ?? shown[0];
-  const item = (e: BinderEntry) => `<button class="binder-item ${e.cls} ${e === pick ? 'picked' : ''}" data-act="col-pick" data-id="${e.key}" aria-pressed="${e === pick}"><span class="bi-icon" aria-hidden="true">${e.icon}</span>${e.mark ?? ''}<span class="bi-name"><b>${e.name}</b> <small>${e.sub}</small></span></button>`;
-  const shelves = Array.from({ length: rows }, (_, r) => `<div class="cab-shelf">${shown.slice(r * cols, (r + 1) * cols).map(item).join('')}</div>`).join('');
-
-  const short = window.innerHeight < 720 || upright();
-  const size = `--item:${artSize(short ? 88 : 128, 64)}px;--hero:${artSize(upright() ? 176 : Math.min(256, window.innerHeight * 0.36), 128)}px;--cols:${cols};--rows:${rows}`;
-  return `<div class="screen menu-screen collection-screen">
-    ${backBar('Collection')}
-    <nav class="tabs">${tabs.map(([id, name, n, of]) => `<button class="tab ${tab === id ? 'on' : ''}" data-act="col-tab" data-id="${id}">${name} ${n}/${of}</button>`).join('')}</nav>
-    <section class="collection"><div class="binder" style="${size}">
-      <header class="cab-head"><h2>${title}</h2><span>${have} of ${total} ${word}</span>${note ? `<p>${note}</p>` : ''}</header>
+  const head = `<header class="cab-head"><h2>${title}</h2><span>${have} of ${total} ${word}</span>${note ? `<p>${note}</p>` : ''}</header>`;
+  const pageOf = (n: number, per: number): [number, number] => { const pages = Math.max(1, Math.ceil(n / per)); return [Math.min(S.ui.collectionPage, pages - 1), pages]; };
+  let body: string;
+  if (tab === 'unlocks' || tab === 'achievements') {
+    const goals = goalRows(tab, p);
+    const [rows, cols] = goalShape();
+    const per = rows * cols;
+    const [page, pages] = pageOf(goals.length, per);
+    body = `<div class="binder goals" style="--cols:${cols};--rows:${rows};--item:${artSize(64 * Math.min(1, stageScale()), 32)}px">${head}<ul class="goal-list">${goals.slice(page * per, page * per + per).join('')}</ul>${pager(page, pages)}</div>`;
+  } else {
+    const entries = collectionEntries(tab, p);
+    const [rows, cols] = cabinetShape();
+    const per = rows * cols;
+    const [page, pages] = pageOf(entries.length, per);
+    const shown = entries.slice(page * per, page * per + per);
+    const pick = shown.find((e) => e.key === S.ui.collectionPick) ?? shown[0];
+    const item = (e: BinderEntry) => `<button class="binder-item ${e.cls} ${e === pick ? 'picked' : ''}" data-act="col-pick" data-id="${e.key}" aria-pressed="${e === pick}"><span class="bi-icon" aria-hidden="true">${e.icon}</span>${e.mark ?? ''}<span class="bi-name"><b>${e.name}</b> <small>${e.sub}</small></span></button>`;
+    const shelves = Array.from({ length: rows }, (_, r) => `<div class="cab-shelf">${shown.slice(r * cols, (r + 1) * cols).map(item).join('')}</div>`).join('');
+    const short = window.innerHeight < 720 || upright();
+    const size = `--item:${artSize(short ? 88 : 128, 64)}px;--hero:${artSize(upright() ? 176 : Math.min(256, window.innerHeight * 0.36), 128)}px;--cols:${cols};--rows:${rows}`;
+    body = `<div class="binder" style="${size}">
+      ${head}
       <div class="binder-grid">${shelves}</div>
       <aside class="binder-detail">${pick ? `<div class="cab-hero ${pick.cls}" aria-hidden="true">${pick.icon}</div>${pick.detail()}` : ''}</aside>
       ${pager(page, pages)}
-    </div></section>
+    </div>`;
+  }
+  return `<div class="screen menu-screen collection-screen">
+    ${backBar('Collection')}
+    <nav class="tabs">${tabs.map(([id, name, n, of]) => `<button class="tab ${tab === id ? 'on' : ''}" data-act="col-tab" data-id="${id}">${name} ${n}/${of}</button>`).join('')}</nav>
+    <section class="collection">${body}</section>
   </div>`;
 }
 

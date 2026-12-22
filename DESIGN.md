@@ -950,6 +950,7 @@ Each round has its own animated Loom background (`reckon` field in `src/ui/loom-
 - **Records:** the Records screen tracks runs, wins, best Tally, furthest Night, highest Debt beaten, and the last 25 runs.
 - **Collection:** a compendium of spirits, trinkets, Collectors, editions and satchels.
   - It is a cabinet: wooden shelves, with the picked item shown large beside them (above them on an upright phone).
+  - Unlocks and Achievements are lists instead: every goal shows what it takes and your progress.
   - Spirits, trinkets and Collectors stand as indigo silhouettes until you've seen them in a run.
   - Spirits can be previewed at any level.
 - **Seeds:** you can enter a seed to replay a run with the same draws. A run's **share code** (`K7P2QXM-AABAUN`)
