@@ -187,51 +187,71 @@ export function challengeName(id?: string): string {
   return id ? CHALLENGE_BY_ID[id]?.name ?? '' : '';
 }
 
+/** New Run: a peddler's cabinet. Open satchels glow in lit niches, locked ones wait in the dark, and the one being looked
+ *  at stands large on the counter (its niche empty). The wood and light are drawn by ui/night-sky.ts, to fit the boxes here. */
 export function setupView(): string {
   const p = S.profile;
   const st = S.ui.setup;
-  const satchels = SATCHELS.map((s) => {
-    const open = isUnlocked(p, 'satchel', s.id);
-    const u = unlockFor('satchel', s.id);
-    // Locked satchels can be picked out too, to read how to unlock them; Begin starts with the last open one chosen.
-    return `<button class="satchel ${open ? '' : 'locked'} ${st.satchelId === s.id && open ? 'chosen' : ''} ${S.ui.setupPeek === s.id ? 'peek' : ''}" data-act="${open ? 'pick-satchel' : 'peek-satchel'}" data-id="${s.id}">
-      ${open ? debtSticker(p, s.id) : ''}
-      <span class="sat-glyph">${open ? artIcon('satchel', s.id, g(s.glyph)) : '⊘'}</span>
-      <b>${open ? s.name : '???'}</b>
-      <p>${open ? s.desc : `Locked: ${u?.cond ?? ''}`}</p>
-      ${!open && u ? progressHtml(u, p) : ''}
-    </button>`;
-  }).join('');
   const peek = S.ui.setupPeek ? SATCHELS.find((s) => s.id === S.ui.setupPeek) : null;
   const shown = peek ?? SATCHEL_BY_ID[st.satchelId] ?? SATCHELS[0];
+  const niches = SATCHELS.map((s) => {
+    const open = isUnlocked(p, 'satchel', s.id);
+    const u = unlockFor('satchel', s.id);
+    const [cur, goal] = u?.progress?.(p) ?? [];
+    // Locked satchels can be picked out too, to read how to unlock them; Begin starts with the last open one chosen.
+    const cls = ['satchel', !open && 'locked', open && st.satchelId === s.id && 'chosen', S.ui.setupPeek === s.id && 'peek', s === shown && 'shown'].filter(Boolean).join(' ');
+    return `<button class="${cls}" data-act="${open ? 'pick-satchel' : 'peek-satchel'}" data-id="${s.id}" aria-pressed="${open && st.satchelId === s.id}" title="${open ? escHtml(s.name) : 'Locked'}">
+      <span class="sat-pic">${artIcon('satchel', s.id, g(s.glyph))}</span>
+      ${open ? debtSticker(p, s.id) : `<small aria-hidden="true">${u?.cond ?? ''}</small>`}
+      <span class="sr-only">${open ? `${s.name}. ${s.desc}` : `??? Locked: ${u?.cond ?? ''}${goal ? `. ${cur} / ${goal}` : ''}`}</span>
+    </button>`;
+  }).join('');
+  const drawers = '<i class="drawer" aria-hidden="true"></i>'.repeat(3);
   const shownOpen = isUnlocked(p, 'satchel', shown.id);
   const shownUnlock = unlockFor('satchel', shown.id);
-  const satchelDetail = `<div class="satchel-detail ${shownOpen ? '' : 'locked'}">
-      <span class="sat-glyph">${shownOpen ? artIcon('satchel', shown.id, g(shown.glyph)) : '⊘'}</span>
-      <div><b>${shownOpen ? shown.name : '??? · Locked'}</b><p>${shownOpen ? shown.desc : `Unlock: ${shownUnlock?.cond ?? ''}`}</p>${!shownOpen && shownUnlock ? progressHtml(shownUnlock, p) : ''}</div>
+  const begins = SATCHEL_BY_ID[st.satchelId];
+  const satchelDetail = `<div class="satchel-detail${shownOpen ? '' : ' locked'}">
+      <div class="sat-text">
+        <b>${shownOpen ? shown.name : '??? · Locked'}</b>
+        <p>${shownOpen ? shown.desc : `Unlock: ${shownUnlock?.cond ?? ''}`}</p>
+        ${!shownOpen && shownUnlock ? progressHtml(shownUnlock, p) : ''}
+        ${!shownOpen && begins ? `<small>Begin takes the ${begins.name}.</small>` : ''}
+      </div>
+      <div class="sat-space" data-night><span class="sat-big">${artIcon('satchel', shown.id, g(shown.glyph))}</span></div>
     </div>`;
   const debts = DEBTS.map((d) => {
     const open = d.level <= p.maxDebt;
-    return `<button class="debt ${open ? '' : 'locked'} ${st.debt === d.level ? 'chosen' : ''}" ${open ? `data-act="pick-debt" data-lv="${d.level}"` : 'disabled'} title="${d.desc}">
-      <b>${d.level}</b><span>${open ? d.name : 'Locked'}</span></button>`;
+    return `<button class="debt ${open ? '' : 'locked'} ${st.debt === d.level ? 'chosen' : ''}" ${open ? `data-act="pick-debt" data-lv="${d.level}" aria-pressed="${st.debt === d.level}"` : 'disabled'} title="${d.name}: ${d.desc}">
+      <b>${d.level}</b><span class="sr-only">${open ? d.name : 'Locked'}</span></button>`;
   }).join('');
-  const chosenDebts = DEBTS.filter((d) => d.level <= st.debt && d.level > 1);
+  const rulesTo = (level: number) => {
+    const list = DEBTS.filter((d) => d.level <= level && d.level > 1);
+    return list.length ? list.map((d) => `<span>• ${d.desc}</span>`).join(' ') : '<span>No extra rules.</span>';
+  };
+  // The box is as tall as the rules of the highest Debt open, so choosing a Debt never moves anything.
+  const debtRules = `<div class="debt-rules"><p><b>${DEBTS[st.debt - 1]?.name ?? ''}</b> ${rulesTo(st.debt)}</p><p class="sizer" aria-hidden="true"><b>${DEBTS[p.maxDebt - 1]?.name ?? ''}</b> ${rulesTo(p.maxDebt)}</p></div>`;
   return `<div class="screen menu-screen setup-screen">
+    <canvas class="night-back" aria-hidden="true"></canvas>
     ${backBar('New Run')}
     <section class="setup">
-      <h2>Choose a Satchel</h2>
-      <p class="sub">Your starting bag of tiles. Win with a satchel to unlock a new one. The ☾ sticker shows the highest Debt you have won with it.</p>
-      <div class="satchels">${satchels}</div>
-      ${satchelDetail}
-      <h2>Choose your Debt</h2>
-      <p class="sub">Higher Debts stack extra rules. Win at your highest Debt to unlock the next.</p>
-      <div class="debts">${debts}</div>
-      <div class="debt-rules">${chosenDebts.length ? chosenDebts.map((d) => `<span>• ${d.desc}</span>`).join('') : '<span>No extra rules.</span>'}</div>
-      <div class="setup-go">
-        <input id="seedInput" placeholder="Seed or share code, or @MOON to practice" maxlength="32" spellcheck="false" autocomplete="off" value="${escHtml(S.ui.seedInput)}" />
-        <button class="btn primary big" data-act="start">Begin the Night →</button>
+      <div class="cabinet">
+        <h2 class="sr-only">Choose a Satchel</h2>
+        <div class="satchels" data-night>${niches}${drawers}</div>
+        <p class="sub">Win with a satchel to unlock a new one. The ☾ sticker shows the highest Debt you have won with it.</p>
       </div>
-      <p id="seedHint" class="seed-hint" aria-live="polite">${seedHintHtml(p, S.ui.seedInput)}</p>
+      <div class="stall">
+        ${satchelDetail}
+        <div class="counter" data-night>
+          <h2 class="sr-only">Choose your Debt</h2>
+          <div class="debts"><span class="debt-label" aria-hidden="true">Debt</span>${debts}</div>
+          ${debtRules}
+          <div class="setup-go">
+            <input id="seedInput" placeholder="Seed or share code, or @MOON to practice" aria-label="Seed or share code, or @MOON to practice" maxlength="32" spellcheck="false" autocomplete="off" value="${escHtml(S.ui.seedInput)}" />
+            <button class="btn primary big" data-act="start">Begin the Night →</button>
+          </div>
+          <p id="seedHint" class="seed-hint" aria-live="polite">${seedHintHtml(p, S.ui.seedInput)}</p>
+        </div>
+      </div>
     </section>
   </div>`;
 }

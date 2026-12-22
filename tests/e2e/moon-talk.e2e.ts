@@ -62,3 +62,37 @@ describe("The Moon's menu chatter", () => {
     expect((await moon()).src).toBe(before.src);
   }, 120_000);
 });
+
+describe("New Run's cabinet", () => {
+  it('stands the picked satchel on the counter, reads a locked one without choosing it, and begins with the pick', async () => {
+    const page = await menu();
+    await page.evaluate(() => { const d = (window as any).__dttm; d.S.profile.unlocks.push('satchel:tide'); d.S.profile.maxDebt = 3; });
+    await page.click('[data-act="setup"]');
+    expect(await page.locator('.satchels .satchel').count()).toBe(13);
+    const name = () => page.locator('.satchel-detail b').innerText();
+    await page.click('.satchel[data-id="tide"]');
+    expect(await name()).toBe('Tide Satchel');
+    expect(await page.$eval('.satchel[data-id="tide"] .sat-pic', (e) => getComputedStyle(e).visibility)).toBe('hidden'); // its niche is empty
+    await page.click('.satchel[data-id="collector"]');
+    expect(await page.locator('.satchel-detail').innerText()).toMatch(/Locked[\s\S]*Unlock: Win on Debt 4[\s\S]*Begin takes the Tide Satchel/);
+    expect(await page.getAttribute('.satchel[data-id="tide"]', 'aria-pressed')).toBe('true');
+    // Choosing a Debt never moves anything: the rules box is already as tall as the longest list open.
+    const top = () => page.$eval('.counter', (e) => e.getBoundingClientRect().top);
+    const before = await top();
+    await page.click('[data-act="pick-debt"][data-lv="3"]');
+    expect(await top()).toBe(before);
+    expect(await page.locator('.debt-rules p').first().innerText()).toContain('Burn every round');
+    await page.click('[data-act="start"]');
+    await page.waitForSelector('.handbar');
+    expect(await page.evaluate(() => { const r = (window as any).__dttm.S.run; return [r.satchelId, r.debt]; })).toEqual(['tide', 3]);
+  }, 120_000);
+
+  it('holds still when Motion is off', async () => {
+    const page = await menu();
+    const frame = () => page.$eval('canvas.night-back', (c) => (c as HTMLCanvasElement).toDataURL());
+    const moves = async () => { const a = await frame(); await page.waitForTimeout(1500); return (await frame()) !== a; };
+    expect(await moves()).toBe(true);
+    await page.evaluate(() => { const d = (window as any).__dttm; d.S.ui.fx = 'off'; d.render(); });
+    expect(await moves()).toBe(false);
+  }, 60_000);
+});

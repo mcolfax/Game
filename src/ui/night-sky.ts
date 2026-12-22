@@ -1,4 +1,5 @@
-// The Night Market after dark: the low-res pixel sky, rooftops and lanterns behind the title screen.
+// The Night Market after dark: the low-res pixel sky, rooftops and lanterns behind the title screen, and the peddler's
+// stall behind New Run.
 //
 // render() rebuilds the page, so nothing here holds on to it: paintNight() runs after each render (and whenever the
 // layout moves), finds the canvases the view put on the page and draws them at once. The scene is drawn small, one
@@ -13,6 +14,8 @@ const PX = 4;
 const STEP_MS = 160;
 /** The title Moon's art is this many pixels square. She is only ever drawn at whole multiples of it. */
 const MOON_ART = 180;
+/** So is a satchel's: it stands on the counter and in its niche at whole multiples too. */
+const SATCHEL_ART = 64;
 
 type Rgb = [number, number, number];
 const SKY: [Rgb, Rgb, Rgb] = [[34, 26, 78], [16, 13, 34], [92, 44, 96]];
@@ -131,6 +134,11 @@ function sizeCanvas(cv: HTMLCanvasElement, w: number, h: number): number {
   return px;
 }
 
+/** No stars behind text (`b`, in layout px), where they would sit among the small print. `px` is layout px per block. */
+function keepClear(st: Street, b: Box, px: number): void {
+  st.stars = st.stars.filter(([x, y]) => x * px < b.x - 8 || x * px > b.x + b.w || y * px < b.y - 4 || y * px > b.y + b.h);
+}
+
 /** The title screen: sky and lanterns, the Moon in her space on the right, and the rooftops in front of her. */
 function titleScene(root: HTMLElement, cv: HTMLCanvasElement): (t: number) => void {
   const cell = root.querySelector('.night-moon-space')!;
@@ -148,9 +156,7 @@ function titleScene(root: HTMLElement, cv: HTMLCanvasElement): (t: number) => vo
   sizeCanvas(front, w, h);
   const W = cv.width, H = cv.height, g = cv.getContext('2d')!, f = front.getContext('2d')!;
   const st = buildStreet(W, H, 0.84, 11, 1);
-  // Stars keep out of the menu, where they would sit among the small print.
-  const nav = boxIn(root, root.querySelector('.dawn-list')!);
-  st.stars = st.stars.filter(([sx, sy]) => !(sx * px > nav.x - 8 && sx * px < nav.x + nav.w && sy * px > nav.y && sy * px < nav.y + nav.h));
+  keepClear(st, boxIn(root, root.querySelector('.dawn-list')!), px);
   if (W > H) st.windows = st.windows.filter(([wx]) => wx > W * 0.45); // (nor lit windows behind the menu)
   const mx = (x + size / 2) / px, my = (y + size / 2) / px, r = size / 2 / px;
   const inFront = getComputedStyle(front).display !== 'none';
@@ -161,6 +167,105 @@ function titleScene(root: HTMLElement, cv: HTMLCanvasElement): (t: number) => vo
     glow(g, mx, my, [[r * 1.5 + 3, 0.05], [r * 1.26 + 3, 0.07], [r * 1.08 + 3, 0.1]], '255,214,150');
     if (inFront) f.clearRect(0, 0, W, H);
     drawRoofs(inFront ? f : g, st, t);
+  };
+}
+
+// ---------- New Run: the peddler's stall ----------
+
+type Rect = (c: string, x: number, y: number, w: number, h: number) => void;
+
+function plank(px: Rect, x: number, y: number, w: number, h: number, seed: number): void {
+  const R = seeded(seed + y);
+  px('#6b3a28', x, y, w, h);
+  px('#9a5b36', x, y, w, 1);
+  px('#3a1d18', x, y + h - 1, w, 1);
+  for (let i = 0; i < w / 14; i++) { const len = 5 + R() * 14; px(i % 2 ? '#7d4730' : '#5a2f22', x + R() * (w - len), y + 2 + R() * (h - 4), len, 1); }
+}
+
+/** Glazed roof tiles from the top of the screen down to `y`, and the round ends of the last row below it. */
+function roofTiles(px: Rect, W: number, y: number): void {
+  px('#1d2440', 0, 0, W, y + 7);
+  for (let r = 0; r * 7 < y + 7; r++) for (let x = -(r % 2) * 6; x < W; x += 12) {
+    const at = y - r * 7;
+    px('#2c3866', x, at, 11, 6); px('#46568f', x + 1, at, 4, 5); px('#141a30', x + 11, at, 1, 6); px('#6d7fbd', x + 2, at, 2, 1);
+  }
+  for (let x = 0; x < W; x += 12) { px('#46568f', x + 1, y + 6, 9, 4); px('#6d7fbd', x + 3, y + 7, 5, 2); px('#141a30', x + 5, y + 8, 1, 1); }
+}
+
+/** One niche of the cabinet: lit when its satchel is unlocked (or, more coolly, when a locked one is being looked at). */
+function niche(px: Rect, x: number, y: number, w: number, h: number, light: 'lit' | 'cool' | 'dark'): void {
+  if (light === 'dark') { px('#150f26', x, y, w, h); px('#1d1634', x + 3, y + 3, w - 6, h - 5); }
+  else {
+    const [edge, mid, core] = light === 'lit' ? ['#4a2417', '#7a3d1c', '#a85a25'] : ['#1f1838', '#2f2656', '#443a78'];
+    px(edge, x, y, w, h); px(mid, x + 4, y + 3, w - 8, h - 5); px(core, x + w * 0.24, y + 3, w * 0.52, h - 11);
+    px(light === 'lit' ? '#ffc460' : '#8d86ad', x + w / 2 - 3, y, 6, 2);
+  }
+  px('#c98050', x, y + h - 2, w, 1); px('#9a5b36', x, y + h - 1, w, 1); // its shelf
+}
+
+function drawer(px: Rect, x: number, y: number, w: number, h: number): void {
+  plank(px, x, y, w, h, Math.round(x));
+  px('#3a1d18', x + 3, y + 3, w - 6, 1); px('#3a1d18', x + 3, y + h - 4, w - 6, 1);
+  px('#e8b04a', x + w / 2 - 3, y + h / 2 - 2, 6, 3); px('#8a5a12', x + w / 2 - 2, y + h / 2 + 1, 4, 1);
+}
+
+/** The counter: a plank top with a red cloth over it, on a boarded front. */
+function counter(px: Rect, b: Box): void {
+  px('#4a251b', b.x + 3, b.y + 8, b.w - 6, b.h - 8);
+  for (let x = b.x + 3; x < b.x + b.w - 4; x += 18) px('#3a1d18', x, b.y + 8, 1, b.h - 8);
+  plank(px, b.x, b.y, b.w, 9, 5);
+  const w = Math.min(78, Math.floor((b.w * 0.6) / 6) * 6), x = Math.round(b.x + (b.w - w) / 2);
+  px('#8f2616', x, b.y, w, 2); px('#b8341f', x, b.y + 2, w, 8);
+  for (let i = 0; i < w; i += 6) px('#e8b04a', x + i + 1, b.y + 10, 3, 2);
+}
+
+/** New Run: the stall is drawn around the boxes the page laid out, so it fits every window. */
+function stallScene(root: HTMLElement, cv: HTMLCanvasElement): (t: number) => void {
+  const d = density(), vars = document.documentElement.style;
+  const cell = boxIn(root, root.querySelector('.satchel')!), space = boxIn(root, root.querySelector('.sat-space')!);
+  vars.setProperty('--niche-size', `${crispSize(Math.min(cell.w, cell.h) * 0.96, SATCHEL_ART, d)}px`);
+  const big = crispSize(Math.min(space.w, space.h), SATCHEL_ART, d);
+  vars.setProperty('--satchel-size', `${big}px`);
+
+  const u = sizeCanvas(cv, root.clientWidth, root.clientHeight), W = cv.width, H = cv.height, g = cv.getContext('2d')!;
+  /** An element's box in scene pixels. */
+  const at = (sel: string | Element): Box => {
+    const b = boxIn(root, typeof sel === 'string' ? root.querySelector(sel)! : sel);
+    const x = Math.round(b.x / u), y = Math.round(b.y / u);
+    return { x, y, w: Math.round((b.x + b.w) / u) - x, h: Math.round((b.y + b.h) / u) - y };
+  };
+  const st = buildStreet(W, H, 0.92, 3, 0.4);
+  keepClear(st, boxIn(root, root.querySelector('.sat-text')!), u);
+  const { c: wood, g: w } = newCanvas(W, H);
+  w.drawImage(st.roofs, 0, 0);
+  const px: Rect = (c, x, y, ww, h) => { w.fillStyle = c; w.fillRect(Math.floor(x), Math.floor(y), Math.floor(ww), Math.floor(h)); };
+  const cab = at('.satchels');
+  plank(px, cab.x, cab.y, cab.w, cab.h, 14);
+  px('#3a1d18', cab.x + 3, cab.y + 3, cab.w - 6, cab.h - 6);
+  root.querySelectorAll('.satchels > *').forEach((el) => {
+    const b = at(el), c = el.classList;
+    if (b.w < 2) return;
+    if (c.contains('drawer')) drawer(px, b.x, b.y, b.w, b.h);
+    else niche(px, b.x, b.y, b.w, b.h, !c.contains('locked') ? 'lit' : c.contains('shown') ? 'cool' : 'dark');
+  });
+  counter(px, at('.counter'));
+  const bar = at('.menu-bar'), eaves = Math.max(4, bar.y + bar.h - 6);
+  roofTiles(px, W, eaves);
+
+  // Two lanterns hang from the eaves, either side of the satchel on show (upright, the cabinet is under the eaves: none).
+  const stall = at('.satchel-detail'), z = H >= 210 && W > H ? 2 : 1, top = eaves + 10;
+  const hang = W > H ? [stall.x + 5 * z, stall.x + stall.w - 5 * z] : [];
+  const mid = at('.sat-space'), cx = mid.x + mid.w / 2, cy = mid.y + mid.h - big / u / 2, r = big / u / 2;
+  return (t) => {
+    g.drawImage(st.sky, 0, 0);
+    drawStars(g, st, t);
+    glow(g, cx, cy, [[r * 1.5, 0.08], [r * 1.1, 0.1], [r * 0.65, 0.12]], '255,180,90');
+    g.drawImage(wood, 0, 0);
+    hang.forEach((x, i) => {
+      g.fillStyle = '#3a1d18';
+      g.fillRect(x, top, 1, 3 * z);
+      lantern(g, x + Math.round(Math.sin(t / 1300 + i * 2)), top + 3 * z, z, true);
+    });
   };
 }
 
@@ -181,15 +286,16 @@ export function paintNight(): void {
   const cv = document.querySelector<HTMLCanvasElement>('canvas.night-back');
   const root = cv?.parentElement;
   watch?.disconnect();
-  draw = cv && root && root.clientWidth ? titleScene(root, cv) : null;
+  draw = cv && root && root.clientWidth ? (root.matches('.setup-screen') ? stallScene : titleScene)(root, cv) : null;
   draw?.(still() ? 0 : performance.now());
   run();
   if (!cv || !root || typeof ResizeObserver === 'undefined') return;
-  // Fonts and art arriving late move things: draw again for the new layout. (The first call is for the layout just drawn.)
-  let first = true;
-  watch = new ResizeObserver(() => { if (first) first = false; else paintNight(); });
-  watch.observe(root);
-  root.querySelectorAll('[data-night]').forEach((el) => watch!.observe(el));
+  // Fonts and art arriving late, or a seed's note growing the counter, move things: draw again when a box has changed.
+  const parts = [root, ...root.querySelectorAll('[data-night]')];
+  const layout = () => parts.map((el) => Object.values(boxIn(root, el)).map(Math.round).join()).join('|');
+  const drawn = layout();
+  watch = new ResizeObserver(() => { if (layout() !== drawn) paintNight(); });
+  parts.forEach((el) => watch!.observe(el));
 }
 
 if (typeof document !== 'undefined') document.addEventListener('visibilitychange', run);

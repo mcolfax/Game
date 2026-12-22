@@ -1218,6 +1218,10 @@ On touch there is no hover, so pressing and holding a row (~0.4 s) makes the Moo
 
 Rule: the bubble must never resize or move anything. It is a fixed-size box reserved at all times (opacity only); long lines shrink their own font via `fitText`. Keep that true for any new talking element. Bubble state lives in module scope because the whole screen re-renders on every state change.
 
+## New Run: the peddler's stall
+
+Unlocked satchels glow in the lit niches of a cabinet and locked ones wait in the dark with how to unlock them. The one being looked at stands large on the counter with its rule, and its niche is empty; reading a locked one does not change the pick, and the counter says which satchel Begin will take. The Debt buttons, the rules they stack, the seed box and Begin are on the counter's front, which is as tall as the longest rules list open, so choosing a Debt moves nothing. The wood, roof and lanterns are drawn on the canvas around the boxes the page lays out (`stallScene` in `src/ui/night-sky.ts`), so the stall fits every window.
+
 ## Win screens
 
 - **Collector cleared (nights 1–7)**: no Moon. The Collector's stamped SENT HOME portrait, a parting line and the rule lifted (`collector-lines.ts`), the eight-night track, then the payout lines tally one after another (`tally.ts`, CSS delays) and reveal the purse and what is left after the tithe. Finished or reduced-motion sheets show final figures instantly.

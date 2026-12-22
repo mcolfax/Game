@@ -936,25 +936,6 @@ html.stage-small .moon-ledger.no-moon .ml-text { display: none; }
 .screen.menu-screen { min-height: 100vh; padding: 16px; max-width: 1150px; margin: 0 auto; }
 .menu-bar { display: grid; grid-template-columns: auto 1fr auto; align-items: center; gap: 16px; margin-bottom: 16px; }
 .menu-bar h1 { margin: 0; text-align: center; font-size: 1.9rem; }
-.setup h2 { margin: 18px 0 2px; color: var(--gold2); }
-.satchels { display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 12px; margin-top: 10px; }
-.satchel { position: relative; text-align: left; background: var(--panel); border: 2px solid var(--line); border-radius: 14px; padding: 12px 14px; cursor: pointer; color: var(--ink); }
-.satchel:hover:not(:disabled) { border-color: var(--gold); }
-.satchel.chosen { border-color: var(--gold2); background: linear-gradient(180deg, #3a2f18, var(--panel)); box-shadow: 0 0 20px #e8b04a33; }
-.satchel.locked { opacity: 0.5; cursor: not-allowed; }
-.satchel .sat-glyph { font-size: 1.8rem; color: var(--gold2); display: block; }
-.satchel p { margin: 4px 0 0; color: var(--muted); font-size: 0.85rem; line-height: 1.35; }
-.debts { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 10px; }
-.debt { background: var(--panel); border: 2px solid var(--line); border-radius: 12px; padding: 8px 12px; cursor: pointer; color: var(--ink); min-width: 92px; text-align: center; }
-.debt b { display: block; font-family: var(--mono); font-size: 1.3rem; color: var(--danger); }
-.debt span { font-size: 0.78rem; }
-.debt.chosen { border-color: var(--danger); background: #3a1420; }
-.debt.locked { opacity: 0.4; cursor: not-allowed; }
-.debt-rules { display: flex; flex-wrap: wrap; gap: 4px 16px; margin-top: 10px; color: var(--muted); font-size: 0.88rem; }
-.setup-go { display: flex; gap: 10px; justify-content: flex-end; align-items: center; margin-top: 24px; flex-wrap: wrap; }
-.setup-go input { background: var(--bg2); border: 1px solid var(--line); border-radius: 10px; color: var(--ink); padding: 12px; font-family: var(--mono); width: 230px; text-transform: uppercase; }
-/* What the typed seed or share code will play (seed-share.ts). */
-.seed-hint { margin: 6px 0 0; min-height: 1.3em; text-align: right; color: var(--muted); font-size: 0.82rem; }
 .seed-hint .ok { color: var(--chips); }
 .seed-hint .warn { color: var(--gold); }
 .seed-cell { display: inline-flex; align-items: center; gap: 6px; flex-wrap: wrap; justify-content: flex-end; }
@@ -1816,7 +1797,7 @@ html.stage-small .pips { min-height: 18px; }
 /* Item art in place of a text symbol (artIcon): sized by the symbol's own font size. */
 .art-icon { width: 1.4em; height: 1.4em; object-fit: contain; display: inline-block; vertical-align: middle; filter: drop-shadow(0 1px 1px #0008); }
 .trinket .tg .art-icon { width: 1.7em; height: 1.7em; }
-.info-glyph .art-icon, .u-glyph .art-icon, .ch-glyph .art-icon, .sat-glyph .art-icon { width: 1.6em; height: 1.6em; }
+.info-glyph .art-icon, .u-glyph .art-icon, .ch-glyph .art-icon { width: 1.6em; height: 1.6em; }
 .sp-chip .art-icon { width: 1.25em; height: 1.25em; }
 .ware .ware-art > .art-img { max-width: 100%; }
 
@@ -2020,29 +2001,6 @@ html.stage-small .binder { grid-template-columns: minmax(0, 1fr) 270px; }
 html.stage-small .binder-list .unlock-row { padding: 5px 10px; grid-template-columns: 40px 200px 1fr 80px; }
 @media (max-width: 760px) { html:not(.staged) .binder { grid-template-columns: minmax(0, 1fr); } html:not(.staged) .binder-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
 
-/* ---------- New Run on the stage: satchels as a compact two-row picker, the chosen one described below ---------- */
-.satchel-detail { display: none; }
-html.staged .setup-screen { overflow: hidden; }
-html.staged .setup .sub { display: none; }
-html.staged .setup h2 { margin: 10px 0 0; font-size: 1.15rem; }
-html.staged .satchels { grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 8px; margin-top: 8px; }
-html.staged .satchel { display: flex; flex-direction: column; align-items: center; text-align: center; padding: 8px 4px; gap: 2px; min-width: 0; }
-html.staged .satchel b { font-size: 0.8rem; line-height: 1.15; max-width: 100%; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-html.staged .satchel p, html.staged .satchel .u-prog, html.staged .satchel .u-prog + small, html.staged .satchel .debt-sticker { display: none; }
-html.staged .satchel .sat-glyph { font-size: 1.5rem; height: 38px; display: grid; place-items: center; }
-html.staged .satchel .sat-glyph .art-icon { width: 38px; height: 38px; }
-html.staged .satchel.locked { cursor: pointer; opacity: 0.55; border-color: color-mix(in srgb, var(--danger) 55%, transparent); }
-html.staged .satchel.peek { opacity: 1; border-color: var(--gold2); }
-html.staged .satchel-detail { display: flex; gap: 12px; align-items: center; margin-top: 8px; padding: 8px 14px; background: var(--panel); border: 1px solid var(--line); border-radius: 12px; min-height: 64px; }
-html.staged .satchel-detail .sat-glyph { font-size: 1.8rem; color: var(--gold2); }
-html.staged .satchel-detail .sat-glyph .art-icon { width: 46px; height: 46px; }
-html.staged .satchel-detail p { margin: 2px 0 0; color: var(--muted); font-size: 0.9rem; }
-html.staged .satchel-detail.locked .sat-glyph { color: var(--muted); }
-html.staged .debts { flex-wrap: nowrap; margin-top: 8px; }
-html.staged .debt { flex: 1; min-width: 0; padding: 6px 4px; }
-html.staged .debt-rules { margin-top: 6px; font-size: 0.82rem; }
-html.staged .setup-go { margin-top: 12px; }
-
 /* ---------- Training on the stage: lessons in two columns, all on one screen ---------- */
 html.staged .training > .sub { margin: 0 0 10px; }
 html.staged .lessons { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; margin: 0; }
@@ -2085,7 +2043,7 @@ html.stage-small .lost-bubble p { font-size: 1rem; }
 .quick-ref-btn { display: none; }
 html.staged .training .ref-inline { display: none; }
 html.staged .quick-ref-btn { display: inline-flex; margin-top: 12px; }
-html.staged .training-screen, html.staged .setup-screen { overflow: hidden; }
+html.staged .training-screen { overflow: hidden; }
 .quick-ref-sheet { max-width: 1160px; width: min(1160px, 96%); }
 /* All four cards in one row, so the window fits a 1280x800 screen with its Close button and needs no scrolling. */
 .quick-ref-sheet .ref { margin-top: 0; }
@@ -2555,7 +2513,7 @@ html.stage-small .panel.left .hour-card { padding-top: 6px; padding-bottom: 6px;
 html.stage-small .hour-card .boss p { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; line-clamp: 2; overflow: hidden; }
 /* A scale that already broke stays broken when the panel is redrawn (the success window opens over it): just the post, no replay. */
 .pscale.broke.settled .ps-arm, .pscale.broke.settled .ps-pan { animation: none; display: none; }
-   "+N" on the score's own line, between the score and what is owed: "0 +6,785 / 25,000" (green once it pays the round).
+/* "+N" on the score's own line, between the score and what is owed: "0 +6,785 / 25,000" (green once it pays the round).
    It is empty until a line is complete, a grey "+0" while the complete lines make no pattern, and a Tally rolls its
    total there. It sits on the dark floor with the score, never over the scale's art (on a line of its own above the
    score it landed on the beam and pans and was hard to read), and fit-numbers.ts shrinks the line to the box.
