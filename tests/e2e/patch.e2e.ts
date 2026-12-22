@@ -134,16 +134,16 @@ describe('patching the page instead of rebuilding it', () => {
     expect(out).toEqual({ kept: true, during: '0.2', after: '1', playing: 'running' });
   });
 
-  it('after a Tally with every effect (the fire, the rolling total, the coins), the round redraws exactly as a fresh build', async () => {
+  it('after a Tally with every effect (the count at the Loom, the rolling total, the gold frame, the coins), the round redraws exactly as a fresh build', async () => {
     const page = await title();
     // A fixed deal: the first three tiles dealt on this seed, laid along the top row, weave a pattern. On a random seed
-    // they often weave nothing ("Nothing woven…", a total of 0), and then no fire is lit however small the debt.
+    // they often weave nothing ("Nothing woven…", a total of 0), and then no plates rise however small the debt.
     await play(page, 'ABC');
     for (let k = 0; k < 3; k++) { await page.click('[data-act="hand"]'); await page.click('[data-act="cell"]:not(.filled)'); }
-    // A tiny debt: the plates go up in Moonfire, the total rolls, the gold flies to the purse, and the hour is paid.
+    // A tiny debt: every hit is a blow, the total rolls, the gold flies to the purse, and the hour is paid.
     await poke(page, 'const r = d.S.run; r.target = r.score + 1; d.S.ui.fx = "full"; d.S.ui.speed = 3');
     await page.click('[data-act="tally"]');
-    await page.waitForSelector('.cm-fire', { timeout: 20_000 });
+    await page.waitForSelector('.count .ct-total:not([hidden]) .reel', { timeout: 20_000 });
     await page.waitForFunction(() => {
       const d = (window as unknown as { __dttm: D }).__dttm;
       return !d.S.ui.animating && d.S.run?.phase === 'reward';
@@ -157,7 +157,7 @@ describe('patching the page instead of rebuilding it', () => {
         s.querySelectorAll('.overlay').forEach((o) => o.remove()); // (the receipt plays on its own clock)
         return s.outerHTML.replace(/\bmp\d+c\b/g, 'mpc');
       };
-      const leftovers = app.querySelectorAll('.cm-fire, [data-fire], .reel').length;
+      const leftovers = document.querySelectorAll('.paid-frame').length + app.querySelectorAll('.count, .reel').length;
       await settle();
       const patched = screen();
       app.innerHTML = '';

@@ -1,4 +1,4 @@
-// Game-feel effects: screen shake, line traces, spirit callouts, the "on fire" glow, the PAID stamp
+// Game-feel effects: screen shake, line traces, spirit callouts, the PAID stamp
 // and coin bursts. Everything here is cosmetic and respects reduced-motion and the shake setting.
 import { S } from './store';
 import { reducedMotion } from './a11y';
@@ -139,13 +139,6 @@ export function paidStamp() {
   s.className = 'paid-stamp';
   s.textContent = 'PAID';
   ledger.appendChild(s);
-}
-
-export function hitPulse(el: Element | null, cls: string) {
-  if (!el) return;
-  el.classList.remove(cls);
-  void (el as HTMLElement).offsetWidth;
-  el.classList.add(cls);
 }
 
 /** Where a Fortune lands: tile ids it touched, or nothing (it goes to the Loom / purse). */
@@ -311,11 +304,13 @@ function ringAt(x: number, y: number, size: number, color: string, delay = 0, w 
   const d = box(`left:${x - size / 2}px;top:${y - size / 2}px;width:${size}px;height:${size}px;box-sizing:border-box;border:${w}px solid ${color};border-radius:50% !important;box-shadow:0 0 10px ${color}`, 81);
   put(d, [{ transform: 'scale(.4)', opacity: 0 }, { opacity: 1, offset: 0.12 }, { transform: 'scale(2.6)', opacity: 0 }], dur, delay);
 }
-function screenFx(color: string, op: number, delay: number, dur: number, vignette = false) {
+/** A tint over the Loom, flat or as a vignette. (Only paying the debt takes the whole screen: impact.ts.) */
+function loomTint(color: string, op: number, delay: number, dur: number, vignette = false) {
   const key = `${color}|${vignette}`, at = performance.now() + delay;
   if (Math.abs(at - (tintAt.get(key) ?? -1e9)) < 250) return;
   tintAt.set(key, at);
-  const d = box(`inset:0;background:${vignette ? `radial-gradient(circle at 50% 50%,transparent 40%,${color} 100%)` : color}`, 75);
+  const loom = document.querySelector('.loom'), r = loom ? rectOf(loom) : null;
+  const d = box(`${r ? `left:${r.left}px;top:${r.top}px;width:${r.width}px;height:${r.height}px` : 'inset:0'};background:${vignette ? `radial-gradient(circle at 50% 50%,transparent 40%,${color} 100%)` : color}`, 75);
   put(d, [{ opacity: 0 }, { opacity: op, offset: vignette ? 0.18 : 0.12 }, { opacity: 0 }], dur, delay, 'ease-out');
 }
 function burst(x: number, y: number, n: number, rad: number, shapes: string[], cols: string[], delay: number, size: number, kind: 'fly' | 'rise' | 'fall', dur = 800) {
@@ -356,14 +351,14 @@ export function spiritFx(el: Element | null, rarity: string, q: number, chipsEl?
   const pillar = box(`left:${x - 20 * sc}px;top:${y - 60 * sc}px;width:${40 * sc}px;height:${120 * sc}px;background:linear-gradient(to top,${col}cc,${col}00);transform-origin:50% 100%`, 77);
   put(pillar, [{ transform: 'scaleY(0)', opacity: 0 }, { transform: 'scaleY(1)', opacity: 0.8, offset: 0.2 }, { transform: 'scaleY(1.2)', opacity: 0 }], 1000, 100);
   ringAt(x, y, 44 * sc, col, 150);
-  if (rarity === 'legendary') { ringAt(x, y, 44 * sc, '#fff0b0', 300, 2); screenFx(col + '55', 0.8, 120, 900, true); }
+  if (rarity === 'legendary') { ringAt(x, y, 44 * sc, '#fff0b0', 300, 2); loomTint(col + '55', 0.8, 120, 900, true); }
   const n = Math.max(4, Math.round(R.n * q));
   burst(x, y + 10 * sc, n, R.r * sc, ['star', 'mote', 'dia'], [col, '#fff6d0', col], 180, 8 * Math.round(sc), 'rise', 1000);
   if (rarity === 'rare' || rarity === 'legendary') burst(x, y, Math.round(n / 2), R.r * 1.3 * sc, ['cross'], ['#fff6d0'], 320, 7 * Math.round(sc), 'fly', 700);
   if (chipsEl) { const b = geo(chipsEl); comet('star', x, y, b.x, b.y, col, -50, 560, 5, 9 * sc, 600); plateJuice(chipsEl, '#4cc7a0', 640); }
 }
 
-/** A moon that crosses the tile in totality: starts half over it, slides across, the stage dims, a diamond-ring flare marks the middle. */
+/** A moon that crosses the tile in totality: starts half over it, slides across, the Loom dims, a diamond-ring flare marks the middle. */
 function eclipseFx(el: Element) {
   const { l, t, w, h, x, y } = geo(tileOf(el) ?? el), sc = scaleFor(w);
   const clip = document.createElement('div');
@@ -376,7 +371,7 @@ function eclipseFx(el: Element) {
   disc.animate([{ transform: `translateX(${-42 * u}px)` }, { transform: `translateX(${-42 * u}px)`, offset: 0.1 }, { transform: `translateX(${-14 * u}px)`, offset: 0.36 }, { transform: `translateX(${-5 * u}px)`, offset: 0.46 }, { transform: `translateX(${5 * u}px)`, offset: 0.54 }, { transform: `translateX(${14 * u}px)`, offset: 0.64 }, { transform: `translateX(${76 * u}px)` }], { duration: 1200, easing: 'linear', fill: 'both' });
   addFx(clip);
   setTimeout(() => clip.remove(), 1400);
-  screenFx('rgba(4,2,14,.7)', 1, 330, 700, true);
+  loomTint('rgba(4,2,14,.7)', 1, 330, 700, true);
   glowAt(x, y, 120 * sc, '#ffdc8c', 0.9, 440, 700);
   ringAt(x, y, 52 * sc, '#ffe8a8', 520, 2, 800); ringAt(x, y, 70 * sc, '#b48cff', 560, 2, 900);
   sprite('star', x, y, 30 * sc, '#fff6d0', 0, 0, 90, 480, 700); sprite('cross', x, y, 18 * sc, '#ffffff', 0, 0, 45, 500, 600);
@@ -410,7 +405,7 @@ export function editionFx(el: Element | null, edition: string, q: number, multEl
   } else {
     burst(x, y, Math.round(12 * q), 52 * sc, ['star', 'cross', 'mote'], [col, '#ffffff'], 300, 8 * Math.round(sc), 'fly', 800);
     if (edition === 'gilt' && chipsEl) { const b = geo(chipsEl); comet('star', x, y, b.x, b.y, col, -50, 520, 6, 10 * sc, 700); ringAt(b.x, b.y, 52, col, 680, 3); plateJuice(chipsEl, '#dbe3ee', 680); }
-    if (edition === 'moonlit') { ringAt(x, y, 40 * sc, col, 300, 3); screenFx('rgba(150,190,255,.25)', 0.9, 300, 700, true); if (multEl) { const m = geo(multEl); ringAt(m.x, m.y, 52, col, 700, 3); plateJuice(multEl, '#bcd8ff', 700); } }
+    if (edition === 'moonlit') { ringAt(x, y, 40 * sc, col, 300, 3); loomTint('rgba(150,190,255,.25)', 0.9, 300, 700, true); if (multEl) { const m = geo(multEl); ringAt(m.x, m.y, 52, col, 700, 3); plateJuice(multEl, '#bcd8ff', 700); } }
   }
 }
 
@@ -470,7 +465,7 @@ export function sealFx(el: Element | null, seal: string, q: number) {
   put(svg, [{ transform: 'scale(3.4) rotate(-22deg)', opacity: 0 }, { transform: 'scale(.8) rotate(4deg)', opacity: 1, offset: 0.28 }, { transform: 'scale(1.14) rotate(-2deg)', offset: 0.42 }, { transform: 'scale(1) rotate(0)', offset: 0.58 }, { opacity: 1, transform: 'scale(1)', offset: 0.86 }, { transform: 'scale(1.08)', opacity: 0 }], 900, 0);
   (tileOf(el))?.animate([{ transform: 'scale(1,1)' }, { transform: 'scale(1.08,.84) translateY(3px)', offset: 0.22 }, { transform: 'scale(.95,1.08)', offset: 0.45 }, { transform: 'scale(1.02,.99)', offset: 0.7 }, { transform: 'scale(1,1)' }], { duration: 700, delay: 250, easing: EASE });
   glowAt(x, y, 130 * sc, col, 0.95, 260, 800);
-  screenFx(col + '40', 1, 250, 700, true); screenFx('#ffffff', 0.35, 262, 240);
+  loomTint(col + '40', 1, 250, 700, true); loomTint('#ffffff', 0.35, 262, 240);
   ringAt(x, y, 46 * sc, col, 270, 5, 650); ringAt(x, y, 46 * sc, '#fff6d0', 330, 2, 700); ringAt(x, y, 46 * sc, col, 400, 3, 750);
   for (let i = 0; i < 14; i++) { const a = (i / 14) * Math.PI * 2, rr = (50 + (i % 3) * 10) * sc; sprite(i % 2 ? 'mote' : 'dia', x, y, (i % 2 ? 7 : 10) * Math.round(sc), i % 2 ? col : '#fff6d0', Math.round(Math.cos(a) * rr), Math.round(Math.sin(a) * rr), 90 + i * 20, 270 + (i % 3) * 20, 650); }
   burst(x, y, 8, 34 * sc, ['star', 'cross'], ['#fff6d0', col], 300, 9 * Math.round(sc), 'fall', 800);
@@ -495,7 +490,7 @@ export function glassFx(el: Element | null) {
   if (!el || reducedMotion()) return;
   const tile = tileOf(el);
   const { l, t, w, h, x, y } = tile ? geo(tile) : geo(el), sc = scaleFor(w);
-  screenFx('rgba(190,235,250,.5)', 1, 0, 500); screenFx('#ffffff', 0.4, 20, 200);
+  loomTint('rgba(190,235,250,.5)', 1, 0, 500); loomTint('#ffffff', 0.4, 20, 200);
   glowAt(x, y, 130 * sc, '#bfe6f2', 0.9, 0, 800); ringAt(x, y, 46 * sc, '#ffffff', 20, 3, 600); ringAt(x, y, 46 * sc, '#bfe6f2', 80, 3, 700);
   if (tile) {
     const gx = [0, 0.34, 0.68, 1], gy = [0, 0.33, 0.66, 1], jit = [[0, 0], [0.07, -0.04], [-0.07, 0.04], [0, 0]];
@@ -519,26 +514,6 @@ export function glassFx(el: Element | null) {
   }
   for (let i = 0; i < 26; i++) { const a = (i / 26) * Math.PI * 2 + (i % 5) * 0.2, rr = (18 + (i % 5) * 12) * sc; sprite('shard', x + Math.cos(a) * 6, y + Math.sin(a) * 6, (5 + (i % 4) * 3) * Math.round(sc), i % 3 === 0 ? '#ffffff' : i % 3 === 1 ? '#bfe6f2' : '#7ec8e0', Math.round(Math.cos(a) * rr * 1.6), Math.round(Math.sin(a) * rr) + (30 + (i % 4) * 14) * sc, 160 + i * 31, 20 + (i % 4) * 15, 950, 'fall'); }
   for (let i = 0; i < 10; i++) sprite('cross', x + (i - 5) * 6 * sc, y + (((i * 7) % 20) - 10) * sc, 6 * Math.round(sc), '#ffffff', 0, 0, 90, 40 + i * 40, 500);
-}
-
-/** ×Mult: the biggest beat. White flash and red vignette, rings and a glow from the Mult plate, flames along its top, embers rising, the plate slams. */
-export function xmultFx(multEl: Element | null) {
-  if (!multEl || reducedMotion()) return;
-  const { l, t, w, h, x, y } = geo(multEl);
-  screenFx('#ffffff', 0.5, 0, 300); screenFx('rgba(255,60,30,.55)', 1, 20, 900, true);
-  glowAt(x, y, 150, '#ff4a32', 0.9, 20, 900, 82);
-  ringAt(x, y, Math.max(56, h * 1.4), '#ff4a32', 20, 4, 700); ringAt(x, y, Math.max(56, h * 1.4), '#ffd98a', 100, 2, 800);
-  burst(x, y, 14, 70, ['ember', 'star', 'mote'], ['#ff6a3c', '#ffb347', '#fff0b0'], 40, 8, 'rise', 900);
-  for (let i = 0; i < 5; i++) {
-    const fx = l + (w * (i + 0.5)) / 5, fh = [26, 32, 38, 32, 26][i];
-    const svg = document.createElementNS(NS, 'svg');
-    svg.setAttribute('viewBox', '0 0 7 9'); svg.setAttribute('shape-rendering', 'crispEdges');
-    svg.style.cssText = `position:fixed;pointer-events:none;z-index:82;opacity:0;left:${fx - 11}px;top:${t - fh + 6}px;width:22px;height:${fh}px;transform-origin:50% 100%`;
-    svg.innerHTML = '<path d="M3 0h1v2h1v2h1v3h-1v1h-3v-1h-1v-3h1v-2h1z" fill="#e5533a" stroke="#06040e" stroke-width=".4"/><path d="M3 3h1v1h1v2h-1v1h-1v-1h-1v-2h1z" fill="#ffb347"/>';
-    addFx(svg);
-    svg.animate([{ opacity: 0, transform: 'scaleY(.4)' }, { opacity: 1, transform: 'scaleY(1.1)', offset: 0.12 }, { transform: 'scaleY(.9)', offset: 0.3 }, { transform: 'scaleY(1.15)', offset: 0.5 }, { transform: 'scaleY(.95)', offset: 0.7 }, { opacity: 0, transform: 'scaleY(.6)' }], { duration: 1000, delay: 40 + i * 40, easing: 'ease-in-out', fill: 'both' }).onfinish = () => svg.remove();
-  }
-  plateJuice(multEl, '#ff4a32', 0);
 }
 
 // ---------------------------------------------------------------- Transform and Wild

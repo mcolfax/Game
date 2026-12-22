@@ -3,9 +3,8 @@
 //   - Anticipation: a line's tiles hop in turn as the thread reaches them.
 //   - Hit-stop: a ×Mult source flashes white for two frames while everything else holds still.
 //   - Odometer: the total rolls in on digit reels.
-//   - Fire: a small pixel fire under the plates, in four tiers by how far past the debt the Tally runs.
 //   - Coins: the Tally's gold arcs into the purse, which counts up coin by coin.
-import { FRAME, tallyBeat as beat, frames, motion } from './motion';
+import { tallyBeat as beat, frames } from './motion';
 import { rectOf } from './rects';
 import { arcSpark, freezeParticles } from './particles';
 import { reducedMotion } from './a11y';
@@ -19,7 +18,6 @@ let U = 3;
 export function prepareTallyFx(): void {
   const tile = document.querySelector<HTMLElement>('[data-lcell] .tile');
   if (tile?.offsetWidth) U = tile.offsetWidth / 28;
-  fire.tier = -1;
 }
 
 const centre = (el: Element) => { const r = rectOf(el); return { x: r.left + r.width / 2, y: r.top + r.height / 2, w: r.width, h: r.height }; };
@@ -43,7 +41,7 @@ export function hopLine(cells: number[], traceMs: number): void {
 
 /**
  * A big hit: the source turns white for two frames while every other animation and sprite holds still, then
- * everything carries on (the ×Mult burst, the shake). Skipped below Full motion.
+ * everything carries on (the sparks, the jolt). Skipped below Full motion.
  */
 export function hitStop(src: Element | null, ms = 90): void {
   if (reducedMotion()) return;
@@ -84,92 +82,6 @@ export function rollText(el: HTMLElement | null, prefix: string, value: number, 
   el.setAttribute('aria-label', prefix + text);
 }
 
-// ---------------------------------------------------------------- fire tiers
-
-/** Tiers by how much of what is still owed this one Tally pays. */
-export const FIRE_TIERS = [{ at: 0.5, name: 'Smoulder' }, { at: 1, name: 'Flame' }, { at: 2, name: 'Blaze' }, { at: 4, name: 'Moonfire' }];
-export function fireTier(ratio: number): number {
-  let t = -1;
-  FIRE_TIERS.forEach((f, i) => { if (ratio >= f.at) t = i; });
-  return t;
-}
-
-interface Flame { cv: HTMLCanvasElement; heat: Uint8Array; w: number; h: number }
-const fire = { tier: -1, flames: [] as Flame[], timer: 0 };
-// Dark at the bottom of the scale so the plate's digits always sit on something darker than themselves.
-const EMBER = ['', '#2a120e', '#4a1810', '#6e1d14', '#8f2818', '#b4381f', '#d24a2c', '#e8783a'];
-const MOON = ['', '#211a40', '#2f2352', '#432c6c', '#5b3888', '#7646a6', '#9558c4', '#b47ae0'];
-
-/**
- * Raise the fire to tier `t` (it never drops back during a Tally). The fire burns inside the Chips and Mult plates,
- * behind their numbers. Returns true if it rose.
- */
-export function setFire(t: number): boolean {
-  if (t <= fire.tier) return false;
-  fire.tier = t;
-  const cm = document.querySelector<HTMLElement>('.cm');
-  if (!cm) return true;
-  cm.dataset.fire = FIRE_TIERS[t].name.toLowerCase();
-  if (!fire.flames.length || !fire.flames[0].cv.isConnected) {
-    fire.flames = [];
-    for (const plate of [document.getElementById('chips'), document.getElementById('mult')]) {
-      if (!plate) continue;
-      const cv = document.createElement('canvas');
-      cv.className = 'cm-fire';
-      cv.setAttribute('aria-hidden', 'true');
-      // One fire pixel is 3 CSS px, like the Tally and Burn pips.
-      const w = Math.max(8, Math.ceil(plate.offsetWidth / 3)), h = Math.max(8, Math.ceil(plate.offsetHeight / 3));
-      cv.width = w; cv.height = h;
-      cv.style.width = `${w * 3}px`;
-      cv.style.height = `${h * 3}px`;
-      plate.prepend(cv);
-      fire.flames.push({ cv, heat: new Uint8Array(w * h), w, h });
-    }
-    clearInterval(fire.timer);
-    if (motion() === 'full') fire.timer = window.setInterval(stepFire, FRAME);
-  }
-  // Below Full motion the fire is drawn until it has filled out, then holds still.
-  if (motion() !== 'full') for (let i = 0; i < 24; i++) stepFire();
-  else stepFire();
-  return true;
-}
-
-function stepFire(): void {
-  if (!fire.flames.length || !fire.flames[0].cv.isConnected) { clearInterval(fire.timer); fire.flames = []; return; }
-  const t = Math.max(0, fire.tier), src = [4, 5, 6, 7][t], decay = [2.6, 2.3, 2, 1.8][t];
-  const pal = t === 3 ? MOON : EMBER;
-  for (const { cv, heat, w, h } of fire.flames) {
-    const g = cv.getContext('2d');
-    if (!g) continue;
-    for (let x = 0; x < w; x++) heat[(h - 1) * w + x] = Math.random() < 0.85 ? src : src - 2;
-    for (let y = 0; y < h - 1; y++) for (let x = 0; x < w; x++) {
-      const from = heat[(y + 1) * w + Math.min(w - 1, Math.max(0, x + ((Math.random() * 3) | 0) - 1))];
-      heat[y * w + x] = Math.max(0, from - ((Math.random() * decay) | 0) - (Math.random() < 0.3 ? 1 : 0));
-    }
-    g.clearRect(0, 0, w, h);
-    for (let i = 0; i < heat.length; i++) {
-      const v = Math.min(7, heat[i]);
-      if (!v) continue;
-      g.fillStyle = pal[v];
-      g.fillRect(i % w, (i / w) | 0, 1, 1);
-    }
-  }
-}
-
-/** Change a score plate's number without touching the fire burning inside it. */
-export function setPlate(el: HTMLElement, text: string): void {
-  const t = [...el.childNodes].find((n) => n.nodeType === Node.TEXT_NODE);
-  if (t) t.nodeValue = text;
-  else el.append(text);
-}
-
-/** Put the fire out (the Tally is over and the screen is about to be redrawn). */
-export function endFire(): void {
-  clearInterval(fire.timer);
-  fire.flames = [];
-  fire.tier = -1;
-}
-
 // ---------------------------------------------------------------- coins into the purse
 
 /** The Tally's gold arcs from `from` into the purse; the purse counts up as each coin lands. */
@@ -193,6 +105,3 @@ export function coinsToPurse(from: Element | null, purse: HTMLElement | null, st
   }
   return n * gap + dur;
 }
-
-/** Leave nothing running that belongs to an old screen. */
-export function resetTallyFx(): void { endFire(); }

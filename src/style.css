@@ -1230,21 +1230,9 @@ html.tallying body:has(#app .overlay) .fx { visibility: hidden; }
 }
 @keyframes stamp { from { transform: rotate(-12deg) scale(2.4); opacity: 0; } to { transform: rotate(-12deg) scale(1); opacity: 1; } }
 .cm { position: relative; border-radius: 14px; }
-/* The Tally's fire (tally-fx.ts): a pixel fire burning inside each score plate, behind its number, in tiers. Drawn on
-   small canvases at 3 CSS px a pixel. The plate is its own stacking context, so the fire (z-index -1) paints over the
-   plate's fill and under its digits, which get a hard dark edge to stay readable. */
-.cm .chips, .cm .mult { position: relative; isolation: isolate; }
-.cm-fire { position: absolute; left: 0; bottom: 0; z-index: -1; pointer-events: none; image-rendering: pixelated; }
-.cm[data-fire] .chips, .cm[data-fire] .mult { text-shadow: 0 2px 0 #06040e, 2px 0 0 #06040e, -2px 0 0 #06040e, 0 -2px 0 #06040e; }
 /* Digit reels for the Tally total. */
 .reel { display: inline-block; height: 1em; line-height: 1em; overflow: hidden; vertical-align: -0.12em; }
 .reel-strip { display: block; white-space: pre; }
-.cm.ablaze .chips, .cm.ablaze .mult { position: relative; z-index: 1; box-shadow: 0 0 22px #ff9a3ccc; }
-.cm.ablaze .x { position: relative; z-index: 1; }
-.mult.slam { animation: slam 0.32s cubic-bezier(.2, 1.8, .4, 1); }
-@keyframes slam { 0% { transform: scale(1.6); filter: brightness(1.8); } 100% { transform: scale(1); filter: none; } }
-.cm-total.big { font-size: 1.7rem; color: #ffd27a; text-shadow: 0 0 14px #e8b04a; }
-.cm-total.huge { font-size: 2.1rem; color: #fff1c9; text-shadow: 0 0 18px #ff9a3c, 0 0 30px #e0475c; }
 .icon-btn.off { opacity: 0.45; }
 .icon-btn .speaker { display: block; width: 18px; height: 18px; margin: auto; fill: currentColor; }
 .icon-btn.menu-btn { font-size: 1.05rem; }

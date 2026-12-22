@@ -49,7 +49,7 @@ import { halfHeld } from './game/evolutions';
 import { sfx, setMuted, preloadMusic, startMusic, ensureAudio, stopMusic, setMood, duckMusic, musicState, soundTest } from './ui/audio';
 import { scaleSet, scaleStrain, scaleBreak } from './ui/icons';
 import { carouselRide } from './ui/carousel-fx';
-import { shake, traceLine, addFx, callout, coinBurst, paidStamp, hitPulse, spiritFx, editionFx, sealFx, wildFx, transformFx, growFx, tollFx, goldSwipeFx, ghostFx, glassFx, xmultFx, fortuneCast, playMoonLedger, LINE_CELLS } from './ui/juice';
+import { traceLine, addFx, callout, coinBurst, paidStamp, spiritFx, editionFx, sealFx, wildFx, transformFx, growFx, tollFx, goldSwipeFx, ghostFx, glassFx, fortuneCast, playMoonLedger, LINE_CELLS } from './ui/juice';
 import { startReveal, skipReveal, placeRevealFx } from './ui/pack-reveal';
 import { COLOR_ORDER } from './ui/colorblind';
 import { applyA11y, markRarity } from './ui/a11y';
@@ -66,8 +66,9 @@ import { captureHand, playDraw } from './ui/deal-fx';
 import { ditherWipe, endingScene, wipeBusy } from './ui/scene-fx';
 import { flapReroll, rerollBusy } from './ui/market-fx';
 import { holdRects, releaseRects, rectOf } from './ui/rects';
+import { impactOf, hit, paidHit } from './ui/impact';
 import { startCount, raiseCount, countTo, countName, countNothing, countTrinket, countTotal, landTotal, hop } from './ui/count-fx';
-import { prepareTallyFx, hopLine, hitStop, fireTier, setFire, endFire, coinsToPurse, setPlate, FIRE_TIERS } from './ui/tally-fx';
+import { prepareTallyFx, hopLine, hitStop, coinsToPurse } from './ui/tally-fx';
 import { initGamepad, padAfterRender } from './ui/gamepad';
 import { startMarketSwirl } from './ui/swirl';
 import { backdropDiag } from './ui/pixel-bg';
@@ -506,7 +507,7 @@ function render() {
   const midTally = !!tallyRun && tallyRun === r && S.screen === 'game' && r.phase === 'play' && lastScreenKind === 'game:play';
   if (midTally) {
     // A Tally is playing: the board is drawn by the Tally itself (the running Chips × Mult, the lit lines, the scale,
-    // the fire), none of which is in the run's state, so patching the page would put it all back to 0 mid-count. Only
+    // the big plates), none of which is in the run's state, so patching the page would put it all back to 0 mid-count. Only
     // the windows (the pause menu, Settings, the rules) and the top bar's buttons are brought up to date; the Tally's
     // own redraw at its end patches the rest.
     const topOld = Array.from(app.querySelectorAll<HTMLElement>(':scope > .overlay'));
@@ -1007,8 +1008,8 @@ function bump(el: Element | null, cls = 'bump') {
   el.classList.add(cls);
 }
 
-/** Per-Tally animation state: which spirits have announced themselves, and whether we are ablaze. */
-const tallyFx = { called: new Set<number>(), plates: null as ReturnType<typeof startCount>, ablaze: false, need: 0, specials: 0 };
+/** Per-Tally animation state: which spirits have announced themselves, the big plates, and the running score. */
+const tallyFx = { called: new Set<number>(), plates: null as ReturnType<typeof startCount>, running: 0, specials: 0 };
 
 function spiritAt(ev: ScoreEvent) {
   const r = S.run!;
@@ -1018,7 +1019,7 @@ function spiritAt(ev: ScoreEvent) {
 
 /**
  * Signature animations for the things that are not a plain tile scoring: Spirit Tiles, Trinkets, editions,
- * seals, repeats and ×Mult. The first two special beats of a Tally play in full, then they compress, and a
+ * seals and repeats. The first two special beats of a Tally play in full, then they compress, and a
  * very long Tally falls back to the plain pop so it never drags (q below).
  */
 function specialFx(ev: ScoreEvent, target: Element | null, chipsEl: Element | null, multEl: Element | null, sp: ReturnType<typeof spiritAt>) {
@@ -1029,7 +1030,7 @@ function specialFx(ev: ScoreEvent, target: Element | null, chipsEl: Element | nu
   const wild = !!ev.wildAs && spiritBeat;
   const grow = ev.fx === 'grow';
   const lucky = ev.fx === 'lucky', iron = ev.fx === 'iron';
-  const special = spiritBeat || wild || grow || !!edition || !!seal || money || !!ev.again || ev.tone === 'xmult' || lucky || iron;
+  const special = spiritBeat || wild || grow || !!edition || !!seal || money || !!ev.again || lucky || iron;
   if (!special) return;
   const n = tallyFx.specials++;
   const q = n < 2 ? 1 : n < 12 ? 0.6 : 0;
@@ -1043,7 +1044,6 @@ function specialFx(ev: ScoreEvent, target: Element | null, chipsEl: Element | nu
   if (lucky) luckyFx(target, q);
   if (iron) ironFx(target, q);
   if (ev.again) ghostFx(target?.querySelector('.tile') ?? target);
-  if (ev.tone === 'xmult') xmultFx(multEl);
 }
 
 /** The secret-pattern reveal: one line every LOOM_STEP_MS, then the name. */
@@ -1053,6 +1053,10 @@ const LOOM_REVEAL_MS = 8 * LOOM_STEP_MS + 500;
 function playEvent(ev: ScoreEvent, i: number) {
   // The big plates at the Loom are what the eye follows and what every effect aims at; the panel's keep step.
   const { chips: chipsEl, mult: multEl } = tallyFx.plates ?? { chips: $('#chips'), mult: $('#mult') };
+  // What this beat adds, weighed against the round's debt (impact.ts).
+  const was = tallyFx.running, now = ev.chips * ev.mult;
+  const how = impactOf(now - was, S.run!.target);
+  if (ev.tone !== 'info') tallyFx.running = now;
   if (ev.tone === 'pattern' && ev.loom) {
     // A secret Loom pattern: the eight lines trace in gold one after another, each tagged at its end (a Lo Shu's
     // lines all add to 15), then the whole Loom lights and the name lands. doTally waits LOOM_REVEAL_MS for it.
@@ -1073,7 +1077,6 @@ function playEvent(ev: ScoreEvent, i: number) {
     setTimeout(() => {
       document.querySelectorAll('[data-lcell]').forEach((e) => e.classList.add('lit'));
       countName(lp.name);
-      shake(7);
       coinBurst($('.loom'), 18);
       sfx.paid();
     }, 8 * step + 120 / speed());
@@ -1103,14 +1106,13 @@ function playEvent(ev: ScoreEvent, i: number) {
       callout(target, SPIRIT_BY_ID[sp.spirit!.id].name, `rar-${SPIRIT_BY_ID[sp.spirit!.id].rarity}`);
       sfx.spirit();
     }
-    if (ev.text === 'Shattered!') { sfx.shatter(); shake(5); glassFx(target); }
+    if (ev.text === 'Shattered!') { sfx.shatter(); glassFx(target); }
     specialFx(ev, target, chipsEl, multEl, sp);
     if (ev.tone === 'xmult') {
-      // Hit-stop: the source flashes white and the screen holds for a moment, then the hit lands.
-      const x = Number(/×([\d.]+)/.exec(ev.text)?.[1] ?? 1.5);
-      hitStop(target?.querySelector('.tile') ?? target);
-      sfx.hitstop();
-      setTimeout(() => { shake(3 + x * 2); hitPulse(multEl, 'slam'); sfx.xmult(/×([2-9]|1\d)/.test(ev.text)); }, 90);
+      // Hit-stop, for a blow: the source flashes white and the screen holds for a moment, then the hit lands.
+      const big = /×([2-9]|1\d)/.test(ev.text), stop = how === 'blow';
+      if (stop) { hitStop(target?.querySelector('.tile') ?? target); sfx.hitstop(); }
+      setTimeout(() => sfx.xmult(big), stop ? 90 : 0);
     }
     if (ev.trinketUid !== undefined) bump(target, 'jiggle');
     else if (ev.handTileId !== undefined) bump(target, 'ping');
@@ -1123,29 +1125,21 @@ function playEvent(ev: ScoreEvent, i: number) {
   }
   const chips = fmt(ev.chips), mult = fmt(ev.mult);
   countTo(chips, mult);
-  for (const [el, text] of [[$('#chips'), chips], [$('#mult'), mult]] as const) if (el) setPlate(el, text);
-  if (ev.tone === 'chips' || ev.tone === 'pattern') hop(chipsEl);
-  if (ev.tone !== 'chips') hop(multEl);
+  for (const [el, text] of [[$('#chips'), chips], [$('#mult'), mult]] as const) if (el) el.textContent = text;
+  // The hit lands on the plate that changed; a pattern moves both, and Mult carries its weight. A blow's hit-stop goes first.
+  const land = () => {
+    if (ev.tone === 'chips') hit(chipsEl, how, true);
+    else if (ev.tone === 'pattern') { hop(chipsEl, 1.06); hit(multEl, how); }
+    else if (ev.tone === 'mult' || ev.tone === 'xmult') hit(multEl, how);
+    if (how === 'blow') sfx.fire(1);
+  };
+  if (ev.tone === 'xmult' && how === 'blow') setTimeout(land, 90); else land();
   // The debt scale takes the running Tally as it builds: its beam levels and gold piles up in the left pan.
   const run = S.run;
   if (run && ev.tone !== 'info') {
-    const now = ev.chips * ev.mult;
     const scoreEl = $('#score');
     if (scoreEl) scoreEl.textContent = fmt(Math.floor(run.score + now)); // the debt's running total climbs with the Tally, in whole numbers
     scaleSet((run.score + now) / Math.max(1, run.target));
-  }
-  // The fire under the plates climbs through its tiers as the Tally grows: Smoulder at half of what is still owed,
-  // Flame once this Tally alone pays it (on fire), then Blaze at twice and Moonfire at four times.
-  const tier = tallyFx.need > 0 ? fireTier((ev.chips * ev.mult) / tallyFx.need) : -1;
-  if (tier >= 0 && setFire(tier)) {
-    // setFire is true when the tier rises: each tier gets a longer, brighter whoosh.
-    sfx.fire(tier);
-    if (tier >= 1 && !tallyFx.ablaze) {
-      tallyFx.ablaze = true;
-      $('.cm')?.classList.add('ablaze');
-      shake(4);
-    }
-    if (tier >= 2) callout($('.cm'), `${FIRE_TIERS[tier].name}!`, tier === 3 ? 'rar-legendary' : 'rar-rare');
   }
 }
 
@@ -1408,11 +1402,10 @@ async function doTally() {
   // The Carousel: scoreTally has turned the ring; the tiles ride round on the page before anything scores.
   if (ridden) await carouselRide(speed());
   tallyFx.called.clear();
-  tallyFx.ablaze = false;
   tallyFx.specials = 0;
   // (riding Call Your Shot the Tally is measured against Glim's number; riding Over the Line, against what is left to his line)
   const ref = betTarget(r) ?? Math.max(1, r.target - r.score);
-  tallyFx.need = ref;
+  tallyFx.running = 0;
   duckMusic(true);
   if (!res.events.length) {
     countNothing('Nothing woven…');
@@ -1444,7 +1437,6 @@ async function doTally() {
   if (res.events.length) { await countTotal(res.total, 450 / speed()); }
   const landed = performance.now() + 450 / speed(); // when the reels have settled on the total
   sfx.total();
-  if (ratio >= 1) shake(ratio >= 3 ? 9 : 5);
   await beatSleep(res.events.length ? 1500 : 350);
   const scoreEl = $<HTMLElement>('#score');
   await landTotal(scoreEl);
@@ -1464,15 +1456,9 @@ async function doTally() {
   if (over) for (const amp of [0.25, 0.5, 0.75, 1]) { scaleStrain(amp); await beatSleep(300); }
   const paid = !already && r.score + res.total >= r.target;
   if (!already) scaleSet((r.score + res.total) / Math.max(1, r.target), paid && !over);
-  if (over) {
-    scaleStrain(1.5);
-    await beatSleep(900);
-    scaleBreak();
-    shake(14);
-    coinBurst($('.pscale') ?? $('#score'), 30);
-    await beatSleep(500);
-  }
+  if (over) { scaleStrain(1.5); await beatSleep(900); scaleBreak(); coinBurst($('.pscale') ?? scoreEl, 30); }
   if (paid) {
+    paidHit($('.pscale') ?? scoreEl);
     paidStamp();
     coinBurst($('#score'), ratio >= 3 ? 24 : 14);
     sfx.paid();
@@ -1482,7 +1468,6 @@ async function doTally() {
   duckMusic(false);
   tallyRun = null;
   releaseRects();
-  endFire();
   document.documentElement.classList.remove('tallying');
   const owed = Math.max(1, r.target - r.score);
   const goldBefore = r.gold;
