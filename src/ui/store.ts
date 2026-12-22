@@ -6,7 +6,7 @@ import type { FxLevel } from './pack-fx';
 
 export type Screen = 'menu' | 'setup' | 'game' | 'training' | 'collection' | 'records' | 'challenges';
 export type Modal = null | 'bag' | 'eraser' | 'help' | 'welcome' | 'abandon' | 'patterns' | 'feedback' | 'pause' | 'run-details' | 'quick-ref' | 'inbox' | 'settings';
-export type RecordsTab = 'overview' | 'leaderboard' | 'daily' | 'runs';
+export type RecordsTab = 'overview' | 'leaderboard' | 'daily' | 'runs' | 'cloths';
 export type CollectionTab = 'achievements' | 'spirits' | 'trinkets' | 'collectors' | 'variants' | 'satchels' | 'unlocks' | 'fortunes';
 
 export interface TutState {
@@ -113,6 +113,8 @@ export const S = {
     collectionPage: 0,
     recordsTab: 'overview' as RecordsTab,
     recordsPage: 0,
+    /** Records › Cloths: which cloth is shown large (0 = newest). */
+    clothPick: 0,
     /** A locked satchel the player picked out on the setup screen, to read its unlock. */
     setupPeek: null as string | null,
     collectionPick: null as string | null,

@@ -13,6 +13,7 @@ import { FORTUNE_BY_ID } from '../game/fortunes';
 import { SEALS, SEAL_IDS } from '../game/seals';
 import { previewLines, fmt, projectTally, rootChips } from '../game/scoring';
 import { PATTERNS, PATTERN_ORDER, patternValue } from '../game/patterns';
+import { endCloth, panelCloth, rewardCloth } from './cloth';
 import { LOOM_PATTERNS } from '../game/loom-patterns';
 import { TRINKET_BY_ID } from '../game/trinkets';
 import { SPIRIT_BY_ID } from '../game/spirits';
@@ -346,6 +347,7 @@ function rightPanel(r: RunState): string {
     </button>
     ${tonightCard(r)}
     ${r.tutorial ? '' : runInfoCard(r)}
+    ${r.tutorial ? '' : panelCloth(r.cloth ?? [], S.ui.colorMode)}
   </aside>`;
 }
 
@@ -592,7 +594,7 @@ function rewardOverlay(r: RunState): string {
     </div>
     ${wagerCardGhost(r)}
     <button class="btn primary big" data-act="collect">${reck && r.hour === 2 ? 'Collect Your Dawn' : rw.tithe ? (after < rw.tithe ? 'Face the Moon' : 'Pay the Tithe') : call === 'heads' ? 'Greet the Dawn' : 'To the Night Market'}</button>
-  </div></div>`;
+  </div>${r.tutorial ? '' : rewardCloth(r.cloth ?? [], S.ui.colorMode, Math.round(elapsed))}</div>`;
 }
 
 export function playView(r: RunState): string {
@@ -1101,6 +1103,7 @@ function reckEndView(r: RunState): string {
       </div>
       <div class="end-details">${runDetailsHtml(r)}</div>
     </div>
+    ${endCloth(r.cloth ?? [], r.phase === 'victory', S.ui.colorMode)}
   </div>`;
 }
 
@@ -1157,6 +1160,7 @@ function winEndView(r: RunState): string {
       </div>
       <div class="end-details">${runDetailsHtml(r)}</div>
     </div>
+    ${endCloth(r.cloth ?? [], r.phase === 'victory', S.ui.colorMode)}
   </div>`;
 }
 
@@ -1253,6 +1257,7 @@ function lostEndView(r: RunState): string {
       ${unlockedNowHtml()}
       <div class="end-details">${runDetailsHtml(r)}</div>
     </div>
+    ${endCloth(r.cloth ?? [], r.phase === 'victory', S.ui.colorMode)}
   </div>`;
 }
 

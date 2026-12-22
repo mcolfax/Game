@@ -1229,3 +1229,14 @@ Rule: the bubble must never resize or move anything. It is a fixed-size box rese
 
 ### Practice seeds
 Typing `@NAME` as the seed (setup screen) jumps straight to one fight: any Collector by id (`@FOG`, `@TAX_MAN`, `@HOLLOW_MONK`…), the finale (`@MOON`, `@ECLIPSE`, `@BLOOD`) or a Reckoning round (`@RECKONING`, `@VIG`, `@PENALTY`). It works with any Satchel and Debt. A practice run records nothing (no wins, ledger, unlocks or achievements), and Retry replays the same fight. Plain seeds such as `tc7` (The Tax Man) still just fix the Night 1 Collector in a normal run.
+
+## The cloth
+
+Every run weaves a cloth: a keepsake with no effect on play, scoring or balance, and no draw from the run's random
+numbers. Each settled round (won or lost; skipped rounds weave nothing) adds one band to `RunState.cloth`: night,
+round, the best pattern scored, the suit most scoring tiles were, and the Collector. `src/ui/cloth.ts` draws it from
+those bands alone: a motif per pattern, a thread colour per suit (colour-blind modes change the threads and count the
+suit in dots on the left edge), diamonds edged in gold for Collectors, a gold hem for a win and a frayed end for a
+loss. It hangs in the right panel's leftover height (never pushing it), weaves in beside the receipt, unrolls beside
+the end statement on wide windows, and finished runs' cloths are kept in Records › Cloths (the newest 60, up to 96
+bands each). Saves from before cloths simply have fewer bands.

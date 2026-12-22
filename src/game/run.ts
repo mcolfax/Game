@@ -1,4 +1,4 @@
-import type { Edition, Enh, PatternId, RealSuit, Reward, RewardLine, RunState, ShopItem, Suit, Tile, TrinketDef, TrinketInst, BossDef, PackKind, PackOption, Seal } from './types';
+import type { Band, HourLog, Edition, Enh, PatternId, RealSuit, Reward, RewardLine, RunState, ShopItem, Suit, Tile, TrinketDef, TrinketInst, BossDef, PackKind, PackOption, Seal } from './types';
 import type { ScoreResult } from './scoring';
 import { makeRng, seedFromString, shuffle, pick, int, chance, weighted } from './rng';
 import { PATTERNS, PATTERN_ORDER, REAL_SUITS } from './patterns';
@@ -616,6 +616,7 @@ export function loseRound(run: RunState): void {
 
 /** The round is lost for good, and with it the run. */
 export function concedeRound(run: RunState): void {
+  weaveBand(run);
   run.phase = 'gameover';
   run.gameOverReason = run.reckoning ? 'The Moon collected in person.' : run.hour === 2 ? 'The Collector left unpaid. The Moon remembers.' : `${HOUR_NAMES[run.hour]} passed and your ledger came up short.`;
   run.stats.death = deathCause(run);
@@ -651,6 +652,7 @@ function logTally(run: RunState, res: ScoreResult): void {
   }
   h.score = run.score;
   h.tallies.push(res.total);
+  noteWeave(run, h, res);
   if (res.total > (run.stats.best?.total ?? 0)) {
     run.stats.best = {
       total: res.total, chips: res.chips, mult: res.mult, night: run.night, hour: run.hour,
@@ -660,8 +662,37 @@ function logTally(run: RunState, res: ScoreResult): void {
   }
 }
 
+/** What this Tally adds to the hour's band. Reads the Loom before it is cleared; draws no random numbers. */
+function noteWeave(run: RunState, h: HourLog, res: ScoreResult): void {
+  const weave = (h.weave ??= { s: [0, 0, 0] });
+  const cells = new Set<number>();
+  for (const l of res.lines) {
+    if (!weave.p || PATTERN_ORDER.indexOf(l.pattern) < PATTERN_ORDER.indexOf(weave.p)) weave.p = l.pattern;
+    for (const c of l.line.cells ?? []) cells.add(c);
+  }
+  for (const c of cells) {
+    const t = run.grid[c];
+    const i = t && !t.spirit ? REAL_SUITS.indexOf(t.suit as RealSuit) : -1;
+    if (i >= 0) weave.s[i]++;
+  }
+}
+
+/** The settled round joins the run's cloth. */
+function weaveBand(run: RunState): void {
+  const cloth = (run.cloth ??= []);
+  const h = run.stats.hours.find((x) => x.night === run.night && x.hour === run.hour);
+  const w = h?.weave;
+  const most = w ? Math.max(...w.s) : 0;
+  const band: Band = { n: run.night, h: run.hour };
+  if (w?.p) band.p = w.p;
+  if (most > 0) band.s = REAL_SUITS[w!.s.indexOf(most)];
+  if (run.hour === 2 || run.reckoning) band.c = run.bossId;
+  cloth.push(band);
+}
+
 /** The round is paid: its receipt is drawn up and the round ends. */
 export function payRound(run: RunState): void {
+  weaveBand(run);
   run.reward = computeReward(run);
   tickBorrowed(run);
   takeStake(run); // a stake wager lost: Glim takes the item now, after it has counted for this round (wagers.ts)
