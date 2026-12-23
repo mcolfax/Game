@@ -69,6 +69,11 @@ html[data-contrast] :is(.rail > .trinket, .shelf > .sp-slot):focus-visible { out
 /* ...and the same line on the market's wares, a pack's choices and the tiles a Fortune in it can change. */
 :is(.mkt, .pack-row) .ware:focus-visible, .pack-dealt .mini-tile:focus-visible { outline: 3px solid var(--gold2); outline-offset: 3px; }
 html[data-contrast] :is(.mkt, .pack-row) .ware:focus-visible, html[data-contrast] .pack-dealt .mini-tile:focus-visible { outline-color: #fff; }
+/* ...and in the window that erases a tile: on its tiles, and round the window itself, where the focus is when it opens. A tile
+   reached with Tab stays clear of Close, which is pinned over the foot of the list. */
+.erase-sheet:focus-visible, .erase-sheet .mini-tile:focus-visible { outline: 3px solid var(--gold2); outline-offset: 3px; }
+html[data-contrast] :is(.erase-sheet, .erase-sheet .mini-tile):focus-visible { outline-color: #fff; }
+.erase-sheet { scroll-padding-bottom: 72px; }
 .rail > .trinket.disabled:focus-visible { filter: none; }
 .rail > .trinket.disabled:focus-visible .tg { filter: grayscale(1) brightness(0.6); }
 

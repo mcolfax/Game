@@ -1,22 +1,28 @@
-// The keyboard on the top bar's racks, the market's wares and the choices in an opened booster pack. All of them are
-// focusable (role="button"), but the game redraws its page on every change and Space and Enter also Tally, so these things
+// The keyboard on the top bar's racks, the market's wares and held Fortunes, the choices in an opened booster pack and the
+// tiles of the eraser's window. All of them are focusable (role="button" or a button), but the game redraws its page on every change and Space and Enter also Tally, so these things
 // are looked after here:
 //   - heldPress(): a held Enter or Space acts once in the market, on every button, until it is let go.
 //   - rackKey(): Space and Enter on a focused slot do what a click on it does, and nothing else. Tab from an open slot
 //     goes into its details box (which sits at the end of the page or on the counter, far from its slot in the tab order),
 //     and stays inside an opened pack until the pack is closed.
 //   - keepRackFocus(): the focus is put back after a redraw replaced the focused slot, or its details box. A bought ware
-//     hands it to the next one for sale, a pack to its choices, and a closed pack back to the market.
+//     hands it to the next one for sale, a used or sold Fortune to the next one held, a pack to its choices, and a closed
+//     pack back to the market.
+//   - eraserKey(): the same for the window that erases a tile. It opens with the focus on the window itself, not on a tile,
+//     so a second press of the key that opened it erases nothing.
 // Only focus the keyboard put there counts: after a mouse click on a trinket, Space still Tallies.
 
 const WARE = '.mkt .ware[tabindex]';
-const SLOT = `.rail > .trinket[tabindex], .shelf > .sp-slot[tabindex], ${WARE}`;
-const POP = '.tr-pop, .sp-pop, .ware-pop';
+/** A Fortune held in the market's own tray (not the tray in an opened pack, nor the one beside the Loom). */
+const FORTUNE = '.market-right .fortune[data-act]';
+const SLOT = `.rail > .trinket[tabindex], .shelf > .sp-slot[tabindex], ${FORTUNE}, ${WARE}`;
+const POP = '.tr-pop, .sp-pop, .ware-pop, .fortune-panel';
 /** Each kind of slot: how to tell it, the one that is open, and where its details box is. */
 const KINDS = [
   { is: '.trinket', open: '.rail > .trinket.open', pop: '.tr-pop' },
   { is: '.sp-slot', open: '.shelf > .sp-slot.open', pop: '.sp-pop' },
   { is: '.ware', open: '.mkt .ware-slot.open > .ware', pop: '.ware-pop' },
+  { is: '.fortune', open: '.market-right .fortune.open', pop: '.fortune-panel' },
 ];
 
 let mouseDown = false;
@@ -40,7 +46,7 @@ export function heldPress(e: KeyboardEvent): boolean {
   return true;
 }
 
-const slotId = (el: HTMLElement): string => (el.matches('.trinket') ? `t${el.dataset.uid}` : `s${el.dataset.id}`);
+const slotId = (el: HTMLElement): string => (el.matches('.trinket') ? `t${el.dataset.uid}` : el.matches('.fortune') ? `f${el.dataset.i}` : `s${el.dataset.id}`);
 const slots = (): HTMLElement[] => [...document.querySelectorAll<HTMLElement>(SLOT)];
 const buttons = (pop: Element | null): HTMLElement[] => [...(pop?.querySelectorAll<HTMLElement>('button:not([disabled])') ?? [])];
 const openSlot = (pop: Element): HTMLElement | null => document.querySelector<HTMLElement>(KINDS.find((k) => pop.matches(k.pop))!.open);
@@ -54,20 +60,26 @@ const packAt = (): HTMLElement | null => {
   const el = document.activeElement;
   return !byMouse && el instanceof HTMLElement && (el.closest('.pack-overlay') || packPanel()?.contains(el)) ? el : null;
 };
+/** Everything Tab stops at inside `root`, in order. */
+const stopsIn = (root: Element | null): HTMLElement[] => [...(root?.querySelectorAll<HTMLElement>('button:not([disabled]), [tabindex]') ?? [])]
+  .filter((b) => b.tabIndex >= 0 && b.checkVisibility({ visibilityProperty: true }));
+/** Tab goes round `list`; from anywhere else it comes in at its start (or, backwards, at its end). */
+function tabRound(list: HTMLElement[], back: boolean): void {
+  const i = list.indexOf(document.activeElement as HTMLElement);
+  list[i < 0 ? (back ? list.length - 1 : 0) : (i + (back ? -1 : 1) + list.length) % list.length]?.focus();
+}
 /** Everything Tab stops at while a pack is open, in order: the pack, with an open Fortune's box after its Fortune, then
  *  the lesson's own buttons if there is one. */
 function packStops(pack: HTMLElement): HTMLElement[] {
-  const can = (root: Element | null) => [...(root?.querySelectorAll<HTMLElement>('button:not([disabled]), [tabindex]') ?? [])]
-    .filter((b) => b.tabIndex >= 0 && b.checkVisibility({ visibilityProperty: true }));
-  const panel = packPanel(), list = can(pack);
-  if (panel && !pack.contains(panel)) list.splice(list.findIndex((b) => b.matches('.fortune.open')) + 1 || list.length, 0, ...can(panel));
-  return [...list, ...can(document.querySelector('#coach-root'))];
+  const panel = packPanel(), list = stopsIn(pack);
+  if (panel && !pack.contains(panel)) list.splice(list.findIndex((b) => b.matches('.fortune.open')) + 1 || list.length, 0, ...stopsIn(panel));
+  return [...list, ...stopsIn(document.querySelector('#coach-root'))];
 }
 /** Tab in an open pack goes round inside it. From outside (nothing focused, or a button behind) it goes to the choice showing. */
 function packTab(pack: HTMLElement, back: boolean): void {
-  const list = packStops(pack), i = list.indexOf(document.activeElement as HTMLElement), choice = openChoice();
-  if (i < 0 && !back && choice) choice.focus();
-  else list[i < 0 ? (back ? list.length - 1 : 0) : (i + (back ? -1 : 1) + list.length) % list.length]?.focus();
+  const list = packStops(pack), choice = openChoice();
+  if (!back && choice && !list.includes(document.activeElement as HTMLElement)) choice.focus();
+  else tabRound(list, back);
 }
 /** The choice whose details are showing. */
 const openChoice = (): HTMLElement | null => document.querySelector<HTMLElement>('.pack-row .ware-slot.open > .ware');
@@ -109,6 +121,21 @@ function packKey(e: KeyboardEvent, at: HTMLElement): boolean {
   return true;
 }
 
+/** The window that erases a tile, while it is open. */
+const eraser = (): HTMLElement | null => document.querySelector<HTMLElement>('#app .erase-sheet');
+
+/** Handle a key pressed while the eraser's window is open: Tab goes round inside it, and Enter or Space on a tile does what
+ *  a click on it does, once. The browser presses Close, and Esc closes the window as it does any other. */
+export function eraserKey(e: KeyboardEvent, busy: boolean): boolean {
+  const win = eraser(), at = document.activeElement;
+  if (!win || !(e.target instanceof Element) || e.target !== at || e.ctrlKey || e.metaKey || e.altKey) return false;
+  if (e.key === 'Tab') { e.preventDefault(); tabRound([...stopsIn(win), ...stopsIn(document.querySelector('#coach-root'))], e.shiftKey); return true; }
+  if (byMouse || (e.key !== 'Enter' && e.key !== ' ') || !(at instanceof HTMLElement) || !win.contains(at) || !at.matches('.tile')) return false;
+  e.preventDefault(); spent = e.key === ' ';
+  if (!e.repeat && !busy) at.click();
+  return true;
+}
+
 /** Handle a key pressed on a slot or in its details box. True when it was the slot's: the game's shortcuts skip it. */
 export function rackKey(e: KeyboardEvent, o: { busy: boolean; describe: (tile: HTMLElement) => void }): boolean {
   const press = e.key === 'Enter' || e.key === ' ';
@@ -136,7 +163,7 @@ export function rackKey(e: KeyboardEvent, o: { busy: boolean; describe: (tile: H
   if (!press) return false;
   if (o.busy) { e.preventDefault(); return true; } // a Tally is playing: the press hurries it, and only that
   if (button) return true; // the browser presses the button
-  e.preventDefault();
+  e.preventDefault(); spent = e.key === ' ';
   if (e.repeat) return true;
   if (slot.dataset.act) slot.click();
   else if (!ware) { const tile = slot.querySelector<HTMLElement>('[data-tip]'); if (tile) o.describe(tile); }
@@ -144,15 +171,18 @@ export function rackKey(e: KeyboardEvent, o: { busy: boolean; describe: (tile: H
 }
 
 /** Call before a redraw; the function it returns, called after, puts the keyboard back where it was: on the same button
- *  of the details box if it is still there (never on another: a Spirit's last upgrade must not leave it on Sell), else on the slot, else (it was sold) on the slot now in its place. */
+ *  of the details box if it is still there (never on another: a Spirit's last upgrade must not leave it on Sell), else on the slot, else (it was sold) on the slot now in its place.
+ *  With no Fortune left it goes to the first ware for sale, whose Enter only shows its details. */
 export function keepRackFocus(): () => void {
   const inPack = packAt();
   if (inPack) return keepPackFocus(inPack);
+  const erase = eraserAt();
+  if (erase) return keepEraserFocus(erase);
   if (!packOpen()) packFrom = -1;
   const at = focused();
   if (!at) return () => undefined;
   if (at.slot.matches(WARE)) return keepWareFocus(at.slot, at.button);
-  const kind = at.slot.matches('.trinket') ? 'trinket' : 'sp-slot', act = at.button?.dataset.act, dir = at.button?.dataset.dir;
+  const kind = ['trinket', 'fortune', 'sp-slot'].find((k) => at.slot.classList.contains(k))!, act = at.button?.dataset.act, dir = at.button?.dataset.dir;
   const id = slotId(at.slot), i = slots().filter((s) => s.classList.contains(kind)).indexOf(at.slot);
   return () => {
     if (document.querySelector('#app .overlay')) return;
@@ -160,7 +190,8 @@ export function keepRackFocus(): () => void {
     const slot = all.find((s) => slotId(s) === id);
     const list = slot && act ? buttons(popOf(slot)) : [];
     const to = list.find((b) => b.dataset.act === act && b.dataset.dir === dir) ?? list.find((b) => b.dataset.act === act) ?? slot ?? all[Math.min(i, all.length - 1)];
-    if (to && to !== document.activeElement) to.focus({ preventScroll: true });
+    if (!to && kind === 'fortune') focusOn(wareNear(0), null);
+    else if (to && to !== document.activeElement) to.focus({ preventScroll: true });
   };
 }
 
@@ -171,6 +202,22 @@ function keepWareFocus(slot: HTMLElement, button: HTMLElement | null): () => voi
     if (document.querySelector('#app .overlay')) return;
     const to = wareNear(i);
     focusOn((button && to && buttons(popOf(to))[0]) || to, slot);
+  };
+}
+
+/** What the keyboard is on in the eraser's window, or the button in the market that opens it. */
+function eraserAt(): HTMLElement | null {
+  const el = document.activeElement;
+  return !byMouse && el instanceof HTMLElement && (eraser()?.contains(el) || el.matches('.mkt [data-act="eraser"]')) ? el : null;
+}
+/** The focus goes into the window when it opens and stays where it is while it is open. Closed, it goes back to the button
+ *  that opened it, or once that is used up to Pockets beside it: never to one that spends. */
+function keepEraserFocus(el: HTMLElement): () => void {
+  const was = eraser(), { act, id } = el.dataset;
+  return () => {
+    const win = eraser();
+    if (win) focusOn((was && act && [...win.querySelectorAll<HTMLElement>('[data-act]')].find((b) => b.dataset.act === act && b.dataset.id === id)) || win, was ? null : win);
+    else if (!document.querySelector('#app .overlay')) focusOn(document.querySelector<HTMLElement>('.mkt [data-act="eraser"]:not([disabled])') ?? document.querySelector<HTMLElement>('.mkt [data-act="pockets"]'), el);
   };
 }
 
