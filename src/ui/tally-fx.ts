@@ -70,14 +70,15 @@ export function rollText(el: HTMLElement | null, prefix: string, value: number, 
     reel.className = 'reel';
     const strip = document.createElement('span');
     strip.className = 'reel-strip';
-    strip.textContent = Array.from({ length: n + 1 }, (_, k) => k % 10).join('\n');
+    // A box of set height per digit: as lines of one text, a browser that rounds line heights drifts further with every digit passed.
+    for (let k = 0; k <= n; k++) { const cell = document.createElement('span'); cell.textContent = String(k % 10); strip.append(cell); }
     reel.append(strip);
     el.append(reel);
     // One reel step per digit passed, so each digit lands square on the line.
-    const end = `translateY(${-n}em)`;
+    const end = `translateY(${(-100 * n) / (n + 1)}%)`;
     const roll = strip.animate([{ transform: 'translateY(0)' }, { transform: end }], { duration: ms + d * 70, easing: `steps(${Math.max(1, n)}, end)`, fill: 'forwards' });
-    // Commit the last digit outright, so an engine that stops a stepped animation one step short can't show the wrong number.
-    roll.onfinish = () => { strip.style.transform = end; roll.cancel(); };
+    // Settled, the reel becomes a plain digit: it sits on the line exactly like the commas, and can't show the wrong number.
+    roll.onfinish = () => { reel.className = ''; reel.textContent = ch; };
   }
   el.setAttribute('aria-label', prefix + text);
 }

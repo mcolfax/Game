@@ -6,7 +6,7 @@
 // The layer belongs to the play screen, so a window opened mid-Tally covers it and a jolt moves it with everything else.
 // Its places are measured from the Loom, which differs per stage; an upright phone has no room beside the Loom, so
 // there the trinket takes the pattern's place above it.
-import { FRAME, frames, tallyBeat as beat } from './motion';
+import { FRAME, frames, READ, tallyBeat as beat } from './motion';
 import { reducedMotion } from './a11y';
 import { rectOf } from './rects';
 import { rollText } from './tally-fx';
@@ -145,14 +145,22 @@ export async function countTotal(total: number, ms: number): Promise<void> {
   hop(count.total, 1.25);
 }
 
-/** The total drops onto the scale's figures and the layer comes down. */
+/** The total flies to the debt scale, lands on it and rests there a moment; then the layer comes down. */
 export async function landTotal(to: Element | null): Promise<void> {
   if (count && to && !reducedMotion()) {
     const a = rectOf(count.total), b = to.getBoundingClientRect();
     const k = a.width / count.total.offsetWidth || 1;
     const dx = (b.left + b.width / 2 - a.left - a.width / 2) / k, dy = (b.top + b.height / 2 - a.top - a.height / 2) / k;
-    const fly = frames(count.total, Array.from({ length: 9 }, (_, i) => ({ transform: `translate(${(dx * i) / 8}px, ${(dy * i) / 8}px) scale(${1 - 0.1 * i})` })), beat(90));
-    await fly?.finished.catch(() => undefined);
+    // It lands a little wider than the scale, so the number can still be read there.
+    const end = Math.min(0.6, Math.max(0.2, (b.width * 1.4) / a.width)), n = 9;
+    const at = (t: number, s: number) => ({ transform: `translate(${dx * t}px, ${dy * t}px) scale(${s})` });
+    const poses = Array.from({ length: n }, (_, i) => { const t = (i / (n - 1)) ** 1.5; return at(t, 1 + (end - 1) * t); });
+    // It holds its last pose (fill), or it would jump back over the Loom before the layer is taken away.
+    const fly = frames(count.total, [...poses, at(1, end * 1.15), at(1, end)], beat(150), { fill: 'forwards' });
+    if (fly) {
+      await fly.finished.catch(() => undefined);
+      await new Promise((r) => setTimeout(r, beat(READ.landed)));
+    }
   }
   endCount();
 }

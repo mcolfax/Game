@@ -1,6 +1,6 @@
 import { fitMoonTalk, initMoonTalk, moveMenuFocus, resetMenuTalk } from './ui/moon-talk';
 import { pickMerchantLine, greetKey, buyKey, chatKey, hasPool, type PoolId } from './ui/merchant-talk';
-import { motion, pace, tallySpeed, TALLY_BASE } from './ui/motion';
+import { motion, pace, READ, tallySpeed, TALLY_BASE } from './ui/motion';
 import { dueBeat } from './ui/merchant-story';
 import { pickGag } from './ui/merchant-gags';
 import { chatPool, dueGlimBeat, fillGlim, pickGlimLine, pitchKey, resultKey } from './ui/glim-talk';
@@ -1432,6 +1432,8 @@ async function doTally() {
   // (trinkets that act on the whole Loom) get a short pause and a readable floor of their own.
   let endStart = 0;
   res.events.forEach((ev, k) => { if (ev.cell !== undefined || ev.tone === 'pattern') endStart = k + 1; });
+  // A trinket's card is words, not a number: it stays up long enough to read, longest the first time it fires.
+  const read = new Set<number>();
   let i = 0;
   for (const ev of res.events) {
     if (i === endStart && i > 0) { countName(''); await beatSleep(450); }
@@ -1442,7 +1444,9 @@ async function doTally() {
     // Opening beats are slow enough to follow tile by tile; each one after comes about 6% quicker, down to a floor.
     const base = ev.tone === 'pattern' ? 950 : special ? 800 : 700;
     const floor = ev.tone === 'pattern' ? 360 : special ? 420 : 170;
-    await beatSleep(Math.max(floor, base * Math.pow(0.94, i)));
+    const card = ev.trinketUid === undefined ? 0 : read.has(ev.trinketUid) ? READ.again : READ.trinket;
+    if (ev.trinketUid !== undefined) read.add(ev.trinketUid);
+    await beatSleep(Math.max(floor, card, base * Math.pow(0.94, i)));
     // Hit-stop: let big multipliers land.
     if (ev.tone === 'xmult') await beatSleep(160);
   }
@@ -1452,9 +1456,9 @@ async function doTally() {
   if (res.events.length) { await countTotal(res.total, 450 / speed()); }
   const landed = performance.now() + 450 / speed(); // when the reels have settled on the total
   sfx.total();
-  await beatSleep(res.events.length ? 1500 : 350);
+  await beatSleep(res.events.length ? READ.total : 350);
   const scoreEl = $<HTMLElement>('#score');
-  await landTotal(scoreEl);
+  await landTotal($('.panel.left .pscale') ?? scoreEl);
   if (scoreEl) scoreEl.textContent = fmt(r.score + res.total);
   hop(scoreEl, 1.25);
   if (S.ui.preview) {

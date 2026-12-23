@@ -59,6 +59,10 @@ A Tally's total stays up for 2.5 seconds once it lands (2 at the faster speeds) 
 the round, the payout sheet or the end of the run waits for it, and a click or a key skips the wait. If the round goes
 on, you can play at once and the total stays on show for that time, until you place a tile.
 
+What has to be read during a Tally is held for it (`READ` in `src/ui/motion.ts`), at Normal speed: a trinket's card for
+1 second the first time it fires and about half a second when it fires again, the total for about a second over the
+Loom, then nearly half a second on the debt scale after it lands there. Game speed and hurrying shorten all of them.
+
 ### Patterns (3 tiles)
 
 | Pattern | Rule | Base | Per level |
