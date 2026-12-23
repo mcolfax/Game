@@ -161,3 +161,43 @@ describe.each(VIEWPORTS)('score preview at $name', (vp) => {
     expect(errors, 'page errors').toEqual([]);
   });
 });
+
+describe('the score preview of an Iron tile', () => {
+  it('is what the Loom then scores, and says so when that is less than holding it gives', async () => {
+    const ctx = await s.browser.newContext({ viewport: { width: 1280, height: 800 }, deviceScaleFactor: 1 });
+    const page = await ctx.newPage();
+    await page.addInitScript(`localStorage.setItem('dttm.settings', ${JSON.stringify(JSON.stringify({ music: false, muted: true, preview: true }))});`);
+    await page.goto(`${s.url}/?e2e`);
+    await page.keyboard.press('Space');
+    await page.waitForSelector('[data-act="settings"]', { timeout: 60_000 });
+    if (await page.$('[data-act="skip-welcome"]')) await page.click('[data-act="skip-welcome"]');
+    await page.click('[data-act="setup"]');
+    await page.click('[data-act="start"]');
+    await page.waitForSelector('.handbar');
+    await page.addStyleTag({ content: '#toast-root, #coach-root { display: none !important; }' });
+    // A Triad on the Loom, one Iron tile in a plain hand, and nothing left to draw.
+    const id = await page.evaluate(() => {
+      const d = (window as unknown as { __dttm: { S: { run: { hand: HandTile[]; grid: unknown[]; drawPile: unknown[] } }; render: () => void } }).__dttm;
+      const r = d.S.run;
+      r.hand.forEach((t) => { t.enh = 'none'; t.edition = 'base'; delete t.seal; delete t.spirit; });
+      ['coin', 'moon', 'knot'].forEach((suit, i) => { r.grid[i] = { id: 9001 + i, suit, rank: 5, enh: 'none', edition: 'base' }; });
+      r.drawPile = [];
+      r.hand[0].enh = 'iron';
+      d.render();
+      return r.hand[0].id;
+    });
+    const held = (await panel(page)).value;
+    await page.click(`[data-hand-tile="${id}"]`);
+    await page.hover('[data-act="cell"][data-i="7"]');
+    const over = await panel(page), tag = await page.locator('.cell-proj').innerText();
+    await page.click('[data-act="cell"][data-i="7"]');
+    await settled(page);
+    await page.mouse.move(1, 1);
+    const placed = await panel(page);
+    expect(held).toBeGreaterThan(over.value);
+    expect(placed.value).toBe(over.value);
+    expect(Number(tag.replace(/[^\d]/g, ''))).toBe(held - over.value);
+    expect(tag).toMatch(/^\u2212/);
+    await ctx.close();
+  });
+});

@@ -1376,7 +1376,7 @@ export function modalHtml(): string {
     if (!ts.length) return '';
     const nsp = ts.filter((t) => t.spirit).length;
     return `<div class="bag-row"><h4>${SUIT_NAME[s]}s · ${ts.length}${nsp ? ` <small class="bag-sp-count">incl. ${nsp} Spirit${nsp > 1 ? 's' : ''}</small>` : ''}</h4><div class="bag-tiles">${ts.map((t) =>
-      tileHtml(t, { cls: `mini-tile ${faded(t.id)} ${erasing && !t.spirit ? 'erasable' : ''}`, attrs: erasing ? `data-act="erase" data-id="${t.id}"` : '' }),
+      tileHtml(t, { inBag: true, cls: `mini-tile ${faded(t.id)} ${erasing && !t.spirit ? 'erasable' : ''}`, attrs: erasing ? `data-act="erase" data-id="${t.id}"` : '' }),
     ).join('')}</div></div>`;
   }).join('');
   const spAll = spirits(r).length;

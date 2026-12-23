@@ -67,14 +67,14 @@ function levelPlate(level: number): string {
 /** A tile whose suit a Collector hides (the Fog, the Eclipse) keeps the rest to itself too: no enhancement, edition or seal. */
 const veiled = (t: Tile): Tile => ({ ...t, enh: 'none', edition: 'base', seal: undefined });
 
-export function tileHtml(t: Tile, opts: { hidden?: boolean; cls?: string; attrs?: string; button?: boolean } = {}): string {
+export function tileHtml(t: Tile, opts: { hidden?: boolean; cls?: string; attrs?: string; button?: boolean; inBag?: boolean } = {}): string {
   // The Masked Guest's impostor, unmasked on the Loom: a blank with the Guest's mask on it.
   if (t.impostor) return `<div role="img" aria-label="Impostor: a blank that scores nothing" class="tile impostor ${opts.cls ?? ''}" data-tip="tile:${t.id}" ${opts.attrs ?? ''}><span class="imp">☺</span></div>`;
   const hidden = !!opts.hidden && t.suit !== 'omen';
   if (hidden) t = veiled(t); // (so no class, mark or light below can give it away)
   const sp = t.spirit ? SPIRIT_BY_ID[t.spirit.id] : null;
   const ed = t.edition !== 'base' ? `ed-${t.edition}` : '';
-  const tip = `data-tip="tile:${t.id}"`;
+  const tip = `data-tip="tile:${t.id}${opts.inBag ? ':bag' : ''}"`;
   const enh = t.enh;
   // The face itself is a pixel sprite (src/ui/pixel-tiles.ts); this markup only adds what moves or changes colour.
   const px = tileClass({ suit: t.suit, rank: t.rank, enh, hidden, spirit: !!sp });
@@ -246,6 +246,8 @@ export function tipContent(key: string, run: RunState | null): string | null {
   if (kind === 'tile') {
     const real = findTile(run, Number(a));
     if (!real) return null;
+    // The Bag draws every tile openly, whoever tonight's Collector is, so it describes them the same way.
+    if (b === 'bag') return real.spirit ? spiritTileInfo(real) : plainTileInfo(real);
     // The Masked Guest: a Spirit still in hand reads as the plain tile it pretends to be, down to its tooltip.
     const inHand = run?.phase === 'play' && run.hand.some((h) => h.id === real.id);
     let t = inHand ? handFace(run, real) : real;
