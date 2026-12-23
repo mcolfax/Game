@@ -30,7 +30,7 @@ import {
   newRun, place, burn, applyTally, collectReward, buy, sell, reroll, leaveShop, eraseTile, moveTrinket,
   sellSpirit, upgradeSpirit, itemCost, continueEndless, beginReckoning, gridFull, activeBoss,
   useFortune, sellFortune, pickPack, closePack, buyCharter, skipRound,
-  canTally, canPlace, landingCell, handFace, rollShop, makeSpiritTile, startHour, SCALE_BREAK, titheFor,
+  canTally, canPlace, landingCell, handFace, rollShop, makeSpiritTile, startHour, SCALE_BREAK, titheFor, suitHidden,
 } from './game/run';
 import { reckKey, reckLine, roundOpenKey, tallyKey, type ReckKey } from './ui/reckoning-talk';
 import { collectorSaysFor } from './ui/collector-lines';
@@ -52,7 +52,7 @@ import { answerWager, betTarget, leaveWagerCard, placeWagerFx, resetWager, wager
 import { saveProfile, saveRun, loadRun, clearRun, recordRunEnd, markSeen, noteProgress, defaultProfile, checkProfileUnlocks, type UnlockNote } from './game/profile';
 import { lockedContent, isUnlocked, KIND_LABEL } from './game/unlocks';
 import { rackFx } from './ui/rack-fx';
-import { luckyFx, ironFx, rootFx, stickerFx } from './ui/tile-fx';
+import { luckyFx, ironFx, ironHandFx, rootFx, stickerFx } from './ui/tile-fx';
 import { lightTiles, flashTiles } from './ui/tile-light';
 import { evolveFx } from './ui/evolve-fx';
 import { artIcon, artImg } from './ui/art';
@@ -775,6 +775,22 @@ function setProjection(cell: number, tileId?: number) {
     return;
   }
   previewCell = picked;
+  const land = $(`[data-lcell="${cell}"]`); // where the tile would land (the Funhouse shows it under the pointer)
+  const mark = (text: string, cls = '') => {
+    const tag = document.createElement('span');
+    tag.className = `cell-proj ${cls}`;
+    tag.textContent = text;
+    land?.appendChild(tag);
+    if (activeBoss(r)?.inOrder && cell !== picked) land?.classList.add('landing');
+  };
+  // A tile whose suit is hidden: any figure for it here would tell its suit, or what is on it. The panel keeps to the Loom as it is.
+  if (suitHidden(r, tile)) {
+    wrap.outerHTML = projectionHtml(r);
+    const now = $('#ledgerGain');
+    if (now) now.outerHTML = scaleGainHtml(r);
+    mark('?');
+    return;
+  }
   const before = projectTally(r).total;
   r.grid[cell] = handFace(r, tile); // the Masked Guest: a masked Spirit previews as the plain tile it pretends to be
   const res = projectTally(r);
@@ -783,12 +799,7 @@ function setProjection(cell: number, tileId?: number) {
   const onScale = $('#ledgerGain');
   if (onScale) onScale.outerHTML = scaleGainHtml(r, res, true);
   const gain = res.total - before;
-  const tag = document.createElement('span');
-  tag.className = `cell-proj ${gain > 0 ? 'up' : ''}`;
-  tag.textContent = gain > 0 ? `+${fmt(gain)}` : '+0';
-  const land = $(`[data-lcell="${cell}"]`); // where the tile would land (the Funhouse shows it under the pointer)
-  land?.appendChild(tag);
-  if (activeBoss(r)?.inOrder && cell !== picked) land?.classList.add('landing');
+  mark(gain > 0 ? `+${fmt(gain)}` : '+0', gain > 0 ? 'up' : '');
 }
 document.addEventListener('mouseover', (e) => {
   if (!S.run || S.run.phase !== 'play' || S.ui.selected.length === 0) return;
@@ -1086,7 +1097,7 @@ function specialFx(ev: ScoreEvent, target: Element | null, chipsEl: Element | nu
   if (seal) sealFx(target, seal, q);
   if (money) goldSwipeFx(target, q);
   if (lucky) luckyFx(target, q);
-  if (iron) ironFx(target, q);
+  if (iron) { if (target?.matches('.hand')) ironHandFx(target); else ironFx(target, q); }
   if (ev.again) ghostFx(target?.querySelector('.tile') ?? target);
 }
 
@@ -1136,7 +1147,12 @@ function playEvent(ev: ScoreEvent, i: number) {
     hopLine(LINE_CELLS[ev.lineId], Math.max(240, Math.min(700, (320 / speed()) * 1.8)));
     sfx.line(i % 12);
   } else {
-    const target = ev.trinketUid !== undefined ? $(`[data-trinket="${ev.trinketUid}"]`)
+    // An Iron tile the player cannot see is Iron: the whole hand answers for it, so the count is honest and no tile is
+    // pointed at. (A held Spirit is named even then, so it still answers for itself.)
+    const held = ev.handTileId !== undefined ? S.run!.hand.find((t) => t.id === ev.handTileId) : undefined;
+    const veiled = !!held && ev.fx === 'iron' && suitHidden(S.run!, held);
+    const target = veiled ? $('.hand')
+      : ev.trinketUid !== undefined ? $(`[data-trinket="${ev.trinketUid}"]`)
       : ev.handTileId !== undefined ? $(`[data-hand-tile="${ev.handTileId}"]`)
       : ev.cell !== undefined ? $(`[data-lcell="${ev.cell}"]`) : $('.ct-x');
     // A trinket's effect is written on its card beside the Loom (the rack is dimmed); everything else pops where it happens.
@@ -1144,9 +1160,9 @@ function playEvent(ev: ScoreEvent, i: number) {
     if (inst) {
       const d = TRINKET_BY_ID[inst.id];
       countTrinket(inst.uid, artImg('trinket', d.id) || g(d.glyph), d.name, ev.tone === 'chips' ? `${ev.text} Chips` : ev.text, ev.tone);
-    } else popup(target, ev.text, ev.tone);
+    } else popup(target, veiled ? `Your hand ${ev.text}` : ev.text, ev.tone);
     // A spirit's first action this Tally gets a name tag and a bell.
-    const sp = spiritAt(ev);
+    const sp = veiled ? null : spiritAt(ev);
     if (sp && !tallyFx.called.has(sp.id) && ev.tone !== 'info') {
       tallyFx.called.add(sp.id);
       callout(target, SPIRIT_BY_ID[sp.spirit!.id].name, `rar-${SPIRIT_BY_ID[sp.spirit!.id].rarity}`);
@@ -1157,10 +1173,11 @@ function playEvent(ev: ScoreEvent, i: number) {
     if (ev.tone === 'xmult') {
       // Hit-stop, for a blow: the source flashes white and the screen holds for a moment, then the hit lands.
       const big = /×([2-9]|1\d)/.test(ev.text), stop = how === 'blow';
-      if (stop) { hitStop(inst ? $('.ct-trinket .art-img') : target?.querySelector('.tile') ?? target); sfx.hitstop(); }
+      if (stop) { hitStop(inst ? $('.ct-trinket .art-img') : (veiled ? null : target?.querySelector('.tile')) ?? target); sfx.hitstop(); }
       setTimeout(() => sfx.xmult(big), stop ? 90 : 0);
     }
     if (ev.trinketUid !== undefined) bump(target, 'jiggle');
+    else if (veiled) document.querySelectorAll('.hand [data-hand-tile]').forEach((t) => bump(t, 'ping')); // (lit out of the dimmed hand together)
     else if (ev.handTileId !== undefined) bump(target, 'ping');
     else if (ev.cell !== undefined) bump(target?.querySelector('.tile') ?? null, 'ping');
     if (ev.tone === 'chips') sfx.chips(i % 15);

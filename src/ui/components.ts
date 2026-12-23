@@ -5,7 +5,7 @@ import { lightLayer } from './tile-light-art';
 import { artImg, artIcon, collectorPic } from './art';
 import { wagerInfoHtml } from './wager';
 import { BOSS_BY_ID } from '../game/bosses';
-import { activeBoss, handFace } from '../game/run';
+import { handFace, suitHidden } from '../game/run';
 import { CHALLENGE_BY_ID } from '../game/challenges';
 // Shared HTML building blocks: tiles, spirit/trinket cards and tooltip content.
 import type { Edition, Enh, RunState, Seal, Tile, TrinketInst } from '../game/types';
@@ -250,7 +250,7 @@ export function tipContent(key: string, run: RunState | null): string | null {
     const inHand = run?.phase === 'play' && run.hand.some((h) => h.id === real.id);
     let t = inHand ? handFace(run, real) : real;
     // Suits hidden: a Spirit is still named, but its edition and seal are no more told here than they are drawn.
-    if (inHand && activeBoss(run)?.hideSuits && t.suit !== 'omen') t = veiled(t);
+    if (inHand && suitHidden(run, t)) t = veiled(t);
     if (t.impostor) return '<div class="info"><b>Impostor</b><p>One of the Masked Guest\'s blanks, unmasked. It scores nothing, and the lines through it cannot score.</p></div>';
     return t.spirit ? spiritTileInfo(t) : plainTileInfo(t);
   }

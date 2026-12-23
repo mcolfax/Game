@@ -4,6 +4,9 @@ import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import type { Page } from 'playwright';
 import { serve, skipEntrance, type Served } from './helpers';
 
+/** What a script on the page wrote down while a Tally played: what moved on each hand tile, and what popped up. */
+interface Watch { tiles: Record<string, string[]>; pops: string[]; hand: string[]; mults: string[] }
+
 let s: Served;
 beforeAll(async () => { s = await serve('dist-e2e-hidden-tiles'); }, 120_000);
 afterAll(async () => { await s?.close(); });
@@ -80,6 +83,138 @@ describe('a tile whose suit is hidden', () => {
     expect(new Set(all.map((d) => JSON.stringify(d))).size).toBe(all.length);
     await page.hover('[data-hand-tile="9100"]');
     expect(await page.locator('.show .spirit-info').innerText()).toMatch(/moonlit/i);
+    await page.context().close();
+  });
+});
+
+/** Put a scoring row on the Loom and `tiles` in the hand (each a five of Moons unless it says otherwise). */
+async function lay(page: Page, tiles: Record<string, string>[], grid: (Record<string, unknown> | null)[]): Promise<void> {
+  await page.evaluate(([tiles, grid]) => {
+    const d = (window as unknown as { __dttm: Dttm }).__dttm, r = d.S.run;
+    const five = { suit: 'moon', rank: 5, enh: 'none', edition: 'base' };
+    r.trinkets = [];
+    // A small debt, so an Iron tile's hit is a blow (the hit-stop's white flash plays too); far from paid, so the round goes on.
+    Object.assign(r, { target: 100, score: -1e6 });
+    d.S.ui.speed = 3;
+    r.hand = tiles.map((t, i) => ({ id: 9200 + i, ...five, ...t }));
+    r.grid = grid.map((t, i) => (t ? { id: 9300 + i, ...five, ...t } : null));
+    d.S.ui.selected = [];
+    d.render();
+  }, [tiles, grid] as [typeof tiles, typeof grid]);
+}
+const TRIAD = [{ suit: 'moon' }, { suit: 'coin' }, { suit: 'knot' }, null, null, null, null, null, null];
+
+/** Play a Tally and write down all that happens to each tile in the hand. */
+async function watchTally(page: Page): Promise<Watch> {
+  await page.evaluate(() => {
+    const w: Watch = { tiles: {}, pops: [], hand: [], mults: [] };
+    (window as unknown as { __watch: Watch }).__watch = w;
+    const note = (el: Element | null, what: string) => {
+      const t = el?.closest<HTMLElement>('[data-hand-tile]');
+      if (t) (w.tiles[t.dataset.handTile!] ??= []).push(what);
+      else if (el?.matches('.hand')) w.hand.push(what);
+    };
+    const animate = Element.prototype.animate;
+    Element.prototype.animate = function (this: Element, ...a) { note(this, `animate ${JSON.stringify(a[0])}`); return animate.apply(this, a); };
+    new MutationObserver((ms) => ms.forEach((m) => {
+      if (m.type === 'attributes') { note(m.target as Element, `class ${/\bping\b/.test((m.target as Element).className) ? 'ping' : '-'}`); return; }
+      m.addedNodes.forEach((n) => {
+        if (!(n instanceof HTMLElement) || !/\b(pop|tfx-ring|tfx-band|callout)\b/.test(n.className)) return;
+        if (n.classList.contains('pop')) w.pops.push(n.textContent ?? '');
+        // A mark drawn round one tile's middle points at that tile (one round the whole hand is as wide as the hand).
+        const b = n.getBoundingClientRect(), one = document.querySelector('[data-hand-tile]')!.getBoundingClientRect();
+        if (n.classList.contains('pop') || b.width > one.width * 2) return;
+        const hit = document.elementsFromPoint(b.left + b.width / 2, b.top + b.height / 2).find((e) => e.closest('[data-hand-tile]'));
+        note(hit ?? null, `mark ${n.className}`);
+      });
+    })).observe(document.body, { subtree: true, childList: true, attributes: true, attributeFilter: ['class'] });
+    const m = document.querySelector('#mult')!;
+    new MutationObserver(() => w.mults.push(m.textContent ?? '')).observe(m, { childList: true, characterData: true, subtree: true });
+  });
+  await page.click('[data-act="tally"]');
+  await page.waitForFunction(() => document.documentElement.classList.contains('tallying'));
+  await page.waitForFunction(() => !document.documentElement.classList.contains('tallying'), null, { timeout: 30_000 });
+  return page.evaluate(() => (window as unknown as { __watch: Watch }).__watch);
+}
+
+describe('an Iron tile held at the Tally', () => {
+  it.each(['fog', 'eclipse'])('multiplies from the hand as a whole while suits are hidden (%s)', async (boss) => {
+    const page = await hand(boss);
+    await lay(page, [{}, {}, { enh: 'iron' }, {}, { enh: 'iron' }], TRIAD);
+    const w = await watchTally(page);
+    const ids = [9200, 9201, 9202, 9203, 9204];
+    for (const id of ids) expect.soft(w.tiles[id] ?? [], `tile ${id}`).toEqual(w.tiles[9200] ?? []);
+    // The multiplier is still seen, once for each Iron tile, and counted.
+    expect(w.pops.filter((t) => t.includes('×1.5 Mult'))).toEqual(['Your hand ×1.5 Mult', 'Your hand ×1.5 Mult']);
+    expect(w.hand.join()).toContain('translateX'); // it shudders as one
+    expect(w.hand.join()).toContain('invert'); // and flashes as one
+    const mults = [...new Set(w.mults)].map(Number).slice(-3);
+    expect(mults[1] / mults[0]).toBeCloseTo(1.5, 1);
+    expect(mults[2] / mults[1]).toBeCloseTo(1.5, 1);
+    await page.context().close();
+  });
+
+  it('is pointed at in any other round', async () => {
+    const page = await hand(null);
+    await lay(page, [{}, {}, { enh: 'iron' }, {}], TRIAD);
+    const w = await watchTally(page);
+    expect(Object.keys(w.tiles)).toEqual(['9202']);
+    expect(w.tiles['9202'].join()).toContain('invert');
+    expect(w.hand).toEqual([]);
+    expect(w.pops).toContain('×1.5 Mult');
+    await page.context().close();
+  });
+});
+
+describe('what else could tell a hidden tile apart', () => {
+  // The Loom needs one more tile for a row of Moons: a Moon there makes a better pattern than a Coin.
+  const ROW = [{ rank: 3 }, { rank: 4 }, null, null, null, null, null, null, null];
+  const TILES: Record<string, string>[] = [{ suit: 'moon' }, { suit: 'coin' }, { suit: 'moon', enh: 'ember' }, { suit: 'moon', edition: 'lacquer' }];
+
+  /** What the score preview says with each tile picked and the pointer over the empty cell. */
+  async function previews(page: Page): Promise<string[]> {
+    await page.evaluate(() => { const d = (window as unknown as { __dttm: Dttm }).__dttm; d.S.ui.preview = true; });
+    await lay(page, TILES, ROW);
+    const out: string[] = [];
+    for (let i = 0; i < TILES.length; i++) {
+      await page.click(`[data-hand-tile="${9200 + i}"]`);
+      await page.hover('[data-lcell="2"]');
+      await page.waitForSelector('.cell-proj');
+      out.push(await page.evaluate(() => ['.cell-proj', '#cmWrap', '#ledgerGain'].map((q) => document.querySelector(q)?.outerHTML ?? '').join('')));
+      await page.mouse.move(2, 2);
+      await page.click(`[data-hand-tile="${9200 + i}"]`);
+      await page.mouse.move(2, 2);
+    }
+    return out;
+  }
+
+  it('the score preview of a placement says ? for each of them', async () => {
+    const page = await hand('fog');
+    const all = await previews(page);
+    expect(new Set(all).size).toBe(1);
+    expect(all[0]).toContain('>?<');
+    await page.context().close();
+  });
+
+  it('the score preview still tells them apart in any other round', async () => {
+    const page = await hand(null);
+    expect(new Set(await previews(page)).size).toBe(TILES.length);
+    await page.context().close();
+  });
+
+  it('a Fortune\'s button does not say what the tile already is', async () => {
+    const page = await hand('fog');
+    await lay(page, TILES, ROW);
+    await page.evaluate(() => { const d = (window as unknown as { __dttm: Dttm }).__dttm; d.S.run.fortunes = ['moon_dye']; d.render(); });
+    await page.click('[data-act="fortune"]');
+    const said: string[] = [];
+    for (let i = 0; i < TILES.length; i++) {
+      await page.click(`[data-hand-tile="${9200 + i}"]`);
+      said.push(await page.evaluate(() => document.querySelector('[data-act="use-fortune"]')!.outerHTML));
+      await page.click(`[data-hand-tile="${9200 + i}"]`);
+    }
+    expect(new Set(said).size).toBe(1);
+    expect(said[0]).toContain('Use unseen');
     await page.context().close();
   });
 });
