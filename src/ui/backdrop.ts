@@ -16,6 +16,10 @@ export const weatherFor = (night: number): Weather => WEATHERS[(Math.max(1, Math
 
 export const backdropsOpen = (p: Pick<Profile, 'wins'>): boolean => p.wins >= 1;
 
+/** The win that has just opened the paintings: the end screen tells the player (views-game.ts). */
+export const firstWin = (r: Pick<RunState, 'phase' | 'endless' | 'reckoning' | 'tutorial' | 'practice'>, p: Pick<Profile, 'wins'>): boolean =>
+  r.phase === 'victory' && p.wins === 1 && !r.endless && !r.reckoning && !r.tutorial && !r.practice;
+
 /** The paintings a player owns, in the order they met the Collectors. None before the first win. */
 export function ownedBackdrops(p: Pick<Profile, 'wins' | 'seen'>): string[] {
   return backdropsOpen(p) ? [...new Set(p.seen.bosses)].filter((id) => Object.hasOwn(COLLECTOR_PAINTINGS, id)) : [];
@@ -39,10 +43,18 @@ export function shuffledBackdrop(owned: string[], seed: string, night: number, h
   return now[k % n];
 }
 
+/** The painting shuffled into Dusk (0) or Midnight (1): not the one tonight's Collector is about to bring, and not the same
+ *  one twice in a night, while there are others to choose from. */
+function tonight(owned: string[], r: Pick<RunState, 'seedText' | 'night' | 'bossId'>, hour: number): string {
+  const dealt = [hour, 2, 1 - hour].map((h) => shuffledBackdrop(owned, r.seedText, r.night, h)).concat(owned);
+  const dusk = hour === 1 ? tonight(owned, r, 0) : '';
+  return dealt.find((id) => id !== r.bossId && id !== dusk) ?? dealt.find((id) => id !== r.bossId) ?? dealt[0] ?? '';
+}
+
 /** The Collector whose painting stands behind this round, or '' for the street. */
 export function backdropFor(r: RunState, p: Pick<Profile, 'wins' | 'seen'>, pick: Backdrop, hour = r.hour): string {
   if (r.reckoning) return hour === r.hour ? activeBoss(r)?.id ?? '' : ''; // the Moon's own rounds always have hers
   if (r.tutorial || !backdropsOpen(p) || pick === 'weather') return '';
   if (hour === 2) return r.bossId;
-  return pick === 'shuffle' ? shuffledBackdrop(ownedBackdrops(p), r.seedText, r.night, hour) : '';
+  return pick === 'shuffle' ? tonight(ownedBackdrops(p), r, hour) : '';
 }

@@ -82,7 +82,7 @@ import { isBackdrop } from './ui/backdrop';
 import { backdropDiag } from './ui/pixel-bg';
 import { runBoot, hideBoot, runStudio } from './ui/boot';
 import { startLoomBackground } from './ui/loom-bg';
-import { makeRenderer, sceneFor, COLLECTOR_SCENES, MARKET_SWIRL } from './ui/loom-scenes';
+import { makeRenderer, sceneFor, COLLECTOR_SCENES } from './ui/loom-scenes';
 import { makeGlBackground, paintingSource } from './ui/loom-gl';
 import { COLLECTOR_PAINTINGS } from './ui/collector-paintings';
 import { startMarketTextFit, fit as fitMarketText, fitBubble } from './ui/fit';
@@ -2195,7 +2195,7 @@ if (!S.profile.onboarded) S.ui.modal = 'welcome';
 if (import.meta.env.DEV || new URLSearchParams(location.search).has('e2e')) {
   (window as unknown as Record<string, unknown>).__dttm = { S, render, hint, hintQueue, scaleBreak, toast, diagReport, musicState, newRun, startHour, rollShop, BOSS_BY_ID, makeSpiritTile, SPIRIT_BY_ID, FORTUNES,
     // tests/e2e/backgrounds.e2e.ts: each backdrop scene drawn by the JS and the GPU renderer, side by side
-    bg: { makeRenderer, makeGlBackground, paintingSource, sceneFor, COLLECTOR_SCENES, COLLECTOR_PAINTINGS, MARKET_SWIRL },
+    bg: { makeRenderer, makeGlBackground, paintingSource, sceneFor, COLLECTOR_SCENES, COLLECTOR_PAINTINGS },
     // tests/e2e/patch.e2e.ts: real screens patched into one another must come out exactly as freshly built
     patchPage,
     // tests/e2e/daily-share.e2e.ts: share codes and the Daily's day

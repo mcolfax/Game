@@ -1,4 +1,4 @@
-// One full-window pixel backdrop canvas (the Loom scene, the market swirl). It draws on the GPU (loom-gl.ts) where WebGL
+// One full-window pixel backdrop canvas (a Collector's scene or painting, see loom-bg.ts). It draws on the GPU (loom-gl.ts) where WebGL
 // works, and otherwise in plain JS on a 2D canvas (loom-scenes.ts), the same picture either way. If the GPU path fails at
 // any point (no WebGL, a driver that refuses a shader, a lost context), the canvas is swapped for a plain one and the JS
 // renderer carries on from the next frame.
@@ -44,13 +44,11 @@ export function gpuName(raw = ''): string {
   return clip(t || raw.trim() || 'unnamed', 40);
 }
 
-/** One line for Settings > Display: the round's backdrop, and the market's where it differs. Kept to one short line. */
+/** One line for Settings > Display: what draws the paintings. */
 export function backdropStatus(): string {
-  const say = (s: BackdropState) => (s.renderer === 'gpu' ? `graphics card (${gpuName(s.gpu)})` : `processor (${clip(s.why || 'no WebGL', 40)})`);
-  const loom = states.get('loom-bg'), market = states.get('market-swirl');
-  if (!loom && !market) return 'Not started yet.';
-  const main = `Drawn on the ${say((loom ?? market)!)}`;
-  return loom && market && market.renderer !== loom.renderer ? `${main}; the market's on the ${say(market)}.` : `${main}.`;
+  const s = states.get('loom-bg');
+  if (!s) return 'Not started yet.';
+  return `Drawn on the ${s.renderer === 'gpu' ? `graphics card (${gpuName(s.gpu)})` : `processor (${clip(s.why || 'no WebGL', 40)})`}.`;
 }
 
 /** The same in full, for diagnostics records: per backdrop, 'gpu: <card>' or 'js: <why> [<card>]'. */
@@ -65,8 +63,7 @@ const MAX_SIDE = 2560;
 /** Browser tests run on a software GPU, which the game otherwise leaves alone (see loom-gl.ts): they set this to use it. */
 const SOFTWARE_GL_OK = (globalThis as { __dttmSoftwareGl?: boolean }).__dttmSoftwareGl === true;
 
-/** `makeJs` builds the JS renderer, when that is the one in use (the market swirl brings its own, see loom-scenes.ts). */
-export function createPixelBg(className: string, makeJs: (scene: Scene, W: number, H: number) => LoomRenderer = makeRenderer): PixelBg {
+export function createPixelBg(className: string): PixelBg {
   const make = () => {
     const c = document.createElement('canvas');
     c.className = className;
@@ -126,7 +123,7 @@ export function createPixelBg(className: string, makeJs: (scene: Scene, W: numbe
         el.width = W; el.height = H;
         img = ctx.createImageData(W, H); buf = new Uint32Array(img.data.buffer);
       }
-      if (!cpu || cpu.scene !== scene || cpu.W !== W || cpu.H !== H) cpu = { scene, W, H, r: makeJs(scene, W, H), dawn: 0 };
+      if (!cpu || cpu.scene !== scene || cpu.W !== W || cpu.H !== H) cpu = { scene, W, H, r: makeRenderer(scene, W, H), dawn: 0 };
       if (cpu.dawn !== d) { cpu.dawn = d; cpu.r.setDawn(d, true); }
       cpu.r.draw(buf!, time);
       ctx.putImageData(img, 0, 0);

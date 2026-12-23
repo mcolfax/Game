@@ -10,7 +10,7 @@ import { sceneFor, type Scene } from './loom-scenes';
 import { createPixelBg } from './pixel-bg';
 import type { LoomRect } from './loom-gl';
 
-const W = 320;   // pixels across (finer than the market swirl so particles stay small); height follows the window's shape
+const W = 320;   // pixels across (fine enough that particles stay small); height follows the window's shape
 const FPS = 12;  // choppy on purpose, like pixel art (and cheap)
 const PAINT_FPS = 20;        // the paintings have slow, fine movement that 12 makes jerky
 const PAINT_WAIT = 2500;     // ms to wait for a painting to be ready before the round gets the plain scene
