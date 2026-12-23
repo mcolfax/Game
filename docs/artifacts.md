@@ -47,7 +47,7 @@ Every claude.ai artifact made for the game: 65 artifacts in 8 areas, 3 to 22 Dec
 
 | Date | Artifact | Kind | Notes |
 |---|---|---|---|
-| 22 Dec | [Main menu options](https://claude.ai/artifact/ELoXiH6qvTdXUYPGmxyuUR) | Page | Four quieter title screens beside v0.24.0's: the v0.23.0 menu put back, that menu tightened, only the large Moon, and two buttons with a line of names, three of them live mock-ups at desktop and phone sizes. Repo copy: `docs/design/main-menu-options/index.html` |
+| 22 Dec | [Main menu options](https://claude.ai/artifact/ELoXiH6qvTdXUYPGmxyuUR) | Page | Four quieter title screens beside v0.24.0's: the v0.23.0 menu put back, that menu tightened, only the large Moon, and two buttons with a line of names, three of them live mock-ups at desktop and phone sizes. **Outcome:** Picked: B, the old menu tightened. Built on branch claude/sold-tip-menu-options (src/title.css, menuView in src/ui/views-menu.ts); the painted night scene stays behind New Run only. Repo copy: `docs/design/main-menu-options/index.html` |
 | 3 Dec | [Debt to the Moon Menus](https://claude.ai/artifact/MNvwedtTf192qVWyBcm1WD) | Page | Four menu screens mocked up in the game's own palette, fonts and art. |
 | 3 Dec | [Win State Final](https://claude.ai/artifact/SEGv84wVA6UAAaxgeT6TTQ) | Page | The chosen design for the run-won screen. |
 | 3 Dec | [Win State Options](https://claude.ai/artifact/4CVXQJNJbLhCpgyAoEdWMt) | Page | Options for the run-won screen. **Outcome:** Narrowed to Win State Final. |

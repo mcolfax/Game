@@ -30,7 +30,7 @@ import { S, type CollectionTab, type RecordsTab } from './store';
 import { clothsTab } from './cloth';
 import { g, tileHtml, spiritInfoHtml, trinketInfoHtml, fortuneInfoHtml, ENH_INFO, esc as escHtml } from './components';
 import { moonArt, moonPath } from './icons';
-import { talk as talkState, talkBubbleHtml, setReckoningPaid, setMenuGate, type TalkKey } from './moon-talk';
+import { talk as talkState, talkLineHtml, setReckoningPaid, setMenuGate, type TalkKey } from './moon-talk';
 import { gateCtxFromProfile } from './dialogue-gates';
 import { artIcon, artUrl, collectorPic } from './art';
 import { LESSONS } from './tutorial';
@@ -58,18 +58,18 @@ function backBar(title: string): string {
   return `<header class="menu-bar"><button class="btn" data-act="menu">← Menu</button><h1>${title}</h1><span></span></header>`;
 }
 
-/** Row of the title menu: the whole row is the button, so it keeps its data-act. `big` draws its name as the one big button. */
-function dawnItem(i: number, act: string, talk: TalkKey, name: string, note: string, opts: { primary?: boolean; big?: boolean; disabled?: boolean } = {}): string {
-  return `<li><button class="dawn-item${opts.primary ? ' primary' : ''}${opts.big ? ' big-item' : ''}${i === talkState.idx ? ' cur' : ''}" data-act="${act}" data-idx="${i}" data-talk="${talk}"${opts.disabled ? ' aria-disabled="true"' : ''}><b>${name}</b><small>${note}</small></button></li>`;
+/** Row of the title menu: the whole row is the button, so it keeps its data-act. `note` is a count or a date, or nothing. */
+function dawnItem(i: number, act: string, talk: TalkKey, name: string, note = '', opts: { extra?: string; disabled?: boolean } = {}): string {
+  return `<li><button class="dawn-item${i === talkState.idx ? ' cur' : ''}" data-act="${act}" data-idx="${i}" data-talk="${talk}"${opts.disabled ? ' aria-disabled="true"' : ''}><b>${name}</b>${opts.extra ?? ''}<small>${note}</small></button></li>`;
 }
 
-/** Eight small moons, one per night: paid nights full, tonight lit gold, the rest waxing toward full. */
+/** Eight small moons on the Continue row, one per night: paid nights full, tonight lit gold, the rest waxing toward full. */
 function nightMoons(night: number): string {
-  return `<ol class="dawn-nights" aria-label="Night ${night} of ${NIGHTS}">${Array.from({ length: NIGHTS }, (_, i) => {
+  return `<span class="dawn-nights" aria-hidden="true">${Array.from({ length: NIGHTS }, (_, i) => {
     const state = i + 1 < night ? 'done' : i + 1 === night ? 'now' : 'todo';
     const path = moonPath(state === 'todo' ? 0 : state === 'now' ? 0.55 : 1);
-    return `<li class="${state}"><svg viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="40" class="dk"/>${path ? `<path d="${path}" class="lit"/>` : ''}</svg></li>`;
-  }).join('')}</ol>`;
+    return `<svg class="${state}" viewBox="0 0 100 100"><circle cx="50" cy="50" r="40" class="dk"/>${path ? `<path d="${path}" class="lit"/>` : ''}</svg>`;
+  }).join('')}</span>`;
 }
 
 /** The Moon's ledger as two bars: interest accrued, and Satchels that have won. */
@@ -93,10 +93,13 @@ export function ledgerNote(): string {
     : 'Every win adds interest, and the first win with each Satchel adds more.';
 }
 
-/** The ledger in a few words, for the Records item on the title screen. */
-function ledgerWords(): string {
-  const l = ledgerStatus(S.profile);
-  return l.paid ? 'Moon paid' : l.due ? 'the Moon waits' : `ledger ${Math.min(l.interest, l.interestNeeded)}/${l.interestNeeded}`;
+/** The Records row: wins (or runs, before the first), unless the Moon's ledger has something to say. */
+function recordsNote(p: Profile): string {
+  const l = ledgerStatus(p);
+  if (l.paid) return 'Moon paid';
+  if (l.due) return 'the Moon waits';
+  const n = (k: number, what: string) => `${k} ${what}${k === 1 ? '' : 's'}`;
+  return p.wins ? n(p.wins, 'win') : p.runs ? n(p.runs, 'run') : '';
 }
 
 export function menuView(): string {
@@ -110,46 +113,25 @@ export function menuView(): string {
   const chOpen = p.furthestNight >= CHALLENGE_UNLOCK_NIGHT;
   let i = 0;
   const items = [
-    saved ? dawnItem(i++, 'continue', 'continue', 'Continue', saved.reckoning ? `The Reckoning · ${RECKONING_NAMES[saved.hour]}` : `Night ${saved.night} · ${HOUR_NAMES[saved.hour]}`, { primary: true }) : '',
-    dawnItem(i++, 'setup', 'new', 'New Run', 'satchel & Debt', { primary: !saved, big: true }),
+    saved ? dawnItem(i++, 'continue', 'continue', 'Continue', saved.reckoning ? `The Reckoning · ${RECKONING_NAMES[saved.hour]}` : `Night ${saved.night} · ${HOUR_NAMES[saved.hour]}`, { extra: saved.reckoning ? '' : nightMoons(saved.night) }) : '',
+    dawnItem(i++, 'setup', 'new', 'New Run'),
     dawnItem(i++, 'daily', 'daily', 'Daily Moon', dailyNote(p)),
     dawnItem(i++, 'weekly', 'weekly', 'Endless Week', weeklyNote(p)),
-    dawnItem(i++, 'challenges', chOpen ? 'challengesOpen' : 'challengesLocked', 'Challenges', chOpen ? `${p.challengesWon.length}/${CHALLENGES.length} won` : `reach Night ${CHALLENGE_UNLOCK_NIGHT} to unlock`, { disabled: !chOpen }),
-    dawnItem(i++, 'training', 'training', 'Training', lessonsLeft > 0 ? `${lessonsLeft} lesson${lessonsLeft > 1 ? 's' : ''} to go` : 'all lessons complete ✓'),
-    dawnItem(i++, 'collection', 'collection', 'Collection', `${unlocked}/${UNLOCKS.length} unlocked`),
-    dawnItem(i++, 'records', 'records', 'Records', `${p.runs} runs · ${p.wins} wins${p.wins > 0 ? ` · ${ledgerWords()}` : ''}`),
-    dawnItem(i++, 'help', 'rules', 'Rules', 'how a night is played'),
+    dawnItem(i++, 'challenges', chOpen ? 'challengesOpen' : 'challengesLocked', 'Challenges', chOpen ? `${p.challengesWon.length}/${CHALLENGES.length}` : `reach Night ${CHALLENGE_UNLOCK_NIGHT}`, { disabled: !chOpen }),
+    dawnItem(i++, 'training', 'training', 'Training', lessonsLeft > 0 ? `${lessonsLeft} to go` : 'done ✓'),
+    dawnItem(i++, 'collection', 'collection', 'Collection', `${unlocked}/${UNLOCKS.length}`),
+    dawnItem(i++, 'records', 'records', 'Records', recordsNote(p)),
+    dawnItem(i++, 'help', 'rules', 'Rules'),
   ].join('');
-  const boss = saved ? BOSSES_BY_ID[saved.bossId] : undefined;
-  const status = saved ? `<aside class="dawn-status" aria-label="Saved run">
-      ${nightMoons(saved.night)}
-      <dl>
-        <div><dt>Tithe</dt><dd>${fmt(saved.target)}</dd></div>
-        <div><dt>Collector</dt><dd>${boss ? boss.name : '—'}</dd></div>
-        <div><dt>Satchel</dt><dd>${SATCHEL_BY_ID[saved.satchelId]?.name ?? ''}</dd></div>
-      </dl>
-    </aside>` : '';
-  return `<div class="dawn-wrap">
-    <canvas class="night-back" aria-hidden="true"></canvas>
-    ${moonArt(p.reckoningWon ? 'title_paid' : 'title', 'night-moon')}
-    <canvas class="night-front" aria-hidden="true"></canvas>
-    <div class="screen title dawn${saved ? ' has-run' : ''}">
-    <div class="dawn-main">
-      <h1 class="dawn-head">${artUrl('logo', 'title') ? `<img class="title-logo" src="${artUrl('logo', 'title')}" alt="Debt to the Moon" draggable="false">` : 'Debt to the <span>Moon</span>'}</h1>
-      <nav class="dawn-nav" aria-label="Main menu" data-night>
-        <ul class="dawn-list">${items}</ul>
-        ${playtestMode() === 'on' ? '<button class="btn fb-menu" data-act="feedback">✎ Send feedback</button>' : ''}
-      </nav>
-    </div>
-    <div class="dawn-side">
-      <div class="night-moon-space" data-night></div>
-      ${talkBubbleHtml(saved?.night ?? 1)}
-      ${status}
-    </div>
+  return `<div class="dawn-wrap"><div class="screen title dawn">
+    <h1 class="dawn-head">${artUrl('logo', 'title') ? `<img class="title-logo" src="${artUrl('logo', 'title')}" alt="Debt to the Moon" draggable="false">` : 'Debt to the <span>Moon</span>'}</h1>
+    <div class="dawn-talk">${moonArt(p.reckoningWon ? 'paid' : 'smug', 'dawn-moon')}${talkLineHtml(saved ? 'continue' : 'new', saved?.night ?? 1)}</div>
+    <nav aria-label="Main menu"><ul class="dawn-list">${items}</ul></nav>
     <div class="dawn-foot">
-      <button class="btn" data-act="settings" data-from="menu">⚙ Settings</button>
-      ${inApp ? '<button class="btn quit-btn" data-act="quit">Quit</button>' : ''}
-      <p class="fine"><span class="ver">${GAME_VERSION}</span> <span class="kbd-only">· keyboard: ↑ ↓ Enter in the menu · 1–9 select · Q W E / A S D / Z X C place · B burn · Space tally${inApp ? ' · Esc leaves fullscreen' : ''}</span></p>
+      <button data-act="settings" data-from="menu">Settings</button>
+      ${playtestMode() === 'on' ? '<button data-act="feedback">Send feedback</button>' : ''}
+      ${inApp ? '<button data-act="quit">Quit</button>' : ''}
+      <span class="ver" title="${GAME_VERSION}">${GAME_VERSION.split(' ')[0]}</span>
     </div>
   </div></div>`;
 }
@@ -494,18 +476,19 @@ export function nextDailyTime(): string {
   return at.toLocaleTimeString(undefined, at.getMinutes() ? { hour: 'numeric', minute: '2-digit' } : { hour: 'numeric' });
 }
 
+/** The Daily Moon's row: today's date, and how far your best try got. */
 function dailyNote(p: Profile): string {
   const key = dailyKey();
   const best = p.daily?.[key];
-  return best ? `${prettyDay(key)} · best ${dailyReach(best)} · ${best.attempts} ${best.attempts === 1 ? 'try' : 'tries'}` : `${prettyDay(key)} · same seed for all · new at ${nextDailyTime()}`;
+  return best ? `${prettyDay(key)} · ${best.won ? 'won ✓' : `Night ${best.night}`}` : prettyDay(key);
 }
 
-/** The Endless Week's line on the title screen: your best Tally this week, or when the week turns over. */
+/** The Endless Week's row: your best Tally this week, or how long is left to make one. */
 function weeklyNote(p: Profile): string {
   const best = p.weekly?.[weekKey()];
-  if (best) return `best Tally ${fmt(best.bestTally)} · ${best.attempts} ${best.attempts === 1 ? 'try' : 'tries'}`;
+  if (best) return `best ${fmt(best.bestTally)}`;
   const days = Math.max(1, Math.ceil((nextWeekAt() - Date.now()) / 864e5));
-  return `biggest Tally wins · ${days} ${days === 1 ? 'day' : 'days'} left`;
+  return `${days} ${days === 1 ? 'day' : 'days'} left`;
 }
 
 /** "Dec 7 – 13": a week, by its Monday. */

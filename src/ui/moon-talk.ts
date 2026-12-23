@@ -1,15 +1,14 @@
 // The Moon's chatter on the title screen.
 //
-// Pointing at (or tabbing / padding onto) a main-menu item makes the Moon say a short line about it in a
-// speech bubble that fades away by itself. Each item has a pool of lines played from a shuffled bag: every line
-// is used once before any repeats, and a new bag never starts with the line that ended the last one. The bags
-// are saved, so relaunching the game does not bring the same lines back. As with Wilbur and Glim, she has one line
-// per item each time the menu opens: pointing at an item again repeats it, so sweeping the menu over and over does
-// not run through her lines.
+// She says a line when the menu opens, and pointing at (or tabbing / padding onto) an item makes her say one about it.
+// The last line stays up. Each item has a pool of lines played from a shuffled bag: every line is used once before any
+// repeats, and a new bag never starts with the line that ended the last one. The bags are saved, so relaunching the game
+// does not bring the same lines back. As with Wilbur and Glim, she has one line per item each time the menu opens:
+// pointing at an item again repeats it, so sweeping the menu over and over does not run through her lines.
 //
-// The bubble is a fixed-size box: a long line shrinks its own text to fit rather than growing the box, so
-// nothing around it ever moves. The app rebuilds the screen on every state change, so the bubble's current
-// state lives here (not in the DOM) and menuView() renders from it.
+// Her line has a fixed-size place beside her: a long one shrinks its own text to fit rather than growing it, so nothing
+// around it ever moves. The app rebuilds the screen on every state change, so the current line lives here (not in the
+// DOM) and menuView() renders from it.
 
 import { MOON_LINES_MORE } from './moon-lines-more';
 import { sfx } from './audio';
@@ -440,40 +439,42 @@ export function pickLine(key: TalkKey, ctx: { night?: number; boss?: string; sho
 // ---------- the bubble on screen ----------
 
 const DWELL_MS = 220;   // a pointer sweeping down the list should not use up lines
-const SHOW_MS = 3800;
 const HOLD_MS = 380;    // touch: press and hold a row to hear the Moon; a plain tap opens it
 const HOLD_SLOP = 10;   // px a finger may drift during a hold
 
-/** What the bubble is doing right now. menuView() renders from this, because the whole screen is rebuilt on every change. */
+/** What she is saying right now. menuView() renders from this, because the whole screen is rebuilt on every change. */
 export const talk = {
   key: '' as TalkKey | '',
   text: '',
-  /** Font size the text was shrunk to (0: the stylesheet's size). */
-  fs: 0,
-  visible: false,
   /** Index of the menu row she is talking about (or last did). */
   idx: 0,
 };
 
 let dwellT = 0;
-let hideT = 0;
 /** What she has said about each item since the menu opened. */
 const said = new Map<TalkKey, string>();
 
-/** Back to a quiet screen (leaving the menu, or the menu being opened afresh). */
+/** Forget what was said (the menu is being opened afresh, so she opens with something new). */
 export function resetMenuTalk(): void {
   clearTimeout(dwellT);
-  clearTimeout(hideT);
   said.clear();
-  talk.key = ''; talk.text = ''; talk.fs = 0; talk.visible = false; talk.idx = 0;
+  talk.key = ''; talk.text = ''; talk.idx = 0;
 }
 
 const esc = (s: string) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
 
-/** The bubble's markup. `night` feeds the {n} in Continue's lines. */
-export function talkBubbleHtml(night: number): string {
-  const style = talk.visible && talk.fs ? ` style="font-size:${talk.fs}px"` : '';
-  return `<div class="dawn-bubble${talk.visible ? ' show' : ''}" data-night="${night}" aria-live="polite" aria-atomic="true"><div class="who">The Moon</div><p${style}>${talk.visible ? esc(talk.text) : ''}</p></div>`;
+/** Take up `key`: its line for this opening of the menu, or a fresh one. */
+function speak(key: TalkKey, night: number): void {
+  talk.key = key;
+  talk.text = said.get(key) ?? pickLine(menuKey(key, menuGate, !welcomed), { night, gate: menuGate });
+  said.set(key, talk.text);
+  welcomed = true;
+}
+
+/** Her line's markup. `opening` is the row she opens the menu on; `night` feeds the {n} in Continue's lines. */
+export function talkLineHtml(opening: TalkKey, night: number): string {
+  if (!talk.text) speak(opening, night);
+  return `<p class="dawn-say" data-night="${night}" aria-live="polite" aria-atomic="true">${esc(talk.text)}</p>`;
 }
 
 /** The box never changes size: a line too long for it shrinks until it fits. */
@@ -485,31 +486,18 @@ export function fitText(p: HTMLElement, min = 13): number {
   return shrunk ? s : 0;
 }
 
-function liveBubble(): { box: HTMLElement; p: HTMLElement } | null {
-  const box = document.querySelector<HTMLElement>('.dawn-bubble');
-  const p = box?.querySelector<HTMLElement>('p');
-  return box && p ? { box, p } : null;
-}
-
-function hide(): void {
-  talk.visible = false;
-  liveBubble()?.box.classList.remove('show');
+/** After a render: shrink her line if it is too long for its place. */
+export function fitMoonTalk(): void {
+  const p = document.querySelector<HTMLElement>('.dawn-say');
+  if (p) fitText(p);
 }
 
 function say(key: TalkKey): void {
-  const b = liveBubble();
-  if (!b) return;
-  talk.key = key;
-  const spoken = menuKey(key, menuGate, !welcomed);
-  talk.text = said.get(key) ?? pickLine(spoken, { night: Number(b.box.dataset.night) || 1, gate: menuGate });
-  said.set(key, talk.text);
-  welcomed = true;
-  b.p.textContent = talk.text;
-  talk.fs = fitText(b.p, 13);
-  talk.visible = true;
-  b.box.classList.add('show');
-  clearTimeout(hideT);
-  hideT = window.setTimeout(hide, SHOW_MS);
+  const p = document.querySelector<HTMLElement>('.dawn-say');
+  if (!p) return;
+  speak(key, Number(p.dataset.night) || 1);
+  p.textContent = talk.text;
+  fitText(p);
 }
 
 function activate(item: HTMLElement, now = false): void {
@@ -523,7 +511,7 @@ function activate(item: HTMLElement, now = false): void {
   }
   const key = item.dataset.talk as TalkKey | undefined;
   if (!key) return;
-  if (!now && talk.visible && talk.key === key) return; // already speaking about this one
+  if (!now && talk.key === key) return; // already speaking about this one
   clearTimeout(dwellT);
   if (now) say(key); else dwellT = window.setTimeout(() => say(key), DWELL_MS);
 }

@@ -1,4 +1,4 @@
-import { initMoonTalk, moveMenuFocus, resetMenuTalk } from './ui/moon-talk';
+import { fitMoonTalk, initMoonTalk, moveMenuFocus, resetMenuTalk } from './ui/moon-talk';
 import { pickMerchantLine, greetKey, buyKey, chatKey, hasPool, type PoolId } from './ui/merchant-talk';
 import { motion, pace, tallySpeed, TALLY_BASE } from './ui/motion';
 import { dueBeat } from './ui/merchant-story';
@@ -586,6 +586,7 @@ function render() {
   liftPopovers();
   fitText();
   fitPopovers();
+  fitMoonTalk();
   paintNight();
   placeRevealFx();
   placeWagerFx();
@@ -1616,7 +1617,7 @@ function copySeed(code: string | null | undefined) {
 
 function go(screen: Screen) {
   crumb(`go ${screen}`);
-  resetMenuTalk(); // the Moon starts quiet each time the menu opens
+  resetMenuTalk(); // the Moon opens with a new line each time the menu opens
   if (screen === 'records' && S.screen !== 'records') queueMicrotask(() => { refreshInbox(); if (S.ui.boardKind === 'weekly') refreshWeekBoard(); else refreshBoard(); });
   S.screen = screen;
   window.scrollTo(0, 0);

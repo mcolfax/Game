@@ -712,7 +712,8 @@
       "area": "screens",
       "kind": "page",
       "about": "Four quieter title screens beside v0.24.0's: the v0.23.0 menu put back, that menu tightened, only the large Moon, and two buttons with a line of names, three of them live mock-ups at desktop and phone sizes.",
-      "repo": "docs/design/main-menu-options/index.html"
+      "repo": "docs/design/main-menu-options/index.html",
+      "outcome": "Picked: B, the old menu tightened. Built on branch claude/sold-tip-menu-options (src/title.css, menuView in src/ui/views-menu.ts); the painted night scene stays behind New Run only."
     }
   ]
 }

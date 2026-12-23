@@ -24,22 +24,21 @@ async function menu(): Promise<Page> {
 const item = (page: Page, talk: string) => page.locator(`.dawn-list .dawn-item[data-talk="${talk}"]`).first();
 async function point(page: Page, talk: string): Promise<string> {
   await item(page, talk).hover();
-  await page.waitForFunction((k) => document.querySelector('.dawn-bubble.show') && document.querySelector('.dawn-item.cur')?.getAttribute('data-talk') === k, talk);
+  await page.waitForFunction((k) => document.querySelector('.dawn-item.cur')?.getAttribute('data-talk') === k, talk);
   await page.waitForTimeout(400); // past the dwell
-  return page.locator('.dawn-bubble p').innerText();
+  return page.locator('.dawn-say').innerText();
 }
 
 describe("The Moon's menu chatter", () => {
   it('says one line per item while the menu is open, and a new one when it opens again', async () => {
     const page = await menu();
+    expect((await page.locator('.dawn-say').innerText()).length).toBeGreaterThan(0); // she opens with a line
     const [a, b] = await page.$$eval('.dawn-list .dawn-item[data-talk]', (els) => els.slice(0, 2).map((e) => e.getAttribute('data-talk')!));
     const first = await point(page, a);
     expect(first.length).toBeGreaterThan(0);
     const other = await point(page, b);
     expect(other).not.toBe(first);
     expect(await point(page, a)).toBe(first); // back to the first item: the same line
-    await page.mouse.move(5, 5);
-    await page.waitForSelector('.dawn-bubble:not(.show)', { timeout: 8000 }); // the bubble fades by itself
     expect(await point(page, a)).toBe(first); // still the same line
     // Leave the menu and come back: she has something new to say.
     await page.click('.dawn-list .dawn-item[data-act="records"]');
@@ -48,18 +47,28 @@ describe("The Moon's menu chatter", () => {
     expect(await point(page, a)).not.toBe(first);
   }, 120_000);
 
-  it('draws the Moon at a whole multiple of her art, and never changes her face as the player points at rows', async () => {
+  it('nothing moves while she talks, a saved run shows its night, and her face never changes', async () => {
     const page = await menu();
-    const moon = () => page.$eval('.night-moon', (e) => { const r = e.getBoundingClientRect(); return { src: (e as HTMLImageElement).src, w: r.width * devicePixelRatio, art: (e as HTMLImageElement).naturalWidth }; });
-    for (const [width, height] of [[1440, 900], [1280, 800], [1280, 600], [1024, 768]]) {
+    await page.evaluate(() => {
+      const d = (window as any).__dttm;
+      const r = d.newRun({ satchelId: 'plain', debt: 1 });
+      r.night = 2; localStorage.setItem('dttm.run', JSON.stringify(r)); d.render();
+    });
+    expect(await page.locator('.dawn-item[data-act="continue"]').innerText()).toContain('Night 2');
+    expect(await page.locator('.dawn-nights .done').count()).toBe(1);
+    const look = () => page.evaluate(() => [...document.querySelectorAll('.dawn-head, .dawn-moon, .dawn-item, .dawn-foot')].map((e) => {
+      const r = e.getBoundingClientRect(); return `${r.x},${r.y},${r.width},${r.height},${(e as HTMLImageElement).src ?? ''}`;
+    }));
+    for (const [width, height] of [[1440, 900], [1280, 600], [844, 390]]) {
       await page.setViewportSize({ width, height });
       await page.waitForTimeout(300);
-      const m = await moon();
-      expect(Math.abs(m.w / m.art - Math.round(m.w / m.art)), `${width}x${height}: ${m.w}px`).toBeLessThan(0.01);
+      const before = await look();
+      for (const row of ['daily', 'weekly', 'rules']) {
+        await point(page, row);
+        expect(await look(), `${row} at ${width}x${height}`).toEqual(before);
+        expect(await page.$eval('.dawn-say', (e) => e.scrollHeight - e.clientHeight), `${row}'s line fits`).toBeLessThan(2);
+      }
     }
-    const before = await moon();
-    for (const row of ['daily', 'training', 'rules']) await point(page, row);
-    expect((await moon()).src).toBe(before.src);
   }, 120_000);
 });
 
