@@ -73,6 +73,7 @@ import { menuView, setupView, trainingView, collectionView, recordsView, challen
 import { coachHtml, tutAdvance, tutEvent, tutNext, tutHighlight, startLesson } from './ui/tutorial';
 import { tipContent, esc, g } from './ui/components';
 import { heldPress, keepRackFocus, leaveRack, rackKey } from './ui/rack-keys';
+import { closeRacks, rackClick, racksOpen, racksWait, syncRacks } from './ui/rack-view';
 import { initInputSensing } from './ui/input';
 import { playTally } from './ui/tally';
 import { burnTime, captureBurn, playBurn } from './ui/burn-fx';
@@ -596,6 +597,7 @@ function render() {
   liftPopovers();
   restoreRackFocus();
   fitText();
+  syncRacks(racksUsable());
   fitPopovers();
   fitMoonTalk();
   paintNight();
@@ -613,6 +615,11 @@ function render() {
   placeToasts();
   collectorEntrance(r, render);
   fitToasts();
+}
+
+/** The racks can be opened large (ui/rack-view.ts): the board or the market is on show, and nothing is playing over it. */
+function racksUsable(): boolean {
+  return S.screen === 'game' && !S.ui.modal && !S.ui.animating && (S.run?.phase === 'play' || S.run?.phase === 'shop') && !document.querySelector('#app .overlay');
 }
 
 /** Update an open window in place: the dimmed, blurred backdrop and the sheet stay the same elements, and only what is
@@ -805,6 +812,7 @@ let inspected = '';
 document.addEventListener('click', (e) => {
   if (S.ui.inspect !== 'tap') return;
   const el = (e.target as HTMLElement).closest<HTMLElement>('[data-tip^="tile:"]');
+  if (el && racksWait(el)) return; // a packed Spirit shelf opens first
   if (!el) { inspected = ''; hideTip(); return; }
   const key = el.dataset.tip!;
   if (inspected === key) { inspected = ''; hideTip(); return; }
@@ -861,7 +869,7 @@ document.addEventListener('pointerdown', (e) => {
   held = false;
   clearTimeout(holdTimer);
   endHold();
-  if (!el || el.closest('.ware-slot')) { hideTip(); return; }
+  if (!el || el.closest('.ware-slot') || racksWait(el)) { hideTip(); return; } // (a hold on packed racks opens them, as a tap does)
   holdAt = { x: e.clientX, y: e.clientY };
   // A deliberate hold, not a slow tap: a finger on a handheld rests on a tile for a moment before it lifts.
   holdTimer = window.setTimeout(() => { held = true; holdTip = el.dataset.tip!; showTip(el); navigator.vibrate?.(10); }, 650);
@@ -2008,6 +2016,10 @@ function act(name: string, el: HTMLElement, e: Event) {
 
 document.addEventListener('click', (e) => {
   let target = e.target as HTMLElement;
+  if (rackClick(e, racksUsable(), S.ui.openTrinket >= 0 || S.ui.openSpirit >= 0)) { hideTip(); return; }
+  // In a round a Spirit has no details box: a tap in the opened racks shows its description until the next press.
+  const spirit = racksOpen() && e.detail ? target.closest('.sp-slot:not([data-act])')?.querySelector<HTMLElement>('[data-tip]') : null;
+  if (spirit) { describeByKey(spirit); return; }
   // The market's tilted (3D) Spirit table: a press can register on the table itself while the pointer is on a
   // Spirit (the slot lifts on hover), so the click falls through to the table. Ask what is really under the pointer.
   const el = target.closest<HTMLElement>('[data-act]');
@@ -2143,6 +2155,7 @@ window.addEventListener('keydown', (e) => {
   const hoverTipOnly = !inspected && !holdTip && S.ui.ware === null && S.ui.openTrinket < 0 && S.ui.openSpirit < 0 && S.ui.fortune < 0;
   if (e.key === 'Escape' && hoverTipOnly && S.ui.selected.length > 0 && S.screen === 'game' && S.run?.phase === 'play') { tipQuiet = true; hideTip(); }
   else if (e.key === 'Escape' && closeDescriptions()) return;
+  if (e.key === 'Escape' && racksOpen()) { closeRacks(); return; }
   // With tiles picked up in the hand, Esc (a controller's B) puts them back before it does anything else.
   if (e.key === 'Escape' && !S.ui.modal && S.screen === 'game' && S.run?.phase === 'play' && S.ui.selected.length > 0) {
     S.ui.selected = [];
@@ -2186,7 +2199,7 @@ window.addEventListener('keydown', (e) => {
   if (r.phase === 'reward' && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); $<HTMLElement>('[data-act="collect"]')?.click(); return; }
   if (r.phase !== 'play' || wagerBoxShowing(r)) return;
   const k = e.key.toUpperCase();
-  if (/^[1-9QWEASDZXCBT]$/.test(k)) { leaveRack(); endKeyTip(); }
+  if (/^[1-9QWEASDZXCBT]$/.test(k)) { leaveRack(); endKeyTip(); closeRacks(); }
   if (/^[1-9]$/.test(k)) { const t = r.hand[Number(k) - 1]; if (t) selectTile(t.id); return; }
   const cell = 'QWEASDZXC'.indexOf(k);
   if (cell >= 0 && k.length === 1) { placeAt(cell); return; }

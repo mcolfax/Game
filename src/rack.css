@@ -138,3 +138,51 @@ html.stage-small .market-right .fortune-tray:not(:has(.fortune:not(.empty))) .fo
   .panel.left .ft-slots:has(.fortune:nth-child(3)) { gap: 3px; }
   .panel.left .fortune:not(.empty) { flex: 1 1 0; width: 0; min-width: 0; max-width: none; }
 }
+
+/* ---------- a small phone held sideways, with more slots than the bar can hold (ui/rack-view.ts) ----------
+   Packed: the trinkets overlap like a hand of cards, each at its full size with its left edge and deal mark showing, and the
+   racks' counters carry an arrow. Open: the same slots drop down over the board, each at least --tap (42 screen px) wide. */
+@media (orientation: landscape) and (max-height: 480px) {
+  html.racks-packed .topbar { cursor: pointer; }
+  html.racks-packed .topbar .rack-count { padding: 4px 6px; background: #0c0920; color: var(--gold2); box-shadow: 0 0 0 2px var(--brass); }
+  html.racks-packed .topbar .rack-count::after { content: ' ▾'; }
+  html.racks-packed:not(.racks-open) .topbar { gap: 14px; }
+  html.racks-packed:not(.racks-open) .rack { flex: 1 1 calc(var(--n) * 33px + 66px); max-width: calc(var(--n) * (var(--tk) + 6px) + 76px); }
+  html.racks-packed:not(.racks-open) .rail { container-type: inline-size; flex: 1 1 0; gap: 0; }
+  html.racks-packed:not(.racks-open) .rail > .trinket { flex: none; }
+  html.racks-packed:not(.racks-open) .rail > .trinket + .trinket { margin-left: min(6px, (100cqw - var(--tk)) / (var(--n) - 1) - var(--tk)); }
+  html.racks-packed:not(.racks-open) .rail > .trinket:is(.jiggle, .pad-focus) { z-index: 5; }
+  html.racks-packed:not(.racks-open) .sp-rack { flex: 1 1 calc(var(--n) * (34px + var(--sh-gap)) + 66px); max-width: calc(var(--n) * (var(--sw) + var(--sh-gap)) + 76px); min-width: calc(var(--n) * (34px + var(--sh-gap)) + 66px); }
+  /* Overlapping trinkets cannot fade (each would show through the next), so during a Tally the waiting ones darken instead. */
+  html.racks-packed.tallying .screen.play .rail > .trinket:not(.jiggle, .empty) { opacity: 1; filter: brightness(0.3); }
+  html.racks-packed.tallying .screen.play .rail > .trinket.disabled:not(.jiggle) { filter: grayscale(1) brightness(0.2); }
+
+  /* The bar keeps its height, so nothing under it moves. Its ::before is the shade over the board: a tap on it closes. */
+  html.racks-open .topbar { height: 58px; flex-wrap: wrap; align-content: flex-start; gap: 0; }
+  html.racks-open .topbar::before { content: ''; position: fixed; inset: 0; background: #06040ecc; }
+  html.racks-open .topbar .settings { position: relative; height: 58px; align-items: center; }
+  html.racks-open :is(.rack, .sp-rack) {
+    position: relative; order: 1; flex: 0 0 100%; min-width: 0; box-sizing: border-box; align-items: flex-start; gap: 12px;
+    padding: 10px 12px; overflow: hidden auto; background: #1a1030; box-shadow: inset 0 0 0 3px var(--wood-hi);
+  }
+  html.racks-open .topbar .rack { --tk: var(--tap); --plank: 11px; --drop: 13px; --row: calc(var(--tk) + var(--drop) + 24px); max-height: 330px; }
+  html.racks-open .topbar .sp-rack { --sw: var(--tap); --row: calc(var(--sw) * 1.3 + 16px); order: 2; margin-top: 6px; max-height: 236px; }
+  html.racks-open .rail { flex: 1 1 0; flex-wrap: wrap; gap: 24px 16px; row-gap: calc(var(--row) - var(--tk)); height: auto; padding: calc(var(--drop) + 4px) 8px 16px; }
+  html.racks-open .rail > .trinket { flex: none; width: var(--tk); height: var(--tk); }
+  html.racks-open .rail::before {
+    top: 0; bottom: 0; height: auto; box-shadow: none;
+    background: repeating-linear-gradient(var(--wood-ol) 0 2px, var(--wood-hi) 2px 5px, var(--wood) 5px 10px, var(--wood-lo) 10px 13px, var(--wood-ol) 13px 15px, #0000 15px var(--row));
+  }
+  html.racks-open .shelf { flex: 1 1 0; flex-wrap: wrap; align-items: flex-start; gap: 16px 14px; height: auto; padding: 0 8px 12px; }
+  html.racks-open .shelf > .sp-slot { flex: none; width: var(--sw); height: calc(var(--sw) * 1.3); }
+  html.racks-open .shelf > .sp-slot .tile { --ts: calc(var(--sw) * 0.86); }
+  html.racks-open .shelf > .sp-slot .slot-lv { font-size: var(--t13); }
+  html.racks-open .shelf::before {
+    top: 0; bottom: 0; height: auto; box-shadow: none;
+    background: repeating-linear-gradient(#0000 0 calc(var(--row) - 16px), var(--wood-ol) 0 calc(var(--row) - 14px), var(--wood-hi) 0 calc(var(--row) - 11px), var(--wood) 0 calc(var(--row) - 6px), var(--wood-ol) 0 calc(var(--row) - 4px), #0000 0 var(--row));
+  }
+  html.racks-open .topbar .rack-count { margin-top: 24px; }
+  html.racks-open .topbar .rack-count::after { content: ' ▴'; }
+  html.racks-open .tr-pop .tip-actions { flex-wrap: wrap; }
+  html.racks-open :is(.tr-pop, .sp-pop) .tip-actions button { min-height: var(--tap); min-width: var(--tap); }
+}
