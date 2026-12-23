@@ -172,6 +172,40 @@ describe('the run’s print', () => {
     await page.context().close();
   }, 60_000);
 
+  it.each(['normal', 'plain'])('the PAID IN FULL stamp covers no words, and the fullest win screen is not cut off (%s font)', async (font) => {
+    const page = await marketPage(s, { width: 1440, height: 900 });
+    const bad: string[] = [];
+    // The longest Collector rule, a first win (its Painted backdrops card), nine unlocks and the Moon's offer; the Endless Week's line; the Reckoning.
+    const full = { reckoning: false, weekly: undefined, moonSays: undefined, bossId: 'masked_guest' };
+    const kinds: [string, Record<string, unknown>][] = [['offer', full], ['weekly', { ...full, weekly: '2026-12-21' }], ['reckoning', { ...full, reckoning: true, bossId: 'reck_penalty', moonSays: 'Fine.' }]];
+    for (const [w, h] of [[1440, 900], [1920, 1080], [1280, 800], [1366, 768], [1280, 600], [844, 390], [667, 375], [390, 844], [360, 640], [768, 1024]]) {
+      await page.setViewportSize({ width: w, height: h });
+      for (const [name, over] of kinds) {
+        await page.evaluate(() => { Object.assign((window as any).__dttm.S.profile, { wins: 1, reckoningWon: 0, interest: 99, stamps: ['a', 'b', 'c', 'd', 'e', 'f'] }); });
+        await win(page, over, { ui: { fx: 'off', font }, full: true });
+        await page.waitForTimeout(100);
+        await page.evaluate(() => Promise.all(document.getAnimations().filter((a) => a.effect!.getComputedTiming().iterations !== Infinity).map((a) => a.finished.catch(() => 0))));
+        await shot(page, `stamp-${font}-${name}-${w}`);
+        const found = await page.evaluate(() => {
+          const out: string[] = [], paper = document.querySelector('.stmt')!, st = paper.querySelector('.stamp')!.getBoundingClientRect(), p = paper.getBoundingClientRect();
+          const words = document.createTreeWalker(document.querySelector('.screen.end')!, NodeFilter.SHOW_TEXT);
+          while (words.nextNode()) {
+            const n = words.currentNode; if (!n.textContent!.trim() || n.parentElement!.closest('.stmt .stamp')) continue;
+            const g = document.createRange(); g.selectNodeContents(n);
+            if ([...g.getClientRects()].some((b) => Math.min(b.right, st.right) - Math.max(b.left, st.left) > 0.5 && Math.min(b.bottom, st.bottom) - Math.max(b.top, st.top) > 0.5)) out.push(`stamp on "${n.textContent!.trim()}"`);
+          }
+          if (st.left < p.left || st.right > p.right || st.top < p.top || st.bottom > p.bottom) out.push('stamp off the paper');
+          const sheet = document.querySelector('.screen.end > .sheet')!;
+          if (document.documentElement.classList.contains('staged') && sheet.scrollHeight > sheet.clientHeight + 1) out.push(`sheet cut by ${sheet.scrollHeight - sheet.clientHeight}`);
+          return out;
+        });
+        bad.push(...found.map((f) => `${name} ${w}x${h}: ${f}`));
+      }
+    }
+    expect(bad).toEqual([]);
+    await page.context().close();
+  }, 120_000);
+
   it('works from a controller, which stays on the card', async () => {
     const page = await marketPage(s, { init: `window.__pad = { connected: true, axes: [0, 0, 0, 0], buttons: Array.from({ length: 17 }, () => ({ pressed: false })) }; navigator.getGamepads = () => [window.__pad];` });
     await win(page, {}, still);
