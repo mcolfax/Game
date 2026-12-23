@@ -40,6 +40,11 @@ describe("The Moon's menu chatter", () => {
     expect(other).not.toBe(first);
     expect(await point(page, a)).toBe(first); // back to the first item: the same line
     expect(await point(page, a)).toBe(first); // still the same line
+    // A row only brushed past on the way back to this one is not spoken about.
+    await item(page, b).hover();
+    await item(page, a).hover();
+    await page.waitForTimeout(400);
+    expect(await page.locator('.dawn-say').innerText()).toBe(first);
     // Leave the menu and come back: she has something new to say.
     await page.click('.dawn-list .dawn-item[data-act="records"]');
     await page.click('[data-act="menu"]');
@@ -51,7 +56,7 @@ describe("The Moon's menu chatter", () => {
     const page = await menu();
     await page.evaluate(() => {
       const d = (window as any).__dttm;
-      const r = d.newRun({ satchelId: 'plain', debt: 1 });
+      const r = d.newRun({ seedText: 'MOONTALK', satchelId: 'plain', debt: 1 });
       r.night = 2; localStorage.setItem('dttm.run', JSON.stringify(r)); d.render();
     });
     expect(await page.locator('.dawn-item[data-act="continue"]').innerText()).toContain('Night 2');
@@ -98,6 +103,7 @@ describe("New Run's cabinet", () => {
 
   it('holds still when Motion is off', async () => {
     const page = await menu();
+    await page.click('[data-act="setup"]');
     const frame = () => page.$eval('canvas.night-back', (c) => (c as HTMLCanvasElement).toDataURL());
     const moves = async () => { const a = await frame(); await page.waitForTimeout(1500); return (await frame()) !== a; };
     expect(await moves()).toBe(true);

@@ -511,8 +511,8 @@ function activate(item: HTMLElement, now = false): void {
   }
   const key = item.dataset.talk as TalkKey | undefined;
   if (!key) return;
+  clearTimeout(dwellT); // first, so a row only brushed past on the way back to this one never gets its say
   if (!now && talk.key === key) return; // already speaking about this one
-  clearTimeout(dwellT);
   if (now) say(key); else dwellT = window.setTimeout(() => say(key), DWELL_MS);
 }
 
