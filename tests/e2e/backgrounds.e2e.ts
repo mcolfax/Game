@@ -217,6 +217,7 @@ describe('pixel backdrops', () => {
     expect(await page.$eval('canvas.loom-bg', (c) => getComputedStyle(c).display)).toBe('none');
     expect(await backdropColours(page)).toBeGreaterThan(60);
     const market = await marketPage(srv);
+    await market.waitForFunction(() => getComputedStyle(document.querySelector('.street')!).display === 'block'); // (it wakes on its own timer, a moment after the market opens)
     expect(await market.$eval('.street', (c) => getComputedStyle(c).display)).toBe('block');
     expect(await backdropColours(market)).toBeGreaterThan(60);
   });

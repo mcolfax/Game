@@ -127,7 +127,7 @@ html.stage-small .screen.shop .mkt .stall { --tags: 46px; --note: 110px; --strip
   & .ware-row { display: flex; flex-direction: column; flex-wrap: nowrap; justify-content: center; align-items: stretch; gap: 10px; }
   & .ware-slot { flex: 0 1 auto; width: 100%; max-width: none; position: relative; }
   & .price-tag { position: absolute; right: 10px; top: 50%; translate: 0 -50%; border-radius: 0; }
-  & .ware.pack-card.pack-card { line-height: 1.15; display: grid; grid-template-columns: 46px minmax(0, 1fr); grid-template-rows: auto auto; align-content: center; column-gap: 10px; width: 100%; height: auto; min-height: 58px; padding: 6px 64px 6px 6px; text-align: left; transform: none; }
+  & .ware.pack-card.pack-card { line-height: 1.15; display: grid; grid-template-columns: 46px minmax(0, 1fr); grid-template-rows: auto auto; align-content: center; column-gap: 10px; width: 100%; height: auto; min-height: 58px; padding: 6px 90px 6px 6px; text-align: left; transform: none; }
   & .ware.pack-card .ware-art { position: static; grid-row: 1 / 3; width: 46px; height: 50px; --art-h: 50px; }
   & .ware.pack-card .ware-art .art-img { position: static; width: 100%; height: 100%; }
   & .ware.pack-card .ware-art .ware-glyph { width: 40px; height: 40px; font-size: 1.3rem; }
@@ -136,6 +136,14 @@ html.stage-small .screen.shop .mkt .stall { --tags: 46px; --note: 110px; --strip
   & .ware.pack-card .ware-kind { font-size: var(--t13); align-self: start; text-transform: none; color: var(--muted); }
 }
 html.stage-small .screen.shop .mkt .mkt-lower .mkt-packs.rows { & .ware-row { gap: 7px; } & .ware.pack-card.pack-card { min-height: 46px; padding-block: 3px; } & .ware.pack-card .ware-art { height: 40px; } }
+
+/* Small stages: a row is too narrow for a name beside its price, so the name has the top line to itself and the price, a
+   size down, sits on the line below with the picks. */
+html.stage-small .screen.shop .mkt .mkt-lower .mkt-packs.rows {
+  & .ware.pack-card.pack-card { padding-right: 8px; column-gap: 8px; }
+  & .ware.pack-card .ware-kind { padding-right: 46px; }
+  & .price-tag { top: auto; bottom: 4px; right: 6px; translate: none; min-width: 0; padding: 0 6px; font-size: var(--t15); line-height: 1.05; }
+}
 
 /* Tall packs (Star, Tile) shrink to the row's height instead of hanging over its frame. */
 .screen.shop .mkt .mkt-lower .mkt-packs.rows .ware.pack-card .ware-art img { width: 100%; height: 100%; max-height: 100%; min-height: 0; object-fit: contain; }
