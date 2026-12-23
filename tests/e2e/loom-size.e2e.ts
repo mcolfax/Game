@@ -83,3 +83,34 @@ it('takes a dragged tile, traces its lines and counts under itself at 1440x900',
   expect(m.foot).toBeLessThanOrEqual(m.hand); // the plates leave the hand's tiles in view
   await page.context().close();
 });
+
+// Upright phones: the marker row is one line high, and a stacked arrow and name once ran down behind the tiles.
+it.each([[390, 844], [360, 640]])('keeps every pattern name clear of the tiles at %ix%i', async (width, height) => {
+  const page = await marketPage(srv, { width, height });
+  // The longest name, Thread, on every line; then with the middle tile of another suit; then all Threads again under the
+  // Parrot, whose repeats add their share ("Thread 1/32").
+  for (const [odd, parrot] of [[false, false], [true, false], [false, true]]) {
+    const bad = await page.evaluate(([odd, parrot]) => {
+      const d = (window as any).__dttm, r = d.S.run;
+      Object.assign(r, { phase: 'play', target: 1e6, hour: parrot ? 2 : 0, bossId: 'parrot', roundFresh: false });
+      [1, 5, 9, 9, 1, 5, 5, 9, 3].forEach((rank, i) => { r.grid[i] = { ...r.bag[i], suit: odd && i === 4 ? 'coin' : 'moon', rank, spirit: undefined }; });
+      d.render();
+      const loom = document.querySelector<HTMLElement>('.loom')!, l = loom.getBoundingClientRect(), edge = loom.clientLeft;
+      const names = [...document.querySelectorAll<HTMLElement>('.marker')].map((m) => ({ id: m.dataset.line!, text: m.textContent!, b: m.querySelector('.mt')!.getBoundingClientRect(), size: parseFloat(getComputedStyle(m).fontSize) }));
+      const cells = [...document.querySelectorAll('.cell')].map((c) => c.getBoundingClientRect());
+      const hit = (a: DOMRect, b: DOMRect) => a.left < b.right - 0.5 && a.right > b.left + 0.5 && a.top < b.bottom - 0.5 && a.bottom > b.top + 0.5;
+      const out: string[] = [];
+      if (names.length !== 8 || names.filter((n) => /Thread/.test(n.text)).length !== (odd ? 4 : 8)) out.push(`wrong names: ${names.map((n) => n.text)}`);
+      if (parrot !== names.some((n) => /1\/128/.test(n.text))) out.push('the Parrot\'s shares are not as expected');
+      names.forEach((n, i) => {
+        if (n.size < 13) out.push(`${n.id} is ${n.size}px`);
+        if (cells.some((c) => hit(n.b, c))) out.push(`${n.id} "${n.text}" is over a tile`);
+        if (names.some((o, j) => j > i && hit(n.b, o.b))) out.push(`${n.id} "${n.text}" is over another name`);
+        if (n.b.left < l.left + edge - 1 || n.b.right > l.right - edge + 1 || n.b.top < l.top + edge - 1) out.push(`${n.id} "${n.text}" leaves the Loom`);
+      });
+      return out;
+    }, [odd, parrot]);
+    expect(bad).toEqual([]);
+  }
+  await page.context().close();
+});

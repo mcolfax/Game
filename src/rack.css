@@ -107,3 +107,24 @@ html.stage-small .market-right .fortune-tray:not(:has(.fortune:not(.empty))) .fo
   .shelf > .sp-slot { height: 46px; min-width: 30px; }
   .panel.left .fortune.empty { flex-basis: 28px; }
 }
+/* An upright phone's tray shares its column with the debt, and the round card and the counters get what is left. Past two
+   slots the tray keeps the width two filled ones have, and its slots share that. */
+@media (max-width: 540px) {
+  .panel.left .fortune-tray:has(.fortune:nth-child(3)) { width: 140px; min-width: 100%; box-sizing: border-box; }
+  .panel.left .ft-slots:has(.fortune:nth-child(3)) { min-width: 0; }
+  .panel.left .ft-slots:has(.fortune:nth-child(3)) .fortune { flex: 1 1 0; width: 0; min-width: 0; max-width: none; padding: 2px 0; }
+  .panel.left .ft-slots:has(.fortune:nth-child(3)) .fg.fg-art { width: 100%; max-width: 24px; }
+  .panel.left .ft-slots:has(.fortune:nth-child(3)) .fortune.empty::before { left: max(2px, 50% - 12px); right: max(2px, 50% - 12px); width: auto; }
+}
+/* Narrower still, the debt's figures are wider than the counters can spare, and the tray covered the Tithe: the tray gets a
+   column of its own, sized to what the counters (206px) leave, and the debt spans it. */
+@media (max-width: 389px) {
+  .panel.left {
+    grid-template-columns: minmax(0, 1fr) auto clamp(100px, 100vw - 250px, 140px);
+    grid-template-areas: 'hour ledger ledger' 'skip skip skip' 'cm cm cm' 'counters counters fortunes';
+  }
+  .panel.left .fortune-tray, .panel.left .fortune-tray:has(.fortune:nth-child(3)) { width: 0; min-width: 100%; box-sizing: border-box; }
+  .panel.left .ft-slots { min-width: 0; }
+  .panel.left .ft-slots:has(.fortune:nth-child(3)) { gap: 3px; }
+  .panel.left .fortune:not(.empty) { flex: 1 1 0; width: 0; min-width: 0; max-width: none; }
+}

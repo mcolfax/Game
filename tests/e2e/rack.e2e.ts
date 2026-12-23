@@ -123,4 +123,31 @@ describe('the Trinket rail and the Spirit shelf', () => {
     expect(Math.min(...(await widths(2)))).toBeGreaterThan(100);
     await page.context().close();
   });
+
+  it.each([[390, 844], [360, 640]])('Fortunes never squeeze the round card or cover the counters at %ix%i', async (width, height) => {
+    const page = await marketPage(s, { width, height });
+    const at = (slots: number, held: number, hour: number) => page.evaluate(([slots, held, hour]) => {
+      const d = (window as any).__dttm, r = d.S.run;
+      Object.assign(r, { phase: 'play', target: 1e6, gold: 99, night: 2, hour, bossId: 'carousel', roundFresh: false });
+      r.mods.fortuneSlots = slots - 2; r.fortunes = d.FORTUNES.slice(0, held).map((f: any) => f.id);
+      d.render();
+      const box = (q: string) => document.querySelector(q)!.getBoundingClientRect(), tray = box('.panel.left .fortune-tray');
+      const each = [...document.querySelectorAll('.panel.left .fortune')].map((e) => e.getBoundingClientRect());
+      return {
+        card: box('.hour-card').width, tall: box('.panel.left').height, n: each.length, page: document.documentElement.scrollWidth,
+        clear: box('.panel.left .money-row').right <= tray.left && box('.hour-card').right <= box('.panel.left .ledger').left,
+        inside: each.every((b, i) => b.width >= 10 && b.left >= tray.left && b.right <= tray.right && (!i || b.left >= each[i - 1].right)),
+      };
+    }, [slots, held, hour]);
+    for (const hour of [0, 2]) {
+      const two = await at(2, 2, hour);
+      for (const [slots, held] of [[2, 2], [3, 3], [5, 0], [5, 4], [5, 5], [7, 6]]) {
+        const m = await at(slots, held, hour), what = `${held} of ${slots} held, hour ${hour}`;
+        expect(m, what).toMatchObject({ n: slots, clear: true, inside: true, page: width });
+        expect(m.card, `${what}: the round card's width`).toBeGreaterThanOrEqual(two.card - 1);
+        expect(m.tall, `${what}: the panel's height`).toBeLessThanOrEqual(two.tall + 1);
+      }
+    }
+    await page.context().close();
+  });
 });

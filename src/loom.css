@@ -15,6 +15,20 @@ html.staged:not(.stage-small) .loom .marker, html.staged:not(.stage-small) .loom
   html.stage-small .loom .marker, html.stage-small .loom .marker .ar { font-size: var(--t18); }
 }
 
+/* An upright phone's marker row is one line high (20px), so a column's arrow and name share that line: stacked, the tiles
+   covered the foot of the name. The first diagonal's corner is only 20px wide: its name runs down the empty column under it. */
+@media (max-width: 640px) {
+  .loom :is(.m-c0, .m-c1, .m-c2) { flex-direction: row; gap: 2px; white-space: nowrap; }
+  .loom :is(.m-r0, .m-r1, .m-r2) { gap: 0; }
+  .loom .m-d0 { align-self: start; min-height: 20px; justify-content: flex-start; }
+  .loom .m-d0 .ar { line-height: 20px; }
+  .loom .m-d0 .mt { writing-mode: vertical-rl; white-space: nowrap; }
+  /* The Parrot's share ("Thread 1/32"): a second line at the right-hand side, and the arrow's room above a column. */
+  .loom .m-share { white-space: nowrap; }
+  .loom :is(.m-c0, .m-c1, .m-c2):has(.m-share) { letter-spacing: -0.5px; }
+  .loom :is(.m-c0, .m-c1, .m-c2):has(.m-share) .ar { display: none; }
+}
+
 /* ---------- side panels: one frame, the panel's own ----------
    Kept: the debt, the Chips and Mult plates, the Fortune slots and the Skip button, which are things rather than sections.
    (!important: the pixel frames in style.css are.) */
