@@ -32,7 +32,7 @@ import { tossOverlay, tossShowing, tossTitheMark } from './toss';
 import { WAGER_STAKE, wagerOnOffer, wagerStake } from '../game/wagers';
 import { betTarget, lineTarget, burnLoses, handHeld, handOverDim, handPeeked, handTurn, heldCaption, lostLineLabel, pocketedSlot, stakeReceipt, stakedItem, tileBackHtml, wagerBoxShowing, wagerCard, wagerCardGhost, wagerCardShowing, wagerOverlay, wagerLineLabel, wagerSlip, wagerTitheMark } from './wager';
 import { TAG_BY_ID } from '../game/tags';
-import { tileHtml, trinketInfoHtml, trinketSlotHtml, spiritInfoHtml, ENH_INFO, SUIT_NAME, tileName, g, fortuneInfoHtml } from './components';
+import { tileHtml, trinketInfoHtml, trinketSlotHtml, spiritLabel, spiritInfoHtml, ENH_INFO, SUIT_NAME, tileName, g, fortuneInfoHtml } from './components';
 import { moonArt, moonPath, moonPhaseSvg, scaleHtml, type MoonMood } from './icons';
 import { failCause, failQuip, winQuip } from './moon-talk';
 import { gateCtxFromProfile } from './dialogue-gates';
@@ -381,8 +381,10 @@ function tonightCard(r: RunState): string {
   }
   const rows = [0, 1, 2].map((h) => {
     const state = h < r.hour ? 'done' : h === r.hour ? 'now' : '';
-    const label = h === 2 ? `<span class="tn-boss">${collectorPic(boss.id, g(boss.glyph), 'sm')} ${boss.name}</span>` : HOUR_NAMES[h];
-    return `<li class="${state}"><span class="tn-mark">${state === 'done' ? '✓' : state === 'now' ? '▸' : ''}</span><span class="tn-name">${label}</span><b>${fmt(h === r.hour ? r.target : targetFor(r, r.night, h))}</b></li>`;
+    // The Collector's picture stands in the mark's column until their round, so every name starts at the same edge.
+    const pic = h === 2 ? collectorPic(boss.id, g(boss.glyph), 'sm') : '';
+    const label = h === 2 ? `<span class="tn-boss">${state === 'now' ? `${pic} ` : ''}${boss.name}</span>` : HOUR_NAMES[h];
+    return `<li class="${state}"><span class="tn-mark">${state === 'done' ? '✓' : state === 'now' ? '▸' : pic}</span><span class="tn-name">${label}</span><b>${fmt(h === r.hour ? r.target : targetFor(r, r.night, h))}</b></li>`;
   }).join('');
   return `<section class="side-card tonight">
     <h4>Tonight</h4>
@@ -883,7 +885,8 @@ function placePocketed(r: RunState, kind: 'spirit' | 'trinket', slots: string[],
 }
 
 /** Your Spirit Tiles, in the top bar beside the Trinket rack so they show on every screen. Only the slots you
- *  have unlocked are drawn (5, plus one per Shelf Charter). Hover for details; in the market, tap to upgrade or sell. */
+ *  have unlocked are drawn (5, plus one per Shelf Charter). Hover (or
+ *  Enter on a focused one, rack-keys.ts) for details; in the market, tap to upgrade or sell. */
 function spiritRackHtml(r: RunState, inShop: boolean): string {
   const sp = spirits(r);
   const n = Math.max(spiritSlots(r), sp.length);
@@ -900,7 +903,7 @@ function spiritRackHtml(r: RunState, inShop: boolean): string {
         ${lvl < MAX_SPIRIT_LEVEL ? `<button class="btn ${r.gold >= upCost ? 'primary' : ''}" data-act="upgrade" data-id="${t.id}" ${r.gold >= upCost ? '' : 'disabled'}>Upgrade to Lv ${lvl + 1} · $${upCost}</button>` : '<button class="btn" disabled>Max level</button>'}
         <button class="btn" data-act="sell-spirit" data-id="${t.id}">Sell $${spiritSellPrice(t)}</button>
       </div></div>` : '';
-    slots.push(`<div class="sp-slot rar-${d.rarity} ${open ? 'open' : ''} ${t.id === stakedItem(r)?.tile ? 'wg-staked' : ''}" ${inShop ? `data-act="spirit-slot" role="button" tabindex="0"` : ''} data-id="${t.id}" title="${esc2(d.name)}">
+    slots.push(`<div class="sp-slot rar-${d.rarity} ${open ? 'open' : ''} ${t.id === stakedItem(r)?.tile ? 'wg-staked' : ''}" ${inShop ? `data-act="spirit-slot" aria-expanded="${open}"` : ''} role="button" tabindex="0" aria-label="${esc2(spiritLabel(t))}" data-id="${t.id}" title="${esc2(d.name)}">
       ${tileHtml(t, { cls: 'sp-tile' })}<span class="slot-lv">Lv ${lvl}</span>${pop}</div>`);
   }
   placePocketed(r, 'spirit', slots, EMPTY_NOTCH);

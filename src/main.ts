@@ -72,6 +72,7 @@ import { playView, shopView, endView, modalHtml, projectionHtml, scaleGainHtml, 
 import { menuView, setupView, trainingView, collectionView, recordsView, challengesView } from './ui/views-menu';
 import { coachHtml, tutAdvance, tutEvent, tutNext, tutHighlight, startLesson } from './ui/tutorial';
 import { tipContent, esc, g } from './ui/components';
+import { keepRackFocus, leaveRack, rackKey } from './ui/rack-keys';
 import { initInputSensing } from './ui/input';
 import { playTally } from './ui/tally';
 import { burnTime, captureBurn, playBurn } from './ui/burn-fx';
@@ -464,6 +465,7 @@ let lastBubble = ''; // Wilbur's speech bubble as it is in `lastBase` (patchMerc
 
 function render() {
   if (!booted) return;
+  const restoreRackFocus = keepRackFocus();
   noteRender();
   syncMood();
   const r = S.run;
@@ -592,6 +594,7 @@ function render() {
   // The open description boxes come out of the page before the text fit measures it: a long one hanging below its
   // shelf is not the market overflowing, and must not make the whole screen's text step down (it then stayed down).
   liftPopovers();
+  restoreRackFocus();
   fitText();
   fitPopovers();
   fitMoonTalk();
@@ -831,6 +834,22 @@ document.addEventListener('padhold', (e) => {
   showTip(el);
 });
 document.addEventListener('padholdend', endHold);
+// A Spirit on the shelf in a round has no details box, only the description a hover shows: Enter or Space on it holds that
+// open until it is pressed again, Esc, or the keyboard or mouse goes elsewhere.
+let keyTipSlot = '';
+function describeByKey(tile: HTMLElement): void {
+  const key = tile.dataset.tip!, open = holdTip === key && tipRoot.classList.contains('show');
+  endHold();
+  if (open) return;
+  holdTip = key; keyTipSlot = key;
+  showTip(tile);
+}
+function endKeyTip(): void {
+  if (keyTipSlot && holdTip === keyTipSlot) endHold();
+  keyTipSlot = '';
+}
+document.addEventListener('pointerdown', endKeyTip, { capture: true });
+document.addEventListener('focusin', (e) => { if (keyTipSlot && !(e.target as HTMLElement).querySelector?.(`:scope > [data-tip="${keyTipSlot}"]`)) endKeyTip(); });
 
 // Touch: press and hold a tile (or anything with a tooltip) to read it. The tap that ends a hold is swallowed.
 let holdTimer = 0;
@@ -2129,6 +2148,8 @@ window.addEventListener('keydown', (e) => {
     render();
     return;
   }
+  // On a focused trinket or Spirit in the top bar, Enter and Space open its details and do nothing else.
+  if (!S.ui.modal && S.screen === 'game' && rackKey(e, { busy: S.ui.animating, describe: describeByKey })) return;
   // Glim's Toss: Enter flips (or skips the flip, or goes back to the market), Esc says "Not tonight" (or the same).
   if ((e.key === 'Enter' || e.key === 'Escape') && !S.ui.modal && S.screen === 'game' && S.run?.phase === 'shop' && document.querySelector('#app .toss-overlay')) {
     e.preventDefault();
@@ -2162,6 +2183,7 @@ window.addEventListener('keydown', (e) => {
   if (r.phase === 'reward' && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); $<HTMLElement>('[data-act="collect"]')?.click(); return; }
   if (r.phase !== 'play' || wagerBoxShowing(r)) return;
   const k = e.key.toUpperCase();
+  if (/^[1-9QWEASDZXCBT]$/.test(k)) { leaveRack(); endKeyTip(); }
   if (/^[1-9]$/.test(k)) { const t = r.hand[Number(k) - 1]; if (t) selectTile(t.id); return; }
   const cell = 'QWEASDZXC'.indexOf(k);
   if (cell >= 0 && k.length === 1) { placeAt(cell); return; }
