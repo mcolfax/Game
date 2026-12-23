@@ -111,10 +111,9 @@ describe('Daily Moon leaderboard', () => {
     server.seed(today, 'p-early', { name: 'Sleepy Toad', won: false, night: 1, hour: 1, paid: 300, bestTally: 120, attempts: 4 });
     const page = await open(server);
 
-    // The menu names today's (UTC) Daily and when the next one rises; the server's clock was asked for.
+    // The menu names today's (UTC) Daily; the server's clock was asked for.
     const note = await page.locator('[data-act="daily"] small').innerText();
-    expect(note).toContain('same seed for all');
-    expect(note).toMatch(/new at \d/);
+    expect(note).toBe(new Date(`${today}T00:00:00Z`).toLocaleDateString('en-US', { month: 'short', day: 'numeric', timeZone: 'UTC' }));
     await expect.poll(() => server.calls.some((c) => c.fn === 'daily_clock')).toBe(true);
     expect(await page.evaluate(() => (window as any).__dttm.dailyKey())).toBe(today);
 
@@ -217,7 +216,7 @@ describe('Endless Week leaderboard', () => {
     server.seedWeek(week, 'p-big', { name: 'Velvet Carp', bestTally: 9_000_000, night: 14, attempts: 6 });
     server.seedWeek(week, 'p-small', { name: 'Paper Hare', bestTally: 20_000, night: 8, attempts: 1 });
     const page = await open(server);
-    expect(await page.locator('[data-act="weekly"] small').innerText()).toMatch(/biggest Tally wins · \d+ days? left/);
+    expect(await page.locator('[data-act="weekly"] small').innerText()).toMatch(/^\d+ days? left$/);
 
     // The week's run: the same deal as the Daily (Plain Satchel, Debt 1), on the week's own seed.
     await page.click('[data-act="weekly"]');
