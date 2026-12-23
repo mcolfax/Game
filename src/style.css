@@ -1319,8 +1319,15 @@ html.tallying body:has(#app .overlay) .fx { visibility: hidden; }
 
   /* Loom: fill the width */
   :root { --cs: min(20vw, 84px); }
-  .loom { grid-template-columns: 20px repeat(3, var(--cs)) 50px; grid-template-rows: 20px repeat(3, var(--cs)); gap: 5px; padding: 6px 6px 8px; border-width: 4px; border-radius: 16px; }
+  .loom { grid-template-columns: clamp(20px, 9vw, 36px) repeat(3, var(--cs)) 54px; grid-template-rows: 20px repeat(3, var(--cs)); gap: 5px; padding: 6px 6px 8px; border-width: 4px; border-radius: 16px; }
   .marker { font-size: var(--t13); }
+  /* The top row is one line high: a line's name takes its arrow's place, and the left corner's starts at the frame. */
+  .marker:is(.m-d0, .m-d1, .m-c0, .m-c1, .m-c2) { white-space: nowrap; }
+  .marker:is(.m-d0, .m-d1, .m-c0, .m-c1, .m-c2):not(:has(.mt:empty)) .ar { display: none; }
+  .m-d0 { align-items: flex-start; }
+  .m-d1 { align-items: flex-end; }
+  .marker:is(.m-r0, .m-r1, .m-r2) { gap: 1px; }
+  .marker .m-share { margin-left: -2px; }
   .cell .key { display: none; }
 
   /* Hand pinned to the bottom */
@@ -1900,6 +1907,12 @@ html.stage-small .hour-card { gap: 2px; }
 /* Small screens: the run's details (satchel, Debt, seed) are on the end screen; the Collector rule stays. */
 html.stage-small .panel.right .run-info { display: none; }
 html.stage-small .panel.right .side-btn > small { display: none; }
+/* Tonight says itself in its three rows, so a long rule still leaves room for the cloth under it. */
+html.stage-small .tonight h4:not(:has(small)) { display: none; }
+html.stage-small .tn-boss-desc { margin: 4px 0 0; line-height: 1.25; }
+html.stage-small .panel.right .side-card { padding: 4px 8px 6px; }
+html.stage-small .tn-rounds li { padding: 2px 0; }
+html.stage-small .panel.right .side-btn { padding-block: 5px; }
 
 /* ---- Loom background (src/ui/loom-bg.ts): a live pixel scene behind a round, the Collector's own on their round. */
 .screen.play { position: relative; isolation: isolate; }

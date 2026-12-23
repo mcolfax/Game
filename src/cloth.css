@@ -11,11 +11,23 @@
 /* In a round: only the panel's leftover height. Zero basis (and the margin eating the gap) so it can never push or scroll. */
 .cl-foot { flex: 1 1 0; min-height: 0; margin-top: -8px; container-type: size; overflow: hidden; }
 .cl-in { display: none; }
-@container (min-height: 96px) {
-  .cl-in { display: flex; flex-direction: column; height: calc(100% - 10px); margin-top: 10px; }
-  .cl-cap { font-size: var(--t15); flex: none; margin: 0 0 6px; color: var(--gold2); text-align: center; }
-  .cl-in .cl-roller { width: min(100% - 24px, 196px); align-self: center; }
-  .cl-hang { width: min(100%, 212px); align-self: center; }
+@container (min-height: 26px) {
+  .cl-in { display: flex; flex-direction: column; height: calc(100% - 4px); margin-top: 4px; }
+  .cl-cap { display: none; }
+  .cl-in .cl-roller { width: min(100% - 24px, 196px); height: 8px; align-self: center; }
+  .cl-hang { width: min(100%, 212px); align-self: center; padding-bottom: 0; }
+  /* Little room goes to the bands: no caption, and most of the fringe hangs out of sight. */
+  .cl-in .cl-img { margin-bottom: -15%; }
+}
+@container (min-height: 60px) {
+  .cl-in { height: calc(100% - 8px); margin-top: 8px; }
+  .cl-in .cl-roller { height: 14px; }
+}
+@container (min-height: 126px) {
+  .cl-in { height: calc(100% - 10px); margin-top: 10px; }
+  .cl-cap { display: block; font-size: var(--t15); flex: none; margin: 0 0 6px; color: var(--gold2); text-align: center; }
+  .cl-hang { padding-bottom: 6px; }
+  .cl-in .cl-img { margin-bottom: 0; }
 }
 
 /* Round settled: beside the receipt, where the window has the room. */
