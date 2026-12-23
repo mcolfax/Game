@@ -689,13 +689,16 @@ function wareFace(item: ShopItem, r: RunState): { art: string; name: string; kin
 
 /** The type shown on each market card's ribbon (colour per type is in style.css). */
 const WARE_TYPE: Record<string, string> = { trinket: 'Trinket', spirit: 'Spirit', tile: 'Tile', star: 'Constellation', pack: 'Pack', charter: 'Charter' };
+/** A sold ware or a taken choice: no longer a stop for Tab, but the keyboard can rest there when nothing else is for sale
+ *  (rack-keys.ts). */
+const OFF_SALE = 'tabindex="-1" aria-disabled="true"';
 /** One market slot: price tag, card, and (when selected) its details with the Buy button. */
 function wareSlot(key: string, face: { art: string; name: string; kind: string; cls: string; tip: string; detail: string; badge?: string }, cost: number, sold: boolean, buy: string, r: RunState): string {
   const open = S.ui.ware === key && !sold;
   const ty = /\b(trinket|spirit|tile|star|pack|charter)-card\b/.exec(face.cls)?.[1] ?? '';
   return `<div class="ware-slot ${open ? 'open' : ''} ${sold ? 'sold' : ''}">
     <div class="price-tag ${sold ? '' : r.gold >= cost ? '' : 'short'}">${sold ? 'Sold' : cost === 0 ? 'Free' : `$${cost}`}</div>
-    <div class="ware ${face.cls} ${ty ? `t-${ty}` : ''}" role="button" tabindex="0" ${sold ? '' : `data-act="ware" data-i="${key}"`} ${face.tip && !open && !touchUI() ? `data-tip="${face.tip}"` : ''}>
+    <div class="ware ${face.cls} ${ty ? `t-${ty}` : ''}" role="button" ${sold ? OFF_SALE : `tabindex="0" aria-expanded="${open}" data-act="ware" data-i="${key}"`} ${face.tip && !open && !touchUI() ? `data-tip="${face.tip}"` : ''}>
       ${ty ? `<div class="ware-rib">${WARE_TYPE[ty]}</div>` : ''}<div class="ware-art">${face.art}</div>
       <div class="ware-name">${face.name}</div>
       <div class="ware-kind">${face.kind}</div>${face.badge ?? ''}
@@ -704,9 +707,11 @@ function wareSlot(key: string, face: { art: string; name: string; kind: string; 
   </div>`;
 }
 
+/** The button in a ware's details box is reached with Tab from its ware (rack-keys.ts), not again where the box sits in the page. */
+const BOX_BTN = 'tabindex="-1"';
 function buyButton(i: number, r: RunState): string {
   const chk = checkBuy(r, i);
-  return `<button class="btn ${chk.ok ? 'primary' : ''}" data-act="buy" data-i="${i}" ${chk.ok ? '' : 'disabled'}>${chk.label}</button>`;
+  return `<button class="btn ${chk.ok ? 'primary' : ''}" data-act="buy" data-i="${i}" ${BOX_BTN} ${chk.ok ? '' : 'disabled'}>${chk.label}</button>`;
 }
 
 function shopCard(item: ShopItem, i: number, r: RunState): string {
@@ -722,7 +727,7 @@ function stallWare(item: ShopItem, i: number, r: RunState): string {
   const ty = item.kind;
   const price = item.sold ? 'Sold' : cost === 0 ? 'Free' : `$${cost}`;
   return `<div class="ware-slot ${open ? 'open' : ''} ${item.sold ? 'sold' : ''}">
-    <div class="ware ${face.cls} t-${ty}" role="button" tabindex="0" aria-label="${esc2(`${face.name}, ${WARE_TYPE[ty]}, ${price}`)}" ${item.sold ? '' : `data-act="ware" data-i="${i}"`} ${face.tip && !open && !touchUI() ? `data-tip="${face.tip}"` : ''}>
+    <div class="ware ${face.cls} t-${ty}" role="button" aria-label="${esc2(`${face.name}, ${WARE_TYPE[ty]}, ${price}`)}" ${item.sold ? OFF_SALE : `tabindex="0" aria-expanded="${open}" data-act="ware" data-i="${i}"`} ${face.tip && !open && !touchUI() ? `data-tip="${face.tip}"` : ''}>
       <div class="ware-art">${face.art}</div>
       <div class="price-tag ${item.sold || r.gold >= cost ? '' : 'short'}">${price}</div>
       <div class="ware-rib">${WARE_TYPE[ty]}</div>${face.badge ?? ''}
@@ -752,12 +757,12 @@ function stall(r: RunState): string {
 function charterStall(r: RunState): string {
   if (!r.charterOffer) {
     return `<div class="ware-slot sold"><div class="price-tag">${r.charters.length ? 'Signed' : '—'}</div>
-      <div class="ware charter-card"><div class="ware-art"><span class="ware-glyph">✒</span></div><div class="ware-name">${r.charters.length ? 'Signed tonight' : 'Closed'}</div>
+      <div class="ware charter-card" role="button" ${OFF_SALE}><div class="ware-art"><span class="ware-glyph">✒</span></div><div class="ware-name">${r.charters.length ? 'Signed tonight' : 'Closed'}</div>
       <div class="ware-kind">${r.charters.length ? 'New one next Night' : 'None left'}</div></div></div>`;
   }
   const c = CHARTER_BY_ID[r.charterOffer];
   const chk = checkCharter(r);
-  const buy = `<button class="btn ${chk.ok ? 'primary' : ''}" data-act="buy-charter" ${chk.ok ? '' : 'disabled'}>${chk.label}</button>`;
+  const buy = `<button class="btn ${chk.ok ? 'primary' : ''}" data-act="buy-charter" ${BOX_BTN} ${chk.ok ? '' : 'disabled'}>${chk.label}</button>`;
   return wareSlot('charter', {
     art: artImg('charter', c.id) || `<span class="ware-glyph">${g(c.glyph)}</span>`, name: c.name, kind: `Charter${c.tier === 2 ? ' · tier 2' : ''}`,
     cls: `charter-card tier-${c.tier}`, tip: `charter:${c.id}`, detail: charterInfoHtml(c),
@@ -825,7 +830,7 @@ function packOverlay(r: RunState): string {
     const f = packFace(r, o);
     const taken = p.taken.includes(i);
     return `<div class="ware-slot ${i === focus ? 'open' : ''} ${taken ? 'sold' : ''}" style="--i:${i}">
-      <div class="ware ${f.cls}" role="button" tabindex="0" ${taken ? '' : `data-act="pack-opt" data-i="${i}"`}>
+      <div class="ware ${f.cls}" role="button" ${taken ? OFF_SALE : `tabindex="0" aria-pressed="${i === focus}" data-act="pack-opt" data-i="${i}"`}>
         <div class="ware-art">${f.art}</div><div class="ware-name">${f.name}</div><div class="ware-kind">${taken ? 'Taken' : f.kind}</div>
       </div></div>`;
   }).join('');
