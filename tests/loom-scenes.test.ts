@@ -70,7 +70,7 @@ describe("the Collectors' paintings", () => {
   it('always leaves the subject its strip of sky above the Loom, and says where the Loom is', () => {
     // Where the Loom's panel really sits at each window size (measured in the game).
     const at = (w: number, h: number, l: number, t: number, r: number, b: number) => ({ w, h, l: paintLayout(w, h, { left: l, top: t, width: r - l, height: b - t }) });
-    for (const { w, h, l } of [at(1280, 800, 399, 148, 891, 548), at(1920, 1080, 683, 237, 1247, 709), at(844, 390, 291, 66, 559, 277), at(1024, 768, 276, 139, 758, 529), at(2560, 1080, 1003, 237, 1567, 709), at(820, 1180, 187, 134, 633, 522)]) {
+    for (const { w, h, l } of [at(1280, 800, 399, 148, 891, 548), at(1440, 900, 413, 134, 1037, 666), at(1430, 890, 408, 127, 1032, 659), at(1920, 1080, 653, 207, 1277, 739), at(844, 390, 291, 66, 559, 277), at(1024, 768, 276, 139, 758, 529), at(2560, 1080, 973, 207, 1597, 739), at(820, 1180, 187, 134, 633, 522)]) {
       const [cx, cy, hw, hh] = l.loom;
       expect(Math.abs(l.W / l.H - w / h), `${w}x${h} shape`).toBeLessThan(0.03);
       expect(cy - hh, `${w}x${h} sky`).toBeGreaterThan(0.225); // units of 240 pixels
