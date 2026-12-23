@@ -62,6 +62,13 @@ html.tallying .screen.play .rail::before { opacity: 0.25; }
 .shelf > .sp-slot.empty::after { content: ''; position: absolute; left: 50%; bottom: -8px; width: 26px; max-width: 80%; height: 5px; transform: translateX(-50%); background: #2a1610; box-shadow: 0 2px 0 var(--wood-hi); }
 .shelf > .sp-slot.open { box-shadow: 0 0 10px #e8b04a88; }
 
+/* The keyboard's place on either rack: a gold line, clear of a deal's own frame. A disabled trinket's grey moves to its
+   picture while it has the line, or the line would go grey with it. */
+.rail > .trinket:focus-visible, .shelf > .sp-slot:focus-visible { outline: 3px solid var(--gold2); outline-offset: 3px; z-index: 6; }
+html[data-contrast] :is(.rail > .trinket, .shelf > .sp-slot):focus-visible { outline-color: #fff; }
+.rail > .trinket.disabled:focus-visible { filter: none; }
+.rail > .trinket.disabled:focus-visible .tg { filter: grayscale(1) brightness(0.6); }
+
 /* ---------- empty Fortune slots: the same peg, on a scrap of the same wood ---------- */
 .fortune.empty { position: relative; background: none; box-shadow: none !important; cursor: default; }
 .fortune.empty:hover { transform: none; }
