@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { BOSSES } from '../src/game/bosses';
 import { existsSync, readdirSync } from 'node:fs';
-import { COLLECTOR_SCENES, MARKET_SWIRL, makeRenderer, makeSwirlRenderer, sceneFor } from '../src/ui/loom-scenes';
+import { COLLECTOR_SCENES, makeRenderer, sceneFor } from '../src/ui/loom-scenes';
 import { COLLECTOR_PAINTINGS, SPRITED } from '../src/ui/collector-paintings';
 import { paintLayout } from '../src/ui/loom-bg';
 
@@ -16,17 +16,6 @@ describe('loom background scenes', () => {
     expect(early.field).toBe('loom');
     expect(late.pal).not.toEqual(early.pal);
     expect(sceneFor('nobody', 3).field).toBe('loom');
-  });
-
-  it("the market swirl's own JS loop draws exactly what the shared renderer (and so the GPU) draws", () => {
-    for (const [w, h] of [[240, 150], [240, 427], [97, 61]]) {
-      const shared = makeRenderer(MARKET_SWIRL, w, h), own = makeSwirlRenderer(w, h);
-      const a = new Uint32Array(w * h), b = new Uint32Array(w * h);
-      for (const t of [0, 2000, 2911.5, 31337.25]) {
-        shared.draw(a, t); own.draw(b, t);
-        expect(b).toEqual(a);
-      }
-    }
   });
 
   it('renders every scene into opaque pixels at landscape and portrait sizes, at any time', () => {
@@ -70,7 +59,7 @@ describe("the Collectors' paintings", () => {
   it('always leaves the subject its strip of sky above the Loom, and says where the Loom is', () => {
     // Where the Loom's panel really sits at each window size (measured in the game).
     const at = (w: number, h: number, l: number, t: number, r: number, b: number) => ({ w, h, l: paintLayout(w, h, { left: l, top: t, width: r - l, height: b - t }) });
-    for (const { w, h, l } of [at(1280, 800, 399, 148, 891, 548), at(1920, 1080, 683, 237, 1247, 709), at(844, 390, 291, 66, 559, 277), at(1024, 768, 276, 139, 758, 529), at(2560, 1080, 1003, 237, 1567, 709), at(820, 1180, 187, 134, 633, 522)]) {
+    for (const { w, h, l } of [at(1280, 800, 399, 148, 891, 548), at(1440, 900, 413, 134, 1037, 666), at(1430, 890, 408, 127, 1032, 659), at(1920, 1080, 653, 207, 1277, 739), at(844, 390, 291, 66, 559, 277), at(1024, 768, 276, 139, 758, 529), at(2560, 1080, 973, 207, 1597, 739), at(820, 1180, 187, 134, 633, 522)]) {
       const [cx, cy, hw, hh] = l.loom;
       expect(Math.abs(l.W / l.H - w / h), `${w}x${h} shape`).toBeLessThan(0.03);
       expect(cy - hh, `${w}x${h} sky`).toBeGreaterThan(0.225); // units of 240 pixels

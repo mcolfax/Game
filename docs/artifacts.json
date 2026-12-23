@@ -714,6 +714,17 @@
       "about": "Four quieter title screens beside v0.24.0's: the v0.23.0 menu put back, that menu tightened, only the large Moon, and two buttons with a line of names, three of them live mock-ups at desktop and phone sizes.",
       "repo": "docs/design/main-menu-options/index.html",
       "outcome": "Picked: B, the old menu tightened. Built on branch claude/sold-tip-menu-options (src/title.css, menuView in src/ui/views-menu.ts); the painted night scene stays behind New Run only."
+    },
+    {
+      "title": "Visual directions",
+      "slug": "1a6d150a-68e5-452c-bb7c-cc03a3476b6e",
+      "url": "https://claude.ai/artifact/4GGRziJA6iBwpMLFxVCe77",
+      "date": "2026-12-23",
+      "area": "look",
+      "kind": "page",
+      "about": "Round two of the visual review: the four maybes on real game screens (weather with the Collector backgrounds, trinkets on pegs, a bigger Loom with a pattern list, an end-of-run print), each playable with options, votes and notes. Round one compared four art directions, twelve proposals and six small fixes.",
+      "repo": "docs/design/visual-directions/index.html",
+      "outcome": "Round one picks: lantern light for the whole game; yes to the night getting later (without the moon on the right), weather each Night, special tiles that catch the light, the stall in a street and the cloth curtain; all six small fixes. Dropped: the embroidered, woodblock and shadow theatre styles, shadow puppet entrances, lanterns that light the tiles, the timber loom and a new scoring line. Nothing is built yet."
     }
   ]
 }

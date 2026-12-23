@@ -11,8 +11,25 @@ import { stageScale } from './stage';
 /** Layout pixels to one scene pixel, before rounding to whole screen pixels. */
 const PX = 4;
 const STEP_MS = 160;
-/** A satchel's art is this many pixels square. On the counter and in its niche it is only drawn at whole multiples of it. */
+/** A satchel's art is this many pixels square: the small drawing in its niche, and the finer one (art/satchel-fine) that
+ *  stands on the counter. Both are only drawn at whole multiples of it. */
 const SATCHEL_ART = 64;
+const SATCHEL_FINE = 128;
+/** How many of those have to fit the room. The drawings fill the middle 100 and the rest is a clear border, which may
+ *  overhang; at 96 (an outline's width over, each side) the satchel is never smaller than whole steps of 64 would make it. */
+export const SATCHEL_FIT = 96;
+
+/** Where each fine drawing stands, in its own pixels: the row just under the part that rests on the counter, and the left
+ *  and right of its base (for the shadow). That row is the drawing's lowest pixel, except where a charm hangs lower than
+ *  the bag: the Festival's tassels and the Lantern's moon drape over the counter's edge (the Festival's row is
+ *  three under its bag, within the shadow, so the tassels stop short of the Debt buttons). (Checked by moon-talk.e2e.ts.) */
+export const SATCHEL_STAND: Record<string, [foot: number, left: number, right: number]> = {
+  plain: [114, 36, 92], lantern: [104, 38, 72], tide: [110, 20, 101], merchant: [110, 29, 99], gambler: [114, 36, 91],
+  ascetic: [104, 36, 92], eclipse: [114, 25, 103], scribe: [114, 33, 76], festival: [102, 32, 86], pearl: [114, 27, 103],
+  pawn: [112, 46, 92], fool: [114, 40, 86], collector: [114, 18, 108],
+};
+/** How far down the counter's top a satchel stands, in scene pixels. */
+const STAND_ROW = 4;
 
 type Rgb = [number, number, number];
 const SKY: [Rgb, Rgb, Rgb] = [[34, 26, 78], [16, 13, 34], [92, 44, 96]];
@@ -27,9 +44,11 @@ interface Box { x: number; y: number; w: number; h: number }
 /** Screen pixels per layout pixel. */
 const density = () => stageScale() * (window.devicePixelRatio || 1);
 
-/** The largest whole-pixel size (in layout px) for art `art` px square inside `room` layout px, at `d` screen px per layout px. */
-export function crispSize(room: number, art: number, d: number): number {
-  return (art * Math.max(1, Math.floor((room * d) / art + 0.001))) / d;
+/** The largest whole-pixel size (in layout px) for art `art` px square inside `room` layout px, at `d` screen px per layout px.
+ *  Art with a clear border (only `ink` px of it have to fit) takes the size nearest to the room, as long as those fit. */
+export function crispSize(room: number, art: number, d: number, ink = art): number {
+  const px = room * d + 0.001;
+  return (art * Math.max(1, Math.min(Math.round(px / art), Math.floor(px / ink)))) / d;
 }
 
 /** An element's box in the layout px of `root` (the stage is scaled, and rectangles come back in window px). */
@@ -112,7 +131,7 @@ function sizeCanvas(cv: HTMLCanvasElement, w: number, h: number): number {
 
 /** No stars behind text (`b`, in layout px), where they would sit among the small print. `px` is layout px per block. */
 function keepClear(st: Street, b: Box, px: number): void {
-  st.stars = st.stars.filter(([x, y]) => x * px < b.x - 8 || x * px > b.x + b.w || y * px < b.y - 4 || y * px > b.y + b.h);
+  st.stars = st.stars.filter(([x, y]) => x * px < b.x - 8 || (x - 1) * px > b.x + b.w || y * px < b.y - 4 || (y - 1) * px > b.y + b.h); // (the brightest reach a block past their own)
 }
 
 // ---------- New Run: the peddler's stall ----------
@@ -169,7 +188,7 @@ function stallScene(root: HTMLElement, cv: HTMLCanvasElement): (t: number) => vo
   const d = density(), vars = document.documentElement.style;
   const cell = boxIn(root, root.querySelector('.satchel')!), space = boxIn(root, root.querySelector('.sat-space')!);
   vars.setProperty('--niche-size', `${crispSize(Math.min(cell.w, cell.h) * 0.96, SATCHEL_ART, d)}px`);
-  const big = crispSize(Math.min(space.w, space.h), SATCHEL_ART, d);
+  const big = crispSize(Math.min(space.w, space.h), SATCHEL_FINE, d, SATCHEL_FIT);
   vars.setProperty('--satchel-size', `${big}px`);
 
   const u = sizeCanvas(cv, root.clientWidth, root.clientHeight), W = cv.width, H = cv.height, g = cv.getContext('2d')!;
@@ -180,7 +199,8 @@ function stallScene(root: HTMLElement, cv: HTMLCanvasElement): (t: number) => vo
     return { x, y, w: Math.round((b.x + b.w) / u) - x, h: Math.round((b.y + b.h) / u) - y };
   };
   const st = buildStreet(W, H, 0.92, 3, 0.4);
-  keepClear(st, boxIn(root, root.querySelector('.sat-text')!), u);
+  // (The cabinet's note is only on the page on an upright phone; hidden, its box is empty.)
+  for (const el of root.querySelectorAll('.sat-text, .cabinet .sub')) { const b = boxIn(root, el); if (b.w) keepClear(st, b, u); }
   const { c: wood, g: w } = newCanvas(W, H);
   w.drawImage(st.roofs, 0, 0);
   const px: Rect = (c, x, y, ww, h) => { w.fillStyle = c; w.fillRect(Math.floor(x), Math.floor(y), Math.floor(ww), Math.floor(h)); };
@@ -193,14 +213,26 @@ function stallScene(root: HTMLElement, cv: HTMLCanvasElement): (t: number) => vo
     if (c.contains('drawer')) drawer(px, b.x, b.y, b.w, b.h);
     else niche(px, b.x, b.y, b.w, b.h, !c.contains('locked') ? 'lit' : c.contains('shown') ? 'cool' : 'dark');
   });
-  counter(px, at('.counter'));
+  const top = at('.counter');
+  counter(px, top);
+
+  // The satchel stands part way down the counter's top, its art moved to whole screen pixels, on a shadow as wide as its base.
+  const [foot, left, right] = SATCHEL_STAND[root.querySelector<HTMLElement>('.satchel.shown')?.dataset.id ?? ''] ?? [SATCHEL_FINE, 32, 96];
+  const from = root.getBoundingClientRect(), s = stageScale(), dot = big / SATCHEL_FINE; // layout px to one art pixel
+  const whole = (v: number, edge: number) => (Math.round((edge / s + v) * d) / d) - edge / s;
+  const artX = space.x + (space.w - big) / 2, artY = space.y + space.h - big;
+  const x = whole(artX, from.left), y = whole((top.y + STAND_ROW) * u - foot * dot, from.top);
+  vars.setProperty('--satchel-x', `${x - artX}px`);
+  vars.setProperty('--satchel-y', `${y - artY}px`);
+  const sx = Math.round((x + left * dot) / u), sw = Math.round((x + right * dot) / u) - sx, sy = top.y + STAND_ROW;
+  for (const [out, row] of [[1, -2], [2, -1], [2, 0], [0, 1]]) px('rgba(16,5,20,.6)', sx - out, sy + row, sw + 2 * out, 1);
   const bar = at('.menu-bar'), eaves = Math.max(4, bar.y + bar.h - 6);
   roofTiles(px, W, eaves);
 
   // Two lanterns hang from the eaves, either side of the satchel on show (upright, the cabinet is under the eaves: none).
-  const stall = at('.satchel-detail'), z = H >= 210 && W > H ? 2 : 1, top = eaves + 10;
+  const stall = at('.satchel-detail'), z = H >= 210 && W > H ? 2 : 1, hook = eaves + 10;
   const hang = W > H ? [stall.x + 5 * z, stall.x + stall.w - 5 * z] : [];
-  const mid = at('.sat-space'), cx = mid.x + mid.w / 2, cy = mid.y + mid.h - big / u / 2, r = big / u / 2;
+  const r = big / u / 2, cx = Math.round(x / u + r), cy = Math.round(y / u + r);
   return (t) => {
     g.drawImage(st.sky, 0, 0);
     drawStars(g, st, t);
@@ -208,8 +240,8 @@ function stallScene(root: HTMLElement, cv: HTMLCanvasElement): (t: number) => vo
     g.drawImage(wood, 0, 0);
     hang.forEach((x, i) => {
       g.fillStyle = '#3a1d18';
-      g.fillRect(x, top, 1, 3 * z);
-      lantern(g, x + Math.round(Math.sin(t / 1300 + i * 2)), top + 3 * z, z, true);
+      g.fillRect(x, hook, 1, 3 * z);
+      lantern(g, x + Math.round(Math.sin(t / 1300 + i * 2)), hook + 3 * z, z, true);
     });
   };
 }

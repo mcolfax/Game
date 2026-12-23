@@ -1,0 +1,22 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Visual directions</title>
+<meta name="claude:search" content="Round two of the visual review board for Debt to the Moon, a pixel-art night-market tile roguelike. Puts the round-one maybes on real game screens: weather and Collector backgrounds together, trinkets hung on pegs, a bigger Loom with a pattern list, and an end-of-run print beside the payout and cloth. The reader switches options, plays each one, votes, writes notes and copies the picks. A game art pitch or option board.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,400;0,9..144,600;0,9..144,800;1,9..144,400&family=JetBrains+Mono:wght@500;700&display=swap">
+<link rel="stylesheet" href="board.css"></head>
+<body>
+<main>
+<header class="wrap top"><h1>The maybes, on real game screens</h1>
+<p class="lead">Round two. Four questions are left. Every panel, tile and number below is drawn by v0.24.2 itself, with only the proposed parts changed. Debts and scores are sample values.</p></header>
+<div id="list"></div>
+<section class="wrap" id="settled"><h2>Settled in round one</h2>
+<div class="set">
+<div><h3>Building</h3><ul><li>Lantern light as the look of the whole game</li><li>The night gets later as you play, without the moon on the right</li><li>Weather that changes each Night</li><li>Special tiles that catch the light</li><li>The stall in a lit street</li><li>The cloth curtain between scenes</li></ul></div>
+<div><h3>Fixing</h3><ul><li>The PAID moment’s plain gold border</li><li>Chips × Mult showing twice</li><li>The large empty Fortune slots</li><li>The tiny Collector portrait</li><li>Two kinds of empty slot</li><li>The coarse New Run satchel</li></ul></div>
+<div><h3>Dropped</h3><ul><li>Embroidered, woodblock and shadow theatre styles</li><li>Shadow puppet entrances</li><li>Lanterns that light the tiles</li><li>The timber loom</li><li>A new scoring line</li></ul></div>
+</div><div id="any"></div></section>
+</main>
+<div class="bar"><span id="count"></span><button class="go" id="copy">Copy picks</button></div>
+<div id="fallback" hidden><label for="fbText">Copy this text</label><textarea id="fbText"></textarea></div>
+<script src="demos.js"></script><script src="board.js"></script>
+</body></html>

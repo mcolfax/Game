@@ -1,3 +1,4 @@
+import { isBackdrop, type Backdrop } from './backdrop';
 import type { RunState } from '../game/types';
 import { loadProfile, type Profile, type UnlockNote } from '../game/profile';
 import type { Inbox, BoardRow, WeekRow } from './playtest';
@@ -51,6 +52,8 @@ export const S = {
     swapXY: false,
     /** Inspecting tiles: hover or press-and-hold, or tap once to read and again to use. */
     inspect: 'hover' as 'hover' | 'tap',
+    /** Behind the rounds, once a run has been won (backdrop.ts). */
+    backdrop: 'collectors' as Backdrop,
     /** Which tab of the Settings window is open. */
     settingsTab: 'game' as 'game' | 'display' | 'access',
     /** Colour-blind palette. */
@@ -168,10 +171,11 @@ try {
   if (typeof s.wagers === 'boolean') S.ui.wagers = s.wagers;
   if (typeof s.swapXY === 'boolean') S.ui.swapXY = s.swapXY;
   if (typeof s.reports === 'boolean') S.ui.reports = s.reports;
+  if (isBackdrop(s.backdrop)) S.ui.backdrop = s.backdrop;
   if (s.inspect === 'hover' || s.inspect === 'tap') S.ui.inspect = s.inspect;
   if (s.textSize === 'auto' || s.textSize === 'large' || s.textSize === 'normal') S.ui.textSize = s.textSize;
 } catch { /* storage unavailable */ }
 
 export function saveSettings() {
-  try { localStorage.setItem(SETTINGS_KEY, JSON.stringify({ speed: S.ui.speed, muted: S.ui.muted, music: S.ui.music, shake: S.ui.shake, fx: S.ui.fx, colorMode: S.ui.colorMode, portrait: S.ui.portrait, textSize: S.ui.textSize, contrast: S.ui.contrast, crisp: S.ui.crisp, font: S.ui.font, marks: S.ui.marks, kbdHints: S.ui.kbdHints, preview: S.ui.preview, wagers: S.ui.wagers, swapXY: S.ui.swapXY, inspect: S.ui.inspect, reports: S.ui.reports })); } catch { /* ignore */ }
+  try { localStorage.setItem(SETTINGS_KEY, JSON.stringify({ speed: S.ui.speed, muted: S.ui.muted, music: S.ui.music, shake: S.ui.shake, fx: S.ui.fx, colorMode: S.ui.colorMode, portrait: S.ui.portrait, textSize: S.ui.textSize, contrast: S.ui.contrast, crisp: S.ui.crisp, font: S.ui.font, marks: S.ui.marks, kbdHints: S.ui.kbdHints, preview: S.ui.preview, wagers: S.ui.wagers, swapXY: S.ui.swapXY, inspect: S.ui.inspect, backdrop: S.ui.backdrop, reports: S.ui.reports })); } catch { /* ignore */ }
 }

@@ -75,4 +75,76 @@ describe('a round fits', () => {
       await page.context().close();
     });
   }
+
+  // A tile is rounded to whole art pixels, so it can be bigger than the cell size it came from.
+  it('every Loom tile sits inside its cell, evenly, at every stage size', async () => {
+    const page = await roundPage(1280, 800, false);
+    const bad: string[] = [];
+    for (const [w, h] of [[1280, 720], [1280, 800], [1366, 768], [1440, 900], [1920, 1080], [1024, 768], [1100, 830], [844, 390], [768, 1024], [390, 844], [407, 880], [412, 915], [430, 932], [360, 640]]) {
+      await page.setViewportSize({ width: w, height: h });
+      await page.evaluate((phone) => {
+        const d = (window as any).__dttm, r = d.S.run;
+        d.S.ui.portrait = phone; // (upright play)
+        for (let i = 0; i < 9; i++) r.grid[i] = { ...r.bag[i], spirit: undefined };
+        d.render();
+      }, w < h);
+      await page.waitForTimeout(300);
+      bad.push(...await page.evaluate((at) => {
+        const out: string[] = [], u = document.querySelector<HTMLElement>('.cell .tile')!.offsetWidth / 28;
+        if (!Number.isInteger(u)) out.push(`${at}: an art pixel is ${u}px`);
+        if (at === '1440x900' && document.querySelector<HTMLElement>('.loom')!.offsetHeight !== 532) out.push(`${at}: the approved Loom changed`);
+        document.querySelectorAll('.cell').forEach((cell, i) => {
+          const c = cell.getBoundingClientRect(), t = cell.querySelector('.tile')!.getBoundingClientRect();
+          const l = t.left - c.left, r = c.right - t.right, a = t.top - c.top, b = c.bottom - t.bottom;
+          if (Math.min(l, r, a, b) < 0.3 || Math.abs(l - r) > 0.6 || Math.abs(a - b) > 0.6) out.push(`${at} cell ${i}: ${[l, r, a, b].map((n) => n.toFixed(1))}`);
+        });
+        return out;
+      }, `${w}x${h}`));
+    }
+    expect(bad).toEqual([]);
+    await page.context().close();
+  });
+
+  // Upright phones: the hand is pinned to the bottom and must not cover the Loom. `racks`: also with both racks full.
+  for (const [w, h, racks] of [[390, 844, true], [412, 915, true], [430, 932, true], [360, 740, false], [390, 664, false], [360, 640, false]] as const) {
+    it(`the whole Loom shows above the hand without scrolling (${w}x${h})`, async () => {
+      const page = await roundPage(w, h, true);
+      const bad = await page.evaluate(async (racks) => {
+        const d = (window as any).__dttm, r = d.S.run, out: string[] = [];
+        const look = async (what: string) => {
+          d.render();
+          await new Promise((f) => requestAnimationFrame(() => requestAnimationFrame(f)));
+          const over = document.querySelector('.loom')!.getBoundingClientRect().bottom - document.querySelector('.handbar')!.getBoundingClientRect().top;
+          if (scrollY) out.push(`${what}: scrolled`);
+          if (over > 0.5) out.push(`${what}: ${Math.round(over)}px covered`);
+          for (const e of document.querySelectorAll<HTMLElement>('.panel.left .skip-btn, .handbar .btn')) if (e.getBoundingClientRect().height < 39.9) out.push(`${what}: "${e.textContent!.trim()}" is ${e.getBoundingClientRect().height}px high`);
+          for (const e of document.querySelectorAll<HTMLElement>('.panel.left *')) if (e.offsetWidth && [...e.childNodes].some((n) => n.nodeType === 3 && n.textContent!.trim()) && parseFloat(getComputedStyle(e).fontSize) < 13) out.push(`${what}: "${e.textContent}" is under 13px`);
+        };
+        for (const full of racks ? [false, true] : [false]) {
+          if (full) {
+            r.mods.spiritSlots = 2;
+            // Two Eclipse trinkets bring two more pegs, which puts the rail on a row of its own.
+            r.trinkets = ['coin_purse', 'coin_purse'].map((id, i) => ({ uid: 900 + i, id, n: 0, edition: 'eclipse' }));
+            for (const id of Object.keys(d.SPIRIT_BY_ID).slice(0, 7)) r.bag.push(d.makeSpiritTile(r, id));
+          }
+          Object.assign(r, { night: 2, hour: 0, target: 37800, roundFresh: false });
+          await look(`Skip${full ? ', full racks' : ''}`);
+          if (!document.querySelector('.panel.left .skip-btn')) out.push('no Skip');
+          if (full && document.querySelectorAll('.rail > *').length < 7) out.push('the trinket rail is not full');
+          if (racks) { // the tallest the panel gets: a score preview under the Skip
+            d.S.ui.preview = true;
+            for (let i = 0; i < 3; i++) r.grid[i] = { ...r.bag[i], suit: 'moon', rank: 9, spirit: undefined };
+            await look(`Skip and a score preview${full ? ', full racks' : ''}`);
+            if (!document.querySelector('.panel.left .cm-total .need')) out.push('no score preview');
+            d.S.ui.preview = false; r.grid.fill(null);
+          }
+          r.hour = 2;
+          for (const id of Object.keys(d.BOSS_BY_ID)) { r.bossId = id; await look(`${id}${full ? ', full racks' : ''}`); }
+        }
+        return out;
+      }, racks);
+      expect(bad).toEqual([]);
+      await page.context().close();
+    });
+  }
 });

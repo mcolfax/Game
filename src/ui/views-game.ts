@@ -1,3 +1,4 @@
+import { backdropFor, firstWin, weatherFor } from './backdrop';
 import { stickerLine, BORROW_ROUNDS } from '../game/stickers';
 import { lanternsSvg } from './lanterns';
 import { KIND_LABEL } from '../game/unlocks';
@@ -8,6 +9,7 @@ import {
   checkBuy, price, spiritSellPrice, spiritUpgradeCost, MAX_SPIRIT_LEVEL, HOUR_NAMES, RECKONING_NAMES, hourName, canReckon, NIGHTS, ERASER_COST,
   checkFortune, checkPick, fortuneSlots, itemCost, interestCap, PACKS, packShape, FORTUNE_SELL, checkCharter, canSkip, charterCost,
   canTally, SCALE_BREAK,
+  debtWoven,
 } from '../game/run';
 import { FORTUNE_BY_ID } from '../game/fortunes';
 import { SEALS, SEAL_IDS } from '../game/seals';
@@ -30,7 +32,7 @@ import { tossOverlay, tossShowing, tossTitheMark } from './toss';
 import { WAGER_STAKE, wagerOnOffer, wagerStake } from '../game/wagers';
 import { betTarget, lineTarget, burnLoses, handHeld, handOverDim, handPeeked, handTurn, heldCaption, lostLineLabel, pocketedSlot, stakeReceipt, stakedItem, tileBackHtml, wagerBoxShowing, wagerCard, wagerCardGhost, wagerCardShowing, wagerOverlay, wagerLineLabel, wagerSlip, wagerTitheMark } from './wager';
 import { TAG_BY_ID } from '../game/tags';
-import { tileHtml, trinketInfoHtml, trinketSlotHtml, spiritInfoHtml, ENH_INFO, SUIT_NAME, tileName, g, fortuneInfoHtml } from './components';
+import { tileHtml, trinketInfoHtml, trinketSlotHtml, spiritLabel, spiritInfoHtml, ENH_INFO, SUIT_NAME, tileName, g, fortuneInfoHtml } from './components';
 import { moonArt, moonPath, moonPhaseSvg, scaleHtml, type MoonMood } from './icons';
 import { failCause, failQuip, winQuip } from './moon-talk';
 import { gateCtxFromProfile } from './dialogue-gates';
@@ -43,6 +45,11 @@ import { esc, dealBadge } from './components';
 import { runShareCode } from '../game/share';
 import { boardAvailable } from './leaderboard';
 
+/** Empty places: a bare brass peg on the Trinket rail, a notch in the Spirit shelf (rack.css). */
+const EMPTY_PEG = '<div class="trinket empty" title="Empty Trinket peg"></div>';
+const EMPTY_NOTCH = '<div class="sp-slot empty" title="Empty Spirit slot"></div>';
+
+/** The Trinket rail: a peg for every slot, held trinkets hanging from theirs. `--n` lets rack.css fit any number. */
 function rackHtml(r: RunState, inShop: boolean): string {
   const boss = activeBoss(r);
   const marked = markedTrinket(r);
@@ -51,7 +58,7 @@ function rackHtml(r: RunState, inShop: boolean): string {
   const staked = stakedItem(r)?.uid;
   for (let i = 0; i < n; i++) {
     const t = r.trinkets[i];
-    if (!t) { slots.push(`<div class="trinket empty"></div>`); continue; }
+    if (!t) { slots.push(EMPTY_PEG); continue; }
     const disabled = t.uid === marked;
     const body = `${trinketInfoHtml(t, r)}
       ${disabled ? `<p class="warn">Marked by ${boss?.name ?? 'the Thief'}: does nothing ${inShop ? 'in the first Tally' : 'this Tally'}.</p>` : ''}
@@ -63,8 +70,8 @@ function rackHtml(r: RunState, inShop: boolean): string {
     const slot = trinketSlotHtml(t, { disabled, open: S.ui.openTrinket === t.uid, body });
     slots.push(t.uid === staked ? slot.replace('<div class="trinket ', '<div class="trinket wg-staked ') : slot);
   }
-  placePocketed(r, 'trinket', slots, '<div class="trinket empty"></div>');
-  return `<div class="rack" aria-label="Trinkets">${slots.join('')}<div class="rack-count">${r.trinkets.length}/${trinketSlots(r)}</div></div>`;
+  placePocketed(r, 'trinket', slots, EMPTY_PEG);
+  return `<div class="rack" aria-label="Trinkets" style="--n:${slots.length}"><div class="rail">${slots.join('')}</div><div class="rack-count">${r.trinkets.length}/${trinketSlots(r)}</div></div>`;
 }
 
 /** Rounds repaid so far, out of the whole run (24), for the Moon's phase. */
@@ -611,13 +618,14 @@ function rewardOverlay(r: RunState): string {
 }
 
 export function playView(r: RunState): string {
-  // data-scene / data-night pick the Loom background (src/ui/loom-bg.ts): the Collector's own on their round.
-  const scene = activeBoss(r)?.id ?? '';
-  // data-next: the next Collector due, so their painted background can be made ready while this round is played.
-  const next = r.reckoning ? RECKONING_IDS[r.hour + 1] ?? '' : scene ? '' : r.bossId;
+  // data-scene names the Collector whose painting stands behind the round (loom-bg.ts). Empty, it is the lantern street
+  // (street.ts), which reads data-hour and data-weather. See backdrop.ts for which is which.
+  const scene = backdropFor(r, S.profile, S.ui.backdrop);
+  // data-next: the round after's painting, so it can be made ready while this round is played.
+  const next = r.reckoning ? RECKONING_IDS[r.hour + 1] ?? '' : r.hour < 2 ? backdropFor(r, S.profile, S.ui.backdrop, r.hour + 1) : '';
   // data-dawn: how much of the round's Tallies are used, 0..1; the sky behind the Loom warms toward dawn with it.
   const dawn = r.talliesMax ? Math.max(0, Math.min(1, (r.talliesMax - r.talliesLeft) / r.talliesMax)) : 0;
-  return `<div class="screen play" data-scene="${scene}" data-night="${r.night}" data-next="${next}" data-dawn="${dawn.toFixed(2)}">
+  return `<div class="screen play" data-scene="${scene}" data-night="${r.night}" data-hour="${r.hour}" data-weather="${weatherFor(r.night)}" data-next="${next}" data-dawn="${dawn.toFixed(2)}">
     ${topbar(r, false)}
     ${leftPanel(r)}
     ${boardHtml(r)}
@@ -681,13 +689,16 @@ function wareFace(item: ShopItem, r: RunState): { art: string; name: string; kin
 
 /** The type shown on each market card's ribbon (colour per type is in style.css). */
 const WARE_TYPE: Record<string, string> = { trinket: 'Trinket', spirit: 'Spirit', tile: 'Tile', star: 'Constellation', pack: 'Pack', charter: 'Charter' };
+/** A sold ware or a taken choice: no longer a stop for Tab, but the keyboard can rest there when nothing else is for sale
+ *  (rack-keys.ts). */
+const OFF_SALE = 'tabindex="-1" aria-disabled="true"';
 /** One market slot: price tag, card, and (when selected) its details with the Buy button. */
 function wareSlot(key: string, face: { art: string; name: string; kind: string; cls: string; tip: string; detail: string; badge?: string }, cost: number, sold: boolean, buy: string, r: RunState): string {
   const open = S.ui.ware === key && !sold;
   const ty = /\b(trinket|spirit|tile|star|pack|charter)-card\b/.exec(face.cls)?.[1] ?? '';
   return `<div class="ware-slot ${open ? 'open' : ''} ${sold ? 'sold' : ''}">
     <div class="price-tag ${sold ? '' : r.gold >= cost ? '' : 'short'}">${sold ? 'Sold' : cost === 0 ? 'Free' : `$${cost}`}</div>
-    <div class="ware ${face.cls} ${ty ? `t-${ty}` : ''}" role="button" tabindex="0" ${sold ? '' : `data-act="ware" data-i="${key}"`} ${face.tip && !open && !touchUI() ? `data-tip="${face.tip}"` : ''}>
+    <div class="ware ${face.cls} ${ty ? `t-${ty}` : ''}" role="button" ${sold ? OFF_SALE : `tabindex="0" aria-expanded="${open}" data-act="ware" data-i="${key}"`} ${face.tip && !open && !touchUI() ? `data-tip="${face.tip}"` : ''}>
       ${ty ? `<div class="ware-rib">${WARE_TYPE[ty]}</div>` : ''}<div class="ware-art">${face.art}</div>
       <div class="ware-name">${face.name}</div>
       <div class="ware-kind">${face.kind}</div>${face.badge ?? ''}
@@ -696,9 +707,11 @@ function wareSlot(key: string, face: { art: string; name: string; kind: string; 
   </div>`;
 }
 
+/** The button in a ware's details box is reached with Tab from its ware (rack-keys.ts), not again where the box sits in the page. */
+const BOX_BTN = 'tabindex="-1"';
 function buyButton(i: number, r: RunState): string {
   const chk = checkBuy(r, i);
-  return `<button class="btn ${chk.ok ? 'primary' : ''}" data-act="buy" data-i="${i}" ${chk.ok ? '' : 'disabled'}>${chk.label}</button>`;
+  return `<button class="btn ${chk.ok ? 'primary' : ''}" data-act="buy" data-i="${i}" ${BOX_BTN} ${chk.ok ? '' : 'disabled'}>${chk.label}</button>`;
 }
 
 function shopCard(item: ShopItem, i: number, r: RunState): string {
@@ -714,7 +727,7 @@ function stallWare(item: ShopItem, i: number, r: RunState): string {
   const ty = item.kind;
   const price = item.sold ? 'Sold' : cost === 0 ? 'Free' : `$${cost}`;
   return `<div class="ware-slot ${open ? 'open' : ''} ${item.sold ? 'sold' : ''}">
-    <div class="ware ${face.cls} t-${ty}" role="button" tabindex="0" aria-label="${esc2(`${face.name}, ${WARE_TYPE[ty]}, ${price}`)}" ${item.sold ? '' : `data-act="ware" data-i="${i}"`} ${face.tip && !open && !touchUI() ? `data-tip="${face.tip}"` : ''}>
+    <div class="ware ${face.cls} t-${ty}" role="button" aria-label="${esc2(`${face.name}, ${WARE_TYPE[ty]}, ${price}`)}" ${item.sold ? OFF_SALE : `tabindex="0" aria-expanded="${open}" data-act="ware" data-i="${i}"`} ${face.tip && !open && !touchUI() ? `data-tip="${face.tip}"` : ''}>
       <div class="ware-art">${face.art}</div>
       <div class="price-tag ${item.sold || r.gold >= cost ? '' : 'short'}">${price}</div>
       <div class="ware-rib">${WARE_TYPE[ty]}</div>${face.badge ?? ''}
@@ -744,12 +757,12 @@ function stall(r: RunState): string {
 function charterStall(r: RunState): string {
   if (!r.charterOffer) {
     return `<div class="ware-slot sold"><div class="price-tag">${r.charters.length ? 'Signed' : '—'}</div>
-      <div class="ware charter-card"><div class="ware-art"><span class="ware-glyph">✒</span></div><div class="ware-name">${r.charters.length ? 'Signed tonight' : 'Closed'}</div>
+      <div class="ware charter-card" role="button" ${OFF_SALE}><div class="ware-art"><span class="ware-glyph">✒</span></div><div class="ware-name">${r.charters.length ? 'Signed tonight' : 'Closed'}</div>
       <div class="ware-kind">${r.charters.length ? 'New one next Night' : 'None left'}</div></div></div>`;
   }
   const c = CHARTER_BY_ID[r.charterOffer];
   const chk = checkCharter(r);
-  const buy = `<button class="btn ${chk.ok ? 'primary' : ''}" data-act="buy-charter" ${chk.ok ? '' : 'disabled'}>${chk.label}</button>`;
+  const buy = `<button class="btn ${chk.ok ? 'primary' : ''}" data-act="buy-charter" ${BOX_BTN} ${chk.ok ? '' : 'disabled'}>${chk.label}</button>`;
   return wareSlot('charter', {
     art: artImg('charter', c.id) || `<span class="ware-glyph">${g(c.glyph)}</span>`, name: c.name, kind: `Charter${c.tier === 2 ? ' · tier 2' : ''}`,
     cls: `charter-card tier-${c.tier}`, tip: `charter:${c.id}`, detail: charterInfoHtml(c),
@@ -817,7 +830,7 @@ function packOverlay(r: RunState): string {
     const f = packFace(r, o);
     const taken = p.taken.includes(i);
     return `<div class="ware-slot ${i === focus ? 'open' : ''} ${taken ? 'sold' : ''}" style="--i:${i}">
-      <div class="ware ${f.cls}" role="button" tabindex="0" ${taken ? '' : `data-act="pack-opt" data-i="${i}"`}>
+      <div class="ware ${f.cls}" role="button" ${taken ? OFF_SALE : `tabindex="0" aria-pressed="${i === focus}" data-act="pack-opt" data-i="${i}"`}>
         <div class="ware-art">${f.art}</div><div class="ware-name">${f.name}</div><div class="ware-kind">${taken ? 'Taken' : f.kind}</div>
       </div></div>`;
   }).join('');
@@ -849,7 +862,10 @@ function packOverlay(r: RunState): string {
   }).join('');
   const detail = `<div class="pack-details">${details}${focus < 0 ? '<div class="pack-detail on"><p class="muted">All picks made.</p></div>' : ''}</div>`;
   const dealt = p.dealt.length ? `<div class="pack-dealt ${targeting ? '' : 'idle'}"><h4>Tiles from your bag <small>${targeting ? 'changes are permanent' : 'for Fortunes that change tiles'}</small></h4>
-    <div class="bag-tiles">${p.dealt.map((t) => tileHtml(t, { cls: `mini-tile ${targeting && S.ui.packSel.includes(t.id) ? 'sel' : ''}`, attrs: targeting ? `data-act="pack-tile" data-id="${t.id}"` : '' })).join('')}</div></div>` : '';
+    <div class="bag-tiles">${p.dealt.map((t) => {
+      const sel = targeting && S.ui.packSel.includes(t.id);
+      return tileHtml(t, { cls: `mini-tile ${sel ? 'sel' : ''}`, button: targeting, attrs: targeting ? `tabindex="0" aria-pressed="${sel}" data-act="pack-tile" data-id="${t.id}"` : '' });
+    }).join('')}</div></div>` : '';
   // Just bought: the envelope shakes and bursts before the choices appear (see pack-reveal.ts). Clicking skips it.
   const rv = revealState(p);
   const envelope = rv ? `<div class="pk-envelope" aria-hidden="true">${artImg('pack', p.kind)}</div>` : '';
@@ -877,14 +893,15 @@ function placePocketed(r: RunState, kind: 'spirit' | 'trinket', slots: string[],
 }
 
 /** Your Spirit Tiles, in the top bar beside the Trinket rack so they show on every screen. Only the slots you
- *  have unlocked are drawn (5, plus one per Shelf Charter). Hover for details; in the market, tap to upgrade or sell. */
+ *  have unlocked are drawn (5, plus one per Shelf Charter). Hover (or
+ *  Enter on a focused one, rack-keys.ts) for details; in the market, tap to upgrade or sell. */
 function spiritRackHtml(r: RunState, inShop: boolean): string {
   const sp = spirits(r);
   const n = Math.max(spiritSlots(r), sp.length);
   const slots: string[] = [];
   for (let i = 0; i < n; i++) {
     const t = sp[i];
-    if (!t) { slots.push(`<div class="sp-slot empty"></div>`); continue; }
+    if (!t) { slots.push(EMPTY_NOTCH); continue; }
     const d = SPIRIT_BY_ID[t.spirit!.id];
     const lvl = t.spirit!.level;
     const open = inShop && S.ui.openSpirit === t.id;
@@ -894,11 +911,11 @@ function spiritRackHtml(r: RunState, inShop: boolean): string {
         ${lvl < MAX_SPIRIT_LEVEL ? `<button class="btn ${r.gold >= upCost ? 'primary' : ''}" data-act="upgrade" data-id="${t.id}" ${r.gold >= upCost ? '' : 'disabled'}>Upgrade to Lv ${lvl + 1} · $${upCost}</button>` : '<button class="btn" disabled>Max level</button>'}
         <button class="btn" data-act="sell-spirit" data-id="${t.id}">Sell $${spiritSellPrice(t)}</button>
       </div></div>` : '';
-    slots.push(`<div class="sp-slot rar-${d.rarity} ${open ? 'open' : ''} ${t.id === stakedItem(r)?.tile ? 'wg-staked' : ''}" ${inShop ? `data-act="spirit-slot" role="button" tabindex="0"` : ''} data-id="${t.id}" title="${esc2(d.name)}">
+    slots.push(`<div class="sp-slot rar-${d.rarity} ${open ? 'open' : ''} ${t.id === stakedItem(r)?.tile ? 'wg-staked' : ''}" ${inShop ? `data-act="spirit-slot" aria-expanded="${open}"` : ''} role="button" tabindex="0" aria-label="${esc2(spiritLabel(t))}" data-id="${t.id}" title="${esc2(d.name)}">
       ${tileHtml(t, { cls: 'sp-tile' })}<span class="slot-lv">Lv ${lvl}</span>${pop}</div>`);
   }
-  placePocketed(r, 'spirit', slots, '<div class="sp-slot empty"></div>');
-  return `<div class="sp-rack" aria-label="Spirit Tiles">${slots.join('')}<div class="rack-count">${sp.length}/${spiritSlots(r)}</div></div>`;
+  placePocketed(r, 'spirit', slots, EMPTY_NOTCH);
+  return `<div class="sp-rack" aria-label="Spirit Tiles" style="--n:${slots.length}"><div class="shelf">${slots.join('')}</div><div class="rack-count">${sp.length}/${spiritSlots(r)}</div></div>`;
 }
 
 export function shopView(r: RunState): string {
@@ -1037,8 +1054,14 @@ function dailyEndHtml(r: RunState): string {
 
 /** `extra`: more cards for the strip (a won run's win stickers, when it also unlocked something: one strip, not two). */
 function unlockedNowHtml(extra = ''): string {
-  return S.unlockedNow.length ? `<div class="unlocks"><h3>Unlocked for every future run</h3><div class="unlock-cards">${extra}${S.unlockedNow.map((u) => `<div class="unlock-card k-${u.kind}">
+  return S.unlockedNow.length || extra ? `<div class="unlocks"><h3>Unlocked for every future run</h3><div class="unlock-cards">${extra}${S.unlockedNow.map((u) => `<div class="unlock-card k-${u.kind}">
           <span class="u-glyph">${u.kind === 'debt' ? g(u.glyph) : u.kind === 'kit' ? artIcon('glim', 'glad', g(u.glyph)) : artIcon(u.kind, u.id, g(u.glyph))}</span><small>${u.kind === 'debt' ? 'Debt level' : KIND_LABEL[u.kind]}</small><b>${u.name}</b><p>${u.cond}</p></div>`).join('')}</div></div>` : '';
+}
+
+/** The first win opens the Collectors' paintings (backdrop.ts): a card that says so, and where to choose. On the stage a card
+ *  shows only its name, so the name says both. */
+function backdropsCard(r: RunState): string {
+  return firstWin(r, S.profile) ? `<div class="unlock-card k-backdrop"><span class="u-glyph">${artIcon('collector', r.bossId, g('◐'))}</span><small>Backdrops</small><b>Painted backdrops · Settings</b><p>Collectors now bring their paintings. Choose in Settings, Display.</p></div>` : '';
 }
 
 /** On the stage the run's chart, stats and bag open in a window (runDetailsHtml): the way in sits at the foot of the
@@ -1114,6 +1137,7 @@ function reckEndView(r: RunState): string {
       ${unlockedNowHtml()}
       <div class="title-actions">
         <button class="btn primary big" data-act="new-run">New Run</button>
+        ${won ? '<button class="btn" data-act="run-print">Print this run</button>' : ''}
         <button class="btn" data-act="menu">Main Menu</button>
       </div>
       <div class="end-details">${runDetailsHtml(r)}</div>
@@ -1125,13 +1149,11 @@ function reckEndView(r: RunState): string {
 /** The screen after the eight nights are paid: the Moon's one parting line, a stamped statement, and the finale Collector sent home. */
 function winEndView(r: RunState): string {
   const sat = SATCHEL_BY_ID[r.satchelId];
-  const hours = r.stats.hours ?? [];
   const boss = BOSS_BY_ID[r.bossId];
   const exit = boss ? { ...collectorExit(boss.id), say: collectorSaysFor(r, boss.id) } : undefined;
   r.stats.quip ||= winQuip({ debt: r.debt, daily: !!r.daily, bossId: r.bossId, night: r.night, gate: gateCtxFromProfile(S.profile) });
   let tithes = 0;
   for (let n = 1; n <= NIGHTS; n++) tithes += titheFor(r, n);
-  const woven = hours.reduce((a, h) => a + (h.paid ? h.score : 0), 0);
   return `<div class="screen end won won-v2">
     <div class="sheet">
       <div class="lost-hero">
@@ -1142,10 +1164,10 @@ function winEndView(r: RunState): string {
       <p class="lost-reach">Eight nights paid · ${sat.name}, Debt ${r.debt}${r.daily ? ` · Daily Moon ${prettyDay(r.daily)}` : r.weekly ? ` · Endless Week ${prettyWeek(r.weekly)}` : ''}</p>
       <div class="lost-board">
         <section class="stmt paid-stmt" aria-label="Statement of account">
-          <div class="st-head"><h2>Statement of account<br>Paid in full</h2><div class="stamp">PAID IN FULL</div></div>
+          <div class="st-head"><h2>Statement<br>of account</h2><div class="stamp">PAID IN FULL</div></div>
           <dl class="st-rows">
             <div class="paid"><dt>Nights settled</dt><span class="lead"></span><dd>${NIGHTS} of ${NIGHTS}</dd></div>
-            <div><dt>Debt woven</dt><span class="lead"></span><dd>${fmt(woven)}</dd></div>
+            <div><dt>Debt woven</dt><span class="lead"></span><dd>${fmt(debtWoven(r))}</dd></div>
             <div><dt>Tithes paid</dt><span class="lead"></span><dd>$${fmt(tithes)}</dd></div>
             <div><dt>Gold earned</dt><span class="lead"></span><dd>$${fmt(r.stats.goldEarned)}</dd></div>
             <div class="short"><dt>Still owed</dt><span class="lead"></span><dd>0</dd></div>
@@ -1163,11 +1185,12 @@ function winEndView(r: RunState): string {
         </aside>` : ''}
       </div>
       ${r.daily ? dailyEndHtml(r) : ''}${r.weekly ? weeklyEndHtml(r) : ''}
-      ${S.unlockedNow.length ? unlockedNowHtml(stickerChip(r)) : stickersHtml(r)}
+      ${S.unlockedNow.length || firstWin(r, S.profile) ? unlockedNowHtml(stickerChip(r) + backdropsCard(r)) : stickersHtml(r)}
       ${canReckon(r) && !S.profile.reckoningWon ? `<p class="muted ledger-note">${ledgerSummary()}</p>` : ''}
       <div class="title-actions">
         ${canReckon(r) && ledgerStatus(S.profile).due ? '<button class="btn primary big reck-btn" data-act="reckoning">The Moon wants her interest →</button>' : ''}
         <button class="btn ${canReckon(r) && ledgerStatus(S.profile).due ? '' : 'primary big'}" data-act="endless">Keep Weaving (Endless) →</button>
+        <button class="btn" data-act="run-print">Print this run</button>
         <button class="btn" data-act="new-run">New Run</button>
         <button class="btn" data-act="retry">Retry Seed</button>
         <button class="btn" data-act="menu">Main Menu</button>

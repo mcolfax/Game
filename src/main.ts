@@ -15,10 +15,14 @@ import './stall.css';
 import './entrance.css';
 import { collectorEntrance, entrancesOn } from './ui/collector-entrance';
 import './round.css';
+import './scenes.css';
+import './loom.css';
 import './cabinet.css';
 import './title.css';
 import { paintNight } from './ui/night-sky';
 import './cloth.css';
+import './run-print.css';
+import './rack.css';
 import { BOSS_BY_ID } from './game/bosses';
 import { SATCHEL_BY_ID } from './game/satchels';
 import type { RunState, ScoreEvent, Tile } from './game/types';
@@ -49,9 +53,11 @@ import { saveProfile, saveRun, loadRun, clearRun, recordRunEnd, markSeen, notePr
 import { lockedContent, isUnlocked, KIND_LABEL } from './game/unlocks';
 import { rackFx } from './ui/rack-fx';
 import { luckyFx, ironFx, rootFx, stickerFx } from './ui/tile-fx';
+import { lightTiles, flashTiles } from './ui/tile-light';
 import { evolveFx } from './ui/evolve-fx';
 import { artIcon, artImg } from './ui/art';
 import { showTallyCard } from './ui/tally-card';
+import { showRunPrint } from './ui/run-print';
 import { halfHeld } from './game/evolutions';
 import { sfx, setMuted, preloadMusic, startMusic, ensureAudio, stopMusic, setMood, duckMusic, musicState, soundTest } from './ui/audio';
 import { scaleSet, scaleStrain, scaleBreak } from './ui/icons';
@@ -66,6 +72,7 @@ import { playView, shopView, endView, modalHtml, projectionHtml, scaleGainHtml, 
 import { menuView, setupView, trainingView, collectionView, recordsView, challengesView } from './ui/views-menu';
 import { coachHtml, tutAdvance, tutEvent, tutNext, tutHighlight, startLesson } from './ui/tutorial';
 import { tipContent, esc, g } from './ui/components';
+import { heldPress, keepRackFocus, leaveRack, rackKey } from './ui/rack-keys';
 import { initInputSensing } from './ui/input';
 import { playTally } from './ui/tally';
 import { burnTime, captureBurn, playBurn } from './ui/burn-fx';
@@ -77,11 +84,12 @@ import { impactOf, hit, paidHit } from './ui/impact';
 import { startCount, raiseCount, countTo, countName, countNothing, countTrinket, countTotal, landTotal, hop } from './ui/count-fx';
 import { prepareTallyFx, hopLine, hitStop, coinsToPurse } from './ui/tally-fx';
 import { initGamepad, padAfterRender } from './ui/gamepad';
-import { startMarketSwirl } from './ui/swirl';
+import { startStreet } from './ui/street';
+import { isBackdrop } from './ui/backdrop';
 import { backdropDiag } from './ui/pixel-bg';
 import { runBoot, hideBoot, runStudio } from './ui/boot';
 import { startLoomBackground } from './ui/loom-bg';
-import { makeRenderer, sceneFor, COLLECTOR_SCENES, MARKET_SWIRL } from './ui/loom-scenes';
+import { makeRenderer, sceneFor, COLLECTOR_SCENES } from './ui/loom-scenes';
 import { makeGlBackground, paintingSource } from './ui/loom-gl';
 import { COLLECTOR_PAINTINGS } from './ui/collector-paintings';
 import { startMarketTextFit, fit as fitMarketText, fitBubble } from './ui/fit';
@@ -436,6 +444,7 @@ function setOption(key: string, val: string): void {
     case 'kbdHints': S.ui.kbdHints = val === 'on'; break;
     case 'preview': S.ui.preview = val === 'on'; previewCell = -1; break;
     case 'wagers': S.ui.wagers = val === 'on'; break;
+    case 'backdrop': if (isBackdrop(val)) S.ui.backdrop = val; break;
     case 'reports': S.ui.reports = val === 'on'; break;
     case 'swapXY': S.ui.swapXY = val === 'on'; break;
     case 'inspect': if (val === 'hover' || val === 'tap') { S.ui.inspect = val; inspected = ''; hideTip(); } break;
@@ -456,6 +465,7 @@ let lastBubble = ''; // Wilbur's speech bubble as it is in `lastBase` (patchMerc
 
 function render() {
   if (!booted) return;
+  const restoreRackFocus = keepRackFocus();
   noteRender();
   syncMood();
   const r = S.run;
@@ -584,10 +594,12 @@ function render() {
   // The open description boxes come out of the page before the text fit measures it: a long one hanging below its
   // shelf is not the market overflowing, and must not make the whole screen's text step down (it then stayed down).
   liftPopovers();
+  restoreRackFocus();
   fitText();
   fitPopovers();
   fitMoonTalk();
   paintNight();
+  lightTiles();
   placeRevealFx();
   placeWagerFx();
   markRarity(app);
@@ -822,6 +834,22 @@ document.addEventListener('padhold', (e) => {
   showTip(el);
 });
 document.addEventListener('padholdend', endHold);
+// A Spirit on the shelf in a round has no details box, only the description a hover shows: Enter or Space on it holds that
+// open until it is pressed again, Esc, or the keyboard or mouse goes elsewhere.
+let keyTipSlot = '';
+function describeByKey(tile: HTMLElement): void {
+  const key = tile.dataset.tip!, open = holdTip === key && tipRoot.classList.contains('show');
+  endHold();
+  if (open) return;
+  holdTip = key; keyTipSlot = key;
+  showTip(tile);
+}
+function endKeyTip(): void {
+  if (keyTipSlot && holdTip === keyTipSlot) endHold();
+  keyTipSlot = '';
+}
+document.addEventListener('pointerdown', endKeyTip, { capture: true });
+document.addEventListener('focusin', (e) => { if (keyTipSlot && !(e.target as HTMLElement).querySelector?.(`:scope > [data-tip="${keyTipSlot}"]`)) endKeyTip(); });
 
 // Touch: press and hold a tile (or anything with a tooltip) to read it. The tap that ends a hold is swallowed.
 let holdTimer = 0;
@@ -1092,6 +1120,7 @@ function playEvent(ev: ScoreEvent, i: number) {
     });
     setTimeout(() => {
       document.querySelectorAll('[data-lcell]').forEach((e) => e.classList.add('lit'));
+      flashTiles([0, 1, 2, 3, 4, 5, 6, 7, 8]);
       countName(lp.name);
       coinBurst($('.loom'), 18);
       sfx.paid();
@@ -1103,6 +1132,7 @@ function playEvent(ev: ScoreEvent, i: number) {
     if (ev.pattern) countName(PATTERNS[ev.pattern].name);
     bump($('[data-act="patterns"]'), 'flash');
     traceLine(ev.lineId, 320 / speed());
+    flashTiles(LINE_CELLS[ev.lineId]);
     hopLine(LINE_CELLS[ev.lineId], Math.max(240, Math.min(700, (320 / speed()) * 1.8)));
     sfx.line(i % 12);
   } else {
@@ -1686,6 +1716,7 @@ function act(name: string, el: HTMLElement, e: Event) {
       if (rec) void showTallyCard(rec);
       break;
     }
+    case 'run-print': if (S.run?.phase === 'victory') void showRunPrint(S.run); break;
     case 'challenges': leaveLesson(); go('challenges'); break;
     case 'start-challenge': {
       const saved = loadRun();
@@ -1747,7 +1778,7 @@ function act(name: string, el: HTMLElement, e: Event) {
       tutEvent('collect');
       const end = r.phase as RunState['phase'];
       if (end === 'shop') {
-        // The Loom gives way to the Night Market through a dither wipe.
+        // The Loom gives way to the Night Market behind the curtain.
         void ditherWipe(() => { if (wasBoss) sfx.gold(); else sfx.buy(); render(); }, true);
       } else if (end === 'gameover' || end === 'victory') {
         // The run ends here (the last tithe paid, or not): the receipt clears and the Loom acts it out first.
@@ -2094,6 +2125,8 @@ window.addEventListener('keydown', (e) => {
     else if (e.key === 'Escape' && id === 'boardName') { S.ui.nameEdit = null; render(); }
     return;
   }
+  // In the market, and at Glim's wagers, one press does one thing: a key still held down never spends or sells again.
+  if (S.screen === 'game' && S.run && (S.run.phase === 'shop' || wagerBoxShowing(S.run) || wagerCardShowing(S.run)) && heldPress(e)) return;
   if (e.key === 'Escape' && S.ui.modal && S.ui.modal !== 'welcome') {
     // Rules opened from the pause menu go back to it (like their "← Back" button); every other sheet just closes.
     S.ui.modal = (S.ui.modal === 'help' || S.ui.modal === 'settings') && S.ui.helpFromPause ? 'pause' : null;
@@ -2117,6 +2150,9 @@ window.addEventListener('keydown', (e) => {
     render();
     return;
   }
+  // On a focused trinket or Spirit in the top bar, a market ware or a pack's choice, Enter and Space do what a click does
+  // and nothing else. (Under the curtain between scenes they do nothing: a click cannot reach the page there either.)
+  if (!S.ui.modal && S.screen === 'game' && rackKey(e, { busy: S.ui.animating || wipeBusy(), describe: describeByKey })) return;
   // Glim's Toss: Enter flips (or skips the flip, or goes back to the market), Esc says "Not tonight" (or the same).
   if ((e.key === 'Enter' || e.key === 'Escape') && !S.ui.modal && S.screen === 'game' && S.run?.phase === 'shop' && document.querySelector('#app .toss-overlay')) {
     e.preventDefault();
@@ -2150,6 +2186,7 @@ window.addEventListener('keydown', (e) => {
   if (r.phase === 'reward' && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); $<HTMLElement>('[data-act="collect"]')?.click(); return; }
   if (r.phase !== 'play' || wagerBoxShowing(r)) return;
   const k = e.key.toUpperCase();
+  if (/^[1-9QWEASDZXCBT]$/.test(k)) { leaveRack(); endKeyTip(); }
   if (/^[1-9]$/.test(k)) { const t = r.hand[Number(k) - 1]; if (t) selectTile(t.id); return; }
   const cell = 'QWEASDZXC'.indexOf(k);
   if (cell >= 0 && k.length === 1) { placeAt(cell); return; }
@@ -2193,14 +2230,14 @@ if (!S.profile.onboarded) S.ui.modal = 'welcome';
 if (import.meta.env.DEV || new URLSearchParams(location.search).has('e2e')) {
   (window as unknown as Record<string, unknown>).__dttm = { S, render, hint, hintQueue, scaleBreak, toast, diagReport, musicState, newRun, startHour, rollShop, BOSS_BY_ID, makeSpiritTile, SPIRIT_BY_ID, FORTUNES,
     // tests/e2e/backgrounds.e2e.ts: each backdrop scene drawn by the JS and the GPU renderer, side by side
-    bg: { makeRenderer, makeGlBackground, paintingSource, sceneFor, COLLECTOR_SCENES, COLLECTOR_PAINTINGS, MARKET_SWIRL },
+    bg: { makeRenderer, makeGlBackground, paintingSource, sceneFor, COLLECTOR_SCENES, COLLECTOR_PAINTINGS },
     // tests/e2e/patch.e2e.ts: real screens patched into one another must come out exactly as freshly built
     patchPage,
     // tests/e2e/daily-share.e2e.ts: share codes and the Daily's day
     share: { encodeShare, decodeShare, runShareCode, LOCKABLE }, dailyKey };
 }
 
-startMarketSwirl();
+startStreet();
 startLoomBackground();
 startMarketTextFit();
 

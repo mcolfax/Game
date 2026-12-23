@@ -1,4 +1,6 @@
-// The pixel backdrops (the Loom scene behind a round, the market swirl) are drawn on the GPU where WebGL works
+// What stands behind the rounds and the market. The lantern street (src/ui/street.ts) is a plain 2D canvas: it must show,
+// change with the hour and the Night, and give way to the Collectors' paintings only after a win (src/ui/backdrop.ts).
+// The Collectors' backdrops are drawn on the GPU where WebGL works
 // (src/ui/loom-gl.ts) and in plain JS otherwise (src/ui/loom-scenes.ts). The two must give the same picture: every
 // scene is drawn both ways and compared pixel by pixel, the game is checked to really use the GPU, and it falls back
 // to JS, still drawing, when WebGL is missing or the GPU context is lost mid-game. The headless browser's WebGL runs in
@@ -59,6 +61,7 @@ async function stillBackdrop(page: Page): Promise<string> {
   await page.evaluate(() => {
     const d = (window as unknown as { __dttm: { S: { ui: { fx: string } } } }).__dttm;
     d.S.ui.fx = 'off';
+    document.querySelector<HTMLElement>('.screen.play')!.dataset.scene = 'nobody'; // no painting: the plain scene, on either renderer
     document.querySelector<HTMLElement>('.screen.play')!.dataset.dawn = '0.75'; // most of the way to dawn
     dispatchEvent(new Event('resize')); // the backdrop draws its still frame again
   });
@@ -81,8 +84,9 @@ async function settingsLine(page: Page): Promise<string> {
 /** Puts the run on a Collector's round and waits for their background to settle. */
 async function meet(page: Page, id: string): Promise<void> {
   await page.evaluate((boss) => {
-    const d = (window as unknown as { __dttm: { S: { run: { hour: number; bossId: string; night: number }; ui: { modal: string | null } }; render: () => void } }).__dttm;
+    const d = (window as unknown as { __dttm: { S: { run: { hour: number; bossId: string; night: number }; profile: { wins: number }; ui: { modal: string | null } }; render: () => void } }).__dttm;
     Object.assign(d.S.run, { hour: 2, bossId: boss, night: 4 });
+    d.S.profile.wins = 1; // the paintings open with the first win
     d.S.ui.modal = null; d.render();
   }, id);
   await page.waitForSelector(`.screen.play[data-scene="${id}"]`);
@@ -128,7 +132,16 @@ describe('pixel backdrops', () => {
   it("a Collector's round shows their painting on the GPU, and the plain scene without one", async () => {
     const page = await playPage({ init: GPU });
     expect(await painted(page)).toBe(false); // an ordinary round
-    expect(await page.$eval('.screen.play', (e) => (e as HTMLElement).dataset.next)).not.toBe(''); // the next Collector is named ahead
+    // Before a win the Collector's round is the street too, and nothing is made ready.
+    const round = (hour: number, wins: number) => page.evaluate(([h, w]) => {
+      const d = (window as unknown as { __dttm: { S: { run: { hour: number }; profile: { wins: number } }; render: () => void } }).__dttm;
+      d.S.run.hour = h; d.S.profile.wins = w; d.render();
+      const e = document.querySelector<HTMLElement>('.screen.play')!;
+      return [!!e.dataset.scene, !!e.dataset.next];
+    }, [hour, wins]);
+    expect(await round(2, 0)).toEqual([false, false]);
+    expect(await round(1, 0)).toEqual([false, false]);
+    expect(await round(1, 1)).toEqual([false, true]); // the Collector is named ahead
     await meet(page, 'sleeper');
     await page.waitForFunction(() => document.documentElement.classList.contains('painted'));
     expect(await backdropColours(page)).toBeGreaterThan(60);
@@ -146,18 +159,18 @@ describe('pixel backdrops', () => {
   it('every scene, at every size, moment and hour of dawn, looks the same drawn on the GPU as drawn in JS', async () => {
     const page = await playPage({ init: GPU });
     const res = await page.evaluate(() => {
-      type Sc = { field: string };
+      type Sc = object;
       const { bg } = (window as unknown as { __dttm: { bg: {
-        sceneFor: (id: string | null, night: number) => Sc; COLLECTOR_SCENES: Record<string, Sc>; MARKET_SWIRL: Sc;
+        sceneFor: (id: string | null, night: number) => Sc; COLLECTOR_SCENES: Record<string, Sc>;
         makeRenderer: (s: Sc, W: number, H: number) => { draw: (buf: Uint32Array, t: number) => void; setDawn: (k: number, snap?: boolean) => void };
         makeGlBackground: (c: HTMLCanvasElement, o: { allowSoftware: boolean }) => { draw: (s: Sc, W: number, H: number, t: number, dawn?: number) => void; read: () => Uint8Array } | null;
       } } }).__dttm;
       const gl = bg.makeGlBackground(document.createElement('canvas'), { allowSoftware: true });
       if (!gl) return null;
-      const scenes: [string, Sc][] = [['night 1', bg.sceneFor(null, 1)], ['night 8', bg.sceneFor(null, 8)], ...Object.entries(bg.COLLECTOR_SCENES), ['market', bg.MARKET_SWIRL]];
+      const scenes: [string, Sc][] = [['night 1', bg.sceneFor(null, 1)], ['night 8', bg.sceneFor(null, 8)], ...Object.entries(bg.COLLECTOR_SCENES)];
       const out: { name: string; size: string; worst: number; avg: number }[] = [];
       for (const [name, sc] of scenes) {
-        const W = sc.field === 'swirl' ? 240 : 320;
+        const W = 320;
         for (const H of [Math.round(W * 0.625), Math.round(W * 1.78)]) { // a wide window and a phone held upright
           let worst = 0, total = 0;
           // Each moment with its own dawn (the sky warming as the Tallies run out), and the cycling lights at all 4 steps.
@@ -187,47 +200,75 @@ describe('pixel backdrops', () => {
     expect(res!.length).toBeGreaterThan(60);
   });
 
-  it('a round and the market are drawn on the GPU', async () => {
+  it('the street stands behind the rounds and the market, and changes with the hour and the Night', async () => {
+    const page = await playPage({ init: 'Math.random = () => 0.5;' });
+    await page.evaluate(() => { (window as unknown as { __dttm: { S: { ui: { fx: string } } } }).__dttm.S.ui.fx = 'off'; }); // still frames
+    const at = async (night: number, hour: number) => {
+      await page.evaluate(([n, h]) => {
+        const d = (window as unknown as { __dttm: { S: { run: { night: number; hour: number } }; render: () => void } }).__dttm;
+        Object.assign(d.S.run, { night: n, hour: h }); d.render();
+      }, [night, hour]);
+      await page.waitForTimeout(350);
+      return page.$eval('.street canvas', (c) => (c as HTMLCanvasElement).toDataURL());
+    };
+    const seen = new Set<string>();
+    for (let n = 1; n <= 8; n++) for (let h = 0; h < 3; h++) seen.add(await at(n, h));
+    expect(seen.size).toBe(24);
+    expect(await page.$eval('canvas.loom-bg', (c) => getComputedStyle(c).display)).toBe('none');
+    expect(await backdropColours(page)).toBeGreaterThan(60);
+    const market = await marketPage(srv);
+    expect(await market.$eval('.street', (c) => getComputedStyle(c).display)).toBe('block');
+    expect(await backdropColours(market)).toBeGreaterThan(60);
+  });
+
+  it("the paintings are drawn on the GPU, and let go of it behind the street and the market", async () => {
     const page = await playPage({ init: GPU });
     await page.waitForTimeout(400);
     expect(await renderers(page, 'loom-bg')).toEqual(['gpu']);
-    expect(await renderers(page, 'market-swirl')).toEqual(['gpu']);
+    expect(await page.$eval('canvas.loom-bg', (c) => [(c as HTMLCanvasElement).width, (c as HTMLCanvasElement).height])).toEqual([1, 1]);
     expect(await settingsLine(page)).toMatch(/^Drawn on the graphics card \(.+\)\.$/);
-    expect(await backdropColours(page)).toBeGreaterThan(4);
-    // A backdrop that is not on screen lets go of its full-window GPU buffers.
-    expect(await page.$eval('canvas.market-swirl', (c) => [(c as HTMLCanvasElement).width, (c as HTMLCanvasElement).height])).toEqual([1, 1]);
-    expect(await page.$eval('canvas.loom-bg', (c) => (c as HTMLCanvasElement).width)).toBe(1280);
-    const market = await marketPage(srv, { init: GPU });
-    await market.waitForTimeout(400);
-    expect(await renderers(market, 'market-swirl')).toEqual(['gpu']);
-    expect(await market.$eval('canvas.loom-bg', (c) => [(c as HTMLCanvasElement).width, (c as HTMLCanvasElement).height])).toEqual([1, 1]);
-    expect(await backdropColours(market)).toBeGreaterThan(4);
+    await meet(page, 'sleeper');
+    await page.waitForFunction(() => document.querySelector<HTMLCanvasElement>('canvas.loom-bg')!.width === 1280);
+    expect(await page.$eval('.street', (c) => getComputedStyle(c).display)).toBe('none');
   });
 
-  it('without WebGL both are drawn in JS', async () => {
+  it('without WebGL, or with only a software one, the plain scenes are drawn in JS', async () => {
     const page = await playPage({ init: NO_WEBGL });
-    await page.waitForTimeout(400);
+    await meet(page, 'sleeper');
     expect(await renderers(page, 'loom-bg')).toEqual(['js']);
     expect(await settingsLine(page)).toBe('Drawn on the processor (no WebGL, or only a slow one).');
     expect(await backdropColours(page)).toBeGreaterThan(4);
-    const market = await marketPage(srv, { init: NO_WEBGL });
-    await market.waitForTimeout(400);
-    expect(await renderers(market, 'market-swirl')).toEqual(['js']);
-    expect(await backdropColours(market)).toBeGreaterThan(4);
-  });
-
-  it('WebGL done in software is left alone: drawn in JS, which costs less there', async () => {
-    const page = await playPage();
-    const renderer = await page.evaluate(() => {
+    const soft = await playPage();
+    const renderer = await soft.evaluate(() => {
       const g = document.createElement('canvas').getContext('webgl')!;
       const d = g.getExtension('WEBGL_debug_renderer_info');
       return String(g.getParameter(d ? d.UNMASKED_RENDERER_WEBGL : g.RENDERER));
     });
-    await page.waitForTimeout(400);
+    await meet(soft, 'sleeper');
     // Run headed on a real GPU, this would (rightly) draw on the GPU instead.
-    expect(await renderers(page, 'loom-bg')).toEqual([/swiftshader|llvmpipe|software/i.test(renderer) ? 'js' : 'gpu']);
-    if (/swiftshader|llvmpipe|software/i.test(renderer)) expect(await settingsLine(page)).toBe('Drawn on the processor (software WebGL).');
-    expect(await backdropColours(page)).toBeGreaterThan(4);
+    const software = /swiftshader|llvmpipe|software/i.test(renderer);
+    expect(await renderers(soft, 'loom-bg')).toEqual([software ? 'js' : 'gpu']);
+    if (software) expect(await settingsLine(soft)).toBe('Drawn on the processor (software WebGL).');
+    expect(await backdropColours(soft)).toBeGreaterThan(4);
+  });
+
+  it('after a win, Settings offers the backdrops, and Shuffle brings an owned painting to an ordinary round', async () => {
+    const page = await playPage({ init: GPU });
+    const open = (wins: number) => page.evaluate((w) => {
+      const d = (window as unknown as { __dttm: { S: { profile: { wins: number; seen: { bosses: string[] } }; ui: { modal: string | null; settingsTab: string } }; render: () => void } }).__dttm;
+      d.S.profile.wins = w; d.S.profile.seen.bosses = ['fog', 'juggler', 'spider'];
+      d.S.ui.modal = 'settings'; d.S.ui.settingsTab = 'display'; d.render();
+    }, wins);
+    await open(0);
+    expect(await page.$('[data-key="backdrop"]')).toBeNull();
+    await open(1);
+    await page.click('[data-key="backdrop"][data-val="shuffle"]');
+    const scene = await page.$eval('.screen.play', (e) => (e as HTMLElement).dataset.scene);
+    expect(['fog', 'juggler', 'spider']).toContain(scene);
+    await page.waitForFunction(() => document.documentElement.classList.contains('painted'));
+    await page.click('[data-key="backdrop"][data-val="weather"]');
+    expect(await page.$eval('.screen.play', (e) => (e as HTMLElement).dataset.scene)).toBe('');
+    await page.waitForFunction(() => getComputedStyle(document.querySelector('.street')!).display === 'block');
   });
 
   it('on screen, the GPU backdrop is the same picture as the JS one, hard pixel edges and all', async () => {
@@ -251,7 +292,8 @@ describe('pixel backdrops', () => {
 
   it('if the GPU is lost mid-game, the backdrop carries on in JS', async () => {
     const page = await playPage({ init: GPU });
-    await page.waitForTimeout(400);
+    await meet(page, 'sleeper');
+    await page.waitForFunction(() => document.documentElement.classList.contains('painted'));
     await page.evaluate(() => {
       const c = document.querySelector<HTMLCanvasElement>('canvas.loom-bg')!;
       c.getContext('webgl')!.getExtension('WEBGL_lose_context')!.loseContext();
@@ -259,8 +301,8 @@ describe('pixel backdrops', () => {
     await page.waitForFunction(() => document.querySelector<HTMLCanvasElement>('canvas.loom-bg')?.dataset.renderer === 'js');
     await page.waitForTimeout(400);
     expect(await renderers(page, 'loom-bg')).toEqual(['js']); // swapped for a plain canvas, not added beside it
-    // Settings says so, with the reason; the market's backdrop is still on the GPU.
-    expect(await settingsLine(page)).toMatch(/^Drawn on the processor \(context lost\); the market's on the graphics card \(.+\)\.$/);
+    // Settings says so, with the reason.
+    expect(await settingsLine(page)).toMatch(/^Drawn on the processor \(context lost\)\.$/);
     expect(await backdropColours(page)).toBeGreaterThan(4);
     // Losing the GPU must not throw, log an error or flicker. Speed records don't count here: this test forces WebGL in
     // software (which the game itself turns down for being slow), and on a slow machine, like CI's, compiling the

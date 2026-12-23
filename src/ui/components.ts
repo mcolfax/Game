@@ -1,10 +1,11 @@
 import { STICKER_INFO, stickerLine } from '../game/stickers';
 import type { Sticker } from '../game/types';
 import { tileClass } from './pixel-tiles';
+import { lightLayer } from './tile-light-art';
 import { artImg, artIcon, collectorPic } from './art';
 import { wagerInfoHtml } from './wager';
 import { BOSS_BY_ID } from '../game/bosses';
-import { handFace } from '../game/run';
+import { activeBoss, handFace } from '../game/run';
 import { CHALLENGE_BY_ID } from '../game/challenges';
 // Shared HTML building blocks: tiles, spirit/trinket cards and tooltip content.
 import type { Edition, Enh, RunState, Seal, Tile, TrinketInst } from '../game/types';
@@ -63,10 +64,14 @@ function levelPlate(level: number): string {
   return `<svg class="lvl lv${lv}" style="left:calc(var(--u) * ${left});width:calc(var(--u) * ${w})" viewBox="0 0 ${w} 5" shape-rendering="crispEdges" aria-hidden="true"><rect class="pl" width="${w}" height="5"/>${marks}</svg>`;
 }
 
-export function tileHtml(t: Tile, opts: { hidden?: boolean; cls?: string; attrs?: string } = {}): string {
+/** A tile whose suit a Collector hides (the Fog, the Eclipse) keeps the rest to itself too: no enhancement, edition or seal. */
+const veiled = (t: Tile): Tile => ({ ...t, enh: 'none', edition: 'base', seal: undefined });
+
+export function tileHtml(t: Tile, opts: { hidden?: boolean; cls?: string; attrs?: string; button?: boolean } = {}): string {
   // The Masked Guest's impostor, unmasked on the Loom: a blank with the Guest's mask on it.
   if (t.impostor) return `<div role="img" aria-label="Impostor: a blank that scores nothing" class="tile impostor ${opts.cls ?? ''}" data-tip="tile:${t.id}" ${opts.attrs ?? ''}><span class="imp">☺</span></div>`;
   const hidden = !!opts.hidden && t.suit !== 'omen';
+  if (hidden) t = veiled(t); // (so no class, mark or light below can give it away)
   const sp = t.spirit ? SPIRIT_BY_ID[t.spirit.id] : null;
   const ed = t.edition !== 'base' ? `ed-${t.edition}` : '';
   const tip = `data-tip="tile:${t.id}"`;
@@ -79,8 +84,10 @@ export function tileHtml(t: Tile, opts: { hidden?: boolean; cls?: string; attrs?
       ${levelPlate(t.spirit!.level)}${sealDot(t)}
     </div>`;
   }
-  const label = hidden ? `${t.rank}, suit hidden` : tileName(t) + (enh !== 'none' ? `, ${ENH_INFO[enh].label}` : '');
-  return `<div role="img" aria-label="${label}" class="tile suit-${hidden ? 'hidden' : t.suit} enh-${enh} ${px} ${ed} ${opts.cls ?? ''}" ${hidden ? '' : tip} ${opts.attrs ?? ''}>${sealDot(t)}</div>`;
+  let label = hidden ? `${t.rank}, suit hidden` : tileName(t) + (enh !== 'none' ? `, ${ENH_INFO[enh].label}` : '');
+  // A tile the keyboard can choose says everything its face shows.
+  if (opts.button) label = [label, t.edition !== 'base' ? EDITIONS[t.edition].name : '', t.seal ? SEALS[t.seal].name : ''].filter(Boolean).join(', ');
+  return `<div role="${opts.button ? 'button' : 'img'}" aria-label="${label}" class="tile suit-${hidden ? 'hidden' : t.suit} enh-${enh} ${px} ${ed} ${opts.cls ?? ''}" ${hidden ? '' : tip} ${opts.attrs ?? ''}>${/\b(placed|in-hand)\b/.test(opts.cls ?? '') ? lightLayer({ suit: t.suit, rank: t.rank, enh, hidden }) : ''}${sealDot(t)}</div>`;
 }
 
 /** A Wax Seal: a pressed wax disc, lit from the top left and shadowed bottom right, with a symbol for what it does pressed into it
@@ -240,7 +247,10 @@ export function tipContent(key: string, run: RunState | null): string | null {
     const real = findTile(run, Number(a));
     if (!real) return null;
     // The Masked Guest: a Spirit still in hand reads as the plain tile it pretends to be, down to its tooltip.
-    const t = run?.phase === 'play' && run.hand.some((h) => h.id === real.id) ? handFace(run, real) : real;
+    const inHand = run?.phase === 'play' && run.hand.some((h) => h.id === real.id);
+    let t = inHand ? handFace(run, real) : real;
+    // Suits hidden: a Spirit is still named, but its edition and seal are no more told here than they are drawn.
+    if (inHand && activeBoss(run)?.hideSuits && t.suit !== 'omen') t = veiled(t);
     if (t.impostor) return '<div class="info"><b>Impostor</b><p>One of the Masked Guest\'s blanks, unmasked. It scores nothing, and the lines through it cannot score.</p></div>';
     return t.spirit ? spiritTileInfo(t) : plainTileInfo(t);
   }
@@ -276,12 +286,27 @@ function rackExtras(t: TrinketInst): string {
   return out;
 }
 
+const cap = (s: string) => s[0].toUpperCase() + s.slice(1);
+
+/** What a held trinket is called aloud: name, rarity, edition, its deal (Pawned, Bound, Borrowed) and whether it is disabled. */
+export function trinketLabel(t: TrinketInst, disabled = false): string {
+  const d = TRINKET_BY_ID[t.id];
+  const deal = t.sticker === 'borrowed' ? stickerLine(t).replace(' · ', ', ') : t.sticker ? STICKER_INFO[t.sticker].name : '';
+  return [d.name, `${cap(d.rarity)} trinket`, t.edition !== 'base' ? EDITIONS[t.edition].name : '', deal, disabled ? 'Disabled' : ''].filter(Boolean).join(', ');
+}
+
+/** What a Spirit on the shelf is called aloud: name, rarity, level, edition and seal. */
+export function spiritLabel(t: Tile): string {
+  const d = SPIRIT_BY_ID[t.spirit!.id];
+  return [d.name, `${cap(d.rarity)} Spirit`, `level ${t.spirit!.level}`, t.edition !== 'base' ? EDITIONS[t.edition].name : '', t.seal ? SEALS[t.seal].name : ''].filter(Boolean).join(', ');
+}
+
 export function trinketSlotHtml(t: TrinketInst, opts: { disabled?: boolean; open?: boolean; body: string }): string {
   const d = TRINKET_BY_ID[t.id];
   // Same details box as a Spirit's or a market ware's (.ware-pop: arrow notch, kept on screen by popfit.ts).
   // Closed, hovering shows the plain tooltip instead.
-  return `<div class="trinket rarity-${d.rarity} ed-${t.edition} ${t.sticker ? `stk-${t.sticker}` : ''} ${opts.disabled ? 'disabled' : ''} ${opts.open ? 'open' : ''}" data-trinket="${t.uid}" data-act="trinket" data-uid="${t.uid}" ${opts.open ? '' : `data-tip="trinket:${t.uid}"`}>
-    <span class="tg">${artIcon('trinket', d.id, g(d.glyph))}</span>${rackExtras(t)}${dealBadge(t.sticker, t.left, stickerLine(t))}
+  return `<div class="trinket rarity-${d.rarity} ed-${t.edition} ${t.sticker ? `stk-${t.sticker}` : ''} ${opts.disabled ? 'disabled' : ''} ${opts.open ? 'open' : ''}" data-trinket="${t.uid}" data-act="trinket" data-uid="${t.uid}" role="button" tabindex="0" aria-expanded="${!!opts.open}" aria-label="${esc(trinketLabel(t, opts.disabled))}" ${opts.open ? '' : `data-tip="trinket:${t.uid}"`}>
+    <i class="cord" aria-hidden="true"></i><span class="tg">${artIcon('trinket', d.id, g(d.glyph))}</span>${rackExtras(t)}${dealBadge(t.sticker, t.left, stickerLine(t))}
     ${opts.open ? `<div class="ware-pop tr-pop">${opts.body}</div>` : ''}
   </div>`;
 }

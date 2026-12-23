@@ -4,6 +4,7 @@
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import type { Page } from 'playwright';
 import { serve, type Served } from './helpers';
+import { SATCHEL_STAND } from '../../src/ui/night-sky';
 
 let s: Served;
 beforeAll(async () => { s = await serve('dist-e2e-moon'); }, 120_000);
@@ -100,6 +101,64 @@ describe("New Run's cabinet", () => {
     await page.waitForSelector('.handbar');
     expect(await page.evaluate(() => { const r = (window as any).__dttm.S.run; return [r.satchelId, r.debt]; })).toEqual(['tide', 3]);
   }, 120_000);
+
+  it('stands every satchel on the counter, on whole pixels', async () => {
+    const page = await menu();
+    await page.click('[data-act="setup"]');
+    for (const [width, height] of [[1440, 900], [1280, 800], [667, 375]]) {
+      await page.setViewportSize({ width, height });
+      await page.waitForTimeout(300);
+      for (const [id, [foot]] of Object.entries(SATCHEL_STAND)) {
+        const at = await page.evaluate(async (id) => {
+          const d = (window as any).__dttm;
+          d.S.profile.unlocks.push(`satchel:${id}`); d.S.ui.setup.satchelId = id; d.render();
+          const img = document.querySelector<HTMLImageElement>('.sat-big img')!;
+          await img.decode();
+          for (const a of img.getAnimations()) a.finish(); // it is set down with a small hop
+          const c = document.createElement('canvas'); c.width = c.height = 128;
+          const g = c.getContext('2d')!; g.drawImage(img, 0, 0);
+          const a = g.getImageData(0, 0, 128, 128).data;
+          let low = 127;
+          while (low && !a.some((v, i) => i % 4 === 3 && v > 0 && i >> 9 === low)) low--;
+          const r = img.getBoundingClientRect(), cv = document.querySelector<HTMLCanvasElement>('canvas.night-back')!;
+          return { low, x: r.left, y: r.top, dot: r.width / 128, debts: document.querySelector('.debt')!.getBoundingClientRect().top, counter: document.querySelector('.counter')!.getBoundingClientRect().top, block: cv.getBoundingClientRect().width / cv.width };
+        }, id);
+        const where = `${id} at ${width}x${height}`;
+        // The charms of these two hang below the bag; every other drawing stands on its lowest pixel.
+        if (id === 'festival' || id === 'lantern') expect(foot, where).toBeLessThan(at.low + 1);
+        else expect(foot, where).toBe(at.low + 1);
+        const down = (at.y + foot * at.dot - at.counter) / at.block; // scene pixels below the counter's back edge (its top is 9 deep)
+        expect(down, where).toBeGreaterThan(2.5);
+        expect(down, where).toBeLessThan(5.5);
+        expect(at.y + (at.low + 1) * at.dot, where).toBeLessThan(at.debts); // no charm hangs over the Debt buttons
+        for (const v of [at.x, at.y, at.dot]) expect(Math.abs(v - Math.round(v)), where).toBeLessThan(0.05);
+      }
+    }
+  }, 120_000);
+
+  it('keeps the stars out from behind the words on an upright phone', async () => {
+    const page = await menu();
+    await page.setViewportSize({ width: 390, height: 844 });
+    await page.evaluate(() => document.querySelector<HTMLElement>('#turn-phone [data-turn="upright"]')?.click());
+    await page.click('[data-act="setup"]');
+    await page.waitForTimeout(300);
+    const seen = await page.evaluate(() => {
+      const cv = document.querySelector<HTMLCanvasElement>('canvas.night-back')!, g = cv.getContext('2d')!, c = cv.getBoundingClientRect(), k = cv.width / c.width;
+      const stars = (x: number, y: number, w: number, h: number) => {
+        const a = g.getImageData(x, y, w, h).data;
+        let n = 0;
+        for (let i = 0; i < a.length; i += 4) if (['109,100,164', '239,230,210', '255,217,138'].includes([a[i], a[i + 1], a[i + 2]].join())) n++;
+        return n;
+      };
+      const behind = ['.cabinet .sub', '.sat-text'].map((sel) => {
+        const b = document.querySelector(sel)!.getBoundingClientRect();
+        return b.height ? stars(Math.floor((b.left - c.left) * k), Math.floor((b.top - c.top) * k), Math.ceil(b.width * k), Math.ceil(b.height * k)) : -1;
+      });
+      return { behind, all: stars(0, 0, cv.width, cv.height) };
+    });
+    expect(seen.behind).toEqual([0, 0]);
+    expect(seen.all).toBeGreaterThan(0);
+  }, 60_000);
 
   it('holds still when Motion is off', async () => {
     const page = await menu();

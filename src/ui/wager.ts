@@ -507,7 +507,7 @@ export function pocketedSlot(r: RunState): { kind: 'spirit' | 'trinket'; slot: n
   const slot = c && c.id === w.id && c.night === w.night && c.hour === w.hour ? c.slot ?? -1 : -1;
   if (w.tile != null) return { kind: 'spirit', slot, html: `<div class="sp-slot wg-gone" aria-hidden="true">${tileHtml(stakeTile(r, w, w.lv ?? 1), { cls: 'sp-tile' })}</div>` };
   const d = TRINKET_BY_ID[w.item ?? ''];
-  return d ? { kind: 'trinket', slot, html: `<div class="trinket wg-gone rarity-${d.rarity}" aria-hidden="true"><span class="tg">${smallPic('trinket', d.id)}</span></div>` } : null;
+  return d ? { kind: 'trinket', slot, html: `<div class="trinket wg-gone rarity-${d.rarity}" aria-hidden="true"><i class="cord"></i><span class="tg">${smallPic('trinket', d.id)}</span></div>` } : null;
 }
 
 /** While a wager that a Burn loses is riding (Cold Hands), the Burn button says so: its name, or null. */

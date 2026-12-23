@@ -1,23 +1,50 @@
 // Transitions and endings that cut like pixel art.
-//  - ditherWipe(): moving between the Night Market and the Loom wipes through a diagonal Bayer dither in solid
-//    indigo, swaps the screen while it is covered, then dithers away from the same corner.
+//  - ditherWipe(): moving between the Night Market and the Loom drops a curtain: twelve strips of woven cloth with a
+//    gold fringe, each a moment apart. The screen is swapped while it is covered, then the strips lift the same way.
 //  - endingScene(): before the end-of-run screen, the Loom's tiles act it out. Loss: they go grey one at a time,
 //    then fall off the Loom. Win: they hop in a wave from corner to corner and flash gold.
-// Motion Full plays both; Reduced swaps the wipe for a short fade and shows the ending as a still change of colour;
+// Motion Full plays both; Reduced swaps the curtain for a short fade and shows the ending as a still change of colour;
 // Off cuts straight through.
 import { FRAME, beat, frames, motion } from './motion';
 import { spark } from './particles';
 
-const BAYER = [0, 8, 2, 10, 12, 4, 14, 6, 3, 11, 1, 9, 15, 7, 13, 5];
 const INDIGO = '#0e0c1d';
 const STAR = 'M3 0h1v2h1v1h2v1h-2v1h-1v2h-1v-2h-1v-1h-2v-1h2v-1h1z';
 const wait = (ms: number) => new Promise<void>((r) => setTimeout(r, ms));
 
+const STRIPS = 12;
+const FRINGE = 4; // art px of gold fringe under each hem
+const WEAVE = ['#a3301f', '#8a2418', '#a3301f', '#e8b04a'], WARP = '#5a160e', GOLD = '#ffd98a';
+
+/** The size of one art pixel for effects drawn over the whole window: about 288 x 180 of them, always whole CSS px. */
+export const artPx = (w: number, h: number): number => Math.max(2, Math.round(Math.min(w / 288, h / 180)));
+
+/** How far strip `c` hangs down a window `H` art px high, `p` (0 to 1) of the way through the drop. At 0 none shows, at 1 all cover. */
+export function hemAt(c: number, p: number, H: number): number {
+  if (p <= 0) return 0;
+  const f = Math.min(1, Math.max(0, p * 1.6 - ((c * 5) % STRIPS) / 20));
+  return Math.ceil(f * H);
+}
+
+/** One strip of the curtain, `w` wide and `H` long, its fringe below that. The bands are counted up from the hem. */
+function strip(w: number, H: number): HTMLCanvasElement {
+  const cv = document.createElement('canvas');
+  cv.width = w; cv.height = H + FRINGE;
+  const g = cv.getContext('2d')!;
+  for (let up = 0; up < H; up += 2) for (let x = 0; x < w; x += 2) {
+    g.fillStyle = (x + up) % 4 ? WEAVE[(WEAVE.length - 1 + Math.floor(up / 10)) % WEAVE.length] : WARP;
+    g.fillRect(x, H - up - 2, 2, 2);
+  }
+  g.fillStyle = GOLD;
+  for (let x = 1; x < w; x += 4) g.fillRect(x, H, 1, FRINGE);
+  return cv;
+}
+
 let wiping = false;
 export const wipeBusy = (): boolean => wiping;
 
-/** Cover the screen, run `change` (which re-renders), uncover. Resolves when the screen is clear again. */
-/** `slow` is the unhurried dissolve into the Night Market after paying the tithe. */
+/** Cover the screen, run `change` (which re-renders), uncover. Resolves when the screen is clear again.
+ *  `slow` is the unhurried curtain into the Night Market after paying the tithe. */
 export async function ditherWipe(change: () => void, slow = false): Promise<void> {
   const m = motion();
   if (m === 'off' || wiping) { change(); return; }
@@ -25,8 +52,9 @@ export async function ditherWipe(change: () => void, slow = false): Promise<void
   const cv = document.createElement('canvas');
   cv.className = 'wipe';
   cv.setAttribute('aria-hidden', 'true');
-  const W = 96, H = Math.max(40, Math.round((W * innerHeight) / Math.max(1, innerWidth)));
+  const u = artPx(innerWidth, innerHeight), W = Math.ceil(innerWidth / u), H = Math.ceil(innerHeight / u);
   cv.width = W; cv.height = H;
+  cv.style.width = `${W * u}px`; cv.style.height = `${H * u}px`;
   document.body.append(cv);
   try {
     if (m === 'gentle') {
@@ -37,21 +65,17 @@ export async function ditherWipe(change: () => void, slow = false): Promise<void
       await cv.animate([{ opacity: 1 }, { opacity: 0 }], { duration: slow ? 320 : 160, fill: 'forwards' }).finished;
       return;
     }
-    const g = cv.getContext('2d')!;
-    const img = g.createImageData(W, H), px = new Uint32Array(img.data.buffer), ink = 0xff1d0c0e; // #0e0c1d, little-endian
-    // Each pixel's moment along the diagonal (top-left first), roughened by the Bayer pattern into a dither.
-    const at = new Float32Array(W * H);
-    for (let y = 0, i = 0; y < H; y++) for (let x = 0; x < W; x++, i++) at[i] = ((x + y) / (W + H)) * 0.7 + (BAYER[(y & 3) * 4 + (x & 3)] / 16) * 0.3;
-    const draw = (p: number, cover: boolean) => {
-      for (let i = 0; i < at.length; i++) px[i] = (cover ? at[i] < p : at[i] >= p) ? ink : 0;
-      g.putImageData(img, 0, 0);
+    const g = cv.getContext('2d')!, w = Math.ceil(W / STRIPS), cloth = strip(w, H);
+    const draw = (p: number) => {
+      g.clearRect(0, 0, W, H);
+      for (let c = 0; c < STRIPS; c++) { const hem = hemAt(c, p, H); if (hem) g.drawImage(cloth, c * w, hem - H); }
     };
     const STEPS = slow ? 9 : 6, f = beat(slow ? FRAME : FRAME * 0.75);
-    for (let s = 1; s <= STEPS; s++) { draw(s / STEPS, true); await wait(f); }
+    for (let s = 1; s <= STEPS; s++) { draw(s / STEPS); await wait(f); }
     holdDeal((slow ? f * 3 : f) + STEPS * f);
     change();
     await wait(slow ? f * 3 : f);
-    for (let s = 1; s <= STEPS; s++) { draw(s / STEPS, false); await wait(f); }
+    for (let s = 1; s <= STEPS; s++) { draw(1 - s / STEPS); await wait(f); }
   } finally {
     cv.remove();
     wiping = false;

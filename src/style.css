@@ -176,7 +176,13 @@ small { font-size: var(--t13); } /* (the browser's own "smaller" would go under 
 .won-v2 .paid-stmt { background: linear-gradient(180deg, #1b2f35, #172529); border-color: color-mix(in srgb, var(--chips) 33%, transparent); }
 .won-v2 .paid-stmt::before { border-color: rgba(76, 199, 160, .25); }
 .won-v2 .paid-stmt .st-head h2 { color: #8fd9b0; }
-.won-v2 .stmt .stamp { border-color: var(--chips); color: var(--chips); background: color-mix(in srgb, var(--chips) 7%, transparent); font-size: var(--t24); white-space: nowrap; animation: rw-stamp .4s cubic-bezier(.2, 1.8, .4, 1) .3s both; }
+.won-v2 .stmt .stamp { border-color: var(--chips); color: var(--chips); background: color-mix(in srgb, var(--chips) 7%, transparent); white-space: nowrap; animation: rw-stamp .4s cubic-bezier(.2, 1.8, .4, 1) .3s both; }
+/* The stamp has the head's right-hand corner to itself: the title breaks its lines beside it and never pushes it onto a row
+   of its own, and narrow paper gets a smaller stamp (--stamp-max is the size it has where there is room). Its tilt hangs
+   half an em past its box, above and below, so the margin holds that much clear of the rows. */
+.won-v2 .stmt .st-head { container-type: inline-size; flex-wrap: nowrap; align-items: center; }
+.won-v2 .stmt .st-head h2 { flex: 1 1 0; }
+.won-v2 .stmt .stamp { font-size: min(var(--stamp-max, var(--t24)), 6cqi); padding-inline: .45em; margin-block: .1em .55em; }
 .won-v2 .win-moons .lit { fill: #ecd89a; }
 .won-v2 .lost-board .teach.home { border-color: color-mix(in srgb, var(--chips) 33%, transparent); background: color-mix(in srgb, var(--chips) 6%, transparent); }
 .won-v2 .lost-board .teach.home .sub { color: #8fd9b0; }
@@ -287,7 +293,6 @@ html.stage-small .sheet.rw-collector h2 { font-size: var(--t24); margin: 2px 0; 
   display: grid; place-items: center; cursor: pointer;
   box-shadow: 0 4px 0 #0008;
 }
-.trinket.empty { border: 2px dashed var(--line); background: transparent; box-shadow: none; cursor: default; }
 /* Rarity: a ledge along the bottom of the slot, like the shelf the trinket stands on, in the rarity colour.
    A border colour would not show (the pixel outline further down replaces every slot's border), and the rim
    belongs to editions and stickers. The --rar-* tokens let the colour-blind modes swap it; the Rarity marks
@@ -303,8 +308,6 @@ html.stage-small .sheet.rw-collector h2 { font-size: var(--t24); margin: 2px 0; 
 .tr-pop .warn { color: var(--danger); }
 .tr-pop .tip-actions { margin-top: 2px; }
 .tip-actions { display: flex; gap: 6px; }
-.trinket.jiggle { animation: jiggle 0.35s; }
-@keyframes jiggle { 25% { transform: rotate(-10deg) scale(1.12); } 60% { transform: rotate(8deg) scale(1.08); } }
 /* An engine's live value: a little split-flap board on the rack (each character turns over on its own, rack-fx.ts). */
 .trinket .tval { position: absolute; left: 50%; bottom: -7px; transform: translateX(-50%); display: flex; gap: 1px; padding: 1px; background: #0c0a1a; border: 1px solid #000; border-radius: 3px; pointer-events: none; z-index: 1; }
 .trinket .tval i { font: 700 10px/13px var(--mono); font-style: normal; color: var(--mult); min-width: 7px; text-align: center; background: #1d1838; border-radius: 1px; box-shadow: inset 0 -6px 0 #0006; backface-visibility: hidden; }
@@ -390,9 +393,10 @@ html.staged .panel.left.boss-hour .boss .boss-now { grid-column: 1 / -1; }
 /* ---------- the loom ---------- */
 .board { grid-area: board; display: grid; place-items: center; position: relative; min-height: 0; }
 .loom {
+  --cw: var(--cs); --ch: var(--cs);
   display: grid;
-  grid-template-columns: 70px repeat(3, var(--cs)) 70px;
-  grid-template-rows: 54px repeat(3, var(--cs));
+  grid-template-columns: 70px repeat(3, var(--cw)) 70px;
+  grid-template-rows: 54px repeat(3, var(--ch));
   grid-template-areas:
     'md0 mc0 mc1 mc2 md1'
     '.   g0  g1  g2  mr0'
@@ -477,11 +481,22 @@ html.staged .panel.left.boss-hour .boss .boss-now { grid-column: 1 / -1; }
 }
 /* Whole-number art pixels need CSS round(); webviews without it (older WebKitGTK, as on a Steam Deck) fall back to the plain ratio. */
 @supports (width: round(nearest, 10px, 1px)) { .tile { --u: max(1px, round(nearest, calc(var(--ts) / 28), 1px)); } }
+/* Rounding up can make a tile bigger than the --cs it came from (88px gives an 84 x 90 tile), so a Loom cell grows to hold it:
+   --tu is the tile's art pixel, and the space over and under the tile matches the space beside it, up to 2px. */
+@supports (width: round(nearest, 10px, 1px)) {
+  .loom {
+    --tu: round(nearest, calc(var(--cs) * 0.86 / 28), 1px);
+    --cw: max(var(--cs), calc(var(--tu) * 28 + 2px));
+    --ch: max(var(--cs), calc(var(--tu) * 30 + min(4px, var(--cw) - var(--tu) * 28)));
+  }
+}
 .tile.suit-hidden { color: #8b8299; }
 /* Rarity ring of a Spirit tile: a mask of the ring pixels, coloured by --rc (so colour-blind palettes still apply). */
 .tile.spirit > .ring { position: absolute; inset: 0; background: var(--rc, var(--rar-common)); -webkit-mask: 0 0 / 100% 100% no-repeat; mask: 0 0 / 100% 100% no-repeat; image-rendering: pixelated; pointer-events: none; }
-.tile.enh-ember { filter: drop-shadow(0 0 var(--u) #ff9a1fbb); }
-.tile.enh-gilded { filter: drop-shadow(0 0 var(--u) #e8b04a88); }
+/* (Glows are box shadows, not filters: a filter would be worked out again at every step of the light, ui/tile-light.ts.) */
+.tile.enh-ember { box-shadow: 0 0 calc(var(--u) * 2) #ff9a1fbb; }
+.tile.enh-gilded { box-shadow: 0 0 calc(var(--u) * 2) #e8b04a88; }
+.tile.enh-glass { box-shadow: 0 0 calc(var(--u) * 2) #9fdcff99; }
 
 .tile.in-hand { --ts: clamp(58px, 8.5vh, 84px); cursor: pointer; }
 .tile.in-hand.fresh { animation: deal 0.3s backwards; animation-delay: calc(var(--deal-wait, 0ms) + var(--i) * 40ms); }
@@ -493,6 +508,9 @@ html.staged .panel.left.boss-hour .boss .boss-now { grid-column: 1 / -1; }
 @keyframes deal { from { transform: translateY(40px) rotate(8deg); opacity: 0; } }
 @keyframes drop { from { transform: scale(1.25) translateY(-10px); } }
 @keyframes ping { 50% { transform: scale(1.14) rotate(-3deg); } }
+
+/* The light a special tile in the Loom or the hand answers (ui/tile-light.ts): one canvas pixel per art pixel, over the face and under a seal. */
+.tile-light { position: absolute; left: 0; top: 0; width: 100%; height: 100%; image-rendering: pixelated; pointer-events: none; }
 
 /* ---------- hand ---------- */
 .handbar {
@@ -672,7 +690,7 @@ html.staged .sheet.help { width: min(920px, 92%); }
     padding: 10px 12px;
   }
   :root { --cs: clamp(58px, 18vw, 96px); }
-  .loom { grid-template-columns: 34px repeat(3, var(--cs)) 64px; grid-template-rows: 46px repeat(3, var(--cs)); gap: 6px; padding: 12px; }
+  .loom { grid-template-columns: 34px repeat(3, var(--cw)) 64px; grid-template-rows: 46px repeat(3, var(--ch)); gap: 6px; padding: 12px; }
   .handbar { grid-template-columns: 1fr 1fr; }
   .hand { grid-column: 1 / -1; grid-row: 1; flex-wrap: wrap; }
   .trinket { width: 48px; height: 48px; }
@@ -788,19 +806,16 @@ html.staged .sheet.help { width: min(920px, 92%); }
      Drawn as a gradient because the pixel-art reset squares every border-radius. */
   background: radial-gradient(circle closest-side, #05020c 0 50%, #ffe296 54% 76%, #b38cffcc 78% 90%, transparent 94%);
 }
-/* Glass: a frosted, see-through icy pane with the face still readable, two specular streaks and a slow shimmer. */
-.tile.enh-glass { opacity: 0.88; filter: drop-shadow(0 0 var(--u) #9fdcff99); }
+/* Glass: a frosted, see-through icy pane with the face still readable, two still specular streaks; its glint is drawn by ui/tile-light.ts. */
+.tile.enh-glass { opacity: 0.88; }
 .tile.enh-glass::before {
-  content: ''; position: absolute; inset: 0; pointer-events: none; background-size: 300% 300%, 100% 100%, 100% 100%;
-  background-image: linear-gradient(115deg, transparent 38%, rgba(255, 255, 255, 0.9) 48%, transparent 58%),
-    linear-gradient(115deg, transparent 20%, rgba(255, 255, 255, 0.55) 27%, rgba(255, 255, 255, 0.1) 34%, transparent 38%, transparent 50%, rgba(255, 255, 255, 0.4) 55%, transparent 61%),
+  content: ''; position: absolute; inset: 0; pointer-events: none;
+  background-image: linear-gradient(115deg, transparent 20%, rgba(255, 255, 255, 0.55) 27%, rgba(255, 255, 255, 0.1) 34%, transparent 38%, transparent 50%, rgba(255, 255, 255, 0.4) 55%, transparent 61%),
     linear-gradient(135deg, rgba(130, 215, 255, 0.22), rgba(255, 255, 255, 0) 50%, rgba(130, 215, 255, 0.18));
-  animation: glass-shimmer 5s steps(50) infinite alternate;
 }
-@keyframes glass-shimmer { from { background-position: 0% 0, 0 0, 0 0; } to { background-position: 100% 100%, 0 0, 0 0; } }
 /* Motion setting below Full: the shaders hold still. */
 html:not([data-motion="full"]) .tile.ed-gilt::after, html:not([data-motion="full"]) .tile.ed-moonlit::after,
-html:not([data-motion="full"]) .tile.ed-lacquer::after, html:not([data-motion="full"]) .tile.enh-glass::before { animation: none; }
+html:not([data-motion="full"]) .tile.ed-lacquer::after { animation: none; }
 .ed-tag { font-family: var(--mono); font-size: var(--t13); font-weight: 700; text-transform: uppercase; letter-spacing: 0.08em; padding: 1px 6px; border-radius: 5px; white-space: nowrap; }
 .ed-tag.ed-gilt { background: #4a505a; color: #eef3fa; }
 .ed-tag.ed-lacquer { background: #8c2a1b; color: #ffd6cc; }
@@ -1149,7 +1164,6 @@ html.tallying body:has(#app .overlay) .fx { visibility: hidden; }
 }
 .fortune:hover { transform: translateY(-2px); box-shadow: 0 6px 14px #0008; }
 .fortune.open { border-color: var(--fortune); box-shadow: 0 0 0 2px var(--fortune), 0 0 16px #c88bd866; }
-.fortune.empty { background: transparent; border: 1px dashed var(--line); cursor: default; }
 .fortune .fg { font-size: 1.1rem; color: var(--fortune); line-height: 1; }
 .fortune .fn { font-size: var(--t13); line-height: 1.1; text-align: center; }
 .fortune.grp-brush .fg { color: #ffb07a; }
@@ -1319,7 +1333,7 @@ html.tallying body:has(#app .overlay) .fx { visibility: hidden; }
 
   /* Loom: fill the width */
   :root { --cs: min(20vw, 84px); }
-  .loom { grid-template-columns: clamp(20px, 9vw, 36px) repeat(3, var(--cs)) 54px; grid-template-rows: 20px repeat(3, var(--cs)); gap: 5px; padding: 6px 6px 8px; border-width: 4px; border-radius: 16px; }
+  .loom { grid-template-columns: clamp(20px, 9vw, 36px) repeat(3, var(--cw)) 54px; grid-template-rows: 20px repeat(3, var(--ch)); gap: 5px; padding: 6px 6px 8px; border-width: 4px; border-radius: 16px; }
   .marker { font-size: var(--t13); }
   /* The top row is one line high: a line's name takes its arrow's place, and the left corner's starts at the frame. */
   .marker:is(.m-d0, .m-d1, .m-c0, .m-c1, .m-c2) { white-space: nowrap; }
@@ -1669,16 +1683,15 @@ html.tallying body:has(#app .overlay) .fx { visibility: hidden; }
 .ch-won { font-size: var(--t13); color: var(--gold2); font-family: var(--mono); white-space: nowrap; }
 .lesson.challenge .ch-body p { margin: 0 0 4px; }
 
-/* ---- Market look (visuals session). Live pixel-swirl background (src/ui/swirl.ts), cream picture
+/* ---- Market look (visuals session). The lantern street behind it, cream picture
    windows for everyday wares (common/uncommon trinkets and Spirits), pixel-art icons with a soft shadow. */
 .screen.shop { position: relative; isolation: isolate; }
-/* Live pixel swirl canvas (src/ui/swirl.ts), shown only on the market screen. */
-.market-swirl { position: fixed; inset: 0; width: 100vw; height: 100vh; z-index: -1; pointer-events: none; image-rendering: pixelated; display: none; }
-.screen.shop::after {
-  content: ''; position: fixed; inset: 0; z-index: -1; pointer-events: none;
-  background: radial-gradient(ellipse at 50% 45%, #0000 35%, #07051ab8 100%), #0b081c40;
-}
-/* The body must stay see-through on the market or its background paints over the swirl canvas
+/* The lantern street behind the market and every round without a painting (src/ui/street.ts). */
+.street { position: fixed; inset: 0; overflow: hidden; z-index: -1; pointer-events: none; display: none; opacity: 1; background: #1a1030; transition: opacity 0.9s ease; }
+.street > canvas { position: absolute; left: 0; top: 0; image-rendering: pixelated; }
+/* It is dark enough by itself: no vignette over it (which would be one more full-window layer to blend). */
+.screen.play[data-scene=""]::after { display: none; }
+/* The body must stay see-through on the market or its background paints over the street
    (the single-file build also sets a background on html, which changes the paint order). */
 html:has(.screen.shop) { background: #0c0920; }
 body:has(.screen.shop) { background: transparent; }
@@ -1833,7 +1846,6 @@ html.staged .tile.in-hand { --ts: clamp(56px, calc(var(--sh) * 0.1), 100px); }
 html.staged .hand { min-height: calc(clamp(58px, calc(var(--sh) * 0.085), 84px) + 24px); }
 html.staged .sheet { max-height: calc(var(--sh) * 0.92); }
 html.staged .sheet.bag { height: min(760px, calc(var(--sh) * 0.94)); }
-html.staged .market-swirl { width: 100%; height: 100%; }
 /* Spacing on the stage: the three columns share one row, so the side panels sit a little tighter. */
 html.staged .screen.play { gap: 10px; }
 html.staged .panel { gap: 8px; padding: 12px; }
@@ -1925,7 +1937,9 @@ html.staged .loom-bg { width: 100%; height: 100%; }
 }
 /* The Collectors' painted scenes (loom-bg.ts sets the class) are composed round the Loom, so they need less of it. */
 html.painted .screen.play::after { background: radial-gradient(ellipse at 50% 48%, #0000 45%, #07051a73 100%), #0b081c24; }
-html.painted .rack-count { background: #0c0920cc; color: var(--ink); padding: 2px 5px; }
+.market-head > div:first-child > :is(h1, .sub) { width: fit-content; background: #130d26e0; padding: 0 10px 3px; }
+.market-head > div:first-child > .sub { color: var(--ink); }
+html.painted .rack-count, .screen.play[data-scene=""] .rack-count, .screen.shop .rack-count { background: #0c0920cc; color: var(--ink); padding: 2px 5px; }
 html:has(.screen.play) { background: #0c0920; }
 body:has(.screen.play) { background: transparent; }
 
@@ -2064,11 +2078,14 @@ html.stage-small .lost-board { margin-block: 6px 2px; }
 html.stage-small .won-v2 .lost-board { grid-template-columns: minmax(0, 2fr) minmax(0, 3fr); }
 html.stage-small .lost-board .teach { padding-block: 6px; gap: 2px; }
 html.stage-small .lost-board .teach > img, html.stage-small .lost-board .teach > .collector-pic, html.stage-small .lost-board .teach .collector-art { width: 56px; height: 56px; }
+/* (the win screen can hold every button, the unlocks and the longest rule at once: no slack in the Collector's card) */
+html.stage-small .won-v2 .teach .rw-pic .collector-pic, html.stage-small .won-v2 .teach .rw-pic img { width: 56px; height: 56px; }
+html.stage-small .won-v2 .lost-board .teach .sub { margin-bottom: 0; }
 html.stage-small .lost-board .teach .tip { line-height: 1.25; padding-top: 3px; }
 html.stage-small .lost-board .teach .say { line-height: 1.25; }
 html.stage-small .stmt { padding: 8px 16px 10px; }
 html.stage-small .stmt .st-head { margin-bottom: 4px; }
-html.stage-small .won-v2 .stmt .stamp { font-size: var(--t18); }
+html.stage-small .won-v2 .stmt .stamp { --stamp-max: var(--t18); }
 html.stage-small .st-rows { gap: 1px; }
 html.stage-small .st-track { margin-top: 6px; }
 html.stage-small .stmt .st-foot { padding-top: 4px; }
@@ -2209,7 +2226,6 @@ html[data-contrast] :focus-visible { outline: 3px solid #fff; outline-offset: 2p
 .cell.next, .cell.landing, .cell.drag-over { box-shadow: 0 -2px 0 #e8b04a, 0 2px 0 #e8b04a, -2px 0 0 #e8b04a, 2px 0 0 #e8b04a, inset 2px 2px 0 #120e26, inset -2px -2px 0 #3a3270 !important; }
 .cell.next:not(.filled):not(.sealed) { background: #2c2350 !important; }
 .cell.landing:not(.filled):not(.sealed), .cell.drag-over:not(.filled):not(.sealed) { background: #3a2f5a !important; }
-.trinket.empty, .fortune.empty { background: #14102a !important; }
 /* cards in the market */
 .ware { border: 0 !important; border-radius: 0 !important; background: var(--fill2) !important;
   box-shadow: 0 -2px 0 var(--kc, var(--ol)), 0 2px 0 var(--kc, var(--ol)), -2px 0 0 var(--kc, var(--ol)), 2px 0 0 var(--kc, var(--ol)), inset 2px 2px 0 #2c2656, inset -2px -2px 0 #100c22, 3px 5px 0 0 #04030a !important; }
@@ -2316,21 +2332,14 @@ html.staged.roomy:not(.stage-small) .mkt .ware:not(.pack-card) .ware-art .tile {
 html.staged.roomy:not(.stage-small) .mkt .ware.pack-card:has(.art-img) { height: 270px; }
 html.staged.roomy:not(.stage-small) .mkt .mkt-lower .ware-slot { width: 164px; }
 
-/* Steam Deck: the "Fortunes" label is hidden, so an empty Fortune slot says what it is instead. */
-html.stage-small .market-right .fortune.empty { position: relative; display: grid; place-items: center; }
-html.stage-small .market-right .fortune.empty::before { content: '✦'; position: absolute; top: 5px; left: 50%; transform: translateX(-50%); color: var(--muted); opacity: .5; font-size: var(--t13); line-height: 1; }
-html.stage-small .market-right .fortune.empty::after { content: 'Fortune'; margin-top: 12px; font-family: var(--mono); font-size: var(--t13); letter-spacing: .1em; text-transform: uppercase; color: var(--muted); opacity: .75; }
-
 /* ---- Spirit rack: your Spirit Tiles in the top bar beside the Trinket rack. Only unlocked slots are drawn,
    so the row grows by one with each Spirit Shelf Charter. */
-.sp-rack { display: flex; gap: 6px; align-items: center; padding-left: 14px; border-left: 2px solid var(--line); }
 .sp-slot {
   position: relative; width: 48px; height: 58px; flex: none; display: grid; place-items: center; border-radius: 8px;
   background: radial-gradient(circle at 50% 45%, #2f374c, #1f2534 80%); border: 1.5px solid #9aa6c46e;
   box-shadow: 0 3px 0 #0008; cursor: default;
 }
 .sp-slot[data-act] { cursor: pointer; }
-.sp-slot.empty { border-style: dashed; border-color: #7f8aa94d; background: transparent; box-shadow: none; }
 .sp-slot.rar-uncommon { border-color: color-mix(in srgb, var(--rar-uncommon) 70%, #0000); }
 .sp-slot.rar-rare { border-color: color-mix(in srgb, var(--rar-rare) 70%, #0000); }
 .sp-slot.rar-legendary { border-color: color-mix(in srgb, var(--rar-legendary) 70%, #0000); }
@@ -2341,7 +2350,7 @@ html.stage-small .market-right .fortune.empty::after { content: 'Fortune'; margi
 .sp-pop .tip-actions { flex-direction: column; }
 @media (max-width: 640px) {
   .topbar:has(.sp-rack) { flex-wrap: wrap; }
-  .sp-rack { order: 4; flex-basis: 100%; justify-content: center; border-left: none; padding-left: 0; gap: 4px; }
+  .sp-rack { order: 4; }
   .sp-slot { width: 36px; height: 48px; }
   .sp-slot .tile { --ts: 28px; }
   .sp-rack .rack-count { display: none; }

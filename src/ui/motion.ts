@@ -4,7 +4,7 @@
 import { S } from './store';
 import type { FxLevel } from './pack-fx';
 
-/** One art frame, in ms. Matches the 12 FPS of loom-bg.ts and swirl.ts. */
+/** One art frame, in ms. Matches the 12 FPS of loom-bg.ts and street.ts. */
 export const FRAME = 1000 / 12;
 
 /** The Motion setting. */

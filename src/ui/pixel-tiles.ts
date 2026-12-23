@@ -2,6 +2,8 @@
 // the edges stay crisp (see docs/design-language.md, "Tiles"). The drawing code is pure (RGBA buffers, no DOM) so it
 // can be unit-tested; `tileClass` turns a buffer into a PNG data URL on first use and returns a CSS class that carries it.
 
+import { stillTile } from './tile-light-art';
+
 export const TW = 28;
 export const TH = 30;
 const INK = '#1a1530';
@@ -122,6 +124,8 @@ const GLYPH: Record<string, Pal> = {
   moon: { base: '#3b63c4', hi: '#86a8ee', lo: '#243f86', out: '#101a46' },
   knot: { base: '#d23a26', hi: '#f6806a', lo: '#8e1f12', out: '#3d0c06' },
 };
+/** The dark line round a suit. */
+export const suitOutline = (s: FaceSuit): string | undefined => GLYPH[s]?.out;
 const OMEN_EYE: Pal = { base: '#f0c24a', hi: '#fff0b0', lo: '#b8860b', iris: '#2a2147', pupil: '#ffe9a8', ray: '#f0c24a' };
 
 export type Enh = 'none' | 'gilded' | 'inked' | 'ember' | 'glass' | 'lucky' | 'iron' | 'rooted';
@@ -155,10 +159,10 @@ const MINI: Record<string, string[]> = {
   omen: ['.###.', '#.#.#', '#####', '#.#.#', '.###.'],
 };
 
-export function buildTile(s: TileSpec): Px {
+/** The bare face of a tile: its material, with no number, suit or mark on it. */
+export function buildFace(s: TileSpec): Px {
   const p = new Px(TW, TH);
-  const omen = s.suit === 'omen';
-  const enh = !s.hidden && !omen && s.enh && s.enh !== 'none' ? s.enh : null;
+  const omen = s.suit === 'omen', enh = enhOf(s);
   const face: Face = omen ? OMEN : { ...IVORY, ...(enh ? ENH_FACE[enh] : {}) };
   body(p, face, !!s.hidden);
   if (enh === 'ember') {
@@ -169,6 +173,14 @@ export function buildTile(s: TileSpec): Px {
     }
     for (let y = 0; y < 26; y++) for (let x = 0; x < TW; x++) if (onEdge(x, y)) p.set(x, y, '#ff7a2a');
   }
+  return p;
+}
+/** The enhancement a tile shows: none on a tile whose suit is hidden, or on an Omen. */
+const enhOf = (s: TileSpec): Exclude<Enh, 'none'> | null => (!s.hidden && s.suit !== 'omen' && s.enh && s.enh !== 'none' ? s.enh : null);
+
+export function buildTile(s: TileSpec): Px {
+  const p = buildFace(s);
+  const omen = s.suit === 'omen', enh = enhOf(s);
   if (s.spirit) {
     // Spirit tile: the centre is left clear for the Spirit's art; rank and a mini suit sit in the corners.
     // (A hidden suit still shows its number: the Fog hides suits, not values.)
@@ -184,6 +196,12 @@ export function buildTile(s: TileSpec): Px {
   if (omen) { paintSuit(p, 'omen', OMEN_EYE, 7, 7); return p; }
   paintSuit(p, s.suit, GLYPH[s.suit], 8, 8);
   glyphChar(p, String(s.rank), 3, 3, enh === 'glass' ? '#33516a' : enh === 'gilded' ? '#5a4410' : RANK_COL[s.suit]);
+  if (enh) paintMark(p, enh);
+  return p;
+}
+
+/** The enhancement's own mark (sparkles, streaks, clover, rivets, roots, blot), drawn over the printed face. */
+export function paintMark(p: Px, enh: Enh): void {
   if (enh === 'gilded') {
     [[22, 14], [21, 15], [22, 15], [23, 15], [22, 16]].forEach(([x, y]) => p.set(x, y, '#ffffff'));
     [[5, 21], [4, 22], [5, 22], [6, 22], [5, 23]].forEach(([x, y]) => p.set(x, y, '#fff3c4'));
@@ -215,7 +233,6 @@ export function buildTile(s: TileSpec): Px {
     blot.forEach((row, yy) => [...row].forEach((c, xx) => { if (c === '#' && 14 + xx <= 26 && 21 + yy <= 25) p.set(14 + xx, 21 + yy, '#1d1a2d'); }));
     [[16, 20], [13, 24], [15, 25]].forEach(([x, y]) => p.set(x, y, '#1d1a2d'));
   }
-  return p;
 }
 
 /** The spirit rarity ring: a 1-pixel line inset from the tile's edge, drawn white so CSS can colour it with a mask. */
@@ -262,7 +279,7 @@ export function tileClass(s: TileSpec): string {
   const key = specKey(s), cls = `px-${key}`;
   if (typeof document === 'undefined' || made.has(cls)) return cls;
   made.add(cls);
-  addRule(`.tile.${cls}{background-image:url(${toUrl(buildTile(s))})}`);
+  addRule(`.tile.${cls}{background-image:url(${toUrl(stillTile(s))})}`);
   if (!made.has('ring')) { made.add('ring'); addRule(`html .tile.spirit>.ring{-webkit-mask-image:url(${toUrl(buildRing())});mask-image:url(${toUrl(buildRing())})}`); }
   return cls;
 }

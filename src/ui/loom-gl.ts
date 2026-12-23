@@ -1,4 +1,4 @@
-// The pixel backdrops (Loom scenes and the market swirl) drawn on the GPU. Same pictures as the plain-JS renderer in
+// The pixel backdrops (the Collectors' scenes and paintings) drawn on the GPU. Same pictures as the plain-JS renderer in
 // loom-scenes.ts, which stays as the fallback: there, every pixel's field is worked out on the main thread (~64,000 pixels,
 // several sines each, 12 times a second), which on a handheld took longer than a whole display frame. Here a fragment
 // shader does it, and the main thread only works out the particles.
@@ -41,7 +41,7 @@ precision highp float;
 uniform vec2 uSize;
 uniform float uT;
 uniform sampler2D uPal; // one row per dawn band: the 5 colours, then the 4 shades the lights cycle through (dawnPalette)
-uniform float uStep, uLights; // the lights' step this frame (0..3); 0 for a scene without lights
+uniform float uStep; // the lights' step this frame (0..3)
 uniform vec4 uO0, uO1, uO2;
 uniform vec2 uBlob[6];
 uniform sampler2D uTab; // a static lookup table worked out in JS (see tableFor)
@@ -194,12 +194,6 @@ const FIELD_GLSL: Record<FieldKind, string> = {
     float d = uO0.x > 0.5 ? max(abs(u), abs(v) * 1.6) : r;
     float w = sin(d * uO0.y - t * 0.9) * 0.5 + 0.5;
     return clamp01(0.08 + 0.5 * w * (1.0 - d * 0.5) + (w > 0.93 ? 0.25 : 0.0));`,
-  // uO0: the swirl's drift this frame (a, b, c, k)
-  swirl: `
-    float warp = 0.9 * sin(4.3 * u + uO0.x) + 0.75 * sin(5.1 * v - uO0.y) + 0.55 * sin(3.3 * (u - v) + uO0.z)
-      + 0.4 * sin(8.0 * r - 2.0 * th + uO0.x * 1.3);
-    float s = sin(4.0 * th + uO0.w * pow(max(r, 1e-12), 0.8) + warp - t * 0.42) + 0.25 * sin(2.0 * th - 5.0 * r + t * 0.27);
-    return s * 0.5 + 0.5;`,
 };
 
 /** A number as a GLSL float literal. */
@@ -219,7 +213,7 @@ void main() {
   // The dawn band, floor(y / H * ${DAWN_BANDS}) as in JS: the half pixel keeps a rounding error from crossing a band edge.
   float band = min(${f(DAWN_BANDS - 1)}, floor((y * ${f(DAWN_BANDS)} + 0.5) / H));
   // The brightest colour cycles through 4 shades, along diagonal bands (phaseOf: ((x + (y >> 1)) >> 1) & 3).
-  float col = l > 3.5 && uLights > 0.5 ? 5.0 + mod(floor((x + floor(y * 0.5)) * 0.5) - uStep + 4.0, 4.0) : l;
+  float col = l > 3.5 ? 5.0 + mod(floor((x + floor(y * 0.5)) * 0.5) - uStep + 4.0, 4.0) : l;
   gl_FragColor = vec4(texture2D(uPal, vec2((col + 0.5) / 9.0, (band + 0.5) / ${f(DAWN_BANDS)})).rgb, 1.0);
 }`;
 }
@@ -430,7 +424,6 @@ export function makeGlBackground(cv: HTMLCanvasElement, opts: { allowSoftware?: 
       g.activeTexture(g.TEXTURE2); palette(scene, dawn); g.uniform1i(u('uPal'), 2);
       g.activeTexture(g.TEXTURE0);
       g.uniform1f(u('uStep'), lightStep(time) & 3);
-      g.uniform1f(u('uLights'), scene.lights === false ? 0 : 1);
       let T = t;
       const o0 = [0, 0, 0, 0], o1 = [0, 0, 0, 0], o2 = [0, 0, 0, 0];
       switch (scene.field) {
@@ -462,7 +455,6 @@ export function makeGlBackground(cv: HTMLCanvasElement, opts: { allowSoftware?: 
           break;
         }
         case 'rings': o0[0] = o.square ? 1 : 0; o0[1] = o.k; break;
-        case 'swirl': o0.splice(0, 4, t * 0.31, t * 0.1913, t * 0.0737, 19 + 3 * Math.sin(t * 0.0571)); break;
       }
       g.uniform1f(u('uT'), T);
       g.uniform4fv(u('uO0'), o0);

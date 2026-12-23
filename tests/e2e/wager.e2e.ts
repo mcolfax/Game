@@ -65,6 +65,17 @@ const printed = (page: Page, sel: string, text: RegExp) => page.waitForFunction(
   new RegExp(src).test((document.querySelector(s) as HTMLElement | null)?.innerText ?? ''), [sel, text.source] as const, { timeout: 15_000 });
 
 describe("Glim's wagers: the offer and the slip (Cold Hands)", () => {
+  it('an Enter still held down from the market does not take the offer', async () => {
+    const page = await dusk();
+    await page.waitForSelector('.wager-overlay .wg-offer');
+    const before = await state(page);
+    await page.evaluate(() => document.body.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', repeat: true, bubbles: true, cancelable: true })));
+    expect(await state(page)).toBe(before);
+    await page.keyboard.press('Enter');
+    expect(await state(page)).not.toBe(before);
+    await page.context().close();
+  }, 120_000);
+
   it('holds the round with the hand face down until it is answered; Enter takes it and the slip takes the Skip row', async () => {
     const page = await dusk();
     await page.waitForSelector('.wager-overlay .wg-offer');
