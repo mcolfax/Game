@@ -77,8 +77,8 @@ it('takes a dragged tile, traces its lines and counts under itself at 1440x900',
       hand: document.querySelector('.hand')!.getBoundingClientRect().top + 14,
     };
   });
-  expect(Math.abs(m.dx)).toBeLessThan(8);
-  expect(Math.abs(m.dy)).toBeLessThan(8);
+  expect(Math.abs(m.dx)).toBeLessThan(1);
+  expect(Math.abs(m.dy)).toBeLessThan(1);
   expect(Math.round(m.py)).toBe(15);
   expect(m.foot).toBeLessThanOrEqual(m.hand); // the plates leave the hand's tiles in view
   await page.context().close();

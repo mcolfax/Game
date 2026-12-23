@@ -56,12 +56,14 @@ export function traceLine(lineId: string, ms: number) {
   const loom = document.querySelector<HTMLElement>('.loom');
   const cells = LINE_CELLS[lineId];
   if (!loom || !cells) return;
-  const box = rectOf(loom);
-  // The thread lives inside the Loom, in layout px; the window may show the game scaled (see stage.ts).
-  const k = loom.offsetWidth ? box.width / loom.offsetWidth : 1;
+  // The thread lives inside the Loom, whose own positions start inside its border. So the tiles' places are read as layout
+  // positions, which start there too, and which no scaling (stage.ts), shake or hopping tile changes. A screen rect
+  // (rects.ts) counts the border in. The tile, not its cell, is what the line crosses: on some stages it is the taller.
   const pts = cells.map((c) => {
-    const cell = document.querySelector(`[data-lcell="${c}"]`), r = cell ? rectOf(cell) : null;
-    return r ? [(r.left + r.width / 2 - box.left) / k, (r.top + r.height / 2 - box.top) / k] : null;
+    const cell = loom.querySelector<HTMLElement>(`[data-lcell="${c}"]`), tile = cell?.querySelector<HTMLElement>('.tile');
+    if (!cell) return null;
+    const at = tile ?? cell, x = tile ? cell.offsetLeft + cell.clientLeft : 0, y = tile ? cell.offsetTop + cell.clientTop : 0;
+    return [x + at.offsetLeft + at.offsetWidth / 2, y + at.offsetTop + at.offsetHeight / 2];
   });
   if (pts.some((p) => !p)) return;
   const [a, , c] = pts as number[][];
