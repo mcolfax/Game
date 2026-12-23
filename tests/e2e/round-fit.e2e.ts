@@ -1,5 +1,5 @@
-// Two things in a round that text once pushed out: the line names over the Loom on an upright phone, and the run's cloth
-// under a Collector's long rule on small landscape screens.
+// What text and held things once pushed out of a round: the line names over the Loom on an upright phone, the run's cloth
+// under a Collector's long rule on small landscape screens, and the Loom's bottom rows under the hand on short phones.
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import type { Page } from 'playwright';
 import { serve, type Served } from './helpers';
@@ -8,9 +8,10 @@ let s: Served;
 beforeAll(async () => { s = await serve('dist-e2e-fit'); });
 afterAll(async () => { await s?.close(); });
 
-async function roundPage(width: number, height: number, phone: boolean): Promise<Page> {
+async function roundPage(width: number, height: number, phone: boolean, font = 'pixel'): Promise<Page> {
   const ctx = await s.browser.newContext({ viewport: { width, height }, hasTouch: phone, isMobile: phone });
   const page = await ctx.newPage();
+  await page.addInitScript((font) => localStorage.setItem('dttm.settings', JSON.stringify({ music: false, muted: true, font })), font);
   await page.goto(`${s.url}/?e2e`);
   await page.keyboard.press('Space');
   if (phone) await (await page.waitForSelector('#turn-phone [data-turn="upright"]', { timeout: 4000 }).catch(() => null))?.click();
@@ -24,7 +25,7 @@ async function roundPage(width: number, height: number, phone: boolean): Promise
 }
 
 describe('a round fits', () => {
-  for (const [w, h] of [[360, 740], [390, 844], [430, 932]]) {
+  for (const [w, h] of [[320, 640], [360, 640], [360, 740], [390, 844], [412, 700], [430, 932]]) {
     it(`every line name reads whole over the Loom on an upright phone (${w}x${h})`, async () => {
       const page = await roundPage(w, h, true);
       const bad = await page.evaluate(() => {
@@ -105,11 +106,11 @@ describe('a round fits', () => {
     await page.context().close();
   });
 
-  // Upright phones: the hand is pinned to the bottom and must not cover the Loom. `racks`: also with both racks full.
-  for (const [w, h, racks] of [[390, 844, true], [412, 915, true], [430, 932, true], [360, 740, false], [390, 664, false], [360, 640, false]] as const) {
+  // Upright phones: the hand is pinned to the bottom and must not cover the Loom, with both racks full too.
+  for (const [w, h] of [[390, 844], [412, 915], [430, 932]] as const) {
     it(`the whole Loom shows above the hand without scrolling (${w}x${h})`, async () => {
       const page = await roundPage(w, h, true);
-      const bad = await page.evaluate(async (racks) => {
+      const bad = await page.evaluate(async () => {
         const d = (window as any).__dttm, r = d.S.run, out: string[] = [];
         const look = async (what: string) => {
           d.render();
@@ -120,7 +121,7 @@ describe('a round fits', () => {
           for (const e of document.querySelectorAll<HTMLElement>('.panel.left .skip-btn, .handbar .btn')) if (e.getBoundingClientRect().height < 39.9) out.push(`${what}: "${e.textContent!.trim()}" is ${e.getBoundingClientRect().height}px high`);
           for (const e of document.querySelectorAll<HTMLElement>('.panel.left *')) if (e.offsetWidth && [...e.childNodes].some((n) => n.nodeType === 3 && n.textContent!.trim()) && parseFloat(getComputedStyle(e).fontSize) < 13) out.push(`${what}: "${e.textContent}" is under 13px`);
         };
-        for (const full of racks ? [false, true] : [false]) {
+        for (const full of [false, true]) {
           if (full) {
             r.mods.spiritSlots = 2;
             // Two Eclipse trinkets bring two more pegs, which puts the rail on a row of its own.
@@ -131,7 +132,7 @@ describe('a round fits', () => {
           await look(`Skip${full ? ', full racks' : ''}`);
           if (!document.querySelector('.panel.left .skip-btn')) out.push('no Skip');
           if (full && document.querySelectorAll('.rail > *').length < 7) out.push('the trinket rail is not full');
-          if (racks) { // the tallest the panel gets: a score preview under the Skip
+          { // the tallest the panel gets: a score preview under the Skip
             d.S.ui.preview = true;
             for (let i = 0; i < 3; i++) r.grid[i] = { ...r.bag[i], suit: 'moon', rank: 9, spirit: undefined };
             await look(`Skip and a score preview${full ? ', full racks' : ''}`);
@@ -142,7 +143,93 @@ describe('a round fits', () => {
           for (const id of Object.keys(d.BOSS_BY_ID)) { r.bossId = id; await look(`${id}${full ? ', full racks' : ''}`); }
         }
         return out;
-      }, racks);
+      });
+      expect(bad).toEqual([]);
+      await page.context().close();
+    });
+  }
+
+  // Phones shorter than 844px (short-phone.css) hold everything a run can put over the Loom at once.
+  for (const [w, h, font] of [[360, 640, 'pixel'], [360, 640, 'plain'], [375, 667, 'pixel'], [390, 664, 'pixel'], [412, 732, 'pixel'], [412, 732, 'plain'], [412, 700, 'pixel'], [360, 740, 'pixel'], [412, 800, 'pixel'], [390, 843, 'pixel'], [320, 640, 'pixel'], [320, 568, 'pixel'], [320, 568, 'plain']] as const) {
+    it.concurrent(`a short phone shows the whole round, whatever is held (${w}x${h}, ${font})`, async () => {
+      const page = await roundPage(w, h, true, font);
+      await page.addStyleTag({ content: '*, *::before, *::after { animation: none !important; transition: none !important; }' });
+      const bad = await page.evaluate(async (w) => {
+        const d = (window as any).__dttm, r = d.S.run, bag = r.bag.slice(), spiritIds = Object.keys(d.SPIRIT_BY_ID), out = new Set<string>();
+        const all = (q: string) => [...document.querySelectorAll<HTMLElement>(q)].filter((e) => e.offsetWidth);
+        const box = (q: string) => document.querySelector(q)!.getBoundingClientRect();
+        const hit = (a: DOMRect, b: DOMRect) => a.left < b.right - 1 && a.right > b.left + 1 && a.top < b.bottom - 1 && a.bottom > b.top + 1;
+        const look = async (what: string, held: number) => {
+          d.render();
+          await new Promise((f) => requestAnimationFrame(() => requestAnimationFrame(f)));
+          const over = box('.loom').bottom - box('.handbar').top;
+          // (320x568 has no height for a whole Loom of 56 x 60 tiles; what it covers may not grow.)
+          if (over > (innerHeight < 600 ? 76 : 0.5)) out.add(`${what}: ${Math.round(over)}px of the Loom covered`);
+          if (scrollY || document.documentElement.scrollWidth > w || innerWidth > w) out.add(`${what}: the page is wider than the phone, or scrolled`);
+          // Nothing on the round card covers anything else, or leaves its own box.
+          const parts = all('.panel.left > :not(.counters), .panel.left .counters > div:not(.money-row), .panel.left .money-row > div');
+          parts.forEach((a, i) => parts.slice(i + 1).forEach((b) => { if (hit(a.getBoundingClientRect(), b.getBoundingClientRect())) out.add(`${what}: ${a.className} is over ${b.className}`); }));
+          for (const e of all('.panel.left *')) {
+            if (![...e.childNodes].some((n) => n.nodeType === 3 && n.textContent!.trim())) continue;
+            const range = document.createRange(), own = e.closest('.panel.left > *')!.getBoundingClientRect();
+            range.selectNodeContents(e);
+            const t = range.getBoundingClientRect(), cut = getComputedStyle(e).textOverflow === 'ellipsis';
+            if (!cut && (t.left < own.left - 1 || t.right > own.right + 1)) out.add(`${what}: "${e.textContent}" leaves its box`);
+            if (parseFloat(getComputedStyle(e).fontSize) < 12.9) out.add(`${what}: "${e.textContent}" is under 13px`);
+          }
+          for (const e of all('.panel.left .skip-btn, .wg-slip, .handbar .btn, .panel.left .fortune:not(.empty), .shelf > .sp-slot:not(.empty)')) if (e.getBoundingClientRect().height < 39.9) out.add(`${what}: ${e.className} is ${e.getBoundingClientRect().height}px high`);
+          // Every held trinket and Spirit is on screen, and a trinket answers a finger over 40px of height.
+          const trinkets = all('.rail > .trinket:not(.empty)');
+          if (trinkets.length !== held || all('.shelf > .sp-slot:not(.empty)').length !== r.bag.length - bag.length) out.add(`${what}: a held piece is missing`);
+          for (const e of [...trinkets, ...all('.shelf > .sp-slot:not(.empty)')]) {
+            const b = e.getBoundingClientRect();
+            if (b.left < 0 || b.right > w || b.top < 0 || !e.contains(document.elementFromPoint(b.left + b.width / 2, b.top + b.height / 2))) out.add(`${what}: ${e.className} cannot be tapped`);
+          }
+          for (const e of trinkets) {
+            const b = e.getBoundingClientRect();
+            let n = 0;
+            for (let y = Math.ceil(b.top) - 12; y < b.bottom + 12; y++) if (e.contains(document.elementFromPoint(b.left + b.width / 2, y))) n++;
+            if (b.width > 25 && n < 39) out.add(`${what}: a trinket answers over ${n}px`);
+          }
+        };
+        const wager = (id: string) => ({ id, night: 2, hour: 0, state: 'taken', need: 37800, base: 37800, pay: 6, lv: 1,
+          ...(id === 'callYourShot' ? { marked: true } : {}), ...(id === 'spiritsDue' ? { item: spiritIds[0], tile: r.bag.find((t: any) => t.spirit)?.id } : {}) });
+        for (const [held, slots, sp] of [[0, 5, 0], [5, 5, 5], [5, 7, 7], [12, 14, 10]]) {
+          r.bag = bag.slice(); r.mods.spiritSlots = Math.max(0, sp - 5);
+          for (const id of spiritIds.slice(0, sp)) r.bag.push(d.makeSpiritTile(r, id));
+          const eclipse = slots - 5; // each brings a slot of its own
+          r.trinkets = Array.from({ length: held }, (_, i) => ({ uid: 900 + i, id: 'coin_purse', n: 0, edition: i < eclipse ? 'eclipse' : 'base' }));
+          for (const preview of [false, true]) {
+            d.S.ui.preview = preview; r.grid.fill(null);
+            if (preview) for (let i = 0; i < 3; i++) r.grid[i] = { ...bag[i], suit: 'moon', rank: 9, spirit: undefined };
+            // An empty tray, a full one, and one with extra slots beside a long debt.
+            for (const [fortunes, extra, gold, score, target] of [[0, 0, 4, 0, 800], [2, 0, 123, 12480, 37800], [4, 2, 123, 1234567, 3780000]]) {
+              r.mods.fortuneSlots = extra; r.fortunes = d.FORTUNES.slice(0, fortunes).map((f: any) => f.id);
+              Object.assign(r, { night: 2, hour: 0, gold, score, target, roundFresh: false });
+              const what = `${held} trinkets, ${sp} Spirits, ${fortunes} Fortunes${preview ? ', previews' : ''}`;
+              r.wager = { cur: null, tithe: {} };
+              await look(`${what}, Skip`, held);
+              if (!all('.panel.left .skip-btn').length) out.add('no Skip');
+              if (preview && !all('#ledgerGain').some((e) => /^\+\d/.test(e.textContent!) && !hit(e.getBoundingClientRect(), box('.ledger .pscale')) && !hit(e.getBoundingClientRect(), box('#score')))) out.add(`${what}: no clear score preview`);
+              for (const id of ['coldHands', 'callYourShot', ...(sp ? ['spiritsDue'] : [])]) {
+                r.wager.cur = wager(id);
+                await look(`${what}, ${id}`, held);
+                if (!all('.panel.left .wg-slip').length) out.add('no wager slip');
+              }
+              r.wager.cur = null;
+              if (fortunes === 2 && (!held || slots === 7)) { r.hour = 2; for (const id of Object.keys(d.BOSS_BY_ID)) { r.bossId = id; await look(`${what}, ${id}`, held); }
+                r.wager.cur = { ...wager('lastCall'), hour: 2, stake: 6 }; r.bossId = 'carousel';
+                await look(`${what}, carousel and Last Call`, held);
+                const tag = r.skipTag;
+                r.wager.cur = null; r.skipTag = null; r.reckoning = true; r.hour = 1;
+                await look(`${what}, the Reckoning`, held);
+                r.reckoning = false; r.skipTag = tag;
+              }
+            }
+          }
+        }
+        return [...out].slice(0, 25);
+      }, w);
       expect(bad).toEqual([]);
       await page.context().close();
     });

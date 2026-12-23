@@ -2,6 +2,7 @@
 // now, and dragging a tile over an empty cell shows it for that placement. The compact stage (a phone held sideways, most
 // windows) writes it on the scale as "+N"; a phone held upright, or a big screen, writes it under the plates. The Steam
 // Deck is the control: the compact stage with room to spare.
+// A phone upright and shorter than 844px writes it on the scale too (short-phone.css).
 //
 // The rows are dealt on purpose. Three tiles in a row only score if they make a pattern, and a random hand often makes
 // none: then the Loom scores nothing and the plates read 0 × 0, which was once taken for the preview missing on phones.
@@ -16,6 +17,7 @@ const VIEWPORTS: VP[] = [
   { name: 'phone landscape 844x390', w: 844, h: 390, phone: true, shows: 'scale' },
   { name: 'small phone landscape 667x375', w: 667, h: 375, phone: true, shows: 'scale' },
   { name: 'phone portrait 390x844', w: 390, h: 844, phone: true, shows: 'plates' },
+  { name: 'short phone portrait 360x640', w: 360, h: 640, phone: true, shows: 'scale' },
   { name: 'steam-deck 1280x800', w: 1280, h: 800, shows: 'scale' },
   { name: 'full-hd 1920x1080', w: 1920, h: 1080, shows: 'plates' },
 ];
@@ -96,7 +98,7 @@ describe.each(VIEWPORTS)('score preview at $name', (vp) => {
     await settled(page);
     const cls = await page.evaluate(() => document.documentElement.className);
     // The layout under test: landscape phones are on the compact stage, without the Deck's extra room.
-    expect(cls.includes('stage-small'), cls).toBe(vp.shows === 'scale');
+    expect(cls.includes('stage-small'), cls).toBe(vp.shows === 'scale' && vp.w > vp.h);
     if (vp.phone && vp.shows === 'scale') expect(cls).not.toContain('roomy');
 
     const place = async (ids: number[], cells: number[]) => {

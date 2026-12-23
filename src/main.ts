@@ -23,6 +23,7 @@ import { paintNight } from './ui/night-sky';
 import './cloth.css';
 import './run-print.css';
 import './rack.css';
+import './short-phone.css';
 import { BOSS_BY_ID } from './game/bosses';
 import { SATCHEL_BY_ID } from './game/satchels';
 import type { RunState, ScoreEvent, Tile } from './game/types';
