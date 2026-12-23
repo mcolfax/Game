@@ -77,7 +77,8 @@ import { impactOf, hit, paidHit } from './ui/impact';
 import { startCount, raiseCount, countTo, countName, countNothing, countTrinket, countTotal, landTotal, hop } from './ui/count-fx';
 import { prepareTallyFx, hopLine, hitStop, coinsToPurse } from './ui/tally-fx';
 import { initGamepad, padAfterRender } from './ui/gamepad';
-import { startMarketSwirl } from './ui/swirl';
+import { startStreet } from './ui/street';
+import { isBackdrop } from './ui/backdrop';
 import { backdropDiag } from './ui/pixel-bg';
 import { runBoot, hideBoot, runStudio } from './ui/boot';
 import { startLoomBackground } from './ui/loom-bg';
@@ -436,6 +437,7 @@ function setOption(key: string, val: string): void {
     case 'kbdHints': S.ui.kbdHints = val === 'on'; break;
     case 'preview': S.ui.preview = val === 'on'; previewCell = -1; break;
     case 'wagers': S.ui.wagers = val === 'on'; break;
+    case 'backdrop': if (isBackdrop(val)) S.ui.backdrop = val; break;
     case 'reports': S.ui.reports = val === 'on'; break;
     case 'swapXY': S.ui.swapXY = val === 'on'; break;
     case 'inspect': if (val === 'hover' || val === 'tap') { S.ui.inspect = val; inspected = ''; hideTip(); } break;
@@ -2200,7 +2202,7 @@ if (import.meta.env.DEV || new URLSearchParams(location.search).has('e2e')) {
     share: { encodeShare, decodeShare, runShareCode, LOCKABLE }, dailyKey };
 }
 
-startMarketSwirl();
+startStreet();
 startLoomBackground();
 startMarketTextFit();
 

@@ -1,7 +1,7 @@
-// Loom background: a live pixel scene behind a round, drawn on a low-res canvas and scaled up with hard edges
-// (same look as the market swirl in swirl.ts). The scene comes from src/ui/loom-scenes.ts: the standard one, or the
-// Collector's own on a Collector round. The play screen tells us which with data-scene / data-night.
-// Where there is a GPU, a Collector's round gets their painting instead (collector-paintings.ts): finer pixels, laid out
+// A Collector's backdrop: a live pixel scene behind a round, drawn on a low-res canvas and scaled up with hard edges.
+// The play screen names the Collector with data-scene (backdrop.ts decides); with none, the round has the lantern street
+// (street.ts) and this one sleeps. The scene comes from src/ui/loom-scenes.ts.
+// Where there is a GPU, it is their painting instead (collector-paintings.ts): finer pixels, laid out
 // round the Loom's own panel. data-next names the next Collector due, whose painting is made ready during this round.
 // A still frame for players who prefer reduced motion; it sleeps whenever there is no round on screen.
 import { reducedMotion } from './a11y';
@@ -56,7 +56,7 @@ export function startLoomBackground(): void {
   let last = -1e9;
   const t0 = performance.now() / 1000 + Math.random() * 1000; // start somewhere different each visit
   function tick(now: number): number {
-    const el = document.querySelector<HTMLElement>('.screen.play');
+    const el = document.querySelector<HTMLElement>('.screen.play:not([data-scene=""])');
     const cv = bg.el;
     cv.style.display = el ? 'block' : 'none';
     if (!el) { last = -1e9; key = ''; if (painted) show(false); bg.sleep(); return IDLE; }

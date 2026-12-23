@@ -1,3 +1,4 @@
+import { backdropsOpen, ownedBackdrops } from './backdrop';
 import { SATCHELS, SATCHEL_BY_ID, DEBTS } from '../game/satchels';
 import { audioDiag } from './audio';
 import { backdropStatus } from './pixel-bg';
@@ -707,7 +708,9 @@ export function settingsModal(): string {
       ${!touchUI() ? setRow('Keyboard hints', 'Shows key badges and shortcut lines. Only offered when a keyboard is in use.', 'kbdHints', onOff, b(S.ui.kbdHints)) : ''}
       ${setRow('High contrast', 'Brighter text and stronger borders.', 'contrast', onOff, b(S.ui.contrast))}
       ${isPhone() ? setRow('Upright play', 'Hold the phone upright.', 'portrait', onOff, b(S.ui.portrait)) : ''}
-      <div class="set-row"><div class="set-text"><b>Backgrounds</b><small class="muted" data-gfx-diag>${backdropStatus()}</small></div></div>`,
+      ${backdropsOpen(S.profile)
+        ? setRow('Backdrops', `Collectors: their paintings in their own rounds. Shuffle: your ${ownedBackdrops(S.profile).length} paintings in every round.<span class="muted" data-gfx-diag>${backdropStatus()}</span>`, 'backdrop', [['weather', 'Weather'], ['collectors', 'Collectors'], ['shuffle', 'Shuffle']], S.ui.backdrop)
+        : `<div class="set-row"><div class="set-text"><b>Backdrops</b><small>Win a run to unlock the Collectors’ paintings.<span class="muted" data-gfx-diag>${backdropStatus()}</span></small></div></div>`}`,
     access: `${setRow('Motion', 'Full: shake, flash and sparks. Reduced: soft fades only. Off: nothing moves.', 'fx', [['full', 'Full'], ['gentle', 'Reduced'], ['off', 'Off']], S.ui.fx)}
       ${setRow('Screen shake', 'A small jolt on big moments (Full motion only).', 'shake', onOff, b(S.ui.shake))}
       ${setRow('Colour vision', 'Palettes for red–green or blue–yellow colour blindness.', 'colorMode', modes, S.ui.colorMode)}

@@ -1666,7 +1666,12 @@ html.tallying body:has(#app .overlay) .fx { visibility: hidden; }
    windows for everyday wares (common/uncommon trinkets and Spirits), pixel-art icons with a soft shadow. */
 .screen.shop { position: relative; isolation: isolate; }
 /* Live pixel swirl canvas (src/ui/swirl.ts), shown only on the market screen. */
-.market-swirl { position: fixed; inset: 0; width: 100vw; height: 100vh; z-index: -1; pointer-events: none; image-rendering: pixelated; display: none; }
+/* The lantern street behind the market and every round without a painting (src/ui/street.ts). */
+.street { position: fixed; inset: 0; z-index: -1; pointer-events: none; display: none; opacity: 1; transition: opacity 0.9s ease; }
+.street > * { position: absolute; inset: 0; width: 100%; height: 100%; image-rendering: pixelated; }
+.street-art { background: #1a1030 center / cover no-repeat; }
+.street-dawn { opacity: 0; background: linear-gradient(#6a2a5a00 20%, #c8604a40 70%, #ffb25a4d); transition: opacity 1.2s steps(6); }
+[data-gfx-diag] { display: block; }
 .screen.shop::after {
   content: ''; position: fixed; inset: 0; z-index: -1; pointer-events: none;
   background: radial-gradient(ellipse at 50% 45%, #0000 35%, #07051ab8 100%), #0b081c40;
@@ -1826,7 +1831,6 @@ html.staged .tile.in-hand { --ts: clamp(56px, calc(var(--sh) * 0.1), 100px); }
 html.staged .hand { min-height: calc(clamp(58px, calc(var(--sh) * 0.085), 84px) + 24px); }
 html.staged .sheet { max-height: calc(var(--sh) * 0.92); }
 html.staged .sheet.bag { height: min(760px, calc(var(--sh) * 0.94)); }
-html.staged .market-swirl { width: 100%; height: 100%; }
 /* Spacing on the stage: the three columns share one row, so the side panels sit a little tighter. */
 html.staged .screen.play { gap: 10px; }
 html.staged .panel { gap: 8px; padding: 12px; }

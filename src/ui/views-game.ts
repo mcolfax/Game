@@ -1,3 +1,4 @@
+import { backdropFor, weatherFor } from './backdrop';
 import { stickerLine, BORROW_ROUNDS } from '../game/stickers';
 import { lanternsSvg } from './lanterns';
 import { KIND_LABEL } from '../game/unlocks';
@@ -609,13 +610,14 @@ function rewardOverlay(r: RunState): string {
 }
 
 export function playView(r: RunState): string {
-  // data-scene / data-night pick the Loom background (src/ui/loom-bg.ts): the Collector's own on their round.
-  const scene = activeBoss(r)?.id ?? '';
-  // data-next: the next Collector due, so their painted background can be made ready while this round is played.
-  const next = r.reckoning ? RECKONING_IDS[r.hour + 1] ?? '' : scene ? '' : r.bossId;
+  // data-scene names the Collector whose painting stands behind the round (loom-bg.ts). Empty, it is the lantern street
+  // (street.ts), which reads data-hour and data-weather. See backdrop.ts for which is which.
+  const scene = backdropFor(r, S.profile, S.ui.backdrop);
+  // data-next: the round after's painting, so it can be made ready while this round is played.
+  const next = r.reckoning ? RECKONING_IDS[r.hour + 1] ?? '' : r.hour < 2 ? backdropFor(r, S.profile, S.ui.backdrop, r.hour + 1) : '';
   // data-dawn: how much of the round's Tallies are used, 0..1; the sky behind the Loom warms toward dawn with it.
   const dawn = r.talliesMax ? Math.max(0, Math.min(1, (r.talliesMax - r.talliesLeft) / r.talliesMax)) : 0;
-  return `<div class="screen play" data-scene="${scene}" data-night="${r.night}" data-next="${next}" data-dawn="${dawn.toFixed(2)}">
+  return `<div class="screen play" data-scene="${scene}" data-night="${r.night}" data-hour="${r.hour}" data-weather="${weatherFor(r.night)}" data-next="${next}" data-dawn="${dawn.toFixed(2)}">
     ${topbar(r, false)}
     ${leftPanel(r)}
     ${boardHtml(r)}
