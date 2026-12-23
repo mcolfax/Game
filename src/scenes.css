@@ -1,0 +1,13 @@
+/* Scene changes, the light of a paid debt, and the left panel while a Tally counts. */
+
+/* The curtain between the Night Market and the Loom (ui/scene-fx.ts): a low-res canvas scaled up with hard edges. It is
+   sized in whole art pixels, and at least fills the window if that changes mid-drop. It takes every press while it hangs. */
+.wipe { position: fixed; left: 0; top: 0; min-width: 100%; min-height: 100%; z-index: 9000; image-rendering: pixelated; pointer-events: auto; }
+
+/* The debt is paid (ui/impact.ts): gold light dithers in from the edges, and leaves the top bar's buttons clear. */
+.paid-frame { position: fixed; left: 0; top: 0; z-index: 76; image-rendering: pixelated; pointer-events: none; }
+
+/* While the big plates count at the Loom, the panel's own pair dims, so there is one count to read. It is lit again as
+   soon as they are gone: when they have met in the total, and in a Tally that weaves nothing. */
+.panel.left .cm { transition: opacity 0.2s steps(4); }
+html.tallying .screen.play:has(> .count:not(.done, .bare)) .panel.left .cm { opacity: 0.25; }

@@ -178,7 +178,3 @@ html.stage-small .ct-name { font-size: var(--t24); bottom: calc(100% - var(--y) 
   .ct-trinket { left: var(--x); width: var(--w); top: auto; bottom: calc(100% - var(--y) + 4px); display: flex; align-items: center; justify-content: center; gap: 10px; padding: 2px 8px; box-sizing: border-box; background: #120f24ee; box-shadow: 0 0 0 2px var(--line); text-align: left; }
   .ct-trinket :is(.art-img, .tg) { width: 52px; height: 52px; }
 }
-
-/* The debt is paid (impact.ts): the one hit that takes the whole screen. One gold frame, once: nothing strobes. */
-.paid-frame { position: fixed; inset: 0; z-index: 76; pointer-events: none; animation: paid-frame 0.7s steps(6) both; }
-@keyframes paid-frame { from { box-shadow: inset 0 0 0 min(46px, 5.1vmin) #e8b04a; } to { box-shadow: inset 0 0 0 0 #e8b04a; } }
