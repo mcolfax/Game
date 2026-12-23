@@ -72,7 +72,7 @@ import { playView, shopView, endView, modalHtml, projectionHtml, scaleGainHtml, 
 import { menuView, setupView, trainingView, collectionView, recordsView, challengesView } from './ui/views-menu';
 import { coachHtml, tutAdvance, tutEvent, tutNext, tutHighlight, startLesson } from './ui/tutorial';
 import { tipContent, esc, g } from './ui/components';
-import { heldPress, keepRackFocus, leaveRack, rackKey } from './ui/rack-keys';
+import { eraserKey, heldPress, keepRackFocus, leaveRack, rackKey } from './ui/rack-keys';
 import { initInputSensing } from './ui/input';
 import { playTally } from './ui/tally';
 import { burnTime, captureBurn, playBurn } from './ui/burn-fx';
@@ -2153,6 +2153,7 @@ window.addEventListener('keydown', (e) => {
   // On a focused trinket or Spirit in the top bar, a market ware or a pack's choice, Enter and Space do what a click does
   // and nothing else. (Under the curtain between scenes they do nothing: a click cannot reach the page there either.)
   if (!S.ui.modal && S.screen === 'game' && rackKey(e, { busy: S.ui.animating || wipeBusy(), describe: describeByKey })) return;
+  if (S.ui.modal === 'eraser' && eraserKey(e, S.ui.animating || wipeBusy())) return;
   // Glim's Toss: Enter flips (or skips the flip, or goes back to the market), Esc says "Not tonight" (or the same).
   if ((e.key === 'Enter' || e.key === 'Escape') && !S.ui.modal && S.screen === 'game' && S.run?.phase === 'shop' && document.querySelector('#app .toss-overlay')) {
     e.preventDefault();

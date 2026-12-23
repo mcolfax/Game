@@ -1376,16 +1376,16 @@ export function modalHtml(): string {
     if (!ts.length) return '';
     const nsp = ts.filter((t) => t.spirit).length;
     return `<div class="bag-row"><h4>${SUIT_NAME[s]}s · ${ts.length}${nsp ? ` <small class="bag-sp-count">incl. ${nsp} Spirit${nsp > 1 ? 's' : ''}</small>` : ''}</h4><div class="bag-tiles">${ts.map((t) =>
-      tileHtml(t, { cls: `mini-tile ${faded(t.id)} ${erasing && !t.spirit ? 'erasable' : ''}`, attrs: erasing ? `data-act="erase" data-id="${t.id}"` : '' }),
+      tileHtml(t, { cls: `mini-tile ${faded(t.id)} ${erasing && !t.spirit ? 'erasable' : ''}`, button: erasing, attrs: erasing ? `tabindex="0" aria-pressed="false" data-act="erase" data-id="${t.id}"` : '' }),
     ).join('')}</div></div>`;
   }).join('');
   const spAll = spirits(r).length;
-  return `<div class="overlay" data-act="close-bg"><div class="sheet bag">
-    <h2>${erasing ? `Erase a tile ($${price(r, ERASER_COST)})` : 'Your Bag'}</h2>
+  return `<div class="overlay" data-act="close-bg"><div class="sheet bag${erasing ? ' erase-sheet" tabindex="-1" role="dialog" aria-modal="true" aria-labelledby="eraseTitle" aria-describedby="eraseNote' : ''}">
+    <h2${erasing ? ' id="eraseTitle"' : ''}>${erasing ? `Erase a tile ($${price(r, ERASER_COST)})` : 'Your Bag'}</h2>
     ${live && !erasing ? `<nav class="tabs bag-tabs">
         <button class="tab ${remainingOnly ? 'on' : ''}" data-act="bag-view" data-id="remaining">Left to draw · ${r.drawPile.length}</button>
         <button class="tab ${remainingOnly ? '' : 'on'}" data-act="bag-view" data-id="all">Whole bag · ${r.bag.length}</button></nav>` : ''}
-    <p class="sub">${erasing ? 'Choose a plain tile to remove forever. Thinner bags mean likelier patterns. (Sell spirits from the shelf instead.)' : live ? (remainingOnly ? 'Tiles still in the draw pile this round. Your hand, the Loom and burned tiles come back next round.' : 'Faded tiles are already drawn this round.') + ' Hover or hold a tile to inspect it.' : `${r.bag.length} tiles. Every round starts with the whole bag shuffled.`}</p>
+    <p class="sub"${erasing ? ' id="eraseNote"' : ''}>${erasing ? 'Choose a plain tile to remove forever. Thinner bags mean likelier patterns. (Sell spirits from the shelf instead.)' : live ? (remainingOnly ? 'Tiles still in the draw pile this round. Your hand, the Loom and burned tiles come back next round.' : 'Faded tiles are already drawn this round.') + ' Hover or hold a tile to inspect it.' : `${r.bag.length} tiles. Every round starts with the whole bag shuffled.`}</p>
     ${erasing ? '' : bagGrid(remainingOnly ? r.drawPile : r.bag, r.bag)}
     ${erasing ? '' : `<p class="bag-sp-slots">Spirit Tiles: ${spAll} of ${spiritSlots(r)} slots</p>`}${groups}
     <button class="btn" data-act="close">Close</button>
