@@ -2,6 +2,7 @@
 // for an ivory slip on a night sky, and the window that shows a card and offers Save, Copy and Share. Saving works on
 // the web, on phones, in the desktop app and on the claude.ai page.
 import { padAfterRender } from './gamepad';
+import { inApp, saveInApp } from './native';
 
 export const INK = '#1a1530', PAPER = '#f3ead6';
 
@@ -121,6 +122,7 @@ export async function openShareCard(o: ShareCard): Promise<HTMLElement | null> {
   addEventListener('keydown', key, true);
   buttons[0].focus({ preventScroll: true });
   padAfterRender();
+  let saving = false;
   root.addEventListener('click', async (e) => {
     const act = (e.target as Element).closest<HTMLElement>('[data-tc]')?.dataset.tc;
     if (!act && e.target === root) return close();
@@ -135,16 +137,27 @@ export async function openShareCard(o: ShareCard): Promise<HTMLElement | null> {
         const code = (err as { code?: string })?.code ?? '';
         note.textContent = SAVE_ERRORS[code] ?? 'Could not save here. Try Copy or Share.';
       }
+    } else if (act === 'save' && inApp) {
+      if (saving) return; // the save window is up
+      if (!blob) { note.textContent = 'Could not make the picture. Close this and try again.'; return; }
+      saving = true; note.textContent = '';
+      note.textContent = await saveInApp(blob, o.fileName);
+      saving = false;
     } else if (act === 'save') {
       const a = document.createElement('a');
       a.href = url; a.download = o.fileName; document.body.appendChild(a); a.click(); a.remove();
       note.textContent = 'Saved to your downloads.';
     }
-    if (act === 'copy' && blob) {
-      try { await navigator.clipboard.write([new ClipboardItem({ 'image/png': blob })]); note.textContent = 'Copied. Paste it anywhere.'; }
-      catch { note.textContent = 'Could not copy here. Try Save image.'; }
+    if (act === 'copy') {
+      try {
+        if (!blob) throw new Error('no picture');
+        await navigator.clipboard.write([new ClipboardItem({ 'image/png': blob })]); note.textContent = 'Copied. Paste it anywhere.';
+      } catch { note.textContent = 'Could not copy here. Try Save image.'; }
     }
-    if (act === 'share' && file) { try { await navigator.share({ files: [file], title: 'Debt to the Moon' }); } catch { /* cancelled */ } }
+    if (act === 'share' && file) {
+      try { await navigator.share({ files: [file], title: 'Debt to the Moon' }); }
+      catch (err) { if ((err as { name?: string })?.name !== 'AbortError') note.textContent = 'Could not share here. Try Save image or Copy.'; } // AbortError: cancelled
+    }
   });
   return root;
 }

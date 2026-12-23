@@ -880,6 +880,11 @@ painted onto, so nothing shifts while it prints. A click on the card finishes it
 whole. In a short window its words are set again beside it. The window with Save, Copy, Share and Close is shared with
 the Tally card (`src/ui/share-card.ts`) and works with a controller.
 
+In the desktop app Save image opens the system's save window with a name filled in, and the card then says where the
+picture went, or why it could not be saved (`src-tauri/src/save_image.rs`). On a Steam Deck or in Big Picture, where a
+system window cannot be worked with a controller, it goes straight to Downloads. The page only hands over the picture: it
+cannot name a path, and has no dialog or file permission.
+
 ## Endless Week (v0.16)
 The other half of "a number worth posting": one seed per week (Monday 00:00 UTC to the next Monday), the same run for
 everyone, ranked by the **biggest single Tally**. It deals like the Daily Moon (Plain Satchel, Debt 1, the starting

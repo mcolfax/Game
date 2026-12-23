@@ -148,6 +148,9 @@ public release, and Steam installs don't show these warnings.
 - A controller works: plug it in, press any button, and the highlight appears.
 - Fullscreen: the app opens fullscreen. Esc (with nothing open) leaves it, so the window can be closed like any
   other; F11 or the main menu's Fullscreen toggle switches it back. The main menu also has Quit.
+- Save image on a printed card (Records → Print card, or Print this run after a win) opens a save window, and the card
+  then names the file and folder. Cancel says "Not saved." Copy pastes into another app. Share shows only where the
+  system can share pictures.
 - Any window size or shape fits without scrolling (the game is scaled to fit; see `src/ui/stage.ts`).
 
 ## Later, for Steam

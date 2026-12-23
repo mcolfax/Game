@@ -6,7 +6,7 @@ authors = []
 license = ""
 repository = ""
 edition = "2024"
-rust-version = "1.92"
+rust-version = "1.94" # what the locked tauri-plugin-dialog needs
 
 # See more keys and their definitions at https://doc.rust-lang.org/cargo/reference/manifest.html
 
@@ -25,6 +25,7 @@ tauri = { version = "2.13.0", features = [] }
 tauri-plugin-log = "2"
 tauri-plugin-updater = "2"
 tauri-plugin-process = "2"
+tauri-plugin-dialog = "2"
 
 # Release builds: smaller downloads. The Rust side is only a thin host for the web view (the game runs in the page),
 # so optimising it for size costs nothing you can feel.
