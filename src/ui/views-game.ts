@@ -862,7 +862,10 @@ function packOverlay(r: RunState): string {
   }).join('');
   const detail = `<div class="pack-details">${details}${focus < 0 ? '<div class="pack-detail on"><p class="muted">All picks made.</p></div>' : ''}</div>`;
   const dealt = p.dealt.length ? `<div class="pack-dealt ${targeting ? '' : 'idle'}"><h4>Tiles from your bag <small>${targeting ? 'changes are permanent' : 'for Fortunes that change tiles'}</small></h4>
-    <div class="bag-tiles">${p.dealt.map((t) => tileHtml(t, { cls: `mini-tile ${targeting && S.ui.packSel.includes(t.id) ? 'sel' : ''}`, attrs: targeting ? `data-act="pack-tile" data-id="${t.id}"` : '' })).join('')}</div></div>` : '';
+    <div class="bag-tiles">${p.dealt.map((t) => {
+      const sel = targeting && S.ui.packSel.includes(t.id);
+      return tileHtml(t, { cls: `mini-tile ${sel ? 'sel' : ''}`, button: targeting, attrs: targeting ? `tabindex="0" aria-pressed="${sel}" data-act="pack-tile" data-id="${t.id}"` : '' });
+    }).join('')}</div></div>` : '';
   // Just bought: the envelope shakes and bursts before the choices appear (see pack-reveal.ts). Clicking skips it.
   const rv = revealState(p);
   const envelope = rv ? `<div class="pk-envelope" aria-hidden="true">${artImg('pack', p.kind)}</div>` : '';

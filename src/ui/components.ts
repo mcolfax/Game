@@ -67,7 +67,7 @@ function levelPlate(level: number): string {
 /** A tile whose suit a Collector hides (the Fog, the Eclipse) keeps the rest to itself too: no enhancement, edition or seal. */
 const veiled = (t: Tile): Tile => ({ ...t, enh: 'none', edition: 'base', seal: undefined });
 
-export function tileHtml(t: Tile, opts: { hidden?: boolean; cls?: string; attrs?: string } = {}): string {
+export function tileHtml(t: Tile, opts: { hidden?: boolean; cls?: string; attrs?: string; button?: boolean } = {}): string {
   // The Masked Guest's impostor, unmasked on the Loom: a blank with the Guest's mask on it.
   if (t.impostor) return `<div role="img" aria-label="Impostor: a blank that scores nothing" class="tile impostor ${opts.cls ?? ''}" data-tip="tile:${t.id}" ${opts.attrs ?? ''}><span class="imp">☺</span></div>`;
   const hidden = !!opts.hidden && t.suit !== 'omen';
@@ -84,8 +84,10 @@ export function tileHtml(t: Tile, opts: { hidden?: boolean; cls?: string; attrs?
       ${levelPlate(t.spirit!.level)}${sealDot(t)}
     </div>`;
   }
-  const label = hidden ? `${t.rank}, suit hidden` : tileName(t) + (enh !== 'none' ? `, ${ENH_INFO[enh].label}` : '');
-  return `<div role="img" aria-label="${label}" class="tile suit-${hidden ? 'hidden' : t.suit} enh-${enh} ${px} ${ed} ${opts.cls ?? ''}" ${hidden ? '' : tip} ${opts.attrs ?? ''}>${/\b(placed|in-hand)\b/.test(opts.cls ?? '') ? lightLayer({ suit: t.suit, rank: t.rank, enh, hidden }) : ''}${sealDot(t)}</div>`;
+  let label = hidden ? `${t.rank}, suit hidden` : tileName(t) + (enh !== 'none' ? `, ${ENH_INFO[enh].label}` : '');
+  // A tile the keyboard can choose says everything its face shows.
+  if (opts.button) label = [label, t.edition !== 'base' ? EDITIONS[t.edition].name : '', t.seal ? SEALS[t.seal].name : ''].filter(Boolean).join(', ');
+  return `<div role="${opts.button ? 'button' : 'img'}" aria-label="${label}" class="tile suit-${hidden ? 'hidden' : t.suit} enh-${enh} ${px} ${ed} ${opts.cls ?? ''}" ${hidden ? '' : tip} ${opts.attrs ?? ''}>${/\b(placed|in-hand)\b/.test(opts.cls ?? '') ? lightLayer({ suit: t.suit, rank: t.rank, enh, hidden }) : ''}${sealDot(t)}</div>`;
 }
 
 /** A Wax Seal: a pressed wax disc, lit from the top left and shadowed bottom right, with a symbol for what it does pressed into it

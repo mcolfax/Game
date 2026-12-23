@@ -72,7 +72,7 @@ import { playView, shopView, endView, modalHtml, projectionHtml, scaleGainHtml, 
 import { menuView, setupView, trainingView, collectionView, recordsView, challengesView } from './ui/views-menu';
 import { coachHtml, tutAdvance, tutEvent, tutNext, tutHighlight, startLesson } from './ui/tutorial';
 import { tipContent, esc, g } from './ui/components';
-import { keepRackFocus, leaveRack, rackKey } from './ui/rack-keys';
+import { heldPress, keepRackFocus, leaveRack, rackKey } from './ui/rack-keys';
 import { initInputSensing } from './ui/input';
 import { playTally } from './ui/tally';
 import { burnTime, captureBurn, playBurn } from './ui/burn-fx';
@@ -2125,6 +2125,8 @@ window.addEventListener('keydown', (e) => {
     else if (e.key === 'Escape' && id === 'boardName') { S.ui.nameEdit = null; render(); }
     return;
   }
+  // In the market, and at Glim's wagers, one press does one thing: a key still held down never spends or sells again.
+  if (S.screen === 'game' && S.run && (S.run.phase === 'shop' || wagerBoxShowing(S.run) || wagerCardShowing(S.run)) && heldPress(e)) return;
   if (e.key === 'Escape' && S.ui.modal && S.ui.modal !== 'welcome') {
     // Rules opened from the pause menu go back to it (like their "← Back" button); every other sheet just closes.
     S.ui.modal = (S.ui.modal === 'help' || S.ui.modal === 'settings') && S.ui.helpFromPause ? 'pause' : null;
