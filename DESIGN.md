@@ -109,7 +109,8 @@ runs it made none by accident; its win rate is unchanged at 29% on Debt 1, Plain
 - **Lucky** (v0.16): each time it scores, 1 in 5 for +20 Mult and 1 in 15 for $8. The money roll is $8, not a bigger
   jackpot, because rounds only pay $3 to $6. A die rolls over the tile when either hits.
 - **Iron** (v0.16): does nothing on the Loom. ×1.5 Mult for each Iron tile still in your hand when you Tally, applied
-  before held Spirits, so it rewards keeping a tile back. The tile clangs and shudders when it fires.
+  before held Spirits, so it rewards keeping a tile back. The tile clangs and shudders when it fires; while a
+  Collector hides the suits in your hand, the whole hand does ("Your hand ×1.5 Mult"), so the tile is not given away.
 - **Rooted** (v0.16): stays on the Loom after a Tally instead of going to the discard pile, until the round ends. When
   it scores it adds +10 Chips, and +10 more for each Tally it has already stayed (+10, +20, +30...). It holds its cell,
   so the next Loom is planned around it, and a fully rooted Loom can be Tallied with nothing new placed. On the Loom it
@@ -456,6 +457,8 @@ The Tax Man (one cell barred: the center for the first Tally, then a new cell af
 hidden), The Ox (−1 Tally), The Weaver (no diagonals), The Glutton (−2 hand size), The Thief (before each Tally it marks
 a random trinket, which does nothing that Tally), The Crooked Mirror (no rows),
 The Ash Widow (no Burns), The Warden (one corner barred, a different one each Night).
+While the suits in your hand are hidden (the Fog, the Eclipse), a tile there shows only its number: no enhancement, edition
+or seal, a "?" for its score preview, and "Use unseen" on a Fortune that would otherwise say what the tile already is.
 v0.5 adds five Collectors that each counter a build rather than the board: The Hollow Monk (Spirit Tile
 abilities do nothing), The Ink Thief (enhancements, Editions and Seals do nothing; it only comes for a bag that has
 some), The Gatekeeper (no columns), The Sleeper (every pattern scores at level 1) and The Toll Keeper (a toll every

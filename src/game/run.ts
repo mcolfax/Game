@@ -208,6 +208,12 @@ export function activeBoss(run: RunState): BossDef | null {
   return run.hour === 2 ? BOSS_BY_ID[run.bossId] : null;
 }
 
+/** A Collector is hiding this tile in the hand (the Fog, the Eclipse): nothing the player sees or hears may tell it from
+ *  another tile with the same number. An Omen has no suit to hide, so it always shows. */
+export function suitHidden(run: RunState, t: Tile): boolean {
+  return !!activeBoss(run)?.hideSuits && t.suit !== 'omen' && run.hand.some((h) => h.id === t.id);
+}
+
 export function activeTrinkets(run: RunState): TrinketInst[] {
   const marked = markedTrinket(run);
   return marked === null ? run.trinkets : run.trinkets.filter((t) => t.uid !== marked);
@@ -1258,6 +1264,8 @@ export function checkFortune(run: RunState, idx: number, tileIds: number[]): For
     if (m) {
       // Brushes and Dyes skip Spirit and Omen tiles; a Stamp marks the first tile only.
       const eff = 'seal' in m ? hit.slice(0, 1) : hit.filter((t) => !t.spirit && t.suit !== 'omen');
+      // A tile whose suit is hidden: "Already a Moon" or "Replace Iron" would say what it is, so the button cannot tell.
+      if (run.phase === 'play' && eff.some((t) => suitHidden(run, t))) return { ok: true, label: 'Use unseen' };
       if (eff.length) {
         const cap = (x: string) => x[0].toUpperCase() + x.slice(1);
         if ('enh' in m) {

@@ -1,7 +1,11 @@
 // Lucky and Iron tiles at the Tally (picked from the animation board: "Dice and clang").
 //  - Lucky hits: a small die tumbles over the tile and lands on 1, then a green ring.
-//  - Iron in hand: the tile shudders like a struck bell and throws two grey shock rings.
+//  - Iron in hand: the tile shudders like a struck bell and throws two grey shock rings. While a Collector hides the
+//    suits the whole hand does it instead, so nothing points at the tile (ironHandFx).
 import { sfx } from './audio';
+import { reducedMotion } from './a11y';
+import { FRAME, frames, tallyBeat } from './motion';
+import { rectOf } from './rects';
 
 const reduced = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
 
@@ -92,4 +96,21 @@ export function ironFx(target: Element | null, q: number) {
   if (!reduced()) target.animate([0, 1, 2, 3, 4, 5, 6, 7].map((i) => ({ transform: `translateX(${i === 7 ? 0 : (i % 2 ? -1 : 1) * (4 - i * 0.5)}px)` })), { duration: 380, easing: 'linear' });
   ring(target, '#cfd4de');
   if (q >= 1) ring(target, '#cfd4de', 130);
+}
+
+/** Iron in a hand whose suits are hidden: the same clang, but the hand shudders as one and one band runs round all of it. */
+export function ironHandFx(hand: Element | null) {
+  if (!hand) return;
+  sfx.clang();
+  const boxes = [...hand.querySelectorAll('[data-hand-tile]')].map(rectOf);
+  if (!boxes.length || reducedMotion()) return; // (the popup and the clang still say it)
+  const l = Math.min(...boxes.map((b) => b.left)), r = Math.max(...boxes.map((b) => b.right));
+  const t = Math.min(...boxes.map((b) => b.top)), b = Math.max(...boxes.map((x) => x.bottom));
+  frames(hand, [4, -4, 3, -3, 2, -1, 0].map((x) => ({ transform: `translateX(${x}px)` })), tallyBeat(FRAME * 0.7));
+  const band = document.createElement('div');
+  band.className = 'tfx-band';
+  band.style.cssText = `left:${l}px;top:${t}px;width:${r - l}px;height:${b - t}px`;
+  document.body.appendChild(band);
+  const a = band.animate([0, 4, 8, 12].map((g, i) => ({ transform: `scale(${1 + (2 * g) / (r - l)}, ${1 + (2 * g) / (b - t)})`, opacity: 1 - i * 0.25, easing: 'steps(1, end)' })), { duration: tallyBeat(420), fill: 'both' });
+  a.onfinish = a.oncancel = () => band.remove();
 }

@@ -132,7 +132,8 @@ export type Enh = 'none' | 'gilded' | 'inked' | 'ember' | 'glass' | 'lucky' | 'i
 export interface TileSpec { suit: FaceSuit; rank: number; enh?: Enh; hidden?: boolean; spirit?: boolean }
 
 export function specKey(s: TileSpec): string {
-  return [s.suit, s.hidden ? `h${s.rank}` : s.rank, s.hidden ? 'none' : s.enh ?? 'none', s.spirit ? 's' : 't'].join('-');
+  if (s.hidden && s.suit !== 'omen') return `veiled-${s.rank}-${s.spirit ? 's' : 't'}`; // (the same sprite whatever the suit)
+  return [s.suit, s.rank, s.enh ?? 'none', s.spirit ? 's' : 't'].join('-');
 }
 
 function body(p: Px, f: Face, hidden: boolean) {
