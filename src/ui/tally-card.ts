@@ -10,23 +10,11 @@ import { fmt } from '../game/scoring';
 import { buildTile, TW, TH, type FaceSuit, type Enh } from './pixel-tiles';
 import { artUrl } from './art';
 import { sfx } from './audio';
+import { fitFont, loadImg, nightSky, openShareCard, slipPath, INK, PAPER } from './share-card';
 
 export const CARD_W = 1080, CARD_H = 1350;
-const INK = '#1a1530', PAPER = '#f3ead6', PAPER2 = '#e6d9bb', GOLD = '#b07a12', RED = '#b4321f';
+const PAPER2 = '#e6d9bb', GOLD = '#b07a12', RED = '#b4321f';
 const DISPLAY = "'Fraunces', Georgia, serif", MONO = "'JetBrains Mono', ui-monospace, Menlo, monospace";
-
-const loadImg = (src: string) => new Promise<HTMLImageElement | null>((res) => {
-  const im = new Image();
-  im.onload = () => res(im);
-  im.onerror = () => res(null);
-  im.src = src;
-});
-
-/** Shrink a font until the text fits. */
-function fitFont(g: CanvasRenderingContext2D, text: string, weight: number, size: number, family: string, max: number): void {
-  let s = size;
-  do { g.font = `${weight} ${s}px ${family}`; s -= 4; } while (g.measureText(text).width > max && s > 12);
-}
 
 /** Draw the card onto a new canvas. */
 export async function drawTallyCard(rec: TallyRecord): Promise<HTMLCanvasElement> {
@@ -34,20 +22,10 @@ export async function drawTallyCard(rec: TallyRecord): Promise<HTMLCanvasElement
   const c = document.createElement('canvas');
   c.width = CARD_W; c.height = CARD_H;
   const g = c.getContext('2d')!;
-  // Night sky behind the slip.
-  const sky = g.createLinearGradient(0, 0, 0, CARD_H);
-  sky.addColorStop(0, '#17142c'); sky.addColorStop(1, '#0e0c1d');
-  g.fillStyle = sky; g.fillRect(0, 0, CARD_W, CARD_H);
-  g.fillStyle = '#efe6d2';
-  for (let i = 0; i < 70; i++) { const x = (i * 397) % CARD_W, y = (i * 211) % CARD_H; g.globalAlpha = 0.15 + (i % 5) * 0.08; g.fillRect(x, y, i % 7 ? 3 : 5, i % 7 ? 3 : 5); }
-  g.globalAlpha = 1;
-  // The slip: ivory paper with a torn zigzag top and bottom.
-  const L = 90, R = CARD_W - 90, T = 60, B = CARD_H - 60, z = 18;
-  g.beginPath(); g.moveTo(L, T);
-  for (let x = L; x < R; x += z * 2) { g.lineTo(x + z, T - z * 0.7); g.lineTo(Math.min(R, x + z * 2), T); }
-  g.lineTo(R, B);
-  for (let x = R; x > L; x -= z * 2) { g.lineTo(x - z, B + z * 0.7); g.lineTo(Math.max(L, x - z * 2), B); }
-  g.closePath();
+  // Night sky behind the slip, then the slip: ivory paper with a torn zigzag top and bottom.
+  nightSky(g, CARD_W, CARD_H);
+  const L = 90, R = CARD_W - 90, T = 60, B = CARD_H - 60;
+  slipPath(g, L, T, R, B, 18);
   g.fillStyle = PAPER; g.shadowColor = '#000a'; g.shadowBlur = 30; g.shadowOffsetY = 10; g.fill();
   g.shadowColor = 'transparent';
   g.textAlign = 'center'; g.textBaseline = 'alphabetic'; g.fillStyle = INK;
@@ -111,83 +89,17 @@ export async function drawTallyCard(rec: TallyRecord): Promise<HTMLCanvasElement
   return c;
 }
 
-/* eslint-disable @typescript-eslint/no-explicit-any */
-interface Downloads { save(req: { filename: string; data: Blob | string }): Promise<{ status: 'saved' | 'delivered' }> }
-/** On the claude.ai page a plain download link does nothing: files go through the page's `downloads` capability.
- *  Resolves null everywhere else (desktop, local dev) and when that page cannot save files. */
-function artifactDownloads(): Promise<Downloads | null> {
-  const claude = (window as any).claude;
-  if (!claude?.use) return Promise.resolve(null);
-  return Promise.resolve(claude.use('downloads')).catch(() => null);
-}
-/* eslint-enable @typescript-eslint/no-explicit-any */
-const SAVE_ERRORS: Record<string, string> = {
-  declined: 'Not saved.',
-  rate_limited: 'A save is already waiting. Try again in a moment.',
-  host_unavailable: 'This app cannot save files. Open the game in a browser to save it.',
-};
-
-const fileName = (rec: TallyRecord) => `debt-to-the-moon-tally-${rec.total}.png`;
-const blobOf = (c: HTMLCanvasElement) => new Promise<Blob | null>((res) => c.toBlob(res, 'image/png'));
-let open = false;
-
-/** Print the card on screen: it feeds out of a slot in steps, then offers Save, Copy and Share. */
+/** Print the card on screen: it feeds out of a slot in steps, then offers Save, Copy and Share (ui/share-card.ts). */
 export async function showTallyCard(rec: TallyRecord): Promise<void> {
-  if (open) return;
-  open = true;
-  const canvas = await drawTallyCard(rec);
-  const url = canvas.toDataURL('image/png');
-  const blob = await blobOf(canvas);
-  const file = blob ? new File([blob], fileName(rec), { type: 'image/png' }) : null;
-  const canShare = !!file && !!navigator.canShare?.({ files: [file] });
-  const inArtifact = !!(window as unknown as { claude?: { use?: unknown } }).claude?.use;
-  const downloads = artifactDownloads();
-  const root = document.createElement('div');
-  root.className = 'tcard-fx';
-  root.setAttribute('role', 'dialog');
-  root.setAttribute('aria-label', `Tally card: ${fmt(rec.total)}`);
-  root.innerHTML = `<div class="tcard-box">
-      <div class="tcard-slot"></div>
-      <div class="tcard-feed"><img class="tcard-img" src="${url}" alt="Tally card: ${fmt(rec.total)} on Night ${rec.night}"></div>
-      <div class="tcard-actions">
-        ${inArtifact && !blob ? '' : '<button class="btn primary" data-tc="save">Save image</button>'}
-        ${typeof ClipboardItem !== 'undefined' && 'write' in (navigator.clipboard ?? {}) ? '<button class="btn" data-tc="copy">Copy</button>' : ''}
-        ${canShare ? '<button class="btn" data-tc="share">Share</button>' : ''}
-        <button class="btn" data-tc="close">Close</button>
-      </div>
-      <p class="tcard-note" aria-live="polite"></p>
-    </div>`;
-  document.body.appendChild(root);
-  const img = root.querySelector<HTMLElement>('.tcard-img')!;
-  const note = root.querySelector<HTMLElement>('.tcard-note')!;
-  const close = () => { root.remove(); open = false; removeEventListener('keydown', key, true); };
-  const key = (e: KeyboardEvent) => { if (e.key === 'Escape') { e.stopPropagation(); close(); } };
-  addEventListener('keydown', key, true);
-  root.addEventListener('click', async (e) => {
-    const act = (e.target as Element).closest<HTMLElement>('[data-tc]')?.dataset.tc;
-    if (!act && e.target === root) return close();
-    if (act === 'close') close();
-    if (act === 'save' && inArtifact) {
-      const dl = await downloads;
-      if (!dl || !blob) { note.textContent = 'Saving is not available here. Try Copy or Share.'; return; }
-      try {
-        const { status } = await dl.save({ filename: fileName(rec), data: blob });
-        note.textContent = status === 'saved' ? 'Saved.' : '';
-      } catch (err) {
-        const code = (err as { code?: string })?.code ?? '';
-        note.textContent = SAVE_ERRORS[code] ?? 'Could not save here. Try Copy or Share.';
-      }
-    } else if (act === 'save') {
-      const a = document.createElement('a');
-      a.href = url; a.download = fileName(rec); document.body.appendChild(a); a.click(); a.remove();
-      note.textContent = 'Saved to your downloads.';
-    }
-    if (act === 'copy' && blob) {
-      try { await navigator.clipboard.write([new ClipboardItem({ 'image/png': blob })]); note.textContent = 'Copied. Paste it anywhere.'; }
-      catch { note.textContent = 'Could not copy here. Try Save image.'; }
-    }
-    if (act === 'share' && file) { try { await navigator.share({ files: [file], title: 'Debt to the Moon' }); } catch { /* cancelled */ } }
+  const root = await openShareCard({
+    draw: () => drawTallyCard(rec),
+    fileName: `debt-to-the-moon-tally-${rec.total}.png`,
+    label: `Tally card: ${fmt(rec.total)}`,
+    body: (url) => `<div class="tcard-slot"></div>
+      <div class="tcard-feed"><img class="tcard-img" src="${url}" alt="Tally card: ${fmt(rec.total)} on Night ${rec.night}"></div>`,
   });
+  if (!root) return;
+  const img = root.querySelector<HTMLElement>('.tcard-img')!;
   // Print: the slip feeds down out of the slot in nine steps, with a clack per step, then settles at a tilt.
   if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
   for (let i = 0; i < 9; i++) setTimeout(() => sfx.print(i), i * 150);

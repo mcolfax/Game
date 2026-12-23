@@ -865,6 +865,21 @@ patterns made, and the number in red (`src/ui/tally-card.ts`). It prints out of 
 clack each, settles at a tilt with the register's ca-ching, and offers Save image, Copy (where the clipboard takes
 images) and Share (where the system share sheet takes files).
 
+## The run's print
+
+A won run can be printed once it is over: **Print this run** on the win screen, and on the Reckoning's when the Moon is
+beaten (`src/ui/run-print.ts`). It is never offered on the payout screen or after a loss. An ivory card carries a strip of
+the run's own cloth down its left side (`cloth.ts`, with its gold hem), the Moon in three inks
+(`src/assets/art/moon/press.png`: gold, red and ink plates side by side), the title, the run's facts and a PAID IN FULL
+stamp. The facts are the nights paid, the total woven, the Satchel and Debt, and the seed; a Daily Moon or an Endless
+Week gives its date in place of the seed, and a Challenge adds its name. Skipped rounds make a shorter cloth, and a save
+from before the cloth existed prints without one, centred.
+
+At Full motion each ink is laid behind a roller, then the words, then the stamp. The card is one canvas that is only
+painted onto, so nothing shifts while it prints. A click on the card finishes it, and below Full motion it is there
+whole. In a short window its words are set again beside it. The window with Save, Copy, Share and Close is shared with
+the Tally card (`src/ui/share-card.ts`) and works with a controller.
+
 ## Endless Week (v0.16)
 The other half of "a number worth posting": one seed per week (Monday 00:00 UTC to the next Monday), the same run for
 everyone, ranked by the **biggest single Tally**. It deals like the Daily Moon (Plain Satchel, Debt 1, the starting

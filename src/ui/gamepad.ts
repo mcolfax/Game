@@ -32,7 +32,7 @@ const held = new Map<string, number>();
 /** A stable identity for an element across re-renders (the DOM is rebuilt on every change). */
 function keyOf(el: HTMLElement): string {
   const d = el.dataset;
-  return [d.act, d.i, d.id, d.uid, d.n, d.cell, d.key, d.val, d.from, d.idx].join('|'); // key / val tell the settings buttons apart
+  return [d.act, d.i, d.id, d.uid, d.n, d.cell, d.key, d.val, d.from, d.idx, d.tc].join('|'); // key / val tell the settings buttons apart
 }
 
 function visible(el: HTMLElement): boolean {
@@ -42,8 +42,13 @@ function visible(el: HTMLElement): boolean {
   return st.visibility !== 'hidden' && st.display !== 'none';
 }
 
+/** A printed card (share-card.ts) sits over the whole game, outside #app: while it is up, only its own buttons count. */
+const shareCard = (): HTMLElement | null => document.querySelector<HTMLElement>('.tcard-fx');
+
 /** Candidates are limited to the top sheet when one is open, so the pad never wanders behind it. */
 function candidates(): HTMLElement[] {
+  const card = shareCard();
+  if (card) return [...card.querySelectorAll<HTMLElement>('[data-tc]')].filter(visible);
   const overlays = document.querySelectorAll<HTMLElement>('#app .overlay');
   const scope: ParentNode = overlays.length ? overlays[overlays.length - 1] : document;
   return [...scope.querySelectorAll<HTMLElement>(FOCUSABLE)].filter(visible);
@@ -197,6 +202,7 @@ function key(k: string): void {
 
 /** Start: open (or close) the pause menu. Clicks a hidden button so main.ts's action handler runs. */
 function pause(): void {
+  if (shareCard()) return;
   const b = document.createElement('button');
   b.dataset.act = 'pause';
   b.hidden = true;

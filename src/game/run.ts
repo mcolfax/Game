@@ -758,6 +758,9 @@ export function collectReward(run: RunState): void {
   openShop(run);
 }
 
+/** Everything woven in the rounds this run paid (the statement and the print at its end). */
+export const debtWoven = (run: Pick<RunState, 'stats'>): number => (run.stats.hours ?? []).reduce((a, h) => a + (h.paid ? h.score : 0), 0);
+
 /** Win the final Collector's night, then take the Moon's offer: three more rounds against the Moon herself. */
 export function canReckon(run: RunState): boolean {
   return run.phase === 'victory' && !run.endless && !run.reckoning && !run.daily && !run.weekly && !run.challenge && !run.tutorial;
