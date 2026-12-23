@@ -1778,7 +1778,7 @@ function act(name: string, el: HTMLElement, e: Event) {
       tutEvent('collect');
       const end = r.phase as RunState['phase'];
       if (end === 'shop') {
-        // The Loom gives way to the Night Market through a dither wipe.
+        // The Loom gives way to the Night Market behind the curtain.
         void ditherWipe(() => { if (wasBoss) sfx.gold(); else sfx.buy(); render(); }, true);
       } else if (end === 'gameover' || end === 'victory') {
         // The run ends here (the last tithe paid, or not): the receipt clears and the Loom acts it out first.
