@@ -15,8 +15,9 @@ const STEP_MS = 160;
  *  stands on the counter. Both are only drawn at whole multiples of it. */
 const SATCHEL_ART = 64;
 const SATCHEL_FINE = 128;
-/** Every finer satchel is drawn within this many pixels, centred. The clear border round it may overhang its room. */
-const SATCHEL_INK = 100;
+/** How many of those have to fit the room. The drawings fill the middle 100 and the rest is a clear border, which may
+ *  overhang; at 96 (an outline's width over, each side) the satchel is never smaller than whole steps of 64 would make it. */
+export const SATCHEL_FIT = 96;
 
 type Rgb = [number, number, number];
 const SKY: [Rgb, Rgb, Rgb] = [[34, 26, 78], [16, 13, 34], [92, 44, 96]];
@@ -32,7 +33,7 @@ interface Box { x: number; y: number; w: number; h: number }
 const density = () => stageScale() * (window.devicePixelRatio || 1);
 
 /** The largest whole-pixel size (in layout px) for art `art` px square inside `room` layout px, at `d` screen px per layout px.
- *  Art with a clear border (`ink` px of it are drawn) takes the size nearest to the room, as long as the drawn part fits. */
+ *  Art with a clear border (only `ink` px of it have to fit) takes the size nearest to the room, as long as those fit. */
 export function crispSize(room: number, art: number, d: number, ink = art): number {
   const px = room * d + 0.001;
   return (art * Math.max(1, Math.min(Math.round(px / art), Math.floor(px / ink)))) / d;
@@ -175,7 +176,7 @@ function stallScene(root: HTMLElement, cv: HTMLCanvasElement): (t: number) => vo
   const d = density(), vars = document.documentElement.style;
   const cell = boxIn(root, root.querySelector('.satchel')!), space = boxIn(root, root.querySelector('.sat-space')!);
   vars.setProperty('--niche-size', `${crispSize(Math.min(cell.w, cell.h) * 0.96, SATCHEL_ART, d)}px`);
-  const big = crispSize(Math.min(space.w, space.h), SATCHEL_FINE, d, SATCHEL_INK);
+  const big = crispSize(Math.min(space.w, space.h), SATCHEL_FINE, d, SATCHEL_FIT);
   vars.setProperty('--satchel-size', `${big}px`);
 
   const u = sizeCanvas(cv, root.clientWidth, root.clientHeight), W = cv.width, H = cv.height, g = cv.getContext('2d')!;

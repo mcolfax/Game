@@ -218,5 +218,5 @@ if __name__ == "__main__":
         im = snap(sid); im.save(f"{DST}/{sid}.webp", "WEBP", lossless=True, method=6)
         n = np.array(im); print(f"{sid:10} {len(np.unique(n[n[..., 3] > 0], axis=0)):3} colours {os.path.getsize(f'{DST}/{sid}.webp'):5} bytes")
         x0, y0, x1, y1 = im.getbbox()
-        assert min(x0, y0) >= 14 and max(x1, y1) <= 114, f"{sid} is drawn outside the middle 100 (SATCHEL_INK in night-sky.ts)"
+        assert min(x0, y0) >= 14 and max(x1, y1) <= 114, f"{sid} is drawn outside the middle 100 (SATCHEL_FIT in night-sky.ts)"
     if a.board: board(a.board, list(FROM))

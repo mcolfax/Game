@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { readdirSync, readFileSync } from 'node:fs';
-import { crispSize } from '../src/ui/night-sky';
+import { crispSize, SATCHEL_FIT } from '../src/ui/night-sky';
 import { SATCHELS } from '../src/game/satchels';
 
 describe('crispSize', () => {
@@ -15,9 +15,10 @@ describe('crispSize', () => {
   });
   it('never goes below one', () => { expect(crispSize(40, 180, 1)).toBe(180); });
   it('takes the size nearest to the room when only a clear border overhangs', () => {
-    expect(crispSize(200, 128, 1, 100)).toBe(256); // a Steam Deck's counter
-    expect(crispSize(199, 128, 1, 100)).toBe(128); // the drawing itself would not fit
-    expect(crispSize(422, 128, 1, 100)).toBe(384);
+    expect(crispSize(200, 128, 1, SATCHEL_FIT)).toBe(256); // a Steam Deck's counter
+    expect(crispSize(422, 128, 1, SATCHEL_FIT)).toBe(384);
+    // Never smaller on the counter than the 64px art was.
+    for (let room = 64; room < 1400; room++) expect(crispSize(room, 128, 1, SATCHEL_FIT), `${room}`).toBeGreaterThanOrEqual(crispSize(room, 64, 1));
   });
 });
 
