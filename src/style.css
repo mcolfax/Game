@@ -480,8 +480,10 @@ html.staged .panel.left.boss-hour .boss .boss-now { grid-column: 1 / -1; }
 .tile.suit-hidden { color: #8b8299; }
 /* Rarity ring of a Spirit tile: a mask of the ring pixels, coloured by --rc (so colour-blind palettes still apply). */
 .tile.spirit > .ring { position: absolute; inset: 0; background: var(--rc, var(--rar-common)); -webkit-mask: 0 0 / 100% 100% no-repeat; mask: 0 0 / 100% 100% no-repeat; image-rendering: pixelated; pointer-events: none; }
-.tile.enh-ember { filter: drop-shadow(0 0 var(--u) #ff9a1fbb); }
-.tile.enh-gilded { filter: drop-shadow(0 0 var(--u) #e8b04a88); }
+/* (Glows are box shadows, not filters: a filter would be worked out again at every step of the light, ui/tile-light.ts.) */
+.tile.enh-ember { box-shadow: 0 0 calc(var(--u) * 2) #ff9a1fbb; }
+.tile.enh-gilded { box-shadow: 0 0 calc(var(--u) * 2) #e8b04a88; }
+.tile.enh-glass { box-shadow: 0 0 calc(var(--u) * 2) #9fdcff99; }
 
 .tile.in-hand { --ts: clamp(58px, 8.5vh, 84px); cursor: pointer; }
 .tile.in-hand.fresh { animation: deal 0.3s backwards; animation-delay: calc(var(--deal-wait, 0ms) + var(--i) * 40ms); }
@@ -493,6 +495,9 @@ html.staged .panel.left.boss-hour .boss .boss-now { grid-column: 1 / -1; }
 @keyframes deal { from { transform: translateY(40px) rotate(8deg); opacity: 0; } }
 @keyframes drop { from { transform: scale(1.25) translateY(-10px); } }
 @keyframes ping { 50% { transform: scale(1.14) rotate(-3deg); } }
+
+/* The light a special tile in the Loom or the hand answers (ui/tile-light.ts): one canvas pixel per art pixel, over the face and under a seal. */
+.tile-light { position: absolute; left: 0; top: 0; width: 100%; height: 100%; image-rendering: pixelated; pointer-events: none; }
 
 /* ---------- hand ---------- */
 .handbar {
@@ -788,19 +793,16 @@ html.staged .sheet.help { width: min(920px, 92%); }
      Drawn as a gradient because the pixel-art reset squares every border-radius. */
   background: radial-gradient(circle closest-side, #05020c 0 50%, #ffe296 54% 76%, #b38cffcc 78% 90%, transparent 94%);
 }
-/* Glass: a frosted, see-through icy pane with the face still readable, two specular streaks and a slow shimmer. */
-.tile.enh-glass { opacity: 0.88; filter: drop-shadow(0 0 var(--u) #9fdcff99); }
+/* Glass: a frosted, see-through icy pane with the face still readable, two still specular streaks; its glint is drawn by ui/tile-light.ts. */
+.tile.enh-glass { opacity: 0.88; }
 .tile.enh-glass::before {
-  content: ''; position: absolute; inset: 0; pointer-events: none; background-size: 300% 300%, 100% 100%, 100% 100%;
-  background-image: linear-gradient(115deg, transparent 38%, rgba(255, 255, 255, 0.9) 48%, transparent 58%),
-    linear-gradient(115deg, transparent 20%, rgba(255, 255, 255, 0.55) 27%, rgba(255, 255, 255, 0.1) 34%, transparent 38%, transparent 50%, rgba(255, 255, 255, 0.4) 55%, transparent 61%),
+  content: ''; position: absolute; inset: 0; pointer-events: none;
+  background-image: linear-gradient(115deg, transparent 20%, rgba(255, 255, 255, 0.55) 27%, rgba(255, 255, 255, 0.1) 34%, transparent 38%, transparent 50%, rgba(255, 255, 255, 0.4) 55%, transparent 61%),
     linear-gradient(135deg, rgba(130, 215, 255, 0.22), rgba(255, 255, 255, 0) 50%, rgba(130, 215, 255, 0.18));
-  animation: glass-shimmer 5s steps(50) infinite alternate;
 }
-@keyframes glass-shimmer { from { background-position: 0% 0, 0 0, 0 0; } to { background-position: 100% 100%, 0 0, 0 0; } }
 /* Motion setting below Full: the shaders hold still. */
 html:not([data-motion="full"]) .tile.ed-gilt::after, html:not([data-motion="full"]) .tile.ed-moonlit::after,
-html:not([data-motion="full"]) .tile.ed-lacquer::after, html:not([data-motion="full"]) .tile.enh-glass::before { animation: none; }
+html:not([data-motion="full"]) .tile.ed-lacquer::after { animation: none; }
 .ed-tag { font-family: var(--mono); font-size: var(--t13); font-weight: 700; text-transform: uppercase; letter-spacing: 0.08em; padding: 1px 6px; border-radius: 5px; white-space: nowrap; }
 .ed-tag.ed-gilt { background: #4a505a; color: #eef3fa; }
 .ed-tag.ed-lacquer { background: #8c2a1b; color: #ffd6cc; }

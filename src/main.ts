@@ -49,6 +49,7 @@ import { saveProfile, saveRun, loadRun, clearRun, recordRunEnd, markSeen, notePr
 import { lockedContent, isUnlocked, KIND_LABEL } from './game/unlocks';
 import { rackFx } from './ui/rack-fx';
 import { luckyFx, ironFx, rootFx, stickerFx } from './ui/tile-fx';
+import { lightTiles, flashTiles } from './ui/tile-light';
 import { evolveFx } from './ui/evolve-fx';
 import { artIcon, artImg } from './ui/art';
 import { showTallyCard } from './ui/tally-card';
@@ -590,6 +591,7 @@ function render() {
   fitPopovers();
   fitMoonTalk();
   paintNight();
+  lightTiles();
   placeRevealFx();
   placeWagerFx();
   markRarity(app);
@@ -1094,6 +1096,7 @@ function playEvent(ev: ScoreEvent, i: number) {
     });
     setTimeout(() => {
       document.querySelectorAll('[data-lcell]').forEach((e) => e.classList.add('lit'));
+      flashTiles([0, 1, 2, 3, 4, 5, 6, 7, 8]);
       countName(lp.name);
       coinBurst($('.loom'), 18);
       sfx.paid();
@@ -1105,6 +1108,7 @@ function playEvent(ev: ScoreEvent, i: number) {
     if (ev.pattern) countName(PATTERNS[ev.pattern].name);
     bump($('[data-act="patterns"]'), 'flash');
     traceLine(ev.lineId, 320 / speed());
+    flashTiles(LINE_CELLS[ev.lineId]);
     hopLine(LINE_CELLS[ev.lineId], Math.max(240, Math.min(700, (320 / speed()) * 1.8)));
     sfx.line(i % 12);
   } else {

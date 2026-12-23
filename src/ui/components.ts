@@ -1,6 +1,7 @@
 import { STICKER_INFO, stickerLine } from '../game/stickers';
 import type { Sticker } from '../game/types';
 import { tileClass } from './pixel-tiles';
+import { lightLayer } from './tile-light-art';
 import { artImg, artIcon, collectorPic } from './art';
 import { wagerInfoHtml } from './wager';
 import { BOSS_BY_ID } from '../game/bosses';
@@ -80,7 +81,7 @@ export function tileHtml(t: Tile, opts: { hidden?: boolean; cls?: string; attrs?
     </div>`;
   }
   const label = hidden ? `${t.rank}, suit hidden` : tileName(t) + (enh !== 'none' ? `, ${ENH_INFO[enh].label}` : '');
-  return `<div role="img" aria-label="${label}" class="tile suit-${hidden ? 'hidden' : t.suit} enh-${enh} ${px} ${ed} ${opts.cls ?? ''}" ${hidden ? '' : tip} ${opts.attrs ?? ''}>${sealDot(t)}</div>`;
+  return `<div role="img" aria-label="${label}" class="tile suit-${hidden ? 'hidden' : t.suit} enh-${enh} ${px} ${ed} ${opts.cls ?? ''}" ${hidden ? '' : tip} ${opts.attrs ?? ''}>${/\b(placed|in-hand)\b/.test(opts.cls ?? '') ? lightLayer({ suit: t.suit, rank: t.rank, enh, hidden }) : ''}${sealDot(t)}</div>`;
 }
 
 /** A Wax Seal: a pressed wax disc, lit from the top left and shadowed bottom right, with a symbol for what it does pressed into it
