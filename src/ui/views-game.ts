@@ -9,6 +9,7 @@ import {
   checkBuy, price, spiritSellPrice, spiritUpgradeCost, MAX_SPIRIT_LEVEL, HOUR_NAMES, RECKONING_NAMES, hourName, canReckon, NIGHTS, ERASER_COST,
   checkFortune, checkPick, fortuneSlots, itemCost, interestCap, PACKS, packShape, FORTUNE_SELL, checkCharter, canSkip, charterCost,
   canTally, SCALE_BREAK,
+  debtWoven,
 } from '../game/run';
 import { FORTUNE_BY_ID } from '../game/fortunes';
 import { SEALS, SEAL_IDS } from '../game/seals';
@@ -1114,6 +1115,7 @@ function reckEndView(r: RunState): string {
       ${unlockedNowHtml()}
       <div class="title-actions">
         <button class="btn primary big" data-act="new-run">New Run</button>
+        ${won ? '<button class="btn" data-act="run-print">Print this run</button>' : ''}
         <button class="btn" data-act="menu">Main Menu</button>
       </div>
       <div class="end-details">${runDetailsHtml(r)}</div>
@@ -1125,13 +1127,11 @@ function reckEndView(r: RunState): string {
 /** The screen after the eight nights are paid: the Moon's one parting line, a stamped statement, and the finale Collector sent home. */
 function winEndView(r: RunState): string {
   const sat = SATCHEL_BY_ID[r.satchelId];
-  const hours = r.stats.hours ?? [];
   const boss = BOSS_BY_ID[r.bossId];
   const exit = boss ? { ...collectorExit(boss.id), say: collectorSaysFor(r, boss.id) } : undefined;
   r.stats.quip ||= winQuip({ debt: r.debt, daily: !!r.daily, bossId: r.bossId, night: r.night, gate: gateCtxFromProfile(S.profile) });
   let tithes = 0;
   for (let n = 1; n <= NIGHTS; n++) tithes += titheFor(r, n);
-  const woven = hours.reduce((a, h) => a + (h.paid ? h.score : 0), 0);
   return `<div class="screen end won won-v2">
     <div class="sheet">
       <div class="lost-hero">
@@ -1145,7 +1145,7 @@ function winEndView(r: RunState): string {
           <div class="st-head"><h2>Statement of account<br>Paid in full</h2><div class="stamp">PAID IN FULL</div></div>
           <dl class="st-rows">
             <div class="paid"><dt>Nights settled</dt><span class="lead"></span><dd>${NIGHTS} of ${NIGHTS}</dd></div>
-            <div><dt>Debt woven</dt><span class="lead"></span><dd>${fmt(woven)}</dd></div>
+            <div><dt>Debt woven</dt><span class="lead"></span><dd>${fmt(debtWoven(r))}</dd></div>
             <div><dt>Tithes paid</dt><span class="lead"></span><dd>$${fmt(tithes)}</dd></div>
             <div><dt>Gold earned</dt><span class="lead"></span><dd>$${fmt(r.stats.goldEarned)}</dd></div>
             <div class="short"><dt>Still owed</dt><span class="lead"></span><dd>0</dd></div>
@@ -1168,6 +1168,7 @@ function winEndView(r: RunState): string {
       <div class="title-actions">
         ${canReckon(r) && ledgerStatus(S.profile).due ? '<button class="btn primary big reck-btn" data-act="reckoning">The Moon wants her interest →</button>' : ''}
         <button class="btn ${canReckon(r) && ledgerStatus(S.profile).due ? '' : 'primary big'}" data-act="endless">Keep Weaving (Endless) →</button>
+        <button class="btn" data-act="run-print">Print this run</button>
         <button class="btn" data-act="new-run">New Run</button>
         <button class="btn" data-act="retry">Retry Seed</button>
         <button class="btn" data-act="menu">Main Menu</button>

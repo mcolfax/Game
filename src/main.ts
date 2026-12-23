@@ -19,6 +19,7 @@ import './cabinet.css';
 import './title.css';
 import { paintNight } from './ui/night-sky';
 import './cloth.css';
+import './run-print.css';
 import { BOSS_BY_ID } from './game/bosses';
 import { SATCHEL_BY_ID } from './game/satchels';
 import type { RunState, ScoreEvent, Tile } from './game/types';
@@ -52,6 +53,7 @@ import { luckyFx, ironFx, rootFx, stickerFx } from './ui/tile-fx';
 import { evolveFx } from './ui/evolve-fx';
 import { artIcon, artImg } from './ui/art';
 import { showTallyCard } from './ui/tally-card';
+import { showRunPrint } from './ui/run-print';
 import { halfHeld } from './game/evolutions';
 import { sfx, setMuted, preloadMusic, startMusic, ensureAudio, stopMusic, setMood, duckMusic, musicState, soundTest } from './ui/audio';
 import { scaleSet, scaleStrain, scaleBreak } from './ui/icons';
@@ -1688,6 +1690,7 @@ function act(name: string, el: HTMLElement, e: Event) {
       if (rec) void showTallyCard(rec);
       break;
     }
+    case 'run-print': if (S.run?.phase === 'victory') void showRunPrint(S.run); break;
     case 'challenges': leaveLesson(); go('challenges'); break;
     case 'start-challenge': {
       const saved = loadRun();
