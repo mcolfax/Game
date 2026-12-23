@@ -11,8 +11,13 @@ import { stageScale } from './stage';
 /** Layout pixels to one scene pixel, before rounding to whole screen pixels. */
 const PX = 4;
 const STEP_MS = 160;
-/** A satchel's art is this many pixels square. On the counter and in its niche it is only drawn at whole multiples of it. */
+/** A satchel's art is this many pixels square: the small drawing in its niche, and the finer one (art/satchel-fine) that
+ *  stands on the counter. Both are only drawn at whole multiples of it. */
 const SATCHEL_ART = 64;
+const SATCHEL_FINE = 128;
+/** How many of those have to fit the room. The drawings fill the middle 100 and the rest is a clear border, which may
+ *  overhang; at 96 (an outline's width over, each side) the satchel is never smaller than whole steps of 64 would make it. */
+export const SATCHEL_FIT = 96;
 
 type Rgb = [number, number, number];
 const SKY: [Rgb, Rgb, Rgb] = [[34, 26, 78], [16, 13, 34], [92, 44, 96]];
@@ -27,9 +32,11 @@ interface Box { x: number; y: number; w: number; h: number }
 /** Screen pixels per layout pixel. */
 const density = () => stageScale() * (window.devicePixelRatio || 1);
 
-/** The largest whole-pixel size (in layout px) for art `art` px square inside `room` layout px, at `d` screen px per layout px. */
-export function crispSize(room: number, art: number, d: number): number {
-  return (art * Math.max(1, Math.floor((room * d) / art + 0.001))) / d;
+/** The largest whole-pixel size (in layout px) for art `art` px square inside `room` layout px, at `d` screen px per layout px.
+ *  Art with a clear border (only `ink` px of it have to fit) takes the size nearest to the room, as long as those fit. */
+export function crispSize(room: number, art: number, d: number, ink = art): number {
+  const px = room * d + 0.001;
+  return (art * Math.max(1, Math.min(Math.round(px / art), Math.floor(px / ink)))) / d;
 }
 
 /** An element's box in the layout px of `root` (the stage is scaled, and rectangles come back in window px). */
@@ -169,7 +176,7 @@ function stallScene(root: HTMLElement, cv: HTMLCanvasElement): (t: number) => vo
   const d = density(), vars = document.documentElement.style;
   const cell = boxIn(root, root.querySelector('.satchel')!), space = boxIn(root, root.querySelector('.sat-space')!);
   vars.setProperty('--niche-size', `${crispSize(Math.min(cell.w, cell.h) * 0.96, SATCHEL_ART, d)}px`);
-  const big = crispSize(Math.min(space.w, space.h), SATCHEL_ART, d);
+  const big = crispSize(Math.min(space.w, space.h), SATCHEL_FINE, d, SATCHEL_FIT);
   vars.setProperty('--satchel-size', `${big}px`);
 
   const u = sizeCanvas(cv, root.clientWidth, root.clientHeight), W = cv.width, H = cv.height, g = cv.getContext('2d')!;

@@ -13,6 +13,8 @@ Images here replace an item's symbol in the game. One file per item, named by it
     art/achievement/<ACH_ID>.webp
     art/challenge/<challenge id>.webp
     art/satchel/, art/moon/, art/logo/
+    art/satchel-fine/<satchel id>.webp   the big satchel on New Run's counter: 128x128 pixels, one per art pixel, drawn
+                                         within the middle 100 (made by art/tools/satchel_fine.py)
     art/glim/<mood>.webp              Glim, the Moon's bookie: open, wry, sour, glad
     art/coin/heads.png, tails.png     Glim's Toss coin (drawn by art/tools/coin_art.py)
 

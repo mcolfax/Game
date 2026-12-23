@@ -1,5 +1,7 @@
 import { describe, expect, it } from 'vitest';
-import { crispSize } from '../src/ui/night-sky';
+import { readdirSync, readFileSync } from 'node:fs';
+import { crispSize, SATCHEL_FIT } from '../src/ui/night-sky';
+import { SATCHELS } from '../src/game/satchels';
 
 describe('crispSize', () => {
   it('is always a whole number of screen pixels per art pixel, as large as fits', () => {
@@ -12,4 +14,23 @@ describe('crispSize', () => {
     }
   });
   it('never goes below one', () => { expect(crispSize(40, 180, 1)).toBe(180); });
+  it('takes the size nearest to the room when only a clear border overhangs', () => {
+    expect(crispSize(200, 128, 1, SATCHEL_FIT)).toBe(256); // a Steam Deck's counter
+    expect(crispSize(422, 128, 1, SATCHEL_FIT)).toBe(384);
+    // Never smaller on the counter than the 64px art was.
+    for (let room = 64; room < 1400; room++) expect(crispSize(room, 128, 1, SATCHEL_FIT), `${room}`).toBeGreaterThanOrEqual(crispSize(room, 64, 1));
+  });
+});
+
+describe('the finer satchels', () => {
+  it('has a 128x128 drawing for every satchel', () => {
+    const dir = 'src/assets/art/satchel-fine';
+    expect(readdirSync(dir).sort()).toEqual(SATCHELS.map((s) => `${s.id}.webp`).sort());
+    for (const { id } of SATCHELS) {
+      const b = readFileSync(`${dir}/${id}.webp`); // a lossless webp: 14 bits each of width - 1 and height - 1 from byte 21
+      expect(b.toString('latin1', 12, 16), id).toBe('VP8L');
+      const bits = b.readUInt32LE(21);
+      expect([(bits & 0x3fff) + 1, ((bits >> 14) & 0x3fff) + 1], id).toEqual([128, 128]);
+    }
+  });
 });

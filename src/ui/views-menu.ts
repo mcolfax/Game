@@ -200,7 +200,7 @@ export function setupView(): string {
         ${!shownOpen && shownUnlock ? progressHtml(shownUnlock, p) : ''}
         ${!shownOpen && begins ? `<small>Begin takes the ${begins.name}.</small>` : ''}
       </div>
-      <div class="sat-space" data-night><span class="sat-big">${artIcon('satchel', shown.id, g(shown.glyph))}</span></div>
+      <div class="sat-space" data-night><span class="sat-big">${artIcon('satchel-fine', shown.id, artIcon('satchel', shown.id, g(shown.glyph)))}</span></div>
     </div>`;
   const debts = DEBTS.map((d) => {
     const open = d.level <= p.maxDebt;
