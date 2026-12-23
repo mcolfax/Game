@@ -5,7 +5,7 @@ import { lightLayer } from './tile-light-art';
 import { artImg, artIcon, collectorPic } from './art';
 import { wagerInfoHtml } from './wager';
 import { BOSS_BY_ID } from '../game/bosses';
-import { handFace } from '../game/run';
+import { activeBoss, handFace } from '../game/run';
 import { CHALLENGE_BY_ID } from '../game/challenges';
 // Shared HTML building blocks: tiles, spirit/trinket cards and tooltip content.
 import type { Edition, Enh, RunState, Seal, Tile, TrinketInst } from '../game/types';
@@ -64,10 +64,14 @@ function levelPlate(level: number): string {
   return `<svg class="lvl lv${lv}" style="left:calc(var(--u) * ${left});width:calc(var(--u) * ${w})" viewBox="0 0 ${w} 5" shape-rendering="crispEdges" aria-hidden="true"><rect class="pl" width="${w}" height="5"/>${marks}</svg>`;
 }
 
+/** A tile whose suit a Collector hides (the Fog, the Eclipse) keeps the rest to itself too: no enhancement, edition or seal. */
+const veiled = (t: Tile): Tile => ({ ...t, enh: 'none', edition: 'base', seal: undefined });
+
 export function tileHtml(t: Tile, opts: { hidden?: boolean; cls?: string; attrs?: string } = {}): string {
   // The Masked Guest's impostor, unmasked on the Loom: a blank with the Guest's mask on it.
   if (t.impostor) return `<div role="img" aria-label="Impostor: a blank that scores nothing" class="tile impostor ${opts.cls ?? ''}" data-tip="tile:${t.id}" ${opts.attrs ?? ''}><span class="imp">☺</span></div>`;
   const hidden = !!opts.hidden && t.suit !== 'omen';
+  if (hidden) t = veiled(t); // (so no class, mark or light below can give it away)
   const sp = t.spirit ? SPIRIT_BY_ID[t.spirit.id] : null;
   const ed = t.edition !== 'base' ? `ed-${t.edition}` : '';
   const tip = `data-tip="tile:${t.id}"`;
@@ -241,7 +245,10 @@ export function tipContent(key: string, run: RunState | null): string | null {
     const real = findTile(run, Number(a));
     if (!real) return null;
     // The Masked Guest: a Spirit still in hand reads as the plain tile it pretends to be, down to its tooltip.
-    const t = run?.phase === 'play' && run.hand.some((h) => h.id === real.id) ? handFace(run, real) : real;
+    const inHand = run?.phase === 'play' && run.hand.some((h) => h.id === real.id);
+    let t = inHand ? handFace(run, real) : real;
+    // Suits hidden: a Spirit is still named, but its edition and seal are no more told here than they are drawn.
+    if (inHand && activeBoss(run)?.hideSuits && t.suit !== 'omen') t = veiled(t);
     if (t.impostor) return '<div class="info"><b>Impostor</b><p>One of the Masked Guest\'s blanks, unmasked. It scores nothing, and the lines through it cannot score.</p></div>';
     return t.spirit ? spiritTileInfo(t) : plainTileInfo(t);
   }
