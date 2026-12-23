@@ -724,7 +724,7 @@
       "kind": "page",
       "about": "Round two of the visual review: the four maybes on real game screens (weather with the Collector backgrounds, trinkets on pegs, a bigger Loom with a pattern list, an end-of-run print), each playable with options, votes and notes. Round one compared four art directions, twelve proposals and six small fixes.",
       "repo": "docs/design/visual-directions/index.html",
-      "outcome": "Round one picks: lantern light for the whole game; yes to the night getting later (without the moon on the right), weather each Night, special tiles that catch the light, the stall in a street and the cloth curtain; all six small fixes. Dropped: the embroidered, woodblock and shadow theatre styles, shadow puppet entrances, lanterns that light the tiles, the timber loom and a new scoring line. Nothing is built yet."
+      "outcome": "Round one picks: lantern light for the whole game; yes to the night getting later (without the moon on the right), weather each Night, special tiles that catch the light, the stall in a street and the cloth curtain; all six small fixes. Dropped: the embroidered, woodblock and shadow theatre styles, shadow puppet entrances, lanterns that light the tiles, the timber loom and a new scoring line. Round two picks: weather all night, with the Collectors' paintings after a first win and a shuffle of the ones owned; pegs for empty slots; bigger tiles with names on the lines and no pattern list; the print after a win. All of it shipped in v0.25.0 (#98)."
     }
   ]
 }
