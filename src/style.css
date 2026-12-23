@@ -1106,8 +1106,10 @@ html.tallying body:has(#app .overlay) .fx { visibility: hidden; }
 @keyframes stamp { from { transform: rotate(-12deg) scale(2.4); opacity: 0; } to { transform: rotate(-12deg) scale(1); opacity: 1; } }
 .cm { position: relative; border-radius: 14px; }
 /* Digit reels for the Tally total. */
-.reel { display: inline-block; height: 1em; line-height: 1em; overflow: hidden; vertical-align: -0.12em; }
-.reel-strip { display: block; white-space: pre; }
+/* Each digit's box is as tall as the line the reel is in, so a rolling digit has the same baseline as the commas beside it. */
+.reel { display: inline-block; height: 1lh; overflow: hidden; vertical-align: top; }
+.reel-strip, .reel-strip > span { display: block; }
+.reel-strip > span { height: 1lh; }
 .icon-btn.off { opacity: 0.45; }
 .icon-btn .speaker { display: block; width: 18px; height: 18px; margin: auto; fill: currentColor; }
 .icon-btn.menu-btn { font-size: var(--t18); }
