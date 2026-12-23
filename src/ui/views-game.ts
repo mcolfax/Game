@@ -1,4 +1,4 @@
-import { backdropFor, weatherFor } from './backdrop';
+import { backdropFor, firstWin, weatherFor } from './backdrop';
 import { stickerLine, BORROW_ROUNDS } from '../game/stickers';
 import { lanternsSvg } from './lanterns';
 import { KIND_LABEL } from '../game/unlocks';
@@ -1037,8 +1037,14 @@ function dailyEndHtml(r: RunState): string {
 
 /** `extra`: more cards for the strip (a won run's win stickers, when it also unlocked something: one strip, not two). */
 function unlockedNowHtml(extra = ''): string {
-  return S.unlockedNow.length ? `<div class="unlocks"><h3>Unlocked for every future run</h3><div class="unlock-cards">${extra}${S.unlockedNow.map((u) => `<div class="unlock-card k-${u.kind}">
+  return S.unlockedNow.length || extra ? `<div class="unlocks"><h3>Unlocked for every future run</h3><div class="unlock-cards">${extra}${S.unlockedNow.map((u) => `<div class="unlock-card k-${u.kind}">
           <span class="u-glyph">${u.kind === 'debt' ? g(u.glyph) : u.kind === 'kit' ? artIcon('glim', 'glad', g(u.glyph)) : artIcon(u.kind, u.id, g(u.glyph))}</span><small>${u.kind === 'debt' ? 'Debt level' : KIND_LABEL[u.kind]}</small><b>${u.name}</b><p>${u.cond}</p></div>`).join('')}</div></div>` : '';
+}
+
+/** The first win opens the Collectors' paintings (backdrop.ts): a card that says so, and where to choose. On the stage a card
+ *  shows only its name, so the name says both. */
+function backdropsCard(r: RunState): string {
+  return firstWin(r, S.profile) ? `<div class="unlock-card k-backdrop"><span class="u-glyph">${artIcon('collector', r.bossId, g('◐'))}</span><small>Backdrops</small><b>Painted backdrops · Settings</b><p>Collectors now bring their paintings. Choose in Settings, Display.</p></div>` : '';
 }
 
 /** On the stage the run's chart, stats and bag open in a window (runDetailsHtml): the way in sits at the foot of the
@@ -1163,7 +1169,7 @@ function winEndView(r: RunState): string {
         </aside>` : ''}
       </div>
       ${r.daily ? dailyEndHtml(r) : ''}${r.weekly ? weeklyEndHtml(r) : ''}
-      ${S.unlockedNow.length ? unlockedNowHtml(stickerChip(r)) : stickersHtml(r)}
+      ${S.unlockedNow.length || firstWin(r, S.profile) ? unlockedNowHtml(stickerChip(r) + backdropsCard(r)) : stickersHtml(r)}
       ${canReckon(r) && !S.profile.reckoningWon ? `<p class="muted ledger-note">${ledgerSummary()}</p>` : ''}
       <div class="title-actions">
         ${canReckon(r) && ledgerStatus(S.profile).due ? '<button class="btn primary big reck-btn" data-act="reckoning">The Moon wants her interest →</button>' : ''}

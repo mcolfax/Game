@@ -1,4 +1,4 @@
-// A small timer for the pixel backgrounds (loom-bg.ts, swirl.ts). They draw at 12 FPS, so waking up on every
+// A small timer for the pixel backgrounds (loom-bg.ts, street.ts). They draw at 12 FPS, so waking up on every
 // display frame (60-144 times a second) just to skip most of them wastes CPU and battery. This wakes only when a
 // frame is due, polls slowly while the screen is not showing, and does nothing while the tab or window is hidden.
 /** Delay to return from a step when there is nothing to draw: it checks again soon, so a screen change shows up fast. */

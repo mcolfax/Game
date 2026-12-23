@@ -11,7 +11,7 @@
 // renders every scene both ways and fails when they drift apart.
 
 type Rgb = [number, number, number];
-export type FieldKind = 'loom' | 'fog' | 'tide' | 'moon' | 'web' | 'lattice' | 'bars' | 'vortex' | 'blobs' | 'rings' | 'reckon' | 'swirl';
+export type FieldKind = 'loom' | 'fog' | 'tide' | 'moon' | 'web' | 'lattice' | 'bars' | 'vortex' | 'blobs' | 'rings' | 'reckon';
 export type PartStyle = 'embers' | 'flakes' | 'glints' | 'lanterns' | 'confetti' | 'juggle' | 'coins' | 'wind' | 'pages';
 
 export interface Part { s: PartStyle; c: string | string[]; n?: number }
@@ -21,8 +21,6 @@ export interface Scene {
   speed?: number; // multiplies time for the field and the particles
   opt?: Record<string, number>;
   parts?: Part[];
-  /** false: no palette-cycled lights on the brightest colour (the market swirl). */
-  lights?: boolean;
 }
 
 const S = (field: FieldKind, pal: Scene['pal'], parts: Part[] = [], opt: Record<string, number> = {}, speed = 1): Scene => ({ field, pal, parts, opt, speed });
@@ -103,9 +101,6 @@ export const COLLECTOR_SCENES: Record<string, Scene> = {
 const DAWN: Scene['pal'] = ['#2c1530', '#542244', '#8c3a4c', '#d06a52', '#f8b46c'];
 
 export const STANDARD_SCENE: Scene = S('loom', STD_EARLY, STD_PARTS, {}, 1);
-
-/** The Night Market's backdrop (swirl.ts): a slow pixel swirl in ink, plum, violet, deep teal and teal. */
-export const MARKET_SWIRL: Scene = { ...S('swirl', ['#110d28', '#281446', '#422064', '#124652', '#1e686c']), lights: false };
 
 /** The scene for a round: the Collector's, else the standard one, shaded for the Night (1..8). */
 export function sceneFor(collectorId: string | null | undefined, night = 1): Scene {
@@ -306,14 +301,6 @@ const FIELDS: Record<FieldKind, Field> = {
     const w = Math.sin(d * o.k - t * 0.9) * 0.5 + 0.5;
     return clamp01(0.08 + 0.5 * w * (1 - d * 0.5) + (w > 0.93 ? 0.25 : 0));
   },
-  // The Night Market's swirl: its arms bent by a few slow waves whose speeds have irrational ratios, so it never loops.
-  swirl: (u, v, r, th, t, _o, k) => {
-    const warp = 0.9 * Math.sin(4.3 * u + k.a) + 0.75 * Math.sin(5.1 * v - k.b) + 0.55 * Math.sin(3.3 * (u - v) + k.c)
-      + 0.4 * Math.sin(8 * r - 2 * th + k.a * 1.3); // wavy edges along the arms
-    const s = Math.sin(4 * th + k.k * Math.pow(r, 0.8) + warp - t * 0.42)
-      + 0.25 * Math.sin(2 * th - 5 * r + t * 0.27);
-    return s * 0.5 + 0.5;
-  },
 };
 
 const PREP: Partial<Record<FieldKind, Prep>> = {
@@ -352,8 +339,6 @@ const PREP: Partial<Record<FieldKind, Prep>> = {
     frame: (t, _o, _g, st) => ({ h: st.h, a: st.a, sway: [0.012 * Math.sin(t * 0.6 + 0), 0.012 * Math.sin(t * 0.6 + 1)] }),
   },
   lattice: { frame: (_t, o) => ({ ca: Math.cos(o.ang), sa: Math.sin(o.ang) }) },
-  // slow, never-repeating drift of the warp and the swirl's tightness
-  swirl: { frame: (t) => ({ a: t * 0.31, b: t * 0.1913, c: t * 0.0737, k: 19 + 3 * Math.sin(t * 0.0571) }) },
   blobs: {
     frame: (t, o, g) => {
       const bx: number[] = [], by: number[] = [];
@@ -531,7 +516,7 @@ export function makeRenderer(scene: Scene, W: number, H: number): LoomRenderer {
   const geo: Geo = { W, H, xs, ys, rr, th };
   const prep = PREP[scene.field], stat = prep?.init?.(scene.opt ?? {}, geo);
   const field = FIELDS[scene.field], o = scene.opt ?? {}, speed = scene.speed ?? 1;
-  const L = scene.pal.length, last = L - 1, lights = scene.lights !== false;
+  const L = scene.pal.length, last = L - 1;
   const band = new Uint8Array(n), ph = new Uint8Array(n);
   for (let y = 0, i = 0; y < H; y++) for (let x = 0; x < W; x++, i++) { band[i] = bandOf(y, H); ph[i] = phaseOf(x, y); }
   const { pal, cyc } = dawnPalette(scene, 0);
@@ -555,41 +540,10 @@ export function makeRenderer(scene: Scene, W: number, H: number): LoomRenderer {
         let l = Math.floor(field(xs[i], ys[i], rr[i], th[i], t, o, k, i) * L);
         if (l < 0) l = 0; else if (l > last) l = last;
         if (rr[i] > 1.05 && l > 0) l--; // darker corners
-        buf[i] = l === last && lights ? cyc[band[i] * 4 + ((ph[i] - step) & 3)] : pal[band[i] * L + l];
+        buf[i] = l === last ? cyc[band[i] * 4 + ((ph[i] - step) & 3)] : pal[band[i] * L + l];
       }
       buf_ref = buf;
       drawParticles(scene, W, H, t, blend, d);
-    },
-  };
-}
-
-/** The market swirl's JS renderer: what makeRenderer(MARKET_SWIRL) draws, pixel for pixel (tests/loom-scenes.test.ts),
- *  in a loop of its own. Sharing makeRenderer's loop would make its call to the field function see two kinds of field on
- *  every visit to the market, and the JS engine then runs the Loom's backdrop markedly slower. The market has no dawn
- *  and no cycling lights. */
-export function makeSwirlRenderer(W: number, H: number): LoomRenderer {
-  const n = W * H, pal = new Uint32Array(MARKET_SWIRL.pal.map((c) => px(hex(c)))), last = pal.length - 1;
-  const xs = new Float32Array(n), ys = new Float32Array(n), rr = new Float32Array(n), th = new Float32Array(n);
-  for (let y = 0, i = 0; y < H; y++) for (let x = 0; x < W; x++, i++) {
-    const u = (x - W / 2) / (W / 2), v = (y - H / 2) / (W / 2);
-    xs[i] = u; ys[i] = v; rr[i] = Math.hypot(u, v); th[i] = Math.atan2(v, u);
-  }
-  return {
-    setDawn() {},
-    draw(buf, t) {
-      // slow, never-repeating drift of the warp and the swirl's tightness (as PREP.swirl.frame)
-      const a = t * 0.31, b = t * 0.1913, c = t * 0.0737, k = 19 + 3 * Math.sin(t * 0.0571);
-      for (let i = 0; i < n; i++) {
-        const u = xs[i], v = ys[i], r = rr[i];
-        const warp = 0.9 * Math.sin(4.3 * u + a) + 0.75 * Math.sin(5.1 * v - b) + 0.55 * Math.sin(3.3 * (u - v) + c)
-          + 0.4 * Math.sin(8 * r - 2 * th[i] + a * 1.3); // wavy edges along the arms
-        const s = Math.sin(4 * th[i] + k * Math.pow(r, 0.8) + warp - t * 0.42)
-          + 0.25 * Math.sin(2 * th[i] - 5 * r + t * 0.27);
-        let l = Math.floor((s * 0.5 + 0.5) * pal.length);
-        if (l < 0) l = 0; else if (l > last) l = last;
-        if (r > 1.05 && l > 0) l--; // darker corners
-        buf[i] = pal[l];
-      }
     },
   };
 }

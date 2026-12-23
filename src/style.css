@@ -1664,21 +1664,15 @@ html.tallying body:has(#app .overlay) .fx { visibility: hidden; }
 .ch-won { font-size: var(--t13); color: var(--gold2); font-family: var(--mono); white-space: nowrap; }
 .lesson.challenge .ch-body p { margin: 0 0 4px; }
 
-/* ---- Market look (visuals session). Live pixel-swirl background (src/ui/swirl.ts), cream picture
+/* ---- Market look (visuals session). The lantern street behind it, cream picture
    windows for everyday wares (common/uncommon trinkets and Spirits), pixel-art icons with a soft shadow. */
 .screen.shop { position: relative; isolation: isolate; }
-/* Live pixel swirl canvas (src/ui/swirl.ts), shown only on the market screen. */
 /* The lantern street behind the market and every round without a painting (src/ui/street.ts). */
-.street { position: fixed; inset: 0; z-index: -1; pointer-events: none; display: none; opacity: 1; transition: opacity 0.9s ease; }
-.street > * { position: absolute; inset: 0; width: 100%; height: 100%; image-rendering: pixelated; }
-.street-art { background: #1a1030 center / cover no-repeat; }
-.street-dawn { opacity: 0; background: linear-gradient(#6a2a5a00 20%, #c8604a40 70%, #ffb25a4d); transition: opacity 1.2s steps(6); }
-[data-gfx-diag] { display: block; }
-.screen.shop::after {
-  content: ''; position: fixed; inset: 0; z-index: -1; pointer-events: none;
-  background: radial-gradient(ellipse at 50% 45%, #0000 35%, #07051ab8 100%), #0b081c40;
-}
-/* The body must stay see-through on the market or its background paints over the swirl canvas
+.street { position: fixed; inset: 0; overflow: hidden; z-index: -1; pointer-events: none; display: none; opacity: 1; background: #1a1030; transition: opacity 0.9s ease; }
+.street > canvas { position: absolute; left: 0; top: 0; image-rendering: pixelated; }
+/* It is dark enough by itself: no vignette over it (which would be one more full-window layer to blend). */
+.screen.play[data-scene=""]::after { display: none; }
+/* The body must stay see-through on the market or its background paints over the street
    (the single-file build also sets a background on html, which changes the paint order). */
 html:has(.screen.shop) { background: #0c0920; }
 body:has(.screen.shop) { background: transparent; }
@@ -1918,7 +1912,9 @@ html.staged .loom-bg { width: 100%; height: 100%; }
 }
 /* The Collectors' painted scenes (loom-bg.ts sets the class) are composed round the Loom, so they need less of it. */
 html.painted .screen.play::after { background: radial-gradient(ellipse at 50% 48%, #0000 45%, #07051a73 100%), #0b081c24; }
-html.painted .rack-count { background: #0c0920cc; color: var(--ink); padding: 2px 5px; }
+.market-head > div:first-child > :is(h1, .sub) { width: fit-content; background: #130d26e0; padding: 0 10px 3px; }
+.market-head > div:first-child > .sub { color: var(--ink); }
+html.painted .rack-count, .screen.play[data-scene=""] .rack-count, .screen.shop .rack-count { background: #0c0920cc; color: var(--ink); padding: 2px 5px; }
 html:has(.screen.play) { background: #0c0920; }
 body:has(.screen.play) { background: transparent; }
 

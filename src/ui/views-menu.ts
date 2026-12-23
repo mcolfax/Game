@@ -686,7 +686,7 @@ export function settingsModal(): string {
   const b = (v: boolean) => (v ? 'on' : 'off');
   const modes = COLOR_ORDER.map((k) => [k, COLOR_MODES[k].label] as [string, string]);
   const back = S.ui.helpFromPause ? '<button class="btn primary" data-act="pause">← Back</button>' : '<button class="btn primary" data-act="close">Done</button>';
-  const tab = S.ui.settingsTab;
+  const tab = S.ui.settingsTab, open = backdropsOpen(S.profile);
   const panels: Record<string, string> = {
     game: `<h3>Sound</h3>
       ${setRow('Music', 'The night-market tune.', 'music', onOff, b(S.ui.music))}
@@ -701,16 +701,15 @@ export function settingsModal(): string {
         ? 'This is an On the Hook run: Glim comes every Night until it ends, whichever you pick here.'
         : 'On some Nights, Glim turns up with a side bet, and now and then the Toss before the Collector. Off: no offers, and no wager items in the market.', 'wagers', onOff, b(S.ui.wagers))}
       ${setRow('Swap X / Y buttons', 'Controller: Y should Burn and X should Tally. Turn this on if yours are the other way round.', 'swapXY', onOff, b(S.ui.swapXY))}`,
-    display: `${canFullscreen() && !isPhone() && !isHandheld() ? setRow('Fullscreen', 'Fill the screen.', 'fullscreen', onOff, b(S.ui.fullscreen)) : ''}
+    display: `${open ? setRow('Backdrops', `Collectors: each brings their painting. Shuffle: the ${ownedBackdrops(S.profile).length || ''} you have met, in every round.`, 'backdrop', [['weather', 'Weather'], ['collectors', 'Collectors'], ['shuffle', 'Shuffle']], S.ui.backdrop) : ''}
+      ${canFullscreen() && !isPhone() && !isHandheld() ? setRow('Fullscreen', 'Fill the screen.', 'fullscreen', onOff, b(S.ui.fullscreen)) : ''}
       ${!isPhone() ? setRow('Text size', 'Automatic grows text on big screens.', 'textSize', [['auto', 'Automatic'], ['normal', 'Standard'], ['large', 'Large']], S.ui.textSize) : ''}
       ${setRow('Font', 'Plain is a very legible typeface for all text.', 'font', [['normal', 'Game'], ['plain', 'Plain']], S.ui.font)}
       ${!isPhone() ? setRow('Sharp pixels', 'On: the game scales in whole steps so pixel art stays crisp. Off: fills the window exactly.', 'crisp', onOff, b(S.ui.crisp)) : ''}
       ${!touchUI() ? setRow('Keyboard hints', 'Shows key badges and shortcut lines. Only offered when a keyboard is in use.', 'kbdHints', onOff, b(S.ui.kbdHints)) : ''}
       ${setRow('High contrast', 'Brighter text and stronger borders.', 'contrast', onOff, b(S.ui.contrast))}
       ${isPhone() ? setRow('Upright play', 'Hold the phone upright.', 'portrait', onOff, b(S.ui.portrait)) : ''}
-      ${backdropsOpen(S.profile)
-        ? setRow('Backdrops', `Collectors: their paintings in their own rounds. Shuffle: your ${ownedBackdrops(S.profile).length} paintings in every round.<span class="muted" data-gfx-diag>${backdropStatus()}</span>`, 'backdrop', [['weather', 'Weather'], ['collectors', 'Collectors'], ['shuffle', 'Shuffle']], S.ui.backdrop)
-        : `<div class="set-row"><div class="set-text"><b>Backdrops</b><small>Win a run to unlock the Collectors’ paintings.<span class="muted" data-gfx-diag>${backdropStatus()}</span></small></div></div>`}`,
+      <div class="set-row"><div class="set-text"><b>${open ? 'Paintings' : 'Backdrops'}</b><small>${open ? '' : 'Win a run to unlock the Collectors’ paintings. '}<span class="muted" data-gfx-diag>${backdropStatus()}</span></small></div></div>`,
     access: `${setRow('Motion', 'Full: shake, flash and sparks. Reduced: soft fades only. Off: nothing moves.', 'fx', [['full', 'Full'], ['gentle', 'Reduced'], ['off', 'Off']], S.ui.fx)}
       ${setRow('Screen shake', 'A small jolt on big moments (Full motion only).', 'shake', onOff, b(S.ui.shake))}
       ${setRow('Colour vision', 'Palettes for red–green or blue–yellow colour blindness.', 'colorMode', modes, S.ui.colorMode)}
