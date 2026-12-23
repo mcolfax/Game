@@ -18,6 +18,7 @@ interface Count { root: HTMLElement; chips: HTMLElement; mult: HTMLElement; name
 let count: Count | null = null;
 
 const GAP = 15; // between the Loom and the plates
+const HAND_PAD = 10; // the empty strip over the hand's tiles (.hand), less a gap
 const CARD = 112; // the trinket's width
 
 /** Put every piece where the Loom is now, in layout px of the play screen (the stage may be scaled). */
@@ -28,9 +29,12 @@ function place(): void {
   const s = screen.getBoundingClientRect(), k = s.width / screen.offsetWidth || 1;
   const l = loom.getBoundingClientRect(), b = board.getBoundingClientRect();
   const x = (l.left - s.left) / k, y = (l.top - s.top) / k, w = l.width / k, h = l.height / k;
-  // Under the Loom, over the dimmed hand where the stage is short, and never past the window's foot.
+  // Under the Loom and clear of the hand's tiles, which light up when they score; over the dimmed hand where there is no
+  // room for that, and never past the window's foot.
   const foot = (innerHeight - s.top) / k;
-  const ph = Math.round(Math.min(88, Math.max(64, foot * 0.112)));
+  const hand = screen.querySelector('.hand')?.getBoundingClientRect();
+  const room = hand ? (hand.top - s.top) / k + HAND_PAD - (y + h + GAP) : Infinity;
+  const ph = Math.round(Math.min(88, Math.max(64, foot * 0.112), room >= 64 ? room : Infinity));
   const set = (key: string, v: number) => count!.root.style.setProperty(key, `${v.toFixed(1)}px`);
   set('--x', x); set('--y', y); set('--w', w); set('--h', h);
   set('--py', Math.min(y + h + GAP, foot - ph - 8)); set('--ph', ph);

@@ -16,6 +16,7 @@ import './entrance.css';
 import { collectorEntrance, entrancesOn } from './ui/collector-entrance';
 import './round.css';
 import './scenes.css';
+import './loom.css';
 import './cabinet.css';
 import './title.css';
 import { paintNight } from './ui/night-sky';
