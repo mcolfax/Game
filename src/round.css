@@ -192,27 +192,4 @@ html.stage-small .ct-name { font-size: var(--t24); bottom: calc(100% - var(--y) 
   .screen.play .panel.left .cm-total.proj small { font-family: var(--display); }
   .screen.play .panel.left .skip-btn { flex-flow: row wrap; column-gap: 6px; min-height: 40px; box-sizing: border-box; padding: 2px 6px; }
 }
-/* A short one (360x640, 375x667): the Collector's picture goes (their name stays), the Skip stands beside Chips x Mult, and
-   an empty Spirit shelf leaves its row. */
-@media (max-width: 640px) and (max-height: 799px) {
-  .screen.play { gap: 5px; }
-  .screen.play .panel.left { padding: 4px 6px; gap: 4px 8px; }
-  .screen.play .panel.left .hour-card { padding: 0 4px; gap: 0; }
-  .screen.play .panel.left .hour-card .collector-art { display: none; }
-  .screen.play .panel.left .boss-next { font-size: var(--t13); }
-  .screen.play .panel.left .boss-next b { display: inline; }
-  .screen.play .panel.left .hc-top > span:last-child { display: grid; height: 18px; }
-  .screen.play .panel.left .is-boss .hour-name { display: none; }
-  .screen.play .panel.left .pscale { --u: 0.4px; }
-  .screen.play .panel.left .cm-total.proj small:first-child { display: inline; margin-right: 6px; }
-  .screen.play .panel.left:has(> .skip-btn):has(> .cm-wrap.bare) .cm-wrap { margin-right: calc(50% + 4px); }
-  .screen.play .panel.left:has(> .cm-wrap.bare) > .skip-btn { grid-area: cm; justify-self: end; width: calc(50% - 4px); font-size: var(--t13); line-height: 1.15; }
-  .screen.play .sp-rack:not(:has(.sp-slot:not(.empty))) { display: none; }
-  .screen.play .handbar { padding-top: 4px; padding-bottom: calc(6px + env(safe-area-inset-bottom, 0px)); gap: 6px; }
-  .screen.play .hand { padding-top: 4px; }
-}
-/* Where its tiles are 56 x 60, a short phone's Loom gives up the height round them; its columns keep the width the line names
-   need. (From 407px wide the tiles are 84px, and stay so.) */
-@supports (width: round(nearest, 10px, 1px)) {
-  @media (max-width: 406px) and (max-height: 799px) { .screen.play .loom { --ch: 64px; } }
-}
+/* (A phone shorter than 844px: short-phone.css.) */

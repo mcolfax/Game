@@ -306,7 +306,7 @@ export function wagerSlip(r: RunState): string {
   const fly = printing && staked && motion() === 'full' ? `<span class="wg-fly" aria-hidden="true">${stakeBigPic(r, c, c.lv ?? 1)}</span>` : '';
   return `<div class="wg-slip wg-${c.state} ${staked ? 'wg-staked' : ''} ${printing ? 'wg-printing' : ''} ${stamping ? 'wg-stamping' : ''}" data-tip="wager:${c.id}:${c.hour}:${c.state}" tabindex="-1"
       role="status" aria-label="Glim’s wager, ${def.name}: ${what}" style="--k:${k()};--el:${-Math.round(el)}ms;--land:${FLY_LAND}ms">
-    <span class="wg-paper">${ico}<span class="wg-st">${def.name} · ${wagerSlipWords(def, c)}</span>${amount}${c.marked ? '<i class="wg-mark" title="Marked Coin: pays double" aria-hidden="true">×2</i>' : ''}${c.state === 'won' ? '<i class="wg-tick" aria-hidden="true">✓</i>' : ''}</span>
+    <span class="wg-paper">${ico}<span class="wg-st"><span class="wg-nm">${def.name}</span><span class="wg-dot"> · </span><span class="wg-tm">${wagerSlipWords(def, c)}</span></span>${amount}${c.marked ? '<i class="wg-mark" title="Marked Coin: pays double" aria-hidden="true">×2</i>' : ''}${c.state === 'won' ? '<i class="wg-tick" aria-hidden="true">✓</i>' : ''}</span>
     ${missed ? '<span class="wg-missed" aria-hidden="true">Missed</span>' : ''}${fly}
   </div>`;
 }
