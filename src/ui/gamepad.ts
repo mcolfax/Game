@@ -12,6 +12,7 @@
 import { entrancePad } from './collector-entrance';
 import { S } from './store';
 import { sfx } from './audio';
+import { racksOpen } from './rack-view';
 
 // (The pack reveal's and the Toss's skip layers cover the whole window while they play; they are not buttons to land the highlight on.)
 const FOCUSABLE = '[data-act]:not([disabled]):not(.overlay):not([data-act="close-bg"]):not(.pk-skipper):not(.ts-skipper)';
@@ -51,7 +52,9 @@ function candidates(): HTMLElement[] {
   if (card) return [...card.querySelectorAll<HTMLElement>('[data-tc]')].filter(visible);
   const overlays = document.querySelectorAll<HTMLElement>('#app .overlay');
   const scope: ParentNode = overlays.length ? overlays[overlays.length - 1] : document;
-  return [...scope.querySelectorAll<HTMLElement>(FOCUSABLE)].filter(visible);
+  const all = [...scope.querySelectorAll<HTMLElement>(FOCUSABLE)].filter(visible);
+  // (racks opened large cover the board: stay on them and their details box)
+  return racksOpen() ? all.filter((el) => el.closest('.topbar, .tr-pop, .sp-pop')) : all;
 }
 
 function current(): HTMLElement | null {
