@@ -100,7 +100,7 @@ html.staged .satchel-detail { padding-top: clamp(28px, 6cqh, 56px); }
 .sat-space { min-height: 0; display: grid; grid-template: 100% / 100%; place-items: end center; margin-bottom: -4px; }
 html:not(.staged) .sat-space { height: 192px; }
 .sat-big { font-size: 6rem; line-height: 1; }
-.sat-big .art-icon { width: var(--satchel-size); height: var(--satchel-size); }
+.sat-big .art-icon { width: var(--satchel-size); height: var(--satchel-size); position: relative; left: var(--satchel-x, 0); top: var(--satchel-y, 0); pointer-events: none; }
 html[data-motion="full"] .sat-big .art-icon { animation: sat-set .24s steps(4); }
 @keyframes sat-set { from { translate: 0 -12%; } 70% { translate: 0 3%; } }
 @media (prefers-reduced-motion: reduce) { html .sat-big .art-icon { animation: none !important; } }

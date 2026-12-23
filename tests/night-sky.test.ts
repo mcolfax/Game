@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { readdirSync, readFileSync } from 'node:fs';
-import { crispSize, SATCHEL_FIT } from '../src/ui/night-sky';
+import { crispSize, SATCHEL_FIT, SATCHEL_STAND } from '../src/ui/night-sky';
 import { SATCHELS } from '../src/game/satchels';
 
 describe('crispSize', () => {
@@ -32,5 +32,8 @@ describe('the finer satchels', () => {
       const bits = b.readUInt32LE(21);
       expect([(bits & 0x3fff) + 1, ((bits >> 14) & 0x3fff) + 1], id).toEqual([128, 128]);
     }
+  });
+  it('knows where every satchel stands', () => {
+    expect(Object.keys(SATCHEL_STAND).sort()).toEqual(SATCHELS.map((s) => s.id).sort());
   });
 });
