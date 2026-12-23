@@ -176,7 +176,13 @@ small { font-size: var(--t13); } /* (the browser's own "smaller" would go under 
 .won-v2 .paid-stmt { background: linear-gradient(180deg, #1b2f35, #172529); border-color: color-mix(in srgb, var(--chips) 33%, transparent); }
 .won-v2 .paid-stmt::before { border-color: rgba(76, 199, 160, .25); }
 .won-v2 .paid-stmt .st-head h2 { color: #8fd9b0; }
-.won-v2 .stmt .stamp { border-color: var(--chips); color: var(--chips); background: color-mix(in srgb, var(--chips) 7%, transparent); font-size: var(--t24); white-space: nowrap; animation: rw-stamp .4s cubic-bezier(.2, 1.8, .4, 1) .3s both; }
+.won-v2 .stmt .stamp { border-color: var(--chips); color: var(--chips); background: color-mix(in srgb, var(--chips) 7%, transparent); white-space: nowrap; animation: rw-stamp .4s cubic-bezier(.2, 1.8, .4, 1) .3s both; }
+/* The stamp has the head's right-hand corner to itself: the title breaks its lines beside it and never pushes it onto a row
+   of its own, and narrow paper gets a smaller stamp (--stamp-max is the size it has where there is room). Its tilt hangs
+   half an em past its box, above and below, so the margin holds that much clear of the rows. */
+.won-v2 .stmt .st-head { container-type: inline-size; flex-wrap: nowrap; align-items: center; }
+.won-v2 .stmt .st-head h2 { flex: 1 1 0; }
+.won-v2 .stmt .stamp { font-size: min(var(--stamp-max, var(--t24)), 6cqi); padding-inline: .45em; margin-block: .1em .55em; }
 .won-v2 .win-moons .lit { fill: #ecd89a; }
 .won-v2 .lost-board .teach.home { border-color: color-mix(in srgb, var(--chips) 33%, transparent); background: color-mix(in srgb, var(--chips) 6%, transparent); }
 .won-v2 .lost-board .teach.home .sub { color: #8fd9b0; }
@@ -2062,11 +2068,14 @@ html.stage-small .lost-board { margin-block: 6px 2px; }
 html.stage-small .won-v2 .lost-board { grid-template-columns: minmax(0, 2fr) minmax(0, 3fr); }
 html.stage-small .lost-board .teach { padding-block: 6px; gap: 2px; }
 html.stage-small .lost-board .teach > img, html.stage-small .lost-board .teach > .collector-pic, html.stage-small .lost-board .teach .collector-art { width: 56px; height: 56px; }
+/* (the win screen can hold every button, the unlocks and the longest rule at once: no slack in the Collector's card) */
+html.stage-small .won-v2 .teach .rw-pic .collector-pic, html.stage-small .won-v2 .teach .rw-pic img { width: 56px; height: 56px; }
+html.stage-small .won-v2 .lost-board .teach .sub { margin-bottom: 0; }
 html.stage-small .lost-board .teach .tip { line-height: 1.25; padding-top: 3px; }
 html.stage-small .lost-board .teach .say { line-height: 1.25; }
 html.stage-small .stmt { padding: 8px 16px 10px; }
 html.stage-small .stmt .st-head { margin-bottom: 4px; }
-html.stage-small .won-v2 .stmt .stamp { font-size: var(--t18); }
+html.stage-small .won-v2 .stmt .stamp { --stamp-max: var(--t18); }
 html.stage-small .st-rows { gap: 1px; }
 html.stage-small .st-track { margin-top: 6px; }
 html.stage-small .stmt .st-foot { padding-top: 4px; }

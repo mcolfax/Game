@@ -1156,7 +1156,7 @@ function winEndView(r: RunState): string {
       <p class="lost-reach">Eight nights paid · ${sat.name}, Debt ${r.debt}${r.daily ? ` · Daily Moon ${prettyDay(r.daily)}` : r.weekly ? ` · Endless Week ${prettyWeek(r.weekly)}` : ''}</p>
       <div class="lost-board">
         <section class="stmt paid-stmt" aria-label="Statement of account">
-          <div class="st-head"><h2>Statement of account<br>Paid in full</h2><div class="stamp">PAID IN FULL</div></div>
+          <div class="st-head"><h2>Statement<br>of account</h2><div class="stamp">PAID IN FULL</div></div>
           <dl class="st-rows">
             <div class="paid"><dt>Nights settled</dt><span class="lead"></span><dd>${NIGHTS} of ${NIGHTS}</dd></div>
             <div><dt>Debt woven</dt><span class="lead"></span><dd>${fmt(debtWoven(r))}</dd></div>
