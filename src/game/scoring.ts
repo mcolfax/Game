@@ -3,7 +3,7 @@ import { LINES, PATTERNS, PATTERN_ORDER, evaluateLine, patternValue, plainFaces,
 import { TRINKET_BY_ID, copyTarget } from './trinkets';
 import { SPIRIT_BY_ID, type SpiritDef } from './spirits';
 import { chance } from './rng';
-import { activeBoss, activeTrinkets, copyRun, deadCells, isSealed, playedThisRound, tollFor, turnedGrid } from './run';
+import { activeBoss, activeTrinkets, copyRun, deadCells, handFace, isSealed, place, playedThisRound, tollFor, turnedGrid } from './run';
 import { challengeOf } from './challenges';
 import { LOOM_PATTERN_BY_ID, findLoomPatterns, type LoomPatternId } from './loom-patterns';
 
@@ -319,4 +319,31 @@ export function projectTally(run: RunState, opts: { secret?: boolean } = {}): Sc
   // Scored on a copy, so nothing a Tally changes (growing Spirits and trinkets, pattern levels, the RNG, Fortunes) can
   // leak into the real run, whatever new effect is added later (copyRun keeps shared tiles shared).
   return scoreTally(copyRun(run), opts);
+}
+
+/**
+ * What a Tally would score with this hand tile placed by picking `cell` (null if it cannot go there), for the placement
+ * preview. The tile is really placed, on a copy: it leaves the hand (so an Iron tile or a held Spirit stops counting),
+ * its "when placed" effects happen, and the hand draws back up.
+ *
+ * Two things the player cannot know yet are left out. A tile drawn to replace it is a blank: it counts as a tile in hand,
+ * but what it is stays unsaid. And the Masked Guest's false faces hold: a masked Spirit previews as the plain tile it
+ * pretends to be, so its held effect goes on counting, as it does in the total for the Loom as it stands.
+ */
+export function projectPlacement(run: RunState, handIdx: number, cell: number): ScoreResult | null {
+  const copy = copyRun(run);
+  const real = copy.hand[handIdx];
+  if (!real) return null;
+  const shown = handFace(copy, real);
+  copy.hand[handIdx] = shown;
+  // A wager Glim has yet to offer does not ride: the offer comes once the tile is down, and may be passed.
+  if (copy.wager?.cur?.state === 'waiting') copy.wager.cur = null;
+  if (!place(copy, handIdx, cell)) return null;
+  const known = new Set(run.hand.map((t) => t.id));
+  copy.hand = copy.hand.map((t): Tile => (known.has(t.id) ? t : { id: t.id, suit: 'omen', rank: 0, enh: 'none', edition: 'base' }));
+  if (shown !== real && real.spirit) {
+    const blank = copy.hand.findIndex((t) => !known.has(t.id));
+    copy.hand.splice(blank < 0 ? copy.hand.length : blank, blank < 0 ? 0 : 1, real); // (in a drawn tile's place, so the hand is no bigger)
+  }
+  return scoreTally(copy);
 }

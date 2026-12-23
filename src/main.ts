@@ -31,14 +31,14 @@ import {
   newRun, place, burn, applyTally, collectReward, buy, sell, reroll, leaveShop, eraseTile, moveTrinket,
   sellSpirit, upgradeSpirit, itemCost, continueEndless, beginReckoning, gridFull, activeBoss,
   useFortune, sellFortune, pickPack, closePack, buyCharter, skipRound,
-  canTally, canPlace, landingCell, handFace, rollShop, makeSpiritTile, startHour, SCALE_BREAK, titheFor, suitHidden,
+  canTally, canPlace, landingCell, rollShop, makeSpiritTile, startHour, SCALE_BREAK, titheFor, suitHidden,
 } from './game/run';
 import { reckKey, reckLine, roundOpenKey, tallyKey, type ReckKey } from './ui/reckoning-talk';
 import { collectorSaysFor } from './ui/collector-lines';
 import { gateCtxFromProfile, type GateCtx } from './ui/dialogue-gates';
 import { FORTUNE_BY_ID, FORTUNES } from './game/fortunes';
 import { TRINKET_BY_ID } from './game/trinkets';
-import { scoreTally, projectTally, previewLines, fmt, type ScoreResult } from './game/scoring';
+import { scoreTally, projectPlacement, projectTally, previewLines, fmt, type ScoreResult } from './game/scoring';
 import { LOOM_PATTERN_BY_ID, type LoomPatternId } from './game/loom-patterns';
 import { PATTERNS } from './game/patterns';
 import { randomSeedText } from './game/rng';
@@ -770,12 +770,13 @@ function setProjection(cell: number, tileId?: number) {
   document.querySelectorAll('.cell-proj').forEach((e) => e.remove());
   document.querySelectorAll('.cell.landing').forEach((e) => e.classList.remove('landing'));
   const id = tileId ?? S.ui.selected[S.ui.selected.length - 1];
-  const tile = r.hand.find((t) => t.id === id);
+  const idx = r.hand.findIndex((t) => t.id === id);
+  const tile = r.hand[idx];
   const picked = cell;
   // The Funhouse: the Loom is shown turned round, so the logical cell is the opposite one. The Hawker: the tile lands in the
   // next cell in reading order, wherever it is held.
   if (cell >= 0) cell = landingCell(r, cell);
-  if (cell < 0 || !tile || r.grid[cell] !== null || (id === undefined)) {
+  if (cell < 0 || !tile || !canPlace(r, idx, picked)) {
     previewCell = -1;
     wrap.outerHTML = projectionHtml(r);
     const gain = $('#ledgerGain');
@@ -800,14 +801,13 @@ function setProjection(cell: number, tileId?: number) {
     return;
   }
   const before = projectTally(r).total;
-  r.grid[cell] = handFace(r, tile); // the Masked Guest: a masked Spirit previews as the plain tile it pretends to be
-  const res = projectTally(r);
-  r.grid[cell] = null;
+  const res = projectPlacement(r, idx, picked)!;
   wrap.outerHTML = projectionHtml(r, res, true);
   const onScale = $('#ledgerGain');
   if (onScale) onScale.outerHTML = scaleGainHtml(r, res, true);
   const gain = res.total - before;
-  mark(gain > 0 ? `+${fmt(gain)}` : '+0', gain > 0 ? 'up' : '');
+  // (a loss is said too: an Iron tile leaving the hand can cost more than its line brings)
+  mark(gain < 0 ? `−${fmt(-gain)}` : `+${fmt(gain)}`, gain > 0 ? 'up' : '');
 }
 document.addEventListener('mouseover', (e) => {
   if (!S.run || S.run.phase !== 'play' || S.ui.selected.length === 0) return;

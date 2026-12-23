@@ -458,7 +458,8 @@ hidden), The Ox (−1 Tally), The Weaver (no diagonals), The Glutton (−2 hand 
 a random trinket, which does nothing that Tally), The Crooked Mirror (no rows),
 The Ash Widow (no Burns), The Warden (one corner barred, a different one each Night).
 While the suits in your hand are hidden (the Fog, the Eclipse), a tile there shows only its number: no enhancement, edition
-or seal, a "?" for its score preview, and "Use unseen" on a Fortune that would otherwise say what the tile already is.
+or seal, a "?" for its score preview, and "Use unseen" on a Fortune that would otherwise say what the tile already is. The Bag view
+stays open and complete: every tile there is described in full, in the hand or not.
 v0.5 adds five Collectors that each counter a build rather than the board: The Hollow Monk (Spirit Tile
 abilities do nothing), The Ink Thief (enhancements, Editions and Seals do nothing; it only comes for a bag that has
 some), The Gatekeeper (no columns), The Sleeper (every pattern scores at level 1) and The Toll Keeper (a toll every

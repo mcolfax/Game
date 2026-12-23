@@ -166,6 +166,31 @@ describe('an Iron tile held at the Tally', () => {
   });
 });
 
+describe('the Bag view while suits are hidden', () => {
+  it.each(['fog', 'eclipse'])('describes a tile in the hand in full (%s)', async (boss) => {
+    const page = await hand(boss);
+    await page.evaluate(() => {
+      const d = (window as unknown as { __dttm: Dttm }).__dttm, r = d.S.run;
+      const look = { suit: 'moon', rank: 5, enh: 'iron', edition: 'moonlit', seal: 'jade' };
+      const [inHand, inPile] = [{ id: 9400, ...look }, { id: 9401, ...look }];
+      r.hand = [inHand]; r.drawPile.push(inPile); r.bag.push(inHand, inPile);
+      Object.assign(d.S.ui, { modal: 'bag', bagView: 'all' });
+      d.render();
+    });
+    const tips: string[] = [];
+    for (const id of [9400, 9401]) {
+      await page.locator(`.sheet.bag [data-tip^="tile:${id}"]`).scrollIntoViewIfNeeded();
+      await page.mouse.move(2, 2);
+      await page.waitForSelector('#tip-root.show', { state: 'detached' }).catch(() => null);
+      await page.hover(`.sheet.bag [data-tip^="tile:${id}"]`);
+      tips.push(await page.locator('.show .info').innerText());
+    }
+    expect(tips[0]).toMatch(/iron[\s\S]*moonlit[\s\S]*jade/i);
+    expect(tips[1]).toBe(tips[0]);
+    await page.context().close();
+  });
+});
+
 describe('what else could tell a hidden tile apart', () => {
   // The Loom needs one more tile for a row of Moons: a Moon there makes a better pattern than a Coin.
   const ROW = [{ rank: 3 }, { rank: 4 }, null, null, null, null, null, null, null];

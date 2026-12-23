@@ -26,7 +26,7 @@ tile placement where one tile can count toward up to four scoring lines at once.
 - **New content:** 16 new Spirit Tiles (48 in total), 5 new Collectors that counter specific builds, and 6 new trinkets.
 - **Unlocks:** 5 new unlock conditions.
 - **Training:** an 8th Training lesson.
-- **Live projection:** the left panel shows what the Loom would score if you tallied now. Hover an empty cell with a tile picked to preview that placement.
+- **Live projection:** the left panel shows what the Loom would score if you tallied now. Hover an empty cell with a tile picked to preview that placement: the tile leaves your hand, so an Iron tile or a held Spirit stops counting. What you will draw in its place is not told.
 - **Phone layout:** on portrait phones, a compact status strip sits above a full-width Loom, with the hand pinned to the bottom.
 - **Run recap:** the end screen charts your score against each round's debt. It also breaks your best Tally down line by line, shows your final bag, and says exactly why the run ended (for example, which tiles the Ink Thief silenced).
 

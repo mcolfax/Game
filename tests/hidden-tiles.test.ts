@@ -37,6 +37,25 @@ describe('a tile whose suit is hidden', () => {
     expect(tipContent(`tile:${sp.id}`, r)).toMatch(/moonlit[\s\S]*jade/i);
   });
 
+  it('is described in full in the Bag view, in the hand or not', () => {
+    const r = newRun('HIDDEN');
+    for (const boss of ['fog', 'eclipse', 'masked_guest']) {
+      Object.assign(r, { phase: 'play', hour: 2, bossId: boss });
+      const full: Tile = { ...plain, id: 501, enh: 'iron', edition: 'moonlit', seal: 'jade' };
+      const sp: Tile = { ...makeSpiritTile(r, 'lantern_boy'), edition: 'moonlit', seal: 'jade' };
+      r.bag = [full, sp];
+      for (const t of r.bag) {
+        const tip = /data-tip="([^"]+)"/.exec(tileHtml(t, { bag: true }))![1];
+        r.hand = []; r.drawPile = [t];
+        const drawn = tipContent(tip, r);
+        r.hand = [t]; r.drawPile = [];
+        expect(tipContent(tip, r), boss).toBe(drawn); // the same words, so they do not say which one is in the hand
+        expect(drawn).toMatch(/moonlit[\s\S]*jade/i);
+        expect(drawn).toMatch(t.spirit ? /Lantern Boy/ : /iron/i);
+      }
+    }
+  });
+
   /** A round against `boss` with these tiles in hand. */
   const round = (boss: string | null, tiles: Partial<Tile>[]) => {
     const r = newRun('HIDDEN');

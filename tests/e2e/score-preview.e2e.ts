@@ -159,6 +159,28 @@ describe.each(VIEWPORTS)('score preview at $name', (vp) => {
     expect(over.value, 'the corner adds to the score').toBeGreaterThan(rest.value);
     expect(placed, 'after letting go there').toMatchObject({ shows: vp.shows, value: over.value });
 
+    // An Iron tile leaves the hand when it is placed, so its preview leaves out what it adds from there: picked and held
+    // over a cell where no line comes to score, it says what is lost, and placed it scores what was previewed.
+    const ironId = await page.evaluate(() => {
+      const d = (window as unknown as { __dttm: Dttm }).__dttm;
+      d.S.run.hand.forEach((t) => { t.enh = 'none'; t.edition = 'base'; delete t.seal; delete t.spirit; });
+      Object.assign(d.S.run.hand[0], { enh: 'iron', suit: 'moon', rank: 1 }); // (Coin 7, Moon 5, Moon 1 down the middle column: no pattern)
+      (d.S.run as unknown as { drawPile: HandTile[] }).drawPile.forEach((t) => { t.enh = 'none'; delete t.spirit; });
+      d.render();
+      return d.S.run.hand[0].id;
+    });
+    const withIron = await panel(page);
+    expect(withIron.value, 'an Iron tile held').toBeGreaterThan(placed.value);
+    await press(`[data-hand-tile="${ironId}"]`);
+    await page.hover('[data-act="cell"][data-i="7"]');
+    const ironOver = await panel(page);
+    expect(ironOver, 'the Iron tile over a cell').toMatchObject({ shows: vp.shows, value: placed.value });
+    if (!vp.phone) expect(await page.textContent('.cell-proj')).toBe(`−${(withIron.value - placed.value).toLocaleString('en-US')}`);
+    await press('[data-act="cell"][data-i="7"]');
+    await settled(page);
+    await page.mouse.move(1, 1);
+    expect((await panel(page)).value, 'the Iron tile placed').toBe(placed.value);
+
     await ctx.close();
     expect(errors, 'page errors').toEqual([]);
   });
