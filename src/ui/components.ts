@@ -277,11 +277,26 @@ function rackExtras(t: TrinketInst): string {
   return out;
 }
 
+const cap = (s: string) => s[0].toUpperCase() + s.slice(1);
+
+/** What a held trinket is called aloud: name, rarity, edition, its deal (Pawned, Bound, Borrowed) and whether it is disabled. */
+export function trinketLabel(t: TrinketInst, disabled = false): string {
+  const d = TRINKET_BY_ID[t.id];
+  const deal = t.sticker === 'borrowed' ? stickerLine(t).replace(' · ', ', ') : t.sticker ? STICKER_INFO[t.sticker].name : '';
+  return [d.name, `${cap(d.rarity)} trinket`, t.edition !== 'base' ? EDITIONS[t.edition].name : '', deal, disabled ? 'Disabled' : ''].filter(Boolean).join(', ');
+}
+
+/** What a Spirit on the shelf is called aloud: name, rarity, level, edition and seal. */
+export function spiritLabel(t: Tile): string {
+  const d = SPIRIT_BY_ID[t.spirit!.id];
+  return [d.name, `${cap(d.rarity)} Spirit`, `level ${t.spirit!.level}`, t.edition !== 'base' ? EDITIONS[t.edition].name : '', t.seal ? SEALS[t.seal].name : ''].filter(Boolean).join(', ');
+}
+
 export function trinketSlotHtml(t: TrinketInst, opts: { disabled?: boolean; open?: boolean; body: string }): string {
   const d = TRINKET_BY_ID[t.id];
   // Same details box as a Spirit's or a market ware's (.ware-pop: arrow notch, kept on screen by popfit.ts).
   // Closed, hovering shows the plain tooltip instead.
-  return `<div class="trinket rarity-${d.rarity} ed-${t.edition} ${t.sticker ? `stk-${t.sticker}` : ''} ${opts.disabled ? 'disabled' : ''} ${opts.open ? 'open' : ''}" data-trinket="${t.uid}" data-act="trinket" data-uid="${t.uid}" ${opts.open ? '' : `data-tip="trinket:${t.uid}"`}>
+  return `<div class="trinket rarity-${d.rarity} ed-${t.edition} ${t.sticker ? `stk-${t.sticker}` : ''} ${opts.disabled ? 'disabled' : ''} ${opts.open ? 'open' : ''}" data-trinket="${t.uid}" data-act="trinket" data-uid="${t.uid}" role="button" tabindex="0" aria-expanded="${!!opts.open}" aria-label="${esc(trinketLabel(t, opts.disabled))}" ${opts.open ? '' : `data-tip="trinket:${t.uid}"`}>
     <i class="cord" aria-hidden="true"></i><span class="tg">${artIcon('trinket', d.id, g(d.glyph))}</span>${rackExtras(t)}${dealBadge(t.sticker, t.left, stickerLine(t))}
     ${opts.open ? `<div class="ware-pop tr-pop">${opts.body}</div>` : ''}
   </div>`;
