@@ -96,6 +96,7 @@ tile placement where one tile can count toward up to four scoring lines at once.
 
 **v0.15 adds** (up to v0.15.3, 2026-12-12):
 - **More of Glim's wagers:** **Over the Line** (from Night 4, finish the round at three times its debt).
+- **A quieter main menu (v0.24.2):** the title screen is one plain column again: the logo, a small Moon with a line to say, and the menu with short notes. The saved run shows as eight small moons on Continue.
 - **The polish pass (v0.24.0):** a new title screen (the market at night under a large Moon), New Run as a cabinet of lit niches, and the Collection as a cabinet with full lists for Unlocks and Achievements. Wilbur has a proper stall, with goods on his counter. Collectors make an entrance that shows their whole rule. The count happens at the Loom, its total lands on the scale, and a hit shakes the screen by its share of the debt. Every run weaves its own cloth, kept in Records. Text comes in five sizes on every screen.
 - **Collector backgrounds (v0.23.0):** every Collector, and each of the three Reckoning rounds, has its own painted, moving scene behind the Loom. A device that can't draw them shows the older, plainer scene instead.
 - **Score previews are off by default (v0.22.2):** the scale no longer shows a "+N", and the plates stay at 0 × 0 until you Tally; the owed number climbs as the Tally plays. Settings > Accessibility > Score previews brings back the tile "+N" and the live Chips × Mult.

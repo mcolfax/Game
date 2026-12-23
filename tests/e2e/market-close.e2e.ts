@@ -1,6 +1,6 @@
 // Esc (a controller's B) closes whatever description box is open, and poking Wilbur redraws only his bubble.
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
-import { serve, marketPage, type Served } from './helpers';
+import { serve, marketPage, type Dttm, type Served } from './helpers';
 
 let s: Served;
 beforeAll(async () => { s = await serve('dist-e2e-close'); }, 120_000);
@@ -27,6 +27,36 @@ describe('Night Market descriptions', () => {
       expect(await open()).toBeGreaterThan(0);
       await page.keyboard.press('Escape');
       expect(await open()).toBe(0);
+    }
+  }, 120_000);
+
+  it('hovering a good that was bought shows no description, on its slot or its tile', async () => {
+    const page = await marketPage(s);
+    const tipAfterHover = async (kind: string) => {
+      await page.mouse.move(2, 2);
+      await page.locator(`.stall .ware.t-${kind}`).first().hover({ force: true });
+      return page.evaluate(() => document.querySelectorAll('#tip-root.show').length);
+    };
+    // Stock a trinket (its slot has the description) and a tile or Spirit (its picture has its own).
+    await page.evaluate(() => {
+      const d = (window as unknown as { __dttm: Dttm }).__dttm;
+      const has = (...kinds: string[]) => d.S.run.shop.some((it) => kinds.includes(it.kind as string));
+      for (let n = 0; n < 500 && !(has('trinket') && has('tile', 'spirit')); n++) d.S.run.shop = d.rollShop(d.S.run);
+      d.render();
+    });
+    expect(await tipAfterHover('trinket')).toBe(1); // still for sale: described
+    const buy = async (i: number) => {
+      await page.locator(`.stall [data-act="ware"][data-i="${i}"]`).click({ force: true });
+      await page.locator(`[data-act="buy"][data-i="${i}"]`).click({ force: true });
+    };
+    const kinds = await page.evaluate(() => (window as unknown as { __dttm: Dttm }).__dttm.S.run.shop.map((it) => it.kind as string).filter((k) => k !== 'pack'));
+    for (let i = 0; i < kinds.length; i++) {
+      await buy(i);
+      const ware = page.locator('.stall .ware-slot').nth(i);
+      expect(await ware.getAttribute('class')).toContain('sold');
+      await page.mouse.move(2, 2);
+      await ware.locator('.ware-art').hover({ force: true });
+      expect(await page.locator('#tip-root.show').count(), kinds[i]).toBe(0);
     }
   }, 120_000);
 

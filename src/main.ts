@@ -1,4 +1,4 @@
-import { initMoonTalk, moveMenuFocus, resetMenuTalk } from './ui/moon-talk';
+import { fitMoonTalk, initMoonTalk, moveMenuFocus, resetMenuTalk } from './ui/moon-talk';
 import { pickMerchantLine, greetKey, buyKey, chatKey, hasPool, type PoolId } from './ui/merchant-talk';
 import { motion, pace, READ, tallySpeed, TALLY_BASE } from './ui/motion';
 import { dueBeat } from './ui/merchant-story';
@@ -586,6 +586,7 @@ function render() {
   liftPopovers();
   fitText();
   fitPopovers();
+  fitMoonTalk();
   paintNight();
   placeRevealFx();
   placeWagerFx();
@@ -701,6 +702,8 @@ function showTip(el: HTMLElement) {
   if (tallyPlaying && el.closest('.loom, .handbar')) return hideTip();
   // Market wares have their own details box (click one); a second hover or hold box on top of it only doubles up.
   if (el.closest('.ware-slot') && (S.ui.ware !== null || S.ui.inspect === 'tap' || lastPointer !== 'mouse')) return hideTip();
+  // Something already bought is only a faint outline on the stall: it is described where it went, not here.
+  if (el.closest('.ware-slot.sold')) return hideTip();
   // A picked Spirit on the market table already shows its details card.
   if (el.closest('.sp-slot.open, .trinket.open')) return hideTip();
   // An opened Fortune shows its details in the panel under the tray; no second description on top of it.
@@ -1618,7 +1621,7 @@ function copySeed(code: string | null | undefined) {
 
 function go(screen: Screen) {
   crumb(`go ${screen}`);
-  resetMenuTalk(); // the Moon starts quiet each time the menu opens
+  resetMenuTalk(); // the Moon opens with a new line each time the menu opens
   if (screen === 'records' && S.screen !== 'records') queueMicrotask(() => { refreshInbox(); if (S.ui.boardKind === 'weekly') refreshWeekBoard(); else refreshBoard(); });
   S.screen = screen;
   window.scrollTo(0, 0);

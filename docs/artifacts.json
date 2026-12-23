@@ -703,6 +703,17 @@
       "about": "Proposed animated backgrounds for all 31 Collectors, moving next to today's, full or behind the real play screen, with a verdict and a feedback box on each.",
       "outcome": "All 31 shipped in v0.23.0 (commit 9705bce, src/ui/collector-paintings.ts) after three rounds of notes. The Toll Keeper is version B, the pin board; the Star Eater is a black hole.",
       "repo": "docs/design/collector-backgrounds/index.html"
+    },
+    {
+      "title": "Main menu options",
+      "slug": "6c0a9bea-1105-451e-bc61-8ae5dab029f6",
+      "url": "https://claude.ai/artifact/ELoXiH6qvTdXUYPGmxyuUR",
+      "date": "2026-12-22",
+      "area": "screens",
+      "kind": "page",
+      "about": "Four quieter title screens beside v0.24.0's: the v0.23.0 menu put back, that menu tightened, only the large Moon, and two buttons with a line of names, three of them live mock-ups at desktop and phone sizes.",
+      "repo": "docs/design/main-menu-options/index.html",
+      "outcome": "Picked: B, the old menu tightened. Built on branch claude/sold-tip-menu-options (src/title.css, menuView in src/ui/views-menu.ts); the painted night scene stays behind New Run only."
     }
   ]
 }
