@@ -393,9 +393,10 @@ html.staged .panel.left.boss-hour .boss .boss-now { grid-column: 1 / -1; }
 /* ---------- the loom ---------- */
 .board { grid-area: board; display: grid; place-items: center; position: relative; min-height: 0; }
 .loom {
+  --cw: var(--cs); --ch: var(--cs);
   display: grid;
-  grid-template-columns: 70px repeat(3, var(--cs)) 70px;
-  grid-template-rows: 54px repeat(3, var(--cs));
+  grid-template-columns: 70px repeat(3, var(--cw)) 70px;
+  grid-template-rows: 54px repeat(3, var(--ch));
   grid-template-areas:
     'md0 mc0 mc1 mc2 md1'
     '.   g0  g1  g2  mr0'
@@ -480,6 +481,15 @@ html.staged .panel.left.boss-hour .boss .boss-now { grid-column: 1 / -1; }
 }
 /* Whole-number art pixels need CSS round(); webviews without it (older WebKitGTK, as on a Steam Deck) fall back to the plain ratio. */
 @supports (width: round(nearest, 10px, 1px)) { .tile { --u: max(1px, round(nearest, calc(var(--ts) / 28), 1px)); } }
+/* Rounding up can make a tile bigger than the --cs it came from (88px gives an 84 x 90 tile), so a Loom cell grows to hold it:
+   --tu is the tile's art pixel, and the space over and under the tile matches the space beside it, up to 2px. */
+@supports (width: round(nearest, 10px, 1px)) {
+  .loom {
+    --tu: round(nearest, calc(var(--cs) * 0.86 / 28), 1px);
+    --cw: max(var(--cs), calc(var(--tu) * 28 + 2px));
+    --ch: max(var(--cs), calc(var(--tu) * 30 + min(4px, var(--cw) - var(--tu) * 28)));
+  }
+}
 .tile.suit-hidden { color: #8b8299; }
 /* Rarity ring of a Spirit tile: a mask of the ring pixels, coloured by --rc (so colour-blind palettes still apply). */
 .tile.spirit > .ring { position: absolute; inset: 0; background: var(--rc, var(--rar-common)); -webkit-mask: 0 0 / 100% 100% no-repeat; mask: 0 0 / 100% 100% no-repeat; image-rendering: pixelated; pointer-events: none; }
@@ -680,7 +690,7 @@ html.staged .sheet.help { width: min(920px, 92%); }
     padding: 10px 12px;
   }
   :root { --cs: clamp(58px, 18vw, 96px); }
-  .loom { grid-template-columns: 34px repeat(3, var(--cs)) 64px; grid-template-rows: 46px repeat(3, var(--cs)); gap: 6px; padding: 12px; }
+  .loom { grid-template-columns: 34px repeat(3, var(--cw)) 64px; grid-template-rows: 46px repeat(3, var(--ch)); gap: 6px; padding: 12px; }
   .handbar { grid-template-columns: 1fr 1fr; }
   .hand { grid-column: 1 / -1; grid-row: 1; flex-wrap: wrap; }
   .trinket { width: 48px; height: 48px; }
@@ -1323,7 +1333,7 @@ html.tallying body:has(#app .overlay) .fx { visibility: hidden; }
 
   /* Loom: fill the width */
   :root { --cs: min(20vw, 84px); }
-  .loom { grid-template-columns: clamp(20px, 9vw, 36px) repeat(3, var(--cs)) 54px; grid-template-rows: 20px repeat(3, var(--cs)); gap: 5px; padding: 6px 6px 8px; border-width: 4px; border-radius: 16px; }
+  .loom { grid-template-columns: clamp(20px, 9vw, 36px) repeat(3, var(--cw)) 54px; grid-template-rows: 20px repeat(3, var(--ch)); gap: 5px; padding: 6px 6px 8px; border-width: 4px; border-radius: 16px; }
   .marker { font-size: var(--t13); }
   /* The top row is one line high: a line's name takes its arrow's place, and the left corner's starts at the frame. */
   .marker:is(.m-d0, .m-d1, .m-c0, .m-c1, .m-c2) { white-space: nowrap; }
