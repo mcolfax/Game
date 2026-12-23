@@ -137,9 +137,9 @@ html.stage-small .panel.left .ledger .ledger-gain.show { animation: gain-in 0.35
 
 /* ---------- the count at the Loom (count-fx.ts) ----------
    Everything the Tally is not using dims; the left panel, the Loom and the top bar's buttons stay lit. A tile in the hand
-   lights up again when it scores from there. */
-.screen.play :is(.rack, .sp-rack, .panel.right, .handbar > .btn, .hand-hint, .tile.in-hand) { transition: opacity 0.2s steps(4); }
-html.tallying .screen.play :is(.rack, .sp-rack, .panel.right, .handbar > .btn, .hand-hint, .tile.in-hand:not(.ping)) { opacity: 0.25 !important; }
+   lights up again when it scores from there, and so does a trinket that fires (the rail dims in rack.css). */
+.screen.play :is(.sp-rack, .panel.right, .handbar > .btn, .hand-hint, .tile.in-hand) { transition: opacity 0.2s steps(4); }
+html.tallying .screen.play :is(.sp-rack, .panel.right, .handbar > .btn, .hand-hint, .tile.in-hand:not(.ping)) { opacity: 0.25 !important; }
 html.tallying .screen.play .handbar {
   background: #1f1a3940 !important;
   box-shadow: 0 -2px 0 #5a50a040, 0 2px 0 #5a50a040, -2px 0 0 #5a50a040, 2px 0 0 #5a50a040 !important;

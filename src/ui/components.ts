@@ -281,7 +281,7 @@ export function trinketSlotHtml(t: TrinketInst, opts: { disabled?: boolean; open
   // Same details box as a Spirit's or a market ware's (.ware-pop: arrow notch, kept on screen by popfit.ts).
   // Closed, hovering shows the plain tooltip instead.
   return `<div class="trinket rarity-${d.rarity} ed-${t.edition} ${t.sticker ? `stk-${t.sticker}` : ''} ${opts.disabled ? 'disabled' : ''} ${opts.open ? 'open' : ''}" data-trinket="${t.uid}" data-act="trinket" data-uid="${t.uid}" ${opts.open ? '' : `data-tip="trinket:${t.uid}"`}>
-    <span class="tg">${artIcon('trinket', d.id, g(d.glyph))}</span>${rackExtras(t)}${dealBadge(t.sticker, t.left, stickerLine(t))}
+    <i class="cord" aria-hidden="true"></i><span class="tg">${artIcon('trinket', d.id, g(d.glyph))}</span>${rackExtras(t)}${dealBadge(t.sticker, t.left, stickerLine(t))}
     ${opts.open ? `<div class="ware-pop tr-pop">${opts.body}</div>` : ''}
   </div>`;
 }

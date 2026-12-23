@@ -19,6 +19,7 @@ import './cabinet.css';
 import './title.css';
 import { paintNight } from './ui/night-sky';
 import './cloth.css';
+import './rack.css';
 import { BOSS_BY_ID } from './game/bosses';
 import { SATCHEL_BY_ID } from './game/satchels';
 import type { RunState, ScoreEvent, Tile } from './game/types';

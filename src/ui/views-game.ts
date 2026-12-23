@@ -44,6 +44,11 @@ import { esc, dealBadge } from './components';
 import { runShareCode } from '../game/share';
 import { boardAvailable } from './leaderboard';
 
+/** Empty places: a bare brass peg on the Trinket rail, a notch in the Spirit shelf (rack.css). */
+const EMPTY_PEG = '<div class="trinket empty" title="Empty Trinket peg"></div>';
+const EMPTY_NOTCH = '<div class="sp-slot empty" title="Empty Spirit slot"></div>';
+
+/** The Trinket rail: a peg for every slot, held trinkets hanging from theirs. `--n` lets rack.css fit any number. */
 function rackHtml(r: RunState, inShop: boolean): string {
   const boss = activeBoss(r);
   const marked = markedTrinket(r);
@@ -52,7 +57,7 @@ function rackHtml(r: RunState, inShop: boolean): string {
   const staked = stakedItem(r)?.uid;
   for (let i = 0; i < n; i++) {
     const t = r.trinkets[i];
-    if (!t) { slots.push(`<div class="trinket empty"></div>`); continue; }
+    if (!t) { slots.push(EMPTY_PEG); continue; }
     const disabled = t.uid === marked;
     const body = `${trinketInfoHtml(t, r)}
       ${disabled ? `<p class="warn">Marked by ${boss?.name ?? 'the Thief'}: does nothing ${inShop ? 'in the first Tally' : 'this Tally'}.</p>` : ''}
@@ -64,8 +69,8 @@ function rackHtml(r: RunState, inShop: boolean): string {
     const slot = trinketSlotHtml(t, { disabled, open: S.ui.openTrinket === t.uid, body });
     slots.push(t.uid === staked ? slot.replace('<div class="trinket ', '<div class="trinket wg-staked ') : slot);
   }
-  placePocketed(r, 'trinket', slots, '<div class="trinket empty"></div>');
-  return `<div class="rack" aria-label="Trinkets">${slots.join('')}<div class="rack-count">${r.trinkets.length}/${trinketSlots(r)}</div></div>`;
+  placePocketed(r, 'trinket', slots, EMPTY_PEG);
+  return `<div class="rack" aria-label="Trinkets" style="--n:${slots.length}"><div class="rail">${slots.join('')}</div><div class="rack-count">${r.trinkets.length}/${trinketSlots(r)}</div></div>`;
 }
 
 /** Rounds repaid so far, out of the whole run (24), for the Moon's phase. */
@@ -884,7 +889,7 @@ function spiritRackHtml(r: RunState, inShop: boolean): string {
   const slots: string[] = [];
   for (let i = 0; i < n; i++) {
     const t = sp[i];
-    if (!t) { slots.push(`<div class="sp-slot empty"></div>`); continue; }
+    if (!t) { slots.push(EMPTY_NOTCH); continue; }
     const d = SPIRIT_BY_ID[t.spirit!.id];
     const lvl = t.spirit!.level;
     const open = inShop && S.ui.openSpirit === t.id;
@@ -897,8 +902,8 @@ function spiritRackHtml(r: RunState, inShop: boolean): string {
     slots.push(`<div class="sp-slot rar-${d.rarity} ${open ? 'open' : ''} ${t.id === stakedItem(r)?.tile ? 'wg-staked' : ''}" ${inShop ? `data-act="spirit-slot" role="button" tabindex="0"` : ''} data-id="${t.id}" title="${esc2(d.name)}">
       ${tileHtml(t, { cls: 'sp-tile' })}<span class="slot-lv">Lv ${lvl}</span>${pop}</div>`);
   }
-  placePocketed(r, 'spirit', slots, '<div class="sp-slot empty"></div>');
-  return `<div class="sp-rack" aria-label="Spirit Tiles">${slots.join('')}<div class="rack-count">${sp.length}/${spiritSlots(r)}</div></div>`;
+  placePocketed(r, 'spirit', slots, EMPTY_NOTCH);
+  return `<div class="sp-rack" aria-label="Spirit Tiles" style="--n:${slots.length}"><div class="shelf">${slots.join('')}</div><div class="rack-count">${sp.length}/${spiritSlots(r)}</div></div>`;
 }
 
 export function shopView(r: RunState): string {
