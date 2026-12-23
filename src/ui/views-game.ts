@@ -381,8 +381,10 @@ function tonightCard(r: RunState): string {
   }
   const rows = [0, 1, 2].map((h) => {
     const state = h < r.hour ? 'done' : h === r.hour ? 'now' : '';
-    const label = h === 2 ? `<span class="tn-boss">${collectorPic(boss.id, g(boss.glyph), 'sm')} ${boss.name}</span>` : HOUR_NAMES[h];
-    return `<li class="${state}"><span class="tn-mark">${state === 'done' ? '✓' : state === 'now' ? '▸' : ''}</span><span class="tn-name">${label}</span><b>${fmt(h === r.hour ? r.target : targetFor(r, r.night, h))}</b></li>`;
+    // The Collector's picture stands in the mark's column until their round, so every name starts at the same edge.
+    const pic = h === 2 ? collectorPic(boss.id, g(boss.glyph), 'sm') : '';
+    const label = h === 2 ? `<span class="tn-boss">${state === 'now' ? `${pic} ` : ''}${boss.name}</span>` : HOUR_NAMES[h];
+    return `<li class="${state}"><span class="tn-mark">${state === 'done' ? '✓' : state === 'now' ? '▸' : pic}</span><span class="tn-name">${label}</span><b>${fmt(h === r.hour ? r.target : targetFor(r, r.night, h))}</b></li>`;
   }).join('');
   return `<section class="side-card tonight">
     <h4>Tonight</h4>
