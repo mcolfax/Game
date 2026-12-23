@@ -143,7 +143,7 @@ describe('patching the page instead of rebuilding it', () => {
     // A tiny debt: every hit is a blow, the total rolls, the gold flies to the purse, and the hour is paid.
     await poke(page, 'const r = d.S.run; r.target = r.score + 1; d.S.ui.fx = "full"; d.S.ui.speed = 3');
     await page.click('[data-act="tally"]');
-    await page.waitForSelector('.count .ct-total:not([hidden]) .reel', { timeout: 20_000 });
+    await page.waitForSelector('.count .ct-total:not([hidden]) span', { timeout: 20_000 });
     await page.waitForFunction(() => {
       const d = (window as unknown as { __dttm: D }).__dttm;
       return !d.S.ui.animating && d.S.run?.phase === 'reward';
