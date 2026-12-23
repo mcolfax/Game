@@ -714,6 +714,16 @@
       "about": "Four quieter title screens beside v0.24.0's: the v0.23.0 menu put back, that menu tightened, only the large Moon, and two buttons with a line of names, three of them live mock-ups at desktop and phone sizes.",
       "repo": "docs/design/main-menu-options/index.html",
       "outcome": "Picked: B, the old menu tightened. Built on branch claude/sold-tip-menu-options (src/title.css, menuView in src/ui/views-menu.ts); the painted night scene stays behind New Run only."
+    },
+    {
+      "title": "Visual directions",
+      "slug": "1a6d150a-68e5-452c-bb7c-cc03a3476b6e",
+      "url": "https://claude.ai/artifact/4GGRziJA6iBwpMLFxVCe77",
+      "date": "2026-12-23",
+      "area": "look",
+      "kind": "page",
+      "about": "The play screen in four art directions (lantern light, embroidered, woodblock print, shadow theatre) beside today's, then twelve playable visual and motion proposals and six small fixes, with votes and notes.",
+      "repo": "docs/design/visual-directions/index.html"
     }
   ]
 }

@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Visual directions</title>
+<meta name="claude:search" content="A visual review board for Debt to the Moon, a pixel-art night-market tile roguelike. Shows the play screen in four art directions (lantern light, embroidery, woodblock print, shadow theatre) beside today's, then twelve live motion and visual proposals and six small fixes. The reader plays each demo, votes, writes notes and copies the picks. A game art pitch, style guide or mood board.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,400;0,9..144,600;0,9..144,800;1,9..144,400&family=JetBrains+Mono:wght@500;700&display=swap">
+<link rel="stylesheet" href="board.css"></head>
+<body>
+<header class="hero" id="top">
+ <div class="wrap">
+  <h1>Four ways Debt to the Moon could look</h1>
+  <p>The same round in every style. Pick one, then play a Tally to see how it moves.</p>
+ </div>
+ <div class="wrap wide">
+  <div class="seg" id="styles" role="group" aria-label="Art direction"></div>
+  <div class="stage" id="heroStage"></div>
+  <div class="under"><button class="go" id="heroPlay">Play a Tally</button><p id="heroSay"></p></div>
+ </div>
+</header>
+<main>
+<section class="wrap" id="pick">
+ <h2>My pick: light the game you have, and save the other three for big moments</h2>
+ <p class="lead">Lantern light keeps all the item art and fixes the biggest weakness, which is that every screen is the same flat purple. The other styles are strongest in small doses, each where it means something.</p>
+ <div class="four" id="four"></div>
+</section>
+<section class="wrap" id="dirs">
+ <h2>The four directions up close</h2>
+ <p class="lead">The Moon, the Ferryman and three trinkets, redrawn for each style. (Today the Ferryman is a lantern on a post. The redraws try them as a person.) Say how far you would take each one.</p>
+ <div id="dirList"></div>
+</section>
+<section id="props">
+ <div class="wrap"><h2>Twelve ideas that work in today's pixel style</h2>
+ <p class="lead">None of these depends on the direction you choose. Every picture runs, and most respond to your pointer or a button.</p></div>
+ <div id="propList" class="wrap"></div>
+</section>
+<section class="wrap" id="fixes">
+ <h2>Six small fixes I noticed in v0.24.2</h2>
+ <p class="lead">Things that stood out while I was taking the screenshots for this page.</p>
+ <ol id="fixList"></ol>
+</section>
+<section class="wrap" id="order">
+ <h2>The order I would build them in</h2>
+ <div class="steps" id="steps"></div>
+ <p class="small">I left out what you have already turned down: the Moon watching you play, endings that fill the screen, and a painted scene behind the main menu. Sizes are my estimates from reading the code. The style mock-ups use concept art made for this page with Recraft, and none of it is final art.</p>
+</section>
+</main>
+<div class="bar"><span id="count" aria-live="polite">Nothing picked yet</span><button class="go" id="copy">Copy picks</button></div>
+<div id="fallback" hidden><label for="fbText">Copy this text</label><textarea id="fbText" readonly></textarea></div>
+<script src="mock.js"></script>
+<script src="demos.js"></script>
+<script src="board.js"></script>
+</body></html>
