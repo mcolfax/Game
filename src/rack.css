@@ -66,6 +66,9 @@ html.tallying .screen.play .rail::before { opacity: 0.25; }
    picture while it has the line, or the line would go grey with it. */
 .rail > .trinket:focus-visible, .shelf > .sp-slot:focus-visible { outline: 3px solid var(--gold2); outline-offset: 3px; z-index: 6; }
 html[data-contrast] :is(.rail > .trinket, .shelf > .sp-slot):focus-visible { outline-color: #fff; }
+/* ...and the same line on the market's wares and a pack's choices. */
+:is(.mkt, .pack-row) .ware:focus-visible { outline: 3px solid var(--gold2); outline-offset: 3px; }
+html[data-contrast] :is(.mkt, .pack-row) .ware:focus-visible { outline-color: #fff; }
 .rail > .trinket.disabled:focus-visible { filter: none; }
 .rail > .trinket.disabled:focus-visible .tg { filter: grayscale(1) brightness(0.6); }
 
