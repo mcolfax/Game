@@ -42,6 +42,7 @@ describe('Night Market descriptions', () => {
       const d = (window as unknown as { __dttm: Dttm }).__dttm;
       const has = (...kinds: string[]) => d.S.run.shop.some((it) => kinds.includes(it.kind as string));
       for (let n = 0; n < 500 && !(has('trinket') && has('tile', 'spirit')); n++) d.S.run.shop = d.rollShop(d.S.run);
+      d.render();
     });
     expect(await tipAfterHover('trinket')).toBe(1); // still for sale: described
     const buy = async (i: number) => {
