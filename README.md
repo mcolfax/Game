@@ -26,7 +26,7 @@ tile placement where one tile can count toward up to four scoring lines at once.
 - **New content:** 16 new Spirit Tiles (48 in total), 5 new Collectors that counter specific builds, and 6 new trinkets.
 - **Unlocks:** 5 new unlock conditions.
 - **Training:** an 8th Training lesson.
-- **Live projection:** the left panel shows what the Loom would score if you tallied now. Hover an empty cell with a tile picked to preview that placement.
+- **Live projection:** the left panel shows what the Loom would score if you tallied now. Hover an empty cell with a tile picked to preview that placement: the tile leaves your hand, so an Iron tile or a held Spirit stops counting. What you will draw in its place is not told.
 - **Phone layout:** on portrait phones, a compact status strip sits above a full-width Loom, with the hand pinned to the bottom.
 - **Run recap:** the end screen charts your score against each round's debt. It also breaks your best Tally down line by line, shows your final bag, and says exactly why the run ended (for example, which tiles the Ink Thief silenced).
 
@@ -96,6 +96,7 @@ tile placement where one tile can count toward up to four scoring lines at once.
 
 **v0.15 adds** (up to v0.15.3, 2026-12-12):
 - **More of Glim's wagers:** **Over the Line** (from Night 4, finish the round at three times its debt).
+- **Fits every phone (v0.25.1):** on upright phones the whole Loom shows above the hand, large hands overlap instead of running off the screen, and a crowded rack opens at finger size with a tap. The score preview is what the tile really scores there, and says when placing it loses points. Tiles a Collector hides stay hidden in the preview, the Fortunes and the count. Saving a picture in the desktop app opens a save window. Erasing a tile works from the keyboard, and Glim's Toss fits small phones.
 - **The night market (v0.25.0):** rounds and the market stand in a pixel-art street under lantern light. The street gets later from Dusk to the Collector, and each Night has its own weather. After your first win, Settings > Display offers Backdrops: weather, the Collectors' paintings, or a shuffle of the paintings you own. The Loom's tiles are bigger, trinkets hang on pegs, Spirits stand on a shelf, special tiles catch the light, a cloth curtain covers scene changes, and New Run's satchels are redrawn. After a win you can print the run as a picture. Trinkets, Spirits, market goods and packs all work from the keyboard, and a held key no longer buys, upgrades or sells twice.
 - **A round that fits (v0.24.3):** on an upright phone the pattern names above the Loom show whole, clear of the frame. On small screens the run's cloth stays in view under every Collector's rule, however long.
 - **A quieter main menu (v0.24.2):** the title screen is one plain column again: the logo, a small Moon with a line to say, and the menu with short notes. The saved run shows as eight small moons on Continue.

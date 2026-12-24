@@ -1,0 +1,116 @@
+/* The round on an upright phone shorter than 844px (360x640, 375x667, 412x732 ...). Loaded last.
+
+   The whole Loom has to show between the round card and the hand pinned to the bottom, whatever is held. So here:
+   - the top bar is never more than two rows: the trinkets beside the buttons, the Spirits under them;
+   - the round card is three rows on one split: the round | the debt, Chips x Mult | the Skip or Glim's slip,
+     the counters | the Fortunes. The Collector's round has no Skip, so there the rule runs down the left of the first two
+     rows instead;
+   - with score previews on, what the Loom would score is written on the scale, as on the compact stage (round.css). */
+@media (orientation: portrait) and (max-width: 640px) and (max-height: 843px) {
+  .screen.play { gap: 5px; grid-template-columns: minmax(0, 1fr); }
+
+  /* ---------- the top bar ---------- */
+  .screen.play .topbar { row-gap: 4px; }
+  /* With more pegs than fit beside five buttons, sound, music and rules leave the bar: all three are in the ☰ menu too. */
+  html:not(.racks-open) .screen.play .topbar .rack:has(.rail > :nth-child(6)) { flex: 1 1 0; }
+  .screen.play .topbar:has(.rail > :nth-child(6)) .settings :is([data-act="mute"], [data-act="music"], [data-act="help"]) { display: none; }
+  html:not(.racks-open) .screen.play .rail:has(> :nth-child(9)) { --gap: 3px; }
+  /* A held trinket answers a finger in the whole height of its row, and half way to the next peg. */
+  html:not(.racks-open) .screen.play .rail > .trinket[data-act] .tg::before { content: ''; position: absolute; inset: -6px calc(var(--gap) / -2) auto; height: 41px; }
+  .screen.play .sp-rack:not(:has(.sp-slot:not(.empty))) { display: none; }
+  html:not(.racks-open) .screen.play .shelf { height: 44px; }
+  html:not(.racks-open) .screen.play .shelf > .sp-slot { height: 42px; }
+
+  /* ---------- the round card ----------
+     --tray: what the counters (214px at most, with room for a device that draws text a little wider) leave for the Fortunes. The debt spans it and the column before it. */
+  .screen.play .panel.left {
+    --tray: clamp(100px, 100vw - 255px, 140px); --right: calc(54vw - 17px);
+    padding: 4px 6px; gap: 4px 8px;
+    grid-template-columns: minmax(0, 1fr) calc(var(--right) - var(--tray) - 8px) var(--tray);
+    grid-template-areas: 'hour ledger ledger' 'cm skip skip' 'counters counters fortunes';
+  }
+  .screen.play .panel.left:has(> .is-boss) { grid-template-areas: 'hour ledger ledger' 'hour cm cm' 'counters counters fortunes'; }
+  /* ...but Glim's Last Call can ride there: then the rows are the usual ones, and the rule is cut at two lines (hold it to read it). */
+  .screen.play .panel.left:has(> .is-boss):has(> :is(.wg-slip, .skip-btn)) { grid-template-areas: 'hour ledger ledger' 'cm skip skip' 'counters counters fortunes'; }
+  .screen.play .panel.left:not(:has(> :is(.skip-btn, .wg-slip, .is-boss))) { grid-template-areas: 'hour ledger ledger' 'cm cm cm' 'counters counters fortunes'; }
+
+  .screen.play .panel.left .hour-card { padding: 0 4px; gap: 0; min-width: 0; }
+  .screen.play .panel.left .hour-card .collector-art { display: none; }
+  .screen.play .panel.left .night { white-space: nowrap; }
+  .screen.play .panel.left .lanterns { width: 45px; height: 18px; }
+  .screen.play .panel.left .hc-top > span:last-child { display: grid; height: 18px; }
+  .screen.play .panel.left .boss-next { font-size: var(--t13); line-height: 1.2; }
+  .screen.play .panel.left .boss-next b { display: inline; }
+  .screen.play .panel.left .is-boss .hour-name { display: none; }
+  .screen.play .panel.left .boss { margin-top: 0; }
+  .screen.play .panel.left .boss .bg { display: none; }
+  .screen.play .panel.left .boss :is(p, .boss-now) { display: block; overflow: visible; margin: 0; line-height: 1.15; }
+
+  .screen.play .panel.left:has(> :is(.wg-slip, .skip-btn)) .boss :is(p, .boss-now) { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; }
+
+  /* The debt never takes more than its column: a long number steps down in size (fit-numbers.ts). */
+  .screen.play .panel.left .ledger { width: 100%; min-width: 0; padding: 0; box-sizing: border-box; gap: 0; }
+  .screen.play .panel.left .ledger-nums { min-width: 0; margin-top: -1px; }
+  .screen.play .panel.left .ledger-line { flex-wrap: nowrap; justify-content: flex-end; gap: 3px; min-width: 0; }
+  .screen.play .panel.left .ledger-line > .score { flex: none; max-width: 50%; line-height: 1.15; }
+  .screen.play .panel.left .ledger-line > .owed { flex: 0 1 auto; min-width: 0; white-space: nowrap; word-spacing: -4px; font-size: var(--t18); line-height: 1.15; }
+  .screen.play .panel.left .owed :is(.of, .target) { font-size: inherit; }
+  .screen.play .panel.left .pscale { --u: 0.4px; }
+  .screen.play .panel.left .cm-wrap .cm-total { display: none; }
+  .screen.play .panel.left .ledger.previews .ledger-scale { justify-self: start; margin-left: 4px; }
+  .screen.play .panel.left .ledger.previews .ledger-gain {
+    display: block; position: absolute; right: 2px; top: 8px; max-width: calc(100% - 56px); white-space: nowrap;
+    font-family: var(--mono); font-size: var(--t18); font-weight: 700; line-height: 1.2; color: var(--gold2);
+  }
+  .screen.play .panel.left .ledger .ledger-gain.pays { color: #7be0b0; }
+  .screen.play .panel.left .ledger .ledger-gain.nil { color: var(--muted); }
+
+  .screen.play .panel.left .cm-wrap.cm-wrap { grid-template-columns: minmax(0, 1fr); min-width: 0; }
+  .screen.play .panel.left .cm { grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr); }
+  .screen.play .panel.left .cm :is(.chips, .mult) { min-width: 0; }
+  .screen.play .panel.left > .skip-btn { width: 100%; min-width: 0; font-size: var(--t13); line-height: 1.15; }
+
+  /* Glim's slip at half the width: the wager's name over what it asks and pays. */
+  .screen.play .panel.left > .wg-slip { height: 40px; align-self: center; }
+  .screen.play .wg-paper { display: grid; grid-template-columns: auto minmax(0, 1fr) auto auto; align-content: center; gap: 1px 5px; padding: 0 6px 0 4px; letter-spacing: 0; line-height: 1.15; }
+  .screen.play .wg-paper .wg-st { display: contents; }
+  .screen.play .wg-paper .wg-ico { grid-row: 1 / 3; width: 18px; height: 18px; margin-left: 2px; }
+  .screen.play .wg-paper .wg-nm { grid-column: 2 / -1; white-space: nowrap; }
+  .screen.play .wg-paper .wg-dot { display: none; }
+  .screen.play .wg-paper .wg-tm { min-width: 0; font-family: var(--display); text-transform: none; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .screen.play .wg-paper .wg-mark { padding: 0 2px; }
+
+  .screen.play .panel.left .counters.ledger-rows > .money-row > div { flex-wrap: nowrap; }
+  .screen.play .panel.left .counters.ledger-rows > .money-row { padding-block: 0; }
+  .screen.play .panel.left .money-row :is(label, b) { line-height: 1.1; }
+  .screen.play .panel.left .fortune-tray { padding: 1px 4px; }
+  .screen.play .panel.left .fortune { min-height: 40px; }
+
+  /* ---------- the hand ---------- */
+  .screen.play .handbar { padding-top: 4px; padding-bottom: calc(6px + env(safe-area-inset-bottom, 0px)); gap: 6px; }
+  .screen.play .hand { padding-top: 4px; }
+}
+/* 320px wide: a counter is one mark and its number, so the counters stay clear of the Fortunes; five hand tiles close up,
+   or the whole page is wider than the phone; and the bar keeps two buttons, so the trinkets keep their size. */
+@media (orientation: portrait) and (max-width: 359px) and (max-height: 843px) {
+  .screen.play .panel.left { --tray: clamp(100px, 100vw - 218px, 140px); }
+  .screen.play .panel.left:has(> .is-boss):not(:has(> .wg-slip)) { --right: 45vw; } /* (room for the longest rule) */
+  .screen.play .panel.left .pip-row .pip:not(:first-child) { display: none; }
+  .screen.play .panel.left .lanterns { width: 38px; height: 15px; }
+  html:not(.racks-open) .screen.play .shelf > .sp-slot { min-width: 24px; }
+  .screen.play .handbar { padding-inline: 4px; }
+  .screen.play .hand { gap: 2px; }
+  .screen.play .topbar .settings :is([data-act="mute"], [data-act="music"], [data-act="help"]) { display: none; }
+}
+@supports (width: round(nearest, 10px, 1px)) {
+  /* Where its tiles are 56 x 60, a short phone's Loom gives up the height round them; its columns keep the width the line
+     names need. From 407px wide the tiles are 84px, and stay so while there is height for them. */
+  @media (orientation: portrait) and (max-width: 406px) and (max-height: 799px) { .screen.play .loom { --ch: 64px; } }
+  @media (orientation: portrait) and (max-width: 640px) and (max-height: 659px) { .screen.play .loom.loom { --ch: 62px; } }
+  @media (orientation: portrait) and (max-width: 359px) and (max-height: 843px) {
+    /* 296px in all: the first column is widened so the corner's line name ends before the next one starts. */
+    .screen.play .loom.loom { --cs: 58px; column-gap: 3px; grid-template-columns: 38px repeat(3, var(--cw)) 52px; }
+    .screen.play .loom .mt { letter-spacing: -0.4px; }
+  }
+  @media (orientation: portrait) and (min-width: 407px) and (max-width: 640px) and (max-height: 719px) { .screen.play .loom { --cs: 80px; --ch: 64px; } }
+}

@@ -109,7 +109,8 @@ runs it made none by accident; its win rate is unchanged at 29% on Debt 1, Plain
 - **Lucky** (v0.16): each time it scores, 1 in 5 for +20 Mult and 1 in 15 for $8. The money roll is $8, not a bigger
   jackpot, because rounds only pay $3 to $6. A die rolls over the tile when either hits.
 - **Iron** (v0.16): does nothing on the Loom. ×1.5 Mult for each Iron tile still in your hand when you Tally, applied
-  before held Spirits, so it rewards keeping a tile back. The tile clangs and shudders when it fires.
+  before held Spirits, so it rewards keeping a tile back. The tile clangs and shudders when it fires; while a
+  Collector hides the suits in your hand, the whole hand does ("Your hand ×1.5 Mult"), so the tile is not given away.
 - **Rooted** (v0.16): stays on the Loom after a Tally instead of going to the discard pile, until the round ends. When
   it scores it adds +10 Chips, and +10 more for each Tally it has already stayed (+10, +20, +30...). It holds its cell,
   so the next Loom is planned around it, and a fully rooted Loom can be Tallied with nothing new placed. On the Loom it
@@ -456,6 +457,9 @@ The Tax Man (one cell barred: the center for the first Tally, then a new cell af
 hidden), The Ox (−1 Tally), The Weaver (no diagonals), The Glutton (−2 hand size), The Thief (before each Tally it marks
 a random trinket, which does nothing that Tally), The Crooked Mirror (no rows),
 The Ash Widow (no Burns), The Warden (one corner barred, a different one each Night).
+While the suits in your hand are hidden (the Fog, the Eclipse), a tile there shows only its number: no enhancement, edition
+or seal, a "?" for its score preview, and "Use unseen" on a Fortune that would otherwise say what the tile already is. The Bag view
+stays open and complete: every tile there is described in full, in the hand or not.
 v0.5 adds five Collectors that each counter a build rather than the board: The Hollow Monk (Spirit Tile
 abilities do nothing), The Ink Thief (enhancements, Editions and Seals do nothing; it only comes for a bag that has
 some), The Gatekeeper (no columns), The Sleeper (every pattern scores at level 1) and The Toll Keeper (a toll every
@@ -879,6 +883,11 @@ At Full motion each ink is laid behind a roller, then the words, then the stamp.
 painted onto, so nothing shifts while it prints. A click on the card finishes it, and below Full motion it is there
 whole. In a short window its words are set again beside it. The window with Save, Copy, Share and Close is shared with
 the Tally card (`src/ui/share-card.ts`) and works with a controller.
+
+In the desktop app Save image opens the system's save window with a name filled in, and the card then says where the
+picture went, or why it could not be saved (`src-tauri/src/save_image.rs`). On a Steam Deck or in Big Picture, where a
+system window cannot be worked with a controller, it goes straight to Downloads. The page only hands over the picture: it
+cannot name a path, and has no dialog or file permission.
 
 ## Endless Week (v0.16)
 The other half of "a number worth posting": one seed per week (Monday 00:00 UTC to the next Monday), the same run for

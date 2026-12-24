@@ -2,6 +2,7 @@
 // now, and dragging a tile over an empty cell shows it for that placement. The compact stage (a phone held sideways, most
 // windows) writes it on the scale as "+N"; a phone held upright, or a big screen, writes it under the plates. The Steam
 // Deck is the control: the compact stage with room to spare.
+// A phone upright and shorter than 844px writes it on the scale too (short-phone.css).
 //
 // The rows are dealt on purpose. Three tiles in a row only score if they make a pattern, and a random hand often makes
 // none: then the Loom scores nothing and the plates read 0 × 0, which was once taken for the preview missing on phones.
@@ -16,6 +17,7 @@ const VIEWPORTS: VP[] = [
   { name: 'phone landscape 844x390', w: 844, h: 390, phone: true, shows: 'scale' },
   { name: 'small phone landscape 667x375', w: 667, h: 375, phone: true, shows: 'scale' },
   { name: 'phone portrait 390x844', w: 390, h: 844, phone: true, shows: 'plates' },
+  { name: 'short phone portrait 360x640', w: 360, h: 640, phone: true, shows: 'scale' },
   { name: 'steam-deck 1280x800', w: 1280, h: 800, shows: 'scale' },
   { name: 'full-hd 1920x1080', w: 1920, h: 1080, shows: 'plates' },
 ];
@@ -96,7 +98,7 @@ describe.each(VIEWPORTS)('score preview at $name', (vp) => {
     await settled(page);
     const cls = await page.evaluate(() => document.documentElement.className);
     // The layout under test: landscape phones are on the compact stage, without the Deck's extra room.
-    expect(cls.includes('stage-small'), cls).toBe(vp.shows === 'scale');
+    expect(cls.includes('stage-small'), cls).toBe(vp.shows === 'scale' && vp.w > vp.h);
     if (vp.phone && vp.shows === 'scale') expect(cls).not.toContain('roomy');
 
     const place = async (ids: number[], cells: number[]) => {
@@ -156,6 +158,28 @@ describe.each(VIEWPORTS)('score preview at $name', (vp) => {
     expect(over.shows, 'preview while dragging over the corner').toBe(vp.shows);
     expect(over.value, 'the corner adds to the score').toBeGreaterThan(rest.value);
     expect(placed, 'after letting go there').toMatchObject({ shows: vp.shows, value: over.value });
+
+    // An Iron tile leaves the hand when it is placed, so its preview leaves out what it adds from there: picked and held
+    // over a cell where no line comes to score, it says what is lost, and placed it scores what was previewed.
+    const ironId = await page.evaluate(() => {
+      const d = (window as unknown as { __dttm: Dttm }).__dttm;
+      d.S.run.hand.forEach((t) => { t.enh = 'none'; t.edition = 'base'; delete t.seal; delete t.spirit; });
+      Object.assign(d.S.run.hand[0], { enh: 'iron', suit: 'moon', rank: 1 }); // (Coin 7, Moon 5, Moon 1 down the middle column: no pattern)
+      (d.S.run as unknown as { drawPile: HandTile[] }).drawPile.forEach((t) => { t.enh = 'none'; delete t.spirit; });
+      d.render();
+      return d.S.run.hand[0].id;
+    });
+    const withIron = await panel(page);
+    expect(withIron.value, 'an Iron tile held').toBeGreaterThan(placed.value);
+    await press(`[data-hand-tile="${ironId}"]`);
+    await page.hover('[data-act="cell"][data-i="7"]');
+    const ironOver = await panel(page);
+    expect(ironOver, 'the Iron tile over a cell').toMatchObject({ shows: vp.shows, value: placed.value });
+    if (!vp.phone) expect(await page.textContent('.cell-proj')).toBe(`−${(withIron.value - placed.value).toLocaleString('en-US')}`);
+    await press('[data-act="cell"][data-i="7"]');
+    await settled(page);
+    await page.mouse.move(1, 1);
+    expect((await panel(page)).value, 'the Iron tile placed').toBe(placed.value);
 
     await ctx.close();
     expect(errors, 'page errors').toEqual([]);

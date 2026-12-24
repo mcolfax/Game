@@ -46,7 +46,9 @@ describe('the Trinket rail and the Spirit shelf', () => {
         for (const [plain, eclipse, spirits, extra] of [[0, 0, 0, 0], [3, 0, 2, 0], [5, 0, 5, 0], [5, 7, 7, 4]]) {
           await fill(page, phase, plain, eclipse, spirits, extra);
           const b = await bar(page), what = `${phase}, ${plain}+${eclipse} trinkets, ${spirits} Spirits`;
-          expect(b, what).toMatchObject({ trinkets: 5 + eclipse, pegs: 5 - plain, cords: plain + eclipse, notches: 5 + extra - spirits, lines: [1, 1], off: 0, overlaps: 0, collide: 0 });
+          expect(b, what).toMatchObject({ trinkets: 5 + eclipse, pegs: 5 - plain, cords: plain + eclipse, notches: 5 + extra - spirits, lines: [1, 1], off: 0, overlaps: 0 });
+          // (only a full rack on a phone overlaps its trinkets: see the packed racks below)
+          if ((h < 480 || w <= 640) && eclipse) expect(b.collide, what).toBeGreaterThan(0); else expect(b.collide, what).toBe(0);
           expect(b.smallest, `${what}: smallest slot`).toBeGreaterThan(15);
           if (!empty) { empty = b.height; if (w <= 640) expect(empty, 'an upright phone\'s bar, which the Loom sits under').toBeLessThanOrEqual(88); }
           else if (w > h) expect(b.height, `${what}: the bar's height`).toBeCloseTo(empty, 0);
@@ -147,6 +149,212 @@ describe('the Trinket rail and the Spirit shelf', () => {
         expect(m.tall, `${what}: the panel's height`).toBeLessThanOrEqual(two.tall + 1);
       }
     }
+    await page.context().close();
+  });
+});
+
+describe('packed racks on a phone', () => {
+  const PHONES = [[667, 375], [568, 320], [740, 360], [844, 390], [320, 640], [360, 640], [390, 844], [412, 732], [430, 932]] as const;
+  const root = (page: Page) => page.evaluate(() => ['racks-packed', 'racks-open'].filter((c) => document.documentElement.classList.contains(c)).join(' '));
+  const shown = (page: Page) => page.evaluate(() => document.querySelector('.trinket.open')?.getAttribute('data-uid') ?? document.querySelector('.sp-slot.open')?.getAttribute('data-id') ?? '');
+  /** Each held slot: its id, its box, and what a finger on the middle of it lands on. */
+  const held = (page: Page) => page.evaluate(() => [...document.querySelectorAll<HTMLElement>('.rail > .trinket:not(.empty), .shelf > .sp-slot:not(.empty)')].map((e) => {
+    const b = e.getBoundingClientRect(), x = b.left + b.width / 2, y = b.top + b.height / 2;
+    return { id: e.dataset.uid ?? e.dataset.id!, spirit: e.matches('.sp-slot'), x, y, w: b.width, h: b.height, l: b.left, r: b.right, t: b.top, b: b.bottom, mine: e.contains(document.elementFromPoint(x, y)) };
+  }));
+  const phone = (w: number, h: number, init?: string) => marketPage(s, { width: w, height: h, init });
+
+  it.each(PHONES)('at %ix%i a tap opens them at finger size, and there every slot opens its own details', async (w, h) => {
+    await Promise.all(['play', 'shop'].map(async (phase) => {
+      const page = await phone(w, h);
+      const at = `${phase} at ${w}x${h}`;
+      await fill(page, phase, 5, 7, 9, 4);
+      expect(await root(page), at).toBe('racks-packed');
+      const closed = await held(page), board = () => page.evaluate(() => document.querySelector('.loom, .mkt')!.getBoundingClientRect().top), top = await board();
+      expect(closed).toHaveLength(21);
+      // Wherever the finger lands, it opens the racks and never some trinket's details.
+      for (const c of closed.filter((_, i) => i % 4 === 0)) {
+        await page.mouse.click(c.x, c.y);
+        expect([await root(page), await shown(page)], `${at}: ${c.id}`).toEqual(['racks-packed racks-open', '']);
+        await page.mouse.click(w / 2, h - 8); // the shade over the board
+        expect(await root(page), at).toBe('racks-packed');
+      }
+      await page.mouse.click(closed[3].x, closed[3].y);
+      const open = await held(page);
+      expect(await board(), `${at}: nothing under the racks moves`).toBeCloseTo(top, 1);
+      for (const [i, c] of open.entries()) {
+        const what = `${at}: slot ${i}`;
+        expect(Math.min(c.w, c.h), what).toBeGreaterThanOrEqual(40);
+        expect(c.mine && c.l >= 0 && c.r <= w && c.t >= 0 && c.b <= h, `${what} is in reach`).toBe(true);
+        expect(open.some((o, j) => j !== i && o.l < c.r && o.r > c.l && o.t < c.b && o.b > c.t), `${what} overlaps`).toBe(false);
+        await page.mouse.click(c.x, c.y);
+        if (c.spirit && phase === 'play') { // (a round has no Spirit details box: the description a hover shows)
+          expect(await page.evaluate(() => document.querySelector('#tip-root.show')?.textContent ?? ''), what).toContain('Fortune Teller');
+        }
+        else {
+          expect(await shown(page), what).toBe(c.id);
+          const box = await page.evaluate(() => { const p = document.querySelector('.tr-pop, .sp-pop')!, b = p.getBoundingClientRect(); return { on: b.left >= 0 && b.top >= 0 && b.right <= innerWidth && b.bottom <= innerHeight, small: [...p.querySelectorAll('.tip-actions button')].filter((x) => { const q = x.getBoundingClientRect(); return q.width < 40 || q.height < 40 || q.right > b.right; }).length }; });
+          expect(box, what).toEqual({ on: true, small: 0 });
+        }
+        await page.keyboard.press('Escape'); // the details first, the racks stay
+        expect(await root(page), what).toBe('racks-packed racks-open');
+      }
+      await page.keyboard.press('Escape');
+      expect(await root(page), at).toBe('racks-packed');
+      await page.context().close();
+    }));
+  });
+
+  it('racks that fit, and every larger screen, are left alone', async () => {
+    await Promise.all(([[667, 375, 5, 3], [568, 320, 5, 3], [844, 390, 5, 3], [1280, 800, 5, 15], [1024, 600, 5, 15], [768, 1024, 5, 7], [390, 844, 5, 1], [412, 915, 5, 0], [360, 640, 5, 0], [320, 640, 5, 0]] as const).map(async ([w, h, plain, more]) => {
+      const page = await phone(w, h), what = `${w}x${h}`;
+      for (const phase of ['play', 'shop']) { await fill(page, phase, 0, 0, 0); expect(await root(page), `${what}, nothing held, ${phase}`).toBe(''); }
+      await fill(page, 'shop', plain, more, 5);
+      expect(await root(page), what).toBe('');
+      expect((await bar(page)).collide, what).toBe(0);
+      await page.click('[data-trinket="9002"]');
+      expect([await root(page), await shown(page)], what).toEqual(['', '9002']);
+      await page.context().close();
+    }));
+  });
+
+  it('a finger works them too: a tap or a long press opens the racks, and a hold there reads a trinket', async () => {
+    const touch = await s.browser.newContext({ viewport: { width: 667, height: 375 }, hasTouch: true, isMobile: true });
+    const page = await touch.newPage();
+    await page.goto(`${s.url}/?e2e`);
+    await page.keyboard.press('Space');
+    await page.waitForSelector('[data-act="settings"]', { timeout: 60_000 });
+    if (await page.$('[data-act="skip-welcome"]')) await page.tap('[data-act="skip-welcome"]');
+    await page.tap('[data-act="setup"]');
+    await page.tap('[data-act="start"]');
+    await page.waitForSelector('.handbar');
+    await page.addStyleTag({ content: '#toast-root, #coach-root { display: none !important; }' });
+    await fill(page, 'shop', 5, 7, 9, 4);
+    await page.waitForFunction(() => !document.querySelector('canvas.wipe'));
+    const cdp = await touch.newCDPSession(page);
+    const press = async (x: number, y: number, ms: number, during?: () => Promise<void>) => {
+      await cdp.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [{ x, y }] });
+      await page.waitForTimeout(ms); await during?.();
+      await cdp.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] });
+      await page.waitForTimeout(200);
+    };
+    const tip = () => page.evaluate(() => !!document.querySelector('#tip-root.show'));
+    const first = (await held(page))[6];
+    await press(first.x, first.y, 900, async () => { expect(await tip(), 'a hold on a packed trinket reads nothing').toBe(false); });
+    expect(await root(page), 'letting go opens the racks').toBe('racks-packed racks-open');
+    await page.touchscreen.tap(333, 367);
+    expect(await root(page)).toBe('racks-packed');
+    await press(first.x, first.y, 50);
+    expect(await root(page)).toBe('racks-packed racks-open');
+    const big = (await held(page))[6];
+    await press(big.x, big.y, 900, async () => { expect(await tip()).toBe(true); });
+    expect(await shown(page)).toBe('');
+    await press(big.x, big.y, 50);
+    expect(await shown(page)).toBe(big.id);
+    await touch.close();
+  });
+
+  it.each([[320, 568], [360, 640], [412, 732], [390, 844]] as const)('upright at %ix%i they keep their size closed, and the round under them does not move', async (w, h) => {
+    const page = await phone(w, h);
+    const look = () => page.evaluate(() => ({ loom: document.querySelector('.loom')!.getBoundingClientRect().top, page: document.documentElement.scrollWidth,
+      each: [...document.querySelectorAll('.rail > .trinket')].map((e) => { const b = e.getBoundingClientRect(); return { l: b.left, r: b.right, w: b.width }; }) }));
+    await fill(page, 'play', 5, 2, 7, 2);
+    const seven = await look();
+    await fill(page, 'play', 5, 9, 10, 5);
+    const full = await look();
+    expect(await root(page)).toBe('racks-packed');
+    expect(full.loom, 'the Loom stays put').toBeCloseTo(seven.loom, 0);
+    expect(full.page).toBe(w);
+    expect(full.each).toHaveLength(14);
+    full.each.forEach((b, i) => {
+      expect(b.w, `trinket ${i}`).toBeGreaterThanOrEqual(30);
+      expect(b.l >= 0 && b.r <= w, `trinket ${i} is on screen`).toBe(true);
+      if (i) expect(b.l - full.each[i - 1].l, `trinket ${i - 1} shows`).toBeGreaterThan(12);
+    });
+    const at = (await held(page))[2];
+    await page.mouse.click(at.x, at.y);
+    expect(await root(page)).toBe('racks-packed racks-open');
+    expect((await look()).loom).toBeCloseTo(full.loom, 0);
+    await page.context().close();
+  });
+
+  it('reorder and sell from there, with every mark on show, and close once the board is needed', async () => {
+    const page = await phone(667, 375);
+    await fill(page, 'shop', 5, 7, 9, 4);
+    await page.evaluate(() => {
+      const d = (window as any).__dttm, r = d.S.run;
+      Object.assign(r.trinkets[1], { sticker: 'pawned' }); Object.assign(r.trinkets[2], { sticker: 'bound' });
+      r.bossId = 'thief'; r.hour = 2; r.gold = 99; d.render();
+    });
+    const order = () => page.evaluate(() => (window as any).__dttm.S.run.trinkets.map((t: any) => t.uid));
+    for (const look of ['racks-packed', 'racks-packed racks-open']) {
+      if (look.includes('open')) await page.mouse.click(60, 14);
+      expect(await root(page)).toBe(look);
+      const marks = await page.evaluate(() => [...document.querySelectorAll('.trinket .stk-badge')].map((e) => { const b = e.getBoundingClientRect(); const at = (e as HTMLElement).closest('.trinket')!; return [b.width > 5, getComputedStyle(at).outlineStyle, b.left < at.getBoundingClientRect().left + 6]; }));
+      expect(marks, look).toEqual([[true, 'solid', true], [true, 'solid', true]]);
+      expect(await page.evaluate(() => { const e = document.querySelector('.trinket.disabled'); return e ? getComputedStyle(e).filter : ''; }), look).toContain('grayscale');
+    }
+    await page.click('[data-trinket="9000"]');
+    await page.click('.tr-pop [data-act="move"][data-dir="1"]');
+    expect((await order()).slice(0, 3)).toEqual([9001, 9000, 9002]);
+    expect(await root(page)).toBe('racks-packed racks-open');
+    if ((await shown(page)) !== '9000') await page.click('[data-trinket="9000"]');
+    await page.click('.tr-pop [data-act="sell"]');
+    expect(await order()).toHaveLength(11);
+    expect(await root(page)).toBe('racks-packed racks-open');
+    await page.evaluate(() => { const d = (window as any).__dttm; d.S.ui.modal = 'help'; d.render(); });
+    expect(await root(page)).not.toContain('racks-open');
+    await page.context().close();
+  });
+
+  it('the keyboard and a controller open the very trinket they are on, in one press', async () => {
+    const page = await phone(667, 375, `window.__pad = -1; navigator.getGamepads = () => window.__pad === -2 ? [] : [{ connected: true, id: 'test pad', index: 0, mapping: 'standard',
+      buttons: Array.from({ length: 17 }, (_, i) => ({ pressed: window.__pad === i, value: window.__pad === i ? 1 : 0 })), axes: [0, 0, 0, 0] }];`);
+    await fill(page, 'shop', 5, 7, 9, 4);
+    const focus = () => page.evaluate(() => (document.activeElement as HTMLElement).dataset.trinket ?? '');
+    for (let i = 0; i < 60 && (await focus()) !== '9004'; i++) await page.keyboard.press('Tab');
+    expect(await focus()).toBe('9004');
+    await page.keyboard.press('Enter');
+    expect([await root(page), await shown(page), await focus()]).toEqual(['racks-packed racks-open', '9004', '9004']);
+    await page.keyboard.press('Escape'); await page.keyboard.press('Tab');
+    expect([await root(page), await focus()]).toEqual(['racks-packed racks-open', '9005']);
+    await page.keyboard.press('Escape');
+    expect(await root(page)).toBe('racks-packed');
+
+    const tap = async (b: number) => { for (const v of [b, -1]) { await page.evaluate((v) => { (window as any).__pad = v; }, v); await page.waitForTimeout(90); } };
+    const at = () => page.evaluate(() => (document.querySelector('.pad-focus') as HTMLElement | null)?.dataset.trinket ?? '');
+    await tap(0);
+    for (let i = 0; i < 6 && !(await at()); i++) await tap(12);
+    for (let i = 0; i < 14 && (await at()) !== '9000'; i++) await tap(14);
+    expect(await at()).toBe('9000');
+    await tap(15); await tap(15);
+    expect(await at()).toBe('9002');
+    await tap(0);
+    expect([await root(page), await shown(page)]).toEqual(['racks-packed racks-open', '9002']);
+    await tap(1);
+    // Down from the last row of Spirits there is nothing: what is under the shade is out of reach.
+    for (let i = 0; i < 5; i++) await tap(13);
+    expect(await page.evaluate(() => !!document.querySelector('.pad-focus')?.closest('.topbar'))).toBe(true);
+    await tap(1);
+    expect(await root(page)).toBe('racks-packed');
+    await page.context().close();
+  });
+
+  it('a Tally closes them, and a trinket that fires comes forward at full size, lit', async () => {
+    const page = await phone(667, 375);
+    await fill(page, 'play', 5, 7, 9, 4);
+    await page.mouse.click(60, 14);
+    expect(await root(page)).toBe('racks-packed racks-open');
+    await page.evaluate(() => { const d = (window as any).__dttm, r = d.S.run; r.target = 1e9; r.bag.filter((t: any) => !t.spirit).slice(0, 9).forEach((t: any, i: number) => { r.grid[i] = t; }); r.hand = []; d.S.ui.speed = 1; d.render(); });
+    await page.keyboard.press('Space'); // (the racks were opened by a click, so Space still Tallies)
+    await page.waitForSelector('html.tallying .rail > .trinket.jiggle', { timeout: 60_000 });
+    const got = await page.evaluate(() => {
+      const el = document.querySelector<HTMLElement>('.rail > .trinket.jiggle')!; el.style.animation = 'none';
+      const rest = document.querySelector<HTMLElement>('.rail > .trinket:not(.jiggle)')!; rest.style.transition = 'none';
+      const b = el.getBoundingClientRect(), on = [0.1, 0.5, 0.9].map((x) => el.contains(document.elementFromPoint(b.left + b.width * x, b.top + b.height / 2)));
+      return { open: document.documentElement.classList.contains('racks-open'), wide: b.width > 26, on, lit: getComputedStyle(el).opacity + getComputedStyle(el).filter, rest: getComputedStyle(rest).filter };
+    });
+    expect(got).toEqual({ open: false, wide: true, on: [true, true, true], lit: '1none', rest: 'brightness(0.3)' });
     await page.context().close();
   });
 });

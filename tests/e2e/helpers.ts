@@ -9,11 +9,11 @@ export type Dttm = {
 
 export interface Served { url: string; browser: Browser; close: () => Promise<void> }
 
-export async function serve(outDir: string): Promise<Served> {
+export async function serve(outDir: string, args: string[] = []): Promise<Served> {
   await build({ logLevel: 'silent', build: { outDir, emptyOutDir: true } });
   const server: PreviewServer = await preview({ logLevel: 'silent', build: { outDir }, preview: { port: 0 } });
   const url = (server.resolvedUrls?.local[0] ?? '').replace(/\/$/, '');
-  const browser = await chromium.launch();
+  const browser = await chromium.launch({ args });
   return { url, browser, close: async () => { await browser.close(); await new Promise<void>((r) => server.httpServer.close(() => r())); } };
 }
 

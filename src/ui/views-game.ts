@@ -40,6 +40,7 @@ import { ledgerStatus } from '../game/ledger';
 import { collectorExit, collectorSaysFor } from './collector-lines';
 import { ledgerSummary, dailyReach, prettyDay, prettyWeek, weekReach, boardHtml as dailyBoardHtml, pauseModal, settingsModal, quickRefHtml, inboxModal } from './views-menu';
 import { touchUI } from './input';
+import { cornerHtml, handFan } from './hand-fan';
 import { playtestMode } from './playtest';
 import { esc, dealBadge } from './components';
 import { runShareCode } from '../game/share';
@@ -504,14 +505,19 @@ function handBar(r: RunState): string {
   if (round !== dealtRound) { dealtRound = round; dealt.clear(); }
   // Under Glim's offer the opening hand is dealt face down; it turns over when the offer is answered (ui/wager.ts).
   const faceDown = handHeld(r);
-  const tiles = faceDown ? r.hand.map((t, i) => { const fresh = !dealt.has(t.id); dealt.add(t.id); return tileBackHtml(i, fresh); }).join('') + heldCaption() : r.hand.map((t, i) => {
+  // More tiles than an upright phone is wide overlap (ui/hand-fan.ts). (Not innerWidth: a page that is ever too wide zooms out, and that grows.)
+  const fan = document.documentElement.classList.contains('staged') ? null : handFan(r.hand.length, document.documentElement.clientWidth, innerHeight);
+  const inRow = (html: string, i: number) => (fan && i >= fan.front ? html.replace('class="tile ', 'class="tile front ') : html);
+  const tiles = faceDown ? r.hand.map((t, i) => { const fresh = !dealt.has(t.id); dealt.add(t.id); return inRow(tileBackHtml(i, fresh), i); }).join('') + heldCaption() : r.hand.map((t, i) => {
     const sel = S.ui.selected.includes(t.id) ? 'sel' : '';
-    const held = t.spirit && SPIRIT_BY_ID[t.spirit.id].onHeld ? 'held-power' : '';
+    const face = handFace(r, t); // a Spirit the Masked Guest disguises gets no HELD badge
+    const held = face.spirit && SPIRIT_BY_ID[face.spirit.id].onHeld ? 'held-power' : '';
     const fresh = dealt.has(t.id) ? '' : 'fresh';
     dealt.add(t.id);
     const turn = handTurn(r, i);
-    const html = tileHtml(handFace(r, t), { hidden: boss?.hideSuits, cls: `in-hand ${sel} ${held} ${fresh} ${turn.cls}`, attrs: `data-act="hand" data-id="${t.id}" data-hand-tile="${t.id}" draggable="false" data-i="${i}" style="--i:${i};${turn.style}"` });
-    return turn.lid ? html.replace(/<\/div>\s*$/, `${turn.lid}</div>`) : html;
+    const html = tileHtml(face, { hidden: boss?.hideSuits, cls: `in-hand ${sel} ${held} ${fresh} ${turn.cls}`, attrs: `data-act="hand" data-id="${t.id}" data-hand-tile="${t.id}" draggable="false" data-i="${i}" style="--i:${i};${turn.style}"` });
+    const corner = fan?.corners ? cornerHtml({ suit: face.suit, rank: face.rank, enh: face.enh, hidden: !!boss?.hideSuits && face.suit !== 'omen', spirit: !!face.spirit }) : '';
+    return inRow(corner || turn.lid ? html.replace(/<\/div>\s*$/, `${corner}${turn.lid}</div>`) : html, i);
   }).join('') + (handPeeked(r) ? heldCaption(true) : '');
   const placed = canTally(r);
   const canBurn = !busy && r.burnsLeft > 0 && S.ui.selected.length > 0;
@@ -525,7 +531,7 @@ function handBar(r: RunState): string {
       const small = r.burnsLeft <= 0 ? 'none left' : bet ? 'loses wager' : S.ui.selected.length ? `${S.ui.selected.length} selected` : 'select tiles';
       return `<button class="btn burn ${r.burnsLeft <= 0 ? 'spent' : ''} ${bet ? 'wg-burn-bet' : ''}" data-act="burn" ${canBurn ? '' : 'disabled'} title="${title}">Burn<small>${small}</small></button>`;
     })()}
-    <div class="hand" style="--n:${r.hand.length}">${tiles}</div>
+    <div class="hand${fan ? ` fan${fan.rows > 1 ? ' rows' : ''}${fan.corners ? ' corners' : ''}` : ''}" style="--n:${r.hand.length}${fan ? `;--pitch:${fan.pitch.toFixed(2)}px;--cols:${fan.front}` : ''}">${tiles}</div>
     <button class="btn primary tally-btn" data-act="tally" ${!busy && placed ? '' : 'disabled'} title="Score the Loom now (Space)">Tally<small>${open ? `${open} open` : 'full'}</small></button>
     <div class="hand-hint">${fOpen?.target ? `${fOpen.name}: select ${fOpen.target.min === fOpen.target.max ? fOpen.target.min : `up to ${fOpen.target.max}`} tile${fOpen.target.max > 1 ? 's' : ''}, then Use` : S.ui.selected.length ? `${touchUI() ? 'Tap' : 'Click'} an empty cell to place your last-picked tile` : `Hand ${r.hand.length}/${handSize(r)} · ${touchUI() ? `drag a tile to a cell, or tap tile then cell · ${S.ui.inspect === 'tap' ? 'tap a tile once to read it' : 'hold a tile to inspect'}` : `pick a tile, then a cell · ${S.ui.inspect === 'tap' ? 'tap a tile once to read it' : 'hover or hold a tile to inspect'}`}`}</div>
   </footer>`;
@@ -1376,16 +1382,16 @@ export function modalHtml(): string {
     if (!ts.length) return '';
     const nsp = ts.filter((t) => t.spirit).length;
     return `<div class="bag-row"><h4>${SUIT_NAME[s]}s · ${ts.length}${nsp ? ` <small class="bag-sp-count">incl. ${nsp} Spirit${nsp > 1 ? 's' : ''}</small>` : ''}</h4><div class="bag-tiles">${ts.map((t) =>
-      tileHtml(t, { inBag: true, cls: `mini-tile ${faded(t.id)} ${erasing && !t.spirit ? 'erasable' : ''}`, attrs: erasing ? `data-act="erase" data-id="${t.id}"` : '' }),
+      tileHtml(t, { bag: true, cls: `mini-tile ${faded(t.id)} ${erasing && !t.spirit ? 'erasable' : ''}`, button: erasing, attrs: erasing ? `tabindex="0" aria-pressed="false" data-act="erase" data-id="${t.id}"` : '' }),
     ).join('')}</div></div>`;
   }).join('');
   const spAll = spirits(r).length;
-  return `<div class="overlay" data-act="close-bg"><div class="sheet bag">
-    <h2>${erasing ? `Erase a tile ($${price(r, ERASER_COST)})` : 'Your Bag'}</h2>
+  return `<div class="overlay" data-act="close-bg"><div class="sheet bag${erasing ? ' erase-sheet" tabindex="-1" role="dialog" aria-modal="true" aria-labelledby="eraseTitle" aria-describedby="eraseNote' : ''}">
+    <h2${erasing ? ' id="eraseTitle"' : ''}>${erasing ? `Erase a tile ($${price(r, ERASER_COST)})` : 'Your Bag'}</h2>
     ${live && !erasing ? `<nav class="tabs bag-tabs">
         <button class="tab ${remainingOnly ? 'on' : ''}" data-act="bag-view" data-id="remaining">Left to draw · ${r.drawPile.length}</button>
         <button class="tab ${remainingOnly ? '' : 'on'}" data-act="bag-view" data-id="all">Whole bag · ${r.bag.length}</button></nav>` : ''}
-    <p class="sub">${erasing ? 'Choose a plain tile to remove forever. Thinner bags mean likelier patterns. (Sell spirits from the shelf instead.)' : live ? (remainingOnly ? 'Tiles still in the draw pile this round. Your hand, the Loom and burned tiles come back next round.' : 'Faded tiles are already drawn this round.') + ' Hover or hold a tile to inspect it.' : `${r.bag.length} tiles. Every round starts with the whole bag shuffled.`}</p>
+    <p class="sub"${erasing ? ' id="eraseNote"' : ''}>${erasing ? 'Choose a plain tile to remove forever. Thinner bags mean likelier patterns. (Sell spirits from the shelf instead.)' : live ? (remainingOnly ? 'Tiles still in the draw pile this round. Your hand, the Loom and burned tiles come back next round.' : 'Faded tiles are already drawn this round.') + ' Hover or hold a tile to inspect it.' : `${r.bag.length} tiles. Every round starts with the whole bag shuffled.`}</p>
     ${erasing ? '' : bagGrid(remainingOnly ? r.drawPile : r.bag, r.bag)}
     ${erasing ? '' : `<p class="bag-sp-slots">Spirit Tiles: ${spAll} of ${spiritSlots(r)} slots</p>`}${groups}
     <button class="btn" data-act="close">Close</button>

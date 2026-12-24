@@ -102,6 +102,8 @@ mod clean_exit {
   }
 }
 
+mod save_image;
+
 /// Restart the app after an update. On macOS the stock `relaunch()` runs the executable directly, so the system
 /// does not tie the new process to the old Dock tile: the old icon closes and a second one opens. Here a helper
 /// waits for this process to exit, then reopens the `.app` through LaunchServices (`open`), the way a Dock click
@@ -130,7 +132,8 @@ pub fn run() {
   tauri::Builder::default()
     .plugin(tauri_plugin_updater::Builder::new().build())
     .plugin(tauri_plugin_process::init())
-    .invoke_handler(tauri::generate_handler![clean_exit::last_clean_exit, restart_app])
+    .plugin(tauri_plugin_dialog::init())
+    .invoke_handler(tauri::generate_handler![clean_exit::last_clean_exit, restart_app, save_image::save_image])
     .setup(|app| {
       if cfg!(debug_assertions) {
         app.handle().plugin(

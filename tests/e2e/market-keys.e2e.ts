@@ -408,3 +408,154 @@ describe('Tab stays inside an open pack', () => {
     await page.context().close();
   });
 });
+
+/** What the eraser and the keyboard are at: tiles in the bag, used or not, the gold, the window, and the focus. */
+const eraser = (page: Page) => page.evaluate(() => {
+  const { S } = (window as any).__dttm, e = document.activeElement as HTMLElement;
+  return { bag: S.run.bag.length, used: S.run.eraserUsed, gold: S.run.gold, modal: S.ui.modal, on: e.matches('.erase-sheet') ? 'window' : [e.dataset.act, e.dataset.id].filter(Boolean).join(' ') };
+});
+const eraseTiles = (page: Page) => page.evaluate(() => [...document.querySelectorAll<HTMLElement>('.erase-sheet .tile')].map((t) => ({ id: Number(t.dataset.id), role: t.getAttribute('role'), name: t.getAttribute('aria-label'), pressed: t.getAttribute('aria-pressed'), tab: t.tabIndex })));
+/** The known stock, with a first tile (a 1 of Coins) that has everything on it. */
+const eraserStock = async (page: Page) => {
+  await stock(page);
+  await page.evaluate(() => { const d = (window as any).__dttm; Object.assign(d.S.run.bag.find((t: any) => !t.spirit && t.suit === 'coin' && t.rank === 1), { enh: 'iron', edition: 'lacquer', seal: 'jade' }); d.render(); });
+};
+
+describe('the window that erases a tile, from the keyboard', () => {
+  for (const key of ['Enter', 'Space'] as const) {
+    it(`${key} opens it on no tile, and erases the one tile it is pressed on`, async () => {
+      const page = await marketPage(s);
+      await eraserStock(page);
+      const before = await eraser(page);
+      await tabTo(page, 'eraser');
+      await hold(page, key);
+      expect(await eraser(page), 'held, it opens').toEqual({ ...before, modal: 'eraser', on: 'window' });
+      await page.keyboard.press(key); await page.keyboard.press(key);
+      expect(await eraser(page), 'pressed again, it erases nothing').toEqual({ ...before, modal: 'eraser', on: 'window' });
+      const all = await eraseTiles(page);
+      expect(all.every((t) => t.role === 'button' && t.tab === 0 && t.pressed === 'false')).toBe(true);
+      expect(all.map((t) => t.name)).toContain('1 of Coins, Iron, Lacquered, Jade Seal');
+      await page.keyboard.press('Tab');
+      expect((await eraser(page)).on).toBe(`erase ${all[0].id}`);
+      expect(await page.evaluate(() => { const c = getComputedStyle(document.activeElement!); return `${c.outlineStyle} ${c.outlineWidth}`; })).toBe('solid 3px');
+      await page.keyboard.press('Tab');
+      await page.evaluate(() => (window as any).__dttm.render());
+      expect((await eraser(page)).on, 'the focus survives a redraw').toBe(`erase ${all[1].id}`);
+      await hold(page, key);
+      const after = { bag: before.bag - 1, used: true, gold: before.gold - 3, modal: null, on: 'pockets' };
+      expect(await eraser(page), 'held, it erases one, and the focus is on nothing that spends').toEqual(after);
+      expect(await page.evaluate((id) => (window as any).__dttm.S.run.bag.some((t: any) => t.id === id), all[1].id)).toBe(false);
+      expect(await page.evaluate(() => (window as any).__dttm.S.ui.pockets), 'nor is Pockets pressed').toBe(false);
+      await page.keyboard.press(key);
+      expect(await eraser(page), 'one more press spends nothing').toEqual(after);
+      await page.context().close();
+    });
+  }
+
+  it('Tab goes round inside it both ways, in view, and Escape or Close goes back to the button', async () => {
+    const page = await marketPage(s, { width: 844, height: 390 });
+    await eraserStock(page);
+    // A big bag on a small screen: the window has to scroll.
+    await page.evaluate(() => { const d = (window as any).__dttm, bag = d.S.run.bag; bag.push(...bag.filter((t: any) => !t.spirit).flatMap((t: any) => [1, 2].map((n) => ({ ...t, id: t.id + n * 10000 })))); d.render(); });
+    const before = await eraser(page);
+    await tabTo(page, 'eraser');
+    await page.keyboard.press('Enter');
+    expect(await page.$eval('.erase-sheet', (e) => e.scrollHeight - e.clientHeight)).toBeGreaterThan(50);
+    const want = [...(await eraseTiles(page)).map((t) => `erase ${t.id}`), 'close'];
+    const seen: string[] = [];
+    for (let i = 0; i < want.length; i++) {
+      await page.keyboard.press('Tab');
+      seen.push((await eraser(page)).on);
+      // Not under the Close button that is pinned to the foot of the window, nor off its edge.
+      expect(await page.evaluate(() => { const b = document.activeElement!.getBoundingClientRect(); return [b.top + 2, b.bottom - 2].every((y) => document.activeElement!.contains(document.elementFromPoint(b.left + b.width / 2, y))); }), `${seen[i]} in view`).toBe(true);
+    }
+    expect(seen).toEqual(want);
+    await page.keyboard.press('Tab');
+    expect((await eraser(page)).on, 'round to the first').toBe(want[0]);
+    await page.keyboard.press('Shift+Tab');
+    expect((await eraser(page)).on, 'and back to the last').toBe('close');
+    await page.keyboard.press('Enter');
+    expect(await eraser(page), 'Close').toEqual({ ...before, on: 'eraser' });
+    for (const tabs of [0, 3]) {
+      await page.keyboard.press('Enter');
+      for (let i = 0; i < tabs; i++) await page.keyboard.press('Tab');
+      await page.keyboard.press('Escape');
+      expect(await eraser(page), `Escape after ${tabs} Tabs`).toEqual({ ...before, on: 'eraser' });
+    }
+    await page.context().close();
+  });
+
+  it('the mouse erases as before, and Tab comes into a window the mouse opened', async () => {
+    const page = await marketPage(s);
+    await eraserStock(page);
+    const before = await eraser(page);
+    await page.click('[data-act="eraser"]');
+    expect(await eraser(page), 'a click moves no focus').toEqual({ ...before, modal: 'eraser', on: '' });
+    await page.keyboard.press('Tab');
+    expect((await eraser(page)).on).toBe(`erase ${(await eraseTiles(page))[0].id}`);
+    await page.evaluate(() => window.dispatchEvent(new KeyboardEvent('keydown', { key: ' ', bubbles: true }))); // a controller's X
+    expect((await eraser(page)).bag).toBe(before.bag);
+    await page.click('.erase-sheet .tile >> nth=2');
+    expect(await eraser(page)).toEqual({ bag: before.bag - 1, used: true, gold: before.gold - 3, modal: null, on: '' });
+    await page.context().close();
+  });
+
+  it('the Bag only shows its tiles: a click there does nothing, and they are no stop', async () => {
+    const page = await marketPage(s);
+    await stock(page);
+    await page.evaluate(() => { const d = (window as any).__dttm; d.S.ui.modal = 'bag'; d.render(); });
+    expect(await page.$$eval('.sheet.bag .tile', (ts) => ts.length > 0 && ts.every((t) => (t as HTMLElement).tabIndex === -1 && !(t as HTMLElement).dataset.act))).toBe(true);
+    await page.context().close();
+  });
+});
+
+describe('the Fortunes held in the market, from the keyboard', () => {
+  for (const key of ['Enter', 'Space'] as const) {
+    for (const what of ['use-fortune', 'sell-fortune'] as const) {
+      it(`${key} on ${what} goes on to the next Fortune, then to the wares`, async () => {
+        const page = await marketPage(s);
+        await stock(page);
+        await page.evaluate(() => { const d = (window as any).__dttm; d.S.run.fortunes = ['star_shower', 'star_shower', 'star_shower']; d.render(); });
+        const left = () => page.evaluate(() => (window as any).__dttm.S.run.fortunes.length);
+        // The middle one: the one after it takes its place. Then the last: the one before it. Then the only one: a ware.
+        for (const [i, to, n] of [[1, 'fortune 1', 2], [1, 'fortune 0', 1], [0, 'ware 0', 0]] as const) {
+          await tabTo(page, `fortune ${i}`);
+          await page.keyboard.press(key);
+          expect(await at(page), 'opening one keeps the focus on it').toBe(`fortune ${i}`);
+          await page.keyboard.press('Escape');
+          expect(await at(page), 'and so does closing it').toBe(`fortune ${i}`);
+          await page.keyboard.press(key);
+          await page.keyboard.press('Tab');
+          expect(await at(page), 'its box comes right after it').toBe(`use-fortune ${i}`);
+          if (what === 'sell-fortune') await page.keyboard.press('Tab');
+          expect(await at(page)).toBe(`${what} ${i}`);
+          await hold(page, key);
+          expect(await left(), 'held, one goes').toBe(n);
+          expect(await at(page)).toBe(to);
+          expect(await page.evaluate(() => (window as any).__dttm.S.ui.fortune), 'and the next is not opened').toBe(-1);
+        }
+        const before = await state(page);
+        await page.keyboard.press(key);
+        expect(await state(page), 'one more press only shows the ware').toEqual({ ...before, ware: '0' });
+        await page.context().close();
+      });
+    }
+  }
+
+  it('Tab goes on from an open Fortune\'s box to what follows its Fortune, and the mouse moves no focus', async () => {
+    const page = await marketPage(s);
+    await stock(page);
+    await page.evaluate(() => { const d = (window as any).__dttm; d.S.run.fortunes = ['star_shower', 'star_shower']; d.render(); });
+    await tabTo(page, 'fortune 0');
+    await page.keyboard.press('Enter');
+    const seen: string[] = [];
+    for (let i = 0; i < 3; i++) { await page.keyboard.press('Tab'); seen.push(await at(page)); }
+    expect(seen).toEqual(['use-fortune 0', 'sell-fortune 0', 'fortune 1']);
+    await page.keyboard.press('Escape');
+    await page.click('.fortune[data-i="0"]');
+    await page.click('[data-act="sell-fortune"]');
+    expect(await page.evaluate(() => (window as any).__dttm.S.run.fortunes.length)).toBe(1);
+    expect(await at(page)).toBe('');
+    await page.context().close();
+  });
+});

@@ -111,6 +111,54 @@ describe('the run’s print', () => {
     await page.context().close();
   }, 60_000);
 
+  it('in the desktop app the app saves it, one save window at a time; failures are told', async () => {
+    // Stands in for the app: records each call, and `save_image` waits for `__answer`.
+    const page = await marketPage(s, { init: `{
+      const main = { label: 'main', windowLabel: 'main' }; window.__calls = [];
+      window.__TAURI_INTERNALS__ = { metadata: { currentWindow: main, currentWebview: main }, transformCallback: () => 0, invoke: (cmd, args, o) => {
+        if (cmd !== 'save_image') return cmd.startsWith('plugin:updater') ? Promise.resolve(null) : Promise.reject('not here');
+        window.__calls.push([o.headers['file-name'], String.fromCharCode(...args.slice(1, 4))]);
+        return new Promise((ok, no) => { window.__answer = { ok, no }; });
+      } };
+    }` });
+    let downloads = 0; page.on('download', () => downloads++);
+    await win(page, {}, still);
+    await page.click('[data-act="run-print"]'); await page.waitForSelector('.rp-card');
+    const note = (text: string) => page.waitForFunction((t) => document.querySelector('.tcard-note')!.textContent === t, text, { timeout: 5000 });
+    const save = async (n: number) => { await page.click('[data-tc="save"]'); await page.waitForFunction((k) => (window as any).__calls.length === k, n, { timeout: 5000 }); };
+    await save(1);
+    await page.click('[data-tc="save"]'); // the save window is still up
+    await page.evaluate(() => (window as any).__answer.ok({ file: 'debt-to-the-moon-paid-7e4je7m.png', folder: 'Downloads' }));
+    await note('Saved as debt-to-the-moon-paid-7e4je7m.png in Downloads.');
+    await fits(page, '.tcard-note');
+    expect(await page.evaluate(() => (window as any).__calls)).toEqual([['debt-to-the-moon-paid-7e4je7m.png', 'PNG']]);
+    await save(2);
+    await page.evaluate(() => (window as any).__answer.no('that folder does not allow it'));
+    await note('Could not save the picture: that folder does not allow it. Try again, or try Copy.');
+    await fits(page, '.tcard-note');
+    await save(3);
+    await page.evaluate(() => (window as any).__answer.ok(null));
+    await note('Not saved.');
+    expect(downloads).toBe(0);
+    await page.context().close();
+  }, 60_000);
+
+  it('Copy and Share say so when they fail, and a cancelled Share says nothing', async () => {
+    const page = await marketPage(s, { init: `
+      navigator.canShare = () => true;
+      navigator.share = () => Promise.reject(new DOMException('', window.__share));
+      navigator.clipboard.write = () => Promise.reject(new Error('refused'));` });
+    await win(page, {}, still);
+    await page.click('[data-act="run-print"]'); await page.waitForSelector('.rp-card');
+    const press = async (b: string) => { await page.click(`[data-tc="${b}"]`); await page.waitForTimeout(100); return page.textContent('.tcard-note'); };
+    await page.evaluate(() => { (window as any).__share = 'AbortError'; });
+    expect(await press('share')).toBe('');
+    await page.evaluate(() => { (window as any).__share = 'NotAllowedError'; });
+    expect(await press('share')).toBe('Could not share here. Try Save image or Copy.');
+    expect(await press('copy')).toBe('Could not copy here. Try Save image.');
+    await page.context().close();
+  }, 60_000);
+
   it('is offered after a win only', async () => {
     const page = await marketPage(s);
     expect(await page.$('[data-act="run-print"]')).toBeNull();

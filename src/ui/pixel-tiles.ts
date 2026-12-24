@@ -132,7 +132,8 @@ export type Enh = 'none' | 'gilded' | 'inked' | 'ember' | 'glass' | 'lucky' | 'i
 export interface TileSpec { suit: FaceSuit; rank: number; enh?: Enh; hidden?: boolean; spirit?: boolean }
 
 export function specKey(s: TileSpec): string {
-  return [s.suit, s.hidden ? `h${s.rank}` : s.rank, s.hidden ? 'none' : s.enh ?? 'none', s.spirit ? 's' : 't'].join('-');
+  if (s.hidden && s.suit !== 'omen') return `veiled-${s.rank}-${s.spirit ? 's' : 't'}`; // (the same sprite whatever the suit)
+  return [s.suit, s.rank, s.enh ?? 'none', s.spirit ? 's' : 't'].join('-');
 }
 
 function body(p: Px, f: Face, hidden: boolean) {
@@ -197,6 +198,25 @@ export function buildTile(s: TileSpec): Px {
   paintSuit(p, s.suit, GLYPH[s.suit], 8, 8);
   glyphChar(p, String(s.rank), 3, 3, enh === 'glass' ? '#33516a' : enh === 'gilded' ? '#5a4410' : RANK_COL[s.suit]);
   if (enh) paintMark(p, enh);
+  return p;
+}
+
+const CORNER_W = 9, CORNER_H = 16;
+const HIDDEN_MINI = ['.###.', '...#.', '..#..', '.....', '..#..'];
+/** The corner of a tile that the next one covers (ui/hand-fan.ts): the same face, with the number over a small suit mark. */
+export function buildCorner(s: TileSpec): Px {
+  const face = buildFace(s), p = new Px(CORNER_W, CORNER_H), omen = s.suit === 'omen', enh = enhOf(s);
+  for (let y = 0; y < CORNER_H; y++) for (let x = 0; x < CORNER_W; x++) {
+    const col = face.get(x, y);
+    if (col) p.set(x, y, col);
+  }
+  const ink = omen ? OMEN.out : s.hidden ? HIDDEN_RANK : enh === 'glass' ? '#33516a' : enh === 'gilded' ? '#5a4410' : RANK_COL[s.suit];
+  if (!omen) glyphChar(p, String(s.rank), 2, 2, ink);
+  (s.hidden && !omen ? HIDDEN_MINI : MINI[s.suit]).forEach((row, r) => [...row].forEach((c, i) => { if (c === '#') p.set(2 + i, (omen ? 6 : 10) + r, ink); }));
+  // A line where the corner ends, so what shows of the suit beside it reads as another thing.
+  const line = omen ? OMEN.hi : IVORY.edgeB;
+  for (let y = 1; y < CORNER_H; y++) p.set(CORNER_W - 1, y, line);
+  for (let x = 1; x < CORNER_W; x++) p.set(x, CORNER_H - 1, line);
   return p;
 }
 
@@ -281,5 +301,14 @@ export function tileClass(s: TileSpec): string {
   made.add(cls);
   addRule(`.tile.${cls}{background-image:url(${toUrl(stillTile(s))})}`);
   if (!made.has('ring')) { made.add('ring'); addRule(`html .tile.spirit>.ring{-webkit-mask-image:url(${toUrl(buildRing())});mask-image:url(${toUrl(buildRing())})}`); }
+  return cls;
+}
+
+/** CSS class that paints a tile's corner (buildCorner). Built on first use, then cached. */
+export function cornerClass(s: TileSpec): string {
+  const cls = `pxc-${specKey(s)}`;
+  if (typeof document === 'undefined' || made.has(cls)) return cls;
+  made.add(cls);
+  addRule(`.hand .corner.${cls}{background-image:url(${toUrl(buildCorner(s))})}`);
   return cls;
 }

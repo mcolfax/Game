@@ -23,6 +23,8 @@ import { paintNight } from './ui/night-sky';
 import './cloth.css';
 import './run-print.css';
 import './rack.css';
+import './short-phone.css';
+import './hand-fan.css';
 import { BOSS_BY_ID } from './game/bosses';
 import { SATCHEL_BY_ID } from './game/satchels';
 import type { RunState, ScoreEvent, Tile } from './game/types';
@@ -30,14 +32,14 @@ import {
   newRun, place, burn, applyTally, collectReward, buy, sell, reroll, leaveShop, eraseTile, moveTrinket,
   sellSpirit, upgradeSpirit, itemCost, continueEndless, beginReckoning, gridFull, activeBoss,
   useFortune, sellFortune, pickPack, closePack, buyCharter, skipRound,
-  canTally, canPlace, landingCell, handFace, rollShop, makeSpiritTile, startHour, SCALE_BREAK, titheFor,
+  canTally, canPlace, landingCell, rollShop, makeSpiritTile, startHour, SCALE_BREAK, titheFor, suitHidden,
 } from './game/run';
 import { reckKey, reckLine, roundOpenKey, tallyKey, type ReckKey } from './ui/reckoning-talk';
 import { collectorSaysFor } from './ui/collector-lines';
 import { gateCtxFromProfile, type GateCtx } from './ui/dialogue-gates';
 import { FORTUNE_BY_ID, FORTUNES } from './game/fortunes';
 import { TRINKET_BY_ID } from './game/trinkets';
-import { scoreTally, projectTally, projectPlaced, previewLines, fmt, type ScoreResult } from './game/scoring';
+import { scoreTally, projectPlacement, projectTally, previewLines, fmt, type ScoreResult } from './game/scoring';
 import { LOOM_PATTERN_BY_ID, type LoomPatternId } from './game/loom-patterns';
 import { PATTERNS } from './game/patterns';
 import { randomSeedText } from './game/rng';
@@ -52,7 +54,7 @@ import { answerWager, betTarget, leaveWagerCard, placeWagerFx, resetWager, wager
 import { saveProfile, saveRun, loadRun, clearRun, recordRunEnd, markSeen, noteProgress, defaultProfile, checkProfileUnlocks, type UnlockNote } from './game/profile';
 import { lockedContent, isUnlocked, KIND_LABEL } from './game/unlocks';
 import { rackFx } from './ui/rack-fx';
-import { luckyFx, ironFx, rootFx, stickerFx } from './ui/tile-fx';
+import { luckyFx, ironFx, ironHandFx, rootFx, stickerFx } from './ui/tile-fx';
 import { lightTiles, flashTiles } from './ui/tile-light';
 import { evolveFx } from './ui/evolve-fx';
 import { artIcon, artImg } from './ui/art';
@@ -72,7 +74,8 @@ import { playView, shopView, endView, modalHtml, projectionHtml, scaleGainHtml, 
 import { menuView, setupView, trainingView, collectionView, recordsView, challengesView } from './ui/views-menu';
 import { coachHtml, tutAdvance, tutEvent, tutNext, tutHighlight, startLesson } from './ui/tutorial';
 import { tipContent, esc, g } from './ui/components';
-import { heldPress, keepRackFocus, leaveRack, rackKey } from './ui/rack-keys';
+import { eraserKey, heldPress, keepRackFocus, leaveRack, rackKey } from './ui/rack-keys';
+import { closeRacks, rackClick, racksOpen, racksWait, syncRacks } from './ui/rack-view';
 import { initInputSensing } from './ui/input';
 import { playTally } from './ui/tally';
 import { burnTime, captureBurn, playBurn } from './ui/burn-fx';
@@ -596,6 +599,7 @@ function render() {
   liftPopovers();
   restoreRackFocus();
   fitText();
+  syncRacks(racksUsable());
   fitPopovers();
   fitMoonTalk();
   paintNight();
@@ -613,6 +617,11 @@ function render() {
   placeToasts();
   collectorEntrance(r, render);
   fitToasts();
+}
+
+/** The racks can be opened large (ui/rack-view.ts): the board or the market is on show, and nothing is playing over it. */
+function racksUsable(): boolean {
+  return S.screen === 'game' && !S.ui.modal && !S.ui.animating && (S.run?.phase === 'play' || S.run?.phase === 'shop') && !document.querySelector('#app .overlay');
 }
 
 /** Update an open window in place: the dimmed, blurred backdrop and the sheet stay the same elements, and only what is
@@ -762,12 +771,13 @@ function setProjection(cell: number, tileId?: number) {
   document.querySelectorAll('.cell-proj').forEach((e) => e.remove());
   document.querySelectorAll('.cell.landing').forEach((e) => e.classList.remove('landing'));
   const id = tileId ?? S.ui.selected[S.ui.selected.length - 1];
-  const tile = r.hand.find((t) => t.id === id);
+  const idx = r.hand.findIndex((t) => t.id === id);
+  const tile = r.hand[idx];
   const picked = cell;
   // The Funhouse: the Loom is shown turned round, so the logical cell is the opposite one. The Hawker: the tile lands in the
   // next cell in reading order, wherever it is held.
   if (cell >= 0) cell = landingCell(r, cell);
-  if (cell < 0 || !tile || r.grid[cell] !== null || (id === undefined)) {
+  if (cell < 0 || !tile || !canPlace(r, idx, picked)) {
     previewCell = -1;
     wrap.outerHTML = projectionHtml(r);
     const gain = $('#ledgerGain');
@@ -775,18 +785,30 @@ function setProjection(cell: number, tileId?: number) {
     return;
   }
   previewCell = picked;
+  const land = $(`[data-lcell="${cell}"]`); // where the tile would land (the Funhouse shows it under the pointer)
+  const mark = (text: string, cls = '') => {
+    const tag = document.createElement('span');
+    tag.className = `cell-proj ${cls}`;
+    tag.textContent = text;
+    land?.appendChild(tag);
+    if (activeBoss(r)?.inOrder && cell !== picked) land?.classList.add('landing');
+  };
+  // A tile whose suit is hidden: any figure for it here would tell its suit, or what is on it. The panel keeps to the Loom as it is.
+  if (suitHidden(r, tile)) {
+    wrap.outerHTML = projectionHtml(r);
+    const now = $('#ledgerGain');
+    if (now) now.outerHTML = scaleGainHtml(r);
+    mark('?');
+    return;
+  }
   const before = projectTally(r).total;
-  const res = projectPlaced(r, cell, tile, handFace(r, tile)); // the Masked Guest: a masked Spirit previews as the plain tile it pretends to be
+  const res = projectPlacement(r, idx, picked)!;
   wrap.outerHTML = projectionHtml(r, res, true);
   const onScale = $('#ledgerGain');
   if (onScale) onScale.outerHTML = scaleGainHtml(r, res, true);
   const gain = res.total - before;
-  const tag = document.createElement('span');
-  tag.className = `cell-proj ${gain > 0 ? 'up' : ''}`;
-  tag.textContent = gain < 0 ? `−${fmt(-gain)}` : `+${fmt(gain)}`; // (less, when the tile did more held: an Iron tile)
-  const land = $(`[data-lcell="${cell}"]`); // where the tile would land (the Funhouse shows it under the pointer)
-  land?.appendChild(tag);
-  if (activeBoss(r)?.inOrder && cell !== picked) land?.classList.add('landing');
+  // (a loss is said too: an Iron tile leaving the hand can cost more than its line brings)
+  mark(gain < 0 ? `−${fmt(-gain)}` : `+${fmt(gain)}`, gain > 0 ? 'up' : '');
 }
 document.addEventListener('mouseover', (e) => {
   if (!S.run || S.run.phase !== 'play' || S.ui.selected.length === 0) return;
@@ -803,6 +825,7 @@ let inspected = '';
 document.addEventListener('click', (e) => {
   if (S.ui.inspect !== 'tap') return;
   const el = (e.target as HTMLElement).closest<HTMLElement>('[data-tip^="tile:"]');
+  if (el && racksWait(el)) return; // a packed Spirit shelf opens first
   if (!el) { inspected = ''; hideTip(); return; }
   const key = el.dataset.tip!;
   if (inspected === key) { inspected = ''; hideTip(); return; }
@@ -859,7 +882,7 @@ document.addEventListener('pointerdown', (e) => {
   held = false;
   clearTimeout(holdTimer);
   endHold();
-  if (!el || el.closest('.ware-slot')) { hideTip(); return; }
+  if (!el || el.closest('.ware-slot') || racksWait(el)) { hideTip(); return; } // (a hold on packed racks opens them, as a tap does)
   holdAt = { x: e.clientX, y: e.clientY };
   // A deliberate hold, not a slow tap: a finger on a handheld rests on a tile for a moment before it lifts.
   holdTimer = window.setTimeout(() => { held = true; holdTip = el.dataset.tip!; showTip(el); navigator.vibrate?.(10); }, 650);
@@ -1084,7 +1107,7 @@ function specialFx(ev: ScoreEvent, target: Element | null, chipsEl: Element | nu
   if (seal) sealFx(target, seal, q);
   if (money) goldSwipeFx(target, q);
   if (lucky) luckyFx(target, q);
-  if (iron) ironFx(target, q);
+  if (iron) { if (target?.matches('.hand')) ironHandFx(target); else ironFx(target, q); }
   if (ev.again) ghostFx(target?.querySelector('.tile') ?? target);
 }
 
@@ -1134,7 +1157,12 @@ function playEvent(ev: ScoreEvent, i: number) {
     hopLine(LINE_CELLS[ev.lineId], Math.max(240, Math.min(700, (320 / speed()) * 1.8)));
     sfx.line(i % 12);
   } else {
-    const target = ev.trinketUid !== undefined ? $(`[data-trinket="${ev.trinketUid}"]`)
+    // An Iron tile the player cannot see is Iron: the whole hand answers for it, so the count is honest and no tile is
+    // pointed at. (A held Spirit is named even then, so it still answers for itself.)
+    const held = ev.handTileId !== undefined ? S.run!.hand.find((t) => t.id === ev.handTileId) : undefined;
+    const veiled = !!held && ev.fx === 'iron' && suitHidden(S.run!, held);
+    const target = veiled ? $('.hand')
+      : ev.trinketUid !== undefined ? $(`[data-trinket="${ev.trinketUid}"]`)
       : ev.handTileId !== undefined ? $(`[data-hand-tile="${ev.handTileId}"]`)
       : ev.cell !== undefined ? $(`[data-lcell="${ev.cell}"]`) : $('.ct-x');
     // A trinket's effect is written on its card beside the Loom (the rack is dimmed); everything else pops where it happens.
@@ -1142,9 +1170,9 @@ function playEvent(ev: ScoreEvent, i: number) {
     if (inst) {
       const d = TRINKET_BY_ID[inst.id];
       countTrinket(inst.uid, artImg('trinket', d.id) || g(d.glyph), d.name, ev.tone === 'chips' ? `${ev.text} Chips` : ev.text, ev.tone);
-    } else popup(target, ev.text, ev.tone);
+    } else popup(target, veiled ? `Your hand ${ev.text}` : ev.text, ev.tone);
     // A spirit's first action this Tally gets a name tag and a bell.
-    const sp = spiritAt(ev);
+    const sp = veiled ? null : spiritAt(ev);
     if (sp && !tallyFx.called.has(sp.id) && ev.tone !== 'info') {
       tallyFx.called.add(sp.id);
       callout(target, SPIRIT_BY_ID[sp.spirit!.id].name, `rar-${SPIRIT_BY_ID[sp.spirit!.id].rarity}`);
@@ -1155,10 +1183,11 @@ function playEvent(ev: ScoreEvent, i: number) {
     if (ev.tone === 'xmult') {
       // Hit-stop, for a blow: the source flashes white and the screen holds for a moment, then the hit lands.
       const big = /×([2-9]|1\d)/.test(ev.text), stop = how === 'blow';
-      if (stop) { hitStop(inst ? $('.ct-trinket .art-img') : target?.querySelector('.tile') ?? target); sfx.hitstop(); }
+      if (stop) { hitStop(inst ? $('.ct-trinket .art-img') : (veiled ? null : target?.querySelector('.tile')) ?? target); sfx.hitstop(); }
       setTimeout(() => sfx.xmult(big), stop ? 90 : 0);
     }
     if (ev.trinketUid !== undefined) bump(target, 'jiggle');
+    else if (veiled) document.querySelectorAll('.hand [data-hand-tile]').forEach((t) => bump(t, 'ping')); // (lit out of the dimmed hand together)
     else if (ev.handTileId !== undefined) bump(target, 'ping');
     else if (ev.cell !== undefined) bump(target?.querySelector('.tile') ?? null, 'ping');
     if (ev.tone === 'chips') sfx.chips(i % 15);
@@ -2006,6 +2035,10 @@ function act(name: string, el: HTMLElement, e: Event) {
 
 document.addEventListener('click', (e) => {
   let target = e.target as HTMLElement;
+  if (rackClick(e, racksUsable(), S.ui.openTrinket >= 0 || S.ui.openSpirit >= 0)) { hideTip(); return; }
+  // In a round a Spirit has no details box: a tap in the opened racks shows its description until the next press.
+  const spirit = racksOpen() && e.detail ? target.closest('.sp-slot:not([data-act])')?.querySelector<HTMLElement>('[data-tip]') : null;
+  if (spirit) { describeByKey(spirit); return; }
   // The market's tilted (3D) Spirit table: a press can register on the table itself while the pointer is on a
   // Spirit (the slot lifts on hover), so the click falls through to the table. Ask what is really under the pointer.
   const el = target.closest<HTMLElement>('[data-act]');
@@ -2141,6 +2174,7 @@ window.addEventListener('keydown', (e) => {
   const hoverTipOnly = !inspected && !holdTip && S.ui.ware === null && S.ui.openTrinket < 0 && S.ui.openSpirit < 0 && S.ui.fortune < 0;
   if (e.key === 'Escape' && hoverTipOnly && S.ui.selected.length > 0 && S.screen === 'game' && S.run?.phase === 'play') { tipQuiet = true; hideTip(); }
   else if (e.key === 'Escape' && closeDescriptions()) return;
+  if (e.key === 'Escape' && racksOpen()) { closeRacks(); return; }
   // With tiles picked up in the hand, Esc (a controller's B) puts them back before it does anything else.
   if (e.key === 'Escape' && !S.ui.modal && S.screen === 'game' && S.run?.phase === 'play' && S.ui.selected.length > 0) {
     S.ui.selected = [];
@@ -2151,6 +2185,7 @@ window.addEventListener('keydown', (e) => {
   // On a focused trinket or Spirit in the top bar, a market ware or a pack's choice, Enter and Space do what a click does
   // and nothing else. (Under the curtain between scenes they do nothing: a click cannot reach the page there either.)
   if (!S.ui.modal && S.screen === 'game' && rackKey(e, { busy: S.ui.animating || wipeBusy(), describe: describeByKey })) return;
+  if (S.ui.modal === 'eraser' && eraserKey(e, S.ui.animating || wipeBusy())) return;
   // Glim's Toss: Enter flips (or skips the flip, or goes back to the market), Esc says "Not tonight" (or the same).
   if ((e.key === 'Enter' || e.key === 'Escape') && !S.ui.modal && S.screen === 'game' && S.run?.phase === 'shop' && document.querySelector('#app .toss-overlay')) {
     e.preventDefault();
@@ -2184,7 +2219,7 @@ window.addEventListener('keydown', (e) => {
   if (r.phase === 'reward' && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); $<HTMLElement>('[data-act="collect"]')?.click(); return; }
   if (r.phase !== 'play' || wagerBoxShowing(r)) return;
   const k = e.key.toUpperCase();
-  if (/^[1-9QWEASDZXCBT]$/.test(k)) { leaveRack(); endKeyTip(); }
+  if (/^[1-9QWEASDZXCBT]$/.test(k)) { leaveRack(); endKeyTip(); closeRacks(); }
   if (/^[1-9]$/.test(k)) { const t = r.hand[Number(k) - 1]; if (t) selectTile(t.id); return; }
   const cell = 'QWEASDZXC'.indexOf(k);
   if (cell >= 0 && k.length === 1) { placeAt(cell); return; }

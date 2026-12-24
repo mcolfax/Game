@@ -1,0 +1,23 @@
+/* A hand with more tiles than an upright phone is wide (ui/hand-fan.ts): the tiles overlap like a hand of cards, each over
+   the one before it, --pitch apart. Past that they stand in two rows, the front one half a tile lower and cut off at the
+   foot of the hand, so the hand keeps its height and never reaches further over the Loom. Hands that fit get none of this. */
+@media (max-width: 640px) {
+  .screen.play .hand.fan { gap: 0; min-width: 0; }
+  .hand.fan > .tile + .tile { margin-left: calc(var(--pitch) - 56px); }
+  .hand.fan.rows { display: grid; grid-template-columns: repeat(var(--cols), var(--pitch)); grid-auto-rows: 30px; justify-content: center; justify-items: start; align-items: start; padding-right: calc(56px - var(--pitch)); box-sizing: border-box; }
+  .hand.fan.rows > .tile { margin-left: 0; }
+  .hand.fan.rows > .tile.front { clip-path: inset(-14px -14px 30px); }
+  /* A picked or pointed-at tile in the front row rises less, or it would cover the suits behind it. */
+  .hand.fan.rows > .tile.front:is(.sel, :hover) { transform: translateY(-2px); }
+
+  .hand .corner { position: absolute; left: 0; top: 0; width: calc(var(--u) * 9); height: calc(var(--u) * 16); background: no-repeat 0 0 / 100% 100%; image-rendering: pixelated; pointer-events: none; }
+  /* What else has to show moves to the part that does: a Wax Seal under the corner, HELD to the left edge. */
+  .hand.fan.corners:not(.rows) > .tile .seal-dot { left: 0; top: calc(var(--u) * 17); }
+  .hand.fan > .tile.held-power::before { left: 0; top: -13px; transform: none; }
+  .hand.fan.rows > .tile.front.held-power::before { content: ''; top: 0; width: 18px; height: 4px; padding: 0; border-radius: 0; }
+
+  /* Tiles that overlap cannot fade (each would show through the next), so during a Tally the waiting ones darken instead,
+     and one that scores from the hand comes forward whole. */
+  html.tallying .screen.play .hand.fan > .tile.in-hand:not(.ping) { opacity: 1 !important; filter: brightness(0.3); }
+  .hand.fan > .tile.ping, .pad .hand.fan > .tile.pad-focus { z-index: 3; clip-path: none; }
+}

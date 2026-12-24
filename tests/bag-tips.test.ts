@@ -10,7 +10,7 @@ describe('a tile in hand', () => {
     Object.assign(r, { phase: 'play', hour: 2, bossId: 'fog' });
     const t = r.hand[0];
     Object.assign(t, { enh: 'iron', edition: 'lacquer', seal: 'jade' });
-    expect(tileHtml(t, { inBag: true })).toContain(`data-tip="tile:${t.id}:bag"`);
+    expect(tileHtml(t, { bag: true })).toContain(`data-tip="tile:${t.id}:bag"`);
     expect(tipContent(`tile:${t.id}:bag`, r)).toMatch(/iron[\s\S]*lacquer[\s\S]*jade/i);
     expect(tipContent(`tile:${t.id}`, r)).not.toMatch(/iron|lacquer|jade/i); // in the hand it still keeps them to itself
   });
