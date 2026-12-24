@@ -41,8 +41,12 @@ describe('the market\'s wares from the keyboard', () => {
       await stock(page);
       for (const w of ['0', '2', 'charter', '4']) {
         await tabTo(page, `ware ${w}`);
-        const ring = await page.evaluate(() => { const c = getComputedStyle(document.activeElement!); return `${c.outlineStyle} ${c.outlineWidth}`; });
-        expect(ring).toBe('solid 3px');
+        // On the stall the line hugs the good and its price tag (a box would cross Wilbur); elsewhere it goes round the card.
+        const ring = await page.evaluate(() => {
+          const e = document.activeElement!, c = getComputedStyle(e.closest('.stall') ? e.querySelector('.price-tag')! : e);
+          return `${c.outlineStyle} ${c.outlineWidth} ${c.outlineColor}`;
+        });
+        expect(ring).toBe('solid 3px rgb(255, 217, 138)');
         await page.keyboard.press(key);
         expect(await state(page), `opens ${w}, and only that`).toMatchObject({ phase: 'shop', ware: w, gold: 99, sold: [] });
         expect(await page.$$('.ware-pop')).toHaveLength(1);

@@ -72,23 +72,13 @@ html[data-contrast] :is(.mkt, .pack-row) .ware:focus-visible, html[data-contrast
 .rail > .trinket.disabled:focus-visible { filter: none; }
 .rail > .trinket.disabled:focus-visible .tg { filter: grayscale(1) brightness(0.6); }
 
-/* ---------- empty Fortune slots: the same peg, on a scrap of the same wood ---------- */
-.fortune.empty { position: relative; background: none; box-shadow: none !important; cursor: default; }
+/* ---------- empty Fortune slots: a sunken slot, the size of a filled one ---------- */
+.fortune.empty { background: #14102a !important; cursor: default; }
 .fortune.empty:hover { transform: none; }
-.fortune.empty::before { content: ''; position: absolute; left: calc(50% - 12px); top: calc(50% - 7px); width: 24px; height: 10px; background: var(--wood); box-shadow: inset 0 3px 0 var(--wood-hi), inset 0 -2px 0 var(--wood-lo), 0 0 0 2px var(--wood-ol); }
-.fortune.empty::after { content: ''; position: absolute; left: calc(50% - 4px); top: calc(50% - 4px); width: 8px; height: 12px; background: linear-gradient(var(--brass-hi) 4px, var(--brass) 4px); box-shadow: 0 0 0 2px var(--wood-ol); }
-/* In the left panel they take only a peg's room, and a tray with nothing in it is one short line that says what it is. */
-.panel.left .fortune.empty { flex: 0 0 30px; width: 30px; min-width: 0; }
-@media (min-width: 641px) {
-  .panel.left .fortune:not(.empty) { max-width: 140px; }
-  .panel.left .fortune-tray:not(:has(.fortune:not(.empty))) { flex: 0 0 40px; flex-direction: row; align-items: center; gap: 12px; padding: 4px 12px !important; }
-  .panel.left .fortune-tray:not(:has(.fortune:not(.empty))) .ft-head { display: block; }
-  .panel.left .fortune-tray:not(:has(.fortune:not(.empty))) .ft-head small { display: none; }
-  .panel.left .fortune-tray:not(:has(.fortune:not(.empty))) .ft-head label { font-size: var(--t15); color: var(--ink); }
-  .panel.left .fortune-tray:not(:has(.fortune:not(.empty))) .ft-slots { justify-content: flex-end; height: 100%; }
-  /* Pegs leave the names room, so they only go once three Fortunes are held. */
-  @container tray (min-height: 72.1px) { .panel.left .ft-slots:not(:has(.fortune:nth-child(3):not(.empty))) .fn { display: block; } }
-}
+/* The small market's tray has no heading (style.css), so an empty slot says what it is instead. */
+html.stage-small .market-right .fortune.empty { position: relative; display: grid; place-items: center; }
+html.stage-small .market-right .fortune.empty::before { content: '✦'; position: absolute; top: 5px; left: 50%; transform: translateX(-50%); color: var(--muted); opacity: .5; font-size: var(--t13); line-height: 1; }
+html.stage-small .market-right .fortune.empty::after { content: 'Fortune'; margin-top: 12px; font-family: var(--mono); font-size: var(--t13); letter-spacing: .1em; text-transform: uppercase; color: var(--muted); opacity: .75; }
 
 /* ---------- smaller screens ---------- */
 /* An upright tablet has height to spare and little width: the bar wraps, and each rack still shrinks within its line. */
@@ -96,11 +86,6 @@ html:not(.staged) .topbar { flex-wrap: wrap; }
 html.stage-small .rack { --tk: 46px; --gap: 10px; --plank: 11px; --top: -5px; --drop: 13px; }
 html.stage-small .rail:has(> :nth-child(7)) { --gap: 6px; }
 html.stage-small .rail > .trinket { width: var(--tk); height: auto; }
-/* The small market's tray has no heading, so with nothing in it the pegs shrink and the heading takes their room. */
-html.stage-small .market-right .fortune-tray:not(:has(.fortune:not(.empty))) { gap: 12px; padding-inline: 12px; }
-html.stage-small .market-right .fortune-tray:not(:has(.fortune:not(.empty))) .ft-head { display: block; }
-html.stage-small .market-right .fortune-tray:not(:has(.fortune:not(.empty))) .ft-head small { display: none; }
-html.stage-small .market-right .fortune-tray:not(:has(.fortune:not(.empty))) .fortune { flex: 0 0 30px; min-width: 0; }
 @media (max-width: 640px) {
   /* The bar is as tall as it was before the rail (88px): any more pushes the Loom's bottom row under the hand. */
   .topbar { min-height: 0; row-gap: 4px; }
@@ -115,7 +100,6 @@ html.stage-small .market-right .fortune-tray:not(:has(.fortune:not(.empty))) .fo
   .sp-rack { --sw: 36px; --sh-gap: 4px; flex: 1 1 100%; justify-content: center; min-width: 0; }
   .shelf { height: 48px; padding: 0 3px 2px; }
   .shelf > .sp-slot { height: 46px; min-width: 30px; }
-  .panel.left .fortune.empty { flex-basis: 28px; }
 }
 /* An upright phone's tray shares its column with the debt, and the round card and the counters get what is left. Past two
    slots the tray keeps the width two filled ones have, and its slots share that. */
@@ -124,7 +108,6 @@ html.stage-small .market-right .fortune-tray:not(:has(.fortune:not(.empty))) .fo
   .panel.left .ft-slots:has(.fortune:nth-child(3)) { min-width: 0; }
   .panel.left .ft-slots:has(.fortune:nth-child(3)) .fortune { flex: 1 1 0; width: 0; min-width: 0; max-width: none; padding: 2px 0; }
   .panel.left .ft-slots:has(.fortune:nth-child(3)) .fg.fg-art { width: 100%; max-width: 24px; }
-  .panel.left .ft-slots:has(.fortune:nth-child(3)) .fortune.empty::before { left: max(2px, 50% - 12px); right: max(2px, 50% - 12px); width: auto; }
 }
 /* Narrower still, the debt's figures are wider than the counters can spare, and the tray covered the Tithe: the tray gets a
    column of its own, sized to what the counters (206px) leave, and the debt spans it. */
@@ -136,5 +119,5 @@ html.stage-small .market-right .fortune-tray:not(:has(.fortune:not(.empty))) .fo
   .panel.left .fortune-tray, .panel.left .fortune-tray:has(.fortune:nth-child(3)) { width: 0; min-width: 100%; box-sizing: border-box; }
   .panel.left .ft-slots { min-width: 0; }
   .panel.left .ft-slots:has(.fortune:nth-child(3)) { gap: 3px; }
-  .panel.left .fortune:not(.empty) { flex: 1 1 0; width: 0; min-width: 0; max-width: none; }
+  .panel.left .fortune { flex: 1 1 0; width: 0; min-width: 0; max-width: none; }
 }
