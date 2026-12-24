@@ -47,8 +47,8 @@ describe('the Trinket rail and the Spirit shelf', () => {
           await fill(page, phase, plain, eclipse, spirits, extra);
           const b = await bar(page), what = `${phase}, ${plain}+${eclipse} trinkets, ${spirits} Spirits`;
           expect(b, what).toMatchObject({ trinkets: 5 + eclipse, pegs: 5 - plain, cords: plain + eclipse, notches: 5 + extra - spirits, lines: [1, 1], off: 0, overlaps: 0 });
-          // (only a full rack on a phone held sideways overlaps its trinkets: see the packed racks below)
-          if (h < 480 && eclipse) expect(b.collide, what).toBeGreaterThan(0); else expect(b.collide, what).toBe(0);
+          // (only a full rack on a phone overlaps its trinkets: see the packed racks below)
+          if ((h < 480 || w <= 640) && eclipse) expect(b.collide, what).toBeGreaterThan(0); else expect(b.collide, what).toBe(0);
           expect(b.smallest, `${what}: smallest slot`).toBeGreaterThan(15);
           if (!empty) { empty = b.height; if (w <= 640) expect(empty, 'an upright phone\'s bar, which the Loom sits under').toBeLessThanOrEqual(88); }
           else if (w > h) expect(b.height, `${what}: the bar's height`).toBeCloseTo(empty, 0);
@@ -154,8 +154,8 @@ describe('the Trinket rail and the Spirit shelf', () => {
   });
 });
 
-describe('packed racks on a small phone held sideways', () => {
-  const PHONES = [[667, 375], [568, 320], [740, 360], [844, 390]] as const;
+describe('packed racks on a phone', () => {
+  const PHONES = [[667, 375], [568, 320], [740, 360], [844, 390], [320, 640], [360, 640], [390, 844], [412, 732], [430, 932]] as const;
   const root = (page: Page) => page.evaluate(() => ['racks-packed', 'racks-open'].filter((c) => document.documentElement.classList.contains(c)).join(' '));
   const shown = (page: Page) => page.evaluate(() => document.querySelector('.trinket.open')?.getAttribute('data-uid') ?? document.querySelector('.sp-slot.open')?.getAttribute('data-id') ?? '');
   /** Each held slot: its id, its box, and what a finger on the middle of it lands on. */
@@ -206,8 +206,8 @@ describe('packed racks on a small phone held sideways', () => {
     }));
   });
 
-  it('racks that fit, and every larger or upright screen, are left alone', async () => {
-    await Promise.all(([[667, 375, 5, 3], [568, 320, 5, 3], [844, 390, 5, 3], [1280, 800, 5, 15], [1024, 600, 5, 15], [390, 844, 5, 7]] as const).map(async ([w, h, plain, more]) => {
+  it('racks that fit, and every larger screen, are left alone', async () => {
+    await Promise.all(([[667, 375, 5, 3], [568, 320, 5, 3], [844, 390, 5, 3], [1280, 800, 5, 15], [1024, 600, 5, 15], [768, 1024, 5, 7], [390, 844, 5, 1], [412, 915, 5, 0], [360, 640, 5, 0], [320, 640, 5, 0]] as const).map(async ([w, h, plain, more]) => {
       const page = await phone(w, h), what = `${w}x${h}`;
       for (const phase of ['play', 'shop']) { await fill(page, phase, 0, 0, 0); expect(await root(page), `${what}, nothing held, ${phase}`).toBe(''); }
       await fill(page, 'shop', plain, more, 5);
@@ -253,6 +253,30 @@ describe('packed racks on a small phone held sideways', () => {
     await press(big.x, big.y, 50);
     expect(await shown(page)).toBe(big.id);
     await touch.close();
+  });
+
+  it.each([[320, 568], [360, 640], [412, 732], [390, 844]] as const)('upright at %ix%i they keep their size closed, and the round under them does not move', async (w, h) => {
+    const page = await phone(w, h);
+    const look = () => page.evaluate(() => ({ loom: document.querySelector('.loom')!.getBoundingClientRect().top, page: document.documentElement.scrollWidth,
+      each: [...document.querySelectorAll('.rail > .trinket')].map((e) => { const b = e.getBoundingClientRect(); return { l: b.left, r: b.right, w: b.width }; }) }));
+    await fill(page, 'play', 5, 2, 7, 2);
+    const seven = await look();
+    await fill(page, 'play', 5, 9, 10, 5);
+    const full = await look();
+    expect(await root(page)).toBe('racks-packed');
+    expect(full.loom, 'the Loom stays put').toBeCloseTo(seven.loom, 0);
+    expect(full.page).toBe(w);
+    expect(full.each).toHaveLength(14);
+    full.each.forEach((b, i) => {
+      expect(b.w, `trinket ${i}`).toBeGreaterThanOrEqual(30);
+      expect(b.l >= 0 && b.r <= w, `trinket ${i} is on screen`).toBe(true);
+      if (i) expect(b.l - full.each[i - 1].l, `trinket ${i - 1} shows`).toBeGreaterThan(12);
+    });
+    const at = (await held(page))[2];
+    await page.mouse.click(at.x, at.y);
+    expect(await root(page)).toBe('racks-packed racks-open');
+    expect((await look()).loom).toBeCloseTo(full.loom, 0);
+    await page.context().close();
   });
 
   it('reorder and sell from there, with every mark on show, and close once the board is needed', async () => {

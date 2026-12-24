@@ -12,14 +12,14 @@
   /* ---------- the top bar ---------- */
   .screen.play .topbar { row-gap: 4px; }
   /* With more pegs than fit beside five buttons, sound, music and rules leave the bar: all three are in the ☰ menu too. */
-  .screen.play .topbar .rack:has(.rail > :nth-child(6)) { flex: 1 1 0; }
+  html:not(.racks-open) .screen.play .topbar .rack:has(.rail > :nth-child(6)) { flex: 1 1 0; }
   .screen.play .topbar:has(.rail > :nth-child(6)) .settings :is([data-act="mute"], [data-act="music"], [data-act="help"]) { display: none; }
-  .screen.play .rail:has(> :nth-child(9)) { --gap: 3px; }
+  html:not(.racks-open) .screen.play .rail:has(> :nth-child(9)) { --gap: 3px; }
   /* A held trinket answers a finger in the whole height of its row, and half way to the next peg. */
-  .screen.play .rail > .trinket[data-act] .tg::before { content: ''; position: absolute; inset: -6px calc(var(--gap) / -2) auto; height: 41px; }
+  html:not(.racks-open) .screen.play .rail > .trinket[data-act] .tg::before { content: ''; position: absolute; inset: -6px calc(var(--gap) / -2) auto; height: 41px; }
   .screen.play .sp-rack:not(:has(.sp-slot:not(.empty))) { display: none; }
-  .screen.play .shelf { height: 44px; }
-  .screen.play .shelf > .sp-slot { height: 42px; }
+  html:not(.racks-open) .screen.play .shelf { height: 44px; }
+  html:not(.racks-open) .screen.play .shelf > .sp-slot { height: 42px; }
 
   /* ---------- the round card ----------
      --tray: what the counters (210px at most) leave for the Fortunes. The debt spans it and the column before it. */
@@ -97,7 +97,7 @@
   .screen.play .panel.left:has(> .is-boss):not(:has(> .wg-slip)) { --right: 45vw; } /* (room for the longest rule) */
   .screen.play .panel.left .pip-row .pip:not(:first-child) { display: none; }
   .screen.play .panel.left .lanterns { width: 38px; height: 15px; }
-  .screen.play .shelf > .sp-slot { min-width: 24px; }
+  html:not(.racks-open) .screen.play .shelf > .sp-slot { min-width: 24px; }
   .screen.play .handbar { padding-inline: 4px; }
   .screen.play .hand { gap: 2px; }
   .screen.play .topbar .settings :is([data-act="mute"], [data-act="music"], [data-act="help"]) { display: none; }

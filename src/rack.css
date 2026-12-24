@@ -144,10 +144,10 @@ html.stage-small .market-right .fortune-tray:not(:has(.fortune:not(.empty))) .fo
   .panel.left .fortune:not(.empty) { flex: 1 1 0; width: 0; min-width: 0; max-width: none; }
 }
 
-/* ---------- a small phone held sideways, with more slots than the bar can hold (ui/rack-view.ts) ----------
+/* ---------- a phone, with more slots than the bar can hold (ui/rack-view.ts) ----------
    Packed: the trinkets overlap like a hand of cards, each at its full size with its left edge and deal mark showing, and the
    racks' counters carry an arrow. Open: the same slots drop down over the board, each at least --tap (42 screen px) wide. */
-@media (orientation: landscape) and (max-height: 480px) {
+@media (orientation: landscape) and (max-height: 480px), (max-width: 640px) {
   html.racks-packed .topbar { cursor: pointer; }
   html.racks-packed .topbar .rack-count { padding: 4px 6px; background: #0c0920; color: var(--gold2); box-shadow: 0 0 0 2px var(--brass); }
   html.racks-packed .topbar .rack-count::after { content: ' ▾'; }
@@ -190,4 +190,24 @@ html.stage-small .market-right .fortune-tray:not(:has(.fortune:not(.empty))) .fo
   html.racks-open .topbar .rack-count::after { content: ' ▴'; }
   html.racks-open .tr-pop .tip-actions { flex-wrap: wrap; }
   html.racks-open :is(.tr-pop, .sp-pop) .tip-actions button { min-height: var(--tap); min-width: var(--tap); }
+}
+/* The same on an upright phone, where the racks stand under each other: closed, only the arrow fits beside the slots; open,
+   each rack's count stands under it, the slots are closer together, and the bar keeps the height it had (--bar). */
+@media (max-width: 640px) {
+  html.racks-packed:not(.racks-open) .topbar { gap: 4px 6px; }
+  html.racks-packed:not(.racks-open) .topbar .rack-count { display: block; padding: 2px 1px; font-size: 0; }
+  html.racks-packed:not(.racks-open) .topbar .rack-count::after { content: '▾'; font-size: var(--t13); }
+  html.racks-packed:not(.racks-open) .rack { flex: 1 1 0; max-width: none; gap: 6px; }
+  html.racks-packed:not(.racks-open) .rack:has(.rail > :nth-child(6)) { flex: 1 0 100%; }
+  html.racks-packed:not(.racks-open) .rail > .trinket + .trinket { margin-left: min(5px, (100cqw - var(--tk)) / (var(--n) - 1) - var(--tk)); }
+  html.racks-packed:not(.racks-open) .sp-rack { flex: 1 1 100%; min-width: 0; max-width: none; gap: 6px; }
+
+  html.racks-open .topbar { height: var(--bar); }
+  html.racks-open .topbar .settings { height: auto; margin-bottom: 8px; }
+  html.racks-open .topbar :is(.rack, .sp-rack) { flex-direction: column; justify-content: flex-start; align-items: stretch; gap: 8px; padding: 8px 10px; }
+  html.racks-open .topbar .rack { --row: calc(var(--tk) + var(--drop) + 20px); max-height: 54vh; }
+  html.racks-open .topbar .sp-rack { max-height: 34vh; }
+  html.racks-open .topbar .rail { flex: none; column-gap: 8px; padding-inline: 4px; }
+  html.racks-open .topbar .shelf { flex: none; gap: 16px 8px; padding-inline: 4px; }
+  html.racks-open .topbar .rack-count { display: block; align-self: flex-start; margin-top: 0; }
 }
