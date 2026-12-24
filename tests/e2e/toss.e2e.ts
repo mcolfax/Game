@@ -15,8 +15,8 @@ function seed(face: 'heads' | 'tails'): string {
 }
 
 /** A run in the market before Night 3's Collector, with Glim's Toss on offer. */
-async function tossMarket(face: 'heads' | 'tails', settings: Record<string, unknown> = {}): Promise<Page> {
-  const ctx = await s.browser.newContext({ viewport: { width: 1280, height: 800 }, deviceScaleFactor: 1 });
+async function tossMarket(face: 'heads' | 'tails', settings: Record<string, unknown> = {}, viewport = { width: 1280, height: 800 }): Promise<Page> {
+  const ctx = await s.browser.newContext({ viewport, deviceScaleFactor: 1 });
   const page = await ctx.newPage();
   await page.addInitScript(`localStorage.setItem('dttm.settings', ${JSON.stringify(JSON.stringify({ music: false, muted: true, ...settings }))});`);
   await page.goto(`${s.url}/?e2e`);
@@ -93,5 +93,22 @@ describe("Glim's Toss", () => {
     await page.click('[data-act="toss-flip"]');
     await page.waitForSelector('.toss.ts-flip:not(.ts-flying)', { timeout: 2_000 });
     expect(await page.locator('.ts-result h2').innerText()).toContain('doubled');
+  }, 120_000);
+
+  it.each([[390, 844], [360, 640], [320, 568]])('on an upright phone both buttons can be tapped, and the stamp stays on the screen, clear of the figures (%ix%i)', async (width, height) => {
+    for (const face of ['heads', 'tails'] as const) {
+      const page = await tossMarket(face, { fx: 'off' }, { width, height });
+      await page.click('[data-act="toss-pass"]', { trial: true, timeout: 5_000 }); // (scrolls to it if it must)
+      await page.click('[data-act="toss-flip"]', { timeout: 5_000 });
+      await page.waitForSelector('.toss.ts-flip:not(.ts-flying) .ts-stamp');
+      await page.waitForTimeout(300);
+      const box = (sel: string) => page.locator(sel).evaluate((e) => { const b = e.getBoundingClientRect(); return { left: b.left, right: b.right, top: b.top, bottom: b.bottom }; });
+      const stamp = await box('.toss .ts-stamp'), figure = await box('.toss .ts-val .v2');
+      expect(stamp.left, face).toBeGreaterThanOrEqual(0);
+      expect(stamp.right, face).toBeLessThanOrEqual(width);
+      expect(stamp.bottom, face).toBeLessThanOrEqual(figure.top);
+      expect((await box('.toss .ts-card')).right, face).toBeLessThanOrEqual(width);
+      await page.context().close();
+    }
   }, 120_000);
 });
