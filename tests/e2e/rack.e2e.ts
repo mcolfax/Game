@@ -109,18 +109,17 @@ describe('the Trinket rail and the Spirit shelf', () => {
     await page.context().close();
   });
 
-  it('empty Fortune slots in the left panel are pegs until one is held', async () => {
+  it('empty Fortune slots in the left panel are as big as filled ones, so holding one moves nothing', async () => {
     const page = await marketPage(s, { width: 1440, height: 900 });
     const widths = (held: number) => page.evaluate((held) => {
       const d = (window as any).__dttm;
       d.S.run.phase = 'play'; d.S.run.fortunes = d.FORTUNES.slice(0, held).map((f: any) => f.id); d.render();
       return [...document.querySelectorAll('.panel.left .fortune')].map((e) => Math.round((e as HTMLElement).offsetWidth));
     }, held);
-    expect(await widths(0)).toEqual([30, 30]);
-    const one = await widths(1);
-    expect(one[0]).toBeGreaterThan(100);
-    expect(one[1]).toBe(30);
-    expect(Math.min(...(await widths(2)))).toBeGreaterThan(100);
+    const none = await widths(0);
+    expect(Math.min(...none)).toBeGreaterThan(100);
+    expect(await widths(1)).toEqual(none);
+    expect(await widths(2)).toEqual(none);
     await page.context().close();
   });
 

@@ -55,12 +55,23 @@
   & .ware-slot.open .price-tag { outline: 3px solid #fff3cf; }
   & .ware-slot.sold .ware-art { opacity: .25; translate: none; }
 
+  /* The controller's or keyboard's place: no box, which would cut across Wilbur behind the goods. The good lifts, a line
+     hugs its own shape, and its price tag turns dark with a lit edge. (The see-through outline is what forced-colors modes draw.) */
+  & .ware:is(.pad-focus, :focus-visible) { --at: var(--gold2); outline: 3px solid #0000 !important; z-index: auto; }
+  & .ware:is(.pad-focus, :focus-visible) .ware-art { translate: 0 -8px; filter: drop-shadow(3px 0 0 var(--at)) drop-shadow(-3px 0 0 var(--at)) drop-shadow(0 3px 0 var(--at)) drop-shadow(0 -3px 0 var(--at)); }
+  /* (a tile is square and has a glow of its own, which those shadows would smear: a plain line fits it) */
+  & .ware:is(.pad-focus, :focus-visible) .ware-art:has(.tile) { filter: none; }
+  & .ware:is(.pad-focus, :focus-visible) .ware-art .tile { outline: 3px solid var(--at); outline-offset: 3px; }
+  & .ware:is(.pad-focus, :focus-visible) .price-tag { background: #1a1433; color: var(--at); outline: 3px solid var(--at); }
+
   /* ---- the counter front */
   & .stall-hint, & .stall-front .ware-pop { height: 100%; box-sizing: border-box; background: #1a1030; box-shadow: 0 0 0 3px #c98050; padding: 6px 12px; text-align: left; }
   & .stall-hint { display: grid; align-content: center; text-align: center; }
   & .stall-hint b { font-size: var(--t18); font-family: var(--display); color: var(--gold2); }
   & .stall-hint p { margin: 2px 0 0; line-height: 1.3; }
 }
+
+html[data-contrast] .screen.shop .mkt .stall .ware:is(.pad-focus, :focus-visible) { --at: #fff; }
 
 /* Wide layouts read the good on the counter front; narrower ones keep the bottom sheet (style.css). */
 @media (min-width: 861px) {

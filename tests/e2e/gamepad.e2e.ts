@@ -33,6 +33,18 @@ async function walkTo(page: Page, sel: string): Promise<boolean> {
 }
 
 describe('controller in the market', () => {
+  it('marks a good on the stall by its own shape and price tag, with no box across Wilbur', async () => {
+    const page = await marketPage(srv, { init: FAKE_PAD });
+    await tap(page, BTN.A);
+    expect(await walkTo(page, '.stall .ware')).toBe(true);
+    const look = await page.evaluate(() => {
+      const e = document.querySelector('.stall .ware.pad-focus')!, c = getComputedStyle(e);
+      return { box: c.outlineColor, glow: c.boxShadow, tag: getComputedStyle(e.querySelector('.price-tag')!).outlineColor };
+    });
+    expect(look).toEqual({ box: 'rgba(0, 0, 0, 0)', glow: 'none', tag: 'rgb(255, 217, 138)' });
+    await page.context().close();
+  });
+
   it('while a pack opens, the highlight is never on the skip layer (a thin gold bar), and A skips the show', async () => {
     const page = await marketPage(srv, { init: FAKE_PAD });
     await tap(page, BTN.A);
