@@ -18,10 +18,12 @@ import { gzipSync } from 'node:zlib';
  *  Raised to 330 KB for the Collectors' painted backgrounds: 31 shaders, 28 KB, which no picture or video could do for less.
  *  Styles raised from 45 KB to 52 KB for the polish pass, when they reached 48.2 KB (main was at 44.6 KB). The 3.6 KB is
  *  the stall, the Collector entrances, the count, the cloth, the title screen, New Run and the cabinet, all drawn in CSS;
- *  unused rules come to under 1 KB, so clearing them would not have made room. */
+ *  unused rules come to under 1 KB, so clearing them would not have made room.
+ *  Both raised at v0.25.1 (script to 340 KB at 331.9, styles to 56 KB at 52.8): v0.25.0 had left them almost full, and the
+ *  phone layouts, overlapping hands, opened racks and save window are plain code and CSS, with nothing inlined. */
 const BUDGET = {
-  script: 330 * 1024, // gzipped: the whole game is in here; inlined art or a heavy library shows up at once
-  styles: 52 * 1024,  // gzipped
+  script: 340 * 1024, // gzipped: the whole game is in here; inlined art or a heavy library shows up at once
+  styles: 56 * 1024,  // gzipped
   total: 6 * 1024 * 1024, // everything as stored (the web build; the desktop app bundles the same files)
 };
 
