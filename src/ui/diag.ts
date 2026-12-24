@@ -16,10 +16,11 @@
 //   flicker              the layout visibly jumped (layout-shift), or the screen was rebuilt in a storm
 //   unclean-exit         the previous session ended without saying goodbye (probable crash or kill). The desktop app
 //                        quits without the page hearing of it, so there the app itself notes a clean quit (lastCleanExit)
+//   update-failed        the desktop app could not check for, download or install an update (updater.ts)
 //
 // Docs for reading the records: docs/diagnostics.md.
 
-export type DiagKind = 'error' | 'rejection' | 'console' | 'resource' | 'stall' | 'slow-frames' | 'longtask' | 'flicker' | 'render-storm' | 'unclean-exit';
+export type DiagKind = 'error' | 'rejection' | 'console' | 'resource' | 'stall' | 'slow-frames' | 'longtask' | 'flicker' | 'render-storm' | 'unclean-exit' | 'update-failed';
 
 export interface DiagRecord {
   kind: DiagKind;

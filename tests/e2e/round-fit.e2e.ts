@@ -152,7 +152,7 @@ describe('a round fits', () => {
   }
 
   // Phones shorter than 844px (short-phone.css) hold everything a run can put over the Loom at once.
-  for (const [w, h, font] of [[360, 640, 'pixel'], [360, 640, 'plain'], [375, 667, 'pixel'], [390, 664, 'pixel'], [412, 732, 'pixel'], [412, 732, 'plain'], [412, 700, 'pixel'], [360, 740, 'pixel'], [412, 800, 'pixel'], [390, 843, 'pixel'], [320, 640, 'pixel'], [320, 568, 'pixel'], [320, 568, 'plain']] as const) {
+  for (const [w, h, font] of [[360, 640, 'pixel'], [360, 640, 'plain'], [375, 667, 'pixel'], [390, 664, 'pixel'], [412, 732, 'pixel'], [412, 732, 'plain'], [412, 700, 'pixel'], [360, 740, 'pixel'], [412, 800, 'pixel'], [390, 843, 'pixel'], [320, 640, 'pixel'], [320, 568, 'pixel'], [320, 568, 'plain'], [360, 568, 'pixel'], [375, 553, 'pixel'], [375, 553, 'plain']] as const) {
     it.concurrent(`a short phone shows the whole round, whatever is held (${w}x${h}, ${font})`, async () => {
       const page = await roundPage(w, h, true, font);
       await page.addStyleTag({ content: '*, *::before, *::after { animation: none !important; transition: none !important; }' });
@@ -165,8 +165,7 @@ describe('a round fits', () => {
           d.render();
           await new Promise((f) => requestAnimationFrame(() => requestAnimationFrame(f)));
           const over = box('.loom').bottom - box('.handbar').top;
-          // (320x568 has no height for a whole Loom of 56 x 60 tiles; what it covers may not grow.)
-          if (over > (innerHeight < 600 ? 76 : 0.5)) out.add(`${what}: ${Math.round(over)}px of the Loom covered`);
+          if (over > 0.5) out.add(`${what}: ${Math.round(over)}px of the Loom covered`);
           if (scrollY || document.documentElement.scrollWidth > w || innerWidth > w) out.add(`${what}: the page is wider than the phone, or scrolled`);
           // Nothing on the round card covers anything else, or leaves its own box.
           const parts = all('.panel.left > :not(.counters), .panel.left .counters > div:not(.money-row), .panel.left .money-row > div');
@@ -179,15 +178,17 @@ describe('a round fits', () => {
             if (!cut && (t.left < own.left - 1 || t.right > own.right + 1)) out.add(`${what}: "${e.textContent}" leaves its box`);
             if (parseFloat(getComputedStyle(e).fontSize) < 12.9) out.add(`${what}: "${e.textContent}" is under 13px`);
           }
-          for (const e of all('.panel.left .skip-btn, .wg-slip, .handbar .btn, .panel.left .fortune:not(.empty), .shelf > .sp-slot:not(.empty)')) if (e.getBoundingClientRect().height < 39.9) out.add(`${what}: ${e.className} is ${e.getBoundingClientRect().height}px high`);
+          // (under 640px of height the Spirits share the trinkets' row, packed like them: a tap anywhere there opens both)
+          const oneRow = innerHeight < 640 && document.documentElement.classList.contains('racks-packed');
+          for (const e of all(`.panel.left .skip-btn, .wg-slip, .handbar .btn, .panel.left .fortune:not(.empty)${oneRow ? '' : ', .shelf > .sp-slot:not(.empty)'}`)) if (e.getBoundingClientRect().height < 39.9) out.add(`${what}: ${e.className} is ${e.getBoundingClientRect().height}px high`);
           // Every held trinket and Spirit is on screen, and a trinket answers a finger over 40px of height.
           const trinkets = all('.rail > .trinket:not(.empty)');
           if (trinkets.length !== held || all('.shelf > .sp-slot:not(.empty)').length !== r.bag.length - bag.length) out.add(`${what}: a held piece is missing`);
           for (const e of [...trinkets, ...all('.shelf > .sp-slot:not(.empty)')]) {
             const b = e.getBoundingClientRect();
             // (a packed rack's trinkets overlap: the left edge of each shows, and any tap opens the racks: rack.e2e.ts)
-            const packed = e.matches('.trinket') && document.documentElement.classList.contains('racks-packed');
-            if (b.left < 0 || b.right > w || b.top < 0 || !e.contains(document.elementFromPoint(b.left + (packed ? 6 : b.width / 2), b.top + b.height / 2))) out.add(`${what}: ${e.className} cannot be tapped`);
+            const packed = oneRow || (e.matches('.trinket') && document.documentElement.classList.contains('racks-packed'));
+            if (b.left < 0 || b.right > w || b.top < 0 || !e.contains(document.elementFromPoint(b.left + (oneRow ? 2 : packed ? 6 : b.width / 2), b.top + b.height / 2))) out.add(`${what}: ${e.className} cannot be tapped`);
           }
           for (const e of trinkets) {
             const b = e.getBoundingClientRect();
@@ -271,9 +272,25 @@ describe('a round fits', () => {
     await page.context().close();
   });
 
+  it.concurrent.each([[320, 568], [375, 553], [360, 640]] as const)('once a Tally has its total, nothing is left over the round card (%ix%i)', async (w, h) => {
+    const page = await roundPage(w, h, true);
+    await page.evaluate(() => {
+      const d = (window as any).__dttm, r = d.S.run, plain = r.bag.filter((t: any) => !t.spirit);
+      r.target = 37800; r.grid = r.grid.map((_: unknown, i: number) => (i % 2 ? null : { ...plain[i] })); d.render();
+    });
+    await page.click('[data-act="tally"]');
+    await page.waitForSelector('.count .ct-total:not([hidden])', { timeout: 20_000 });
+    expect(await page.evaluate(() => {
+      const card = document.querySelector('.panel.left')!.getBoundingClientRect();
+      return [...document.querySelectorAll<HTMLElement>('.count > :not(.ct-total)')].filter((e) => { const b = e.getBoundingClientRect(); return b.height && b.top < card.bottom - 1 && getComputedStyle(e).opacity !== '0'; }).map((e) => e.className);
+    })).toEqual([]);
+    await page.context().close();
+  });
+
   for (const [w, h] of [[320, 568], [320, 640], [360, 640], [390, 844], [412, 732], [412, 915], [430, 932]] as const) {
     it.concurrent(`every tile of any hand shows, reads and answers its own tap (${w}x${h})`, async () => {
       const page = await roundPage(w, h, true);
+      await page.mouse.move(1, 1); // (off the hand: a phone has no pointer to leave a tile raised)
       await page.addStyleTag({ content: '*, *::before, *::after { animation: none !important; transition: none !important; }' });
       const deal = (n: number) => page.evaluate(async (n) => {
         const d = (window as any).__dttm, r = d.S.run, plain = r.bag.filter((t: any) => !t.spirit);
