@@ -63,7 +63,7 @@
   .panel.left .ledger-line { display: flex; flex-flow: column nowrap; align-items: stretch; gap: 0; }
   .panel.left .ledger-line > :not(.ledger-gain) { display: block; }
   .panel.left .ledger-line > * { font-family: var(--mono); line-height: 1.12; white-space: nowrap; }
-  .panel.left .ledger .score { font-size: var(--t36); font-weight: 700; }
+  .panel.left .ledger .score { font-size: var(--t36); font-weight: 700; transform-origin: 100% 50%; }
   .panel.left .ledger .owed { font-size: var(--t18); color: #ff8a70; }
   .panel.left .ledger .owed :is(.of, .target) { font-size: inherit; color: inherit; }
   .panel.left .ledger .target.wg-line { color: #f0c24a; }
@@ -136,10 +136,12 @@ html.stage-small .panel.left .ledger .ledger-gain.show { animation: gain-in 0.35
 @keyframes stamp-c { from { transform: rotate(-8deg) scale(2.2); opacity: 0; } to { transform: rotate(-8deg) scale(1); opacity: 1; } }
 
 /* ---------- the count at the Loom (count-fx.ts) ----------
-   Everything the Tally is not using dims; the left panel, the Loom and the top bar's buttons stay lit. A tile in the hand
+   Everything the Tally is not using dims, the backdrop with it (or its lanterns would shine through the dimmed panels as
+   if they hung in front of them); the left panel, the Loom and the top bar's buttons stay lit. A tile in the hand
    lights up again when it scores from there, and so does a trinket that fires (the rail dims in rack.css). */
 .screen.play :is(.sp-rack, .panel.right, .handbar > .btn, .hand-hint, .tile.in-hand) { transition: opacity 0.2s steps(4); }
 html.tallying .screen.play :is(.sp-rack, .panel.right, .handbar > .btn, .hand-hint, .tile.in-hand:not(.ping)) { opacity: 0.25 !important; }
+html.tallying :is(.street, .loom-bg) { opacity: 0.25; transition: opacity 0.2s steps(4); }
 html.tallying .screen.play .handbar {
   background: #1f1a3940 !important;
   box-shadow: 0 -2px 0 #5a50a040, 0 2px 0 #5a50a040, -2px 0 0 #5a50a040, 2px 0 0 #5a50a040 !important;
@@ -172,6 +174,8 @@ html.tallying .screen.play .handbar {
   font-family: var(--mono); font-weight: 700; font-size: min(calc(var(--h) * 0.24), calc((var(--w) - 24px) / (var(--len, 1) * 0.61)));
   color: var(--gold2); background: #06040e; box-shadow: 0 0 0 5px var(--gold);
 }
+/* On its way to the score: the plate hugs the number, still centred on the Loom. */
+.ct-total.fly { left: calc(var(--x) + var(--w) / 2); width: max-content; padding: 0 0.3em; translate: -50% -50%; }
 html.stage-small .ct-name { font-size: var(--t24); bottom: calc(100% - var(--y) + 6px); }
 @media (max-width: 640px) {
   .ct-name { font-size: var(--t24); bottom: calc(100% - var(--y) + 4px); background: #120f24ee; box-shadow: 0 0 0 2px var(--line); padding: 4px 0; }

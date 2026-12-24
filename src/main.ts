@@ -1480,15 +1480,13 @@ async function doTally() {
   }
   document.querySelectorAll('.lit').forEach((e) => e.classList.remove('lit'));
   const ratio = res.total / ref;
-  // Chips and Mult collide, the total stands large over the Loom, then lands on the scale.
+  // Chips and Mult collide, the total stands large over the Loom, then lands in the debt box as the new score.
   if (res.events.length) { await countTotal(res.total, 450 / speed()); }
   const landed = performance.now() + 450 / speed(); // when the reels have settled on the total
   sfx.total();
   await beatSleep(res.events.length ? READ.total : 350);
   const scoreEl = $<HTMLElement>('#score');
-  await landTotal($('.panel.left .pscale') ?? scoreEl);
-  if (scoreEl) scoreEl.textContent = fmt(r.score + res.total);
-  hop(scoreEl, 1.25);
+  await landTotal(scoreEl, () => { if (scoreEl) scoreEl.textContent = fmt(r.score + res.total); });
   if (S.ui.preview) {
     // With previews on, the panel's own readout of this Loom keeps the total: under the plates, or on the compact stage's scale.
     const gain = $('#ledgerGain'), under = $('#cmTotal');
