@@ -114,6 +114,9 @@
   }
   @media (orientation: portrait) and (min-width: 407px) and (max-width: 640px) and (max-height: 719px) { .screen.play .loom { --cs: 80px; --ch: 64px; } }
 }
+/* During a Tally the plate that names a pattern sits over the foot of the round card: gone when it names none. */
+.ct-name:empty { display: none; }
+
 /* Shorter than 640px (320x568, or an iPhone SE's 375x553 under Safari's bars). Nothing here shrinks a tile or a button:
    - the trinkets and the Spirits share one row of the bar. With a Spirit held the racks are always packed (ui/rack-view.ts):
      both overlap, and a tap opens them at finger size;
