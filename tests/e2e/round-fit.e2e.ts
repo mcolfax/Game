@@ -343,7 +343,9 @@ describe('a round fits', () => {
       const [from, to] = await page.evaluate((id) => [`[data-hand-tile="${id}"]`, '.cell[data-i="4"]'].map((q) => { const b = document.querySelector(q)!.getBoundingClientRect(); return { x: b.left + 9, y: b.top + 15, h: b.height }; }), id);
       const touch = (type: string, x?: number, y?: number) => cdp.send('Input.dispatchTouchEvent', { type: type as 'touchStart', touchPoints: x === undefined ? [] : [{ x, y: y! }] });
       await touch('touchStart', from.x, from.y);
-      for (let i = 1; i <= 8; i++) await touch('touchMove', from.x + ((to.x + 15 - from.x) * i) / 8, from.y + ((to.y + 35 - from.y) * i) / 8);
+      // At a finger's pace: after a drag that takes no time at all Chromium sees a flick, and gives the next tap no click.
+      for (let i = 1; i <= 8; i++) { await page.waitForTimeout(25); await touch('touchMove', from.x + ((to.x + 15 - from.x) * i) / 8, from.y + ((to.y + 35 - from.y) * i) / 8); }
+      await page.waitForTimeout(80);
       const ghost = await page.evaluate(() => { const g = document.querySelector<HTMLElement>('body > .drag-ghost')!, c = g.querySelector('.corner'); return { h: g.offsetHeight, w: g.offsetWidth, clip: getComputedStyle(g).clipPath, corner: !!c && getComputedStyle(c).position === 'absolute' }; });
       expect(ghost, 'the tile in the air is a whole, plain one').toEqual({ h: 60, w: 56, clip: 'none', corner: false });
       await touch('touchEnd');
