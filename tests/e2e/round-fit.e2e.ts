@@ -351,6 +351,7 @@ describe('a round fits', () => {
       expect(ghost, 'the tile in the air is a whole, plain one').toEqual({ h: 60, w: 56, clip: 'none', corner: false });
       await touch('touchEnd');
       expect(await page.evaluate(() => (window as any).__dttm.S.run.grid[4]?.id), `${n} tiles`).toBe(id);
+      await page.waitForTimeout(300); // (for 50 ms after a drop the game drops clicks, so letting go presses nothing; a finger takes longer)
       // Burn two: they go, and the hand is drawn up again.
       await page.evaluate(() => { const d = (window as any).__dttm; d.S.ui.selected = [5000, 5001]; d.render(); });
       await page.tap('[data-act="burn"]');
