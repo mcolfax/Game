@@ -269,7 +269,7 @@ describe('packed racks on a phone', () => {
     full.each.forEach((b, i) => {
       expect(b.w, `trinket ${i}`).toBeGreaterThanOrEqual(30);
       expect(b.l >= 0 && b.r <= w, `trinket ${i} is on screen`).toBe(true);
-      if (i) expect(b.l - full.each[i - 1].l, `trinket ${i - 1} shows`).toBeGreaterThan(12);
+      if (i) expect(b.l - full.each[i - 1].l, `trinket ${i - 1} shows`).toBeGreaterThan(h < 640 ? 5 : 12); // (one row for both racks there)
     });
     const at = (await held(page))[2];
     await page.mouse.click(at.x, at.y);

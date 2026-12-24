@@ -11,6 +11,9 @@ const root = document.documentElement;
 const sideways = matchMedia('(orientation: landscape) and (max-height: 480px)');
 const narrow = matchMedia('(max-width: 640px)');
 const upright = (): boolean => narrow.matches && !root.classList.contains('staged');
+/** The shortest upright phones, in a round: both racks share one row of the bar there (short-phone.css). */
+const short = matchMedia('(orientation: portrait) and (max-width: 640px) and (max-height: 639px)');
+const oneRow = (): boolean => short.matches && upright() && !!document.querySelector('.screen.play');
 const packs = (): boolean => upright() || (sideways.matches && root.classList.contains('stage-small'));
 /** The slots every run starts with, on each rack. Upright phones have always drawn those a little smaller, still told apart. */
 const USUAL = 5;
@@ -29,12 +32,13 @@ function measure(): void {
   const slots = packs() ? [...document.querySelectorAll<HTMLElement>('.rail > .trinket, .shelf > .sp-slot')].filter((s) => s.getClientRects().length) : [];
   if (!slots.length) { measured = ''; root.classList.remove('racks-packed'); return; }
   const counts = [...document.querySelectorAll('.topbar .rack-count')].map((e) => e.textContent).join();
-  const key = [innerWidth, innerHeight, root.style.fontSize, slots.map((s) => (s.matches('.trinket') ? 't' : 's')).join(''), counts, document.querySelectorAll('.topbar .icon-btn').length].join('|');
+  const shared = oneRow() && slots.some((s) => s.matches('.sp-slot'));
+  const key = [shared, innerWidth, innerHeight, root.style.fontSize, slots.map((s) => (s.matches('.trinket') ? 't' : 's')).join(''), counts, document.querySelectorAll('.topbar .icon-btn').length].join('|');
   if (key === measured) return;
   measured = key;
   root.classList.remove('racks-packed');
   const usual = (s: HTMLElement) => upright() && s.parentElement!.children.length <= USUAL;
-  const squeezed = slots.some((s) => !usual(s) && s.offsetWidth < parseFloat(getComputedStyle(s).getPropertyValue(s.matches('.trinket') ? '--tk' : '--sw')) - 1);
+  const squeezed = shared || slots.some((s) => !usual(s) && s.offsetWidth < parseFloat(getComputedStyle(s).getPropertyValue(s.matches('.trinket') ? '--tk' : '--sw')) - 1);
   root.classList.toggle('racks-packed', squeezed);
 }
 
