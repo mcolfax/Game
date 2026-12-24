@@ -6,7 +6,7 @@
      the counters | the Fortunes. The Collector's round has no Skip, so there the rule runs down the left of the first two
      rows instead;
    - with score previews on, what the Loom would score is written on the scale, as on the compact stage (round.css). */
-@media (max-width: 640px) and (max-height: 843px) {
+@media (orientation: portrait) and (max-width: 640px) and (max-height: 843px) {
   .screen.play { gap: 5px; grid-template-columns: minmax(0, 1fr); }
 
   /* ---------- the top bar ---------- */
@@ -92,7 +92,7 @@
 }
 /* 320px wide: a counter is one mark and its number, so the counters stay clear of the Fortunes; five hand tiles close up,
    or the whole page is wider than the phone; and the bar keeps two buttons, so the trinkets keep their size. */
-@media (max-width: 359px) and (max-height: 843px) {
+@media (orientation: portrait) and (max-width: 359px) and (max-height: 843px) {
   .screen.play .panel.left { --tray: clamp(100px, 100vw - 218px, 140px); }
   .screen.play .panel.left:has(> .is-boss):not(:has(> .wg-slip)) { --right: 45vw; } /* (room for the longest rule) */
   .screen.play .panel.left .pip-row .pip:not(:first-child) { display: none; }
@@ -105,12 +105,12 @@
 @supports (width: round(nearest, 10px, 1px)) {
   /* Where its tiles are 56 x 60, a short phone's Loom gives up the height round them; its columns keep the width the line
      names need. From 407px wide the tiles are 84px, and stay so while there is height for them. */
-  @media (max-width: 406px) and (max-height: 799px) { .screen.play .loom { --ch: 64px; } }
-  @media (max-width: 640px) and (max-height: 659px) { .screen.play .loom.loom { --ch: 62px; } }
-  @media (max-width: 359px) and (max-height: 843px) {
+  @media (orientation: portrait) and (max-width: 406px) and (max-height: 799px) { .screen.play .loom { --ch: 64px; } }
+  @media (orientation: portrait) and (max-width: 640px) and (max-height: 659px) { .screen.play .loom.loom { --ch: 62px; } }
+  @media (orientation: portrait) and (max-width: 359px) and (max-height: 843px) {
     /* 296px in all: the first column is widened so the corner's line name ends before the next one starts. */
     .screen.play .loom.loom { --cs: 58px; column-gap: 3px; grid-template-columns: 36px repeat(3, var(--cw)) 54px; }
     .screen.play .loom .mt { letter-spacing: -0.4px; }
   }
-  @media (min-width: 407px) and (max-width: 640px) and (max-height: 719px) { .screen.play .loom { --cs: 80px; --ch: 64px; } }
+  @media (orientation: portrait) and (min-width: 407px) and (max-width: 640px) and (max-height: 719px) { .screen.play .loom { --cs: 80px; --ch: 64px; } }
 }
