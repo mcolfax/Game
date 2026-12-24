@@ -506,11 +506,12 @@ function handBar(r: RunState): string {
   const faceDown = handHeld(r);
   const tiles = faceDown ? r.hand.map((t, i) => { const fresh = !dealt.has(t.id); dealt.add(t.id); return tileBackHtml(i, fresh); }).join('') + heldCaption() : r.hand.map((t, i) => {
     const sel = S.ui.selected.includes(t.id) ? 'sel' : '';
-    const held = t.spirit && SPIRIT_BY_ID[t.spirit.id].onHeld ? 'held-power' : '';
+    const face = handFace(r, t); // a Spirit the Masked Guest disguises gets no HELD badge
+    const held = face.spirit && SPIRIT_BY_ID[face.spirit.id].onHeld ? 'held-power' : '';
     const fresh = dealt.has(t.id) ? '' : 'fresh';
     dealt.add(t.id);
     const turn = handTurn(r, i);
-    const html = tileHtml(handFace(r, t), { hidden: boss?.hideSuits, cls: `in-hand ${sel} ${held} ${fresh} ${turn.cls}`, attrs: `data-act="hand" data-id="${t.id}" data-hand-tile="${t.id}" draggable="false" data-i="${i}" style="--i:${i};${turn.style}"` });
+    const html = tileHtml(face, { hidden: boss?.hideSuits, cls: `in-hand ${sel} ${held} ${fresh} ${turn.cls}`, attrs: `data-act="hand" data-id="${t.id}" data-hand-tile="${t.id}" draggable="false" data-i="${i}" style="--i:${i};${turn.style}"` });
     return turn.lid ? html.replace(/<\/div>\s*$/, `${turn.lid}</div>`) : html;
   }).join('') + (handPeeked(r) ? heldCaption(true) : '');
   const placed = canTally(r);

@@ -242,4 +242,20 @@ describe('what else could tell a hidden tile apart', () => {
     expect(said[0]).toContain('Use unseen');
     await page.context().close();
   });
+
+  it('the Masked Guest\'s disguised Spirit wears no HELD badge', async () => {
+    const badges = async (boss: string | null) => {
+      const page = await hand(boss);
+      const n = await page.evaluate(() => {
+        const d = (window as unknown as { __dttm: Dttm }).__dttm, r = d.S.run;
+        r.hand = ['paper_crane', 'pickpocket'].map((id) => d.makeSpiritTile(r, id)); // Spirits that work from the hand
+        d.render();
+        return document.querySelectorAll('.hand .tile.held-power').length;
+      });
+      await page.context().close();
+      return n;
+    };
+    expect(await badges(null)).toBeGreaterThan(0);
+    expect(await badges('masked_guest')).toBe(0);
+  });
 });

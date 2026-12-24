@@ -1,5 +1,6 @@
-// What text and held things once pushed out of a round: the line names over the Loom on an upright phone, the run's cloth
-// under a Collector's long rule on small landscape screens, and the Loom's bottom rows under the hand on short phones.
+// What text and held things once pushed out or covered: the line names over the Loom on an upright phone, the run's cloth
+// under a Collector's long rule on small landscape screens, the Loom's bottom rows under the hand on short phones, and
+// the names of packs beside their prices in the market.
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import type { Page } from 'playwright';
 import { serve, type Served } from './helpers';
@@ -230,6 +231,40 @@ describe('a round fits', () => {
         }
         return [...out].slice(0, 25);
       }, w);
+      expect(bad).toEqual([]);
+      await page.context().close();
+    });
+  }
+});
+
+describe('the market fits', () => {
+  for (const [w, h] of [[1024, 768], [1280, 720], [1280, 800], [1366, 768], [1440, 900], [1920, 1080]]) {
+    it(`no pack's price covers its name or its picks (${w}x${h})`, async () => {
+      const page = await roundPage(w, h, false);
+      const bad = await page.evaluate(async () => {
+        const d = (window as unknown as { __dttm: { S: { run: Record<string, unknown> }; render: () => void } }).__dttm;
+        const r = d.S.run;
+        const out: string[] = [];
+        r.phase = 'shop';
+        for (const n of [3, 4, 5]) for (const big of [false, true]) for (const cost of [6, 12]) {
+          r.shop = ['fortune', 'star', 'tile', 'spirit', 'fortune'].slice(5 - n).map((packKind) => ({ kind: 'pack', packKind, big, cost, sold: false }));
+          d.render();
+          await new Promise((f) => requestAnimationFrame(() => requestAnimationFrame(f)));
+          const slots = [...document.querySelectorAll('.mkt-packs.rows .ware-slot')];
+          if (slots.length !== n) out.push(`${slots.length} rows for ${n} packs`);
+          for (const s of slots) {
+            const p = s.querySelector('.price-tag')!.getBoundingClientRect();
+            for (const line of ['.ware-name', '.ware-kind']) {
+              const range = document.createRange();
+              range.selectNodeContents(s.querySelector(line)!);
+              const t = range.getBoundingClientRect();
+              // The box of a line is taller than its letters: three pixels of it may pass under the price's edge.
+              if (p.left < t.right + 3 && p.right > t.left && p.top < t.bottom - 3 && p.bottom > t.top + 3) out.push(`${n} packs, $${cost}: price on "${range.toString()}"`);
+            }
+          }
+        }
+        return out;
+      });
       expect(bad).toEqual([]);
       await page.context().close();
     });
