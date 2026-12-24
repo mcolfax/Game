@@ -172,6 +172,7 @@ html.tallying .screen.play .handbar {
   font-family: var(--mono); font-weight: 700; font-size: min(calc(var(--h) * 0.24), calc((var(--w) - 24px) / (var(--len, 1) * 0.61)));
   color: var(--gold2); background: #06040e; box-shadow: 0 0 0 5px var(--gold);
 }
+.ct-name:empty { display: none; } /* (its frame alone would cover the foot of a small phone's round card) */
 html.stage-small .ct-name { font-size: var(--t24); bottom: calc(100% - var(--y) + 6px); }
 @media (max-width: 640px) {
   .ct-name { font-size: var(--t24); bottom: calc(100% - var(--y) + 4px); background: #120f24ee; box-shadow: 0 0 0 2px var(--line); padding: 4px 0; }

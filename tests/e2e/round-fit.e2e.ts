@@ -272,6 +272,21 @@ describe('a round fits', () => {
     await page.context().close();
   });
 
+  it.concurrent.each([[320, 568], [375, 553], [360, 640]] as const)('once a Tally has its total, nothing is left over the round card (%ix%i)', async (w, h) => {
+    const page = await roundPage(w, h, true);
+    await page.evaluate(() => {
+      const d = (window as any).__dttm, r = d.S.run, plain = r.bag.filter((t: any) => !t.spirit);
+      r.target = 37800; r.grid = r.grid.map((_: unknown, i: number) => (i % 2 ? null : { ...plain[i] })); d.render();
+    });
+    await page.click('[data-act="tally"]');
+    await page.waitForSelector('.count .ct-total:not([hidden])', { timeout: 20_000 });
+    expect(await page.evaluate(() => {
+      const card = document.querySelector('.panel.left')!.getBoundingClientRect();
+      return [...document.querySelectorAll<HTMLElement>('.count > :not(.ct-total)')].filter((e) => { const b = e.getBoundingClientRect(); return b.height && b.top < card.bottom - 1 && getComputedStyle(e).opacity !== '0'; }).map((e) => e.className);
+    })).toEqual([]);
+    await page.context().close();
+  });
+
   for (const [w, h] of [[320, 568], [320, 640], [360, 640], [390, 844], [412, 732], [412, 915], [430, 932]] as const) {
     it.concurrent(`every tile of any hand shows, reads and answers its own tap (${w}x${h})`, async () => {
       const page = await roundPage(w, h, true);
