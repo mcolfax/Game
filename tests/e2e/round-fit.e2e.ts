@@ -183,13 +183,15 @@ describe('a round fits', () => {
           if (trinkets.length !== held || all('.shelf > .sp-slot:not(.empty)').length !== r.bag.length - bag.length) out.add(`${what}: a held piece is missing`);
           for (const e of [...trinkets, ...all('.shelf > .sp-slot:not(.empty)')]) {
             const b = e.getBoundingClientRect();
-            if (b.left < 0 || b.right > w || b.top < 0 || !e.contains(document.elementFromPoint(b.left + b.width / 2, b.top + b.height / 2))) out.add(`${what}: ${e.className} cannot be tapped`);
+            // (a packed rack's trinkets overlap: the left edge of each shows, and any tap opens the racks: rack.e2e.ts)
+            const packed = e.matches('.trinket') && document.documentElement.classList.contains('racks-packed');
+            if (b.left < 0 || b.right > w || b.top < 0 || !e.contains(document.elementFromPoint(b.left + (packed ? 6 : b.width / 2), b.top + b.height / 2))) out.add(`${what}: ${e.className} cannot be tapped`);
           }
           for (const e of trinkets) {
             const b = e.getBoundingClientRect();
             let n = 0;
             for (let y = Math.ceil(b.top) - 12; y < b.bottom + 12; y++) if (e.contains(document.elementFromPoint(b.left + b.width / 2, y))) n++;
-            if (b.width > 25 && n < 39) out.add(`${what}: a trinket answers over ${n}px`);
+            if (!document.documentElement.classList.contains('racks-packed') && n < 39) out.add(`${what}: a trinket answers over ${n}px`);
           }
         };
         const wager = (id: string) => ({ id, night: 2, hour: 0, state: 'taken', need: 37800, base: 37800, pay: 6, lv: 1,
@@ -234,4 +236,140 @@ describe('a round fits', () => {
       await page.context().close();
     });
   }
+
+  // Hands wider than an upright phone (ui/hand-fan.ts), up to the most the rules allow.
+  it('the largest hand is 26 tiles, 13 before anything is placed', async () => {
+    const page = await roundPage(412, 732, true);
+    const got = await page.evaluate(() => {
+      const d = (window as any).__dttm, r = d.S.run;
+      // The Ashless challenge and both Pocket charters (+3), the Blank Domino, a level 3 Street Juggler, the Juggler's round.
+      r.mods.handSize = 3; r.trinkets = [{ uid: 900, id: 'blank_domino', n: 0, edition: 'base' }];
+      Object.assign(r, { hour: 2, bossId: 'juggler', target: 1e9 });
+      const plain = r.bag.filter((t: any) => !t.spirit), spare = (i: number) => ({ ...plain[i % plain.length], id: 7000 + i, seal: 'indigo' });
+      const [juggler, porter, runner] = ['juggler', 'night_porter', 'rickshaw_runner'].map((id) => ({ ...d.makeSpiritTile(r, id, 'base', 3), seal: 'indigo' }));
+      const first = [porter, runner, ...Array.from({ length: 11 }, (_, i) => spare(i))];
+      r.drawPile = Array.from({ length: 40 }, (_, i) => spare(20 + i));
+      r.bag = [juggler, ...first, ...r.drawPile]; r.hand = first; r.grid.fill(null); r.bonusHand = 0;
+      d.S.ui.preview = true; // (so the full Loom waits for the Tally button)
+      d.render();
+      const hint = () => Number(/Hand \d+\/(\d+)/.exec(document.querySelector('.hand-hint')!.textContent!)![1]);
+      const sizes = [hint()];
+      for (let tries = 0; r.grid.includes(null) && tries < 20; tries++) {
+        const n = r.grid.indexOf(null);
+        document.querySelector<HTMLElement>('.hand .tile')!.click();
+        document.querySelector<HTMLElement>(`.cell[data-i="${n}"]`)!.click();
+        d.S.ui.selected = []; d.render();
+        if (r.grid[n]) sizes.push(hint());
+      }
+      return { sizes, held: r.hand.length, shown: document.querySelectorAll('.hand > .tile').length };
+    });
+    expect(got.sizes[0]).toBe(13);
+    expect(got.sizes[9]).toBe(26);
+    expect(got.shown).toBe(got.held);
+    await page.context().close();
+  });
+
+  for (const [w, h] of [[320, 568], [320, 640], [360, 640], [390, 844], [412, 732], [412, 915], [430, 932]] as const) {
+    it.concurrent(`every tile of any hand shows, reads and answers its own tap (${w}x${h})`, async () => {
+      const page = await roundPage(w, h, true);
+      await page.addStyleTag({ content: '*, *::before, *::after { animation: none !important; transition: none !important; }' });
+      const deal = (n: number) => page.evaluate(async (n) => {
+        const d = (window as any).__dttm, r = d.S.run, plain = r.bag.filter((t: any) => !t.spirit);
+        r.hand = Array.from({ length: n }, (_, i) => ({ ...plain[(i * 5) % 27], id: 5000 + i, enh: ['none', 'gilded', 'glass', 'ember', 'iron'][i % 5] }));
+        d.S.ui.selected = []; d.render();
+        await new Promise((f) => requestAnimationFrame(() => requestAnimationFrame(f)));
+        const hand = document.querySelector('.hand')!, box = (q: string) => document.querySelector(q)!.getBoundingClientRect();
+        const top = hand.getBoundingClientRect().top;
+        return {
+          cls: hand.className, bar: box('.handbar').height, over: box('.loom').bottom - box('.handbar').top, page: document.documentElement.scrollWidth,
+          tiles: [...hand.querySelectorAll<HTMLElement>('.tile')].map((e) => {
+            const b = e.getBoundingClientRect();
+            const mine = (x: number, y: number) => e.contains(document.elementFromPoint(x, y));
+            // The part of it a finger can hit.
+            let cols = 0, rows = 0;
+            for (let x = Math.ceil(b.left); x < b.right; x++) if (mine(x, b.top + 15)) cols++;
+            for (let y = Math.ceil(b.top); y < b.bottom; y++) if (mine(b.left + 9, y)) rows++;
+            const u = b.width / 28, corner = e.querySelector('.corner');
+            // Its number (x 3-7, y 3-9), and its suit: the corner's mark, or enough of the big one (past the coin's square hole).
+            const number = mine(b.left + 3 * u, b.top + 3 * u) && mine(b.left + 8 * u - 1, b.top + 10 * u - 1);
+            const suit = corner ? mine(b.left + 7 * u - 1, b.top + 15 * u - 1) : mine(b.left + 17 * u - 1, b.top + 15 * u);
+            return { id: Number(e.dataset.id), l: b.left, r: b.right, t: b.top - top, cols, rows, number, suit, u };
+          }),
+        };
+      }, n);
+      const five = await deal(5);
+      expect(five.cls).toBe('hand');
+      for (let n = 1; n <= 26; n++) {
+        const m = await deal(n), what = `${n} tiles`;
+        expect(m.tiles, what).toHaveLength(n);
+        expect(m.page, `${what}: the page's width`).toBe(w);
+        expect(m.bar, `${what}: the hand's height`).toBeCloseTo(five.bar, 0);
+        expect(m.over, `${what}: over the Loom`).toBeLessThanOrEqual(five.over + 0.5);
+        // Side by side, exactly as before, for as long as they fit.
+        const gap = w < 360 && h < 844 ? 2 : 5, fits = n * 56 + (n - 1) * gap <= w - 8;
+        expect(m.cls === 'hand', `${what}: ${m.cls}`).toBe(fits);
+        if (fits) m.tiles.slice(1).forEach((t, i) => expect(t.l - m.tiles[i].r, what).toBeCloseTo(gap, 1));
+        const bad = m.tiles.filter((t) => t.l < 0 || t.r > w || t.u !== 2 || !t.number || !t.suit || t.cols < 20 || t.rows < 29);
+        expect(bad, what).toEqual([]);
+      }
+      // A finger on each tile picks that tile, whichever others are up.
+      for (const n of [w < 360 ? 6 : 8, 13, 26]) {
+        const { tiles } = await deal(n);
+        for (const t of tiles) {
+          const at = await page.evaluate((id) => { const b = document.querySelector(`[data-hand-tile="${id}"]`)!.getBoundingClientRect(); return { x: b.left + 10, y: b.top + 15 }; }, t.id);
+          await page.touchscreen.tap(at.x, at.y);
+          expect(await page.evaluate(() => (window as any).__dttm.S.ui.selected.at(-1)), `${n} tiles`).toBe(t.id);
+        }
+        expect(await page.evaluate(() => document.querySelectorAll('.hand .tile.sel').length)).toBe(n);
+      }
+      await page.context().close();
+    });
+  }
+
+  it('a crowded hand still drags to the Loom, burns, hides its suits and lights up in a Tally', async () => {
+    const page = await roundPage(360, 640, true);
+    const deal = (n: number, boss = '') => page.evaluate(([n, boss]) => {
+      const d = (window as any).__dttm, r = d.S.run, plain = r.bag.filter((t: any) => !t.spirit);
+      Object.assign(r, { hour: boss ? 2 : 0, bossId: boss || r.bossId, target: 1e9, burnsLeft: 3 }); r.mods.handSize = (n as number) - 5; r.grid.fill(null);
+      r.hand = Array.from({ length: n as number }, (_, i) => ({ ...plain[i], id: 5000 + i, enh: i === 2 ? 'iron' : 'none' }));
+      d.S.ui.selected = []; d.render();
+    }, [n, boss] as const);
+    const cdp = await page.context().newCDPSession(page);
+    for (const n of [9, 18]) {
+      await deal(n);
+      await page.waitForTimeout(1400);
+      const id = 5000 + n - 3;
+      const [from, to] = await page.evaluate((id) => [`[data-hand-tile="${id}"]`, '.cell[data-i="4"]'].map((q) => { const b = document.querySelector(q)!.getBoundingClientRect(); return { x: b.left + 9, y: b.top + 15, h: b.height }; }), id);
+      const touch = (type: string, x?: number, y?: number) => cdp.send('Input.dispatchTouchEvent', { type: type as 'touchStart', touchPoints: x === undefined ? [] : [{ x, y: y! }] });
+      await touch('touchStart', from.x, from.y);
+      for (let i = 1; i <= 8; i++) await touch('touchMove', from.x + ((to.x + 15 - from.x) * i) / 8, from.y + ((to.y + 35 - from.y) * i) / 8);
+      const ghost = await page.evaluate(() => { const g = document.querySelector<HTMLElement>('body > .drag-ghost')!, c = g.querySelector('.corner'); return { h: g.offsetHeight, w: g.offsetWidth, clip: getComputedStyle(g).clipPath, corner: !!c && getComputedStyle(c).position === 'absolute' }; });
+      expect(ghost, 'the tile in the air is a whole, plain one').toEqual({ h: 60, w: 56, clip: 'none', corner: false });
+      await touch('touchEnd');
+      expect(await page.evaluate(() => (window as any).__dttm.S.run.grid[4]?.id), `${n} tiles`).toBe(id);
+      // Burn two: they go, and the hand is drawn up again.
+      await page.evaluate(() => { const d = (window as any).__dttm; d.S.ui.selected = [5000, 5001]; d.render(); });
+      await page.tap('[data-act="burn"]');
+      expect(await page.evaluate(() => [5000, 5001].some((id) => (window as any).__dttm.S.run.hand.some((t: any) => t.id === id)))).toBe(false);
+      await page.waitForTimeout(2500);
+      expect(await page.evaluate(() => [...document.querySelectorAll('.hand > .tile')].filter((e) => { const b = e.getBoundingClientRect(); return b.left < 0 || b.right > innerWidth; }).length)).toBe(0);
+    }
+    // The Eclipse hides the suits: the corners give the numbers only.
+    await deal(13, 'eclipse');
+    const veiled = await page.evaluate(() => [...document.querySelectorAll('.hand .corner')].map((c) => c.className));
+    expect(veiled).toHaveLength(13);
+    expect(veiled.filter((c) => !/^corner pxc-veiled-\d-t$/.test(c))).toEqual([]);
+    // In a Tally the waiting tiles darken but stay solid, and the iron one comes forward.
+    await deal(13);
+    const lit = await page.evaluate(() => {
+      const root = document.documentElement, [a, b] = ['5002', '5003'].map((id) => document.querySelector<HTMLElement>(`[data-hand-tile="${id}"]`)!);
+      for (const e of [a, b]) { e.style.transition = 'none'; e.style.animation = 'none'; }
+      root.classList.add('tallying'); a.classList.add('ping');
+      const at = a.getBoundingClientRect(), out = [a, b].map((e) => getComputedStyle(e).opacity + getComputedStyle(e).filter).concat(String(a.contains(document.elementFromPoint(at.right - 4, at.top + 20))));
+      root.classList.remove('tallying');
+      return out;
+    });
+    expect(lit).toEqual(['1none', '1brightness(0.3)', 'true']);
+    await page.context().close();
+  });
 });
