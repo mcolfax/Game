@@ -6,7 +6,8 @@ import type { Page } from 'playwright';
 import { serve, type Served } from './helpers';
 
 let s: Served;
-beforeAll(async () => { s = await serve('dist-e2e-fit'); });
+// With full hinting text is up to 1px a word wider, as on some devices (and GitHub's machines): what fits then fits everywhere.
+beforeAll(async () => { s = await serve('dist-e2e-fit', process.env.PLAIN_TEXT ? [] : ['--font-render-hinting=full']); });
 afterAll(async () => { await s?.close(); });
 
 async function roundPage(width: number, height: number, phone: boolean, font = 'pixel'): Promise<Page> {

@@ -22,9 +22,9 @@
   html:not(.racks-open) .screen.play .shelf > .sp-slot { height: 42px; }
 
   /* ---------- the round card ----------
-     --tray: what the counters (210px at most) leave for the Fortunes. The debt spans it and the column before it. */
+     --tray: what the counters (214px at most, with room for a device that draws text a little wider) leave for the Fortunes. The debt spans it and the column before it. */
   .screen.play .panel.left {
-    --tray: clamp(100px, 100vw - 250px, 140px); --right: calc(54vw - 17px);
+    --tray: clamp(100px, 100vw - 255px, 140px); --right: calc(54vw - 17px);
     padding: 4px 6px; gap: 4px 8px;
     grid-template-columns: minmax(0, 1fr) calc(var(--right) - var(--tray) - 8px) var(--tray);
     grid-template-areas: 'hour ledger ledger' 'cm skip skip' 'counters counters fortunes';
@@ -109,7 +109,7 @@
   @media (orientation: portrait) and (max-width: 640px) and (max-height: 659px) { .screen.play .loom.loom { --ch: 62px; } }
   @media (orientation: portrait) and (max-width: 359px) and (max-height: 843px) {
     /* 296px in all: the first column is widened so the corner's line name ends before the next one starts. */
-    .screen.play .loom.loom { --cs: 58px; column-gap: 3px; grid-template-columns: 36px repeat(3, var(--cw)) 54px; }
+    .screen.play .loom.loom { --cs: 58px; column-gap: 3px; grid-template-columns: 38px repeat(3, var(--cw)) 52px; }
     .screen.play .loom .mt { letter-spacing: -0.4px; }
   }
   @media (orientation: portrait) and (min-width: 407px) and (max-width: 640px) and (max-height: 719px) { .screen.play .loom { --cs: 80px; --ch: 64px; } }
