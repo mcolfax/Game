@@ -1953,6 +1953,7 @@ body:has(.screen.play) { background: transparent; }
 #update-banner .upd-bar { display: block; flex-basis: 100%; height: 8px; border-radius: 6px; background: #ffffff1a; overflow: hidden; }
 #update-banner .upd-bar b { display: block; height: 100%; background: var(--gold); transition: width 0.3s; }
 #update-banner small { opacity: 0.75; font-size: var(--t13); }
+#update-banner.upd-error small { flex-basis: 100%; text-align: center; overflow-wrap: anywhere; }
 
 /* Desktop app (Steam Deck touchscreen too): no text selection or tap flashes, as in a native game. */
 html.in-app body { -webkit-user-select: none; user-select: none; -webkit-tap-highlight-color: transparent; touch-action: manipulation; }

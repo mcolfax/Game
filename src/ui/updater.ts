@@ -1,24 +1,34 @@
-// Desktop app self-update. Nobody has to ask for it.
+// Desktop app self-update. Nobody has to ask for it, and a failure is never silent.
 //
-// 1. At launch (checkAtLaunch) a quick check runs BEFORE any screen is drawn. If there is a newer version it is
-//    downloaded and installed on the loading screen (applyAtLaunch) and the app relaunches into it, so the studio
-//    card is never shown twice. No network, or no newer release, just carries on to the studio card and menu.
+// 1. At launch (checkAtLaunch) the game looks for a newer version, trying again for a while if it can't get through (a
+//    Steam Deck's Wi-Fi is often still waking up). Only the first moment of that holds the screen back: main.ts carries on
+//    to the studio card and the loading screen, and installs an update found by then on the loading screen (applyAtLaunch).
 // 2. While the game stays open (initUpdater) the same check repeats quietly in the background. A found update
 //    downloads while the player keeps playing, then a banner offers "Restart now" (runs are saved, so Later is safe).
+// 3. "Check for updates" in the menus (checkNow) does the same at once, and says what it found.
+//
+// Every failure goes to the diagnostics as `update-failed`. The player sees one when they asked for the check, or when an
+// update was found but could not be downloaded or installed; a background check that can't get through stays quiet.
 import { inApp } from './native';
 import { setBootStatus } from './boot';
-import { markClosing } from './diag';
+import { markClosing, record } from './diag';
 
-const LAUNCH_CHECK_MS = 3000;             // the launch check is quick: it only delays the first screen this long if the network is slow
-const CHECK_TIMEOUT_MS = 8000;            // background checks may take longer
-const FIRST_POLL_MS = 90 * 1000;          // first background check, shortly after the menu appears
+/** How long the launch check may hold back the first screen. After this it goes on behind the studio card and loading screen. */
+export const LAUNCH_HOLD_MS = 3000;
+const LAUNCH_GIVE_UP_MS = 10_000;         // the launch check keeps trying this long in all (about as long as those screens last)
+const RETRY_MS = 1000;                    // pause between its tries
+const CHECK_TIMEOUT_MS = 8000;            // one try of any check
+const FIRST_POLL_MS = 30 * 1000;          // first background check, shortly after the menu appears
 const POLL_MS = 20 * 60 * 1000;           // then every 20 minutes
 const FOCUS_RECHECK_MS = 10 * 60 * 1000;  // and when the window comes back to the front after this long
+const NOTE_MS = 4000;                     // "You have the latest version" goes away by itself
 
-type Phase = 'idle' | 'checking' | 'downloading' | 'ready';
+type Phase = 'idle' | 'checking' | 'none' | 'downloading' | 'ready' | 'error';
 let phase: Phase = 'idle';
 let version = '';
 let pct = 0;
+let error = '';
+let asked = false;      // the player pressed "Check for updates", so this check reports whatever happens
 let dismissed = false;
 let banner: HTMLElement | null = null;
 let lastCheck = 0;
@@ -26,33 +36,48 @@ let bootUpdating = false;
 
 const enabled = inApp && !import.meta.env.DEV;
 const esc = (s: string) => s.replace(/[&<>"']/g, (c) => `&#${c.charCodeAt(0)};`);
+const wait = (ms: number) => new Promise<void>((r) => setTimeout(r, ms));
+const errorText = (e: unknown): string => (e instanceof Error ? e.message : String(e));
 
-/** True while the launch check or download is running (the loading screen must not give up on it). */
+/** Tell the diagnostics that an update step failed (docs/diagnostics.md, `update-failed`). */
+function report(stage: 'launch-check' | 'launch-install' | 'check' | 'install', e: unknown, detail: Record<string, unknown> = {}): void {
+  console.warn(`update ${stage}:`, e);
+  record('update-failed', `${stage}: ${errorText(e)}`, { detail: { stage, online: navigator.onLine, ...detail } });
+}
+
+/** True while an update downloads on the loading screen (which must not give up on it). */
 export function isBootUpdating(): boolean { return bootUpdating; }
 
+// The buttons are `data-act`, like every other in the game (main.ts handles them), so the controller can reach them.
 function paint(): void {
   if (!banner) {
     banner = document.createElement('div');
     banner.id = 'update-banner';
     banner.setAttribute('role', 'status');
-    banner.addEventListener('click', (e) => {
-      const b = (e.target as HTMLElement).closest<HTMLElement>('[data-upd]');
-      if (!b) return;
-      if (b.dataset.upd === 'restart') void restart();
-      if (b.dataset.upd === 'hide') { dismissed = true; paint(); }
-    });
     document.body.appendChild(banner);
   }
-  const show = !dismissed && (phase === 'downloading' || phase === 'ready');
+  const show = !dismissed && phase !== 'idle' && (phase !== 'checking' || asked);
   banner.hidden = !show;
-  if (!show) return;
+  if (!show) { banner.innerHTML = ''; return; }
+  const hide = (label: string) => `<button data-act="update-hide">${label}</button>`;
   banner.className = `upd-${phase}`;
   banner.innerHTML =
-    phase === 'downloading' ? `<span>Downloading update ${esc(version)}… ${pct}%</span><i class="upd-bar"><b style="width:${pct}%"></b></i><small>Keep playing; it installs when done.</small>`
-    : `<span>Update ${esc(version)} is ready.</span><button class="primary" data-upd="restart">Restart now</button><button data-upd="hide">Later</button>`;
+    phase === 'checking' ? '<span>Checking for updates…</span>'
+    : phase === 'none' ? '<span>You have the latest version.</span>'
+    : phase === 'downloading' ? `<span>Downloading update ${esc(version)}… ${pct}%</span><i class="upd-bar"><b style="width:${pct}%"></b></i><small>Keep playing; it installs when done.</small>`
+    : phase === 'ready' ? `<span>Update ${esc(version)} is ready.</span><button class="primary" data-act="update-restart">Restart now</button>${hide('Later')}`
+    : `<span>${version ? `Update ${esc(version)} didn’t install.` : 'Couldn’t check for updates.'}</span><button class="primary" data-act="update-check">Try again</button>${hide('Dismiss')}<small>${esc(error.length > 160 ? error.slice(0, 159) + '…' : error)}</small>`;
 }
 
-async function restart(): Promise<void> {
+/** The banner's Later / Dismiss. */
+export function hideUpdate(): void {
+  dismissed = true;
+  if (phase === 'error') { phase = 'idle'; version = ''; }
+  paint();
+}
+
+/** The banner's Restart now. */
+export async function restartToUpdate(): Promise<void> {
   const { relaunch } = await import('@tauri-apps/plugin-process');
   markClosing(); // (or the next launch would report this restart as a crash)
   // On a Mac the native command reopens the .app through the system, so the Dock keeps one icon (relaunch()
@@ -82,51 +107,59 @@ async function install(update: { downloadAndInstall: (cb: (ev: any) => void) => 
 type Pending = Awaited<ReturnType<typeof import('@tauri-apps/plugin-updater')['check']>>;
 
 /**
- * The very first thing the app does, before any screen is drawn: a quick look for a newer release.
- * Returns it if there is one, else null (nothing newer, offline, slow, or not the desktop app), so the
- * game carries on to the studio card as normal and players never see it twice.
+ * The very first thing the app does: look for a newer release, trying again until LAUNCH_GIVE_UP_MS if it can't get
+ * through. Returns it if there is one, else null (nothing newer, no connection, or not the desktop app). Never throws.
  */
 export async function checkAtLaunch(): Promise<Pending> {
   if (!enabled) return null;
-  bootUpdating = true;
-  lastCheck = Date.now();
-  try {
-    const { check } = await import('@tauri-apps/plugin-updater');
-    const update = await check({ timeout: LAUNCH_CHECK_MS });
-    if (!update) bootUpdating = false;
-    return update;
-  } catch (e) {
-    // Offline, or the newest release is still being built: play on. The background check tries again later.
-    console.warn('launch update check:', e);
-    bootUpdating = false;
-    return null;
+  const t0 = Date.now();
+  lastCheck = t0;
+  for (let tries = 1; ; tries++) {
+    try {
+      const { check } = await import('@tauri-apps/plugin-updater');
+      return await check({ timeout: Math.min(CHECK_TIMEOUT_MS, Math.max(1000, LAUNCH_GIVE_UP_MS - (Date.now() - t0))) });
+    } catch (e) {
+      if (Date.now() - t0 + RETRY_MS >= LAUNCH_GIVE_UP_MS) {
+        report('launch-check', e, { tries, ms: Date.now() - t0 });
+        return null; // play on: the background check tries again soon
+      }
+      await wait(RETRY_MS);
+    }
   }
 }
 
 /** Download and install the update found at launch on the loading screen, then relaunch into it. Returns only if that failed. */
 export async function applyAtLaunch(update: NonNullable<Pending>): Promise<void> {
+  bootUpdating = true;
   try {
     setBootStatus(`Updating to ${update.version}…`, 0);
     await install(update, (p) => setBootStatus(`Updating to ${update.version}… ${p}%`, p));
     setBootStatus('Restarting…', 100);
-    await restart();
-    await new Promise((r) => setTimeout(r, 6000)); // relaunch normally ends the app here; if it didn't, carry on
+    await restartToUpdate();
+    await wait(6000); // relaunch normally ends the app here; if it didn't, carry on
   } catch (e) {
-    console.warn('launch update install:', e);
+    report('launch-install', e, { to: update.version });
+    setBootStatus('The update didn’t install. Starting the game…');
   } finally {
     bootUpdating = false;
   }
 }
 
-/** One quiet background check; downloads a found update and raises the banner when it is ready. */
-async function backgroundCheck(): Promise<void> {
-  if (!enabled || bootUpdating || phase !== 'idle') return;
+/** One check; downloads a found update and raises the banner when it is ready. */
+async function runCheck(): Promise<void> {
+  if (!enabled || bootUpdating || phase === 'checking' || phase === 'downloading' || phase === 'ready') return;
   phase = 'checking';
+  version = '';
   lastCheck = Date.now();
+  paint();
   try {
     const { check } = await import('@tauri-apps/plugin-updater');
     const update = await check({ timeout: CHECK_TIMEOUT_MS });
-    if (!update) { phase = 'idle'; return; }
+    if (!update) {
+      phase = asked ? 'none' : 'idle';
+      if (asked) setTimeout(() => { if (phase === 'none') { phase = 'idle'; paint(); } }, NOTE_MS);
+      return;
+    }
     version = update.version;
     pct = 0;
     dismissed = false;
@@ -135,21 +168,31 @@ async function backgroundCheck(): Promise<void> {
     await install(update, (p) => { pct = p; paint(); });
     phase = 'ready';
     dismissed = false;
-    paint();
   } catch (e) {
-    console.warn('background update check:', e);
-    phase = 'idle';
-    version = '';
-    paint(); // hides the banner; the next poll retries
+    report(version ? 'install' : 'check', e, version ? { to: version, pct } : {});
+    error = errorText(e);
+    phase = version || asked ? 'error' : 'idle'; // the next poll tries again either way
+  } finally {
+    asked = false;
+    paint();
   }
+}
+
+/** "Check for updates" in the menus, and the banner's Try again: check now and say what happened. */
+export function checkNow(): void {
+  dismissed = false;
+  asked = true;
+  paint(); // a check, download or finished update already there shows itself again
+  if (phase === 'downloading' || phase === 'ready') asked = false;
+  else void runCheck();
 }
 
 /** Start polling for updates once the game has loaded. */
 export function initUpdater(): void {
   if (!enabled) return;
-  setTimeout(() => void backgroundCheck(), FIRST_POLL_MS);
-  setInterval(() => void backgroundCheck(), POLL_MS);
+  setTimeout(() => void runCheck(), FIRST_POLL_MS);
+  setInterval(() => void runCheck(), POLL_MS);
   document.addEventListener('visibilitychange', () => {
-    if (document.visibilityState === 'visible' && Date.now() - lastCheck > FOCUS_RECHECK_MS) void backgroundCheck();
+    if (document.visibilityState === 'visible' && Date.now() - lastCheck > FOCUS_RECHECK_MS) void runCheck();
   });
 }

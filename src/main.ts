@@ -8,7 +8,7 @@ import './fonts.css';
 import { fitText, initStage, refitStage, stageScale } from './ui/stage';
 import { initFitNumbers } from './ui/fit-numbers';
 import { fitPopovers, liftPopovers } from './ui/popfit';
-import { initUpdater, checkAtLaunch, applyAtLaunch, isBootUpdating } from './ui/updater';
+import { initUpdater, checkAtLaunch, applyAtLaunch, isBootUpdating, checkNow, hideUpdate, restartToUpdate, LAUNCH_HOLD_MS } from './ui/updater';
 import { inApp, isFullscreen, setFullscreen, quitApp } from './ui/native';
 import './style.css';
 import './stall.css';
@@ -1997,6 +1997,9 @@ function act(name: string, el: HTMLElement, e: Event) {
     case 'portrait': S.ui.portrait = !S.ui.portrait; saveSettings(); refitStage(); render(); break;
     case 'text-size': S.ui.textSize = S.ui.textSize === 'auto' ? 'large' : S.ui.textSize === 'large' ? 'normal' : 'auto'; saveSettings(); refitStage(); render(); break;
     case 'quit': void quitApp(); break;
+    case 'update-check': if (S.ui.modal === 'pause') { S.ui.modal = null; render(); } checkNow(); break;
+    case 'update-restart': void restartToUpdate(); break;
+    case 'update-hide': hideUpdate(); break;
     case 'rec-tab': S.ui.recordsTab = el.dataset.id as RecordsTab; S.ui.recordsPage = 0; S.ui.clothPick = 0; if (S.ui.recordsTab === 'leaderboard') refreshShownBoard(); render(); break;
     case 'cloth-pick': S.ui.clothPick = Number(el.dataset.n); render(); break;
     case 'rec-page': S.ui.recordsPage = Math.max(0, Number(el.dataset.n)); render(); break;
@@ -2253,22 +2256,29 @@ function boot() {
   // Let the menu paint underneath, then fade the loading screen off it.
   requestAnimationFrame(() => requestAnimationFrame(hideBoot));
 }
-// Launch order: (1) a quick update check, before any screen is drawn; if a newer version exists it installs on the loading
-// screen and the app relaunches (so the studio card is never seen twice); (2) otherwise the studio card, (3) the loading
-// screen (at least 4s, until fonts, art and music are loaded), (4) the menu.
+// Launch order: (1) an update check, which holds back the first screen only briefly; (2) the studio card, (3) the loading
+// screen (at least 4s, until fonts, art and music are loaded), (4) the menu. The check goes on behind (2) and (3) when the
+// network is slow, and a newer version found by the end of either installs on the loading screen and relaunches the app.
 async function launch() {
-  const update = await checkAtLaunch();
-  if (update) {
+  let found: Awaited<ReturnType<typeof checkAtLaunch>> = null;
+  const check = checkAtLaunch().then((u) => { found = u; });
+  const updateIfFound = async () => {
+    const update = found;
+    if (!update || booted) return;
+    found = null; // one try: if the install fails, carry on to the menu
     document.getElementById('studio')?.remove();
     document.documentElement.classList.remove('pre');
-    await applyAtLaunch(update); // returns only if the install failed: carry on to the menu
-  } else {
-    document.documentElement.classList.remove('pre');
-  }
+    await applyAtLaunch(update);
+  };
+  await Promise.race([check, new Promise((r) => setTimeout(r, LAUNCH_HOLD_MS))]);
+  await updateIfFound();
+  document.documentElement.classList.remove('pre');
   await runStudio();
+  await updateIfFound();
   // The desktop app waits for the music to decode behind the loading screen. On the web the menu does not wait for it (the
   // hosted page carries the track inline: decoding it first would hold the menu back); it decodes once the menu is up.
   await runBoot(inApp && S.ui.music ? [preloadMusic()] : []);
+  await updateIfFound();
   if (!inApp && S.ui.music) setTimeout(() => { void preloadMusic(); }, 1500);
 }
 void launch().then(boot, boot);

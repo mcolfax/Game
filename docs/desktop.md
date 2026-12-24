@@ -15,11 +15,16 @@ update themselves.
    the warning, then go to **System Settings → Privacy & Security**, scroll down, click **Open Anyway** and
    confirm. On Windows, SmartScreen may show "Windows protected your PC": click **More info**, then **Run anyway**.
 
-You only do this once. On every launch after that the game checks for a new version and, if there is one,
-shows a banner at the top with the download's progress (the Linux AppImage is about 150 MB), then a
-**Restart now** button. Choose Later and the new version starts the next time you open the game; close the
-game mid-download and the next launch starts it again. A failed update says why, with **Try again**. The
-main menu and pause menu also have **Check for updates**. Saves are kept across updates.
+You only do this once. After that the game looks for a new version on every launch and, if it finds one, installs it on the
+loading screen and restarts into it. If the network is slow to wake up it keeps trying for about 10 seconds without holding
+the game back. While the game is open it checks again after 30 seconds and then every 20 minutes: a new version downloads
+while you play (the Linux AppImage is about 100 MB), then a banner offers **Restart now** or **Later**. Close the game
+mid-download and the next launch starts it again. The main menu and the pause menu have **Check for updates**, which says
+what it found. An update that can't be downloaded or installed says why, with **Try again**, and every failure is recorded in
+the [diagnostics](diagnostics.md) as `update-failed`. Saves are kept across updates.
+
+On Linux the AppImage is replaced in place and keeps its file name, so a file called `…_0.12.0_amd64.AppImage` may hold a newer
+version: the title screen shows the real one. A game that isn't opened doesn't update.
 (Versions up to 0.9.5 updated silently with no progress shown.)
 
 ## Shipping an update

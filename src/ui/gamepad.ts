@@ -51,7 +51,9 @@ function candidates(): HTMLElement[] {
   if (card) return [...card.querySelectorAll<HTMLElement>('[data-tc]')].filter(visible);
   const overlays = document.querySelectorAll<HTMLElement>('#app .overlay');
   const scope: ParentNode = overlays.length ? overlays[overlays.length - 1] : document;
-  return [...scope.querySelectorAll<HTMLElement>(FOCUSABLE)].filter(visible);
+  // The update banner (updater.ts) sits above everything, sheets included, so its buttons always count.
+  const banner = overlays.length ? [...document.querySelectorAll<HTMLElement>(`#update-banner ${FOCUSABLE}`)] : [];
+  return [...scope.querySelectorAll<HTMLElement>(FOCUSABLE), ...banner].filter(visible);
 }
 
 function current(): HTMLElement | null {
@@ -65,7 +67,8 @@ function paint(announce = false): void {
   let el = current();
   if (!el) {
     // Default to the primary action, else the first thing on screen.
-    const all = candidates();
+    // (Never the update banner: it can appear at any moment, and A must not restart the game by surprise.)
+    const all = candidates().filter((e) => !e.closest('#update-banner'));
     const by = (sel: string) => all.find((e) => e.matches(sel));
     // On New Run the chosen satchel comes first, so one step right lands on its neighbour, not on Begin.
     el = by('.satchel.chosen') ?? by('.primary') ?? by('[data-act="hand"]') ?? by('[data-act="cell"]:not(.filled)') ?? all.find((e) => e.dataset.act !== 'menu') ?? null;
