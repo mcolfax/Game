@@ -37,7 +37,7 @@ import { collectorSaysFor } from './ui/collector-lines';
 import { gateCtxFromProfile, type GateCtx } from './ui/dialogue-gates';
 import { FORTUNE_BY_ID, FORTUNES } from './game/fortunes';
 import { TRINKET_BY_ID } from './game/trinkets';
-import { scoreTally, projectTally, previewLines, fmt, type ScoreResult } from './game/scoring';
+import { scoreTally, projectTally, projectPlaced, previewLines, fmt, type ScoreResult } from './game/scoring';
 import { LOOM_PATTERN_BY_ID, type LoomPatternId } from './game/loom-patterns';
 import { PATTERNS } from './game/patterns';
 import { randomSeedText } from './game/rng';
@@ -776,16 +776,14 @@ function setProjection(cell: number, tileId?: number) {
   }
   previewCell = picked;
   const before = projectTally(r).total;
-  r.grid[cell] = handFace(r, tile); // the Masked Guest: a masked Spirit previews as the plain tile it pretends to be
-  const res = projectTally(r);
-  r.grid[cell] = null;
+  const res = projectPlaced(r, cell, tile, handFace(r, tile)); // the Masked Guest: a masked Spirit previews as the plain tile it pretends to be
   wrap.outerHTML = projectionHtml(r, res, true);
   const onScale = $('#ledgerGain');
   if (onScale) onScale.outerHTML = scaleGainHtml(r, res, true);
   const gain = res.total - before;
   const tag = document.createElement('span');
   tag.className = `cell-proj ${gain > 0 ? 'up' : ''}`;
-  tag.textContent = gain > 0 ? `+${fmt(gain)}` : '+0';
+  tag.textContent = gain < 0 ? `−${fmt(-gain)}` : `+${fmt(gain)}`; // (less, when the tile did more held: an Iron tile)
   const land = $(`[data-lcell="${cell}"]`); // where the tile would land (the Funhouse shows it under the pointer)
   land?.appendChild(tag);
   if (activeBoss(r)?.inOrder && cell !== picked) land?.classList.add('landing');

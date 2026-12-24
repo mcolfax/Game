@@ -320,3 +320,12 @@ export function projectTally(run: RunState, opts: { secret?: boolean } = {}): Sc
   // leak into the real run, whatever new effect is added later (copyRun keeps shared tiles shared).
   return scoreTally(copyRun(run), opts);
 }
+
+/**
+ * What the Loom would score with a tile from the hand laid on `cell`. The tile leaves the hand, as it does when it is
+ * really placed: an Iron tile or a Spirit no longer adds what it gives while held. `face` is how the tile looks to the
+ * player (handFace in run.ts), when that is not the tile itself.
+ */
+export function projectPlaced(run: RunState, cell: number, tile: Tile, face: Tile = tile): ScoreResult {
+  return projectTally({ ...run, hand: run.hand.filter((t) => t.id !== tile.id), grid: run.grid.map((t, i) => (i === cell ? face : t)) });
+}

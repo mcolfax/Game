@@ -125,8 +125,8 @@ describe('reading a tile', () => {
     });
     await page.tap('[data-act="bag"]');
     await page.waitForSelector('.overlay .bag-tiles');
-    if (!(await page.$(`.overlay [data-tip="tile:${bagId}"]`))) problems.push('bag: the special tile is not listed');
-    else await hold(`.overlay [data-tip="tile:${bagId}"]`, /Chips/, 'bag');
+    if (!(await page.$(`.overlay [data-tip="tile:${bagId}:bag"]`))) problems.push('bag: the special tile is not listed');
+    else await hold(`.overlay [data-tip="tile:${bagId}:bag"]`, /Chips/, 'bag');
     await ctx.close();
     expect(problems).toEqual([]);
   });

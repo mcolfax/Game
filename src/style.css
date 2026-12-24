@@ -2669,15 +2669,33 @@ html.stage-small .toss .ts-val b { font-size: var(--t36); }
 
 /* Upright phones and narrow windows (the responsive layout): stack Glim and the card beside a smaller coin. */
 @media (max-width: 640px) {
-  html:not(.staged) .toss .ts-top { grid-template-columns: 1fr 1fr; gap: 12px; margin-top: 40px; }
+  html:not(.staged) .toss .ts-top { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; margin-top: 40px; }
+  html:not(.staged) .toss .ts-say { white-space: normal; }
+  html:not(.staged) .toss .ts-card { padding: 12px 6px; }
   html:not(.staged) .toss .ts-stage { grid-column: 1 / -1; grid-row: 1; justify-self: center; width: 200px; height: 150px; }
   html:not(.staged) .toss .ts-coin { left: 40px; top: 6px; width: 120px; height: 120px; }
   html:not(.staged) .toss .ts-ring { left: 18px; top: -16px; width: 164px; height: 164px; }
   html:not(.staged) .toss .ts-shadow { left: 60px; top: 136px; width: 80px; }
   html:not(.staged) .toss .ts-por { width: 96px; height: 96px; }
+  .overlay.toss-overlay { overflow: hidden auto; align-items: safe center; } /* a short screen scrolls to the buttons */
+  html:not(.staged) .toss .ts-text { margin-top: 24px; }
+  html:not(.staged) .toss .ts-stamp { right: 2px; } /* the card reaches the screen's edge here: the stamp stays on it */
   html:not(.staged) .toss h2 { font-size: var(--t24); }
   html:not(.staged) .toss .ts-terms, html:not(.staged) .toss .ts-btns { flex-direction: column; }
   html:not(.staged) .toss .ts-back { min-width: 0; width: 100%; }
+}
+@media (max-width: 640px) and (max-height: 760px) { /* small phones: the whole offer fits, buttons and all */
+  html:not(.staged) .toss .ts-top { margin-top: 8px; gap: 6px 12px; }
+  html:not(.staged) .toss .ts-stage { height: 124px; }
+  html:not(.staged) .toss .ts-coin { left: 50px; top: 10px; width: 100px; height: 100px; }
+  html:not(.staged) .toss .ts-ring { left: 32px; top: -8px; width: 136px; height: 136px; }
+  html:not(.staged) .toss .ts-shadow { top: 114px; }
+  html:not(.staged) .toss .ts-por { width: 72px; height: 72px; }
+  html:not(.staged) .toss .ts-glim { gap: 6px; }
+  html:not(.staged) .toss .ts-text { margin-top: 14px; }
+  html:not(.staged) .toss .ts-offer, html:not(.staged) .toss .ts-result { gap: 8px; }
+  html:not(.staged) .toss .ts-term { padding: 5px 8px; }
+  html:not(.staged) .toss .ts-btns { gap: 8px; }
 }
 
 /* The market's "Tithe at dawn" after a Toss: the coin's face beside it, in the result's colour; it settles in once. */
