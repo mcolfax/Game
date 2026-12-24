@@ -1,7 +1,8 @@
 // The count at the Loom. While a Tally plays, big Chips and Mult plates sit under the Loom and count there: the pattern
 // being scored is named above it, and a trinket that fires is held up beside it with what it does. The left panel stays
 // lit and keeps step (plates and scale) while the rest of the screen dims (html.tallying in round.css). At the end the
-// plates slide together, the total stands large over the Loom, then flies to the scale, and only then do the points rise.
+// plates slide together, the total stands large over the Loom, then is pulled into the score in the debt box, which only
+// then goes up; the scale tips after it.
 //
 // The layer belongs to the play screen, so a window opened mid-Tally covers it and a jolt moves it with everything else.
 // Its places are measured from the Loom, which differs per stage; an upright phone has no room beside the Loom, so
@@ -149,22 +150,48 @@ export async function countTotal(total: number, ms: number): Promise<void> {
   hop(count.total, 1.25);
 }
 
-/** The total flies to the debt scale, lands on it and rests there a moment; then the layer comes down. */
-export async function landTotal(to: Element | null): Promise<void> {
-  if (count && to && !reducedMotion()) {
-    const a = rectOf(count.total), b = to.getBoundingClientRect();
-    const k = a.width / count.total.offsetWidth || 1;
-    const dx = (b.left + b.width / 2 - a.left - a.width / 2) / k, dy = (b.top + b.height / 2 - a.top - a.height / 2) / k;
-    // It lands a little wider than the scale, so the number can still be read there.
-    const end = Math.min(0.6, Math.max(0.2, (b.width * 1.4) / a.width)), n = 9;
-    const at = (t: number, s: number) => ({ transform: `translate(${dx * t}px, ${dy * t}px) scale(${s})` });
-    const poses = Array.from({ length: n }, (_, i) => { const t = (i / (n - 1)) ** 1.5; return at(t, 1 + (end - 1) * t); });
+/** Where an element's text is drawn (its box can be wider: the score's fills its line, the total's spans the Loom). */
+function textBox(el: Element): DOMRect {
+  const r = document.createRange();
+  r.selectNodeContents(el);
+  return r.getBoundingClientRect();
+}
+
+/** The total is pulled into the round's score: it shrinks as it falls, until it stands on the score's own line at the
+ *  score's size, while the old score makes way. `land` then writes the new score, in the same frame the total goes. */
+export async function landTotal(to: HTMLElement | null, land: () => void): Promise<void> {
+  let flew = false;
+  if (count && to && !count.total.hidden && !reducedMotion()) {
+    const el = count.total;
+    el.classList.add('fly'); // its plate closes in on the number, so it covers little of the panel on the way
+    const a = el.getBoundingClientRect(), k = a.width / el.offsetWidth || 1;
+    const from = textBox(el), at = textBox(to), box = to.getBoundingClientRect(), css = getComputedStyle(to), plate = getComputedStyle(el);
+    const size = parseFloat(css.fontSize) / parseFloat(plate.fontSize);
+    const end = Math.min(size, box.width > at.width + 1 ? box.width / from.width : size); // (a longer number than the line holds)
+    // Its last figure stands where the score's last figure does, or its first where the line is written from the left.
+    const x = css.textAlign === 'right' ? at.right - (from.width * end) / 2 : at.left + (from.width * end) / 2;
+    const dx = (x - a.left - a.width / 2) / k, dy = (at.top + at.height / 2 - a.top - a.height / 2) / k;
+    const n = 10, { backgroundColor, boxShadow } = plate; // (read once: a computed style is live)
+    const poses = Array.from({ length: n }, (_, i): Keyframe => {
+      const t = (i / (n - 1)) ** 1.7;
+      const bare = i >= n - 2; // the plate is gone as it lands: only the figures go into the line
+      return { transform: `translate(${dx * t}px, ${dy * t}px) scale(${1 + (end - 1) * t})`, backgroundColor: bare ? '#0000' : backgroundColor, boxShadow: bare ? 'none' : boxShadow };
+    });
+    const step = beat(130);
     // It holds its last pose (fill), or it would jump back over the Loom before the layer is taken away.
-    const fly = frames(count.total, [...poses, at(1, end * 1.15), at(1, end)], beat(150), { fill: 'forwards' });
+    const fly = frames(el, poses, step, { fill: 'forwards' });
     if (fly) {
+      frames(to, poses.map((_, i) => ({ opacity: i >= n - 2 ? 0 : i >= n - 4 ? 0.4 : 1 })), step, { fill: 'forwards' });
       await fly.finished.catch(() => undefined);
-      await new Promise((r) => setTimeout(r, beat(READ.landed)));
+      flew = true;
     }
   }
   endCount();
+  to?.getAnimations().forEach((x) => x.cancel()); // the old score is out of the way: the line shows again
+  land();
+  hop(to, 1.25);
+  if (flew) {
+    frames(to, [{ color: '#fff6d0' }, { color: '#ffd98a' }, { color: '#ffd98a' }, {}], beat(150));
+    await new Promise((r) => setTimeout(r, beat(READ.landed)));
+  }
 }
