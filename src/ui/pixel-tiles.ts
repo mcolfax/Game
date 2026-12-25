@@ -294,12 +294,18 @@ function addRule(css: string) {
   target.insertRule(css, target.cssRules.length);
 }
 
+/** A sprite as a CSS background, with an invisible second layer. On its own, WebKitGTK (the Linux app, so the Steam Deck)
+ *  hands the picture straight to the graphics card whenever the element gets a layer of its own, as every tile does while
+ *  it moves or lights up in a Tally, and there `image-rendering: pixelated` is lost: the tile went blurry and back at each
+ *  beat, which showed as a flicker. With a second layer it is painted as usual. (Images: `img` in style.css.) */
+const spriteBg = (p: Px): string => `background-image:url(${toUrl(p)}),linear-gradient(#0000,#0000)`;
+
 /** CSS class that paints this tile's sprite. Built on first use, then cached. */
 export function tileClass(s: TileSpec): string {
   const key = specKey(s), cls = `px-${key}`;
   if (typeof document === 'undefined' || made.has(cls)) return cls;
   made.add(cls);
-  addRule(`.tile.${cls}{background-image:url(${toUrl(stillTile(s))})}`);
+  addRule(`.tile.${cls}{${spriteBg(stillTile(s))}}`);
   if (!made.has('ring')) { made.add('ring'); addRule(`html .tile.spirit>.ring{-webkit-mask-image:url(${toUrl(buildRing())});mask-image:url(${toUrl(buildRing())})}`); }
   return cls;
 }
@@ -309,6 +315,6 @@ export function cornerClass(s: TileSpec): string {
   const cls = `pxc-${specKey(s)}`;
   if (typeof document === 'undefined' || made.has(cls)) return cls;
   made.add(cls);
-  addRule(`.hand .corner.${cls}{background-image:url(${toUrl(buildCorner(s))})}`);
+  addRule(`.hand .corner.${cls}{${spriteBg(buildCorner(s))}}`);
   return cls;
 }

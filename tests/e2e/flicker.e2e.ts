@@ -118,4 +118,27 @@ describe('no flicker', () => {
     expect(mid, `the screen was rebuilt part-way through the Tally: ${rebuilds.join(' | ')}`).toEqual([]);
     await ctx.close();
   });
+
+  // Both of these only show in WebKitGTK (the Linux app, so the Steam Deck), which this suite does not run: it checks that
+  // the two guards against them are in place (see spriteBg in pixel-tiles.ts, and .cell in style.css).
+  it('keeps pixel art and the Loom steady in WebKitGTK', async () => {
+    const page = await marketPage();
+    await page.evaluate(() => { const d = (window as any).__dttm; d.S.run.phase = 'play'; d.render(); });
+    await page.click('[data-act="hand"]');
+    await page.click('[data-act="cell"]:not(.filled)');
+    const seen = await page.evaluate(() => {
+      const css = (sel: string) => [...document.querySelectorAll(sel)].map((e) => getComputedStyle(e));
+      return {
+        tiles: css('.cell > .tile, .tile.in-hand').map((c) => c.backgroundImage), // a lone picture would be smoothed while it moves
+        pictures: css('.screen.play img').map((c) => c.backgroundImage !== 'none' || c.backgroundColor !== 'rgba(0, 0, 0, 0)'),
+        places: css('.cell, .cell > .tile').map((c) => c.willChange), // places given a layer mid-Tally can vanish for a moment
+      };
+    });
+    expect(seen.tiles.length).toBeGreaterThan(1);
+    for (const t of seen.tiles) expect(t).toMatch(/^url\(.*\), linear-gradient\(/);
+    expect(seen.pictures.every(Boolean)).toBe(true);
+    expect(seen.places.length).toBe(10);
+    expect(seen.places.every((w) => w === 'transform')).toBe(true);
+    await page.context().close();
+  });
 });
