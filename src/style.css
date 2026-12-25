@@ -847,6 +847,7 @@ html:not([data-motion="full"]) .tile.ed-lacquer::after { animation: none; }
   background: #120f24f5; border: 1px solid var(--gold); border-radius: 12px; padding: 10px 12px; box-shadow: 0 12px 30px #000c;
 }
 #tip-root.show { display: block; animation: fade 0.12s; }
+#tip-root.label { width: max-content; max-width: 270px; padding: 6px 10px; border-color: var(--line); font-size: var(--t15); line-height: 1.38; }
 
 /* ---------- spirit strip / shelf ---------- */
 .danger p { margin: 0 0 8px; color: var(--muted); }

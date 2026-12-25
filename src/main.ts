@@ -68,6 +68,7 @@ import { traceLine, addFx, callout, coinBurst, paidStamp, spiritFx, editionFx, s
 import { startReveal, skipReveal, placeRevealFx } from './ui/pack-reveal';
 import { COLOR_ORDER } from './ui/colorblind';
 import { applyA11y, markRarity } from './ui/a11y';
+import { hoverLabel, liftHovered, liftTitles, restoreTitles } from './ui/hover-labels';
 import { SPIRIT_BY_ID, isEvolved } from './game/spirits';
 import { S, saveSettings, type CollectionTab, type RecordsTab, type Screen } from './ui/store';
 import { playView, shopView, endView, modalHtml, projectionHtml, scaleGainHtml, merchantBubble, topbar } from './ui/views-game';
@@ -446,6 +447,7 @@ function setOption(key: string, val: string): void {
     case 'marks': S.ui.marks = val === 'on'; break;
     case 'kbdHints': S.ui.kbdHints = val === 'on'; break;
     case 'preview': S.ui.preview = val === 'on'; previewCell = -1; break;
+    case 'labels': S.ui.labels = val === 'on'; break;
     case 'wagers': S.ui.wagers = val === 'on'; break;
     case 'backdrop': if (isBackdrop(val)) S.ui.backdrop = val; break;
     case 'reports': S.ui.reports = val === 'on'; break;
@@ -468,6 +470,7 @@ let lastBubble = ''; // Wilbur's speech bubble as it is in `lastBase` (patchMerc
 
 function render() {
   if (!booted) return;
+  restoreTitles();
   const restoreRackFocus = keepRackFocus();
   noteRender();
   syncMood();
@@ -617,6 +620,7 @@ function render() {
   placeToasts();
   collectorEntrance(r, render);
   fitToasts();
+  liftHovered();
 }
 
 /** The racks can be opened large (ui/rack-view.ts): the board or the market is on show, and nothing is playing over it. */
@@ -732,7 +736,13 @@ function showTip(el: HTMLElement) {
   const html = tipContent(el.dataset.tip!, S.run);
   if (!html) return;
   tipRoot.innerHTML = html;
-  tipRoot.className = 'show';
+  placeTip(el, 'show');
+}
+
+/** Put the filled tip box above `el`, or below it where there is no room. */
+function placeTip(el: Element, cls: string) {
+  clearTimeout(labelTimer);
+  tipRoot.className = cls;
   const r = el.getBoundingClientRect();
   const tw = tipRoot.offsetWidth;
   const th = tipRoot.offsetHeight;
@@ -743,7 +753,21 @@ function showTip(el: HTMLElement) {
   tipRoot.style.top = `${top}px`;
 }
 
+/** A button's short label (Settings > Accessibility > Hover labels), once the mouse has rested on it. */
+let labelTimer = 0;
+function showLabelSoon() {
+  hideTip();
+  const label = S.ui.labels ? hoverLabel() : undefined;
+  if (!label) return;
+  labelTimer = window.setTimeout(() => {
+    if (!label.el.isConnected || tallyPlaying || touchDrag?.ghost) return;
+    tipRoot.textContent = label.text;
+    placeTip(label.el, 'show label');
+  }, 450);
+}
+
 function hideTip() {
+  clearTimeout(labelTimer);
   tipRoot.className = '';
 }
 
@@ -756,11 +780,15 @@ let tipQuiet = false;
 document.addEventListener('pointerdown', (e) => { lastPointer = e.pointerType; tipQuiet = false; }, { capture: true });
 document.addEventListener('pointermove', (e) => { if (e.pointerType === 'mouse') { lastPointer = 'mouse'; tipQuiet = false; } }, { capture: true });
 document.addEventListener('mouseover', (e) => {
+  liftTitles(e.target as Element); // (for a touch as well: its bubble is no more wanted than a mouse's)
   if (lastPointer !== 'mouse' || tipQuiet) return;
   const el = (e.target as HTMLElement).closest<HTMLElement>('[data-tip]');
   if (el) showTip(el);
-  else hideTip();
+  else showLabelSoon();
 });
+// The pointer left the window, or pressed something: a label has done its job.
+document.documentElement.addEventListener('mouseleave', () => { restoreTitles(); if (tipRoot.classList.contains('label')) hideTip(); else clearTimeout(labelTimer); });
+document.addEventListener('pointerdown', () => { if (tipRoot.classList.contains('label')) hideTip(); else clearTimeout(labelTimer); }, { capture: true });
 
 // Placement preview: with a tile picked, hovering an empty cell shows what the Loom would score.
 let previewCell = -1;
@@ -1305,6 +1333,8 @@ function patchMerchantBubble(): void {
     lastBubble = now;
   }
   old.replaceWith(bubble);
+  hideTip();
+  liftHovered();
   padAfterRender();
 }
 function wilburChats(): void {
@@ -2140,7 +2170,7 @@ document.addEventListener('click', (e) => { if (swallowClick) { swallowClick = f
 app.addEventListener('dragstart', (e) => e.preventDefault());
 /** Close any open description box (market ware, trinket, Spirit, Fortune, or a tooltip). Returns whether one was open. */
 function closeDescriptions(): boolean {
-  const tipOpen = !!document.querySelector('#tip-root.show');
+  const tipOpen = !!document.querySelector('#tip-root.show:not(.label)'); // (a button's label is no description to close first)
   const was = S.ui.ware !== null || S.ui.openTrinket >= 0 || S.ui.openSpirit >= 0 || S.ui.fortune >= 0;
   if (!was && !tipOpen) return false;
   S.ui.ware = null; S.ui.openTrinket = -1; S.ui.openSpirit = -1; S.ui.fortune = -1;

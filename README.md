@@ -69,7 +69,7 @@ tile placement where one tile can count toward up to four scoring lines at once.
 **v0.9.x (up to v0.9.29, 2026-12-05):** since v0.9.0 the game has been shipping as a desktop app and has had a full look pass:
 - **Pixel look:** tiles are pixel sprites with pixel suits, the UI chrome is "Notched" (flat fills, a 2 px outline with cut corners, hard drop edges, buttons with a lip that presses down), item art is pixel art, and the stage scales in whole steps (the **Sharp pixels** setting, on by default). The pixel one-line logo heads the title screen. See [docs/design-language.md](docs/design-language.md).
 - **Settings window:** one sheet with three tabs (Sound & play, Display, Accessibility), reachable from the main menu and the pause menu.
-- **Accessibility:** Motion (Full / Reduced / Off), colour-vision modes (red–green, blue–yellow), High contrast, a Plain font (Atkinson Hyperlegible), rarity marks on every rarity-coloured card, and "Tap first" inspecting.
+- **Accessibility:** Motion (Full / Reduced / Off), colour-vision modes (red–green, blue–yellow), High contrast, a Plain font (Atkinson Hyperlegible), rarity marks on every rarity-coloured card, "Tap first" inspecting, and Hover labels (short labels on buttons under a resting mouse, off by default).
 - **Booster packs** are lucky-bag packets with a shake-and-flash opening whose strength scales with the best rarity inside.
 - **Spirit Shelf and Grand Shelf Charters** (+1 Spirit slot each; 24 Charters in all). Spirit Tiles now sit in the **top bar** beside the Trinket rack on every screen.
 - **Two more Collectors:** the Funhouse (the Loom turns over after every Tally) and the Masked Guest (Spirit Tiles wear false faces in hand until placed): 25 regular Collectors and 3 finales, 28 in all.
