@@ -87,6 +87,7 @@ import { impactOf, hit, paidHit } from './ui/impact';
 import { startCount, raiseCount, countTo, countName, countNothing, countTrinket, countTotal, landTotal, hop } from './ui/count-fx';
 import { prepareTallyFx, hopLine, hitStop, coinsToPurse } from './ui/tally-fx';
 import { initGamepad, padAfterRender } from './ui/gamepad';
+import { nextChoice, setRowKey } from './ui/set-row';
 import { startStreet } from './ui/street';
 import { isBackdrop } from './ui/backdrop';
 import { backdropDiag } from './ui/pixel-bg';
@@ -1961,6 +1962,7 @@ function act(name: string, el: HTMLElement, e: Event) {
     case 'settings-tab': { const t = el.dataset.id; if (t === 'game' || t === 'display' || t === 'access') { S.ui.settingsTab = t; render(); } break; }
     case 'settings': S.ui.helpFromPause = el.dataset.from === 'pause'; S.ui.modal = 'settings'; render(); break;
     case 'sound-test': soundTest(); window.setTimeout(render, 600); break;
+    case 'set-next': nextChoice(el); break;
     case 'set': setOption(el.dataset.key ?? '', el.dataset.val ?? ''); break;
     case 'help': S.ui.helpFromPause = el.dataset.from === 'pause'; S.ui.modal = 'help'; render(); break;
     case 'pause': if (S.ui.modal === 'welcome') break; S.ui.helpFromPause = false; S.ui.modal = S.ui.modal === 'pause' ? null : 'pause'; render(); break;
@@ -2157,6 +2159,7 @@ window.addEventListener('keydown', (e) => {
     else if (e.key === 'Escape' && id === 'boardName') { S.ui.nameEdit = null; render(); }
     return;
   }
+  if (S.ui.modal === 'settings' && setRowKey(e)) return;
   // In the market, and at Glim's wagers, one press does one thing: a key still held down never spends or sells again.
   if (S.screen === 'game' && S.run && (S.run.phase === 'shop' || wagerBoxShowing(S.run) || wagerCardShowing(S.run)) && heldPress(e)) return;
   if (e.key === 'Escape' && S.ui.modal && S.ui.modal !== 'welcome') {
