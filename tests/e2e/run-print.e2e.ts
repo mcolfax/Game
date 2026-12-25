@@ -4,6 +4,14 @@ import { mkdirSync } from 'node:fs';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import type { Page } from 'playwright';
 import { marketPage, serve, type Served } from './helpers';
+import { MOON_LINES } from '../../src/ui/moon-talk';
+import { collectorMoodPool, collectorSayPool } from '../../src/ui/collector-lines';
+
+const longest = (lines: string[]): string => lines.reduce((a, b) => (b.length > a.length ? b : a));
+/** The longest thing the Moon says on a win any Collector can end, and the longest parting line of the Masked Guest (whose
+ *  rule is the longest). The game deals both at random, so a test that must see the fullest screen sets them. */
+const LONGEST_QUIP = longest([...MOON_LINES.winBase, ...MOON_LINES.winHard, ...MOON_LINES.winDaily].map((l) => l.replaceAll('{d}', '10')));
+const LONGEST_SAY = longest([...collectorSayPool('masked_guest'), ...collectorMoodPool('masked_guest', 'close'), ...collectorMoodPool('masked_guest', 'crushed')]);
 
 const SHOTS = process.env.SHOTS; // set to a folder to keep pictures of every case
 let s: Served;
@@ -11,7 +19,7 @@ beforeAll(async () => { if (SHOTS) mkdirSync(SHOTS, { recursive: true }); s = aw
 afterAll(async () => { await s?.close(); });
 
 /** Put a won run on screen. `over` is merged into the run; `bands` rounds of cloth are kept from the end. */
-async function win(page: Page, over: Record<string, unknown> = {}, o: { bands?: number; ui?: Record<string, unknown>; full?: boolean } = {}): Promise<void> {
+async function win(page: Page, over: Record<string, unknown> = {}, o: { bands?: number; ui?: Record<string, unknown>; full?: boolean; quip?: string } = {}): Promise<void> {
   await page.evaluate(({ over, o }) => {
     const d = (window as any).__dttm, r = d.S.run;
     const n = over.reckoning ? 27 : 24, suits = ['coin', 'moon', 'knot'], pats = ['echo', 'triad', 'chain', 'stair', 'thread', 'pair', 'prism'];
@@ -20,6 +28,7 @@ async function win(page: Page, over: Record<string, unknown> = {}, o: { bands?: 
     r.cloth = Array.from({ length: n }, (_, i) => ({ n: at(i).night, h: at(i).hour, p: pats[(i * 5) % 7], s: suits[(i * 2 + (i >> 2)) % 3], ...(i >= 24 ? { c: ['reck_principal', 'reck_interest', 'reck_penalty'][i - 24] } : i % 3 === 2 ? { c: 'tide' } : {}) }));
     if (o.bands !== undefined) r.cloth = o.bands ? r.cloth.slice(-o.bands) : undefined;
     Object.assign(r, { seedText: '7E4JE7M', night: over.reckoning ? 9 : 8, hour: 2, phase: 'victory', reward: null, pack: null }, over);
+    if (o.quip) r.stats.quip = o.quip;
     Object.assign(d.S.ui, { modal: null }, o.ui);
     if (o.full) { d.S.unlockedNow = ['Lantern Satchel', 'Tide Satchel', 'Merchant’s Purse', 'Gambler’s Pouch', 'Ascetic’s Bowl', 'Scribe’s Case', 'Paper Tiger', 'Hollow Mask', 'Thunder Kirin'].map((name) => ({ kind: 'satchel', id: 'lantern', name, glyph: '◕', cond: 'x' })); }
     if (d.S.ui.font === 'plain') { document.documentElement.dataset.font = 'plain'; document.documentElement.dataset.contrast = ''; }
@@ -223,17 +232,19 @@ describe('the run’s print', () => {
   it.each(['normal', 'plain'])('the PAID IN FULL stamp covers no words, and the fullest win screen is not cut off (%s font)', async (font) => {
     const page = await marketPage(s, { width: 1440, height: 900 });
     const bad: string[] = [];
-    // The longest Collector rule, a first win (its Painted backdrops card), nine unlocks and the Moon's offer; the Endless Week's line; the Reckoning.
-    const full = { reckoning: false, weekly: undefined, moonSays: undefined, bossId: 'masked_guest' };
-    const kinds: [string, Record<string, unknown>][] = [['offer', full], ['weekly', { ...full, weekly: '2026-12-21' }], ['reckoning', { ...full, reckoning: true, bossId: 'reck_penalty', moonSays: 'Fine.' }]];
+    // The longest Collector rule, a first win (its Painted backdrops card), nine unlocks, the Moon's offer and the longest pair of lines; the Endless Week's
+    // and the Daily Moon's line; the Reckoning.
+    const full = { reckoning: false, weekly: undefined, daily: undefined, moonSays: undefined, bossId: 'masked_guest', collectorSays: { night: 8, id: 'masked_guest', say: LONGEST_SAY } };
+    const kinds: [string, Record<string, unknown>][] = [['offer', full], ['weekly', { ...full, weekly: '2026-12-21' }], ['daily', { ...full, daily: '2026-12-23' }], ['reckoning', { ...full, reckoning: true, bossId: 'reck_penalty', moonSays: 'Fine.' }]];
     for (const [w, h] of [[1440, 900], [1920, 1080], [1280, 800], [1366, 768], [1280, 600], [844, 390], [667, 375], [390, 844], [360, 640], [768, 1024]]) {
       await page.setViewportSize({ width: w, height: h });
       for (const [name, over] of kinds) {
         await page.evaluate(() => { Object.assign((window as any).__dttm.S.profile, { wins: 1, reckoningWon: 0, interest: 99, stamps: ['a', 'b', 'c', 'd', 'e', 'f'] }); });
-        await win(page, over, { ui: { fx: 'off', font }, full: true });
+        await win(page, over, { ui: { fx: 'off', font }, full: true, quip: LONGEST_QUIP });
         await page.waitForTimeout(100);
         await page.evaluate(() => Promise.all(document.getAnimations().filter((a) => a.effect!.getComputedTiming().iterations !== Infinity).map((a) => a.finished.catch(() => 0))));
         await shot(page, `stamp-${font}-${name}-${w}`);
+        if (name !== 'reckoning') expect(await page.evaluate(() => document.querySelector('.screen.end')!.textContent), 'the longest lines are on screen').toSatisfy((t: string) => t.includes(LONGEST_QUIP) && t.includes(LONGEST_SAY));
         const found = await page.evaluate(() => {
           const out: string[] = [], paper = document.querySelector('.stmt')!, st = paper.querySelector('.stamp')!.getBoundingClientRect(), p = paper.getBoundingClientRect();
           const words = document.createTreeWalker(document.querySelector('.screen.end')!, NodeFilter.SHOW_TEXT);
