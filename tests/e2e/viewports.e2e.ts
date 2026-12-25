@@ -164,7 +164,7 @@ describe.each(VIEWPORTS)('screens fit at $name', (vp) => {
     // (Holding Spirits earns achievement pop-ups that cover the top bar on a phone; they are not what is tested here.)
     await page.addStyleTag({ content: '#toast-root, #coach-root { display: none !important; }' });
     // Fill every Spirit slot (the most a run can reach: 5 + both Shelf Charters). Their details must stay on screen,
-    // both as the hover box on the Loom and as the upgrade / sell box in the market.
+    // both in the round's Spirits window and as the upgrade / sell box in the market.
     await page.evaluate(() => {
       const d = (window as unknown as { __dttm: { S: { run: { bag: unknown[]; mods: { spiritSlots: number } } }; render: () => void; makeSpiritTile: (r: unknown, id: string) => unknown; SPIRIT_BY_ID: Record<string, { rarity: string }> } }).__dttm;
       const r = d.S.run;
@@ -173,14 +173,12 @@ describe.each(VIEWPORTS)('screens fit at $name', (vp) => {
       for (const id of ids) r.bag.push(d.makeSpiritTile(r, id));
       d.render();
     });
-    const nSpirits = await page.$$eval('.sp-slot:not(.empty)', (els) => els.length);
-    if (nSpirits !== 7) problems.push(`loom: ${nSpirits} Spirit slots drawn instead of 7`);
-    for (let i = 0; i < nSpirits; i++) {
-      await page.locator('.sp-slot:not(.empty) .tile').nth(i).hover({ force: true });
-      await settle(page);
-      if (!(await page.$('#tip-root.show'))) problems.push(`loom Spirit ${i + 1}: no details box on hover`);
-      await check(`loom Spirit ${i + 1} details`);
-    }
+    await page.click('.sp-btn');
+    await settle(page);
+    const nSpirits = await page.$$eval('.sp-list li', (els) => els.length);
+    if (nSpirits !== 7) problems.push(`loom: ${nSpirits} Spirits listed instead of 7`);
+    await check('Spirits window'); await snap('spirits');
+    await page.keyboard.press('Escape');
     await page.mouse.move(2, 2);
     await page.keyboard.press('Escape');
     if (await page.$('.sheet.pause')) { await check('pause menu'); await snap('pause'); await page.keyboard.press('Escape'); }

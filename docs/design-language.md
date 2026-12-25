@@ -76,7 +76,7 @@ something comes says so loosely ("Glim turns up on more Nights"); the exact rule
 - **Rules text wall and empty Records / Collection states** were listed in v1 and have not been re-audited.
 
 ## 9. Settings
-One Settings window (main menu and pause menu) holds every option in three tabs: Sound & play, Display, Accessibility. Each row has a plain name, a one-line hint and a segmented control with the current choice lit. New options go there, never as loose buttons on the menus.
+One Settings window (main menu and pause menu) holds every option in three tabs: Sound & play, Display, Accessibility. Each row has a plain name, a one-line hint and a segmented control with the current choice lit. A row is one stop for the controller and the keyboard: each press steps to the next choice; clicking a choice picks it. New options go there, never as loose buttons on the menus.
 The window is a fixed-size sheet (500 px, capped at 92% of the stage height) so it fits the scaled stage with no scrolling and does not jump between tabs. Keep each tab to about five rows; add a tab rather than a scrollbar. `tests`: sizes 1920×1080 down to 800×600 were checked in a browser.
 
 ## Tiles and chrome (pixel pass)

@@ -7,15 +7,17 @@
 //   Hold A on a tile (or anything with a description) to read it; let go and it closes. A quick tap still presses it.
 //   Right stick scrolls a long sheet (rules, bag, settings); so does pushing past its last button
 //   Up / Down past the last (first) option of a menu or sheet wraps round to the first (last)
+//   On a settings row the highlight takes the whole row: A steps to the next choice, Left / Right to the one on that side
 // Works on every screen, because every interactive element carries a `data-act`.
 
 import { entrancePad } from './collector-entrance';
 import { S } from './store';
 import { sfx } from './audio';
 import { racksOpen } from './rack-view';
+import { stepChoice } from './set-row';
 
 // (The pack reveal's and the Toss's skip layers cover the whole window while they play; they are not buttons to land the highlight on.)
-const FOCUSABLE = '[data-act]:not([disabled]):not(.overlay):not([data-act="close-bg"]):not(.pk-skipper):not(.ts-skipper)';
+const FOCUSABLE = '[data-act]:not([disabled]):not(.overlay):not([data-act="close-bg"]):not(.pk-skipper):not(.ts-skipper):not(.seg-btn)';
 const STICK = 0.5;
 const REPEAT_DELAY = 320;
 const REPEAT_RATE = 110;
@@ -90,6 +92,7 @@ function move(dir: Dir): void {
   const from = current();
   const all = candidates();
   if (!from) { paint(); return; }
+  if ((dir === 'left' || dir === 'right') && from.matches('.set-row.pick')) { stepChoice(from, dir === 'left' ? -1 : 1); return; }
   const a = from.getBoundingClientRect();
   const ax = a.left + a.width / 2, ay = a.top + a.height / 2;
   let best: HTMLElement | null = null;

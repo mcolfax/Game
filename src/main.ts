@@ -88,6 +88,7 @@ import { impactOf, hit, paidHit } from './ui/impact';
 import { startCount, raiseCount, countTo, countName, countNothing, countTrinket, countTotal, landTotal, hop } from './ui/count-fx';
 import { prepareTallyFx, hopLine, hitStop, coinsToPurse } from './ui/tally-fx';
 import { initGamepad, padAfterRender } from './ui/gamepad';
+import { nextChoice, setRowKey } from './ui/set-row';
 import { startStreet } from './ui/street';
 import { isBackdrop } from './ui/backdrop';
 import { backdropDiag } from './ui/pixel-bg';
@@ -485,7 +486,7 @@ function render() {
   }
   // Wilbur greets you once per market visit, and goes quiet in the Reckoning (the Moon holds the stage there).
   if (S.screen === 'game' && r && r.phase === 'shop' && !r.reckoning && !r.tutorial) {
-    if (!S.ui.merchant) { S.ui.wilburOpen = false; S.ui.pockets = false; wilburArrives(r); }
+    if (!S.ui.merchant) { S.ui.wilburOpen = false; wilburArrives(r); }
   } else S.ui.merchant = null;
   if (S.screen === 'game' && r && !r.tutorial) glimTalks(r);
   let html = '';
@@ -853,7 +854,7 @@ let inspected = '';
 document.addEventListener('click', (e) => {
   if (S.ui.inspect !== 'tap') return;
   const el = (e.target as HTMLElement).closest<HTMLElement>('[data-tip^="tile:"]');
-  if (el && racksWait(el)) return; // a packed Spirit shelf opens first
+  if (el && racksWait(el)) return; // packed Spirit slots open first
   if (!el) { inspected = ''; hideTip(); return; }
   const key = el.dataset.tip!;
   if (inspected === key) { inspected = ''; hideTip(); return; }
@@ -883,23 +884,6 @@ document.addEventListener('padhold', (e) => {
   showTip(el);
 });
 document.addEventListener('padholdend', endHold);
-// A Spirit on the shelf in a round has no details box, only the description a hover shows: Enter or Space on it holds that
-// open until it is pressed again, Esc, or the keyboard or mouse goes elsewhere.
-let keyTipSlot = '';
-function describeByKey(tile: HTMLElement): void {
-  const key = tile.dataset.tip!, open = holdTip === key && tipRoot.classList.contains('show');
-  endHold();
-  if (open) return;
-  holdTip = key; keyTipSlot = key;
-  showTip(tile);
-}
-function endKeyTip(): void {
-  if (keyTipSlot && holdTip === keyTipSlot) endHold();
-  keyTipSlot = '';
-}
-document.addEventListener('pointerdown', endKeyTip, { capture: true });
-document.addEventListener('focusin', (e) => { if (keyTipSlot && !(e.target as HTMLElement).querySelector?.(`:scope > [data-tip="${keyTipSlot}"]`)) endKeyTip(); });
-
 // Touch: press and hold a tile (or anything with a tooltip) to read it. The tap that ends a hold is swallowed.
 let holdTimer = 0;
 let held = false;
@@ -1850,7 +1834,6 @@ function act(name: string, el: HTMLElement, e: Event) {
       // Wilbur speaks on tap: the first poke shows his line, later pokes chat as before.
       if (!S.ui.wilburOpen) { S.ui.wilburOpen = true; S.ui.wilburSeen = S.ui.merchant?.say ?? ''; sfx.select(); patchMerchantBubble(); break; }
       wilburChats(); sfx.select(); patchMerchantBubble(); break;
-    case 'pockets': S.ui.pockets = !S.ui.pockets; sfx.select(); render(); break;
     case 'buy': {
       S.ui.ware = null; S.ui.packOpt = -1;
       const i = Number(el.dataset.i), item = r?.shop[i];
@@ -1985,12 +1968,14 @@ function act(name: string, el: HTMLElement, e: Event) {
     // ---- modals & settings
     case 'bag': S.ui.modal = 'bag'; render(); break;
     case 'bag-view': S.ui.bagView = el.dataset.id as 'remaining' | 'all'; render(); break;
+    case 'spirits': S.ui.modal = 'spirits'; render(); break;
     case 'patterns': S.ui.modal = 'patterns'; tutEvent('patterns'); render(); break;
     case 'eraser': S.ui.modal = 'eraser'; render(); break;
     case 'erase': if (r && eraseTile(r, Number(el.dataset.id))) { sfx.burn(); S.ui.modal = null; merchantSay('erase'); } else sfx.error(); render(); break;
     case 'settings-tab': { const t = el.dataset.id; if (t === 'game' || t === 'display' || t === 'access') { S.ui.settingsTab = t; render(); } break; }
     case 'settings': S.ui.helpFromPause = el.dataset.from === 'pause'; S.ui.modal = 'settings'; render(); break;
     case 'sound-test': soundTest(); window.setTimeout(render, 600); break;
+    case 'set-next': nextChoice(el); break;
     case 'set': setOption(el.dataset.key ?? '', el.dataset.val ?? ''); break;
     case 'help': S.ui.helpFromPause = el.dataset.from === 'pause'; S.ui.modal = 'help'; render(); break;
     case 'pause': if (S.ui.modal === 'welcome') break; S.ui.helpFromPause = false; S.ui.modal = S.ui.modal === 'pause' ? null : 'pause'; render(); break;
@@ -2067,9 +2052,6 @@ function act(name: string, el: HTMLElement, e: Event) {
 document.addEventListener('click', (e) => {
   let target = e.target as HTMLElement;
   if (rackClick(e, racksUsable(), S.ui.openTrinket >= 0 || S.ui.openSpirit >= 0)) { hideTip(); return; }
-  // In a round a Spirit has no details box: a tap in the opened racks shows its description until the next press.
-  const spirit = racksOpen() && e.detail ? target.closest('.sp-slot:not([data-act])')?.querySelector<HTMLElement>('[data-tip]') : null;
-  if (spirit) { describeByKey(spirit); return; }
   // The market's tilted (3D) Spirit table: a press can register on the table itself while the pointer is on a
   // Spirit (the slot lifts on hover), so the click falls through to the table. Ask what is really under the pointer.
   const el = target.closest<HTMLElement>('[data-act]');
@@ -2187,6 +2169,7 @@ window.addEventListener('keydown', (e) => {
     else if (e.key === 'Escape' && id === 'boardName') { S.ui.nameEdit = null; render(); }
     return;
   }
+  if (S.ui.modal === 'settings' && setRowKey(e)) return;
   // In the market, and at Glim's wagers, one press does one thing: a key still held down never spends or sells again.
   if (S.screen === 'game' && S.run && (S.run.phase === 'shop' || wagerBoxShowing(S.run) || wagerCardShowing(S.run)) && heldPress(e)) return;
   if (e.key === 'Escape' && S.ui.modal && S.ui.modal !== 'welcome') {
@@ -2215,7 +2198,7 @@ window.addEventListener('keydown', (e) => {
   }
   // On a focused trinket or Spirit in the top bar, a market ware or a pack's choice, Enter and Space do what a click does
   // and nothing else. (Under the curtain between scenes they do nothing: a click cannot reach the page there either.)
-  if (!S.ui.modal && S.screen === 'game' && rackKey(e, { busy: S.ui.animating || wipeBusy(), describe: describeByKey })) return;
+  if (!S.ui.modal && S.screen === 'game' && rackKey(e, { busy: S.ui.animating || wipeBusy() })) return;
   if (S.ui.modal === 'eraser' && eraserKey(e, S.ui.animating || wipeBusy())) return;
   // Glim's Toss: Enter flips (or skips the flip, or goes back to the market), Esc says "Not tonight" (or the same).
   if ((e.key === 'Enter' || e.key === 'Escape') && !S.ui.modal && S.screen === 'game' && S.run?.phase === 'shop' && document.querySelector('#app .toss-overlay')) {
@@ -2250,7 +2233,7 @@ window.addEventListener('keydown', (e) => {
   if (r.phase === 'reward' && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); $<HTMLElement>('[data-act="collect"]')?.click(); return; }
   if (r.phase !== 'play' || wagerBoxShowing(r)) return;
   const k = e.key.toUpperCase();
-  if (/^[1-9QWEASDZXCBT]$/.test(k)) { leaveRack(); endKeyTip(); closeRacks(); }
+  if (/^[1-9QWEASDZXCBT]$/.test(k)) { leaveRack(); closeRacks(); }
   if (/^[1-9]$/.test(k)) { const t = r.hand[Number(k) - 1]; if (t) selectTile(t.id); return; }
   const cell = 'QWEASDZXC'.indexOf(k);
   if (cell >= 0 && k.length === 1) { placeAt(cell); return; }

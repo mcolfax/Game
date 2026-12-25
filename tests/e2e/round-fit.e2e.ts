@@ -178,17 +178,15 @@ describe('a round fits', () => {
             if (!cut && (t.left < own.left - 1 || t.right > own.right + 1)) out.add(`${what}: "${e.textContent}" leaves its box`);
             if (parseFloat(getComputedStyle(e).fontSize) < 12.9) out.add(`${what}: "${e.textContent}" is under 13px`);
           }
-          // (under 640px of height the Spirits share the trinkets' row, packed like them: a tap anywhere there opens both)
-          const oneRow = innerHeight < 640 && document.documentElement.classList.contains('racks-packed');
-          for (const e of all(`.panel.left .skip-btn, .wg-slip, .handbar .btn, .panel.left .fortune:not(.empty)${oneRow ? '' : ', .shelf > .sp-slot:not(.empty)'}`)) if (e.getBoundingClientRect().height < 39.9) out.add(`${what}: ${e.className} is ${e.getBoundingClientRect().height}px high`);
-          // Every held trinket and Spirit is on screen, and a trinket answers a finger over 40px of height.
+          for (const e of all('.panel.left .skip-btn, .wg-slip, .handbar .btn, .panel.left .fortune:not(.empty)')) if (e.getBoundingClientRect().height < 39.9) out.add(`${what}: ${e.className} is ${e.getBoundingClientRect().height}px high`);
+          // Every held trinket and the Spirits button are on screen, and a trinket answers a finger over 40px of height.
           const trinkets = all('.rail > .trinket:not(.empty)');
-          if (trinkets.length !== held || all('.shelf > .sp-slot:not(.empty)').length !== r.bag.length - bag.length) out.add(`${what}: a held piece is missing`);
-          for (const e of [...trinkets, ...all('.shelf > .sp-slot:not(.empty)')]) {
+          if (trinkets.length !== held || all('.sp-btn').length !== (r.bag.length > bag.length ? 1 : 0)) out.add(`${what}: a held piece is missing`);
+          for (const e of [...trinkets, ...all('.sp-btn')]) {
             const b = e.getBoundingClientRect();
             // (a packed rack's trinkets overlap: the left edge of each shows, and any tap opens the racks: rack.e2e.ts)
-            const packed = oneRow || (e.matches('.trinket') && document.documentElement.classList.contains('racks-packed'));
-            if (b.left < 0 || b.right > w || b.top < 0 || !e.contains(document.elementFromPoint(b.left + (oneRow ? 2 : packed ? 6 : b.width / 2), b.top + b.height / 2))) out.add(`${what}: ${e.className} cannot be tapped`);
+            const packed = e.matches('.trinket') && document.documentElement.classList.contains('racks-packed');
+            if (b.left < 0 || b.right > w || b.top < 0 || !e.contains(document.elementFromPoint(b.left + (packed ? 6 : b.width / 2), b.top + b.height / 2))) out.add(`${what}: ${e.className} cannot be tapped`);
           }
           for (const e of trinkets) {
             const b = e.getBoundingClientRect();

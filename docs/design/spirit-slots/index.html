@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Spirit slots options</title>
+<meta name="claude:search" content="An options board for how Spirit Tiles are shown in the top bar of a pixel-art roguelike. Five mock-ups on real game screens (the old framed slots, framed slots for both racks, bare tiles, a Spirits button with a panel, and slots in the market with a button in rounds) against today's wooden shelf. Switch between market and round, desktop and phone. Dark indigo and gold.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,600;9..144,800&family=JetBrains+Mono:wght@700&display=swap" rel="stylesheet">
+<style>
+:root,:root[data-theme=light],:root[data-theme=dark]{color-scheme:dark;--bg:#0e0c1d;--panel:#1f1a39;--line:#4a4180;--ink:#efe6d2;--muted:#b3acd0;--gold:#e8b04a;--gold2:#ffd98a}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Fraunces,Georgia,serif;overflow-x:clip}
+main{max-width:1240px;margin:auto;padding:clamp(20px,4vw,44px) max(3vw,16px)}
+h1{font-size:clamp(32px,5vw,46px);line-height:1.05;margin:0 0 10px;font-weight:800}
+h2{font-size:26px;line-height:1.15;margin:44px 0 12px}
+h3{font-size:20px;margin:0 0 4px}
+p{margin:0 0 10px;max-width:70ch}
+.muted{color:var(--muted)}
+.seg{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0}
+button{font:600 16px/1.15 Fraunces,Georgia,serif;color:var(--ink);background:var(--panel);border:2px solid var(--line);padding:10px 14px;min-height:44px;cursor:pointer;text-align:left}
+button:hover{border-color:var(--muted)}
+button[aria-pressed=true]{background:var(--gold);border-color:var(--gold2);color:#14102a}
+button:focus-visible{outline:3px solid var(--gold2);outline-offset:2px}
+#shot{display:block;margin:0 auto;max-width:100%;height:auto;border:2px solid var(--line)}
+#shot.phone{width:390px}
+#say{min-height:5.5em;margin-top:14px}
+.rows{display:grid;gap:22px}
+.row{border-top:2px solid var(--line);padding-top:14px}
+.crop{width:100%;aspect-ratio:760/90;background-size:189.5% auto;background-position:0 0;background-repeat:no-repeat;margin:8px 0 10px}
+.pick{color:var(--gold2)}
+</style></head><body><main>
+<h1>Spirit slots, without the shelf</h1>
+<p>Five ways to show your Spirit Tiles, mocked up on real game screens. My pick is E: the old slots in the market, where you upgrade and sell, and one button in rounds, where the slots are only there to read.</p>
+<div class="seg" id="opts" role="group" aria-label="Option"></div>
+<div class="seg" id="scene" role="group" aria-label="Screen"></div>
+<img id="shot" alt="">
+<div id="say" aria-live="polite"></div>
+<h2>The top bar, side by side</h2>
+<div class="rows" id="rows"></div>
+<h2>Why a button can work for Spirits but not trinkets</h2>
+<p>Trinkets work from their slots all the time, and you watch them fire during a Tally. They should stay in view.</p>
+<p>Spirit Tiles are different: they go into your bag and only do something once you draw them. The top bar just lists which ones you own. During a round you can only read them there; upgrading and selling happen in the market.</p>
+<h2>What stays the same in every option</h2>
+<p>Upgrade and Sell stay in the market at the same prices. The slot count stays on show, so you can tell when Spirits are full. In D and E, a Spirit you stake in a wager would need its mark on the button during a round.</p>
+<p class="muted">The Spirits, trinkets and stock are samples. The shots with a panel are drawings: the buttons in them do nothing yet.</p>
+</main><script>{
+const O=[
+['now','Today','Spirits stand on a wooden shelf, with a notch for each empty slot.','The bar you want gone.'],
+['a','A · Old slots','Each Spirit gets its framed box back, and empty slots are dashed boxes. Trinkets keep their rail.','The smallest change, and exactly what you asked for. The two racks no longer match, though that also makes them easy to tell apart.'],
+['b','B · Old slots, both racks','Trinkets lose their rail too, so both racks are plain boxes.','The tidiest match, but it gives up the hanging trinkets that arrived in v0.25.0.'],
+['c','C · Bare tiles','No boxes round the Spirits. Empty slots are sunken, like empty Fortune slots.','The cleanest look, and it matches Fortunes. Rarity shows only on the tile itself.'],
+['d','D · Spirits button','One button everywhere. It opens a panel listing every Spirit with its ability, plus Upgrade and Sell in the market.','You read all your Spirits at once instead of one at a time, and phones get a whole row back. Selling and upgrading take one extra tap, and you can’t see your Spirits while you shop.'],
+['e','E · Slots in the market, button in rounds','The old slots in the market. In a round they fold into the Spirits button, which opens the same panel as D, without Upgrade or Sell.','My pick. Upgrading and selling stay as quick as now, and rounds are calmer. On a phone the Loom moves up by a row, though the trinkets shrink a little to fit the button. The cost is that Spirits look different in the two places.']];
+const S=[['desk-market','Market'],['desk-round','Round'],['phone-market','Phone, market'],['phone-round','Phone, round']];
+let o='e',s='desk-market',panel=false;const $=i=>document.getElementById(i);
+const seg=(el,list,cur,fn)=>{el.innerHTML=list.map(x=>`<button id="${el.id}-${x[0]}" aria-pressed="${x[0]===cur}">${x[1]}</button>`).join('');list.forEach(x=>$(el.id+'-'+x[0]).onclick=()=>{fn(x[0]);draw();$(el.id+'-'+x[0])?.focus({preventScroll:true})})};
+const draw=()=>{
+ const can=o==='d'||(o==='e'&&s.endsWith('round'));if(!can)panel=false;
+ seg($('opts'),O,o,v=>o=v);
+ seg($('scene'),S.concat(can?[['panel',panel?'Close the panel':'Open the panel']]:[]),panel?'panel':s,v=>{if(v==='panel')panel=!panel;else{s=v;panel=false}});
+ $('scene-'+s).setAttribute('aria-pressed','true');
+ const x=O.find(x=>x[0]===o);
+ $('shot').src=`${s}-${panel?'panel':o}.webp`;$('shot').className=s.split('-')[0];$('shot').alt=`${x[1]}, ${S.find(y=>y[0]===s)[1]}${panel?', panel open':''}`;
+ $('say').innerHTML=`<h3>${x[1]}</h3><p>${x[2]}</p><p class="muted">${x[3]}</p>`;
+};
+draw();
+$('rows').innerHTML=O.map(x=>`<div class="row"><h3 class="${x[0]==='e'?'pick':''}">${x[1]}${x[0]==='e'?' (shown in a round)':''}</h3><div class="crop" role="img" aria-label="Top bar, ${x[1]}" style="background-image:url(desk-${x[0]==='e'?'round':'market'}-${x[0]}.webp)"></div></div>`).join('');
+}</script></body></html>

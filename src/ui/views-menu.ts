@@ -673,10 +673,12 @@ function inboxHtml(): string {
     ${notes ? `<ul class="fb-notes">${notes}</ul>` : '<p class="muted">No written notes yet.</p>'}`;
 }
 
-/** One settings row: a name, a plain-language hint, and a set of choices (the current one is lit). */
+/** One settings row: a name, a plain-language hint, and a set of choices (the current one is lit).
+ *  Clicking a choice picks it. The row itself is one stop for a controller or the keyboard, and pressing it (or clicking
+ *  it anywhere else) steps to the next choice (see set-row.ts). */
 function setRow(name: string, hint: string, key: string, choices: [string, string][], cur: string): string {
-  return `<div class="set-row"><div class="set-text"><b>${name}</b><small>${hint}</small></div>
-    <div class="seg" role="group" aria-label="${name}">${choices.map(([v, l]) => `<button class="seg-btn ${v === cur ? 'on' : ''}" data-act="set" data-key="${key}" data-val="${v}" aria-pressed="${v === cur}">${l}</button>`).join('')}</div></div>`;
+  return `<div class="set-row pick" data-act="set-next" data-key="${key}"><div class="set-text"><b>${name}</b><small>${hint}</small></div>
+    <div class="seg" role="group" aria-label="${name}">${choices.map(([v, l]) => `<button class="seg-btn ${v === cur ? 'on' : ''}" data-act="set" data-key="${key}" data-val="${v}" aria-pressed="${v === cur}" tabindex="${v === cur ? 0 : -1}">${l}</button>`).join('')}</div></div>`;
 }
 
 /** The settings window: everything the player can tune, in one place, opened from the main menu or the pause menu.

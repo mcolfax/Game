@@ -52,6 +52,17 @@
   ],
   "artifacts": [
     {
+      "title": "Spirit slots options",
+      "slug": "80c9b5e8-e017-4b95-8e3c-46ad85cb4835",
+      "url": "https://claude.ai/artifact/GuPeLEjuS8myCNCDUu4PcQ",
+      "date": "2026-12-25",
+      "area": "look",
+      "kind": "page",
+      "about": "Five ways to show Spirit Tiles without the wooden shelf (the old framed slots, framed slots for both racks, bare tiles, a Spirits button with a panel, and slots in the market with a button in rounds) against today, on real market and round screens, desktop and phone.",
+      "repo": "docs/design/spirit-slots/index.html",
+      "outcome": "E picked and built: the old framed slots in the market and a Spirits button in rounds, labelled with the word (no tile picture). It opens a window like Patterns and the Bag, not the drop-down drawn on the board. Shipped in v0.26.0."
+    },
+    {
       "title": "Loose Weave: options",
       "slug": "72ce3c8d-2224-40a8-a7f7-afe891b7f526",
       "url": "https://claude.ai/artifact/FBFNdJ95d6RNPqsPverZqo",
