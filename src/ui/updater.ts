@@ -9,7 +9,7 @@
 //
 // Every failure goes to the diagnostics as `update-failed`. The player sees one when they asked for the check, or when an
 // update was found but could not be downloaded or installed; a background check that can't get through stays quiet.
-import { inApp } from './native';
+import { inTauri } from './native';
 import { setBootStatus } from './boot';
 import { markClosing, record } from './diag';
 
@@ -34,7 +34,7 @@ let banner: HTMLElement | null = null;
 let lastCheck = 0;
 let bootUpdating = false;
 
-const enabled = inApp && !import.meta.env.DEV;
+const enabled = inTauri && !import.meta.env.DEV;
 const esc = (s: string) => s.replace(/[&<>"']/g, (c) => `&#${c.charCodeAt(0)};`);
 const wait = (ms: number) => new Promise<void>((r) => setTimeout(r, ms));
 const errorText = (e: unknown): string => (e instanceof Error ? e.message : String(e));

@@ -66,6 +66,8 @@ export const S = {
     textSize: 'auto' as 'auto' | 'large' | 'normal',
     /** Fullscreen right now (kept in sync by main.ts, for the menu's label). */
     fullscreen: false,
+    /** The Steam build: whether Steam answered, shown beside the version on the title screen. */
+    steam: '',
     seedInput: '',
     /** A challenge waiting for the player to abandon their saved run. */
     pendingChallenge: null as string | null,

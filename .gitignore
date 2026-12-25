@@ -22,3 +22,5 @@ dist-e2e-daily
 __pycache__/
 vite.config.*.timestamp-*.mjs
 dist-e2e*/
+electron/node_modules
+electron/out

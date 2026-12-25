@@ -9,7 +9,7 @@ import { fitText, initStage, refitStage, stageScale } from './ui/stage';
 import { initFitNumbers } from './ui/fit-numbers';
 import { fitPopovers, liftPopovers } from './ui/popfit';
 import { initUpdater, checkAtLaunch, applyAtLaunch, isBootUpdating, checkNow, hideUpdate, restartToUpdate, LAUNCH_HOLD_MS } from './ui/updater';
-import { inApp, isFullscreen, setFullscreen, quitApp } from './ui/native';
+import { inApp, isFullscreen, setFullscreen, quitApp, lastCleanExit, unlockOnSteam, steamStatus } from './ui/native';
 import './style.css';
 import './stall.css';
 import './entrance.css';
@@ -112,8 +112,8 @@ initDiag({
     // No playtest store: the desktop app (Mac, Windows, Steam Deck) reports to the developer's own database unless the player opted out.
     return inApp && S.ui.reports ? sendRemote(rec) : true;
   },
-  // The desktop app quits without the page hearing of it; the app notes each clean quit itself (src-tauri/src/lib.rs).
-  lastCleanExit: inApp ? () => import('@tauri-apps/api/core').then((m) => m.invoke<number | null>('last_clean_exit')) : undefined,
+  // The desktop app quits without the page hearing of it; the app notes each clean quit itself (src-tauri/src/lib.rs, electron/main.cjs).
+  lastCleanExit: inApp ? lastCleanExit : undefined,
   context: () => ({
     screen: S.screen, modal: S.ui.modal, fx: S.ui.fx, music: S.ui.music, muted: S.ui.muted, animating: S.ui.animating,
     bg: backdropDiag(), // what draws the backdrops: the graphics card (which), or the processor (and why)
@@ -339,6 +339,7 @@ function announceUnlocks(list: UnlockNote[]) {
 }
 
 function announceAchievements(list: AchDef[]) {
+  unlockOnSteam(list.map((a) => a.id));
   for (const a of list) {
     sfx.unlock();
     toast(`<span class="ach-glyph">${artIcon('achievement', a.id, `${a.glyph}\uFE0E`)}</span><b>Achievement: ${a.name}</b><br><small>${a.desc}</small>`, 'achievement', 6000);
@@ -2284,6 +2285,9 @@ function boot() {
   applyA11y();
   render();
   initUpdater(); // quiet background update checks from here on
+  // The Steam build: hand over what was earned while Steam was away, and say on the title screen whether it answered.
+  unlockOnSteam(S.profile.achievements);
+  void steamStatus().then((st) => { if (st) { S.ui.steam = st.connected ? 'Steam connected' : 'Steam not connected'; if (S.screen === 'menu') render(); } });
   // Let the menu paint underneath, then fade the loading screen off it.
   requestAnimationFrame(() => requestAnimationFrame(hideBoot));
 }

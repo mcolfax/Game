@@ -1,0 +1,57 @@
+# Builds the Steam test version (electron/, docs/steam-test.md) for Windows, Mac and Linux / Steam Deck. The files are
+# attached to the workflow run; nothing is released, so installed copies of the game never see them.
+name: Steam test build
+
+on:
+  push:
+    branches: [claude/focused-knuth-tm6mr4]
+    paths: ['electron/**', .github/workflows/steam-test.yml]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: steam-test-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { os: ubuntu-latest, name: linux-steam-deck, app: out/linux-unpacked/debt-to-the-moon-steam-test }
+          - { os: windows-latest, name: windows, app: out/win-unpacked/Debt to the Moon Steam Test.exe }
+          - { os: macos-latest, name: mac, app: out/mac-arm64/Debt to the Moon Steam Test.app/Contents/MacOS/Debt to the Moon Steam Test }
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+          cache-dependency-path: |
+            package-lock.json
+            electron/package-lock.json
+      - run: npm ci
+        env: { PLAYWRIGHT_SKIP_BROWSER_DOWNLOAD: '1' }
+      - run: npm ci
+        working-directory: electron
+      - run: npm run dist
+        working-directory: electron
+      # Before uploading: open the packaged game, play a Tally, restart it and quit.
+      - name: Try the packaged game
+        working-directory: electron
+        shell: bash
+        env: { APP: '${{ matrix.app }}' }
+        run: if [ "$RUNNER_OS" = Linux ]; then xvfb-run -a node smoke.mjs "$APP"; else node smoke.mjs "$APP"; fi
+      - uses: actions/upload-artifact@v4
+        with:
+          name: steam-test-${{ matrix.name }}
+          path: |
+            electron/out/*.AppImage
+            electron/out/*.zip
+          if-no-files-found: error
+          retention-days: 30

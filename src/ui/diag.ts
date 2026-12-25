@@ -309,7 +309,7 @@ export function initDiag(o: DiagOptions): void {
     ua: clip(navigator.userAgent, 200),
     vp: `${innerWidth}x${innerHeight}`, dpr: devicePixelRatio, screen: `${screen.width}x${screen.height}`,
     cores: navigator.hardwareConcurrency, ram: (navigator as unknown as { deviceMemory?: number }).deviceMemory,
-    app: '__TAURI_INTERNALS__' in window ? 'desktop' : 'web',
+    app: '__TAURI_INTERNALS__' in window ? 'desktop' : 'dttmDesktop' in window ? 'steam' : 'web',
   };
   try { const old = store?.getItem(KEY_RING); if (old) ring.set(JSON.parse(old)); } catch { /* corrupt ring: start fresh */ }
 

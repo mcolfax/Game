@@ -2,7 +2,7 @@ import { backdropsOpen, ownedBackdrops } from './backdrop';
 import { SATCHELS, SATCHEL_BY_ID, DEBTS } from '../game/satchels';
 import { audioDiag } from './audio';
 import { backdropStatus } from './pixel-bg';
-import { canFullscreen, inApp, isHandheld } from './native';
+import { canFullscreen, inApp, inTauri, isHandheld } from './native';
 import { isPhone, stageScale } from './stage';
 import { touchUI } from './input';
 import { COLOR_MODES, COLOR_ORDER } from './colorblind';
@@ -131,8 +131,8 @@ export function menuView(): string {
     <div class="dawn-foot">
       <button data-act="settings" data-from="menu">Settings</button>
       ${playtestMode() === 'on' ? '<button data-act="feedback">Send feedback</button>' : ''}
-      ${inApp ? '<button data-act="update-check">Check for updates</button><button data-act="quit">Quit</button>' : ''}
-      <span class="ver" title="${GAME_VERSION}">${GAME_VERSION.split(' ')[0]}</span>
+      ${inTauri ? '<button data-act="update-check">Check for updates</button>' : ''}${inApp ? '<button data-act="quit">Quit</button>' : ''}
+      <span class="ver" title="${GAME_VERSION}">${GAME_VERSION.split(' ')[0]}${S.ui.steam ? ` · ${S.ui.steam}` : ''}</span>
     </div>
   </div></div>`;
 }
@@ -738,7 +738,7 @@ export function pauseModal(): string {
       ${inRun ? '<button class="btn" data-act="patterns">Patterns</button><button class="btn" data-act="bag">Your Bag</button>' : ''}
       ${inRun && !S.run!.daily && runShareCode(S.run!) ? '<button class="btn" data-act="copy-seed">Copy seed code</button>' : ''}
       <button class="btn" data-act="menu">${inRun ? 'Main menu (your run is saved)' : 'Main menu'}</button>
-      ${inApp ? '<button class="btn" data-act="update-check">Check for updates</button><button class="btn quit-btn" data-act="quit">Quit game</button>' : ''}
+      ${inTauri ? '<button class="btn" data-act="update-check">Check for updates</button>' : ''}${inApp ? '<button class="btn quit-btn" data-act="quit">Quit game</button>' : ''}
     </div>
   </div></div>`;
 }
