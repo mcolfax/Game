@@ -46,9 +46,9 @@ import { esc, dealBadge } from './components';
 import { runShareCode } from '../game/share';
 import { boardAvailable } from './leaderboard';
 
-/** Empty places: a bare brass peg on the Trinket rail, a notch in the Spirit shelf (rack.css). */
+/** Empty places: a bare brass peg on the Trinket rail, a dashed slot for a Spirit (rack.css). */
 const EMPTY_PEG = '<div class="trinket empty" title="Empty Trinket peg"></div>';
-const EMPTY_NOTCH = '<div class="sp-slot empty" title="Empty Spirit slot"></div>';
+const EMPTY_SPIRIT = '<div class="sp-slot empty" title="Empty Spirit slot"></div>';
 
 /** The Trinket rail: a peg for every slot, held trinkets hanging from theirs. `--n` lets rack.css fit any number. */
 function rackHtml(r: RunState, inShop: boolean): string {
@@ -71,7 +71,7 @@ function rackHtml(r: RunState, inShop: boolean): string {
     const slot = trinketSlotHtml(t, { disabled, open: S.ui.openTrinket === t.uid, body });
     slots.push(t.uid === staked ? slot.replace('<div class="trinket ', '<div class="trinket wg-staked ') : slot);
   }
-  placePocketed(r, 'trinket', slots, EMPTY_PEG);
+  placePocketed(r, slots);
   return `<div class="rack" aria-label="Trinkets" style="--n:${slots.length}"><div class="rail">${slots.join('')}</div><div class="rack-count">${r.trinkets.length}/${trinketSlots(r)}</div></div>`;
 }
 
@@ -107,7 +107,7 @@ const SPEAKER = '<svg class="speaker" viewBox="0 0 9 9" shape-rendering="crispEd
 export function topbar(r: RunState | null, inShop: boolean): string {
   return `<header class="topbar">
     ${r ? rackHtml(r, inShop) : ''}
-    ${r ? spiritRackHtml(r, inShop) : ''}
+    ${r ? (inShop ? spiritRackHtml(r) : spiritsButton(r)) : ''}
     <div class="settings">
       <button class="icon-btn" data-act="speed" title="Scoring speed">${S.ui.speed}×</button>
       <button class="icon-btn ${S.ui.muted ? 'off' : ''}" data-act="mute" title="Sound effects" aria-label="Sound effects" aria-pressed="${!S.ui.muted}">${SPEAKER}</button>
@@ -887,40 +887,61 @@ function packOverlay(r: RunState): string {
   </div></div>`;
 }
 
-/** A stake Glim has just won (ui/wager.ts): its item, greyed, back in its old slot until Glim's card closes, taking the
+/** A trinket Glim has just won (ui/wager.ts): greyed, back in its old slot until Glim's card closes, taking the
  *  place of an empty slot so the rack keeps its length. */
-function placePocketed(r: RunState, kind: 'spirit' | 'trinket', slots: string[], empty: string): void {
+function placePocketed(r: RunState, slots: string[]): void {
   const p = pocketedSlot(r);
-  if (!p || p.kind !== kind) return;
+  if (!p) return;
   const at = p.slot >= 0 && p.slot <= slots.length ? p.slot : slots.length;
   slots.splice(at, 0, p.html);
-  const e = slots.lastIndexOf(empty);
+  const e = slots.lastIndexOf(EMPTY_PEG);
   if (e > at) slots.splice(e, 1);
 }
 
-/** Your Spirit Tiles, in the top bar beside the Trinket rack so they show on every screen. Only the slots you
- *  have unlocked are drawn (5, plus one per Shelf Charter). Hover (or
- *  Enter on a focused one, rack-keys.ts) for details; in the market, tap to upgrade or sell. */
-function spiritRackHtml(r: RunState, inShop: boolean): string {
+/** In a round the Spirit Tiles fold into one button (they are in the bag, and do nothing until drawn): it opens
+ *  spiritsModal. Nothing is shown while you hold none. A staked one marks the button. */
+function spiritsButton(r: RunState): string {
+  const n = spirits(r).length, staked = stakedItem(r)?.tile != null;
+  if (!n) return '';
+  return `<button class="btn sp-btn ${staked ? 'wg-staked' : ''}" data-act="spirits" title="Your Spirit Tiles" aria-label="Your Spirit Tiles, ${n} of ${spiritSlots(r)} slots${staked ? ', one staked' : ''}">Spirits <b>${n}/${spiritSlots(r)}</b></button>`;
+}
+
+/** The window behind the Spirits button: every Spirit Tile held and what it does. */
+function spiritsModal(r: RunState): string {
+  const sp = spirits(r), staked = stakedItem(r)?.tile;
+  const rows = sp.map((t) => {
+    const d = SPIRIT_BY_ID[t.spirit!.id];
+    return `<li class="rar-${d.rarity}">${tileHtml(t, { bag: true, cls: 'mini-tile' })}<div><b>${d.name}</b><small>Lv ${t.spirit!.level} · ${d.rarity}${t.id === staked ? ' · staked' : ''}</small><p>${d.desc(t.spirit!.level, t.spirit!.n)}</p></div></li>`;
+  }).join('');
+  return `<div class="overlay" data-act="close-bg"><div class="sheet spirits-sheet">
+    <h2>Your Spirits</h2>
+    <p class="sub">${sp.length} of ${spiritSlots(r)} slots. They wait in your bag until you draw them. Upgrade or sell them in the market.</p>
+    <ul class="sp-list">${rows}</ul>
+    <button class="btn" data-act="close">Close</button>
+  </div></div>`;
+}
+
+/** The market's Spirit slots, in the top bar beside the Trinket rack. Only the slots you have unlocked are drawn (5, plus
+ *  one per Shelf Charter). Tap one (or Enter on it, rack-keys.ts) to read, upgrade or sell it. */
+function spiritRackHtml(r: RunState): string {
   const sp = spirits(r);
   const n = Math.max(spiritSlots(r), sp.length);
   const slots: string[] = [];
   for (let i = 0; i < n; i++) {
     const t = sp[i];
-    if (!t) { slots.push(EMPTY_NOTCH); continue; }
+    if (!t) { slots.push(EMPTY_SPIRIT); continue; }
     const d = SPIRIT_BY_ID[t.spirit!.id];
     const lvl = t.spirit!.level;
-    const open = inShop && S.ui.openSpirit === t.id;
+    const open = S.ui.openSpirit === t.id;
     const upCost = spiritUpgradeCost(t, r.mods.priceAdd);
     const pop = open ? `<div class="ware-pop sp-pop">${spiritTileInfo(t)}
       <div class="tip-actions">
         ${lvl < MAX_SPIRIT_LEVEL ? `<button class="btn ${r.gold >= upCost ? 'primary' : ''}" data-act="upgrade" data-id="${t.id}" ${r.gold >= upCost ? '' : 'disabled'}>Upgrade to Lv ${lvl + 1} · $${upCost}</button>` : '<button class="btn" disabled>Max level</button>'}
         <button class="btn" data-act="sell-spirit" data-id="${t.id}">Sell $${spiritSellPrice(t)}</button>
       </div></div>` : '';
-    slots.push(`<div class="sp-slot rar-${d.rarity} ${open ? 'open' : ''} ${t.id === stakedItem(r)?.tile ? 'wg-staked' : ''}" ${inShop ? `data-act="spirit-slot" aria-expanded="${open}"` : ''} role="button" tabindex="0" aria-label="${esc2(spiritLabel(t))}" data-id="${t.id}" title="${esc2(d.name)}">
+    slots.push(`<div class="sp-slot rar-${d.rarity} ${open ? 'open' : ''}" data-act="spirit-slot" aria-expanded="${open}" role="button" tabindex="0" aria-label="${esc2(spiritLabel(t))}" data-id="${t.id}" title="${esc2(d.name)}">
       ${tileHtml(t, { cls: 'sp-tile' })}<span class="slot-lv">Lv ${lvl}</span>${pop}</div>`);
   }
-  placePocketed(r, 'spirit', slots, EMPTY_NOTCH);
   return `<div class="sp-rack" aria-label="Spirit Tiles" style="--n:${slots.length}"><div class="shelf">${slots.join('')}</div><div class="rack-count">${sp.length}/${spiritSlots(r)}</div></div>`;
 }
 
@@ -1369,6 +1390,7 @@ export function modalHtml(): string {
   if (m === 'feedback') return feedbackModal();
   const r = S.run!;
   if (m === 'patterns') return patternsModal(r);
+  if (m === 'spirits') return spiritsModal(r);
   const erasing = m === 'eraser';
   const live = r.phase === 'play' || r.phase === 'reward';
   const inPile = new Set(r.drawPile.map((t) => t.id));
@@ -1390,7 +1412,7 @@ export function modalHtml(): string {
     ${live && !erasing ? `<nav class="tabs bag-tabs">
         <button class="tab ${remainingOnly ? 'on' : ''}" data-act="bag-view" data-id="remaining">Left to draw · ${r.drawPile.length}</button>
         <button class="tab ${remainingOnly ? '' : 'on'}" data-act="bag-view" data-id="all">Whole bag · ${r.bag.length}</button></nav>` : ''}
-    <p class="sub"${erasing ? ' id="eraseNote"' : ''}>${erasing ? 'Choose a plain tile to remove forever. Thinner bags mean likelier patterns. (Sell spirits from the shelf instead.)' : live ? (remainingOnly ? 'Tiles still in the draw pile this round. Your hand, the Loom and burned tiles come back next round.' : 'Faded tiles are already drawn this round.') + ' Hover or hold a tile to inspect it.' : `${r.bag.length} tiles. Every round starts with the whole bag shuffled.`}</p>
+    <p class="sub"${erasing ? ' id="eraseNote"' : ''}>${erasing ? 'Choose a plain tile to remove forever. Thinner bags mean likelier patterns. (Sell Spirits from the top bar instead.)' : live ? (remainingOnly ? 'Tiles still in the draw pile this round. Your hand, the Loom and burned tiles come back next round.' : 'Faded tiles are already drawn this round.') + ' Hover or hold a tile to inspect it.' : `${r.bag.length} tiles. Every round starts with the whole bag shuffled.`}</p>
     ${erasing ? '' : bagGrid(remainingOnly ? r.drawPile : r.bag, r.bag)}
     ${erasing ? '' : `<p class="bag-sp-slots">Spirit Tiles: ${spAll} of ${spiritSlots(r)} slots</p>`}${groups}
     <button class="btn" data-act="close">Close</button>

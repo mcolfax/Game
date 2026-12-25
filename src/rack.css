@@ -1,8 +1,8 @@
 /* The top bar's racks and the empty Fortune slots (loaded last).
 
    Trinkets hang from a wooden rail, one brass peg to a slot, so an empty slot is a bare peg. A held trinket keeps its
-   whole box (rarity ledge, edition rim, sticker frame, badges: style.css) and hangs from its peg by a cord. Spirits stand
-   on a shelf of the same wood, with a notch cut for each empty place. The market draws the same bar.
+   whole box (rarity ledge, edition rim, sticker frame, badges: style.css) and hangs from its peg by a cord. In the market
+   Spirits stand beside it in framed slots, an empty one dashed; in a round they fold into the Spirits button.
 
    Any number of slots fits: Eclipse trinkets and Shelf Charters add slots without limit, so the racks stay on one line
    and their slots shrink together. A Spirit stops at the width of its tile and the trinkets give up the rest. */
@@ -50,17 +50,21 @@ html[data-motion="full"] .rail > .trinket.jiggle { animation: peg-swing 0.75s st
 html.tallying .screen.play :is(.rail > .trinket:not(.jiggle), .rack > .rack-count) { opacity: 0.25; }
 html.tallying .screen.play .rail::before { opacity: 0.25; }
 
-/* ---------- the shelf ---------- */
+/* ---------- the Spirit slots (market) ---------- */
 .sp-rack { --sw: 48px; --sh-gap: 6px; min-width: calc(var(--n) * (34px + var(--sh-gap)) + 48px); }
-.shelf { position: relative; display: flex; align-items: flex-end; gap: var(--sh-gap); min-width: 0; height: 58px; padding: 0 5px 5px; box-sizing: border-box; }
-.shelf::before {
-  content: ''; position: absolute; left: 0; right: 0; bottom: -4px; height: 8px; background: var(--wood);
-  box-shadow: inset 0 3px 0 var(--wood-hi), 0 0 0 2px var(--wood-ol);
-}
-.shelf > .sp-slot { flex: 0 1 auto; width: var(--sw); min-width: 34px; height: 55px; border-radius: 0; box-shadow: none; }
-.shelf > .sp-slot.empty { border-color: transparent; background: none; }
-.shelf > .sp-slot.empty::after { content: ''; position: absolute; left: 50%; bottom: -8px; width: 26px; max-width: 80%; height: 5px; transform: translateX(-50%); background: #2a1610; box-shadow: 0 2px 0 var(--wood-hi); }
+.shelf { position: relative; display: flex; align-items: center; gap: var(--sh-gap); min-width: 0; height: 58px; box-sizing: border-box; }
+.shelf > .sp-slot { flex: 0 1 auto; width: var(--sw); min-width: 34px; height: 55px; border-radius: 0; }
+.shelf > .sp-slot.empty { border: 2px dashed #7f8aa980; background: #14102a80; box-shadow: none; }
 .shelf > .sp-slot.open { box-shadow: 0 0 10px #e8b04a88; }
+
+/* ---------- the Spirits button (rounds) ---------- */
+.sp-btn { position: relative; flex: none; margin-right: auto; white-space: nowrap; }
+.sp-btn b { margin-left: 6px; font-family: var(--mono); font-size: var(--t13); color: var(--gold2); }
+.sp-list { list-style: none; margin: 0 0 14px; padding: 0; display: grid; gap: 8px; }
+.sp-list li { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 14px; align-items: center; padding: 10px 12px; background: var(--panel2); text-align: left; }
+.sp-list b { font-size: var(--t18); }
+.sp-list small { margin-left: 8px; font-family: var(--mono); font-size: var(--t13); color: var(--gold2); }
+.sp-list p { margin: 2px 0 0; font-size: var(--t15); line-height: 1.35; }
 
 /* The keyboard's place on either rack: a gold line, clear of a deal's own frame. A disabled trinket's grey moves to its
    picture while it has the line, or the line would go grey with it. */
@@ -102,8 +106,13 @@ html.stage-small .rail > .trinket { width: var(--tk); height: auto; }
   .rail .cord { height: 6px; }
   /* More trinkets than fit beside the buttons: the rail takes a row of its own. */
   .rack:has(.rail > :nth-child(6)) { flex: 1 0 100%; }
+  /* The word alone, beside the menu button. Sound, music and rules make room for it: all three are in the ☰ menu too. */
+  .sp-btn { order: 1; margin: 0; min-height: 30px; padding: 0 7px; font-size: var(--t13); }
+  .sp-btn b { display: none; }
+  .sp-btn::before { content: ''; position: absolute; inset: -5px 0; }
+  .topbar:has(.sp-btn) .settings :is([data-act="mute"], [data-act="music"], [data-act="help"]) { display: none; }
   .sp-rack { --sw: 36px; --sh-gap: 4px; flex: 1 1 100%; justify-content: center; min-width: 0; }
-  .shelf { height: 48px; padding: 0 3px 2px; }
+  .shelf { height: 48px; }
   .shelf > .sp-slot { height: 46px; min-width: 30px; }
 }
 /* An upright phone's tray shares its column with the debt, and the round card and the counters get what is left. Past two
@@ -154,7 +163,7 @@ html.stage-small .rail > .trinket { width: var(--tk); height: auto; }
     padding: 10px 12px; overflow: hidden auto; background: #1a1030; box-shadow: inset 0 0 0 3px var(--wood-hi);
   }
   html.racks-open .topbar .rack { --tk: var(--tap); --plank: 11px; --drop: 13px; --row: calc(var(--tk) + var(--drop) + 24px); max-height: 330px; }
-  html.racks-open .topbar .sp-rack { --sw: var(--tap); --row: calc(var(--sw) * 1.3 + 16px); order: 2; margin-top: 6px; max-height: 236px; }
+  html.racks-open .topbar .sp-rack { --sw: var(--tap); order: 2; margin-top: 6px; max-height: 236px; }
   html.racks-open .rail { flex: 1 1 0; flex-wrap: wrap; gap: 24px 16px; row-gap: calc(var(--row) - var(--tk)); height: auto; padding: calc(var(--drop) + 4px) 8px 16px; }
   html.racks-open .rail > .trinket { flex: none; width: var(--tk); height: var(--tk); }
   html.racks-open .rail::before {
@@ -165,10 +174,6 @@ html.stage-small .rail > .trinket { width: var(--tk); height: auto; }
   html.racks-open .shelf > .sp-slot { flex: none; width: var(--sw); height: calc(var(--sw) * 1.3); }
   html.racks-open .shelf > .sp-slot .tile { --ts: calc(var(--sw) * 0.86); }
   html.racks-open .shelf > .sp-slot .slot-lv { font-size: var(--t13); }
-  html.racks-open .shelf::before {
-    top: 0; bottom: 0; height: auto; box-shadow: none;
-    background: repeating-linear-gradient(#0000 0 calc(var(--row) - 16px), var(--wood-ol) 0 calc(var(--row) - 14px), var(--wood-hi) 0 calc(var(--row) - 11px), var(--wood) 0 calc(var(--row) - 6px), var(--wood-ol) 0 calc(var(--row) - 4px), #0000 0 var(--row));
-  }
   html.racks-open .topbar .rack-count { margin-top: 24px; }
   html.racks-open .topbar .rack-count::after { content: ' ▴'; }
   html.racks-open .tr-pop .tip-actions { flex-wrap: wrap; }

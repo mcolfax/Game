@@ -3014,8 +3014,8 @@ html.stage-small .wg-tok > span { font-size: var(--t15); }
 @keyframes wg-land { 0% { visibility: hidden; } 91% { visibility: visible; } }
 @keyframes wg-thud { 35% { transform: translateY(2px); } }
 /* While staked: its slot in the top bar is ringed in dashed gold. Lost: it stays there, greyed, until Glim's card closes. */
-.sp-slot.wg-staked, .trinket.wg-staked { outline: 2px dashed var(--gold); outline-offset: 2px; }
-.sp-slot.wg-gone, .trinket.wg-gone { filter: grayscale(1) brightness(0.55); cursor: default; }
+.sp-btn.wg-staked, .trinket.wg-staked { outline: 2px dashed var(--gold); outline-offset: 2px; }
+.trinket.wg-gone { filter: grayscale(1) brightness(0.55); cursor: default; }
 /* Glim's card for a stake: the item in place of the sum */
 .wg-card .wg-stk { display: flex; align-items: center; gap: 18px; min-height: 92px; }
 .wg-card .wg-stk-pic { position: relative; width: 84px; height: 90px; flex: none; }
