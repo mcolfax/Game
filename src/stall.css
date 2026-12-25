@@ -55,7 +55,10 @@
   & .ware .stk-badge { top: 0; left: 0; }
   & .ware:hover .ware-art, & .ware-slot.open .ware-art { translate: 0 -8px; }
   & .ware-slot.open .price-tag { outline: 3px solid #fff3cf; }
-  & .ware-slot.sold .ware-art { opacity: .25; translate: none; }
+  /* Sold: greyed by colour, not see-through, or Wilbur shows through it and it seems to stand behind him. */
+  & .ware-slot.sold .ware { opacity: 1; }
+  & .ware-slot.sold .ware-art { filter: grayscale(.8) brightness(.5); translate: none; }
+  & .ware-slot.sold :is(.price-tag, .ware-rib) { opacity: .4; }
 
   /* The controller's or keyboard's place: no box, which would cut across Wilbur behind the goods. The good lifts, a line
      hugs its own shape, and its price tag turns dark with a lit edge. (The see-through outline is what forced-colors modes draw.) */

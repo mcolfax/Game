@@ -67,6 +67,23 @@ describe('Night Market descriptions', () => {
     expect(where).toEqual(['merchant-slot in stall-back']);
   }, 120_000);
 
+  it('a sold good stays solid, in front of Wilbur', async () => {
+    const page = await marketPage(s);
+    await page.evaluate(() => {
+      const d = (window as unknown as { __dttm: Dttm }).__dttm;
+      d.S.run.shop[0].sold = true;
+      d.render();
+    });
+    const seen = await page.locator('.stall .ware-slot.sold .ware-art').first().evaluate((art) => {
+      let opacity = 1;
+      for (let el: Element | null = art; el && !el.matches('.stall'); el = el.parentElement) opacity *= Number(getComputedStyle(el).opacity);
+      const face = document.querySelector('.merchant-pic')!.getBoundingClientRect(), a = art.getBoundingClientRect();
+      const x = (Math.max(face.left, a.left) + Math.min(face.right, a.right)) / 2, y = (a.top + Math.min(face.bottom, a.bottom)) / 2;
+      return { opacity, overlaps: a.top < face.bottom && a.left < face.right, onTop: !!document.elementFromPoint(x, y)?.closest('.ware-slot.sold') };
+    });
+    expect(seen).toEqual({ opacity: 1, overlaps: true, onTop: true });
+  }, 120_000);
+
   it('poking Wilbur changes his line without redrawing the rest of the market', async () => {
     const page = await marketPage(s);
     await page.evaluate(() => { for (const el of document.querySelectorAll('.screen.shop .ware-slot, .screen.shop .btn')) (el as unknown as { __kept: boolean }).__kept = true; });
