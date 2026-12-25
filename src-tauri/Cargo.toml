@@ -1,6 +1,6 @@
 [package]
 name = "debt-to-the-moon"
-version = "0.25.2"
+version = "0.26.0"
 description = "Debt to the Moon: a night-market roguelike"
 authors = []
 license = ""

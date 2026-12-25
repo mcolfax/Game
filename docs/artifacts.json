@@ -60,7 +60,7 @@
       "kind": "page",
       "about": "Five ways to show Spirit Tiles without the wooden shelf (the old framed slots, framed slots for both racks, bare tiles, a Spirits button with a panel, and slots in the market with a button in rounds) against today, on real market and round screens, desktop and phone.",
       "repo": "docs/design/spirit-slots/index.html",
-      "outcome": "E picked and built: the old framed slots in the market and a Spirits button in rounds, labelled with the word (no tile picture). It opens a window like Patterns and the Bag, not the drop-down drawn on the board. Not yet released."
+      "outcome": "E picked and built: the old framed slots in the market and a Spirits button in rounds, labelled with the word (no tile picture). It opens a window like Patterns and the Bag, not the drop-down drawn on the board. Shipped in v0.26.0."
     },
     {
       "title": "Loose Weave: options",
