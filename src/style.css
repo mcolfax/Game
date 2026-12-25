@@ -467,6 +467,14 @@ html.staged .panel.left.boss-hour .boss .boss-now { grid-column: 1 / -1; }
 .tile.impostor .imp { font-size: calc(var(--u) * 14); color: #6b4f7a; line-height: 1; }
 .cell.lit { box-shadow: 0 0 0 3px var(--gold2), 0 0 24px var(--gold); }
 .cell.lit .tile { transform: translateY(-4px); }
+/* Every place on the Loom, and the tile in it, keeps a layer of its own for the whole round. Otherwise an effect in a Tally
+   gives layers to the tiles it moves and to whatever they overlap, then takes them back, and WebKitGTK (the Linux app, so the
+   Steam Deck) can show a frame or more with a whole place missing while it swaps them. */
+.screen.play .cell, .screen.play .cell > .tile { will-change: transform; }
+
+/* An invisible background on every picture: without one, WebKitGTK (the Linux app, so the Steam Deck) smooths pixel art
+   whenever the picture gets a layer of its own (it moves, or its filter does). See spriteBg in src/ui/pixel-tiles.ts. */
+img { background: linear-gradient(#0000, #0000); }
 
 /* ---------- tiles ----------
    A tile is one pixel sprite (src/ui/pixel-tiles.ts), 28 x 30 art pixels. --u is the size of one art pixel in CSS px:
