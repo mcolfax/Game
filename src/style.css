@@ -261,6 +261,8 @@ html.stage-small .sheet.rw-collector > .btn { grid-column: 2; }
 /* Glim's face flies into a won wager's line: over the receipt's column, not the middle of the sheet. (It is placed in
    the window, the sheet being unpositioned: half the sheet's width, less the padding and half the receipt.) */
 html.stage-small .sheet.rw-collector .wg-ghost { margin-left: calc(11.625rem - 24px - 75px); }
+/* With the loom beside it the sheet stands left of the middle (cloth.css), and the face with it. */
+html.stage-small .sheet.rw-collector:has(+ .cl-reward) .wg-ghost { margin-left: calc(11.625rem - 24px - 75px - var(--cl-side) / 2); }
 html.staged .sheet.rw-collector { --rw-pic: clamp(88px, calc(var(--sh) * .16), 168px); }
 html.staged .sheet.rw-collector .rw-say, html.staged .sheet.rw-collector .rw-lift { margin-bottom: 6px; }
 html.staged .sheet.rw-collector .receipt .tally { gap: 1px; }

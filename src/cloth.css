@@ -35,10 +35,14 @@
 @media (min-width: 1000px) {
   .cl-reward { display: flex; flex-direction: column; position: absolute; top: 50%; translate: 0 -50%; left: calc(50% + 17.5rem); width: 176px; }
   .cl-reward .cl-hang { max-height: min(440px, calc(var(--sh, 100vh) * .6)); }
-  /* The compact Collector receipt is two columns wide: the receipt comes first. */
-  html.stage-small .rw-collector + .cl-reward { display: none; }
 }
 @media (min-width: 1300px) { .cl-reward { width: 232px; left: calc(50% + 19rem); } }
+/* The compact Collector sheet is two columns (47rem) wide, so the sheet and the loom are centred as a pair: the sheet
+   moves left by half of what the loom and its gap take (--cl-side), and the loom stands at its right edge. */
+html.stage-small { --cl-w: 176px; --cl-gap: 20px; --cl-side: calc(var(--cl-w) + var(--cl-gap)); }
+@media (min-width: 1300px) { html.stage-small { --cl-w: 232px; --cl-gap: 24px; } }
+html.stage-small .sheet.rw-collector:has(+ .cl-reward) { margin-right: var(--cl-side); }
+html.stage-small .rw-collector + .cl-reward { width: var(--cl-w); left: calc(50% + 23.5rem - var(--cl-side) / 2 + var(--cl-gap)); }
 .cl-weave { position: relative; flex: none; }
 .cl-shuttle { position: absolute; bottom: 0; left: 70%; width: 20%; height: 6px; background: var(--gold2); opacity: 0; }
 html[data-motion="full"] .cl-weave .cl-img { animation: cl-weave calc(var(--steps) * 42ms) steps(var(--steps), end) calc(700ms - var(--el)) both; }

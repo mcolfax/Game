@@ -187,7 +187,7 @@ describe.each(VIEWPORTS)('screens fit at $name', (vp) => {
     // the compact stage's bigger text and pushed "Pay the Tithe" off the bottom of a windowed Mac app.
     const before = await page.evaluate(() => {
       const r = (window as unknown as { __dttm: { S: { run: Record<string, unknown> } } }).__dttm.S.run;
-      return { night: r.night, hour: r.hour, bossId: r.bossId, score: r.score, target: r.target, gold: r.gold, phase: r.phase, collectorSays: r.collectorSays, reward: r.reward };
+      return { night: r.night, hour: r.hour, bossId: r.bossId, score: r.score, target: r.target, gold: r.gold, phase: r.phase, collectorSays: r.collectorSays, reward: r.reward, cloth: r.cloth };
     });
     for (const [id, say] of LONGEST_SAY) {
       await page.evaluate(({ id, say }) => {
@@ -195,15 +195,20 @@ describe.each(VIEWPORTS)('screens fit at $name', (vp) => {
         const lines = [['The Collector cleared', 6], ['Unused Tallies ×2', 2], ['Interest ($1 per $5, max 5)', 5], ['Ledger Tag: interest again', 5],
           ['Iron Bell', 2], ['Coin Purse', 2], ['Beckoning Cat', 3], ['Moneylender', 4]].map(([label, amount]) => ({ label, amount }));
         Object.assign(d.S.run, { night: 1, hour: 2, bossId: id, score: 1908, target: 1450, gold: 63, phase: 'reward', collectorSays: { night: 1, id, say },
+          cloth: [{ n: 1, h: 0, p: 'chain', s: 'coin' }, { n: 1, h: 1, p: 'triad', s: 'moon' }, { n: 1, h: 2, p: 'echo', s: 'knot', c: id }],
           reward: { lines, total: lines.reduce((a, l) => a + (l.amount as number), 0), tithe: 8 } });
         d.render();
       }, { id, say });
       const fit = await page.evaluate(() => {
         const s = document.querySelector<HTMLElement>('.sheet.reward');
-        return { staged: document.documentElement.classList.contains('staged'), client: s?.clientHeight ?? 0, scroll: s?.scrollHeight ?? 0 };
+        // The run's cloth on its loom hangs beside every payout on the stage: whole, on screen and clear of the sheet.
+        const loom = document.querySelector('.cl-reward')?.getBoundingClientRect(), box = s?.getBoundingClientRect();
+        const beside = !!loom?.width && !!box && box.left >= 0 && loom.left >= box.right && loom.right <= innerWidth && loom.top >= 0 && loom.bottom <= innerHeight;
+        return { staged: document.documentElement.classList.contains('staged'), client: s?.clientHeight ?? 0, scroll: s?.scrollHeight ?? 0, beside };
       });
       if (!fit.client) problems.push(`payout for ${id}: no payout sheet`);
       else if (fit.staged && fit.scroll > fit.client + 1) problems.push(`payout for ${id}: the sheet scrolls (${fit.scroll}px in ${fit.client}px)`);
+      if (fit.staged && !fit.beside) problems.push(`payout for ${id}: the loom is not beside the sheet`);
       if (id === LONGEST_SAY[0][0]) { await check(`payout for ${id}`); await snap('payout'); }
     }
     await page.evaluate((before) => {
