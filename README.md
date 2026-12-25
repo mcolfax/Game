@@ -194,7 +194,7 @@ npm run dev        # http://localhost:5173
 ## Controls
 - **Mouse:** click a hand tile, then an empty cell (or drag it there). Select several tiles and press **Burn** to redraw.
 - **Keyboard:** `1`–`9` select a hand tile · `Q W E / A S D / Z X C` place it on the grid · `B` burn (or deselect picked tiles) · `Space` tally · `P` patterns · `V` bag (tiles left to draw).
-- **Gamepad** (Xbox, PlayStation, Switch Pro, Steam Deck): D-pad or left stick moves a highlight between everything on screen, `A` presses (hold it on a tile to read what it does), `B` backs out, `Y` Burns, `X` Tallies, `LB`/`RB` step through your hand, `Start` opens the rules.
+- **Gamepad** (Xbox, PlayStation, Switch Pro, Steam Deck): D-pad or left stick moves a highlight between everything on screen, `A` presses (hold it on a tile to read what it does), `B` backs out, `Y` Burns, `X` Tallies, `LB`/`RB` step through your hand, `Start` opens the rules. In Settings the highlight takes a whole row: `A` steps through its choices, and left / right pick the one on that side.
 
 ## Project layout
 ```
