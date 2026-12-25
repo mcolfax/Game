@@ -45,6 +45,24 @@ describe('controller in the market', () => {
     await page.context().close();
   });
 
+  it('marks Wilbur by his own shape too, and keeps him behind the goods', async () => {
+    const page = await marketPage(srv, { init: FAKE_PAD });
+    await tap(page, BTN.A);
+    expect(await walkTo(page, '.stall .ware')).toBe(true);
+    for (let n = 0; n < 4 && !(await page.$('.merchant-pic.pad-focus')); n++) await tap(page, BTN.UP);
+    const look = await page.evaluate(() => {
+      const e = document.querySelector('.merchant-pic.pad-focus')!, c = getComputedStyle(e);
+      // Slide a good over the middle of him: it must be what is on top there.
+      const row = document.querySelector<HTMLElement>('.stall .ware-row')!, art = row.querySelector('.ware-art')!;
+      const a = e.getBoundingClientRect(), b = art.getBoundingClientRect();
+      row.style.transform = `translate(${a.x + a.width / 2 - b.x - b.width / 2}px, ${a.y + a.height / 2 - b.y - b.height / 2}px)`;
+      const top = document.elementFromPoint(a.x + a.width / 2, a.y + a.height / 2);
+      return { box: c.outlineColor, glow: c.boxShadow, line: getComputedStyle(e.querySelector('.merchant-face')!).filter.includes('drop-shadow'), goodOnTop: !!top?.closest('.ware') };
+    });
+    expect(look).toEqual({ box: 'rgba(0, 0, 0, 0)', glow: 'none', line: true, goodOnTop: true });
+    await page.context().close();
+  });
+
   it('while a pack opens, the highlight is never on the skip layer (a thin gold bar), and A skips the show', async () => {
     const page = await marketPage(srv, { init: FAKE_PAD });
     await tap(page, BTN.A);

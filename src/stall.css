@@ -23,12 +23,14 @@
     background: repeating-linear-gradient(90deg, #5a2f22 0 100px, #4a251b 100px 104px); }
 
   /* ---- Wilbur: his feet are hidden behind the goods, which reach no higher than his chest */
-  & .merchant-slot { position: absolute; top: 2px; left: 4px; right: 8px; bottom: calc(var(--tags) + var(--art) * .65); }
-  & .merchant-bubble { display: flex; align-items: flex-start; gap: 14px; height: 100%; overflow: auto; scrollbar-width: thin; scrollbar-color: var(--line) transparent; }
+  /* (a layer of its own below the goods' row, so nothing about him, picked or not, is ever drawn over them) */
+  & .merchant-slot { position: absolute; z-index: 0; top: 2px; left: 4px; right: 8px; bottom: calc(var(--tags) + var(--art) * .65); }
+  /* (the padding, taken back by the margins, is room for his lift and outline, which the scroll box would cut off) */
+  & .merchant-bubble { display: flex; align-items: flex-start; gap: 14px; height: calc(100% + 16px); margin: -12px 0 -4px -4px; padding: 12px 0 4px 4px; overflow: auto; scrollbar-width: thin; scrollbar-color: var(--line) transparent; }
   & .merchant-pic { flex: none; position: relative; height: 100%; aspect-ratio: 1; max-width: 50%; padding: 0; border: 0; background: radial-gradient(closest-side, #6a4a9a55 70%, #0000 71%); cursor: pointer; }
   & .merchant-face { display: block; width: 100%; height: 100%; object-fit: contain; object-position: bottom; image-rendering: pixelated; filter: none; }
   & .merchant-face.fallback { display: grid; place-items: center; font-size: 4rem; color: var(--gold); }
-  & .merchant-pic:hover .merchant-face { filter: brightness(1.12); }
+  & .merchant-pic:hover .merchant-face { translate: 0 -8px; }
   & .merchant-pic:active { transform: translateY(2px); }
   & .merchant-bang { position: absolute; top: 14%; right: 0; width: 30px; height: 30px; display: grid; place-items: center; background: var(--gold2); color: #1a1433; font: 700 1.25rem/1 var(--mono); box-shadow: 0 0 0 3px #06040e; }
   /* (margins, not offsets, so a line that would reach down to the goods counts as overflow: fitBubble shrinks it) */
@@ -64,6 +66,11 @@
   & .ware:is(.pad-focus, :focus-visible) .ware-art .tile { outline: 3px solid var(--at); outline-offset: 3px; }
   & .ware:is(.pad-focus, :focus-visible) .price-tag { background: #1a1433; color: var(--at); outline: 3px solid var(--at); }
 
+  /* Wilbur is marked the same way: he lifts, a line hugs his shape, and his "!" turns dark with a lit edge. */
+  & .merchant-pic:is(.pad-focus, :focus-visible) { --at: var(--gold2); outline: 3px solid #0000 !important; box-shadow: none !important; border-radius: 0; z-index: auto; }
+  & .merchant-pic:is(.pad-focus, :focus-visible) .merchant-face { translate: 0 -8px; filter: drop-shadow(3px 0 0 var(--at)) drop-shadow(-3px 0 0 var(--at)) drop-shadow(0 3px 0 var(--at)) drop-shadow(0 -3px 0 var(--at)); }
+  & .merchant-pic:is(.pad-focus, :focus-visible) .merchant-bang { background: #1a1433; color: var(--at); box-shadow: 0 0 0 3px var(--at); }
+
   /* ---- the counter front */
   & .stall-hint, & .stall-front .ware-pop { height: 100%; box-sizing: border-box; background: #1a1030; box-shadow: 0 0 0 3px #c98050; padding: 6px 12px; text-align: left; }
   & .stall-hint { display: grid; align-content: center; text-align: center; }
@@ -71,7 +78,7 @@
   & .stall-hint p { margin: 2px 0 0; line-height: 1.3; }
 }
 
-html[data-contrast] .screen.shop .mkt .stall .ware:is(.pad-focus, :focus-visible) { --at: #fff; }
+html[data-contrast] .screen.shop .mkt .stall :is(.ware, .merchant-pic):is(.pad-focus, :focus-visible) { --at: #fff; }
 
 /* Wide layouts read the good on the counter front; narrower ones keep the bottom sheet (style.css). */
 @media (min-width: 861px) {
@@ -125,7 +132,7 @@ html.stage-small .screen.shop .mkt .stall { --tags: 46px; --note: 110px; --strip
 /* ---- motion, in steps like the rest of the pixel art (none for Motion off, gentle or reduced motion) */
 @media (prefers-reduced-motion: no-preference) {
   html[data-motion="full"] .screen.shop .mkt .stall {
-    & .ware-art { transition: translate .15s steps(3); }
+    & :is(.ware-art, .merchant-face) { transition: translate .15s steps(3); }
     & .say { animation: stall-say .18s steps(3); }
     & .merchant-bang { animation: stall-bang .9s steps(2) infinite; }
   }
