@@ -289,7 +289,8 @@ describe.each(VIEWPORTS)('screens fit at $name', (vp) => {
     await page.waitForSelector('.ware-pop [data-act="buy"]');
     await page.click('.ware-pop [data-act="buy"]');
     await page.waitForSelector('.pack-overlay');
-    if (await page.$('[data-act="pack-skip-anim"]')) await page.click('[data-act="pack-skip-anim"]');
+    // (clicked in the page: the skip layer hides itself 4 s into the reveal, which a slow machine can reach first)
+    await page.evaluate(() => document.querySelector<HTMLElement>('[data-act="pack-skip-anim"]')?.click());
     await page.waitForSelector('.pack-overlay [data-act="pack-opt"], .pack-overlay [data-act="pack-tile"]');
     await check('open pack'); await snap('pack');
     await page.evaluate(() => { document.querySelector('.screen.shop')!.setAttribute('data-mark', 'same'); });
