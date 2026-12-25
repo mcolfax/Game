@@ -42,16 +42,17 @@ describe('the racks from the keyboard', () => {
       const page = await marketPage(s);
       await fill(page, phase);
       const names = await page.evaluate(() => [...document.querySelectorAll('.rail > .trinket:not(.empty), .shelf > .sp-slot:not(.empty)')].map((e) => [e.getAttribute('role') ?? '', e.getAttribute('aria-label') ?? '']));
-      expect(names.map((n) => n[0])).toEqual(['button', 'button', 'button', 'button']);
+      const shop = phase === 'shop'; // (a round has the Spirits button in place of their slots)
+      expect(names.map((n) => n[0])).toEqual(Array(shop ? 4 : 3).fill('button'));
       const marked = names.filter((n) => n[1].endsWith(', Disabled'));
       expect(marked, 'the one the Thief marked').toHaveLength(1);
       expect(names.map((n) => n[1].replace(', Disabled', ''))).toEqual([
         expect.stringMatching(/^.*Abacus, \w+ trinket, Silvered, Pawned$/), expect.stringMatching(/^Jade Frog, \w+ trinket, Bound$/),
-        expect.stringMatching(/^Coin Purse, \w+ trinket$/), expect.stringMatching(/^.*Fortune Teller, \w+ Spirit, level 1$/)]);
+        expect.stringMatching(/^Coin Purse, \w+ trinket$/), ...(shop ? [expect.stringMatching(/^.*Fortune Teller, \w+ Spirit, level 1$/)] : [])]);
       expect(await page.evaluate(() => [...document.querySelectorAll<HTMLElement>('.trinket.empty, .sp-slot.empty')].filter((e) => e.tabIndex >= 0).length)).toBe(0);
 
       await tabTo(page, '9000');
-      for (const next of ['9001', '9002', 'spirit']) { await page.keyboard.press('Tab'); expect(await at(page)).toBe(next); }
+      for (const next of ['9001', '9002', shop ? 'spirit' : 'spirits']) { await page.keyboard.press('Tab'); expect(await at(page)).toBe(next); }
       for (const back of ['9002', '9001', '9000']) { await page.keyboard.press('Shift+Tab'); expect(await at(page)).toBe(back); }
       const line = await page.evaluate(() => { const c = getComputedStyle(document.activeElement!); return [c.outlineStyle, c.outlineWidth, c.outlineOffset]; });
       expect(line).toEqual(['solid', '3px', '3px']);
@@ -107,23 +108,26 @@ describe('the racks from the keyboard', () => {
     await page.context().close();
   });
 
-  it('in a round: Enter on a Spirit reads it, and Escape or moving on closes that', async () => {
+  it('in a round: Enter or Space on the Spirits button opens the list and Tallies nothing; after a click, Space still Tallies', async () => {
     const page = await marketPage(s);
     await fill(page, 'play');
-    const tip = () => page.evaluate(() => { const t = document.querySelector('#tip-root')!; return t.classList.contains('show') ? t.textContent! : ''; });
-    await tabTo(page, 'spirit');
-    await page.keyboard.press('Enter');
-    expect(await tip()).toContain('Fortune Teller');
-    await page.evaluate(() => (window as any).__dttm.render());
-    expect(await tip(), 'across a redraw').toContain('Fortune Teller');
-    await page.keyboard.press('Escape');
-    expect(await tip()).toBe('');
-    expect(await at(page)).toBe('spirit');
+    const list = () => page.locator('.spirits-sheet').count();
+    for (const key of ['Enter', 'Space']) {
+      await tabTo(page, 'spirits');
+      const before = await ui(page);
+      await page.keyboard.press(key);
+      expect(await list(), `${key} opens`).toBe(1);
+      expect(await page.locator('.spirits-sheet').innerText()).toContain('Fortune Teller');
+      await page.keyboard.press('Escape');
+      expect(await list(), 'Escape closes').toBe(0);
+      expect(await ui(page), 'nothing was tallied').toEqual(before);
+    }
+    await page.keyboard.press('q'); // (nothing picked: only to be sure the round's keys are awake)
+    await page.keyboard.press('1'); await page.keyboard.press('q');
+    await page.click('.sp-btn'); await page.keyboard.press('Escape');
     await page.keyboard.press('Space');
-    expect(await tip()).toContain('Fortune Teller');
-    await page.keyboard.press('Shift+Tab');
-    expect(await tip()).toBe('');
-    expect((await ui(page)).animating).toBe(false);
+    expect(await list(), 'a clicked button does not keep Space').toBe(0);
+    expect((await ui(page)).animating).toBe(true);
     await page.context().close();
   });
 

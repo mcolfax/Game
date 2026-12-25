@@ -398,7 +398,7 @@ onto the slip (5A·A), whose picture is the item and whose sum reads "→ Lv 3" 
 in dashed gold while it is staked. Won, Glim's card shows a ghost twin sliding in and merging, the tile coming back a
 level up with a gold ring (6A·C, Spirit's Due), or the trinket sliding into Glim's portrait, a gulp, and the rare coming
 out to you as its name replaces the old one (6A·B, Trade Up). Lost, the item arcs into Glim's portrait, Glim gulps and
-looks pleased, and "Glim keeps the …" types in (7A·C); the item stays greyed in its old slot in the top bar until the
+looks pleased, and "Glim keeps the …" types in (7A·C); a trinket stays greyed in its old slot in the top bar until the
 card closes. The receipt gives the stake a line under Glim's stamp in words, not a sum: "Fortune Teller → Lv 3",
 "Abacus → Jade Abacus", or "Glim keeps the Fortune Teller". Reduced motion fades the end states in; Off shows them.
 
@@ -448,9 +448,9 @@ Between rounds you visit the Night Market, laid out like Balatro's shop (picked 
 - 2 **Booster packs** (see *Fortunes, packs and seals*; three or more are listed as rows), and this Night's **Charter**. They stay put when you reroll.
 - **Reroll** ($2, +$1 each time) redraws the slots only. **Erase** a plain tile from your bag ($3, once per visit) sits beside it.
 - **Wilbur speaks on tap**: a gold "!" waits by his shoulder when he has a line you have not read; poking him opens it in a bubble beside him, and later pokes chat as before.
-- The **Bag** lives in a **Pockets** drawer (the Bag is also on the side of the play screen, and V opens it anywhere).
+- The **Bag** has its own button beside Erase, with its tile count (it is also on the side of the play screen, and V opens it anywhere).
 - **Measured after the change** (v0.20.0 balance, Plain satchel, Debt 1, 600 bot runs each): `scripts/curve-probe.ts` 35% wins and 44% of Nights 1 to 3 paid by the first Tally; `scripts/systems-probe.ts` config 0 36% wins (17.1 rounds, 9.7 packs opened, 1.3 Charters bought). Before the v0.20.0 curve the same market change read 41% against 32% on 300 runs. The target bands are 30 to 35% and 40 to 55%, so `TARGET_BASE` was left alone.
-- Your Spirit Tiles sit in the **top bar** beside the Trinket rack, on every screen. Only unlocked slots are drawn. In the market, tap one to Upgrade or Sell it.
+- Your Spirit Tiles sit in framed slots in the **top bar** beside the Trinket rack. Only unlocked slots are drawn. Tap one to Upgrade or Sell it. In a round they fold into a **Spirits** button (shown once you hold one), which opens a list of them and what they do.
 
 ### Collectors (bosses)
 The Tax Man (one cell barred: the center for the first Tally, then a new cell after every Tally), The Fog (hand suits
@@ -1101,7 +1101,7 @@ The full spec is **[docs/design-language.md](docs/design-language.md)**; this is
 - **Tiles:** ivory pixel sprites (28 × 30 art pixels, thick bottom edge). Suits are drawn on the same grid and read by silhouette: a **coin** ring, a **crescent moon** and a **knot** clover. Rank is a 5 × 7 numeral in the suit colour. Code: `src/ui/pixel-tiles.ts`.
 - **Chrome ("Notched"):** flat fills, a 2 px outline with the corner pixel cut out, a light bevel top-left and dark bevel bottom-right, hard drop edges and square corners everywhere. Buttons have a lip that presses down 4 px. The Loom keeps its red lacquer frame and gold is for money and the one thing that matters on a screen.
 - **Item art:** one 256 × 256 webp per trinket, spirit, charter, Collector, Fortune, Star, Tag, pack, achievement and challenge, in a pixel style with a dark outline and soft cel shading (the prompt is the `style` field in `art/market/manifest.json`, model Recraft V4). Drop-in rule: `src/assets/art/<kind>/<id>.webp` replaces a glyph automatically (see `src/assets/art/README.md`).
-- **Market:** framed cards with a centred art window, a rarity frame, a gilded Charter and a slate table for Spirit Tiles. Spirit Tiles also sit in the top bar beside the Trinket rack on every screen.
+- **Market:** framed cards with a centred art window, a rarity frame, a gilded Charter and a slate table for Spirit Tiles. Spirit Tiles also sit in the top bar beside the Trinket rack.
 - **Booster packs:** lucky-bag packets (paper pouches tied with cord and a wax seal), each kind with its own shape and colour (`art/proposed-packs/C_*`). Opening one plays a shake-and-flash whose strength scales with the best rarity in the pack; click skips it, and reduced motion and resuming a saved run skip it. Logic and timings: `src/ui/pack-reveal.ts`, `src/ui/pack-fx.ts`.
 - **Type:** Fraunces (display and prose) and JetBrains Mono (numerals and labels), both bundled; a pixel one-line logo on the title screen.
 - **Accessibility:** Motion levels, colour-vision palettes, High contrast, a Plain font, rarity marks and Tap-first inspecting (details in the design language page).

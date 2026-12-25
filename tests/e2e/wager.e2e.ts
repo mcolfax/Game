@@ -482,7 +482,7 @@ describe("Glim's wagers: the stake wagers", () => {
     await shot(page, '3-due-slip');
     expect(await page.locator('.wg-slip.wg-staked').innerText()).toMatch(/Fortune Teller/i);
     expect(await page.locator('.wg-slip .wg-to').innerText()).toMatch(/lv 3/i);
-    expect(await page.locator('.sp-slot.wg-staked').count()).toBe(1);
+    expect(await page.locator('.sp-btn.wg-staked').count()).toBe(1);
     await stakeTally(page, 0, true);
     expect(await state(page)).toBe('won');
     await page.waitForSelector('.wg-card.wg-merge');
@@ -498,7 +498,7 @@ describe("Glim's wagers: the stake wagers", () => {
     expect(await page.locator('.tally .tr.wg-line').innerText()).toMatch(/Fortune Teller → Lv 3/);
   }, 120_000);
 
-  it("Spirit's Due lost: Glim pockets the tile, its slot stays greyed until the card closes, and it leaves the bag", async () => {
+  it("Spirit's Due lost: Glim pockets the tile, the Spirits button loses its mark, and it leaves the bag", async () => {
     const page = await stakeDusk('spiritsDue');
     const bag0 = await page.evaluate(() => (window as unknown as { __dttm: Dttm }).__dttm.S.run.bag.length as number);
     await page.keyboard.press('Enter');
@@ -506,7 +506,7 @@ describe("Glim's wagers: the stake wagers", () => {
     await stakeTally(page, 0, false);
     expect(await state(page)).toBe('lost');
     await page.waitForSelector('.wg-card.wg-pocket');
-    expect(await page.locator('.sp-slot.wg-gone').count()).toBe(1);
+    expect(await page.locator('.sp-btn.wg-staked').count()).toBe(0);
     await page.waitForTimeout(1000);
     await shot(page, '7-due-pocket');
     await page.waitForTimeout(1500);
@@ -515,7 +515,6 @@ describe("Glim's wagers: the stake wagers", () => {
     expect(await page.evaluate(() => (window as unknown as { __dttm: Dttm }).__dttm.S.run.bag.length as number)).toBe(bag0 - 1);
     await page.keyboard.press('Enter');
     await page.waitForTimeout(500);
-    expect(await page.locator('.sp-slot.wg-gone').count()).toBe(0);
     await printed(page, '.tally .tr.wg-lost', /Glim keeps the Fortune Teller/);
     await shot(page, '9-due-receipt');
     expect(await page.locator('.tally .tr.wg-lost').innerText()).toMatch(/Glim keeps the Fortune Teller/);

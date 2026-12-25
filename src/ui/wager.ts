@@ -498,16 +498,16 @@ export function stakedItem(r: RunState): { tile?: number; uid?: number } | null 
   return { tile: c.tile, uid: c.uid };
 }
 
-/** While Glim's card shows a stake that was lost: the item, greyed, for its old slot in the top bar (it is gone from the
+/** While Glim's card shows a staked trinket that was lost: the trinket, greyed, for its old slot in the top bar (it is gone from the
  *  run already). It leaves when the card does. */
-export function pocketedSlot(r: RunState): { kind: 'spirit' | 'trinket'; slot: number; html: string } | null {
+export function pocketedSlot(r: RunState): { slot: number; html: string } | null {
   const w = r.phase === 'reward' ? r.reward?.wager : undefined;
   if (!w || !WAGER_BY_ID[w.id].stakes || w.state !== 'lost' || !wagerCardShowing(r)) return null;
   const c = r.wager?.cur;
   const slot = c && c.id === w.id && c.night === w.night && c.hour === w.hour ? c.slot ?? -1 : -1;
-  if (w.tile != null) return { kind: 'spirit', slot, html: `<div class="sp-slot wg-gone" aria-hidden="true">${tileHtml(stakeTile(r, w, w.lv ?? 1), { cls: 'sp-tile' })}</div>` };
+  if (w.tile != null) return null; // (Spirits have no slots in a round, only the Spirits button)
   const d = TRINKET_BY_ID[w.item ?? ''];
-  return d ? { kind: 'trinket', slot, html: `<div class="trinket wg-gone rarity-${d.rarity}" aria-hidden="true"><i class="cord"></i><span class="tg">${smallPic('trinket', d.id)}</span></div>` } : null;
+  return d ? { slot, html: `<div class="trinket wg-gone rarity-${d.rarity}" aria-hidden="true"><i class="cord"></i><span class="tg">${smallPic('trinket', d.id)}</span></div>` } : null;
 }
 
 /** While a wager that a Burn loses is riding (Cold Hands), the Burn button says so: its name, or null. */
@@ -566,7 +566,7 @@ const scaleOf = (el: HTMLElement) => (el.offsetWidth ? el.getBoundingClientRect(
 const centre = (b: DOMRect) => ({ x: b.left + b.width / 2, y: b.top + b.height / 2 });
 
 /**
- * After each render, for the stake wagers: the flight of a just-staked item from its slot in the top bar onto the slip
+ * After each render, for the stake wagers: the flight of a just-staked item from its slot in the top bar (a Spirit: from the Spirits button) onto the slip
  * (5A·A), and, on Glim's card, the way from the item to Glim's portrait for the swap (6A·B) and the pocketing (7A·C).
  */
 function placeStakeFx(): void {
@@ -577,7 +577,7 @@ function placeStakeFx(): void {
     const s = slip.getBoundingClientRect();
     const to = slip.querySelector('.wg-ico-stake')?.getBoundingClientRect();
     const c = wagerNow(S.run!);
-    const from = (c?.tile != null ? document.querySelector(`.sp-slot[data-id="${c.tile}"] .tile`) : document.querySelector(`.trinket[data-trinket="${c?.uid}"] .tg`))?.getBoundingClientRect();
+    const from = (c?.tile != null ? document.querySelector('.topbar .sp-btn') : document.querySelector(`.trinket[data-trinket="${c?.uid}"] .tg`))?.getBoundingClientRect();
     if (to && from && from.width > 0) {
       const a = centre(from), b = centre(to);
       Object.assign(fly.style, { left: `${(b.x - s.left) / kk}px`, top: `${(b.y - s.top) / kk}px` });

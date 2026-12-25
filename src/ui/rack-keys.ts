@@ -137,7 +137,7 @@ export function eraserKey(e: KeyboardEvent, busy: boolean): boolean {
 }
 
 /** Handle a key pressed on a slot or in its details box. True when it was the slot's: the game's shortcuts skip it. */
-export function rackKey(e: KeyboardEvent, o: { busy: boolean; describe: (tile: HTMLElement) => void }): boolean {
+export function rackKey(e: KeyboardEvent, o: { busy: boolean }): boolean {
   const press = e.key === 'Enter' || e.key === ' ';
   // (a controller's shortcuts arrive as key presses on the window: they are never the rack's)
   if (!(e.target instanceof Element) || e.target !== document.activeElement || e.ctrlKey || e.metaKey || e.altKey) return false;
@@ -150,9 +150,15 @@ export function rackKey(e: KeyboardEvent, o: { busy: boolean; describe: (tile: H
   }
   // (Tab goes into an open ware's box even when it was the mouse that opened it: that is the only way in from the keyboard)
   const el = document.activeElement as HTMLElement;
+  // The round's Spirits button: without this, Enter and Space on it would Tally.
+  if (press && !byMouse && el.matches('.sp-btn') && !document.querySelector('#app .overlay')) {
+    e.preventDefault(); spent = e.key === ' ';
+    if (!e.repeat && !o.busy) el.click();
+    return true;
+  }
   const at = focused() ?? (e.key === 'Tab' && el.matches(WARE) ? slotAt(el) : null);
   if (!at || document.querySelector('#app .overlay')) return false;
-  const { slot, button } = at, ware = slot.matches(WARE);
+  const { slot, button } = at;
   if (e.key === 'Tab') {
     const list = buttons(popOf(slot));
     if (!button && !e.shiftKey && list.length) { e.preventDefault(); list[0].focus(); }
@@ -166,7 +172,6 @@ export function rackKey(e: KeyboardEvent, o: { busy: boolean; describe: (tile: H
   e.preventDefault(); spent = e.key === ' ';
   if (e.repeat) return true;
   if (slot.dataset.act) slot.click();
-  else if (!ware) { const tile = slot.querySelector<HTMLElement>('[data-tip]'); if (tile) o.describe(tile); }
   return true;
 }
 
@@ -211,13 +216,13 @@ function eraserAt(): HTMLElement | null {
   return !byMouse && el instanceof HTMLElement && (eraser()?.contains(el) || el.matches('.mkt [data-act="eraser"]')) ? el : null;
 }
 /** The focus goes into the window when it opens and stays where it is while it is open. Closed, it goes back to the button
- *  that opened it, or once that is used up to Pockets beside it: never to one that spends. */
+ *  that opened it, or once that is used up to the Bag beside it: never to one that spends. */
 function keepEraserFocus(el: HTMLElement): () => void {
   const was = eraser(), { act, id } = el.dataset;
   return () => {
     const win = eraser();
     if (win) focusOn((was && act && [...win.querySelectorAll<HTMLElement>('[data-act]')].find((b) => b.dataset.act === act && b.dataset.id === id)) || win, was ? null : win);
-    else if (!document.querySelector('#app .overlay')) focusOn(document.querySelector<HTMLElement>('.mkt [data-act="eraser"]:not([disabled])') ?? document.querySelector<HTMLElement>('.mkt [data-act="pockets"]'), el);
+    else if (!document.querySelector('#app .overlay')) focusOn(document.querySelector<HTMLElement>('.mkt [data-act="eraser"]:not([disabled])') ?? document.querySelector<HTMLElement>('.mkt [data-act="bag"]'), el);
   };
 }
 

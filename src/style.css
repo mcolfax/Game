@@ -2396,7 +2396,7 @@ html.stage-small .ware-rib { font-size: var(--t13); margin: -6px -4px 1px; paddi
 .ware.pack-card .ware-rib { display: none; }
 /* Signature Tally effects are built in juice.ts as short-lived fixed elements; nothing to style here. */
 
-.pockets-btn { background: var(--panel2); }
+.mkt-bag { background: var(--panel2); }
 
 /* The debt scale (pixel art, src/assets/art/scale): the beam levels as the round is repaid and swings past level when it is paid.
    One pixel of the sprites is --u screen pixels; the pans hang from the beam ends and stay level by turning against it. */
@@ -3014,8 +3014,8 @@ html.stage-small .wg-tok > span { font-size: var(--t15); }
 @keyframes wg-land { 0% { visibility: hidden; } 91% { visibility: visible; } }
 @keyframes wg-thud { 35% { transform: translateY(2px); } }
 /* While staked: its slot in the top bar is ringed in dashed gold. Lost: it stays there, greyed, until Glim's card closes. */
-.sp-slot.wg-staked, .trinket.wg-staked { outline: 2px dashed var(--gold); outline-offset: 2px; }
-.sp-slot.wg-gone, .trinket.wg-gone { filter: grayscale(1) brightness(0.55); cursor: default; }
+.sp-btn.wg-staked, .trinket.wg-staked { outline: 2px dashed var(--gold); outline-offset: 2px; }
+.trinket.wg-gone { filter: grayscale(1) brightness(0.55); cursor: default; }
 /* Glim's card for a stake: the item in place of the sum */
 .wg-card .wg-stk { display: flex; align-items: center; gap: 18px; min-height: 92px; }
 .wg-card .wg-stk-pic { position: relative; width: 84px; height: 90px; flex: none; }

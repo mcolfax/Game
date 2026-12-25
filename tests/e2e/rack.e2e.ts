@@ -1,5 +1,5 @@
-// The top bar's racks: a peg for every empty Trinket slot, a notch for every empty Spirit slot, held trinkets hanging
-// from the rail. Any number of slots has to stay on one line, clear of the bar's buttons, in the round and the market.
+// The top bar's racks: a peg for every empty Trinket slot, held trinkets hanging from the rail, and in the market a slot for
+// every Spirit (in a round, one Spirits button). Any number of slots has to stay on one line, clear of the bar's buttons, in the round and the market.
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import type { Page } from 'playwright';
 import { marketPage, serve, type Served } from './helpers';
@@ -24,7 +24,7 @@ const bar = (page: Page) => page.evaluate(() => {
   const box = (e: Element) => { const r = e.getBoundingClientRect(); return { l: r.left, r: r.right, t: r.top, b: r.bottom, w: r.width }; };
   const all = (q: string) => [...document.querySelectorAll(q)].map(box);
   const settings = box(document.querySelector('.topbar .settings')!);
-  const slots = [...all('.trinket'), ...all('.sp-slot')];
+  const slots = [...all('.trinket'), ...all('.sp-slot'), ...all('.sp-btn')];
   const lines = (q: string) => new Set(all(q).map((b) => Math.round(b.t))).size;
   return {
     trinkets: all('.trinket').length, pegs: all('.trinket.empty').length, cords: all('.trinket > .cord').length, notches: all('.sp-slot.empty').length,
@@ -37,7 +37,7 @@ const bar = (page: Page) => page.evaluate(() => {
   };
 });
 
-describe('the Trinket rail and the Spirit shelf', () => {
+describe('the Trinket rail and the Spirit slots', () => {
   for (const [w, h] of [[1440, 900], [1280, 800], [667, 375], [1024, 768], [768, 1024], [390, 844]]) {
     it(`fit any number of slots at ${w}x${h}`, async () => {
       const page = await marketPage(s, { width: w, height: h });
@@ -46,9 +46,9 @@ describe('the Trinket rail and the Spirit shelf', () => {
         for (const [plain, eclipse, spirits, extra] of [[0, 0, 0, 0], [3, 0, 2, 0], [5, 0, 5, 0], [5, 7, 7, 4]]) {
           await fill(page, phase, plain, eclipse, spirits, extra);
           const b = await bar(page), what = `${phase}, ${plain}+${eclipse} trinkets, ${spirits} Spirits`;
-          expect(b, what).toMatchObject({ trinkets: 5 + eclipse, pegs: 5 - plain, cords: plain + eclipse, notches: 5 + extra - spirits, lines: [1, 1], off: 0, overlaps: 0 });
+          expect(b, what).toMatchObject({ trinkets: 5 + eclipse, pegs: 5 - plain, cords: plain + eclipse, notches: phase === 'play' ? 0 : 5 + extra - spirits, lines: [1, phase === 'play' ? 0 : 1], off: 0, overlaps: 0 });
           // (only a full rack on a phone overlaps its trinkets: see the packed racks below)
-          if ((h < 480 || w <= 640) && eclipse) expect(b.collide, what).toBeGreaterThan(0); else expect(b.collide, what).toBe(0);
+          if ((w <= 640 || (h < 480 && phase === 'shop')) && eclipse) expect(b.collide, what).toBeGreaterThan(0); else expect(b.collide, what).toBe(0);
           expect(b.smallest, `${what}: smallest slot`).toBeGreaterThan(15);
           if (!empty) { empty = b.height; if (w <= 640) expect(empty, 'an upright phone\'s bar, which the Loom sits under').toBeLessThanOrEqual(88); }
           else if (w > h) expect(b.height, `${what}: the bar's height`).toBeCloseTo(empty, 0);
@@ -153,6 +153,37 @@ describe('the Trinket rail and the Spirit shelf', () => {
   });
 });
 
+describe('the Spirits button in a round', () => {
+  it.each([[1280, 800], [667, 375], [390, 844], [320, 568]])('at %ix%i lists every Spirit held, and is gone when there is none', async (width, height) => {
+    const page = await marketPage(s, { width, height });
+    await fill(page, 'play', 3, 0, 0);
+    expect(await page.locator('.sp-btn, .sp-slot').count()).toBe(0);
+    for (const [plain, eclipse, n, extra] of [[3, 0, 1, 0], [5, 7, 7, 2]]) {
+      await fill(page, 'play', plain, eclipse, n, extra);
+      expect(await page.locator('.sp-btn .tile, .sp-btn img').count(), 'no one tile stands for them all').toBe(0);
+      expect(await page.getAttribute('.sp-btn', 'aria-label')).toBe(`Your Spirit Tiles, ${n} of ${5 + extra} slots`);
+      await page.click('.sp-btn'); // (packed racks do not take the tap)
+      expect(await page.evaluate(() => document.documentElement.classList.contains('racks-open'))).toBe(false);
+      const rows = await page.locator('.spirits-sheet .sp-list li').allInnerTexts();
+      expect(rows).toHaveLength(n);
+      rows.forEach((r) => expect(r).toMatch(/Fortune Teller\s*Lv 1 · \w+\s+\S/));
+      expect(await page.locator('.spirits-sheet [data-act="sell-spirit"], .spirits-sheet [data-act="upgrade"]').count(), 'selling waits for the market').toBe(0);
+      expect(await page.evaluate(() => { const b = document.querySelector('.spirits-sheet')!.getBoundingClientRect(); return b.left >= 0 && b.right <= innerWidth && b.top >= 0 && b.bottom <= innerHeight + 1; })).toBe(true);
+      await page.keyboard.press('Escape');
+      expect(await page.locator('.spirits-sheet').count()).toBe(0);
+    }
+    await fill(page, 'play', 5, 11, 7, 2);
+    if (width < 800) { // from the opened racks it still answers, and they close
+      await page.mouse.click(...(await page.evaluate(() => { const b = document.querySelector('.rail > .trinket')!.getBoundingClientRect(); return [b.left + 4, b.top + b.height / 2] as [number, number]; })));
+      expect(await page.evaluate(() => document.documentElement.classList.contains('racks-open'))).toBe(true);
+      await page.click('.sp-btn');
+      expect(await page.locator('.spirits-sheet').count()).toBe(1);
+      expect(await page.evaluate(() => document.documentElement.classList.contains('racks-open'))).toBe(false);
+    }
+    await page.context().close();
+  });
+});
+
 describe('packed racks on a phone', () => {
   const PHONES = [[667, 375], [568, 320], [740, 360], [844, 390], [320, 640], [360, 640], [390, 844], [412, 732], [430, 932]] as const;
   const root = (page: Page) => page.evaluate(() => ['racks-packed', 'racks-open'].filter((c) => document.documentElement.classList.contains(c)).join(' '));
@@ -168,10 +199,11 @@ describe('packed racks on a phone', () => {
     await Promise.all(['play', 'shop'].map(async (phase) => {
       const page = await phone(w, h);
       const at = `${phase} at ${w}x${h}`;
-      await fill(page, phase, 5, 7, 9, 4);
+      const more = phase === 'play' && w > h ? (w > 700 ? 15 : 11) : 7; // (held sideways, a round has room for 12 trinkets as they are)
+      await fill(page, phase, 5, more, 9, 4);
       expect(await root(page), at).toBe('racks-packed');
       const closed = await held(page), board = () => page.evaluate(() => document.querySelector('.loom, .mkt')!.getBoundingClientRect().top), top = await board();
-      expect(closed).toHaveLength(21);
+      expect(closed).toHaveLength(5 + more + (phase === 'play' ? 0 : 9)); // (a round has the Spirits button in place of their slots)
       // Wherever the finger lands, it opens the racks and never some trinket's details.
       for (const c of closed.filter((_, i) => i % 4 === 0)) {
         await page.mouse.click(c.x, c.y);
@@ -188,14 +220,9 @@ describe('packed racks on a phone', () => {
         expect(c.mine && c.l >= 0 && c.r <= w && c.t >= 0 && c.b <= h, `${what} is in reach`).toBe(true);
         expect(open.some((o, j) => j !== i && o.l < c.r && o.r > c.l && o.t < c.b && o.b > c.t), `${what} overlaps`).toBe(false);
         await page.mouse.click(c.x, c.y);
-        if (c.spirit && phase === 'play') { // (a round has no Spirit details box: the description a hover shows)
-          expect(await page.evaluate(() => document.querySelector('#tip-root.show')?.textContent ?? ''), what).toContain('Fortune Teller');
-        }
-        else {
-          expect(await shown(page), what).toBe(c.id);
-          const box = await page.evaluate(() => { const p = document.querySelector('.tr-pop, .sp-pop')!, b = p.getBoundingClientRect(); return { on: b.left >= 0 && b.top >= 0 && b.right <= innerWidth && b.bottom <= innerHeight, small: [...p.querySelectorAll('.tip-actions button')].filter((x) => { const q = x.getBoundingClientRect(); return q.width < 40 || q.height < 40 || q.right > b.right; }).length }; });
-          expect(box, what).toEqual({ on: true, small: 0 });
-        }
+        expect(await shown(page), what).toBe(c.id);
+        const box = await page.evaluate(() => { const p = document.querySelector('.tr-pop, .sp-pop')!, b = p.getBoundingClientRect(); return { on: b.left >= 0 && b.top >= 0 && b.right <= innerWidth && b.bottom <= innerHeight, small: [...p.querySelectorAll('.tip-actions button')].filter((x) => { const q = x.getBoundingClientRect(); return q.width < 40 || q.height < 40 || q.right > b.right; }).length }; });
+        expect(box, what).toEqual({ on: true, small: 0 });
         await page.keyboard.press('Escape'); // the details first, the racks stay
         expect(await root(page), what).toBe('racks-packed racks-open');
       }
@@ -269,7 +296,7 @@ describe('packed racks on a phone', () => {
     full.each.forEach((b, i) => {
       expect(b.w, `trinket ${i}`).toBeGreaterThanOrEqual(30);
       expect(b.l >= 0 && b.r <= w, `trinket ${i} is on screen`).toBe(true);
-      if (i) expect(b.l - full.each[i - 1].l, `trinket ${i - 1} shows`).toBeGreaterThan(h < 640 ? 5 : 12); // (one row for both racks there)
+      if (i) expect(b.l - full.each[i - 1].l, `trinket ${i - 1} shows`).toBeGreaterThan(w <= 360 ? 8 : 12);
     });
     const at = (await held(page))[2];
     await page.mouse.click(at.x, at.y);
@@ -342,7 +369,7 @@ describe('packed racks on a phone', () => {
 
   it('a Tally closes them, and a trinket that fires comes forward at full size, lit', async () => {
     const page = await phone(667, 375);
-    await fill(page, 'play', 5, 7, 9, 4);
+    await fill(page, 'play', 5, 11, 9, 4);
     await page.mouse.click(60, 14);
     expect(await root(page)).toBe('racks-packed racks-open');
     await page.evaluate(() => { const d = (window as any).__dttm, r = d.S.run; r.target = 1e9; r.bag.filter((t: any) => !t.spirit).slice(0, 9).forEach((t: any, i: number) => { r.grid[i] = t; }); r.hand = []; d.S.ui.speed = 1; d.render(); });
