@@ -1459,8 +1459,7 @@ async function doTally() {
   pace.hurry = false;
   if (!r.tutorial && S.ui.speed < 3) hint('hurry', `${matchMedia('(hover: none)').matches ? 'Tap' : 'Click'} to speed up the count`, 'play');
   S.ui.selected = [];
-  // While the Tally plays the Loom's animated backdrop holds still (loom-bg.ts): its per-frame redraw competes
-  // with the score animation for the same thread.
+  // The rest of the screen dims while the Tally plays (round.css). The backdrop dims too, but keeps moving.
   document.documentElement.classList.add('tallying');
   hideTip();
   render();

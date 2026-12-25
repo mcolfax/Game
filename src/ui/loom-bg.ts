@@ -84,7 +84,6 @@ export function startLoomBackground(): void {
     const d = Number(el.dataset.dawn) || 0;
     if (d !== dawn) { dawn = d; bg.setDawn(d, still.matches); if (still.matches) last = -1e9; }
     if (still.matches && last > 0) return IDLE;
-    if (last > 0 && document.documentElement.classList.contains('tallying')) return IDLE; // hold the frame while the score plays
     const frame = 1000 / (painted ? PAINT_FPS : FPS);
     if (now - last < frame) return Math.max(4, frame - (now - last));
     const gap = now - last;

@@ -233,6 +233,39 @@ describe('pixel backdrops', () => {
     expect(await page.$eval('.street', (c) => getComputedStyle(c).display)).toBe('none');
   });
 
+  it('the backdrop keeps moving while a Tally plays: the street, a painting and a plain scene', async () => {
+    /** Counts the frames each backdrop draws while the score plays. */
+    const COUNT = `{
+      window.__frames = 0;
+      const count = (proto, fn, mine) => {
+        const orig = proto[fn];
+        proto[fn] = function (...a) {
+          if (document.documentElement.classList.contains('tallying') && mine(this.canvas)) window.__frames++;
+          return orig.apply(this, a);
+        };
+      };
+      const loom = (c) => c.classList?.contains('loom-bg');
+      count(CanvasRenderingContext2D.prototype, 'putImageData', loom);
+      count(WebGLRenderingContext.prototype, 'drawArrays', loom);
+      count(CanvasRenderingContext2D.prototype, 'drawImage', (c) => !!c.closest?.('.street'));
+    }`;
+    for (const [scene, init] of [['', COUNT], ['sleeper', GPU + COUNT], ['sleeper', COUNT + NO_WEBGL]]) {
+      const page = await playPage({ init });
+      // Eight tiles: a full Loom would Tally by itself.
+      for (let k = 0; k < 8; k++) { await page.click('[data-act="hand"]'); await page.click('[data-act="cell"]:not(.filled)'); }
+      if (scene) await meet(page, scene); // (no entrance: the round has begun)
+      if (init.startsWith(GPU)) await page.waitForFunction(() => document.documentElement.classList.contains('painted'));
+      await page.waitForTimeout(500);
+      await page.click('[data-act="tally"]');
+      await page.waitForFunction(() => document.documentElement.classList.contains('tallying'));
+      await page.waitForTimeout(1500);
+      const [playing, frames] = await page.evaluate(() => [document.documentElement.classList.contains('tallying'), (window as unknown as { __frames: number }).__frames]);
+      expect(playing).toBe(true);
+      expect(frames, `${scene || 'street'} frames`).toBeGreaterThan(5);
+      await page.context().close();
+    }
+  });
+
   it('without WebGL, or with only a software one, the plain scenes are drawn in JS', async () => {
     const page = await playPage({ init: NO_WEBGL });
     await meet(page, 'sleeper');
