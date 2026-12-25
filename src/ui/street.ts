@@ -155,7 +155,6 @@ export function startStreet(): void {
     }
     dawn.set(day, hold);
     if (hold && last > 0 && !stale && lastDay === day) return IDLE;
-    if (last > 0 && document.documentElement.classList.contains('tallying')) return IDLE; // hold the frame while the score plays
     const wait = 1000 / FPS - (now - last);
     if (wait > 1) return Math.max(4, wait);
     last = now; t = hold ? 400 : t + 1;
