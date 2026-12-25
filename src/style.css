@@ -2093,6 +2093,8 @@ html.stage-small .lost-board .teach > img, html.stage-small .lost-board .teach >
 /* (the win screen can hold every button, the unlocks and the longest rule at once: no slack in the Collector's card) */
 html.stage-small .won-v2 .teach .rw-pic .collector-pic, html.stage-small .won-v2 .teach .rw-pic img { width: 56px; height: 56px; }
 html.stage-small .won-v2 .lost-board .teach .sub { margin-bottom: 0; }
+/* (and the Moon's bubble is as wide as the board under it, so her longest lines take one row, not two) */
+html.stage-small .won-v2 .lost-hero { max-width: none; }
 html.stage-small .lost-board .teach .tip { line-height: 1.25; padding-top: 3px; }
 html.stage-small .lost-board .teach .say { line-height: 1.25; }
 html.stage-small .stmt { padding: 8px 16px 10px; }
