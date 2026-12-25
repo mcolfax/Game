@@ -45,6 +45,8 @@ export const S = {
     kbdHints: true,
     /** Live score previews before a Tally: "+N" on the tile under the pointer, and the Chips × Mult for the Loom as it stands. Off by default: the numbers build as the Tally plays. */
     preview: false,
+    /** Short labels on buttons and numbers when the mouse rests on them (hover-labels.ts). Item descriptions show either way. */
+    labels: false,
     /** Glim's wagers (Cold Hands, Call Your Shot, Over the Line, Spirit's Due or Trade Up on
      *  a round, the Toss before the Collector). Off: Glim never makes an offer. */
     wagers: true,
@@ -166,6 +168,7 @@ try {
   if (typeof s.marks === 'boolean') S.ui.marks = s.marks;
   if (typeof s.kbdHints === 'boolean') S.ui.kbdHints = s.kbdHints;
   if (typeof s.preview === 'boolean') S.ui.preview = s.preview;
+  if (typeof s.labels === 'boolean') S.ui.labels = s.labels;
   if (typeof s.wagers === 'boolean') S.ui.wagers = s.wagers;
   if (typeof s.swapXY === 'boolean') S.ui.swapXY = s.swapXY;
   if (typeof s.reports === 'boolean') S.ui.reports = s.reports;
@@ -175,5 +178,5 @@ try {
 } catch { /* storage unavailable */ }
 
 export function saveSettings() {
-  try { localStorage.setItem(SETTINGS_KEY, JSON.stringify({ speed: S.ui.speed, muted: S.ui.muted, music: S.ui.music, shake: S.ui.shake, fx: S.ui.fx, colorMode: S.ui.colorMode, portrait: S.ui.portrait, textSize: S.ui.textSize, contrast: S.ui.contrast, crisp: S.ui.crisp, font: S.ui.font, marks: S.ui.marks, kbdHints: S.ui.kbdHints, preview: S.ui.preview, wagers: S.ui.wagers, swapXY: S.ui.swapXY, inspect: S.ui.inspect, backdrop: S.ui.backdrop, reports: S.ui.reports })); } catch { /* ignore */ }
+  try { localStorage.setItem(SETTINGS_KEY, JSON.stringify({ speed: S.ui.speed, muted: S.ui.muted, music: S.ui.music, shake: S.ui.shake, fx: S.ui.fx, colorMode: S.ui.colorMode, portrait: S.ui.portrait, textSize: S.ui.textSize, contrast: S.ui.contrast, crisp: S.ui.crisp, font: S.ui.font, marks: S.ui.marks, kbdHints: S.ui.kbdHints, preview: S.ui.preview, labels: S.ui.labels, wagers: S.ui.wagers, swapXY: S.ui.swapXY, inspect: S.ui.inspect, backdrop: S.ui.backdrop, reports: S.ui.reports })); } catch { /* ignore */ }
 }

@@ -717,6 +717,7 @@ export function settingsModal(): string {
       ${setRow('Colour vision', 'Palettes for red–green or blue–yellow colour blindness.', 'colorMode', modes, S.ui.colorMode)}
       ${setRow('Rarity marks', 'Shows rarity as diamonds (◆ to ◆◆◆◆) as well as colour.', 'marks', onOff, b(S.ui.marks))}
       ${setRow('Score previews', 'On: shows what a tile would score (+N) as you hover a cell, and the Chips × Mult for the Loom before you Tally. Off: the numbers build as the Tally plays.', 'preview', onOff, b(S.ui.preview))}
+      ${!isPhone() ? setRow('Hover labels', 'On: rest the mouse on a button or number for a short label. Items always show their description.', 'labels', onOff, b(S.ui.labels)) : ''}
       ${setRow('Inspecting tiles', 'Tap first: one tap reads a tile, a second tap uses it. No holding.', 'inspect', [['hover', 'Hover or hold'], ['tap', 'Tap first']], S.ui.inspect)}`,
   };
   const tabs: [string, string][] = [['game', 'Sound & play'], ['display', 'Display'], ['access', 'Accessibility']];
