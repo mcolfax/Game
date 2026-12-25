@@ -96,6 +96,7 @@ tile placement where one tile can count toward up to four scoring lines at once.
 
 **v0.15 adds** (up to v0.15.3, 2026-12-12):
 - **More of Glim's wagers:** **Over the Line** (from Night 4, finish the round at three times its debt).
+- **Win screens, room for every word (v0.26.2):** on small screens the Moon's speech bubble is as wide as the board under it, so her longest lines take one row. The Endless Week and Daily Moon win screens can no longer run past the bottom, and a crowded win screen in a small window keeps its text full size.
 - **Hover labels (v0.26.1):** the short labels on buttons, such as "Hear Wilbur", no longer pop up under a resting mouse or stay up over an open booster pack. Settings > Accessibility > Hover labels brings them back, in the game's own box.
 - **Spirits, tidied (v0.26.0):** in the market your Spirit Tiles are back in framed slots, without the shelf. In a round they fold into a Spirits button that lists each one and what it does, so on phones the trinkets keep their size and the Loom sits higher. The market's Bag has its own button in place of the Pockets drawer.
 - **The smallest phones (v0.25.2):** on upright phones under 640px tall, such as 320x568, the whole Loom shows above the hand too, with the trinkets and Spirits on one row that opens with a tap. During a Tally the backdrop dims with the panels, and the total lands in the score's place. In the desktop app, the update check at launch keeps trying for 10 seconds, a failed update says why and offers Try again, and Check for updates is in the main and pause menus.
