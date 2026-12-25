@@ -442,12 +442,11 @@ describe('the window that erases a tile, from the keyboard', () => {
       await page.evaluate(() => (window as any).__dttm.render());
       expect((await eraser(page)).on, 'the focus survives a redraw').toBe(`erase ${all[1].id}`);
       await hold(page, key);
-      const after = { bag: before.bag - 1, used: true, gold: before.gold - 3, modal: null, on: 'pockets' };
+      const after = { bag: before.bag - 1, used: true, gold: before.gold - 3, modal: null, on: 'bag' };
       expect(await eraser(page), 'held, it erases one, and the focus is on nothing that spends').toEqual(after);
       expect(await page.evaluate((id) => (window as any).__dttm.S.run.bag.some((t: any) => t.id === id), all[1].id)).toBe(false);
-      expect(await page.evaluate(() => (window as any).__dttm.S.ui.pockets), 'nor is Pockets pressed').toBe(false);
       await page.keyboard.press(key);
-      expect(await eraser(page), 'one more press spends nothing').toEqual(after);
+      expect(await eraser(page), 'one more press only opens the Bag').toEqual({ ...after, modal: 'bag', on: '' });
       await page.context().close();
     });
   }

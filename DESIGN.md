@@ -448,7 +448,7 @@ Between rounds you visit the Night Market, laid out like Balatro's shop (picked 
 - 2 **Booster packs** (see *Fortunes, packs and seals*; three or more are listed as rows), and this Night's **Charter**. They stay put when you reroll.
 - **Reroll** ($2, +$1 each time) redraws the slots only. **Erase** a plain tile from your bag ($3, once per visit) sits beside it.
 - **Wilbur speaks on tap**: a gold "!" waits by his shoulder when he has a line you have not read; poking him opens it in a bubble beside him, and later pokes chat as before.
-- The **Bag** lives in a **Pockets** drawer (the Bag is also on the side of the play screen, and V opens it anywhere).
+- The **Bag** has its own button beside Erase, with its tile count (it is also on the side of the play screen, and V opens it anywhere).
 - **Measured after the change** (v0.20.0 balance, Plain satchel, Debt 1, 600 bot runs each): `scripts/curve-probe.ts` 35% wins and 44% of Nights 1 to 3 paid by the first Tally; `scripts/systems-probe.ts` config 0 36% wins (17.1 rounds, 9.7 packs opened, 1.3 Charters bought). Before the v0.20.0 curve the same market change read 41% against 32% on 300 runs. The target bands are 30 to 35% and 40 to 55%, so `TARGET_BASE` was left alone.
 - Your Spirit Tiles sit in the **top bar** beside the Trinket rack, on every screen. Only unlocked slots are drawn. In the market, tap one to Upgrade or Sell it.
 

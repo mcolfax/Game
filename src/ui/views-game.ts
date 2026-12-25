@@ -946,8 +946,7 @@ export function shopView(r: RunState): string {
           <button class="btn mkt-reroll" data-act="reroll" ${r.gold >= r.rerollCost ? '' : 'disabled'}>Reroll <b>${r.rerollCost === 0 ? 'free' : `$${r.rerollCost}`}</b></button>
           <div class="mkt-minor">
             <button class="btn" data-act="eraser" ${!r.eraserUsed && r.gold >= eraseCost && r.bag.length > 12 ? '' : 'disabled'} title="Remove one tile from your bag for good">${r.eraserUsed ? 'Eraser used' : `Erase a tile $${eraseCost}`}</button>
-            <button class="btn pockets-btn" data-act="pockets" aria-expanded="${S.ui.pockets}">Pockets ${S.ui.pockets ? '▴' : '▾'}</button>
-            ${S.ui.pockets ? `<button class="btn" data-act="bag">Bag (${r.bag.length})</button>` : ''}
+            <button class="btn mkt-bag" data-act="bag" title="See every tile in your bag (V)">Bag (${r.bag.length})</button>
           </div>
           <div class="mkt-notes">
             ${r.reckoning ? '' : (() => { const m = tossTitheMark(r); return `<div class="mkt-tithe ${m.cls}"><span>Tithe at dawn</span><b style="${m.style}">${m.icon}$${titheFor(r, r.night)}</b></div>`; })()}

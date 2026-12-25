@@ -211,13 +211,13 @@ function eraserAt(): HTMLElement | null {
   return !byMouse && el instanceof HTMLElement && (eraser()?.contains(el) || el.matches('.mkt [data-act="eraser"]')) ? el : null;
 }
 /** The focus goes into the window when it opens and stays where it is while it is open. Closed, it goes back to the button
- *  that opened it, or once that is used up to Pockets beside it: never to one that spends. */
+ *  that opened it, or once that is used up to the Bag beside it: never to one that spends. */
 function keepEraserFocus(el: HTMLElement): () => void {
   const was = eraser(), { act, id } = el.dataset;
   return () => {
     const win = eraser();
     if (win) focusOn((was && act && [...win.querySelectorAll<HTMLElement>('[data-act]')].find((b) => b.dataset.act === act && b.dataset.id === id)) || win, was ? null : win);
-    else if (!document.querySelector('#app .overlay')) focusOn(document.querySelector<HTMLElement>('.mkt [data-act="eraser"]:not([disabled])') ?? document.querySelector<HTMLElement>('.mkt [data-act="pockets"]'), el);
+    else if (!document.querySelector('#app .overlay')) focusOn(document.querySelector<HTMLElement>('.mkt [data-act="eraser"]:not([disabled])') ?? document.querySelector<HTMLElement>('.mkt [data-act="bag"]'), el);
   };
 }
 
