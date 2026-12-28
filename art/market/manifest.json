@@ -1948,6 +1948,12 @@
    "subject": "a woven square with a glowing hidden pattern of threads"
   },
   {
+   "kind": "achievement",
+   "id": "ACH_PURE_THREAD",
+   "name": "Cut from One Cloth",
+   "subject": "a rolled bolt of deep blue woven cloth, its loose end unrolled in front, with one small gold crescent moon embroidered on it"
+  },
+  {
    "kind": "fortune",
    "id": "root_water",
    "name": "Root Water",

@@ -1248,9 +1248,11 @@ html.tallying body:has(#app .overlay) .fx { visibility: hidden; }
 .bs.suit-coin { color: #e0a838; } .bs.suit-moon { color: #8fb0ff; } .bs.suit-knot { color: #ff7a63; } .bs.suit-omen, .bs.bs-spirit { color: var(--gold2); }
 .patterns-sheet { max-width: 860px; }
 .patterns-sheet .patterns { margin: 10px 0 14px; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px; }
-.patterns-sheet .patterns.secret { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+/* On a sideways phone the rows sit closer, so Close stays in view. */
+html.stage-small .patterns-sheet .patterns { margin: 4px 0 6px; gap: 4px; }
+html.stage-small .patterns-sheet .patterns li { padding-block: 3px; }
 .patterns-sheet .patterns.secret .pr { font-size: var(--t13); }
-@media (max-width: 640px) { .patterns-sheet .patterns, .patterns-sheet .patterns.secret { grid-template-columns: minmax(0, 1fr); } }
+@media (max-width: 640px) { .patterns-sheet .patterns { grid-template-columns: minmax(0, 1fr); } }
 .patterns-sheet .secret-h { margin: 4px 0 2px; }
 .patterns .x { color: var(--gold2); font-style: normal; font-weight: 700; }
 .patterns li.unknown .pn { color: var(--muted); letter-spacing: 0.1em; }

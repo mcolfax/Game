@@ -11,6 +11,7 @@ const without = (run: RunState, grid: (Tile | null)[]) => { const r = fresh(); r
 
 const LO_SHU = loom([['coin', 4], ['moon', 9], ['knot', 2], ['knot', 3], ['coin', 5], ['moon', 7], ['moon', 8], ['knot', 1], ['coin', 6]]);
 const TAPESTRY = loom([['coin', 4], ['coin', 5], ['coin', 6], ['moon', 4], ['moon', 5], ['moon', 6], ['knot', 4], ['knot', 5], ['knot', 6]]);
+const PURE = loom([3, 8, 1, 6, 4, 9, 7, 2, 5].map((n) => ['moon', n] as [Tile['suit'], number]));
 const FULL_ECHO = loom(Array.from({ length: 9 }, () => ['moon', 7] as [Tile['suit'], number]));
 
 describe('secret Loom patterns', () => {
@@ -54,6 +55,34 @@ describe('secret Loom patterns', () => {
     // Turned on its side (rows of Triads, columns of Chains) it is still a Tapestry.
     run.grid = [0, 3, 6, 1, 4, 7, 2, 5, 8].map((i) => TAPESTRY[i]);
     expect(scoreTally(run).loom).toEqual(['tapestry']);
+  });
+
+  it('finds a Pure Thread in any order, and only with every number once in one suit', () => {
+    const run = fresh();
+    run.grid = PURE;
+    expect(scoreTally(run).loom).toEqual(['pure_thread']);
+    run.grid = PURE.slice().sort((a, b) => a.rank - b.rank);
+    expect(scoreTally(run).loom).toEqual(['pure_thread']);
+    run.grid = PURE.map((t, i) => (i === 4 ? { ...t, suit: 'coin' as const } : t));
+    expect(scoreTally(run).loom).toEqual([]);
+    run.grid = PURE.map((t, i) => (i === 4 ? { ...t, rank: 5 } : t));
+    expect(scoreTally(run).loom).toEqual([]);
+    run.grid = PURE.map((t, i) => (i === 4 ? null : t));
+    expect(scoreTally(run).loom).toEqual([]);
+  });
+
+  it('lets Omens fill the gaps in a Pure Thread, but not cover a repeat', () => {
+    const run = fresh();
+    run.grid = PURE.map((t, i) => (i === 0 || i === 4 ? tile(200 + i, 'omen', 0) : t));
+    expect(scoreTally(run).loom).toContain('pure_thread');
+    run.grid = run.grid.map((t, i) => (i === 1 ? { ...t!, rank: 1 } : t));
+    expect(scoreTally(run).loom).not.toContain('pure_thread');
+  });
+
+  it('pays both when a Lo Shu is all one suit', () => {
+    const run = fresh();
+    run.grid = LO_SHU.map((t) => ({ ...t, suit: 'knot' as const }));
+    expect(scoreTally(run).loom).toEqual(['pure_thread', 'loshu']);
   });
 
   it('can be left out, for the bot looking at a Loom padded with wild tiles', () => {

@@ -28,6 +28,18 @@ describe('achievements', () => {
     expect(evaluateAchievements({ p, run })).toEqual([]);
   });
 
+  it('a Pure Thread earns its own achievement, and other Looms do not', () => {
+    const p = defaultProfile();
+    const run = newRun('ACH-PURE');
+    run.trinkets = [];
+    run.grid = Array.from({ length: 9 }, (_, i) => tile(900 + i, 'coin', 5));
+    applyTally(run, scoreTally(run));
+    expect(evaluateAchievements({ p, run }).map((a) => a.id)).not.toContain('ACH_PURE_THREAD');
+    run.grid = Array.from({ length: 9 }, (_, i) => tile(920 + i, 'moon', i + 1));
+    applyTally(run, scoreTally(run));
+    expect(evaluateAchievements({ p, run }).map((a) => a.id)).toContain('ACH_PURE_THREAD');
+  });
+
   it('notes a clutch Collector payment on the last Tally', () => {
     const run = newRun('ACH2');
     run.trinkets = [];

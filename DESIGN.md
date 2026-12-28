@@ -2,7 +2,7 @@
 
 > *A night-market roguelike of tiles, lines and lunar debt.*
 
-**Status:** this document describes the live release, **v0.22.3** (2026-12-17). Counts below are checked against the code: 76 trinkets, 82 Spirit Tiles, 26 Fortunes, 26 Charters, 10 Skip Tags, 8 Challenges, 31 Collectors (25 regular, 3 finales and the Moon's 3 Reckoning rounds), 3 secret Loom patterns, 43 achievements. For how the game *looks*, see [docs/design-language.md](docs/design-language.md).
+**Status:** this document describes the live release, **v0.22.3** (2026-12-17). Counts below are checked against the code: 76 trinkets, 82 Spirit Tiles, 26 Fortunes, 26 Charters, 10 Skip Tags, 8 Challenges, 31 Collectors (25 regular, 3 finales and the Moon's 3 Reckoning rounds), 4 secret Loom patterns, 44 achievements. For how the game *looks*, see [docs/design-language.md](docs/design-language.md).
 
 ## Pitch
 
@@ -82,21 +82,24 @@ Patterns read across the whole Loom once its lines have scored (`src/game/loom-p
 Mult to the pool and then multiplies the Mult, after the lines and before held Spirits, Spirits on the Loom and trinkets
 (so later ×Mult trinkets multiply it again). The Patterns sheet lists them as **???** with a hint until the player first
 makes one (`profile.seen.loom`). When one is made, its eight lines trace in gold one after another, each tagged at its
-end (15 on every line of a Lo Shu; the line's pattern on a Tapestry or Full Echo), then the whole Loom lights and the
-name lands (picked from the animation board, option B). A toast names it the first time, and it stays named from then on. Making any of them earns the secret achievement **Hidden in the Weave**.
+end (15 on every line of a Lo Shu; the line's pattern on the others), then the whole Loom lights and the
+name lands (picked from the animation board, option B). A toast names it the first time, and it stays named from then on. Making any of them earns the secret achievement **Hidden in the Weave**; a Pure Thread also earns its own, **Cut from One Cloth**.
 
 | Pattern | Rule | Adds | Hint while secret |
 |---|---|---|---|
+| Pure Thread | 1 to 9 once each, all in one suit, in any order (an Omen or wild Spirit can stand in) | +60 Chips, +6 Mult, ×2 | One color, and nothing said twice |
 | Tapestry | every row a Chain and every column a Triad (or Echo), or turned on its side | +80 Chips, +8 Mult, ×2 | Three runs, stacked so they agree |
 | Lo Shu | 1 to 9 once each, every row, column and diagonal adding to 15 (any of the 8 turns and mirrors; an Omen or wild Spirit can stand in) | +40 Chips, +4 Mult, ×3 | The old turtle carried it on his shell |
 | Full Echo | nine identical tiles: all eight lines Echoes | +200 Chips, +20 Mult, ×3 | One tile, nine times over |
 
 A pattern needs every line it is made of to score, so a Collector that blanks rows, columns or diagonals rules it out,
-and a barred cell rules out the Lo Shu. Nine 5s add to 15 on every line but are not a Lo Shu.
+and a barred cell rules out the Lo Shu and the Pure Thread. A Lo Shu all in one suit is both, and pays both. Muddy Water
+does not help a Pure Thread: the suit must really be one. Nine 5s add to 15 on every line but are not a Lo Shu.
 
 Sizing (no trinkets, level 1 patterns): a typical full Loom of Pairs and Stairs scores about 3,700. A Lo Shu in mixed
 suits is mostly Prisms (6,900 without its bonus would have been 1.8×); with it, 10,350, about 2.8×. A Tapestry scores
-44,000 against 15,000 for the same lines without it. The Lo Shu is the one a player can aim for: it asks for numbers,
+44,000 against 15,000 for the same lines without it. A Pure Thread laid out in order (three Chains, five Threads) scores
+20,160 against 6,600, and one that is also a Lo Shu 56,160 against 4,680. The Lo Shu is the one a player can aim for: it asks for numbers,
 not suits, in any of eight orientations. The balance bot never aims for them (its look-ahead fills empty cells with wild
 tiles, which made a Lo Shu look close on almost any Loom, so that look-ahead leaves secret patterns out), and in 150
 runs it made none by accident; its win rate is unchanged at 29% on Debt 1, Plain Satchel.
@@ -917,7 +920,7 @@ Winning a run while holding a Pawned trinket marks it in the Collection: a dashe
 
 ## Achievements (v0.7)
 
-43 achievements: 38 in five groups, plus four secret ones for beating the Moon and Hidden in the Weave (make a secret Loom pattern; see [Secret Loom patterns](#secret-loom-patterns)) (see [The Reckoning](#the-reckoning-v010)). The five groups: **Progress** (first Tally, surviving Nights, wins on Debt 3, 6 and 8, Endless, 5 satchels, 7 Daily Moons, all Training lessons, a Challenge win, every Challenge, skipping 3 rounds in a run), **Scoring** (10k / 100k / 1M Tallies, all 8 lines, Echoes, Overpaid, paying a Collector on the first or last Tally), **Building** (5 spirits, a legendary, level 3 spirits, full trinket rack, level 5 patterns, 10 Fortunes, all 4 seals, $50, 5 Charters, small and large bags, evolving a Spirit Tile), **Collectors** (meet every Collector, beat all three finales) and **Collection** (see every Spirit Tile). They are checked after every Tally and at run end, stored in the profile, and shown in the Collection's Achievements tab. Each maps one-to-one to a future Steam achievement.
+44 achievements: 38 in five groups, plus four secret ones for beating the Moon, Hidden in the Weave (make a secret Loom pattern) and Cut from One Cloth (make a Pure Thread; see [Secret Loom patterns](#secret-loom-patterns)) (see [The Reckoning](#the-reckoning-v010)). The five groups: **Progress** (first Tally, surviving Nights, wins on Debt 3, 6 and 8, Endless, 5 satchels, 7 Daily Moons, all Training lessons, a Challenge win, every Challenge, skipping 3 rounds in a run), **Scoring** (10k / 100k / 1M Tallies, all 8 lines, Echoes, Overpaid, paying a Collector on the first or last Tally), **Building** (5 spirits, a legendary, level 3 spirits, full trinket rack, level 5 patterns, 10 Fortunes, all 4 seals, $50, 5 Charters, small and large bags, evolving a Spirit Tile), **Collectors** (meet every Collector, beat all three finales) and **Collection** (see every Spirit Tile). They are checked after every Tally and at run end, stored in the profile, and shown in the Collection's Achievements tab. Each maps one-to-one to a future Steam achievement.
 
 ## The Moon ledger (v0.7)
 
