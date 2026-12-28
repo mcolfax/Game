@@ -1,8 +1,9 @@
+import { REAL_SUITS } from './patterns';
 import type { Face, LineResult, Tile } from './types';
 
 /** Secret Loom patterns: whole-Loom patterns, read after the eight lines. They are listed as ??? in Patterns until
  *  the player first makes one (profile.seen.loom). Each adds its Chips and Mult, then multiplies the Mult. */
-export type LoomPatternId = 'loshu' | 'tapestry' | 'full_echo';
+export type LoomPatternId = 'loshu' | 'tapestry' | 'full_echo' | 'pure_thread';
 
 export interface LoomPatternDef {
   id: LoomPatternId;
@@ -16,6 +17,10 @@ export interface LoomPatternDef {
 }
 
 export const LOOM_PATTERNS: LoomPatternDef[] = [
+  {
+    id: 'pure_thread', name: 'Pure Thread', rule: '1 to 9 once each, all in one suit, in any order',
+    hint: 'One color, and nothing said twice', chips: 60, mult: 6, x: 2,
+  },
   {
     id: 'tapestry', name: 'Tapestry', rule: 'Every row is a Chain and every column a Triad, or the other way round',
     hint: 'Three runs, stacked so they agree', chips: 80, mult: 8, x: 2,
@@ -43,6 +48,25 @@ const LO_SHU: number[][] = (() => {
   return out;
 })();
 
+/** Whether the nine tiles can be 1 to 9 once each in one suit. Wilds make this a matching: `reach` holds every set of
+ *  numbers (as bits) the tiles so far can cover between them, one number each. */
+function oneSuitRun(tiles: Face[][]): boolean {
+  return REAL_SUITS.some((suit) => {
+    let reach = new Set([0]);
+    for (const faces of tiles) {
+      const next = new Set<number>();
+      for (const f of faces) {
+        if (f.suit !== suit) continue;
+        const bit = 1 << (f.rank - 1);
+        for (const used of reach) if (!(used & bit)) next.add(used | bit);
+      }
+      if (!next.size) return false;
+      reach = next;
+    }
+    return true;
+  });
+}
+
 /** Which secret Loom patterns the Loom makes. `lines` are the lines that scored (a line a Collector blanks is not
  *  among them, so it cannot count toward a pattern); `faces` gives what a tile may count as (wilds count as anything). */
 export function findLoomPatterns(grid: (Tile | null)[], lines: LineResult[], faces: (t: Tile) => Face[]): LoomPatternId[] {
@@ -54,7 +78,9 @@ export function findLoomPatterns(grid: (Tile | null)[], lines: LineResult[], fac
   const ROWS = ['r0', 'r1', 'r2'], COLS = ['c0', 'c1', 'c2'];
   if ((chains(ROWS) && triads(COLS)) || (chains(COLS) && triads(ROWS))) out.push('tapestry');
   if (grid.every((t) => t !== null)) {
-    const ranks = (grid as Tile[]).map((t) => new Set(faces(t).map((f) => f.rank)));
+    const can = (grid as Tile[]).map(faces);
+    if (oneSuitRun(can)) out.push('pure_thread');
+    const ranks = can.map((fs) => new Set(fs.map((f) => f.rank)));
     if (LO_SHU.some((sq) => sq.every((n, i) => ranks[i].has(n)))) out.push('loshu');
   }
   if (lines.length === 8 && lines.every((l) => l.pattern === 'echo')) out.push('full_echo');
