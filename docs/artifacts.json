@@ -52,6 +52,16 @@
   ],
   "artifacts": [
     {
+      "title": "Glim and Wilbur options",
+      "slug": "a9130fe7-3055-4577-8e2b-1e4602869c4d",
+      "url": "https://claude.ai/artifact/MsviDwYfhh6F5Zk829ZbEt",
+      "date": "2026-12-29",
+      "area": "look",
+      "kind": "page",
+      "about": "Six new portraits drawn with Recraft, three takes on Glim (old bookie, market sprite, showman) and three on Wilbur (grand moustache, cuddly, startled inventor), each as drawn, at game size and on the real wager, Toss and stall screens, beside the current art and the repaired version.",
+      "repo": "docs/design/glim-wilbur-options/index.html"
+    },
+    {
       "title": "Glim and Wilbur repair",
       "slug": "cb149631-9830-4509-9673-03b737543c24",
       "url": "https://claude.ai/artifact/S5Upbq6MKd2uvR744yvuVM",

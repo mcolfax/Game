@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Glim and Wilbur options</title>
+<meta name="claude:search" content="Option board of six new pixel-art character portraits for the game Debt to the Moon: three takes on Glim the bookie and three on Wilbur the stallkeeper. Each is shown as drawn, at game size, and on real game screens beside the current art. Dark indigo page; also a character design or concept art review.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:wght@400;700&display=swap">
+<style>
+:root{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:#1a1230;color:#efe6d2;font:17px/1.5 Fraunces,Georgia,serif;overflow-x:clip}
+section,header{padding:clamp(28px,4vw,56px) max(5vw,16px)}
+section:nth-of-type(odd){background:#241a42}
+section>*,header>*{max-width:1240px;margin-inline:auto}
+h1{font-size:clamp(34px,5vw,50px);line-height:1.05;margin-block:0 12px}
+h2{font-size:28px;line-height:1.15;margin-block:0 6px}
+h3{font-size:19px;margin-block:28px 8px}
+p{margin-block:0 18px}p>span{display:block;max-width:68ch}
+img{display:block;width:100%;height:auto}.moods img,.close img{image-rendering:pixelated}
+.close img{width:auto;max-width:100%}.close{margin-bottom:28px}
+figure{margin:0}figcaption{padding:8px 0 0;font-size:16px}
+.now figcaption{color:#b9aed6}.new figcaption{color:#7fe0bf}
+.two,.three{display:grid;gap:20px;grid-template-columns:repeat(2,minmax(0,1fr))}
+.three{grid-template-columns:repeat(3,minmax(0,1fr))}
+.phones{display:grid;gap:20px;grid-template-columns:repeat(auto-fit,minmax(0,300px))}
+.moods{display:grid;gap:8px 16px;grid-template-columns:repeat(4,minmax(0,1fr));}
+.moods img{max-width:208px;margin:auto}
+.tag{grid-column:1/-1;margin:10px 0 0;font-size:17px}.tag.a{color:#7fe0bf}.tag.b{color:#b9aed6}
+.shots>.pic img{box-shadow:0 0 0 2px #4b3f86}
+@media(max-width:760px){.two,.three{grid-template-columns:minmax(0,1fr)}.moods{gap:6px}.phones{grid-template-columns:minmax(0,340px)}}
+
+.art img{box-shadow:0 0 0 2px #4b3f86}
+.sprites{display:grid;gap:12px 16px;grid-template-columns:repeat(5,minmax(0,1fr))}
+.sprites img{image-rendering:pixelated;max-width:208px}
+figcaption b{display:block;font-size:19px}figcaption span{color:#cfc5e6}
+@media(max-width:760px){.sprites{grid-template-columns:repeat(3,minmax(0,1fr))}}
+</style></head><body>
+<header><h1>Glim and Wilbur: six new options</h1>
+<p><span>Three takes on each, made to be fun and to sit in the same plum, gold and indigo world as the rest of the game. Pick one Glim and one Wilbur; any pair can go together. Only the everyday face is drawn so far, and nothing here is in the game yet.</span></p>
+<div class="three art" id="ga"></div></header>
+<section><h2>Glim at game size</h2><p><span>Reduced to the game’s pixels, beside the current art and the repaired version.</span></p><div class="sprites" id="gs"></div>
+<h3>On the wager card</h3><div class="three shots" id="gw"></div>
+<h3>At the Toss</h3><p><span>He would wear his “wry” face here once it is drawn.</span></p><div class="three shots" id="gt"></div></section>
+<section><h2>Wilbur</h2><div class="three art" id="wa"></div>
+<h3>At game size</h3><div class="sprites" id="ws"></div>
+<h3>In his stall</h3><div class="three shots" id="wm"></div></section>
+<section><h2>The screens today and with the free repair</h2><p><span>For comparison: keeping the current designs is still an option.</span></p>
+<div class="two shots" id="base"></div></section>
+<script>{
+const T={glim:[['1: The old bookie','Closest to a storybook moon man, with a warm grin. But he came out as a person in a moon helmet, not a moon creature.'],['2: The market sprite','Recommended. The simplest shapes, biggest eyes and clearest at game size. Properly a moon creature.'],['3: The showman','The most theatrical, with great hands. They are mostly cropped on the wager card, and his face is smaller.']],
+wilbur:[['1: The grand moustache','Recommended. The strongest silhouette and he looks straight at you. Pompous, warm and easy to read.'],['2: The cuddly one','Round, rosy and friendly. The red nose leans towards a clown, and there is a second mouth under the moustache to fix.'],['3: The startled inventor','The funniest, and he holds his rocket. The rocket is hard to make out at game size, and he looks away to the side.']]};
+const f=(s,t,n='')=>`<figure><img src="img/${s}.webp" alt="${t}"><figcaption><b>${t}</b>${n?`<span>${n}</span>`:''}</figcaption></figure>`;
+const put=(i,h)=>document.getElementById(i).innerHTML=h.join('');
+for(const[w,a,s]of[['glim','ga','gs'],['wilbur','wa','ws']]){
+put(a,T[w].map((t,i)=>f(`${w}-${i+1}-art`,t[0],t[1])));
+put(s,[['now','Now'],['fix','Repaired'],[1,'1'],[2,'2'],[3,'3']].map(([k,t])=>f(`${w}-${k}-game`,t)));}
+const scr=(i,n,w)=>put(i,[1,2,3].map(k=>f(`${n}-${k}`,T[w][k-1][0])));
+scr('gw','wager','glim');scr('gt','toss','glim');scr('wm','market','wilbur');
+put('base',['market','wager'].flatMap(n=>[f(n+'-now','Now'),f(n+'-fix','Repaired')]));
+}</script></body></html>
