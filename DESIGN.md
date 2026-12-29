@@ -135,12 +135,12 @@ before the Collector. (One and Done, Let It Ride, Top That and Second Wind were 
 threshold on the next Tally, "clear it on your first Tally" or an extra Tally, and the owner kept the clearest of each.)
 Settings › Game › Glim's wagers turns all of Glim's offers off, the Closed Book challenge keeps him away for a whole run, and the On the Hook challenge brings him every Night and makes every offer binding. The design is the "Wagers: how it all works" canvas (see `docs/artifacts.md`).
 
-He is drawn as a gambler on tilt: he sets the Moon's odds and bets his wages back to her every night. A cracked green
-visor with a pencil and a slip in the band, the left antenna bent like a slot machine's lever with a red knob, a moon on
-the right one, three bloodshot eyes with sleepless rings, one gold tooth, and a casino-red jacket with betting slips
-stuffed in its silver collar. Each mood has a gag: wide pinprick stare (open), eyes rolling three ways like spinning
-reels while he scratches a ticket (wry), three gold moons for pupils, a jackpot line (glad), and tearing up a losing
-ticket (sour). The Recraft prompts are in `art/wager/glim-prompts.md`.
+He is drawn as a gambler on tilt: he sets the Moon's odds and bets his wages back to her every night. A small round
+moon of a head, three big eyes side by side behind one green lens (tinted, with the glare over them: always behind the
+glass), a red knob on the left antenna and a gold moon on the right, one gold tooth, and a casino-red jacket with betting
+slips stuffed in its collar. Each mood has a gag: holding his slips (open), pupils pointing three ways like spinning
+reels over a coin and a ticket (wry), three gold moons for pupils and a heap of coins, a jackpot (glad), and heavy lids,
+drooping antennae and a torn ticket (sour). How the art is made: `art/wager/glim-prompts.md`.
 
 #### What Glim says
 Lines in `src/ui/glim-lines.ts`, rules in `src/ui/glim-talk.ts`, progress in `profile.glim`. He talks like a gambler on
@@ -438,7 +438,7 @@ nothing): the coin must be flipped, and the Toss comes even with Glim's wagers o
 - Canvas picks: UX 6B, animation 6B·A.
 
 ### Night Market (shop)
-Wilbur Fizzlebottom keeps the stall: a pompous, impeccably dressed gentleman inventor whose every invention has failed, the grandest being a homemade rocket that reached the Moon and crashed. The Moon keeps the wreck as collateral and he sells it off as "ancient trinkets". He greets you on arrival, reacts to what you buy, sell, erase and reroll, grumbles when you cannot pay, and chats if you poke him (lines in `src/ui/merchant-talk.ts`, art in `src/assets/art/merchant/`). He goes quiet in the Reckoning, where the Moon speaks instead.
+Wilbur Fizzlebottom keeps the stall: a pompous gentleman inventor, impeccably dressed until his last explosion, whose every invention has failed, the grandest being a homemade rocket that reached the Moon and crashed. The Moon keeps the wreck as collateral and he sells it off as "ancient trinkets". He greets you on arrival, reacts to what you buy, sell, erase and reroll, grumbles when you cannot pay, and chats if you poke him (lines in `src/ui/merchant-talk.ts`, art in `src/assets/art/merchant/`). He is drawn just after one: singed hair still smouldering, a holed plum top hat, a torn coat, a big red nose, and a dented model of the rocket held up in one hand. Only his face changes with his mood; the nose, hat, coat and rocket are the same in all four. He goes quiet in the Reckoning, where the Moon speaks instead.
 
 Nothing that talks or explains moves the market. Wilbur's bubble opens beside him inside his stall (`src/stall.css`), whose size it never changes: a long line is set up to a fifth smaller to stay clear of the goods (`fitBubble` in `src/ui/fit.ts`) (the Title screen's rule for talking elements). A description box (a ware's, trinket's, Spirit's or Fortune's) is lifted out of the page before the stage's text fit measures it, so a long one never makes the screen's text step down, and is placed against its item at rest (`src/ui/popfit.ts`). `tests/e2e/steady.e2e.ts` checks both at four window sizes.
 

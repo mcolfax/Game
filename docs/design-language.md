@@ -9,7 +9,8 @@ hand-made-feeling and slightly worn: pixel art, hard edges, warm light on deep i
 neon, CRT or photoreal. When two choices conflict, the one closer to the Moon mascot wins.
 
 ## 2. Pixel grid and rendering
-- **One grid.** Item art is generated as pixel art on roughly a 64-pixel grid and delivered as 256×256 webp (so one art pixel is about 4 px); the Moon has its own finer grid. Scale only by
+- **One grid.** Item art is generated as pixel art on roughly a 64-pixel grid and delivered as 256×256 webp (so one art pixel is about 4 px); the Moon has its own finer grid, and so do Glim and Wilbur (104 cells, saved at 4×), whose faces a 64 grid cannot hold.
+  They are shown at 104 or 208 px only, and a small frame crops to the face instead of shrinking it (`tests/e2e/portraits.e2e.ts`). Scale only by
   whole numbers and render with `image-rendering: pixelated`. Never smooth-scale pixel art.
 - **Outline:** 1 pixel, dark indigo-black (not pure black), on every sprite. Interior shading in 3 to 4 steps.
 - **Light:** warm from upper left, so highlights are cream or gold and shadows are indigo or plum.

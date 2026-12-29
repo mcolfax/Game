@@ -60,7 +60,7 @@
       "kind": "page",
       "about": "A redesign of Glim and Wilbur drawn with Recraft. All four moods of the picked pair lead the page, at game size and on the real stall, wager, Toss and result screens, followed by round two (Glim's eyes behind the lens, two frazzled Wilburs) and the six round-one options beside the current art.",
       "repo": "docs/design/glim-wilbur-options/index.html",
-      "outcome": "Picked: Glim's market sprite with his eyes behind the lens, and Wilbur B, the live explosion. All four moods of each are drawn; not in the game yet."
+      "outcome": "Shipped: Glim's market sprite with his eyes behind the lens, and Wilbur B, the live explosion, four moods each (see DESIGN.md)."
     },
     {
       "title": "Glim and Wilbur repair",
@@ -70,7 +70,8 @@
       "area": "look",
       "kind": "page",
       "about": "Before and after of a repair to Glim's and Wilbur's portraits (indigo shadows, Glim's lost pupils, whole-number sizes, the four-antennae bug on the result card) on real game screens, desktop and phone, with two ways to frame Glim: A, a face crop at 2x, or B, the full figure at 1x.",
-      "repo": "docs/design/glim-wilbur-repair/index.html"
+      "repo": "docs/design/glim-wilbur-repair/index.html",
+      "outcome": "The repaired art was dropped for the redesign on the options board; its whole-number sizes, the face crop at 2x (A) and the four-antennae fix shipped with it."
     },
     {
       "title": "Spirit slots options",

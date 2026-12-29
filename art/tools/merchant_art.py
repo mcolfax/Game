@@ -6,8 +6,7 @@
 
 Reuses the market item pipeline (Recraft V4, background removed, snapped to a 64px pixel grid, 24 colours, 1px outline).
 
-Superseded: the shipped portraits are now hand-made chunky pixel art from Recraft's web app, installed with
-art/tools/portrait_import.py (sources in art/market/merchant-src/). Running this script replaces them with the older,
+Superseded: the shipped portraits are built by art/tools/glim_wilbur.py (sources in art/market/merchant-src/). Running this script replaces them with the older,
 finer painted style.
 """
 import argparse, io, json, os, sys

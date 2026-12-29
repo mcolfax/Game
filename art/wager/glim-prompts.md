@@ -1,6 +1,15 @@
-# Glim's portrait prompts (Recraft web app, 2026-12-10)
+# Glim's and Wilbur's portraits
 
-Each mood's prompt is STYLE, then WHO, then that mood's line. To keep him the same character in the same spot, make open
+The portraits in the game (2026-12-29) come from `docs/design/glim-wilbur-options/prompts.md`: each everyday face was drawn
+with Recraft, and the other three moods are the same drawing with a new expression. The finished 1024px drawings are
+`raw/glim.<mood>.source.webp` and `../market/merchant-src/wilbur.<mood>.source.webp`. To rebuild all eight portraits:
+`python3 art/tools/glim_wilbur.py`.
+
+To change a mood, edit its drawing and rebuild. Do not draw a mood from scratch: the character drifts.
+
+## Before that: Glim's first portraits
+
+(Recraft web app, 2026-12-10; replaced.) Each mood's prompt is STYLE, then WHO, then that mood's line. To keep him the same character in the same spot, make open
 first and use it as the reference image for the other three. Install each with
 `python3 art/tools/portrait_import.py glim <mood> <file>`.
 
