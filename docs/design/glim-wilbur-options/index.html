@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Glim and Wilbur options</title>
-<meta name="claude:search" content="Option board of new pixel-art character portraits for the game Debt to the Moon: a revised Glim the bookie and two frazzled takes on Wilbur the stallkeeper, then the six first-round options. Each is shown as drawn, at game size, and on real game screens beside the current art. Dark indigo page; also a character design or concept art review.">
+<meta name="claude:search" content="Design board of new pixel-art character portraits for the game Debt to the Moon: a revised Glim the bookie and a frazzled Wilbur the stallkeeper, with four moods each, then the earlier options. Each is shown as drawn, at game size, and on real game screens beside the current art. Dark indigo page; also a character design or concept art review.">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:wght@400;700&display=swap">
 <style>
 :root{color-scheme:dark}
@@ -33,9 +33,15 @@ figure{margin:0}figcaption{padding:8px 0 0;font-size:16px}
 figcaption b{display:block;font-size:19px}figcaption span{color:#cfc5e6}
 @media(max-width:760px){.sprites{grid-template-columns:repeat(3,minmax(0,1fr))}}
 </style></head><body>
-<header><h1>Glim and Wilbur: round two</h1>
-<p><span>Glim’s market sprite now looks out from behind his green lens. Wilbur has been through an explosion or two, in two versions to choose from. Only the everyday face is drawn so far, and nothing here is in the game yet.</span></p>
-<div class="three art" id="ra"></div></header>
+<header><h1>Glim and Wilbur: every mood</h1>
+<p><span>The two you picked, with all four faces each, at the size and pixels the game uses. Every mood is built on the same drawing, so only the expression and what they hold changes. Nothing here is in the game yet.</span></p>
+<h3>Glim</h3><div class="moods" id="sg"></div><h3>Wilbur</h3><div class="moods" id="sw"></div></header>
+<section><h2>Wilbur in his stall</h2><div class="two shots" id="sm"></div></section>
+<section><h2>Glim at work</h2><div class="three shots" id="sx"></div></section>
+<section><h2>On a phone</h2><div class="phones shots" id="sp"></div></section>
+<section><h2>Round two: the pick</h2>
+<p><span>Glim behind his lens, and Wilbur B, were picked from these.</span></p>
+<div class="three art" id="ra"></div></section>
 <section><h2>Glim behind the lens</h2><div class="two shots" id="rg"></div><h3>At the Toss</h3><div class="two shots" id="rt"></div></section>
 <section><h2>Wilbur in his stall</h2><div class="two shots" id="rw"></div>
 <h3>At game size</h3><div class="sprites" id="rs"></div></section>
@@ -58,6 +64,11 @@ put(a,T[w].map((t,i)=>f(`${w}-${i+1}-art`,t[0],t[1])));
 put(s,[['now','Now'],['fix','Repaired'],[1,'1'],[2,'2'],[3,'3']].map(([k,t])=>f(`${w}-${k}-game`,t)));}
 const scr=(i,n,w)=>put(i,[1,2,3].map(k=>f(`${n}-${k}`,T[w][k-1][0])));
 scr('gw','wager','glim');scr('gt','toss','glim');scr('wm','market','wilbur');
+const N={open:['Everyday',''],glad:['Glad',''],wry:['Wry',''],sour:['Sour','']};
+for(const[w,i]of[['glim','sg'],['wilbur','sw']])put(i,Object.keys(N).map(m=>f(`set-${w}-${m}`,N[m][0])));
+put('sm',Object.keys(N).map(m=>f('set-m-'+m,N[m][0])));
+put('sx',[f('set-wager','Offering a wager: everyday'),f('set-toss','At the Toss: wry'),f('set-card','You won: sour')]);
+put('sp',[f('set-p-market','Wilbur’s stall'),f('set-p-wager','A wager'),f('set-p-card','You won')]);
 put('ra',[f('glim-2b-art','Glim: the market sprite','His eyes are tinted and the glare runs across them, so they read as behind the glass.'),f('wilbur-1b-art','Wilbur A: the weary gentleman','Recommended. Tired eyes, soot, a cracked goggle lens and a torn coat, with the grand moustache still holding on.'),f('wilbur-3b-art','Wilbur B: the live explosion','The most frazzled and the funniest: hair still alight, and the rocket is now easy to see.')]);
 put('rg',[f('wager-2','Round one'),f('wager-2b','Now, behind the lens')]);put('rt',[f('toss-2','Round one'),f('toss-2b','Now, behind the lens')]);
 put('rw',[f('market-1b','A: the weary gentleman'),f('market-3b','B: the live explosion')]);
