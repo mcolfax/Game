@@ -148,7 +148,7 @@ public release, and Steam installs don't show these warnings.
 ### 5. What to check
 
 - The title screen shows the version label (for example `v0.9.29 · 2026-12-05 · abc1234`).
-- Music plays after your first click, and the market art and the street behind it show.
+- Sound effects play (and music, once the game has a track again), and the market art and the street behind it show.
 - Progress is saved between launches (it lives in the app's own storage, separate from the browser).
 - A controller works: plug it in, press any button, and the highlight appears.
 - Fullscreen: the app opens fullscreen. Esc (with nothing open) leaves it, so the window can be closed like any

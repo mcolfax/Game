@@ -61,7 +61,7 @@ import { artIcon, artImg } from './ui/art';
 import { showTallyCard } from './ui/tally-card';
 import { showRunPrint } from './ui/run-print';
 import { halfHeld } from './game/evolutions';
-import { sfx, setMuted, preloadMusic, startMusic, ensureAudio, stopMusic, setMood, duckMusic, musicState, soundTest } from './ui/audio';
+import { HAS_MUSIC, sfx, setMuted, preloadMusic, startMusic, ensureAudio, stopMusic, setMood, duckMusic, musicState, soundTest } from './ui/audio';
 import { scaleSet, scaleStrain, scaleBreak } from './ui/icons';
 import { carouselRide } from './ui/carousel-fx';
 import { traceLine, addFx, callout, coinBurst, paidStamp, spiritFx, editionFx, sealFx, wildFx, transformFx, growFx, tollFx, goldSwipeFx, ghostFx, glassFx, fortuneCast, playMoonLedger, LINE_CELLS } from './ui/juice';
@@ -2320,9 +2320,9 @@ async function launch() {
   await updateIfFound();
   // The desktop app waits for the music to decode behind the loading screen. On the web the menu does not wait for it (the
   // hosted page carries the track inline: decoding it first would hold the menu back); it decodes once the menu is up.
-  await runBoot(inApp && S.ui.music ? [preloadMusic()] : []);
+  await runBoot(inApp && HAS_MUSIC && S.ui.music ? [preloadMusic()] : []);
   await updateIfFound();
-  if (!inApp && S.ui.music) setTimeout(() => { void preloadMusic(); }, 1500);
+  if (!inApp && HAS_MUSIC && S.ui.music) setTimeout(() => { void preloadMusic(); }, 1500);
 }
 void launch().then(boot, boot);
 // Safety net: a stuck load never keeps the menu away, but a real update download is allowed to finish.

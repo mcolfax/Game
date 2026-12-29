@@ -204,7 +204,7 @@ npm run dev        # http://localhost:5173
 src/game/   pure game logic (no DOM): rng, patterns, scoring, spirits, editions, seals, fortunes, satchels/debts, unlocks,
             trinkets, bosses, profile (meta save), run state machine
 src/ui/     views (menu, game, market, collection), tutorial engine, components, icons, audio, gamepad, art hook
-src/assets/ bundled fonts, the music track, and item art (see src/assets/art/README.md for file naming)
+src/assets/ bundled fonts, item art (file naming: src/assets/art/README.md) and music (none for now: src/assets/music/README.md)
 src-tauri/  desktop wrapper
 src/main.ts controller: render loop, input, tooltips, toasts and the scoring animation
 tests/      vitest unit tests
