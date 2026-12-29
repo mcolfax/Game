@@ -15,3 +15,15 @@ Model `recraftv4`, size 1:1, 40 credits each. Each prompt is STYLE, then `Subjec
 **wilbur-2:** Wilbur, a pompous but lovable failed gentleman inventor who runs a night market stall: a big bulbous nose, a grand curling moustache, wild frizzy brown hair with grey streaks, a tall battered plum top hat with a patch and brass goggles on its band, a cream cravat, a plum velvet waistcoat, a patched brown coat, a hopeful over-eager smile with one eyebrow up. Round and cuddly: a stout barrel-chested figure, a big round rosy face, an enormous fluffy moustache hiding his mouth, small bright eyes, an oversized hat slipping to one side, beaming.
 
 **wilbur-3:** Wilbur, a pompous but lovable failed gentleman inventor who runs a night market stall: a big bulbous nose, a grand curling moustache, wild frizzy brown hair with grey streaks, a tall battered plum top hat with a patch and brass goggles on its band, a cream cravat, a plum velvet waistcoat, a patched brown coat, a hopeful over-eager smile with one eyebrow up. Tall and lanky eccentric: a long thin face, a very tall crooked hat with a little puff of smoke, hair springing out sideways like a startled bird, wide excited eyes, a gap-toothed grin, proudly holding up a tiny brass rocket.
+
+## Round two
+
+`imageToImage` on `recraftv4`, 40 credits each: wilbur-1b from wilbur-1 at strength 0.55, wilbur-3b from wilbur-3 at 0.5. glim-2b is glim-2 with the eyes tinted by hand, no generation.
+
+**STYLE:** Detailed pixel art game character portrait, crisp chunky pixels, thin dark indigo outline, soft cel shading, warm golden lantern light from the upper left, deep indigo and plum shadows, playful storybook caricature, funny, charming, big readable shapes, plain flat pale blue background, no text, no frame. 
+
+**wilbur-1b:** Wilbur, a pompous but lovable failed inventor facing the viewer, big bulbous nose, an enormous curling moustache now bent and frayed with one end drooping, a nervous hopeful look with one eyebrow up, plum top hat, plum waistcoat.
+
+**wilbur-3b:** Wilbur, a lanky lovable failed inventor, big nose, curling moustache frayed at the ends, wide startled eyes, gap-toothed grin, plum top hat, holding up a small dented brass rocket.
+
+**Both end with:** He looks frazzled and worse for wear, as if his latest invention just blew up in his face, but still cheerful: soot smudges on his cheeks and nose, wild singed hair sticking out in every direction with smoking tips, tired baggy eyes, a badly battered crumpled top hat with a scorched hole, a bent brim and a stitched patch, brass goggles with one cracked lens, a crooked half-untied cravat, a torn patched coat with burn holes and a missing button, little wisps of smoke. 
