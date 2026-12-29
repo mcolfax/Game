@@ -59,7 +59,7 @@ tile placement where one tile can count toward up to four scoring lines at once.
 - **Night Market redesign:** select a card to see what it does, then buy. Trinkets and Spirits are framed by rarity, booster packs look like foil packs, the Charter is gilded, and your Spirit Tiles sit on a slate table.
 - **Pack opening:** choose a card, then use or keep it, with Fortune targets dealt underneath.
 - **Paced scoring:** each Tally starts slow and speeds up, with a pause before trinkets fire and the trinket's name shown as it triggers.
-- **Music:** a recorded theme, "Smoky Shuffle", on a seamless loop. It goes muffled and woozy when a run is lost.
+- **Music:** a recorded theme, "Smoky Shuffle" (removed in v0.27.1), on a seamless loop. It went muffled and woozy when a run is lost.
 - **Daily Moon leaderboard** on the shared playtest page, on Records and on a Daily Moon's end screen.
 - **3 new achievements** (37 in total): win a Challenge, win all six, skip 3 rounds in one run.
 - **Automatic diagnostics:** errors, stutters, flickers and crashes are logged with context and sent to the developer's private playtest store (see `docs/diagnostics.md`).
@@ -96,6 +96,7 @@ tile placement where one tile can count toward up to four scoring lines at once.
 
 **v0.15 adds** (up to v0.15.3, 2026-12-12):
 - **More of Glim's wagers:** **Over the Line** (from Night 4, finish the round at three times its debt).
+- **A new song is coming (v0.27.1):** the old theme, "Smoky Shuffle", is gone, and the game plays only its sound effects until the new song is ready. The Music button and setting stay, but do nothing for now.
 - **Pure Thread (v0.27.0):** a fourth secret Loom pattern, 1 to 9 once each in a single suit, in any order: +60 Chips, +6 Mult, then ×2. Making one earns its own secret achievement, Cut from One Cloth.
 - **Win screens, room for every word (v0.26.2):** on small screens the Moon's speech bubble is as wide as the board under it, so her longest lines take one row. The Endless Week and Daily Moon win screens can no longer run past the bottom, and a crowded win screen in a small window keeps its text full size.
 - **Hover labels (v0.26.1):** the short labels on buttons, such as "Hear Wilbur", no longer pop up under a resting mouse or stay up over an open booster pack. Settings > Accessibility > Hover labels brings them back, in the game's own box.
