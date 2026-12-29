@@ -71,7 +71,7 @@
       "kind": "page",
       "about": "Before and after of a repair to Glim's and Wilbur's portraits (indigo shadows, Glim's lost pupils, whole-number sizes, the four-antennae bug on the result card) on real game screens, desktop and phone, with two ways to frame Glim: A, a face crop at 2x, or B, the full figure at 1x.",
       "repo": "docs/design/glim-wilbur-repair/index.html",
-      "outcome": "The repaired art was dropped for the redesign on the options board; its whole-number sizes, the face crop at 2x (A) and the four-antennae fix shipped with it."
+      "outcome": "The repaired art was dropped for the redesign on the options board; its whole-number sizes, the full figure (B) and the four-antennae fix shipped with it."
     },
     {
       "title": "Spirit slots options",

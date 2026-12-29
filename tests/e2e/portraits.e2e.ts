@@ -14,7 +14,7 @@ const sizes = (page: Page, sel: string) => page.evaluate((q) => [...document.que
 const coldHands = Array.from({ length: 500 }, (_, i) => `E2EPORT${i}`).find((x) => wagerKind(x, 2, 0, null) === 'coldHands')!;
 const tails = Array.from({ length: 50 }, (_, i) => `E2EPORT${i}`).find((x) => tossFace(x, 3) === 'tails')!;
 
-describe.each([[1440, 900, 208, 208], [1280, 800, 208, 208], [844, 390, 208, 208], [390, 844, 104, 208], [360, 640, 104, 104]])('portraits at %i x %i', (width, height, wilbur, tossed) => {
+describe.each([[1440, 900, 208, 208, 208], [1280, 800, 208, 104, 208], [844, 390, 208, 104, 208], [390, 844, 104, 104, 104], [360, 640, 104, 104, 104]])('portraits at %i x %i', (width, height, wilbur, offered, tossed) => {
   it('are shown at a whole-number scale, one face at a time', async () => {
     const page = await marketPage(s, { width, height });
     expect(await sizes(page, '.merchant-face')).toEqual([wilbur]);
@@ -29,7 +29,8 @@ describe.each([[1440, 900, 208, 208], [1280, 800, 208, 208], [844, 390, 208, 208
       Object.assign(d.S.run, { seedText: seed, night: 2, hour: 0, gold: 9 }); d.startHour(d.S.run); d.render();
     }, coldHands);
     await page.waitForSelector('.wager-overlay .wg-offer');
-    expect(await sizes(page, '.wg-offer .wg-por img')).toEqual([208]);
+    expect(await sizes(page, '.wg-offer .wg-por img')).toEqual([offered]);
+    expect(await sizes(page, '.wg-offer .wg-por')).toEqual([offered]); // all of him: the frame crops nothing
     await page.waitForTimeout(800);
     await page.keyboard.press('Enter');
     await page.waitForSelector('.wager-overlay', { state: 'detached' });
@@ -49,6 +50,7 @@ describe.each([[1440, 900, 208, 208], [1280, 800, 208, 208], [844, 390, 208, 208
     }, tails);
     await toss.waitForSelector('.toss-overlay .ts-offer');
     expect(await sizes(toss, '.ts-por img')).toEqual([tossed]);
+    expect(await sizes(toss, '.ts-por')).toEqual([tossed]);
     await toss.context().close();
   }, 180_000);
 });
