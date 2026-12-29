@@ -52,6 +52,16 @@
   ],
   "artifacts": [
     {
+      "title": "Glim and Wilbur repair",
+      "slug": "cb149631-9830-4509-9673-03b737543c24",
+      "url": "https://claude.ai/artifact/S5Upbq6MKd2uvR744yvuVM",
+      "date": "2026-12-29",
+      "area": "look",
+      "kind": "page",
+      "about": "Before and after of a repair to Glim's and Wilbur's portraits (indigo shadows, Glim's lost pupils, whole-number sizes, the four-antennae bug on the result card) on real game screens, desktop and phone, with two ways to frame Glim: A, a face crop at 2x, or B, the full figure at 1x.",
+      "repo": "docs/design/glim-wilbur-repair/index.html"
+    },
+    {
       "title": "Spirit slots options",
       "slug": "80c9b5e8-e017-4b95-8e3c-46ad85cb4835",
       "url": "https://claude.ai/artifact/GuPeLEjuS8myCNCDUu4PcQ",

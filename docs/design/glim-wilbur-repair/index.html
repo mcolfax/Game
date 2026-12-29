@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Glim and Wilbur repair</title>
+<meta name="claude:search" content="Before and after comparison of the Glim and Wilbur character portraits in the game Debt to the Moon. Shows each portrait and each game screen as it is now and with a proposed repair, with two options for framing Glim. Dark indigo pixel-art page; also a visual diff or art review board.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:wght@400;700&display=swap">
+<style>
+:root{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:#1a1230;color:#efe6d2;font:17px/1.5 Fraunces,Georgia,serif;overflow-x:clip}
+section,header{padding:clamp(28px,4vw,56px) max(5vw,16px)}
+section:nth-of-type(odd){background:#241a42}
+section>*,header>*{max-width:1240px;margin-inline:auto}
+h1{font-size:clamp(34px,5vw,50px);line-height:1.05;margin-block:0 12px}
+h2{font-size:28px;line-height:1.15;margin-block:0 6px}
+h3{font-size:19px;margin-block:28px 8px}
+p{margin-block:0 18px}p>span{display:block;max-width:68ch}
+img{display:block;width:100%;height:auto}.moods img,.close img{image-rendering:pixelated}
+.close img{width:auto;max-width:100%}.close{margin-bottom:28px}
+figure{margin:0}figcaption{padding:8px 0 0;font-size:16px}
+.now figcaption{color:#b9aed6}.new figcaption{color:#7fe0bf}
+.two,.three{display:grid;gap:20px;grid-template-columns:repeat(2,minmax(0,1fr))}
+.three{grid-template-columns:repeat(3,minmax(0,1fr))}
+.phones{display:grid;gap:20px;grid-template-columns:repeat(auto-fit,minmax(0,300px))}
+.moods{display:grid;gap:8px 16px;grid-template-columns:repeat(4,minmax(0,1fr));}
+.moods img{max-width:208px;margin:auto}
+.tag{grid-column:1/-1;margin:10px 0 0;font-size:17px}.tag.a{color:#7fe0bf}.tag.b{color:#b9aed6}
+.shots>.pic img{box-shadow:0 0 0 2px #4b3f86}
+@media(max-width:760px){.two,.three{grid-template-columns:minmax(0,1fr)}.moods{gap:6px}.phones{grid-template-columns:minmax(0,340px)}}
+</style></head><body>
+<header>
+<h1>Glim and Wilbur: before and after</h1>
+<p><span>The characters stay as they are. The repair corrects shadow colour, restores lost details and shows every portrait at a whole-number size. These are real game screens from a trial copy; nothing here is in the game yet.</span></p>
+<div class="two shots" id="hero"></div>
+</header>
+<section><h2>The portraits</h2>
+<p><span>Shadows and outlines go from red-black and brown-black to indigo. Glim’s reds calm down, and his pupils come back in “wry”, the face he wears at the Toss. Wilbur’s plum hat and waistcoat return.</span></p>
+<h3>Glim</h3><div class="moods" id="glim"></div>
+<h3>Wilbur</h3><div class="moods" id="wilbur"></div></section>
+<section><h2>Glim’s wager: pick A or B</h2>
+<p><span>Today he is drawn at 1.19×, so some pixels are wider than others. A is recommended: his expression reads best, though his antenna tips and most of his props are cropped. B keeps the whole figure but makes him smaller than he is now.</span></p>
+<div class="three close" id="wc"></div><h3>On the whole card</h3><div class="three shots" id="wager"></div></section>
+<section><h2>The Toss</h2><p><span>The same choice, A or B. Today he is drawn at 1.27× and has lost his pupils.</span></p>
+<div class="three close" id="tc"></div><h3>On the whole screen</h3><div class="three shots" id="toss"></div></section>
+<section><h2>Glim’s result card</h2>
+<p><span>This also fixes a bug that is in the game now: his first pose shows behind his second, giving him four antennae. The card looks the same whether you pick A or B.</span></p>
+<div class="two shots" id="card"></div></section>
+<section><h2>On a phone</h2><p><span>An upright 390 × 844 screen. In the market, Wilbur is drawn at exactly 1×.</span></p>
+<h3>Glim’s wager</h3><div class="phones shots" id="pw"></div>
+<h3>The Toss</h3><div class="phones shots" id="pt"></div>
+<h3>Wilbur’s stall</h3><div class="phones shots" id="pm"></div></section>
+<script>{
+const L={now:'Before',A:'After, A: face crop at 2×',B:'After, B: full figure at 1×'};
+const pic=(f,v,l)=>`<figure class="pic ${v==='now'?'now':'new'}"><img src="img/${f}-${v}.webp" alt="${l}"><figcaption>${l}</figcaption></figure>`;
+const put=(id,f,vs,names={})=>document.getElementById(id).innerHTML=vs.map(v=>pic(f,v,names[v]||L[v])).join('');
+put('hero','market',['now','A'],{now:'Before: Wilbur at 1.99× here, 1.73× to 1.99× by window and goods',A:'After: exactly 2×'});
+for(const[i,f]of[['wc','wager'],['tc','toss']])document.getElementById(i).innerHTML=['now','A','B'].map(v=>pic(f,v+'-close',L[v]).replace('pic new','pic '+(v==='now'?'now':'new'))).join('');
+put('wager','wager',['now','A','B']);put('toss','toss',['now','A','B']);
+put('card','card',['now','A'],{A:'After: exactly 2×'});
+put('pw','phone-wager',['now','A','B']);put('pt','phone-toss',['now','A','B']);
+put('pm','phone-market',['now','A'],{A:'After'});
+for(const w of['glim','wilbur'])document.getElementById(w).innerHTML=['now','new'].map(v=>`<p class="tag ${v==='now'?'b':'a'}">${v==='now'?'Before':'After'}</p>`+['open','glad','wry','sour'].map(m=>`<figure><img src="img/${w}-${m}-${v}.webp" alt="${w} ${m}, ${v==='now'?'before':'after'}"></figure>`).join('')).join('');
+}</script></body></html>
