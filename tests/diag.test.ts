@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { fingerprint, Limiter, FrameWatch, RateWatch, Ring, describeEl } from '../src/ui/diag';
+import { fingerprint, Limiter, FrameWatch, FreezeWatch, RateWatch, Ring, describeEl } from '../src/ui/diag';
 
 describe('diagnostics helpers', () => {
   it('fingerprints ignore numbers, urls and hashes but not the problem', () => {
@@ -40,6 +40,27 @@ describe('diagnostics helpers', () => {
   it('frame watch is quiet at 60fps', () => {
     const w = new FrameWatch(400, 30);
     for (let i = 0; i < 300; i++) expect(w.frame(16.7, i * 16.7)).toBeNull();
+  });
+
+  it('freeze watch reports a stuck picture once, and how long it lasted', () => {
+    const w = new FreezeWatch();
+    const hits: number[] = [];
+    for (let t = 0; t <= 60_000; t += 1000) { if (t <= 10_000) expect(w.frame(t)).toBe(0); const ms = w.tick(t + 1, true); if (ms) hits.push(ms); }
+    expect(hits).toEqual([5001]);
+    expect(w.stuckMs(60_000)).toBe(50_000);
+    expect(w.frame(61_000)).toBe(51_000);
+    expect(w.stuckMs(61_000)).toBe(0);
+    expect(w.frame(61_016)).toBe(0);
+  });
+
+  it('freeze watch leaves sleep, a blocked game and the background alone', () => {
+    const w = new FreezeWatch();
+    w.frame(0); w.tick(1, true);
+    expect(w.tick(3_600_000, true)).toBe(0); // the device slept: the timer was held up too
+    expect(w.tick(3_601_000, true)).toBe(0);
+    for (let t = 3_602_000; t < 3_700_000; t += 1000) expect(w.tick(t, false)).toBe(0); // in the background
+    expect(w.tick(3_700_000, true)).toBe(0); // back: the wait starts here
+    expect(w.tick(3_704_000, true)).toBe(0);
   });
 
   it('rate watch fires on a redraw storm and then stays quiet for a while', () => {

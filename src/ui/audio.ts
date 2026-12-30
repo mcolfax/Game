@@ -1,5 +1,8 @@
-// WebAudio: a tiny synth for sound effects, plus the looping theme ("Smoky Shuffle").
-import themeUrl from '../assets/music/smoky-shuffle.mp3?url';
+// WebAudio: a tiny synth for sound effects, plus the looping theme (when there is one).
+// The theme is src/assets/music/theme.mp3. With no such file the game has no music; its controls stay on screen, ready
+// for the new song.
+const themeUrl = Object.values(import.meta.glob('../assets/music/theme.mp3', { eager: true, query: '?url', import: 'default' }) as Record<string, string>)[0] ?? '';
+export const HAS_MUSIC = !!themeUrl;
 
 let ac: AudioContext | null = null;
 let muted = false;
@@ -237,8 +240,8 @@ let mood: Mood = 'menu';
 
 const VOL = 0.34;
 const DUCK_VOL = 0.14;
-/** Where the next pass starts fading in (the track's own fade-out begins just after 190s). */
-const LOOP_AT = 189.6;
+/** The next pass starts fading in this long before the track ends, in seconds. */
+const LOOP_TAIL = 3;
 const XFADE = 2.6;
 
 interface Voice { src: AudioBufferSourceNode; gain: GainNode; anchorT: number; anchorPos: number; next: boolean }
@@ -251,6 +254,7 @@ let stopTimer: number | null = null;
 let ducked = false;
 
 function loadTheme(a: AudioContext): Promise<void> {
+  if (!HAS_MUSIC) return Promise.resolve();
   // The single-file build inlines the track as a data URI; decode it directly, since a page's
   // content policy may not allow fetching data: URLs.
   loading ??= (themeUrl.startsWith('data:')
@@ -290,7 +294,7 @@ function tickLoop(): void {
   if (!a || !buffer) return;
   const now = a.currentTime;
   for (const v of voices) {
-    if (v.next || posOf(v, now) < LOOP_AT) continue;
+    if (v.next || posOf(v, now) < buffer.duration - LOOP_TAIL) continue;
     v.next = true;
     v.gain.gain.setTargetAtTime(0.0001, now, XFADE / 4);
     v.src.stop(now + XFADE * 1.5);
@@ -414,7 +418,8 @@ export function duckMusic(on: boolean) {
 export function audioDiag(): string {
   if (muted) return 'Sound effects are off.';
   if (!ac) return lastError || 'Audio engine not started yet (press any key).';
-  const parts = [`engine ${ac.state}`, `${ac.sampleRate} Hz`, buffer ? 'music decoded' : loading ? 'music decoding…' : 'music not decoded'];
+  const parts = [`engine ${ac.state}`, `${ac.sampleRate} Hz`];
+  if (HAS_MUSIC) parts.push(buffer ? 'music decoded' : loading ? 'music decoding…' : 'music not decoded');
   if (voices.length) parts.push('music playing');
   if (lastError) parts.push(lastError);
   return parts.join(' · ');

@@ -3,6 +3,9 @@
   python3 art/tools/portrait_import.py wilbur open ~/Downloads/wilbur-open.webp
   python3 art/tools/portrait_import.py glim sour ~/Downloads/glim-sour.webp [left,top,right,bottom]
 
+Superseded for the shipped portraits by art/tools/glim_wilbur.py, which uses this file's cut-out, sampling and outline.
+Running this one by hand replaces a portrait and overwrites its source drawing.
+
 The portraits are drawn as chunky pixel art to match the Moon (96 cells, 24 colours). Each character has one square crop
 box, used for every mood: Recraft keeps the figure in the same place, so every mood comes out the same size with the head
 in the same spot and nothing jumps when the mood changes. The box takes in the head and shoulders, so the face still reads
@@ -18,7 +21,7 @@ outline goes round the silhouette and the result is saved at 4x, like the Moon's
 
 A transparent background is used as it is; a flat cream one is removed from the edges inwards (enclosed cream patches are
 kept). The source image is kept next to the output's sources so it can be redone; the cut-out goes in the same folder but
-is not committed. Both characters' portraits ship: src/assets/art/merchant/ and src/assets/art/glim/.
+is not committed.
 """
 import os, shutil, sys
 import numpy as np

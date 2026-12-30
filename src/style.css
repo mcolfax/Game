@@ -2552,11 +2552,14 @@ html.stage-small .hour-card .boss p { display: -webkit-box; -webkit-box-orient: 
 }
 .toss .win { color: var(--win); }
 .toss .lose { color: var(--lose); }
-.toss .ts-top { display: grid; grid-template-columns: 170px 240px 170px; justify-content: center; align-items: center; gap: 0 46px; margin-top: 70px; }
+.toss .ts-top { display: grid; grid-template-columns: 208px 240px 208px; justify-content: center; align-items: center; gap: 0 36px; margin-top: 70px; }
 /* Glim */
 .toss .ts-glim { margin: 0; display: flex; flex-direction: column; align-items: center; gap: 10px; }
-.toss .ts-por { position: relative; width: 132px; height: 132px; background: #1a1230; box-shadow: 0 0 0 2px var(--gold), 0 0 0 4px var(--ol); }
+/* Glim is always shown whole, head to coat (--gz: the size of his picture and its frame). He is 104 art pixels across, so
+   208px or 104px, never between. His second face covers the first: see-through, it would show both, antennae and all. */
+.toss .ts-por { --gz: 208px; position: relative; width: var(--gz); height: var(--gz); background: #1a1230; box-shadow: 0 0 0 2px var(--gold), 0 0 0 4px var(--ol); }
 .toss .ts-por img { position: absolute; inset: 0; width: 100%; height: 100%; image-rendering: pixelated; display: block; }
+.toss .ts-p2 { background: #1a1230; }
 .toss .ts-say { display: grid; font-style: italic; font-size: var(--t15); color: #d8d0ea; line-height: 1.3; white-space: nowrap; }
 .toss .ts-say > span { grid-area: 1 / 1; }
 /* the coin */
@@ -2676,8 +2679,7 @@ html[data-motion="gentle"] .toss.ts-flip .ts-sub { animation: ts-fade-out calc(v
 @keyframes ts-dip { 50% { opacity: 0.15; } }
 
 /* The compact stage (a laptop window, a Steam Deck, a phone on its side) has less height: a smaller coin and Glim. */
-html.stage-small .toss .ts-top { margin-top: 56px; grid-template-columns: 150px 200px 170px; gap: 0 36px; }
-html.stage-small .toss .ts-por { width: 108px; height: 108px; }
+html.stage-small .toss .ts-top { margin-top: 56px; grid-template-columns: 208px 200px 208px; gap: 0 28px; }
 html.stage-small .toss .ts-stage { width: 200px; height: 150px; }
 html.stage-small .toss .ts-coin { left: 40px; top: 6px; width: 120px; height: 120px; }
 html.stage-small .toss .ts-ring { left: 18px; top: -16px; width: 164px; height: 164px; }
@@ -2693,11 +2695,11 @@ html.stage-small .toss .ts-val b { font-size: var(--t36); }
   html:not(.staged) .toss .ts-top { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; margin-top: 40px; }
   html:not(.staged) .toss .ts-say { white-space: normal; }
   html:not(.staged) .toss .ts-card { padding: 12px 6px; }
+  html:not(.staged) .toss .ts-por { --gz: 104px; }
   html:not(.staged) .toss .ts-stage { grid-column: 1 / -1; grid-row: 1; justify-self: center; width: 200px; height: 150px; }
   html:not(.staged) .toss .ts-coin { left: 40px; top: 6px; width: 120px; height: 120px; }
   html:not(.staged) .toss .ts-ring { left: 18px; top: -16px; width: 164px; height: 164px; }
   html:not(.staged) .toss .ts-shadow { left: 60px; top: 136px; width: 80px; }
-  html:not(.staged) .toss .ts-por { width: 96px; height: 96px; }
   .overlay.toss-overlay { overflow: hidden auto; align-items: safe center; } /* a short screen scrolls to the buttons */
   html:not(.staged) .toss .ts-text { margin-top: 24px; }
   html:not(.staged) .toss .ts-stamp { right: 2px; } /* the card reaches the screen's edge here: the stamp stays on it */
@@ -2711,7 +2713,6 @@ html.stage-small .toss .ts-val b { font-size: var(--t36); }
   html:not(.staged) .toss .ts-coin { left: 50px; top: 10px; width: 100px; height: 100px; }
   html:not(.staged) .toss .ts-ring { left: 32px; top: -8px; width: 136px; height: 136px; }
   html:not(.staged) .toss .ts-shadow { top: 114px; }
-  html:not(.staged) .toss .ts-por { width: 72px; height: 72px; }
   html:not(.staged) .toss .ts-glim { gap: 6px; }
   html:not(.staged) .toss .ts-text { margin-top: 14px; }
   html:not(.staged) .toss .ts-offer, html:not(.staged) .toss .ts-result { gap: 8px; }
@@ -2746,13 +2747,14 @@ html .overlay.wager-overlay.wg-card-ov, html.staged .overlay.wager-overlay.wg-ca
   display: flex; flex-direction: column; gap: 14px; animation: none;
   box-shadow: 0 0 0 2px var(--gold), 0 0 0 4px var(--ol), 4px 8px 0 4px #04030a !important;
 }
+.sheet.wager.wg-offer { width: min(620px, 100%); }
 .overlay > .sheet.wg-offer { align-self: center; margin-bottom: clamp(90px, 16vh, 170px); }
 .wager .win { color: var(--win); }
 .wager .lose { color: var(--lose); }
 .wager .wg-head { display: flex; gap: 18px; align-items: center; }
-.wager .wg-por { position: relative; flex: none; width: 124px; height: 124px; background: #1a1230; box-shadow: 0 0 0 2px var(--gold), 0 0 0 4px var(--ol); }
-.wager .wg-por.big { width: 200px; height: 200px; }
+.wager .wg-por { --gz: 208px; position: relative; flex: none; width: var(--gz); height: var(--gz); background: #1a1230; box-shadow: 0 0 0 2px var(--gold), 0 0 0 4px var(--ol); }
 .wager .wg-por img { position: absolute; inset: 0; width: 100%; height: 100%; image-rendering: pixelated; display: block; }
+.wg-card .wg-p2 { background: #1a1230; }
 .wager .wg-words { display: flex; flex-direction: column; gap: 8px; min-width: 0; }
 .wager .wg-lbl { font-family: var(--mono); font-size: var(--t13); letter-spacing: 0.14em; text-transform: uppercase; color: var(--gold); white-space: nowrap; }
 @media (max-width: 640px) { .wager .wg-lbl { letter-spacing: 0.04em; white-space: normal; } }
@@ -2872,7 +2874,7 @@ html[data-motion="full"] .wager button.wg-por.more { animation: wg-nudge 1.6s ea
 @keyframes wg-shake { 20% { translate: -6px 0; } 40% { translate: 5px 0; } 60% { translate: -4px 0; } 80% { translate: 2px 0; } }
 /* "To the receipt": the card shrinks into Glim's face, which stamps the wager's line as it prints. */
 .wg-ghost {
-  position: absolute; left: 50%; top: 32%; width: 200px; height: 200px; margin: -100px 0 0 -100px; z-index: 3; pointer-events: none;
+  position: absolute; left: 50%; top: 32%; width: 208px; height: 208px; margin: -104px 0 0 -104px; z-index: 3; pointer-events: none;
   background: #1a1230; box-shadow: 0 0 0 3px var(--gold), 0 0 0 5px var(--ol);
   animation: wg-ghost calc(var(--k, 1) * 350ms) cubic-bezier(.55, 0, 1, .45) var(--el, 0ms) both;
 }
@@ -2906,23 +2908,21 @@ html[data-motion="gentle"] .wg-card.wg-won .wg-por { animation: none; }
 html[data-motion="gentle"] .wg-ghost { animation-name: wg-fade-out; }
 html[data-motion="gentle"] .sheet.wager.wg-card { animation-name: wg-fade-in; }
 /* The compact stage (a 1280 x 800 window) */
-html.stage-small .sheet.wager { width: min(460px, 100%); padding: 14px 16px 16px; gap: 11px; }
+html.stage-small .wager .wg-por:not(.big) { --gz: 104px; }
+html.stage-small .sheet.wager, html.stage-small .sheet.wager.wg-offer { width: min(460px, 100%); padding: 14px 16px 16px; gap: 11px; }
 html.stage-small .overlay > .sheet.wg-offer { margin-bottom: 110px; }
-html.stage-small .wager .wg-por { width: 96px; height: 96px; }
 html.stage-small .wager h2 { font-size: var(--t24); }
 html.stage-small .wager .wg-term .v { font-size: var(--t15); }
 html.stage-small .sheet.wager.wg-card { width: min(540px, 100%); padding: 20px 22px; gap: 20px; }
-html.stage-small .wager .wg-por.big { width: 150px; height: 150px; }
 html.stage-small .wg-card .wg-big { font-size: 2.4rem; }
 html.stage-small .wg-slip { height: 26px; margin-top: 0; }
 html.stage-small .wg-paper { font-size: var(--t13); letter-spacing: 0.02em; gap: 5px; padding-right: 7px; }
 html.stage-small .wg-paper .wg-ico { width: 18px; height: 18px; margin-left: 4px; }
 html.stage-small .wg-missed { font-size: var(--t15); line-height: 24px; }
-html.stage-small .wg-ghost { width: 150px; height: 150px; margin: -75px 0 0 -75px; }
 @media (max-width: 640px) {
+  html:not(.staged) .wager .wg-por:not(.big) { --gz: 104px; }
   html:not(.staged) .wager .wg-terms { flex-direction: column; }
   html:not(.staged) .sheet.wager.wg-card { flex-direction: column; text-align: center; }
-  html:not(.staged) .wager .wg-por.big { width: 132px; height: 132px; }
   html:not(.staged) .wg-card .wg-btns { justify-content: center; }
 }
 
@@ -2985,7 +2985,7 @@ html.stage-small .wg-tok > span { font-size: var(--t15); }
 .panel.left .ledger .ledger-nums label.wg-line-lbl { color: #f0c24a; }
 
 /* The stake wagers (Spirit's Due, Trade Up), as picked on the stake wagers canvas (ui/wager.ts, part 5). */
-.sheet.wager.wg-stake { width: min(580px, 100%); }
+.sheet.wager.wg-stake { width: min(640px, 100%); }
 .wager .wg-pic { position: relative; display: grid; place-items: center; flex: none; }
 .wager .wg-pic-tile .tile { --ts: 52px; }
 .wager .wg-pic-tr { width: 48px; height: 48px; }

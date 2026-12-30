@@ -22,14 +22,15 @@ let css = readFileSync(cssFile, 'utf8').replace(/url\(\.?\/?([^)'"]+\.woff2)\)/g
 });
 // Music and art are referenced by URL at runtime: swap each `new URL("x.mp3", import.meta.url).href`
 // for a data URI.
-// The hosted page plays a 64 kbps copy of the track (half the size; the desktop app keeps the 128 kbps file). An older
-// release commit has no such file: it keeps its own track.
-const MUSIC_64K = 'src/assets/music/smoky-shuffle-64k.mp3';
-const music64k = existsSync(MUSIC_64K) ? readFileSync(MUSIC_64K) : null;
+// The hosted page plays a 64 kbps copy of the track (theme-64k.mp3, half the size; the desktop app keeps the full file).
+// With no such file it carries the full track, and with no track at all there is nothing to inline.
+const MUSIC_DIR = 'src/assets/music';
+const music64kFile = existsSync(MUSIC_DIR) ? readdirSync(MUSIC_DIR).find((f) => f.endsWith('-64k.mp3')) : undefined;
+const music64k = music64kFile ? readFileSync(join(MUSIC_DIR, music64kFile)) : null;
 const MIME = { mp3: 'audio/mpeg', webp: 'image/webp', png: 'image/png', jpg: 'image/jpeg' };
 const js = readFileSync(jsFile, 'utf8')
   .replace(/new URL\("([^"]+\.(mp3|webp|png|jpg))",import\.meta\.url\)\.href/g, (_, name, ext) =>
-    JSON.stringify(`data:${MIME[ext]};base64,${(music64k && /^(?:assets\/)?smoky-shuffle-/.test(name) ? music64k : readFileSync(join(assets, name))).toString('base64')}`))
+    JSON.stringify(`data:${MIME[ext]};base64,${(music64k && ext === 'mp3' ? music64k : readFileSync(join(assets, name))).toString('base64')}`))
   .replace(/<\/script/g, '<\\/script');
 
 // The loading screen (#boot) from the built index.html: its inline style and markup, so the page shows it from the first
