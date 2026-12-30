@@ -46,6 +46,38 @@ describe('diagnostics', () => {
     expect(kinds).toContain('resource');
   });
 
+  it('records a stuck picture while it is stuck, when it comes back, and on the next launch if it never does', async () => {
+    // Stand in for a hung display: while held, frame callbacks are kept back, and timers run on.
+    const page = await marketPage(srv, { init: `{
+      const raf = window.requestAnimationFrame.bind(window); let kept = null;
+      window.requestAnimationFrame = (f) => (kept ? kept.push(f) : raf((t) => (kept ? kept.push(f) : f(t))));
+      window.__hold = () => { kept = []; }; window.__free = () => { const k = kept; kept = null; k.forEach((f) => raf(f)); };
+    }` });
+    await page.evaluate(() => (window as any).__hold());
+    await page.waitForTimeout(7500);
+    const stuck = (await records(page)) as unknown as { kind: string; msg: string; detail: any; ctx: any }[];
+    expect(stuck.map((r) => r.kind)).toEqual(['freeze']);
+    expect(stuck[0].detail.ms).toBeGreaterThanOrEqual(5000);
+    expect(stuck[0].ctx).toMatchObject({ screen: 'game' });
+    await page.mouse.click(3, 3);
+    await page.waitForTimeout(200);
+    const mark = await page.evaluate(() => localStorage.getItem('dttm_diag_session_v1')!);
+    expect(JSON.parse(mark).stuck.input.taps).toBe(1);
+    await page.evaluate(() => (window as any).__free());
+    await page.waitForTimeout(500);
+    const back = (await records(page)) as unknown as { kind: string; msg: string; detail: any }[];
+    expect(back.map((r) => r.msg)).toEqual(['no new picture, though the game is still running', 'the picture came back']);
+    expect(back[1].detail).toMatchObject({ input: { taps: 1 } });
+    // Closed while stuck: the next launch says so.
+    const page2 = await page.context().newPage();
+    await page2.addInitScript((m) => { localStorage.setItem('dttm_diag_v1', '[]'); localStorage.setItem('dttm_diag_session_v1', m); }, mark);
+    await page2.goto(`${srv.url}/?e2e`);
+    await page2.waitForTimeout(500);
+    const next = (await records(page2)) as unknown as { msg: string; detail: any }[];
+    expect(next.find((r) => r.msg === 'previous session ended with its picture stuck')?.detail.stuck.input.taps).toBe(1);
+    await page.context().close();
+  });
+
   it('records a redraw storm as a flicker', async () => {
     const page = await marketPage(srv);
     await page.evaluate(() => { const d = (window as unknown as { __dttm: { render: () => void } }).__dttm; for (let i = 0; i < 60; i++) d.render(); });

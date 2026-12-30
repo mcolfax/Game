@@ -11,6 +11,7 @@
 //   console              console.error calls
 //   resource             a picture, sound or font that failed to load
 //   stall                one frame took far too long (the game froze for a moment)
+//   freeze               no frame has been drawn for seconds while the game's own code still runs: the picture is stuck
 //   slow-frames          a stretch of play running well under 30 fps (stutter)
 //   longtask             the main thread was blocked for a long time
 //   flicker              the layout visibly jumped (layout-shift), or the screen was rebuilt in a storm
@@ -20,7 +21,7 @@
 //
 // Docs for reading the records: docs/diagnostics.md.
 
-export type DiagKind = 'error' | 'rejection' | 'console' | 'resource' | 'stall' | 'slow-frames' | 'longtask' | 'flicker' | 'render-storm' | 'unclean-exit' | 'update-failed';
+export type DiagKind = 'error' | 'rejection' | 'console' | 'resource' | 'stall' | 'freeze' | 'slow-frames' | 'longtask' | 'flicker' | 'render-storm' | 'unclean-exit' | 'update-failed';
 
 export interface DiagRecord {
   kind: DiagKind;
@@ -166,6 +167,38 @@ export class FrameWatch {
   }
 }
 
+/**
+ * Notices a picture that has stopped. A stall is only seen once the next frame comes; if none ever does (the web view's
+ * display has hung, as reported on a Steam Deck), nothing is. So a timer, which does not need the display, asks this.
+ * When the timer itself was late, the whole game was held up (blocked, or the device slept): that is not a stuck picture,
+ * and the wait starts again.
+ */
+export class FreezeWatch {
+  private lastTick = -1;
+  private since = -1; // no frame seen from here on
+  private told = false;
+  constructor(private afterMs = 5000, private lateMs = 3000) {}
+  /** A frame was drawn. Returns how long the picture was stuck, if that had been reported, else 0. */
+  frame(now: number): number {
+    const was = this.told ? Math.round(now - this.since) : 0;
+    this.since = now; this.told = false;
+    return was;
+  }
+  /** Ask from a timer, about once a second. Returns how long the picture has been stuck, once per freeze, else 0. */
+  tick(now: number, visible: boolean): number {
+    const late = this.lastTick < 0 || now - this.lastTick > this.lateMs;
+    this.lastTick = now;
+    if (!visible) { this.since = -1; this.told = false; return 0; } // no frames are drawn in the background
+    if (this.told) return 0;
+    if (late || this.since < 0) { this.since = now; return 0; }
+    if (now - this.since < this.afterMs) return 0;
+    this.told = true;
+    return Math.round(now - this.since);
+  }
+  /** How long the picture has been stuck so far, once that has been reported; else 0. */
+  stuckMs(now: number): number { return this.told ? Math.round(now - this.since) : 0; }
+}
+
 /** Counts events per sliding window (used for "the screen was rebuilt 40 times in a second"). */
 export class RateWatch {
   private times: number[] = [];
@@ -210,6 +243,9 @@ let reentry = false;
 let visible = true;
 let lastHeartbeat = 0;
 let closingUntil = 0; // see markClosing
+let freeze = new FreezeWatch();
+/** What the player pressed while the picture was stuck: says whether their input still reached the game. */
+let stuckInput = { keys: 0, taps: 0, pad: 0 };
 
 const now = () => (typeof performance !== 'undefined' ? performance.now() : Date.now());
 
@@ -316,6 +352,7 @@ export function initDiag(o: DiagOptions): void {
   checkPreviousSession();
   watchErrors();
   watchFrames();
+  watchFreeze();
   watchBrowserEntries();
   watchLifecycle();
 }
@@ -361,6 +398,11 @@ function watchFrames(): void {
   let last = 0;
   let fpsFrames = 0, fpsStart = 0;
   const loop = (t: number) => {
+    const stuck = freeze.frame(now());
+    if (stuck) {
+      record('freeze', 'the picture came back', { detail: { ms: stuck, input: { ...stuckInput } } });
+      last = 0; // already told: not a stall as well
+    }
     if (visible && last) {
       const hit = watch.frame(t - last, t);
       if (hit) {
@@ -375,6 +417,27 @@ function watchFrames(): void {
   };
   requestAnimationFrame(loop);
   document.addEventListener('visibilitychange', () => { visible = !document.hidden; last = 0; fpsFrames = 0; fpsStart = 0; });
+}
+
+/** The picture stuck while the game's own code runs on: seen from a timer, as no frame comes to see it from. */
+function watchFreeze(): void {
+  let padDown = false;
+  // Noted in the session mark at once: the player is likely to close the game next.
+  const pressed = (what: keyof typeof stuckInput) => { if (freeze.stuckMs(now())) { stuckInput[what]++; writeMark(false); } };
+  const padPressed = () => { try { return [...(navigator.getGamepads?.() ?? [])].some((p) => p?.buttons.some((b) => b.pressed)); } catch { return false; } };
+  setInterval(() => {
+    const t = now(), ms = freeze.tick(t, !document.hidden);
+    if (ms) {
+      stuckInput = { keys: 0, taps: 0, pad: 0 };
+      record('freeze', 'no new picture, though the game is still running', { detail: { ms, focused: document.hasFocus() } });
+      writeMark(false);
+    }
+    const down = freeze.stuckMs(t) > 0 && padPressed();
+    if (down && !padDown) pressed('pad');
+    padDown = down;
+  }, 1000);
+  window.addEventListener('keydown', () => pressed('keys'), true);
+  window.addEventListener('pointerdown', () => pressed('taps'), true);
 }
 
 // ---- long tasks and layout shifts
@@ -406,7 +469,7 @@ function watchBrowserEntries(): void {
 
 // ---- session lifecycle: did the last run end cleanly?
 
-interface SessionMark { id: string; at: number; hb: number; version: string; clean: boolean; hidden: boolean; ctx: Record<string, unknown>; crumbs: string[] }
+interface SessionMark { id: string; at: number; hb: number; version: string; clean: boolean; hidden: boolean; ctx: Record<string, unknown>; crumbs: string[]; stuck?: { ms: number; input: typeof stuckInput } }
 
 function checkPreviousSession(): void {
   try {
@@ -415,12 +478,13 @@ function checkPreviousSession(): void {
       const prev = JSON.parse(raw) as SessionMark;
       if (!prev.clean) {
         // If the page was in the background when it vanished, that's most likely the system reclaiming it (phones do this), not a crash.
-        const report = () => record('unclean-exit', prev.hidden ? 'previous session vanished while in the background' : 'previous session ended without closing', {
-          detail: { prevSession: prev.id, prevVersion: prev.version, lastBeatAgoS: Math.round((Date.now() - prev.hb) / 1000), ranS: Math.round((prev.hb - prev.at) / 1000), wasHidden: prev.hidden, prevCtx: prev.ctx, prevCrumbs: prev.crumbs.slice(-12) },
+        const report = () => record('unclean-exit', prev.stuck ? 'previous session ended with its picture stuck' : prev.hidden ? 'previous session vanished while in the background' : 'previous session ended without closing', {
+          detail: { prevSession: prev.id, prevVersion: prev.version, lastBeatAgoS: Math.round((Date.now() - prev.hb) / 1000), ranS: Math.round((prev.hb - prev.at) / 1000), wasHidden: prev.hidden, prevCtx: prev.ctx, prevCrumbs: prev.crumbs.slice(-12), ...(prev.stuck ? { stuck: prev.stuck } : {}) },
         });
-        // The app quit cleanly after that session's last heartbeat: it was closed, not lost.
+        // The app quit cleanly after that session's last heartbeat: it was closed, not lost. (Closed because its picture was
+        // stuck is still worth telling.)
         const asked = opts?.lastCleanExit?.();
-        if (asked) asked.then((t) => { if (!(typeof t === 'number' && t >= prev.hb)) report(); }, report);
+        if (asked) asked.then((t) => { if (prev.stuck || !(typeof t === 'number' && t >= prev.hb)) report(); }, report);
         else report();
       }
     }
@@ -433,7 +497,8 @@ function writeMark(clean: boolean): void {
   try {
     let ctx: Record<string, unknown> = {};
     try { ctx = opts.context(); } catch { /* ignore */ }
-    const m: SessionMark = { id: session, at: Date.now() - Math.round(now() - started), hb: Date.now(), version: opts.version, clean: clean || Date.now() < closingUntil, hidden: !visible, ctx, crumbs: crumbs.all().slice(-15) };
+    const stuck = freeze.stuckMs(now());
+    const m: SessionMark = { id: session, at: Date.now() - Math.round(now() - started), hb: Date.now(), version: opts.version, clean: clean || Date.now() < closingUntil, hidden: !visible, ctx, crumbs: crumbs.all().slice(-15), ...(stuck ? { stuck: { ms: stuck, input: stuckInput } } : {}) };
     store?.setItem(KEY_SESSION, JSON.stringify(m));
     lastHeartbeat = Date.now();
   } catch { /* ignore */ }
@@ -461,5 +526,5 @@ function watchLifecycle(): void {
 
 /** Forget everything (tests only). */
 export function _resetDiagForTests(): void {
-  opts = null; store = null; ring.set([]); crumbs.set([]); pending.length = 0; renderRate = new RateWatch(30, 1000); closingUntil = 0; limiter = new Limiter();
+  opts = null; store = null; ring.set([]); crumbs.set([]); pending.length = 0; renderRate = new RateWatch(30, 1000); closingUntil = 0; limiter = new Limiter(); freeze = new FreezeWatch();
 }

@@ -11,6 +11,7 @@ without a player having to describe them. Code: `src/ui/diag.ts` (collector), `s
 | `console` | a `console.error` call |
 | `resource` | a picture, sound or stylesheet that failed to load (`detail.src`) |
 | `stall` | one frame took 400 ms or more (`detail.ms`) |
+| `freeze` | the picture stopped for 5 s or more while the game's own code ran on (`detail.ms`): the web view's display hung. Sent while it is stuck, and again if the picture comes back (`detail.ms` is then the whole freeze, `detail.input` what was pressed meanwhile: `keys`, `taps`, `pad`). If the game was closed while stuck, the next launch's `unclean-exit` carries `detail.stuck`. `detail.focused: false` means another window (such as the Steam menu) was in front, which may be why no frames came. A blocked game or a device asleep is not a `freeze` |
 | `slow-frames` | a ~1.5 s stretch under 30 fps, or 20% of frames over 50 ms (`detail.fps`, `worstFrameMs`) |
 | `longtask` | main thread blocked 250 ms or more |
 | `flicker` | layout visibly jumped (`detail.shift`, `detail.nodes` = the elements that moved) |
@@ -62,7 +63,7 @@ Ask: "read the playtest diagnostics and fix what you find".
 ## Adding a new check
 
 Call `record(kind, msg, { stack, detail })` from `diag.ts`, or `crumb('text')` to leave a breadcrumb. Put thresholds in the
-pure helpers (`FrameWatch`, `RateWatch`, `Limiter`) so `tests/diag.test.ts` can cover them.
+pure helpers (`FrameWatch`, `FreezeWatch`, `RateWatch`, `Limiter`) so `tests/diag.test.ts` can cover them.
 
 ## Not covered
 
