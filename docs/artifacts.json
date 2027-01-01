@@ -52,6 +52,16 @@
   ],
   "artifacts": [
     {
+      "title": "Fortune effects options",
+      "slug": "35595098-22a7-4fa9-a408-d627911e551d",
+      "url": "https://claude.ai/artifact/7b6BfaoRM8kNxJLjQrNz2g",
+      "date": "2027-01-01",
+      "area": "sound",
+      "kind": "page",
+      "about": "Live animation options for showing what every Fortune does (copying, destroying, painting, dyeing, sealing, chiselling, levelling, gold, Tallies, Burns, Spirits), in booster packs and in the hand, plus gained Fortunes, hidden bag changes and tiles a Fortune cannot change.",
+      "repo": "docs/design/fortune-effects/index.html"
+    },
+    {
       "title": "Glim and Wilbur options",
       "slug": "a9130fe7-3055-4577-8e2b-1e4602869c4d",
       "url": "https://claude.ai/artifact/MsviDwYfhh6F5Zk829ZbEt",
