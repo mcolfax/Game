@@ -392,6 +392,9 @@ export interface RunState {
   /** The last thing a Hungry Ghost ate, for the rack's animation (night it happened, ghost uid, the eaten trinket). */
   /** Borrowed trinkets that crumbled at the last round's end, for the UI to say so. */
   crumbled?: string[];
+  /** Fortunes just given by something other than a Fortune, waiting to be shown arriving (ui/gain-fx.ts). `f` is null
+   *  when there was no room. `tile` / `uid` is the tile or trinket it came from. */
+  gained?: { f: string | null; slot: number; from: string; tile?: number; uid?: number }[];
   /** Evolutions that fused at the last dawn, waiting for the UI to play them (evolutions.ts). */
   evolvedNow?: { spirit: string; trinket: string; into: string; tileId: number }[];
   eaten?: { night: number; ghost: number; id: string; edition: Edition };

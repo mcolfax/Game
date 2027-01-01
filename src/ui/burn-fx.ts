@@ -32,18 +32,21 @@ export function captureBurn(ids: number[]): BurnGhost[] {
 /** Each art pixel's place in the burn: 0 burns first (bottom), 1 last (top), dithered so the edge is ragged. */
 const order = (x: number, y: number) => (B4[y % 4][x % 4] / 16) * 0.35 + (y / TH) * 0.65;
 
-/** A mask frame: the art pixels still standing at progress p, drawn at the tile's own size so it stays sharp. */
-function maskAt(p: number, w: number, h: number): string {
+/** A tile mask that keeps only some art pixels, drawn at the tile's own size so it stays sharp. */
+export function artMask(keep: (x: number, y: number) => boolean, w: number, h: number): string {
   const cv = document.createElement('canvas');
   cv.width = w; cv.height = h;
   const g = cv.getContext('2d')!;
   const px = w / TW, py = h / TH;
   g.fillStyle = '#000';
   for (let y = 0; y < TH; y++) for (let x = 0; x < TW; x++) {
-    if (1 - order(x, y) > p) g.fillRect(Math.floor(x * px), Math.floor(y * py), Math.ceil(px), Math.ceil(py));
+    if (keep(x, y)) g.fillRect(Math.floor(x * px), Math.floor(y * py), Math.ceil(px), Math.ceil(py));
   }
   return cv.toDataURL();
 }
+
+/** A burn's mask frame: the art pixels still standing at progress p. */
+const maskAt = (p: number, w: number, h: number) => artMask((x, y) => 1 - order(x, y) > p, w, h);
 
 /** The burning front: the pixels about to go, in ember colours. */
 function edgeAt(g: CanvasRenderingContext2D, p: number): void {

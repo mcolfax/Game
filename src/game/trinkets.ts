@@ -210,7 +210,7 @@ export const TRINKETS: TrinketDef[] = [
   {
     id: 'lucky_envelope', name: 'Lucky Red Envelope', glyph: '✉', rarity: 'rare', cost: 6,
     desc: 'At the end of each Night, create a random Fortune (needs room).',
-    onNightEnd: (run) => { gainFortune(run); },
+    onNightEnd: (run, t) => { gainFortune(run, { from: 'the Lucky Red Envelope', uid: t.uid }); },
   },
   // ---- v0.6: a wider rack
   // Suits and numbers

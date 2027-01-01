@@ -1,5 +1,5 @@
 import { describe, it, expect, beforeAll } from 'vitest';
-import { newRun, makeSpiritTile, place, applyTally, relinkTiles, copyRun, collectReward } from '../src/game/run';
+import { newRun, makeSpiritTile, place, applyTally, relinkTiles, copyRun, collectReward, pickPack } from '../src/game/run';
 import { scoreTally, projectTally } from '../src/game/scoring';
 import { saveRun, loadRun, clearRun } from '../src/game/profile';
 import { SPIRITS } from '../src/game/spirits';
@@ -37,6 +37,16 @@ function saveAndContinue(run: RunState): RunState {
 }
 
 describe('saving and continuing a run', () => {
+  it('a Fortune used in a pack that was open when the run was saved still changes the bag', () => {
+    const run = newRun({ seedText: 'SAVELOAD', satchelId: 'plain', debt: 1, locked: [] });
+    const dealt = run.bag.slice(0, 2), ids = dealt.map((t) => t.id);
+    run.phase = 'shop';
+    run.pack = { kind: 'fortune', name: 'Fortune Pack', options: [{ kind: 'fortune', fortuneId: 'ink_brush' }], picks: 1, taken: [], dealt };
+    const back = saveAndContinue(run);
+    expect(pickPack(back, 0, false, ids)).not.toBe(false);
+    expect(back.bag.filter((t) => ids.includes(t.id)).map((t) => t.enh)).toEqual(['inked', 'inked']);
+  });
+
   it('keeps one object per tile across the bag, hand, Loom and piles', () => {
     const { run } = roundWithGrowingSpirit();
     const back = saveAndContinue(run);

@@ -5,13 +5,13 @@ import { KIND_LABEL } from '../game/unlocks';
 import { CHALLENGE_BY_ID } from '../game/challenges';
 import type { BestTally, HourLog, PackOption, RunState, ShopItem, Tile } from '../game/types';
 import {
-  activeBoss, isSealed, openCells, markedTrinket, mirrored, tollFor, taxCell, handFace, hoardShare, playedThisRound, fareCell, handSize, titheFor, targetFor, sellPrice, canSell, trinketSlots, spirits, spiritSlots,
+  activeBoss, isSealed, openCells, markedTrinket, mirrored, tollFor, taxCell, handFace, suitHidden, hoardShare, playedThisRound, fareCell, handSize, titheFor, targetFor, sellPrice, canSell, trinketSlots, spirits, spiritSlots,
   checkBuy, price, spiritSellPrice, spiritUpgradeCost, MAX_SPIRIT_LEVEL, HOUR_NAMES, RECKONING_NAMES, hourName, canReckon, NIGHTS, ERASER_COST,
   checkFortune, checkPick, fortuneSlots, itemCost, interestCap, PACKS, packShape, FORTUNE_SELL, checkCharter, canSkip, charterCost,
   canTally, SCALE_BREAK,
   debtWoven,
 } from '../game/run';
-import { FORTUNE_BY_ID } from '../game/fortunes';
+import { cannotChange, FORTUNE_BY_ID } from '../game/fortunes';
 import { SEALS, SEAL_IDS } from '../game/seals';
 import { previewLines, fmt, projectTally, rootChips } from '../game/scoring';
 import { PATTERNS, PATTERN_ORDER, patternValue } from '../game/patterns';
@@ -327,6 +327,20 @@ export function fortuneSelection(r: RunState): number[] {
   return r.phase === 'play' ? S.ui.selected : S.ui.packSel;
 }
 
+/** The Fortune now waiting for tiles: a held one that is open, else a pack's chosen one. */
+function aimingFortune(r: RunState): string | null {
+  const held = S.ui.fortune >= 0 ? r.fortunes[S.ui.fortune] : undefined;
+  if (held) return held;
+  const o = r.phase === 'shop' && r.pack ? r.pack.options[packFocus(r)] : undefined;
+  return o?.fortuneId ?? null;
+}
+/** Why the Fortune now open can do nothing to this tile, or null. Says nothing a Collector hides: a Spirit dressed up by
+ *  the Masked Guest, or a hidden suit, is left to be picked. */
+export function fortuneRefuses(r: RunState, tileId: number): string | null {
+  const id = aimingFortune(r), t = (r.phase === 'play' ? r.hand : r.pack?.dealt ?? []).find((x) => x.id === tileId);
+  return id && t ? cannotChange(id, r.phase === 'play' ? handFace(r, t) : t, suitHidden(r, t)) : null;
+}
+
 /** Held Fortunes: click one to open it, then Use (on selected tiles) or Sell. */
 export function fortuneTray(r: RunState): string {
   const n = fortuneSlots(r);
@@ -515,7 +529,8 @@ function handBar(r: RunState): string {
     const fresh = dealt.has(t.id) ? '' : 'fresh';
     dealt.add(t.id);
     const turn = handTurn(r, i);
-    const html = tileHtml(face, { hidden: boss?.hideSuits, cls: `in-hand ${sel} ${held} ${fresh} ${turn.cls}`, attrs: `data-act="hand" data-id="${t.id}" data-hand-tile="${t.id}" draggable="false" data-i="${i}" style="--i:${i};${turn.style}"` });
+    const no = r.phase === 'play' && fortuneRefuses(r, t.id) ? 'cant' : '';
+    const html = tileHtml(face, { hidden: boss?.hideSuits, cls: `in-hand ${sel} ${held} ${fresh} ${no} ${turn.cls}`, attrs: `data-act="hand" data-id="${t.id}" data-hand-tile="${t.id}" draggable="false" data-i="${i}" style="--i:${i};${turn.style}"` });
     const corner = fan?.corners ? cornerHtml({ suit: face.suit, rank: face.rank, enh: face.enh, hidden: !!boss?.hideSuits && face.suit !== 'omen', spirit: !!face.spirit }) : '';
     return inRow(corner || turn.lid ? html.replace(/<\/div>\s*$/, `${corner}${turn.lid}</div>`) : html, i);
   }).join('') + (handPeeked(r) ? heldCaption(true) : '');
@@ -870,7 +885,7 @@ function packOverlay(r: RunState): string {
   const dealt = p.dealt.length ? `<div class="pack-dealt ${targeting ? '' : 'idle'}"><h4>Tiles from your bag <small>${targeting ? 'changes are permanent' : 'for Fortunes that change tiles'}</small></h4>
     <div class="bag-tiles">${p.dealt.map((t) => {
       const sel = targeting && S.ui.packSel.includes(t.id);
-      return tileHtml(t, { cls: `mini-tile ${sel ? 'sel' : ''}`, button: targeting, attrs: targeting ? `tabindex="0" aria-pressed="${sel}" data-act="pack-tile" data-id="${t.id}"` : '' });
+      return tileHtml(t, { cls: `mini-tile ${sel ? 'sel' : ''} ${targeting && fortuneRefuses(r, t.id) ? 'cant' : ''}`, button: targeting, attrs: targeting ? `tabindex="0" aria-pressed="${sel}" ${fortuneRefuses(r, t.id) ? 'aria-disabled="true"' : ''} data-act="pack-tile" data-id="${t.id}"` : '' });
     }).join('')}</div></div>` : '';
   // Just bought: the envelope shakes and bursts before the choices appear (see pack-reveal.ts). Clicking skips it.
   const rv = revealState(p);

@@ -7,6 +7,7 @@ import { PATTERN_ORDER } from './patterns';
 import { SPIRITS, SPIRIT_BY_ID } from './spirits';
 import { TRINKET_BY_ID } from './trinkets';
 import { SEALS } from './seals';
+import { EDITIONS } from './editions';
 import { glimAway, offerable } from './kit';
 
 export interface FortuneDef {
@@ -209,11 +210,29 @@ export function randomFortune(run: RunState, exclude: string[] = []): string {
   return pick(run.rng, FORTUNES.filter((f) => !exclude.includes(f.id) && !banned.includes(f.id) && offerable(run, f.id))).id;
 }
 
-/** Add a fortune if there is room. Returns true if it was added. */
-export function gainFortune(run: RunState, id?: string): boolean {
-  if (run.fortunes.length >= fortuneSlots(run)) return false;
-  run.fortunes.push(id ?? randomFortune(run));
-  return true;
+/** Add a random Fortune if there is room. Returns true if it was added. `src` says what gave it, so it can be shown arriving. */
+export function gainFortune(run: RunState, src?: { from: string; tile?: number; uid?: number }): boolean {
+  const room = run.fortunes.length < fortuneSlots(run);
+  if (room) run.fortunes.push(randomFortune(run));
+  if (src) (run.gained ??= []).push({ f: room ? run.fortunes[run.fortunes.length - 1] : null, slot: run.fortunes.length - 1, ...src });
+  return room;
+}
+
+/** Why a Fortune can do nothing to a tile, or null when it can. `t` is the tile as the player sees it; with its suit
+ *  hidden, only what still shows (a Spirit, an Omen, the number) may be said. */
+export function cannotChange(id: string, t: Tile, hidden = false): string | null {
+  const f = FORTUNE_BY_ID[id];
+  if (!f?.target) return null;
+  const cap = (x: string) => x[0].toUpperCase() + x.slice(1);
+  if (f.group === 'Stamp') return !hidden && f.makes && 'seal' in f.makes && t.seal === f.makes.seal ? `Already has a${/^i/.test(t.seal!) ? 'n' : ''} ${SEALS[t.seal!].name}` : null;
+  if (id === 'moonlight') return !hidden && t.edition !== 'base' ? `Already ${EDITIONS[t.edition].name}` : null;
+  if (t.spirit) return id === 'ash' ? 'Spirits cannot be destroyed' : 'Spirits cannot change';
+  if (id === 'ash' || id === 'mirror') return null;
+  if (t.suit === 'omen') return 'An Omen cannot change';
+  if (id === 'chisel') return t.rank >= 9 ? 'Already a 9' : null;
+  if (hidden || !f.makes) return null;
+  if ('enh' in f.makes) return t.enh === f.makes.enh ? `Already ${cap(t.enh)}` : null;
+  return 'suit' in f.makes && t.suit === f.makes.suit ? `Already a ${cap(t.suit)}` : null;
 }
 
 /** Whether `n` selected tiles is a valid target count (fortunes without a target ignore the selection). */
