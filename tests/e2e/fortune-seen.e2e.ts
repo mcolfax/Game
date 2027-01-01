@@ -119,3 +119,43 @@ describe('things given or changed out of sight', () => {
     await page.context().close();
   });
 });
+
+describe('erasing a tile at the Night Market', () => {
+  const erase = async (fx: string) => {
+    const page = await marketPage(s);
+    const errors: string[] = [];
+    page.on('pageerror', (e) => errors.push(String(e)));
+    await page.evaluate((fx) => { const d = (window as any).__dttm; d.S.ui.fx = fx; document.documentElement.dataset.motion = fx; d.render(); }, fx);
+    const bag = await page.evaluate(() => (window as any).__dttm.S.run.bag.length);
+    await page.click('[data-act="eraser"]');
+    await page.click('.erase-sheet .tile >> nth=2');
+    return { page, errors, left: () => page.evaluate((n) => n - (window as any).__dttm.S.run.bag.length, bag), open: () => page.locator('.erase-sheet').count() };
+  };
+  it('the tile steps forward and is rubbed out over the window, which then closes', async () => {
+    for (const fx of ['full', 'gentle']) {
+      const { page, errors, left, open } = await erase(fx);
+      expect(await left(), 'erased at once').toBe(1);
+      expect(await open(), 'the window waits').toBe(1);
+      if (fx === 'full') await page.waitForFunction(() => !!document.querySelector<HTMLElement>('.sf-fx .sf-face')?.style.getPropertyValue('mask'));
+      expect(await said(page)).toMatch(/^\d of \w+ erased ?gone from your bag$/);
+      await over(page);
+      expect(await open()).toBe(0);
+      expect(errors, fx).toEqual([]);
+      await page.context().close();
+    }
+  });
+  it('a press jumps to the result; with Motion off it is only said', async () => {
+    const full = await erase('full');
+    await full.page.waitForTimeout(350);
+    await full.page.keyboard.press('Escape');
+    expect(await full.page.evaluate(() => document.querySelector('.sf-fx .sf-plate')?.textContent)).toMatch(/erased/);
+    await over(full.page);
+    expect(await full.left()).toBe(1);
+    await full.page.context().close();
+    const off = await erase('off');
+    expect(await off.page.locator('.sf-fx').count()).toBe(0);
+    expect(await off.open()).toBe(0);
+    await off.page.waitForFunction(() => /erased, gone from your bag/.test(document.querySelector('#toast-root')?.textContent ?? ''), null, { timeout: 15_000 });
+    await off.page.context().close();
+  });
+});

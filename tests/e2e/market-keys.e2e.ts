@@ -442,6 +442,7 @@ describe('the window that erases a tile, from the keyboard', () => {
       await page.evaluate(() => (window as any).__dttm.render());
       expect((await eraser(page)).on, 'the focus survives a redraw').toBe(`erase ${all[1].id}`);
       await hold(page, key);
+      await page.waitForFunction(() => !document.querySelector('.sf-fx')); // (it is rubbed out first: erase-fx.ts)
       const after = { bag: before.bag - 1, used: true, gold: before.gold - 3, modal: null, on: 'bag' };
       expect(await eraser(page), 'held, it erases one, and the focus is on nothing that spends').toEqual(after);
       expect(await page.evaluate((id) => (window as any).__dttm.S.run.bag.some((t: any) => t.id === id), all[1].id)).toBe(false);
@@ -495,6 +496,7 @@ describe('the window that erases a tile, from the keyboard', () => {
     await page.evaluate(() => window.dispatchEvent(new KeyboardEvent('keydown', { key: ' ', bubbles: true }))); // a controller's X
     expect((await eraser(page)).bag).toBe(before.bag);
     await page.click('.erase-sheet .tile >> nth=2');
+    await page.waitForFunction(() => !document.querySelector('.sf-fx'));
     expect(await eraser(page)).toEqual({ bag: before.bag - 1, used: true, gold: before.gold - 3, modal: null, on: '' });
     await page.context().close();
   });

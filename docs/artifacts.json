@@ -59,7 +59,8 @@
       "area": "sound",
       "kind": "page",
       "about": "Live options for erasing a tile at the Night Market as if an unseen eraser rubs back and forth over it: four ways to rub it out and two places to show it.",
-      "repo": "docs/design/erase-effects/index.html"
+      "repo": "docs/design/erase-effects/index.html",
+      "outcome": "Picked and built on branch claude/brave-archimedes-vdb168: 1A (Top to bottom) and 2A (It steps forward), in src/ui/erase-fx.ts. The other rubs and erasing in place were dropped."
     },
     {
       "title": "Fortune effects options",

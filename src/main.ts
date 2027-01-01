@@ -83,6 +83,7 @@ import { burnTime, captureBurn, playBurn } from './ui/burn-fx';
 import { captureFortune, playNewFortunes, playStars, type Cast } from './ui/fortune-fx';
 import { gainedFx, intoBag, noteSources } from './ui/gain-fx';
 import { playBagChange } from './ui/bag-fx';
+import { playErase } from './ui/erase-fx';
 import { captureHand, playDraw } from './ui/deal-fx';
 import { ditherWipe, endingScene, wipeBusy } from './ui/scene-fx';
 import { flapReroll, rerollBusy } from './ui/market-fx';
@@ -2008,7 +2009,16 @@ function act(name: string, el: HTMLElement, e: Event) {
     case 'spirits': S.ui.modal = 'spirits'; render(); break;
     case 'patterns': S.ui.modal = 'patterns'; tutEvent('patterns'); render(); break;
     case 'eraser': S.ui.modal = 'eraser'; render(); break;
-    case 'erase': if (r && eraseTile(r, Number(el.dataset.id))) { sfx.burn(); S.ui.modal = null; merchantSay('erase'); } else sfx.error(); render(); break;
+    case 'erase': {
+      const t = r?.bag.find((x) => x.id === Number(el.dataset.id));
+      if (!r || !t || !eraseTile(r, t.id)) { sfx.error(); render(); break; }
+      S.ui.modal = null;
+      syncRun(r);
+      const drawn = () => { merchantSay('erase'); render(); };
+      const said = playErase(t, el, drawn); // (it is rubbed out over the window, which closes after)
+      if (said) { sfx.burn(); toast(said, 'ability', 3000); drawn(); }
+      break;
+    }
     case 'settings-tab': { const t = el.dataset.id; if (t === 'game' || t === 'display' || t === 'access') { S.ui.settingsTab = t; render(); } break; }
     case 'settings': S.ui.helpFromPause = el.dataset.from === 'pause'; S.ui.modal = 'settings'; render(); break;
     case 'sound-test': soundTest(); window.setTimeout(render, 600); break;

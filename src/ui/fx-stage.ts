@@ -221,6 +221,63 @@ export class FxStage {
     }
     cv.remove();
   }
+  /** Rub a tile out: slanted strokes go back and forth down it and whatever they cross is gone. The tile rocks with each
+   *  stroke and a few crumbs drop under it. Nothing is drawn where the rubbing is. Gives back what sweeps the crumbs away. */
+  async rub(el: TileActor, strokes = 7, ms = 150): Promise<() => Promise<void>> {
+    const { x: X, y: Y } = el._p, u = el._w / TW, none = async () => {};
+    if (this.soft) { await this.to(el, { o: 0 }, 400); return none; }
+    const face = el.querySelector<HTMLElement>('.sf-face')!, h = (el._w * TH) / TW, d = pixels(el._t, el._hidden), off = new Uint8Array(TW * TH);
+    const W = TW * 7, H = TH * 2, x0 = TW * 3, y0 = TH / 2; // room for crumbs to fly to both sides and to fall
+    const cv = this.put<Actor & HTMLCanvasElement>(`<canvas class="sf-px" width="${W}" height="${H}" style="width:${W * u}px;height:${H * u}px"></canvas>`, X, Y);
+    const g = cv.getContext('2d')!, bits: { x: number; y: number; vx: number; vy: number; c: string; w: number; floor: number }[] = [];
+    const rnd = (i: number) => { const v = Math.sin(i * 127.1) * 43758.5; return v - Math.floor(v); };
+    let blow = false;
+    const step = () => {
+      g.clearRect(0, 0, W, H);
+      for (const b of bits) {
+        if (blow) { b.vx += 0.25 + rnd(b.floor) * 0.25; b.x += b.vx; b.y -= 0.25; }
+        else if (b.y < b.floor) { b.vy += 0.15; b.x += b.vx; b.y = Math.min(b.floor, b.y + b.vy); }
+        g.fillStyle = b.c;
+        g.fillRect(Math.round(b.x), Math.round(b.y), b.w, 1);
+      }
+    };
+    for (let i = 0; i < strokes && !this.hurry; i++) {
+      const dir = i % 2 ? -1 : 1, n = Math.max(3, Math.round(ms / 33));
+      this.sound('draw', i % 2 ? 4 : 0);
+      for (let f = 1; f <= n && !this.hurry; f++) {
+        for (let q = 1; q <= 6; q++) {
+          const k = 0.5 - Math.cos(((f - 1 + q / 6) / n) * Math.PI) / 2, side = (k - 0.5) * dir, px = 14 + side * 36, py = 1 + (29 * (i + k)) / strokes - side * 7;
+          for (let y = 0; y < TH; y++) for (let x = 0; x < TW; x++) {
+            const j = y * TW + x;
+            if (off[j] || Math.hypot(x - px, (y - py) * 1.1) > 5.6 - dith(x, y) * 1.6) continue;
+            off[j] = 1;
+            if (!d[j * 4 + 3] || rnd(j * 3 + i * 7) > 0.045) continue;
+            const c = [0, 1, 2].map((z) => Math.round(d[j * 4 + z] * 0.65 + 52)), m = bits.length + 1;
+            bits.push({ x: x0 + x, y: y0 + y, vx: dir * (0.3 + rnd(m)), vy: -0.3 - rnd(m + 9) * 0.7, c: `rgb(${c})`, w: 1 + (m % 3), floor: y0 + TH + Math.floor(rnd(m + 5) * 3) });
+          }
+        }
+        const v = `url(${artMask((x, y) => !off[y * TW + x], Math.round(el._w), Math.round(h))}) 0 0 / 100% 100%`;
+        face.style.setProperty('-webkit-mask', v);
+        face.style.setProperty('mask', v);
+        const rock = Math.sin((f / n) * Math.PI) * dir;
+        el.style.transform = this.tf({ ...el._p, x: X + rock * 1.5 * u, r: rock * 1.6 });
+        step();
+        await this.wait(33);
+      }
+    }
+    el._p.o = 0;
+    this.lay(el);
+    if (this.hurry) { cv.remove(); return none; }
+    return async () => {
+      for (let i = 0; i < 24 && !this.hurry; i++) {
+        if (i === 8) { blow = true; this.sound('draw', 1); }
+        if (blow) cv.style.opacity = String(1 - (i - 8) / 16);
+        step();
+        await this.wait(33);
+      }
+      cv.remove();
+    };
+  }
 
   // ---- light
   sparks(x: number, y: number, cols = ['#ffd98a', '#fff3c4'], n = 10, r = 46, down = 0) {
