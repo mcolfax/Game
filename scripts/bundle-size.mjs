@@ -20,9 +20,11 @@ import { gzipSync } from 'node:zlib';
  *  the stall, the Collector entrances, the count, the cloth, the title screen, New Run and the cabinet, all drawn in CSS;
  *  unused rules come to under 1 KB, so clearing them would not have made room.
  *  Both raised at v0.25.1 (script to 340 KB at 331.9, styles to 56 KB at 52.8): v0.25.0 had left them almost full, and the
- *  phone layouts, overlapping hands, opened racks and save window are plain code and CSS, with nothing inlined. */
+ *  phone layouts, overlapping hands, opened racks and save window are plain code and CSS, with nothing inlined.
+ *  Script raised from 340 KB to 355 KB when every Fortune and Erase a tile got its own effect: 345.8 KB, from 334.0. The
+ *  11.8 KB is fortune-fx.ts (6), the layer it plays on, fx-stage.ts (4), and four small modules; no data, no library. */
 const BUDGET = {
-  script: 340 * 1024, // gzipped: the whole game is in here; inlined art or a heavy library shows up at once
+  script: 355 * 1024, // gzipped: the whole game is in here; inlined art or a heavy library shows up at once
   styles: 56 * 1024,  // gzipped
   total: 6 * 1024 * 1024, // everything as stored (the web build; the desktop app bundles the same files)
 };
