@@ -147,10 +147,11 @@ function hourCard(r: RunState): string {
   // In the Collector's round its rule is the headline; before that, one quiet line (the rule is a hover away).
   // A Collector whose rule changes from Tally to Tally shows only where it stands now: the full rule was read in its
   // entrance, and hovering, holding or the controller's A brings it back (data-tip). One whose rule stays put shows the rule,
-  // less its "Asks for …" (the scale shows the debt).
+  // less its "Asks for …" (the scale shows the debt). When that is the whole rule (`whole`), no description opens to repeat it,
+  // unless a short phone has cut it (showTip in main.ts).
   const now = boss ? bossNow(r) : '';
   const collector = r.tutorial && !boss ? '' : boss
-    ? `<div class="boss" data-tip="collector:${boss.id}"><span class="bg">${collectorPic(boss.id, g(boss.glyph))}</span><div>${boss.finale ? '<small>The final Collector</small>' : ''}<b>${boss.name}</b>${now || `<p>${boss.desc.replace(ASKS, '')}</p>`}</div></div>`
+    ? `<div class="boss ${!now && !ASKS.test(boss.desc) ? 'whole' : ''}" data-tip="collector:${boss.id}"><span class="bg">${collectorPic(boss.id, g(boss.glyph))}</span><div>${boss.finale ? '<small>The final Collector</small>' : ''}<b>${boss.name}</b>${now || `<p>${boss.desc.replace(ASKS, '')}</p>`}</div></div>`
     : `<div class="boss-next" data-tip="collector:${tonight.id}">${collectorPic(tonight.id, g(tonight.glyph), 'sm')}<span>${tonight.finale ? 'Final Collector' : 'Collector'}: <b>${tonight.name}</b></span></div>`;
   return `<div class="hour-card ${boss ? 'is-boss' : ''} ${tonight?.finale ? 'is-finale' : ''} ${r.reckoning ? 'is-reck' : ''}">
     <div class="hc-top"><span class="night">${r.reckoning ? 'The Reckoning' : `Night ${r.night}<span>/${r.endless ? '∞' : NIGHTS}</span>`}</span>
@@ -293,7 +294,7 @@ function pips(left: number, max: number, kind: 'tally' | 'burn', just: boolean, 
 }
 
 /** Tonight's tithe after Glim's Toss: a class for its colour, and a few words for its title. */
-const tossClass = (r: RunState): string => { const c = r.toss?.calls[r.night]; return c === 'heads' || c === 'tails' ? `toss-${c}` : ''; };
+const tossClass = (r: RunState): string => { const c = r.toss?.calls[r.night]; return c === 'tails' || (c === 'heads' && !titheFor(r, r.night)) ? `toss-${c}` : ''; }; // (not the waived green with a Last Call owed)
 const tossNote = (r: RunState): string => { const c = r.toss?.calls[r.night]; return c === 'heads' ? ". Glim's Toss came up heads: waived tonight" : c === 'tails' ? ". Glim's Toss came up tails: doubled tonight" : ''; };
 
 function leftPanel(r: RunState): string {
@@ -607,7 +608,7 @@ function rewardOverlay(r: RunState): string {
   else if (rw.wager?.state === 'lost' || (rw.wager?.id === 'lastCall' && rw.wager.state === 'won')) rows.push(tallyRow('wg-line wg-lost', lostLineLabel(rw.wager), wagerStake(rw.wager), 'Tithe +$', next()));
   const call = r.hour === 2 && !reck ? r.toss?.calls[r.night] : undefined; // Glim's Toss, tonight
   if (rw.tithe) {
-    rows.push(tallyRow('tithe', call === 'tails' ? "The Moon's tithe, doubled" : "The Moon's tithe", rw.tithe, '−$', next()));
+    rows.push(tallyRow('tithe', call === 'tails' ? "The Moon's tithe, doubled" : call === 'heads' ? 'Tithe waived, Last Call owed' : "The Moon's tithe", rw.tithe, '−$', next()));
     rows.push(after < rw.tithe ? tallyRow('short', 'You cannot cover it', rw.tithe - after, '$', next(), ' short') : tallyRow('left', 'You will have left', after - rw.tithe, '$', next()));
   } else if (call === 'heads') rows.push(tallyRow('tithe waived', "The Moon's tithe, waived", 0, '−$', next()));
   // The receipt's stamp lands after the last line has printed.

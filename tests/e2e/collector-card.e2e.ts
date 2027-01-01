@@ -90,6 +90,38 @@ describe('The Collector card', () => {
     await page.context().close();
   }, 120_000);
 
+  it('opens no description that only repeats the card; one that adds to it, or a rule cut short, still opens', async () => {
+    const shown = (page: Page) => page.evaluate(() => { const t = document.querySelector<HTMLElement>('#tip-root')!; return t.classList.contains('show') ? t.innerText : ''; });
+    const page = await openRun(1280, 800);
+    const asks = BOSSES.find((b) => !b.reckoning && /^Hand size \+2/.test(b.desc))!; // (the Juggler: the card leaves out "Asks for 10% less")
+    await cutOff(page, asks.id);
+    await page.hover('.panel.left .boss');
+    await expect.poll(() => shown(page)).toContain('Asks for');
+    await page.mouse.move(640, 790);
+    await cutOff(page, 'wanderer');
+    await page.hover('.panel.left .boss');
+    await page.waitForTimeout(400);
+    expect(await shown(page)).toBe('');
+    await page.context().close();
+
+    // A short phone cuts a rule to two lines beside a wager's slip: holding the card still reads it all.
+    const phone = await openRun(320, 568);
+    const long = BOSSES.find((b) => b.id === 'wanderer')!;
+    await cutOff(phone, long.id);
+    const hold = async () => {
+      await phone.evaluate(() => document.querySelector('.panel.left .boss')!.dispatchEvent(new CustomEvent('padhold', { bubbles: true })));
+      return shown(phone);
+    };
+    expect(await hold()).toBe(''); // (all of it shows while there is no slip)
+    await phone.evaluate(() => {
+      const d = (window as unknown as { __dttm: Dttm }).__dttm;
+      d.S.run.wager = { cur: { id: 'coldHands', night: 1, hour: 2, state: 'taken' }, tithe: {} };
+      d.render();
+    });
+    expect(await hold()).toContain(long.desc);
+    await phone.context().close();
+  }, 120_000);
+
   it("keeps the Parrot's list in the card late in a round", async () => {
     for (const { w, h } of SIZES) {
       const page = await openRun(w, h);
