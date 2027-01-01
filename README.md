@@ -96,6 +96,7 @@ tile placement where one tile can count toward up to four scoring lines at once.
 
 **v0.15 adds** (up to v0.15.3, 2026-12-12):
 - **More of Glim's wagers:** **Over the Line** (from Night 4, finish the round at three times its debt).
+- **The Tithe counter's note (v0.29.2):** hovering over it now says what Glim's wagers really add tonight: doubled after tails on his Toss, and after heads only what is still owed.
 - **Fixes (v0.29.1):** on phones the Purse and Tithe stay clear of the Fortunes with extra Tallies or Burns: past a few, a counter shows one mark and its number. The words on Glim's wager card and slip stay inside their boxes. A Collector's pop-up no longer opens when the card already shows the whole rule.
 - **Last Call is always paid for (v0.29.1):** won after Glim's Toss has waived the tithe, its $9 is still owed at dawn. After tails, which doubles it, the offer, the slip and the receipt now say +$18.
 - **See what a Fortune does (v0.29.0):** every Fortune now plays its own effect on the tiles, patterns or gold it changes, and says the result in plain words. In a booster pack the chosen tiles step forward and change in front of you. Fortunes given by a Seal, Spirit or trinket fly to their slot, Tags show the tiles they changed, and tiles a Fortune cannot change are dimmed and say why. A press skips any of it.
