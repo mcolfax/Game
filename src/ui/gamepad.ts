@@ -193,7 +193,7 @@ function press(): void {
   if (S.ui.animating) { window.dispatchEvent(new CustomEvent('dttm:hurry')); }
   const el = current();
   // While a booster pack is opening or Glim's coin is in the air, A skips the show (a click anywhere does, for the mouse).
-  const skip = document.querySelector<HTMLElement>('.pk-skipper, .ts-skipper');
+  const skip = document.querySelector<HTMLElement>('.pk-skipper, .ts-skipper, .sf-fx');
   if (skip && visible(skip)) { skip.click(); return; }
   // A market card that is already picked: A again goes straight to its Buy / Open button instead of closing the details.
   if (el?.classList.contains('ware') && el.closest('.ware-slot.open')) {
@@ -211,6 +211,7 @@ function key(k: string): void {
 
 /** Start: open (or close) the pause menu. Clicks a hidden button so main.ts's action handler runs. */
 function pause(): void {
+  if (document.querySelector('.sf-fx')) return; // a Fortune is changing tiles: it is over in a moment
   if (shareCard()) return;
   const b = document.createElement('button');
   b.dataset.act = 'pause';

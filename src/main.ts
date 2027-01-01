@@ -80,6 +80,7 @@ import { closeRacks, rackClick, racksOpen, racksWait, syncRacks } from './ui/rac
 import { initInputSensing } from './ui/input';
 import { playTally } from './ui/tally';
 import { burnTime, captureBurn, playBurn } from './ui/burn-fx';
+import { captureForward } from './ui/pack-forward';
 import { captureHand, playDraw } from './ui/deal-fx';
 import { ditherWipe, endingScene, wipeBusy } from './ui/scene-fx';
 import { flapReroll, rerollBusy } from './ui/market-fx';
@@ -923,6 +924,13 @@ function resetFortuneUi() {
   S.ui.packSel = [];
 }
 
+/** Show what a Fortune did to a pack's tiles. The run has already changed and is saved here; only the picture waits. */
+function stepForward(r: RunState, forward: NonNullable<ReturnType<typeof captureForward>>) {
+  syncRun(r);
+  const said = forward.play(render);
+  if (said) { toast(said, 'ability', 4000); render(); } // Motion is Off: nothing plays, the result is just said
+}
+
 function doUseFortune(idx: number) {
   const r = S.run;
   if (!r || S.ui.animating) return;
@@ -934,8 +942,17 @@ function doUseFortune(idx: number) {
     id: tid,
     rect: (document.querySelector(`[data-hand-tile="${tid}"]`) ?? document.querySelector(`.tile[data-tip="tile:${tid}"]`))?.getBoundingClientRect() ?? null,
   }));
+  // In a booster pack the tiles step forward and change in front of you (pack-forward.ts) instead.
+  const forward = r.phase === 'shop' && r.pack && def.target ? captureForward(r, sel) : null;
   const msg = useFortune(r, idx, sel);
   if (msg === false) { sfx.error(); render(); return; }
+  if (forward) {
+    sfx.buy();
+    resetFortuneUi();
+    tutEvent('fortune');
+    stepForward(r, forward);
+    return;
+  }
   requestAnimationFrame(() => fortuneCast({ glyph: def.glyph, group: def.group.toLowerCase(), from, targets }));
   sfx.spirit();
   toast(`<b>${FORTUNE_BY_ID[id].name}</b> ${msg}`, 'ability', 3000);
@@ -1895,15 +1912,18 @@ function act(name: string, el: HTMLElement, e: Event) {
     }
     case 'pack-pick': {
       if (!r) break;
+      const o = r.pack?.options[Number(el.dataset.i)];
+      // A Fortune used on tiles: they step forward and change in front of you (pack-forward.ts), and the window waits for it.
+      const forward = o?.fortuneId && el.dataset.keep !== '1' && FORTUNE_BY_ID[o.fortuneId].target ? captureForward(r, S.ui.packSel) : null;
       const msg = pickPack(r, Number(el.dataset.i), el.dataset.keep === '1', S.ui.packSel);
       if (msg === false) { sfx.error(); render(); break; }
       sfx.buy();
-      toast(msg, 'ability', 2500);
+      if (!forward) toast(msg, 'ability', 2500);
       wilburFace('glad');
       S.ui.packSel = [];
       S.ui.packOpt = -1;
       tutEvent('pack');
-      render();
+      if (forward) stepForward(r, forward); else render();
       break;
     }
     case 'pack-skip-anim': {

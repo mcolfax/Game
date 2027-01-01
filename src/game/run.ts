@@ -51,7 +51,7 @@ function copyPlain(v: unknown, made: Map<object, unknown>): unknown {
 }
 
 /**
- * A live run holds ONE object per tile: the bag and the hand / Loom / draw and discard piles all point at it, so a Spirit
+ * A live run holds ONE object per tile: the bag, the hand / Loom / draw and discard piles and an open pack's dealt tiles all point at it, so a Spirit
  * that grows (spirit.n) or levels up changes everywhere at once. A copy made through JSON (a saved run) gives every
  * list its own copy instead, and the copies drift apart. This puts the single tile back: each hand / Loom / pile entry
  * becomes the bag's tile with the same id. During a round (play, reward) the in-play copy is the newest state of the tile
@@ -71,6 +71,7 @@ export function relinkTiles(run: RunState): RunState {
   run.drawPile = run.drawPile.map(one);
   run.discard = run.discard.map(one);
   run.grid = run.grid.map((t) => (t ? one(t) : t));
+  if (run.pack) run.pack.dealt = run.pack.dealt.map(one); // or a Fortune used in a pack would change only the copy
   return run;
 }
 

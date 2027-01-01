@@ -59,7 +59,8 @@
       "area": "sound",
       "kind": "page",
       "about": "Live animation options for showing what every Fortune does (copying, destroying, painting, dyeing, sealing, chiselling, levelling, gold, Tallies, Burns, Spirits), in booster packs and in the hand, plus gained Fortunes, hidden bag changes and tiles a Fortune cannot change.",
-      "repo": "docs/design/fortune-effects/index.html"
+      "repo": "docs/design/fortune-effects/index.html",
+      "outcome": "1B (Step forward) picked and built for Fortunes used on tiles in a booster pack (src/ui/pack-forward.ts; see docs/design-language.md). The other 16 sections are not picked yet."
     },
     {
       "title": "Glim and Wilbur options",
