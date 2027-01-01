@@ -522,7 +522,7 @@ export function burn(run: RunState, handIdxs: number[]): boolean {
   }
   if (!activeBoss(run)?.plainTiles) {
     for (const t of burned) {
-      if (t.seal === 'jade' && gainFortune(run)) run.log.push('Jade Seal: a Fortune appears');
+      if (t.seal === 'jade') gainFortune(run, { from: 'the Jade Seal', tile: t.id });
     }
   }
   if (!activeBoss(run)?.noSpirits) {
@@ -795,7 +795,7 @@ function nextNight(run: RunState) {
     if (def.resetEachNight) t.n = 0;
   }
   evolveAtDawn(run);
-  for (let i = 0; i < run.mods.nightFortune; i++) if (gainFortune(run)) run.log.push('Crystal Ball: a new Fortune for the Night');
+  for (let i = 0; i < run.mods.nightFortune; i++) gainFortune(run, { from: 'the Crystal Ball' });
   run.hour = 0;
   run.bossId = pickBoss(run);
 }

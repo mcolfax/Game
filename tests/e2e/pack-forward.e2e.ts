@@ -28,7 +28,7 @@ async function packPage(fortunes: string[], n: number, o: { fx?: string; picks?:
 const use = (page: Page) => page.click('.pack-detail.on [data-act="pack-pick"][data-keep="0"]');
 const playing = (page: Page) => page.evaluate(() => !!document.querySelector('.sf-fx'));
 const packOpen = (page: Page) => page.evaluate(() => !!document.querySelector('.pack-overlay'));
-const said = (page: Page) => page.waitForFunction(() => document.querySelector('.sf-say')?.textContent || null).then((h) => h.jsonValue());
+const said = (page: Page) => page.waitForFunction(() => document.querySelector('.sf-plate')?.firstChild?.textContent || null).then((h) => h.jsonValue());
 
 describe('a Fortune used in a booster pack', () => {
   it('shows the change over the open window, is saved at once, then closes', async () => {
@@ -52,7 +52,7 @@ describe('a Fortune used in a booster pack', () => {
   it('a double tap on Use skips nothing; a press jumps to the result and another closes it', async () => {
     const { page } = await packPage(['moon_dye'], 3);
     await page.dblclick('.pack-detail.on [data-act="pack-pick"][data-keep="0"]');
-    expect(await page.evaluate(() => document.querySelector('.sf-say')?.textContent), 'still changing').toBe('');
+    expect(await page.evaluate(() => document.querySelector('.sf-plate')), 'still changing').toBeNull();
     await page.waitForTimeout(350);
     await page.keyboard.press('Enter');
     expect(await said(page)).toMatch(/Moon/);
@@ -93,7 +93,7 @@ describe('a Fortune used in a booster pack', () => {
   it('Reduced motion only fades; Off plays nothing and says the result', async () => {
     const soft = await packPage(['mirror'], 2, { fx: 'gentle' });
     await use(soft.page);
-    expect(await soft.page.evaluate(() => document.querySelector('.sf-fx')!.getAnimations({ subtree: true }).every((a) => (a.effect as KeyframeEffect).getKeyframes().every((k) => !k.transform)))).toBe(true);
+    expect(await soft.page.evaluate(() => document.querySelector('.sf-fx')!.getAnimations({ subtree: true }).every((a) => (a.effect as KeyframeEffect).getKeyframes().every((k) => !k.transform || k.transform === 'none')))).toBe(true);
     await said(soft.page);
     await soft.page.waitForFunction(() => !document.querySelector('.sf-fx'));
     expect(await packOpen(soft.page)).toBe(false);

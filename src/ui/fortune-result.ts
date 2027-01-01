@@ -1,6 +1,7 @@
 // What a Fortune did to the tiles it was used on, in plain words: "3 of Knots is now 7 of Coins". Worked out from the
 // tiles before and after, so every Fortune (and any new one) says exactly what happened.
 import type { Tile } from '../game/types';
+import { FORTUNE_BY_ID } from '../game/fortunes';
 import { EDITIONS } from '../game/editions';
 import { SEALS } from '../game/seals';
 import { ENH_INFO, SUIT_NAME, tileName } from './components';
@@ -38,4 +39,25 @@ export function fortuneResult(before: Tile[], after: (Tile | null)[]): string[] 
   else if (b0 && only((a, b) => b.suit === b0.suit && a.suit !== b.suit && !tileChanged({ ...a, suit: b.suit }, b))) out.push(`${count(left.length)} are now ${SUIT_NAME[b0.suit]}s`);
   else out.push(...left.map(({ a, b }) => oneLine(a, b)));
   return out;
+}
+
+/** What the change is worth, in a few words: "+20 Chips each time it scores". Nothing for a new number or suit, or for a mix. */
+export function resultNote(before: Tile[], after: (Tile | null)[]): string {
+  const notes = new Set<string>();
+  before.forEach((a, i) => {
+    const b = after[i];
+    if (!b || !tileChanged(a, b) || a.suit !== b.suit || a.rank !== b.rank) return;
+    if (a.enh !== b.enh && b.enh !== 'none') notes.add(ENH_INFO[b.enh].desc);
+    if (a.seal !== b.seal && b.seal) notes.add(SEALS[b.seal].desc);
+    if (a.edition !== b.edition && b.edition !== 'base') notes.add(EDITIONS[b.edition].tileDesc);
+  });
+  return notes.size === 1 ? [...notes][0] : '';
+}
+
+/** While a Collector hides the suits: what was done, without a word on what any tile is or was. */
+export function unseenResult(id: string, after: (Tile | null)[]): string[] {
+  const gone = after.filter((t) => !t).length;
+  if (gone) return [`${count(gone)} destroyed, gone from your bag`];
+  if (id === 'mirror') return ['The first tile is now a copy of the second'];
+  return [`${FORTUNE_BY_ID[id].name} used on ${count(after.length)}`, 'The suits stay hidden'];
 }

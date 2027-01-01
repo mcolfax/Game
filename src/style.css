@@ -881,20 +881,6 @@ html:not([data-motion="full"]) .tile.ed-lacquer::after { animation: none; }
 .drag-ghost { position: fixed; left: 0; top: 0; z-index: 200; pointer-events: none; margin: 0; box-shadow: 0 18px 30px #000a; opacity: 0.95; transition: none; }
 .tile.in-hand.dragging { opacity: 0.3; }
 .cell.drag-over { border-color: var(--gold); box-shadow: 0 0 0 2px var(--gold) inset, 0 0 18px #e8b04a55; background: #3a2f5a; }
-.fortune-fly { position: fixed; left: 0; top: 0; z-index: 250; pointer-events: none; font-size: 30px; line-height: 1; color: var(--gold2); text-shadow: 0 0 12px currentColor, 0 0 28px #e8b04a88; }
-.fortune-ring { position: fixed; z-index: 249; pointer-events: none; width: 70px; height: 70px; border-radius: 50%; border: 3px solid var(--gold2); box-shadow: 0 0 24px var(--gold2), inset 0 0 18px var(--gold2); }
-.fortune-fly.grp-dye, .fortune-ring.grp-dye { color: #8fb0ff; border-color: #8fb0ff; box-shadow: 0 0 24px #8fb0ff; }
-.fortune-fly.grp-stamp, .fortune-ring.grp-stamp { color: #ff7a63; border-color: #ff7a63; box-shadow: 0 0 24px #ff7a63; }
-.fortune-fly.grp-omen, .fortune-ring.grp-omen { color: #c9a2ff; border-color: #c9a2ff; box-shadow: 0 0 24px #c9a2ff; }
-.tile.fortune-hit { animation: fortune-hit 0.8s cubic-bezier(.3,.7,.3,1); }
-@keyframes fortune-hit {
-  0% { transform: perspective(400px) rotateY(0); filter: brightness(1); }
-  35% { transform: perspective(400px) rotateY(90deg) scale(1.1); filter: brightness(1.8); }
-  70% { transform: perspective(400px) rotateY(0) scale(1.12); filter: brightness(1.4) drop-shadow(0 0 14px #ffd98a); }
-  100% { transform: none; filter: none; }
-}
-@media (prefers-reduced-motion: reduce) { .tile.fortune-hit { animation: fortune-flash 0.6s; } }
-@keyframes fortune-flash { 50% { filter: brightness(1.6); } }
 .moon-phase .mp-dark { fill: #14112a; }
 .moon-phase .mp-rim { fill: none; stroke: #e8b04a55; stroke-width: 1.5; }
 .moon-phase.is-full .mp-rim { stroke: #ffe3a1; }
@@ -3224,16 +3210,44 @@ html.stage-small .wg-card .wg-keep { font-size: var(--t18); }
   html.staged.stage-small .mkt-main { grid-template-columns: minmax(0, 1fr) 280px; gap: 8px; }
 }
 
-/* A Fortune used in a booster pack: the chosen tiles step forward and change over the dimmed window (pack-forward.ts).
-   Above every window; it takes all presses while it plays. */
-.sf-fx { position: fixed; inset: 0; z-index: 245; cursor: pointer; touch-action: manipulation; }
-.sf-shade { position: absolute; inset: 0; background: rgba(8, 6, 18, 0.82); }
-.sf-stage { position: absolute; inset: 0; display: grid; place-content: center; justify-items: center; gap: clamp(14px, 3vh, 28px); }
-.sf-tiles { display: flex; }
-.sf-tile { position: relative; flex: none; }
+/* The layer a Fortune's effect plays on (fx-stage.ts). Above every window; .sf-fx takes all presses while it plays,
+   .sf-free only passes over. Everything on it is placed by its middle, in screen px. */
+.sf-fx, .sf-free { position: fixed; inset: 0; z-index: 255; overflow: hidden; }
+.sf-fx { cursor: pointer; touch-action: manipulation; }
+.sf-free { pointer-events: none; }
+.sf-a { position: absolute; left: 0; top: 0; max-width: 94vw; }
+i.sf-a { display: block; font-style: normal; }
+.sf-shade { width: 100vw; height: 100vh; max-width: none; background: #080612; }
+.sf-tile { max-width: none; }
 .sf-tile > * { position: absolute; inset: 0; }
 .sf-tile .tile { transition: none; }
-.sf-new { visibility: hidden; }
-.sf-tile canvas { width: 100%; height: 100%; image-rendering: pixelated; pointer-events: none; }
-.sf-say { min-height: 5em; padding: 0 16px; text-align: center; color: var(--ink); font: 700 var(--t18)/1.4 var(--mono); }
-.sf-plate { padding: 8px 16px; background: var(--panel2); border: 2px solid #06040e; box-shadow: 0 3px 0 #06040e; text-wrap: balance; }
+.sf-tile canvas, .sf-px { width: 100%; height: 100%; max-width: none; image-rendering: pixelated; pointer-events: none; }
+.sf-item { display: grid; place-items: center; line-height: 1; color: var(--gold2); z-index: 2; }
+.sf-item img, .sf-glim { width: 100%; height: 100%; object-fit: contain; image-rendering: pixelated; }
+.sf-ring { color: var(--gold2); background: radial-gradient(closest-side, transparent calc(100% - 5px), currentColor calc(100% - 4px) calc(100% - 1px), transparent); }
+.sf-glow { background: radial-gradient(closest-side, #ffe9a8cc, #ffb06044 45%, transparent 68%); }
+.sf-star { width: 22px; height: 22px; background: var(--gold2); clip-path: polygon(50% 0, 62% 38%, 100% 50%, 62% 62%, 50% 100%, 38% 62%, 0 50%, 38% 38%); }
+.sf-leaf { width: 22px; height: 22px; background: linear-gradient(45deg, #3fae8c 46%, #8ff0cf 46% 54%, #3fae8c 54%); clip-path: polygon(0 0, 55% 5%, 90% 40%, 100% 100%, 45% 95%, 8% 58%); }
+.sf-note { font: 800 var(--t36)/1 serif; color: var(--gold2); }
+.sf-plate { z-index: 3; width: max-content; max-width: min(92vw, 520px); padding: 8px 16px; text-align: center; text-wrap: balance; color: var(--ink); background: var(--panel2); border: 2px solid #06040e; box-shadow: 0 3px 0 #06040e; font: 700 var(--t18)/1.35 var(--mono); }
+.sf-plate small { display: block; margin-top: 3px; color: var(--muted); font: 400 var(--t15)/1.35 var(--mono); }
+.sf-plate em { color: var(--gold2); font-style: normal; }
+.sf-gold { color: var(--gold2); font-size: var(--t24); }
+.sf-count { display: flex; gap: 12px; align-items: center; }
+.sf-count .marks { display: flex; gap: 5px; }
+.sf-count .marks i { width: 8px; height: 20px; background: #4cc7a0; border: 2px solid #06040e; }
+.sf-count.burn .marks i { width: 12px; height: 16px; height: 20px; border: 0; background: linear-gradient(#e5533a 45%, #ffb060); clip-path: polygon(50% 0, 75% 30%, 100% 60%, 80% 100%, 20% 100%, 0 60%, 30% 40%); }
+.sf-card { width: min(42vw, 190px); min-height: 232px; padding: 12px 10px; display: flex; flex-direction: column; align-items: center; gap: 6px; text-align: center; color: var(--ink); background: var(--panel2); border: 3px solid #06040e; box-shadow: 0 4px 0 #06040e; }
+.sf-card.lit { border-color: var(--gold2); }
+.sf-card.back { background: repeating-linear-gradient(45deg, #3a2f5a 0 8px, #2a2147 8px 16px); border-color: var(--gold); }
+.sf-card b { font: 700 var(--t18)/1.2 'Fraunces', serif; }
+.sf-card small { color: var(--muted); font: 400 var(--t15)/1.35 var(--mono); }
+.sf-pic { width: 72px; height: 72px; display: grid; place-items: center; font-size: var(--t36); color: var(--gold2); }
+.sf-pic img { width: 100%; height: 100%; object-fit: contain; image-rendering: pixelated; }
+.sf-slip { padding: 12px 56px 14px 24px; text-align: center; color: #1a1530; background: #f2e6c8; border: 2px solid #06040e; box-shadow: 0 4px 0 #06040e; font: 700 var(--t18)/1.4 var(--mono); }
+.sf-slip span { display: block; }
+.sf-slip b { font-size: var(--t24); }
+.sf-slip b.up { color: #a8430f; }
+/* A tile the open Fortune cannot change (views-game.ts fortuneRefuses): dimmed, and a press on it says why. */
+.tile.cant { opacity: 0.4; }
+.callout.refuse { z-index: 246; border-color: var(--danger); }

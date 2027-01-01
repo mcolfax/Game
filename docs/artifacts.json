@@ -52,6 +52,16 @@
   ],
   "artifacts": [
     {
+      "title": "Erase a tile options",
+      "slug": "95f35d9e-2170-43e0-b619-cb49f1aaf439",
+      "url": "https://claude.ai/artifact/KWxfAe1nsy5cAzBA2x9XLc",
+      "date": "2027-01-01",
+      "area": "sound",
+      "kind": "page",
+      "about": "Live options for erasing a tile at the Night Market as if an unseen eraser rubs back and forth over it: four ways to rub it out and two places to show it.",
+      "repo": "docs/design/erase-effects/index.html"
+    },
+    {
       "title": "Fortune effects options",
       "slug": "35595098-22a7-4fa9-a408-d627911e551d",
       "url": "https://claude.ai/artifact/7b6BfaoRM8kNxJLjQrNz2g",
@@ -60,7 +70,7 @@
       "kind": "page",
       "about": "Live animation options for showing what every Fortune does (copying, destroying, painting, dyeing, sealing, chiselling, levelling, gold, Tallies, Burns, Spirits), in booster packs and in the hand, plus gained Fortunes, hidden bag changes and tiles a Fortune cannot change.",
       "repo": "docs/design/fortune-effects/index.html",
-      "outcome": "1B (Step forward) picked and built for Fortunes used on tiles in a booster pack (src/ui/pack-forward.ts; see docs/design-language.md). The other 16 sections are not picked yet."
+      "outcome": "Picked and built on branch claude/brave-archimedes-vdb168 (src/ui/fortune-fx.ts, gain-fx.ts, bag-fx.ts; see docs/design-language.md): 1B, 3A, 4A, 5C, 6A, 7A, 8B, 9A, 10C, 11B, 12C, 13A, 14A, 15A, 16A and 17B. For 2 (copying), Bronze Mirror uses 1B's Step forward in the hand as well. Erasing a tile gets its own effect instead of 3A: see Erase a tile options."
     },
     {
       "title": "Glim and Wilbur options",
