@@ -1,8 +1,9 @@
-# The browser suite, in two jobs side by side, run when the game itself changes:
+# The browser suite, in jobs side by side, run when the game itself changes:
 #   - viewports: every screen at 12 screen sizes (Steam Deck to phones), checking nothing runs off screen (including
 #     every Spirit's details box). About ten minutes.
 #   - browser: everything else in tests/e2e: no flicker, in-place redraws, the backgrounds (graphics card and
-#     fallback), touch, gamepad, closing the market, and the diagnostics. A few minutes, so the checks take no longer.
+#     fallback), touch, gamepad, closing the market, and the diagnostics. Split by file into three parts, since in one it
+#     came to the 30 minute limit.
 name: Browser tests
 
 on:
@@ -27,6 +28,10 @@ jobs:
   browser:
     runs-on: ubuntu-latest
     timeout-minutes: 30
+    strategy:
+      fail-fast: false # (a failure in one part must not hide those in the others)
+      matrix:
+        part: [1, 2, 3]
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -36,4 +41,4 @@ jobs:
       - run: npm ci
       - run: npx playwright install --with-deps chromium
       # Every browser test but the screen sizes, which have their own job; a new file in tests/e2e runs here.
-      - run: npx vitest run --config vitest.e2e.config.ts --exclude '**/viewports.e2e.ts'
+      - run: npx vitest run --config vitest.e2e.config.ts --exclude '**/viewports.e2e.ts' --shard=${{ matrix.part }}/3
