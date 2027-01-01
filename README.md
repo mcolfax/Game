@@ -96,7 +96,8 @@ tile placement where one tile can count toward up to four scoring lines at once.
 
 **v0.15 adds** (up to v0.15.3, 2026-12-12):
 - **More of Glim's wagers:** **Over the Line** (from Night 4, finish the round at three times its debt).
-- **Glim and Wilbur, redrawn (v0.28.0):** new pixel-art portraits in four moods each, always at a crisp size. Glim watches from behind his green lens and is shown whole on his wagers and the Toss; Wilbur is fresh from an explosion, dented rocket in hand. On a phone held sideways Wilbur stands down to his counter.
+- **Night Market fixes (v0.28.2):** Wilbur stands right down to his counter at every window size instead of being cut off part-way, with the goods clear of his face. The Booster Packs' soft shadow, which looked to be making their shelf's border flicker, is gone.
+- **Glim and Wilbur, redrawn (v0.28.0):** new pixel-art portraits in four moods each, always at a crisp size. Glim watches from behind his green lens and is shown whole on his wagers and the Toss; Wilbur is fresh from an explosion, dented rocket in hand.
 - **Frozen pictures get reported (v0.28.0):** if the game's picture stops moving for 5 seconds while the game is still running, it says so in the diagnostics, to help find a freeze seen on a Steam Deck.
 - **A new song is coming (v0.28.0):** the old theme, "Smoky Shuffle", is gone, and the game plays only its sound effects until the new song is ready. The Music button and setting stay, but do nothing for now.
 - **Pure Thread (v0.27.0):** a fourth secret Loom pattern, 1 to 9 once each in a single suit, in any order: +60 Chips, +6 Mult, then ×2. Making one earns its own secret achievement, Cut from One Cloth.
