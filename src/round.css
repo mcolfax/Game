@@ -121,6 +121,7 @@ html.stage-small .panel.left .ledger .owed { font-size: var(--t15); }
 html.stage-small .panel.left .counters.ledger-rows { gap: 0 12px; padding: 4px 8px; }
 html.stage-small .panel.left .counters.ledger-rows b, html.stage-small .panel.left .counters.ledger-rows .money-row b { font-size: var(--t18); }
 html.stage-small:not(.roomy) .panel.left .pip { --pu: 1px; }
+html.stage-small:not(.roomy) .panel.left .pip-row.many > .pip:not(:first-child) { display: none; } /* more than 3: one mark and the number */
 html.stage-small .panel.left .ledger.previews .ledger-gain { display: block; order: -1; min-height: 1.12em; font-size: var(--t15); font-weight: 700; color: var(--gold2); }
 html.stage-small .panel.left .ledger .ledger-gain:empty { visibility: hidden; }
 html.stage-small .panel.left .ledger .ledger-gain.pays { color: #7be0b0; }
@@ -195,5 +196,8 @@ html.stage-small .ct-name { font-size: var(--t24); bottom: calc(100% - var(--y) 
   .screen.play .panel.left .cm-wrap:not(.bare) { grid-template-columns: 1fr 1.2fr; }
   .screen.play .panel.left .cm-total.proj small { font-family: var(--display); }
   .screen.play .panel.left .skip-btn { flex-flow: row wrap; column-gap: 6px; min-height: 40px; box-sizing: border-box; padding: 2px 6px; }
+  /* Extra Tallies or Burns: one mark and the number, so the Purse and Tithe stay clear of the Fortunes. Flames are wider
+     than tally sticks, and a third one beside three sticks already reaches the tray. */
+  .panel.left .pip-row:is(.many, :has(> .pip-burn:nth-child(3))) > .pip:not(:first-child) { display: none; }
 }
 /* (A phone shorter than 844px: short-phone.css.) */

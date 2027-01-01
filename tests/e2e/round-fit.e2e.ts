@@ -108,6 +108,38 @@ describe('a round fits', () => {
     await page.context().close();
   });
 
+  // Kindling adds 2 Burns: the longer row of marks once pushed the Purse and Tithe behind the Fortunes.
+  for (const [w, h] of [[390, 844], [360, 740], [844, 390]] as const) {
+    it(`the Purse and Tithe stay clear of the Fortunes with up to 6 Tallies and Burns (${w}x${h})`, async () => {
+      const page = await roundPage(w, h, true);
+      const bad = await page.evaluate(async () => {
+        const d = (window as any).__dttm, r = d.S.run, out: string[] = [];
+        r.fortunes = d.FORTUNES.slice(0, 2).map((f: any) => f.id);
+        for (let t = 1; t <= 6; t++) for (let b = 0; b <= 6; b++) for (const gold of [12, 999]) {
+          Object.assign(r, { talliesLeft: t, talliesMax: t, burnsLeft: b, burnsMax: b, gold, night: 8 });
+          d.render();
+          await new Promise((f) => requestAnimationFrame(f));
+          const what = `${t} Tallies, ${b} Burns, $${gold}`;
+          const tray = document.querySelector('.panel.left .fortune-tray')!.getBoundingClientRect();
+          const cells = [...document.querySelectorAll<HTMLElement>('.panel.left .counters > div:not(.money-row), .panel.left .money-row > div')];
+          if (cells.length !== 4) out.push(`${what}: ${cells.length} counters`);
+          for (const c of cells) {
+            const range = document.createRange();
+            range.selectNodeContents(c);
+            const own = c.getBoundingClientRect(), text = range.getBoundingClientRect(), name = c.querySelector('label')!.textContent;
+            if (text.right > own.right + 1) out.push(`${what}: ${name} leaves its box`);
+            if (text.right > tray.left && text.left < tray.right && text.bottom > tray.top + 1 && text.top < tray.bottom) out.push(`${what}: ${name} is behind the Fortunes`);
+          }
+          const marks = [...document.querySelectorAll<HTMLElement>('.panel.left .pip-row')].map((e) => [...e.children].filter((p) => p.getClientRects().length).length);
+          if (!marks[0] || (b && !marks[1])) out.push(`${what}: no mark`);
+        }
+        return out;
+      });
+      expect(bad).toEqual([]);
+      await page.context().close();
+    });
+  }
+
   // Upright phones: the hand is pinned to the bottom and must not cover the Loom, with both racks full too.
   for (const [w, h] of [[390, 844], [412, 915], [430, 932]] as const) {
     it(`the whole Loom shows above the hand without scrolling (${w}x${h})`, async () => {
