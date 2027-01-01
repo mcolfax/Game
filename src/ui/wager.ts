@@ -315,12 +315,15 @@ export function wagerSlip(r: RunState): string {
 export function wagerTitheMark(r: RunState): { cls: string; style: string; note: string } {
   const c = r.wager?.tithe[r.night] ? r.wager : null;
   if (!c) return { cls: '', style: '', note: '' };
+  // What Glim's wagers add as it will be charged: doubled by tails on his Toss; after a heads, only a Last Call still owed.
+  const call = r.toss?.calls[r.night];
+  const added = call === 'heads' ? c.owed?.[r.night] ?? 0 : (call === 'tails' ? 2 : 1) * c.tithe[r.night];
   const key = keyOf(r);
   const fresh = !!miss && miss.key === key && motion() !== 'off' && since(miss.t0) < (STAMP_MS + POP_MS + 100) * k();
   return {
     cls: `wg-raised ${fresh ? 'wg-pop' : ''}`,
     style: fresh ? `--k:${k()};--el:${-Math.round(since(miss!.t0))}ms` : '',
-    note: `. Lost to Glim tonight: +$${r.wager!.tithe[r.night]}`,
+    note: added ? `. Glim’s wagers tonight: +$${added}` : '',
   };
 }
 
