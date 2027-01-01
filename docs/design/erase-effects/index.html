@@ -1,0 +1,126 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Erase a tile options</title>
+<meta name="claude:search" content="A review board of live animation options for erasing a tile in a pixel-art roguelike of ivory tiles. An unseen eraser rubs back and forth until the tile is gone: four ways to rub, two places to show it, drawn with the game's own tiles and sounds. Reviewers replay, pick, write notes and copy their picks.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,600;9..144,800&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#0e0c1d;--bg2:#17142c;--panel:#1f1a39;--panel2:#282247;--line:#3b3466;--ink:#efe6d2;--muted:#b0aacb;--gold:#e8b04a;--gold2:#ffd98a;--chips:#4cc7a0;--mult:#c98cf2;--danger:#e5533a;--k:#06040e}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:120px}
+body{color-scheme:dark;margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Fraunces,Georgia,serif;overflow-x:clip}
+img{image-rendering:pixelated}
+.band{padding:clamp(26px,3.6vw,46px) max(4vw,14px)}
+.alt{background:var(--bg2);border-block:2px solid var(--line)}
+.wrap{max-width:1240px;margin:0 auto}
+h1{font-size:clamp(32px,5vw,50px);line-height:1.05;margin:0 0 12px;font-weight:800;text-wrap:balance}
+h2{font-size:clamp(23px,3vw,31px);line-height:1.1;margin:0 0 6px;text-wrap:balance}
+h3{margin:0;font-size:19px;line-height:1.2}
+p{margin:0 0 10px;max-width:74ch}
+.lede{font-size:18px}.muted{color:var(--muted)}.sm{font-size:14px}
+.now{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,420px),1fr));gap:18px;margin-top:18px}
+figure{margin:0}
+.pair{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+.pair img{width:100%;display:block;border:2px solid var(--k);image-rendering:auto}
+figcaption{font-size:15px;margin-top:8px;color:var(--muted)}figcaption b{color:var(--ink)}
+.n{background:var(--panel);border:2px solid var(--k);box-shadow:inset 2px 2px 0 #ffffff10,inset -2px -2px 0 #0004,0 4px 0 var(--k)}
+.btn{font:700 14px 'JetBrains Mono',monospace;color:var(--ink);background:var(--panel2);border:2px solid var(--k);box-shadow:0 3px 0 var(--k);padding:8px 12px;cursor:pointer;min-height:44px}
+.btn:hover{background:#342c5c}.btn:active{transform:translateY(2px);box-shadow:0 1px 0 var(--k)}
+.btn.gold{background:var(--gold);color:#1a1530}
+.btn[aria-pressed=true]{background:var(--chips);color:#06140e}
+:is(.btn,a,textarea):focus-visible{outline:3px solid var(--gold2);outline-offset:2px}
+.bar{background:var(--bg2);border-bottom:2px solid var(--line);z-index:5;position:relative}
+@media(min-width:700px){.bar{position:sticky;top:0}}
+.scroll{display:flex;gap:6px;overflow-x:auto;padding:8px max(4vw,14px)}
+.scroll a{flex:none;color:var(--ink);text-decoration:none;padding:9px 10px;border:2px solid var(--line);white-space:nowrap;font-size:14px}
+.scroll a:hover{border-color:var(--gold)}.scroll a.done{border-color:var(--chips)}
+.tools{display:flex;gap:8px;flex-wrap:wrap;padding:0 max(4vw,14px) 10px;align-items:center}
+.chips{display:flex;gap:6px;flex-wrap:wrap;margin:10px 0 0}
+.opts{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:14px;margin-top:14px}
+.opts:has(>:nth-child(4)){grid-template-columns:repeat(auto-fit,minmax(min(100%,440px),1fr))}
+.opt{display:flex;flex-direction:column}.opt.picked{outline:3px solid var(--chips);outline-offset:2px}
+.oh{display:flex;gap:8px;align-items:baseline;padding:10px 12px 8px}
+.oh b{font:700 16px 'JetBrains Mono';color:var(--gold)}
+.badge{font:700 13px 'JetBrains Mono';background:var(--gold2);color:#1a1530;padding:1px 6px;margin-left:auto;white-space:nowrap}
+.badge.t{background:#4a4470;color:var(--ink)}
+.stage{position:relative;height:230px;background:#171230;border-block:2px solid var(--k);overflow:hidden;cursor:pointer}
+.sc{position:absolute;left:50%;top:0;width:340px;height:230px;margin-left:-170px}
+.sc::before{content:'';position:absolute;inset:0 -300px 82px;background:radial-gradient(70% 120% at 50% 30%,#3c2a5e,#1d1638)}
+.sc.hand::after,.sc.pack::after{content:'';position:absolute;left:-300px;right:-300px;bottom:0;height:82px;background:#1f1a39;border-top:2px solid #4c448a}
+.sc.pack::after,.sc.wide::after{display:none}
+.sc>*{position:absolute;left:0;top:0;z-index:2}
+.od{padding:10px 12px 4px;font-size:15px;flex:1;margin:0}
+.ob{display:flex;gap:8px;padding:6px 12px 12px;flex-wrap:wrap}
+.notes{display:block;margin-top:14px;max-width:760px}.notes span{display:block;font-size:14px;color:var(--muted);margin-bottom:4px}
+textarea{width:100%;min-height:54px;background:#120f26;color:var(--ink);border:2px solid var(--line);padding:8px 10px;font:16px/1.4 Fraunces,Georgia,serif;resize:vertical}
+.foot{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.rules{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,270px),1fr));gap:6px 28px;padding:0;margin:14px 0 0;list-style:none}
+.rules li{border-top:2px solid var(--line);padding:10px 0}.rules b{display:block}
+/* pieces on a stage */
+.tl{width:56px;height:60px}.tl canvas{width:56px;height:60px;display:block;image-rendering:pixelated}
+.tl.sel{filter:drop-shadow(2px 0 0 #ffd98a) drop-shadow(-2px 0 0 #ffd98a) drop-shadow(0 2px 0 #ffd98a) drop-shadow(0 -2px 0 #ffd98a)}
+.tl.dim{filter:brightness(.42)}
+.tl .seal{position:absolute;right:-3px;top:-3px;width:18px;height:18px}.tl .seal svg{display:block;width:18px;height:18px}
+.tl .spi{position:absolute;left:12px;top:14px;width:32px;height:32px}
+.tl i{position:absolute;inset:0 0 6px;pointer-events:none}
+.ed-gilt i{background:linear-gradient(115deg,transparent 18%,#f0f6ffe6 32%,transparent 46%,#beccE099 60%,transparent 74%);opacity:.75;box-shadow:inset 0 0 0 2px #eef3fa}
+.ed-lacquer i{background:radial-gradient(ellipse at 50% 45%,transparent 48%,#d228184d 70%,#780c0a9e 100%);box-shadow:inset 0 0 0 2px #e5533a}
+.ed-moonlit i{background:linear-gradient(125deg,#78b4ff80,#be8cff73,#78f0e666,#78b4ff80);opacity:.75;box-shadow:inset 0 0 0 2px #b9a2ff}
+.ed-eclipse i{box-shadow:0 0 0 2px #b38cff;background:radial-gradient(circle 9px at 44px 42px,#05020c 50%,#ffe296 54% 76%,#b38cff 78% 90%,transparent 94%)}
+.it{width:64px;height:64px;display:block}
+.slot{width:66px;height:62px;background:#14102a;border:2px solid #4c448a}
+.use{font:700 13px Fraunces,serif;background:#c8371f;color:#fff;border:2px solid var(--k);box-shadow:0 3px 0 var(--k);padding:1px 14px;white-space:nowrap}
+.plate{font:700 13px/1.25 'JetBrains Mono',monospace;background:#14102a;border:2px solid #4c448a;padding:3px 7px;white-space:nowrap;text-align:center;color:var(--ink)}
+.plate em{font-style:normal;color:var(--gold2);display:inline-block}
+.tag{font:700 13px/1.25 Fraunces,serif;background:#fff3cf;color:#1a1530;border:2px solid var(--k);padding:2px 7px;white-space:nowrap;text-align:center;z-index:6!important}
+.tag small{font:700 13px/1.2 'JetBrains Mono',monospace;display:block;color:#5a3a8a}
+.tag.bad{background:#e5533a;color:#fff}.tag.dk{background:#14102a;color:var(--gold2);border-color:var(--gold)}
+.sp{width:4px;height:4px;z-index:5!important}
+.ring{width:60px;height:60px;border:4px solid var(--gold2);border-radius:50%;z-index:5!important}
+.fx{width:340px;height:230px;image-rendering:pixelated;z-index:5!important;pointer-events:none}
+.card{width:84px;background:#2b2450;border:2px solid var(--k);box-shadow:inset 2px 2px 0 #ffffff18,0 4px 0 var(--k);text-align:center;font:700 13px/1.2 Fraunces,serif;padding:5px 2px}
+.card img{width:64px;height:64px;display:block;margin:0 auto}.card small{font:700 13px 'JetBrains Mono';color:var(--mult);display:block}
+.card.back{height:96px;background:repeating-linear-gradient(45deg,#3b2f75 0 6px,#2b2450 6px 12px);box-shadow:inset 0 0 0 3px #e8b04a,0 4px 0 var(--k)}
+.sheet{width:330px;height:216px;background:#231d45;border:2px solid #5b52a8;z-index:1!important}
+.sheet b{position:absolute;left:10px;top:5px;color:var(--gold2);font-size:16px}
+.row{display:flex;justify-content:space-between;width:176px;background:#1f1a39;border:2px solid #3b3466;padding:1px 8px;font:600 14px/20px Fraunces,serif}
+.row em{font:700 13px/20px 'JetBrains Mono';color:var(--muted)}.row.on{background:#4a3a86;border-color:var(--gold2)}.row.on em{color:var(--gold2)}
+.coin{width:16px;height:16px;border-radius:50%;background:#e8b04a;border:2px solid #7a5810;box-shadow:inset 2px 2px 0 #ffe39a}
+.pips{display:flex;gap:4px;align-items:center}.pips s{width:10px;height:18px;background:#4cc7a0;border:2px solid #0c3a2c;box-shadow:inset 2px 2px 0 #b0f0d8}
+.pips.b s{height:16px;background:#e5533a;border-color:#4a120a;clip-path:polygon(50% 0,100% 45%,100% 80%,70% 100%,30% 100%,0 80%,0 45%);box-shadow:inset 0 -6px 0 #ffd98a}
+.beam{width:90px;height:230px;background:linear-gradient(#fff8dcc0,#fff8dc20);clip-path:polygon(36% 0,64% 0,100% 100%,0 100%)}
+.sc>.shade{width:940px;height:230px;background:#06040e;z-index:1}
+.top{z-index:4!important}
+.slip{width:216px;background:#f3ead6;color:#1a1530;border:2px solid var(--k);padding:6px 8px 9px;z-index:5!important;text-align:center;font:700 14px/1.25 Fraunces,serif}
+</style>
+</head>
+<body>
+<header class="band" style="padding-bottom:18px"><div class="wrap">
+<h1>Rub the tile out</h1>
+<p class="lede">Erase a tile at the Night Market gets its own effect, separate from Pinch of Ash: something rubs back and forth over the tile until it is gone, and you never see the eraser. In v0.28.1 the window just closes.</p>
+<p class="muted">Nothing here is in the game yet. Each demo plays as you reach it; tap it to play again. The time on each card runs from your press to the end.</p>
+</div></header>
+<div class="bar"><nav class="scroll" id="nav" aria-label="Sections"></nav>
+<div class="tools"><button class="btn" id="slow" type="button" aria-pressed="false">Half speed</button><button class="btn" id="sound" type="button" aria-pressed="false">Sound</button><span class="sm muted" id="count"></span></div></div>
+<main id="main"></main>
+<section class="band"><div class="wrap">
+<h2>The same under every option</h2>
+<ul class="rules">
+<li><b>Skippable</b>One press jumps to the result and the next closes it. The Game speed setting shortens it.</li>
+<li><b>Saved first</b>The tile leaves your bag and the gold is paid at once. Only the picture waits.</li>
+<li><b>Motion setting</b>Reduced fades the tile out and shows the message. Off shows the message only.</li>
+</ul></div></section>
+<section class="band alt"><div class="wrap"><h2>Your picks</h2>
+<p class="muted">Copy them and paste into the chat. They stay in this browser until you clear them.</p>
+<div class="foot"><button class="btn gold" id="copy" type="button">Copy my picks</button><button class="btn" id="recs" type="button">Fill the rest with Claude’s picks</button><button class="btn" id="clear" type="button">Clear</button><span id="out" role="status" class="sm"></span></div>
+<textarea id="text" hidden readonly aria-label="Your picks as text" style="margin-top:12px;min-height:140px"></textarea></div></section>
+<script src="game.js"></script>
+<script src="stage.js"></script>
+<script src="options.js"></script>
+<script src="times.js"></script>
+<script src="board.js"></script>
+</body>
+</html>

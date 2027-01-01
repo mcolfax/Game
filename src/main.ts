@@ -64,14 +64,14 @@ import { halfHeld } from './game/evolutions';
 import { HAS_MUSIC, sfx, setMuted, preloadMusic, startMusic, ensureAudio, stopMusic, setMood, duckMusic, musicState, soundTest } from './ui/audio';
 import { scaleSet, scaleStrain, scaleBreak } from './ui/icons';
 import { carouselRide } from './ui/carousel-fx';
-import { traceLine, addFx, callout, coinBurst, paidStamp, spiritFx, editionFx, sealFx, wildFx, transformFx, growFx, tollFx, goldSwipeFx, ghostFx, glassFx, fortuneCast, playMoonLedger, LINE_CELLS } from './ui/juice';
+import { traceLine, addFx, callout, coinBurst, paidStamp, spiritFx, editionFx, sealFx, wildFx, transformFx, growFx, tollFx, goldSwipeFx, ghostFx, glassFx, playMoonLedger, LINE_CELLS } from './ui/juice';
 import { startReveal, skipReveal, placeRevealFx } from './ui/pack-reveal';
 import { COLOR_ORDER } from './ui/colorblind';
 import { applyA11y, markRarity } from './ui/a11y';
 import { hoverLabel, liftHovered, liftTitles, restoreTitles } from './ui/hover-labels';
 import { SPIRIT_BY_ID, isEvolved } from './game/spirits';
 import { S, saveSettings, type CollectionTab, type RecordsTab, type Screen } from './ui/store';
-import { playView, shopView, endView, modalHtml, projectionHtml, scaleGainHtml, merchantBubble, topbar } from './ui/views-game';
+import { playView, shopView, endView, modalHtml, projectionHtml, scaleGainHtml, merchantBubble, topbar, fortuneRefuses } from './ui/views-game';
 import { menuView, setupView, trainingView, collectionView, recordsView, challengesView } from './ui/views-menu';
 import { coachHtml, tutAdvance, tutEvent, tutNext, tutHighlight, startLesson } from './ui/tutorial';
 import { tipContent, esc, g } from './ui/components';
@@ -80,6 +80,10 @@ import { closeRacks, rackClick, racksOpen, racksWait, syncRacks } from './ui/rac
 import { initInputSensing } from './ui/input';
 import { playTally } from './ui/tally';
 import { burnTime, captureBurn, playBurn } from './ui/burn-fx';
+import { captureFortune, playNewFortunes, playStars, type Cast } from './ui/fortune-fx';
+import { gainedFx, intoBag, noteSources } from './ui/gain-fx';
+import { playBagChange } from './ui/bag-fx';
+import { playErase } from './ui/erase-fx';
 import { captureHand, playDraw } from './ui/deal-fx';
 import { ditherWipe, endingScene, wipeBusy } from './ui/scene-fx';
 import { flapReroll, rerollBusy } from './ui/market-fx';
@@ -614,6 +618,8 @@ function render() {
   rackFx();
   rootFx();
   evolveFx(S.run);
+  // Fortunes just given fly to their slots, once those are on show and nothing else is playing.
+  if (S.screen === 'game' && (r?.phase === 'play' || r?.phase === 'shop') && !S.ui.animating && !S.ui.modal && !wipeBusy()) gainedFx(r, (html) => toast(html, 'ability', 3500));
   stickerFx(S.run, (h) => toast(h, 'info', 3200));
   playTally();
   renderCoach();
@@ -923,26 +929,28 @@ function resetFortuneUi() {
   S.ui.packSel = [];
 }
 
+/** Show what a Fortune did (fortune-fx.ts). The run has already changed and is saved here; only the picture waits. */
+function showCast(r: RunState, cast: Cast, name: string, drawn: () => void = () => {}) {
+  syncRun(r);
+  const draw = () => { render(); drawn(); };
+  const said = cast.play(draw);
+  if (said) { toast(`<b>${name}</b> ${said}`, 'ability', 4000); draw(); } // Motion is Off: nothing plays, the result is just said
+}
+
 function doUseFortune(idx: number) {
   const r = S.run;
   if (!r || S.ui.animating) return;
   const id = r.fortunes[idx];
   const sel = r.phase === 'play' ? S.ui.selected : S.ui.packSel;
   const def = FORTUNE_BY_ID[id];
-  const from = $(`[data-act="fortune"][data-i="${idx}"]`)?.getBoundingClientRect() ?? null;
-  const targets = (def.target ? sel : []).map((tid) => ({
-    id: tid,
-    rect: (document.querySelector(`[data-hand-tile="${tid}"]`) ?? document.querySelector(`.tile[data-tip="tile:${tid}"]`))?.getBoundingClientRect() ?? null,
-  }));
-  const msg = useFortune(r, idx, sel);
-  if (msg === false) { sfx.error(); render(); return; }
-  requestAnimationFrame(() => fortuneCast({ glyph: def.glyph, group: def.group.toLowerCase(), from, targets }));
-  sfx.spirit();
-  toast(`<b>${FORTUNE_BY_ID[id].name}</b> ${msg}`, 'ability', 3000);
-  if (r.phase === 'play') S.ui.selected = [];
+  const kept = captureHand();
+  const cast = captureFortune(r, id, sel, true, $(`[data-act="fortune"][data-i="${idx}"] .fg`));
+  const inHand = r.phase === 'play';
+  if (useFortune(r, idx, sel) === false) { sfx.error(); render(); return; }
+  if (inHand) S.ui.selected = [];
   resetFortuneUi();
   tutEvent('fortune');
-  render();
+  showCast(r, cast, def.name, () => { if (inHand && def.id === 'ash') playDraw(kept, 0); });
 }
 
 function startRun(seed?: string, daily?: string, challenge?: string, weekly?: string) {
@@ -994,10 +1002,20 @@ function startRun(seed?: string, daily?: string, challenge?: string, weekly?: st
   render();
 }
 
+/** A tile the open Fortune cannot change shakes its head and says why, instead of being picked. */
+function refuseTile(sel: string, why: string) {
+  const el = $(sel);
+  sfx.error();
+  callout(el, why, 'refuse');
+  if (motion() === 'full') el?.animate([0, -7, 7, -5, 5, -2, 0].map((x) => ({ translate: `${x}px 0` })), { duration: 380 });
+}
+
 function selectTile(id: number) {
   const r = S.run;
   if (!r || S.ui.animating || r.phase !== 'play') return;
   const i = S.ui.selected.indexOf(id);
+  const no = i < 0 && fortuneRefuses(r, id);
+  if (no) { refuseTile(`[data-hand-tile="${id}"]`, no); return; }
   if (i >= 0) S.ui.selected.splice(i, 1);
   else S.ui.selected.push(id);
   sfx.select();
@@ -1049,6 +1067,7 @@ function doBurn() {
   const goldBefore = r.gold;
   const ghosts = captureBurn(idxs.map((i) => r.hand[i].id)); // copies to burn away once the hand is redrawn
   const kept = captureHand();
+  noteSources(kept); // (a Jade Seal's Fortune flies out of the tile that burned)
   const riding = wagerNow(r)?.state === 'taken';
   if (!burn(r, idxs)) { sfx.error(); return; }
   if (riding && wagerNow(r)?.state === 'lost') wagerSettled(r, 'lost'); // Cold Hands: the slip is stamped, the tithe ticks up
@@ -1837,6 +1856,7 @@ function act(name: string, el: HTMLElement, e: Event) {
       S.ui.ware = null; S.ui.packOpt = -1;
       const i = Number(el.dataset.i), item = r?.shop[i];
       const cost = r && item ? itemCost(r, item) : 0, poor = !!r && !!item && !item.sold && r.gold < cost;
+      const art = item?.kind === 'tile' ? $(`.stall [data-act="ware"][data-i="${i}"] .ware-art .tile`)?.getBoundingClientRect() ?? null : null;
       const goldBefore = r?.gold ?? 0, uidsBefore = new Set(r?.trinkets.map((t) => t.uid) ?? []);
       if (r && item && buy(r, i)) {
         tutEvent('buy'); sfx.buy(); resetFortuneUi(); startReveal(r.pack);
@@ -1852,7 +1872,9 @@ function act(name: string, el: HTMLElement, e: Event) {
         else if (rare || cost * 2 >= goldBefore || bought === 2) merchantSay(buyKey(item.kind, cost, { rare, bought }));
         else wilburFace('glad');
       } else { sfx.error(); if (poor || (item && !item.sold)) wilburFace('sour'); }
-      render(); break;
+      render();
+      if (art && item?.sold) void intoBag(item.tile!, art);
+      break;
     }
     case 'sell': {
       const uid = Number(el.dataset.uid);
@@ -1874,20 +1896,32 @@ function act(name: string, el: HTMLElement, e: Event) {
       else { const lost = !!r && shelfHasLegend(r); if (r && reroll(r)) { sfx.reroll(); wilburRerolled(r, lost); } else { sfx.error(); wilburFace('sour'); } render(); }
       break;
     case 'skip-round': {
+      const tag = r?.skipTag, bag = r?.bag.map((t) => ({ ...t })) ?? [], levels = { ...r?.levels } as RunState['levels'], held = r?.fortunes.length ?? 0;
       const msg = r && !S.ui.animating ? skipRound(r) : false;
-      if (msg) { sfx.unlock(); toast(`<b>Round skipped</b> ${msg}`, 'ability', 2600); S.ui.selected = []; } else sfx.error();
-      render();
+      if (!r || !msg) { sfx.error(); render(); break; }
+      sfx.unlock();
+      S.ui.selected = [];
+      syncRun(r);
+      // A Tag that changes the bag, the patterns or your Fortunes is seen to do it before the next round is drawn.
+      const said = tag === 'gild' || tag === 'seal' ? playBagChange(bag, r.bag, render)
+        : tag === 'stars' ? playStars(r, levels, render)
+        : tag === 'fortune' && r.fortunes.length > held ? playNewFortunes(r, held, render) : msg;
+      if (said !== null) { toast(`<b>Round skipped</b> ${said || msg}`, 'ability', 3000); render(); }
       break;
     }
     case 'buy-charter': S.ui.ware = null; if (r && (() => { const g0 = r.gold, ok = buyCharter(r); if (ok) { wilburPaid(g0 - r.gold); merchantSay('buyCharter', { bought: (S.ui.merchant?.bought ?? 0) + 1 }); } return ok; })()) { sfx.xmult(); toast(`<b>Charter signed</b> it lasts for the rest of the run.`, 'ability', 2500); } else sfx.error(); render(); break;
     // ---- fortunes & packs
-    case 'fortune': S.ui.fortune = S.ui.fortune === Number(el.dataset.i) ? -1 : Number(el.dataset.i); sfx.select(); render(); break;
+    case 'fortune': S.ui.fortune = S.ui.fortune === Number(el.dataset.i) ? -1 : Number(el.dataset.i);
+      if (r) { S.ui.selected = S.ui.selected.filter((t) => !fortuneRefuses(r, t)); S.ui.packSel = S.ui.packSel.filter((t) => !fortuneRefuses(r, t)); } // (tiles it cannot change are put back)
+      sfx.select(); render(); break;
     case 'use-fortune': doUseFortune(Number(el.dataset.i)); break;
     case 'sell-fortune': if (r && sellFortune(r, Number(el.dataset.i))) sfx.gold(); resetFortuneUi(); render(); break;
     case 'pack-opt': S.ui.packOpt = Number(el.dataset.i); S.ui.packSel = []; sfx.select(); render(); break;
     case 'pack-tile': {
       const id = Number(el.dataset.id);
       const i = S.ui.packSel.indexOf(id);
+      const no = r && i < 0 ? fortuneRefuses(r, id) : null;
+      if (no) { refuseTile(`.pack-dealt [data-id="${id}"]`, no); break; }
       if (i >= 0) S.ui.packSel.splice(i, 1); else S.ui.packSel.push(id);
       sfx.select();
       render();
@@ -1895,15 +1929,20 @@ function act(name: string, el: HTMLElement, e: Event) {
     }
     case 'pack-pick': {
       if (!r) break;
+      const o = r.pack?.options[Number(el.dataset.i)];
+      // A Fortune used here is seen to happen (fortune-fx.ts), and the window waits for it.
+      const art = $(`.pack-row [data-act="pack-opt"][data-i="${el.dataset.i}"] .ware-art > *`), artAt = art?.getBoundingClientRect() ?? null;
+      const cast = o?.fortuneId && el.dataset.keep !== '1' ? captureFortune(r, o.fortuneId, S.ui.packSel, false, art) : null;
       const msg = pickPack(r, Number(el.dataset.i), el.dataset.keep === '1', S.ui.packSel);
       if (msg === false) { sfx.error(); render(); break; }
       sfx.buy();
-      toast(msg, 'ability', 2500);
+      if (!cast) toast(msg, 'ability', 2500);
       wilburFace('glad');
       S.ui.packSel = [];
       S.ui.packOpt = -1;
       tutEvent('pack');
-      render();
+      if (cast) showCast(r, cast, FORTUNE_BY_ID[o!.fortuneId!].name); else render();
+      if (o?.kind === 'tile') void intoBag(o.tile!, artAt);
       break;
     }
     case 'pack-skip-anim': {
@@ -1970,7 +2009,16 @@ function act(name: string, el: HTMLElement, e: Event) {
     case 'spirits': S.ui.modal = 'spirits'; render(); break;
     case 'patterns': S.ui.modal = 'patterns'; tutEvent('patterns'); render(); break;
     case 'eraser': S.ui.modal = 'eraser'; render(); break;
-    case 'erase': if (r && eraseTile(r, Number(el.dataset.id))) { sfx.burn(); S.ui.modal = null; merchantSay('erase'); } else sfx.error(); render(); break;
+    case 'erase': {
+      const t = r?.bag.find((x) => x.id === Number(el.dataset.id));
+      if (!r || !t || !eraseTile(r, t.id)) { sfx.error(); render(); break; }
+      S.ui.modal = null;
+      syncRun(r);
+      const drawn = () => { merchantSay('erase'); render(); };
+      const said = playErase(t, el, drawn); // (it is rubbed out over the window, which closes after)
+      if (said) { sfx.burn(); toast(said, 'ability', 3000); drawn(); }
+      break;
+    }
     case 'settings-tab': { const t = el.dataset.id; if (t === 'game' || t === 'display' || t === 'access') { S.ui.settingsTab = t; render(); } break; }
     case 'settings': S.ui.helpFromPause = el.dataset.from === 'pause'; S.ui.modal = 'settings'; render(); break;
     case 'sound-test': soundTest(); window.setTimeout(render, 600); break;

@@ -96,6 +96,9 @@ tile placement where one tile can count toward up to four scoring lines at once.
 
 **v0.15 adds** (up to v0.15.3, 2026-12-12):
 - **More of Glim's wagers:** **Over the Line** (from Night 4, finish the round at three times its debt).
+- **See what a Fortune does (v0.29.0):** every Fortune now plays its own effect on the tiles, patterns or gold it changes, and says the result in plain words. In a booster pack the chosen tiles step forward and change in front of you. Fortunes given by a Seal, Spirit or trinket fly to their slot, Tags show the tiles they changed, and tiles a Fortune cannot change are dimmed and say why. A press skips any of it.
+- **Erase a tile, rubbed out (v0.29.0):** the tile steps forward and is rubbed away from top to bottom.
+- **Fixed (v0.29.0):** after reloading with a Fortune Pack open, a Fortune used on its tiles was spent without changing the bag.
 - **Night Market fixes (v0.28.2):** Wilbur stands right down to his counter at every window size instead of being cut off part-way, with the goods clear of his face. The Booster Packs' soft shadow, which looked to be making their shelf's border flicker, is gone.
 - **Glim and Wilbur, redrawn (v0.28.0):** new pixel-art portraits in four moods each, always at a crisp size. Glim watches from behind his green lens and is shown whole on his wagers and the Toss; Wilbur is fresh from an explosion, dented rocket in hand.
 - **Frozen pictures get reported (v0.28.0):** if the game's picture stops moving for 5 seconds while the game is still running, it says so in the diagnostics, to help find a freeze seen on a Steam Deck.

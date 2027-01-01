@@ -339,7 +339,7 @@ export const SPIRITS: SpiritDef[] = [
     desc: (l) => `If it is still in your hand when you Tally: 1 in ${lv(l, [4, 3, 2])} chance to create a random Fortune (needs room).`,
     onHeld: (c, s) => {
       const run = c.run;
-      if (int(run.rng, L(s, [4, 3, 2])) !== 0 || !gainFortune(run)) return;
+      if (int(run.rng, L(s, [4, 3, 2])) !== 0 || !gainFortune(run, { from: 'the Fortune Cricket', tile: s.id })) return;
       c.note('The cricket chirps: a Fortune!', { handTileId: s.id });
     },
   },
@@ -398,8 +398,7 @@ export const SPIRITS: SpiritDef[] = [
     impact: 'Economy', trigger: 'Passive', flavor: 'It returns every gift, slightly altered.',
     desc: (l) => `After you use a Fortune: 1 in ${lv(l, [4, 3, 2])} chance to get a random Fortune back (needs room).`,
     onFortune: (run, s) => {
-      if (int(run.rng, L(s, [4, 3, 2])) !== 0 || !gainFortune(run)) return;
-      return 'The Fox returns a Fortune';
+      if (int(run.rng, L(s, [4, 3, 2])) === 0) gainFortune(run, { from: 'the Fox', tile: s.id });
     },
   },
   {

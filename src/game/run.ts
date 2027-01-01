@@ -51,7 +51,7 @@ function copyPlain(v: unknown, made: Map<object, unknown>): unknown {
 }
 
 /**
- * A live run holds ONE object per tile: the bag and the hand / Loom / draw and discard piles all point at it, so a Spirit
+ * A live run holds ONE object per tile: the bag, the hand / Loom / draw and discard piles and an open pack's dealt tiles all point at it, so a Spirit
  * that grows (spirit.n) or levels up changes everywhere at once. A copy made through JSON (a saved run) gives every
  * list its own copy instead, and the copies drift apart. This puts the single tile back: each hand / Loom / pile entry
  * becomes the bag's tile with the same id. During a round (play, reward) the in-play copy is the newest state of the tile
@@ -71,6 +71,7 @@ export function relinkTiles(run: RunState): RunState {
   run.drawPile = run.drawPile.map(one);
   run.discard = run.discard.map(one);
   run.grid = run.grid.map((t) => (t ? one(t) : t));
+  if (run.pack) run.pack.dealt = run.pack.dealt.map(one); // or a Fortune used in a pack would change only the copy
   return run;
 }
 
@@ -521,7 +522,7 @@ export function burn(run: RunState, handIdxs: number[]): boolean {
   }
   if (!activeBoss(run)?.plainTiles) {
     for (const t of burned) {
-      if (t.seal === 'jade' && gainFortune(run)) run.log.push('Jade Seal: a Fortune appears');
+      if (t.seal === 'jade') gainFortune(run, { from: 'the Jade Seal', tile: t.id });
     }
   }
   if (!activeBoss(run)?.noSpirits) {
@@ -794,7 +795,7 @@ function nextNight(run: RunState) {
     if (def.resetEachNight) t.n = 0;
   }
   evolveAtDawn(run);
-  for (let i = 0; i < run.mods.nightFortune; i++) if (gainFortune(run)) run.log.push('Crystal Ball: a new Fortune for the Night');
+  for (let i = 0; i < run.mods.nightFortune; i++) gainFortune(run, { from: 'the Crystal Ball' });
   run.hour = 0;
   run.bossId = pickBoss(run);
 }
