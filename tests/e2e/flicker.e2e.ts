@@ -141,4 +141,14 @@ describe('no flicker', () => {
     expect(seen.places.every((w) => w === 'transform')).toBe(true);
     await page.context().close();
   });
+
+  // A blurred shadow here reaches over the shelf's frame, and some browsers then draw it on only some of the frames in
+  // which the street behind moves, so the frame flickers. This suite's screenshots never show that: it checks the guard.
+  it('casts no soft shadow from the booster packs over their shelf', async () => {
+    const page = await marketPage();
+    const soft = await page.evaluate(() => [...document.querySelectorAll('.mkt-packs, .mkt-packs .ware-slot, .mkt-packs .ware')].map((e) => getComputedStyle(e).filter));
+    expect(soft.length).toBeGreaterThan(2);
+    expect(soft.every((f) => f === 'none')).toBe(true);
+    await page.context().close();
+  });
 });
