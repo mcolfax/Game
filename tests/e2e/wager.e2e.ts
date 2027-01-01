@@ -585,3 +585,34 @@ describe("Glim's wagers: the words stay inside the card and the slip", () => {
     }, 120_000);
   }
 });
+
+describe("Last Call after tails on Glim's Toss", () => {
+  for (const [width, height] of [[1280, 800], [390, 844], [844, 390]] as const) {
+    it(`the offer, the slip and its description say the doubled price (${width}x${height})`, async () => {
+      const page = await dusk();
+      await page.setViewportSize({ width, height });
+      await page.evaluate(() => document.fonts.ready);
+      const got = await page.evaluate(async () => {
+        const d = (window as unknown as { __dttm: Dttm }).__dttm, r = d.S.run;
+        const cur: Record<string, unknown> = { id: 'lastCall', night: 2, hour: 2, state: 'offer', base: 500, need: 128600, pay: 0, stake: 9 };
+        Object.assign(r, { phase: 'play', hour: 2, bossId: 'carousel', talliesLeft: 0, toss: { nights: [2], calls: { 2: 'tails' } }, wager: { cur, tithe: {}, lastCall: true } });
+        const draw = async () => { d.render(); await new Promise((f) => setTimeout(f, 1500)); };
+        const text = (q: string) => document.querySelector(q)?.textContent ?? '';
+        const right = (q: string) => document.querySelector(q)!.getBoundingClientRect().right;
+        await draw();
+        const before = Number(text('.tithe-cell b').replace('$', '')), offer = text('.wg-offer .wg-term .win');
+        cur.state = 'taken'; r.talliesLeft = 1;
+        await draw();
+        const fits = right('.wg-slip .wg-st') <= document.querySelector('.wg-slip .wg-paper b')!.getBoundingClientRect().left && right('.wg-slip .wg-paper b') <= right('.wg-slip');
+        return { before, offer, slip: text('.wg-slip .wg-paper b'), fits };
+      });
+      expect(got.offer).toContain(`+$18 ($${got.before} → $${got.before + 18})`);
+      expect(got.slip).toBe('Tithe +$18');
+      expect(got.fits).toBe(true);
+      await page.hover('.wg-slip');
+      await page.waitForFunction(() => (document.body.textContent ?? '').includes('tonight’s tithe +$18'), null, { timeout: 5000 });
+      if (process.env.LC_SHOT) await page.screenshot({ path: `${process.env.LC_SHOT}/lc-${width}.png` });
+      await page.context().close();
+    }, 60_000);
+  }
+});

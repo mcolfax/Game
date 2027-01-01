@@ -1,6 +1,6 @@
 import { describe, it, expect } from 'vitest';
 import { applyTally, baseTithe, canPlace, canSkip, canTally, burn, collectReward, computeReward, gridFull, leaveShop, makeSpiritTile, makeTrinket, newRun, place, skipRound, startHour, titheFor, BASE_BURNS, NIGHTS } from '../src/game/run';
-import { LAST_TITHE, LAST_X, GLIM_FADE, GLIM_FLOOR, GLIM_NIGHT_ONE, GLIM_NIGHTS, GLIM_SEEN, glimChance, glimChunk, glimNights, ODDS_PAY, TRADE_TALLIES, TRADE_FITS, stakeableSpirits, stakeableTrinkets, tradePrize, COLD_WEIGHT, OVER_NIGHT, OVER_X, SHOT_TILES, SHOT_X, WAGERS, WAGER_BY_ID, WAGER_STAKE, glimHour, passWager, postWager, takeWager, dropRemovedWagers, wagerAsking, wagerKind, wagerNow, wagerOnOffer, wagerRoundOk, wagerTaken } from '../src/game/wagers';
+import { wagerCost, LAST_TITHE, LAST_X, GLIM_FADE, GLIM_FLOOR, GLIM_NIGHT_ONE, GLIM_NIGHTS, GLIM_SEEN, glimChance, glimChunk, glimNights, ODDS_PAY, TRADE_TALLIES, TRADE_FITS, stakeableSpirits, stakeableTrinkets, tradePrize, COLD_WEIGHT, OVER_NIGHT, OVER_X, SHOT_TILES, SHOT_X, WAGERS, WAGER_BY_ID, WAGER_STAKE, glimHour, passWager, postWager, takeWager, dropRemovedWagers, wagerAsking, wagerKind, wagerNow, wagerOnOffer, wagerRoundOk, wagerTaken } from '../src/game/wagers';
 import { projectTally } from '../src/game/scoring';
 import { flipToss, tossFace, tossRolls } from '../src/game/toss';
 import type { LineDef, RunState, Tile, WagerId } from '../src/game/types';
@@ -1002,6 +1002,20 @@ describe('Last Call: one more Tally when a run would end', () => {
     expect(wagerNow(r)!.state).toBe('lost');
     expect(titheFor(r, r.night)).toBe(tithe);
     expect(r.stats.death).toMatch(/Last Call fell short/);
+  });
+
+  it("after tails on Glim's Toss, the price shown is the doubled one that is charged", () => {
+    const r = lost();
+    wagerNow(r)!.hour = 2; r.hour = 2;
+    expect(wagerCost(r, wagerNow(r)!)).toBe(LAST_TITHE); // no coin
+    r.toss = { nights: [3], calls: { 3: 'tails' } };
+    const before = titheFor(r, 3), cost = wagerCost(r, wagerNow(r)!);
+    expect(cost).toBe(2 * LAST_TITHE);
+    takeWager(r);
+    applyTally(r, tally(wagerNow(r)!.need!));
+    expect(titheFor(r, 3)).toBe(before + cost);
+    expect(r.reward!.tithe).toBe(before + cost);
+    for (const call of ['heads', 'pass'] as const) { r.toss.calls[3] = call; expect(wagerCost(r, wagerNow(r)!)).toBe(LAST_TITHE); }
   });
 
   it('is never posted by the seed as a round’s wager', () => {

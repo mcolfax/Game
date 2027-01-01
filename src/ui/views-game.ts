@@ -29,7 +29,7 @@ import { charterChips, tagChips, charterInfoHtml, spiritTileInfo } from './compo
 import { artImg, artIcon, artUrl, collectorPic } from './art';
 import { revealState, revealVars, revealBitsHtml } from './pack-reveal';
 import { tossOverlay, tossShowing, tossTitheMark } from './toss';
-import { WAGER_STAKE, wagerOnOffer, wagerStake } from '../game/wagers';
+import { WAGER_STAKE, wagerCost, wagerOnOffer } from '../game/wagers';
 import { betTarget, lineTarget, burnLoses, handHeld, handOverDim, handPeeked, handTurn, heldCaption, lostLineLabel, pocketedSlot, stakeReceipt, stakedItem, tileBackHtml, wagerBoxShowing, wagerCard, wagerCardGhost, wagerCardShowing, wagerOverlay, wagerLineLabel, wagerSlip, wagerTitheMark } from './wager';
 import { TAG_BY_ID } from '../game/tags';
 import { tileHtml, trinketInfoHtml, trinketSlotHtml, spiritLabel, spiritInfoHtml, ENH_INFO, SUIT_NAME, tileName, g, fortuneInfoHtml } from './components';
@@ -605,7 +605,7 @@ function rewardOverlay(r: RunState): string {
   rows.push(tallyRow('tot', 'Earned', rw.total, '+$', next()));
   rows.push(tallyRow('rc-purse', 'In your purse', after, '$', next()));
   if (stake && !stake.won) rows.push(wordsRow('wg-line wg-lost wg-wide', stake.label, stake.text, next()));
-  else if (rw.wager?.state === 'lost' || (rw.wager?.id === 'lastCall' && rw.wager.state === 'won')) rows.push(tallyRow('wg-line wg-lost', lostLineLabel(rw.wager), wagerStake(rw.wager), 'Tithe +$', next()));
+  else if (rw.wager?.state === 'lost' || (rw.wager?.id === 'lastCall' && rw.wager.state === 'won')) rows.push(tallyRow('wg-line wg-lost', lostLineLabel(rw.wager), wagerCost(r, rw.wager), 'Tithe +$', next()));
   const call = r.hour === 2 && !reck ? r.toss?.calls[r.night] : undefined; // Glim's Toss, tonight
   if (rw.tithe) {
     rows.push(tallyRow('tithe', call === 'tails' ? "The Moon's tithe, doubled" : call === 'heads' ? 'Tithe waived, Last Call owed' : "The Moon's tithe", rw.tithe, '−$', next()));

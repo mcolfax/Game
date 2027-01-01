@@ -301,6 +301,11 @@ export function wagerStake(post?: WagerPost | null): number {
   return post?.item ? 0 : post?.stake ?? WAGER_STAKE; // a stake wager costs its item, not money
 }
 
+/** What a wager's stake adds to tonight's tithe as it will be charged: double once Glim's Toss has come up tails (titheFor). */
+export function wagerCost(run: RunState | null | undefined, post: WagerPost): number {
+  return wagerStake(post) * (run?.toss?.calls[post.night] === 'tails' ? 2 : 1);
+}
+
 /** Rounds Glim posts in: Dusk and Midnight (Night 1 only now and then: GLIM_NIGHT_ONE), outside the Reckoning, and
  *  only while nothing keeps him away (glimAway: offers off in Settings, Closed Book, a tutorial or a practice fight). */
 export function wagerRoundOk(run: RunState): boolean {

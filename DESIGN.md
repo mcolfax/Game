@@ -324,7 +324,7 @@ Daily and the Weekly, and never in the Reckoning, a tutorial, a practice fight o
   on. The price is on the tithe: tonight's tithe at dawn is `LAST_TITHE` ($9) higher (tails on Glim's Toss doubles it. Heads
   waives it only if Last Call was won before the coin was flipped; won in the Collector's round, after a heads, the $9 is still owed).
 - **Pass ("Let it end"), or fall short:** the run ends as it would have. A lost Last Call costs nothing more.
-- Shown as the in-round box (label "Glim · last call"), a slip in the Skip row ("Last Call", "Tithe +$9"; the marked-up debt is on the scale just below), and
+- Shown as the in-round box (label "Glim · last call"), a slip in the Skip row ("Last Call", "Tithe +$9", or +$18 once tails has doubled the tithe; the marked-up debt is on the scale just below), and
   on a win Glim's card and a red "Tithe +$9" line on the receipt. Odds word: Long.
 - Balance: `npx tsx scripts/last-probe.ts [runs] [satchel] [debts] [markups]` plays the extra Tally on a copy at every
   offer, so one pass answers for any markup. Runs die about 15% of the debt short (median), and the bot wins it at
