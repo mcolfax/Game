@@ -20,6 +20,15 @@ describe.each([[1440, 900, 208, 208, 208], [1280, 800, 208, 104, 208], [844, 390
     expect(await sizes(page, '.merchant-face')).toEqual([wilbur]);
     // a short stall may hide his coat, never his chin (150 of 208 down)
     expect(await page.locator('.merchant-face').evaluate((e) => (e as HTMLElement).offsetHeight / (e as HTMLElement).offsetWidth)).toBeGreaterThan(150 / 208);
+    // he stands on the counter: a gap under him shows where his picture ends, as if he were cut off
+    const at = await page.evaluate(() => {
+      const box = (q: string) => document.querySelector(q)!.getBoundingClientRect();
+      const back = document.querySelector<HTMLElement>('.stall-back')!, b = box('.stall-back'), f = box('.merchant-face');
+      const tags = parseFloat(getComputedStyle(back, '::after').height) * (b.height / back.offsetHeight);
+      return { gap: b.bottom - tags - f.bottom, nose: f.left + f.width * 0.54, good: box('.stall .ware-art').left };
+    });
+    expect(Math.abs(at.gap)).toBeLessThan(2);
+    expect(at.good).toBeGreaterThan(at.nose); // and the first good leaves his face in view
     // his picture never makes his bubble scroll, which would shrink what he says
     await page.locator('.merchant-pic').click({ force: true, position: { x: 40, y: 40 } });
     expect(await page.locator('.merchant-face').evaluate((e) => e.getBoundingClientRect().bottom <= e.closest('.merchant-bubble')!.getBoundingClientRect().bottom + 1)).toBe(true);
