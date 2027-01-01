@@ -1583,7 +1583,8 @@ html.stage-small .patterns-sheet .patterns li { padding-block: 3px; }
 .ware-art .tile { }
 
 /* Booster packs: a crimped foil pouch. */
-.ware-slot:has(.pack-card) { filter: drop-shadow(0 8px 12px #000a); }
+/* (no blurred shadow here: it spread over the shelf's frame, which then flickered as the street behind moved) */
+.ware-slot:has(.pack-card) { isolation: isolate; }
 .ware.pack-card {
   --kc: #9b6fd6; --s: 9px;
   border: none; border-radius: 3px; min-height: 178px; padding-top: 18px; padding-bottom: 16px; justify-content: center;

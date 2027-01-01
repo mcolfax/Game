@@ -2319,9 +2319,9 @@ function boot() {
   // Let the menu paint underneath, then fade the loading screen off it.
   requestAnimationFrame(() => requestAnimationFrame(hideBoot));
 }
-// Launch order: (1) an update check, which holds back the first screen only briefly; (2) the studio card, (3) the loading
-// screen (at least 4s, until fonts, art and music are loaded), (4) the menu. The check goes on behind (2) and (3) when the
-// network is slow, and a newer version found by the end of either installs on the loading screen and relaunches the app.
+// Launch order: (1) an update check, which holds back the first screen only briefly; (2) the studio card, with
+// loading already under way behind it, (3) the loading screen (until fonts, art and music are loaded), (4) the menu.
+// The check goes on behind (2) and (3) when the network is slow, and a newer version found by the end of either installs on the loading screen and relaunches the app.
 async function launch() {
   let found: Awaited<ReturnType<typeof checkAtLaunch>> = null;
   const check = checkAtLaunch().then((u) => { found = u; });
@@ -2336,11 +2336,13 @@ async function launch() {
   await Promise.race([check, new Promise((r) => setTimeout(r, LAUNCH_HOLD_MS))]);
   await updateIfFound();
   document.documentElement.classList.remove('pre');
-  await runStudio();
-  await updateIfFound();
+  const studio = runStudio();
   // The desktop app waits for the music to decode behind the loading screen. On the web the menu does not wait for it (the
   // hosted page carries the track inline: decoding it first would hold the menu back); it decodes once the menu is up.
-  await runBoot(inApp && HAS_MUSIC && S.ui.music ? [preloadMusic()] : []);
+  const loaded = runBoot(studio, inApp && HAS_MUSIC && S.ui.music ? [preloadMusic] : []);
+  await studio;
+  await updateIfFound();
+  await loaded;
   await updateIfFound();
   if (!inApp && HAS_MUSIC && S.ui.music) setTimeout(() => { void preloadMusic(); }, 1500);
 }
