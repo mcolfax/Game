@@ -2822,9 +2822,10 @@ html[data-motion="full"] .wager button.wg-por.more { animation: wg-nudge 1.6s ea
 }
 @keyframes wg-lid { 0% { opacity: 1; } 40% { opacity: 0; } 100% { opacity: 0; } }
 /* 4A·B: the slip in the Skip row. It prints in from the left; a miss stamps it MISSED and greys it, and it stays. */
-.wg-slip { position: relative; display: block; width: 100%; height: 32px; margin-top: -4px; outline: none; }
+/* (Words too long for one line take two, and the slip grows to hold them: --slip is its least height.) */
+.wg-slip { --slip: 32px; position: relative; display: block; width: 100%; min-height: var(--slip); margin-top: -4px; outline: none; }
 .wg-paper {
-  display: flex; align-items: center; gap: 8px; height: 100%; padding: 0 10px 0 6px; box-sizing: border-box;
+  display: flex; align-items: center; gap: 8px; min-height: var(--slip); padding: 4px 10px 4px 6px; box-sizing: border-box;
   background: radial-gradient(circle at 0 50%, var(--fill) 4px, transparent 4.5px), #f6eedc; color: #2a2340;
   font-family: var(--mono); font-size: var(--t13); font-weight: 700; letter-spacing: 0.04em; text-transform: uppercase;
   box-shadow: 0 0 0 2px var(--ol), 0 3px 0 2px var(--ol);
@@ -2864,7 +2865,11 @@ html[data-motion="full"] .wager button.wg-por.more { animation: wg-nudge 1.6s ea
 @keyframes wg-card-in { from { opacity: 0; transform: scale(0.85); } }
 .wg-card .wg-words { gap: 12px; }
 .wg-card .wg-big { font-family: var(--mono); font-weight: 700; font-size: 3rem; line-height: 1; white-space: nowrap; }
-.wg-card.wg-lost .wg-big, .wg-card.wg-won .wg-big.lose { font-size: var(--t36); }
+.sheet.wg-card.wg-lost .wg-big, .sheet.wg-card.wg-won .wg-big.lose { font-size: var(--t36); }
+.wager.wg-card .wg-lbl { white-space: normal; }
+.wg-card .wg-big.lose { white-space: normal; }
+.wg-card .wg-amt { white-space: nowrap; }
+.sheet.wg-card .wg-big.wg-long.lose { font-size: var(--t24); }
 .wg-card .wg-say { margin: 0; font-style: italic; font-size: var(--t18); line-height: 1.35; color: #fff4e0; }
 .wg-card .wg-btns { margin-top: 4px; }
 .wg-card .wg-btns .btn { flex: none; padding-left: 22px; padding-right: 22px; }
@@ -2916,8 +2921,12 @@ html.stage-small .wager h2 { font-size: var(--t24); }
 html.stage-small .wager .wg-term .v { font-size: var(--t15); }
 html.stage-small .sheet.wager.wg-card { width: min(540px, 100%); padding: 20px 22px; gap: 20px; }
 html.stage-small .wg-card .wg-big { font-size: 2.4rem; }
-html.stage-small .wg-slip { height: 26px; margin-top: 0; }
+html.stage-small .wg-slip { --slip: 26px; margin-top: 0; }
 html.stage-small .wg-paper { font-size: var(--t13); letter-spacing: 0.02em; gap: 5px; padding-right: 7px; }
+/* A Collector's rule leaves no height for a second line in the smallest windows: the slip keeps one, cutting the wager's name short, never what it asks. */
+html.stage-small:not(.roomy) .panel.left:has(> .is-boss) .wg-paper { padding-block: 0; }
+html.stage-small:not(.roomy) .panel.left:has(> .is-boss) .wg-st { display: flex; white-space: pre; }
+html.stage-small:not(.roomy) .panel.left:has(> .is-boss) .wg-nm { min-width: 0; overflow: hidden; text-overflow: ellipsis; }
 html.stage-small .wg-paper .wg-ico { width: 18px; height: 18px; margin-left: 4px; }
 html.stage-small .wg-missed { font-size: var(--t15); line-height: 24px; }
 @media (max-width: 640px) {

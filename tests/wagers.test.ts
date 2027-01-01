@@ -970,6 +970,29 @@ describe('Last Call: one more Tally when a run would end', () => {
     expect(r.reward!.wager?.id).toBe('lastCall');
   });
 
+  it('won after Glim\'s Toss waived the tithe: its price is still owed at dawn; won before the coin, heads waives it too', () => {
+    const r = lost();
+    wagerNow(r)!.hour = 2; r.hour = 2; // (the Collector's round, after the market the Toss comes to)
+    r.toss = { nights: [3], calls: { 3: 'heads' } };
+    expect(titheFor(r, 3)).toBe(0);
+    takeWager(r);
+    applyTally(r, tally(wagerNow(r)!.need!));
+    expect(r.phase).toBe('reward');
+    expect([wagerNow(r)!.was, wagerNow(r)!.now]).toEqual([0, LAST_TITHE]);
+    expect(r.reward!.tithe).toBe(LAST_TITHE);
+    r.gold = 20;
+    const pay = r.reward!.total;
+    collectReward(r);
+    expect(r.gold).toBe(20 + pay - LAST_TITHE);
+    expect(titheFor(r, 4)).toBe(10); // the next Night's tithe is its own
+
+    const early = lost(); // Dusk, before the coin
+    takeWager(early);
+    applyTally(early, tally(wagerNow(early)!.need!));
+    early.toss = { nights: [3], calls: { 3: 'heads' } };
+    expect(titheFor(early, 3)).toBe(0);
+  });
+
   it('taken and missed: the run ends, and the tithe stays as it was', () => {
     const r = lost();
     const tithe = titheFor(r, r.night);

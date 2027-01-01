@@ -431,7 +431,7 @@ export interface RunState {
   toss?: { nights: number[]; calls: Record<number, TossCall> };
   /** Glim's wagers (see wagers.ts): this round's post (or the last round's, until the next round starts), and what
    *  lost wagers have added to each Night's tithe. Absent until the first post. */
-  wager?: { cur: WagerPost | null; tithe: Record<number, number>; last?: WagerId; won?: number; /** Last Call (wagers.ts) has been offered this run: it comes once */ lastCall?: boolean; /** make-up visits owed for wagers whose moment never came (wagers.ts) */ owe?: number };
+  wager?: { cur: WagerPost | null; tithe: Record<number, number>; /** the part of `tithe` Last Call put on after Glim's Toss had waived that Night's tithe: still owed (titheFor) */ owed?: Record<number, number>; last?: WagerId; won?: number; /** Last Call (wagers.ts) has been offered this run: it comes once */ lastCall?: boolean; /** make-up visits owed for wagers whose moment never came (wagers.ts) */ owe?: number };
   /** The player turned Glim's offers off in Settings: no wagers are posted. */
   wagersOff?: boolean;
   /** A challenge keeps Glim away for the whole run (Closed Book): no wagers, no Toss, and none of his kit on offer.

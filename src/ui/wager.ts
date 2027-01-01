@@ -306,7 +306,7 @@ export function wagerSlip(r: RunState): string {
   const fly = printing && staked && motion() === 'full' ? `<span class="wg-fly" aria-hidden="true">${stakeBigPic(r, c, c.lv ?? 1)}</span>` : '';
   return `<div class="wg-slip wg-${c.state} ${staked ? 'wg-staked' : ''} ${printing ? 'wg-printing' : ''} ${stamping ? 'wg-stamping' : ''}" data-tip="wager:${c.id}:${c.hour}:${c.state}" tabindex="-1"
       role="status" aria-label="Glim’s wager, ${def.name}: ${what}" style="--k:${k()};--el:${-Math.round(el)}ms;--land:${FLY_LAND}ms">
-    <span class="wg-paper">${ico}<span class="wg-st"><span class="wg-nm">${def.name}</span><span class="wg-dot"> · </span><span class="wg-tm">${wagerSlipWords(def, c)}</span></span>${amount}${c.marked ? '<i class="wg-mark" title="Marked Coin: pays double" aria-hidden="true">×2</i>' : ''}${c.state === 'won' ? '<i class="wg-tick" aria-hidden="true">✓</i>' : ''}</span>
+    <span class="wg-paper">${ico}<span class="wg-st"><span class="wg-nm">${def.name}</span>${def.slip ? `<span class="wg-dot"> · </span><span class="wg-tm">${wagerSlipWords(def, c)}</span>` : ''}</span>${amount}${c.marked ? '<i class="wg-mark" title="Marked Coin: pays double" aria-hidden="true">×2</i>' : ''}${c.state === 'won' ? '<i class="wg-tick" aria-hidden="true">✓</i>' : ''}</span>
     ${missed ? '<span class="wg-missed" aria-hidden="true">Missed</span>' : ''}${fly}
   </div>`;
 }
@@ -324,6 +324,12 @@ export function wagerTitheMark(r: RunState): { cls: string; style: string; note:
   };
 }
 
+/** What a wager did to tonight's tithe, large on the card. It may break after "Tithe", never inside the amounts. */
+function titheBig(w: WagerPost): string {
+  const amt = `${money(w.was ?? 0)} → ${money(w.now ?? 0)}`;
+  return `<div class="wg-big lose ${amt.length > 9 ? 'wg-long' : ''}">Tithe <span class="wg-amt">${amt}</span></div>`; // (a three-figure tithe is set smaller)
+}
+
 /** Glim's card when the round pays: the wager's result, Glim's face, and the way to the receipt. */
 export function wagerCard(r: RunState): string {
   const w = r.reward!.wager!;
@@ -339,8 +345,8 @@ export function wagerCard(r: RunState): string {
   const done = motion() === 'off' || el > (face + 800) * k();
   const stake = def.stakes ? (w.tile != null ? (won ? 'wg-merge' : 'wg-pocket') : won ? 'wg-swap' : 'wg-pocket') : '';
   const big = def.stakes ? stakeBig(r, w, stake, done)
-    : w.id === 'lastCall' ? `<div class="wg-big lose">Tithe ${money(w.was ?? 0)} → ${money(w.now ?? 0)}</div>`
-    : won ? `<div class="wg-big win">+${money(wagerPay(def, w, r))}</div>` : `<div class="wg-big lose">Tithe ${money(w.was ?? 0)} → ${money(w.now ?? 0)}</div>`;
+    : w.id === 'lastCall' ? titheBig(w)
+    : won ? `<div class="wg-big win">+${money(wagerPay(def, w, r))}</div>` : titheBig(w);
   return `<div class="overlay wager-overlay wg-card-ov ${done ? 'wg-done' : ''}" style="--k:${k()};--el:${-Math.round(el)}ms"><div class="sheet wager wg-card ${stake} ${won ? 'wg-won' : 'wg-lost'} ${done ? 'wg-done' : ''}" role="dialog" aria-modal="true" aria-labelledby="wg-card-title" style="--face:${face}ms">
     <div class="wg-por big">${glimImg('open', 'wg-p wg-p1', '')}${glimImg(won ? 'sour' : 'glad', 'wg-p wg-p2', won ? 'Glim, soured' : 'Glim, pleased')}</div>
     <div class="wg-words">

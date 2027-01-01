@@ -293,7 +293,7 @@ function pips(left: number, max: number, kind: 'tally' | 'burn', just: boolean, 
 }
 
 /** Tonight's tithe after Glim's Toss: a class for its colour, and a few words for its title. */
-const tossClass = (r: RunState): string => { const c = r.toss?.calls[r.night]; return c === 'heads' || c === 'tails' ? `toss-${c}` : ''; };
+const tossClass = (r: RunState): string => { const c = r.toss?.calls[r.night]; return c === 'tails' || (c === 'heads' && !titheFor(r, r.night)) ? `toss-${c}` : ''; }; // (not the waived green with a Last Call owed)
 const tossNote = (r: RunState): string => { const c = r.toss?.calls[r.night]; return c === 'heads' ? ". Glim's Toss came up heads: waived tonight" : c === 'tails' ? ". Glim's Toss came up tails: doubled tonight" : ''; };
 
 function leftPanel(r: RunState): string {
@@ -592,7 +592,7 @@ function rewardOverlay(r: RunState): string {
   else if (rw.wager?.state === 'lost' || (rw.wager?.id === 'lastCall' && rw.wager.state === 'won')) rows.push(tallyRow('wg-line wg-lost', lostLineLabel(rw.wager), wagerStake(rw.wager), 'Tithe +$', next()));
   const call = r.hour === 2 && !reck ? r.toss?.calls[r.night] : undefined; // Glim's Toss, tonight
   if (rw.tithe) {
-    rows.push(tallyRow('tithe', call === 'tails' ? "The Moon's tithe, doubled" : "The Moon's tithe", rw.tithe, '−$', next()));
+    rows.push(tallyRow('tithe', call === 'tails' ? "The Moon's tithe, doubled" : call === 'heads' ? 'Tithe waived, Last Call owed' : "The Moon's tithe", rw.tithe, '−$', next()));
     rows.push(after < rw.tithe ? tallyRow('short', 'You cannot cover it', rw.tithe - after, '$', next(), ' short') : tallyRow('left', 'You will have left', after - rw.tithe, '$', next()));
   } else if (call === 'heads') rows.push(tallyRow('tithe waived', "The Moon's tithe, waived", 0, '−$', next()));
   // The receipt's stamp lands after the last line has printed.
