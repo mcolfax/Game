@@ -740,6 +740,9 @@ function showTip(el: HTMLElement) {
   if (el.closest('.sp-slot.open, .trinket.open')) return hideTip();
   // An opened Fortune shows its details in the panel under the tray; no second description on top of it.
   if (el.closest('.fortune.open')) return hideTip();
+  // The Collector card already shows the whole rule, uncut: the description would only repeat it.
+  const rule = el.matches('.boss.whole') ? el.querySelector('p') : null;
+  if (rule && rule.scrollHeight <= rule.clientHeight + 1) return hideTip();
   const html = tipContent(el.dataset.tip!, S.run);
   if (!html) return;
   tipRoot.innerHTML = html;

@@ -370,11 +370,12 @@ export function baseTithe(run: RunState, night: number): number {
   return Math.round(base * run.mods.titheMult) + run.mods.titheAdd + wagerTithe(run, night);
 }
 
-/** A Night's tithe: waived if Glim's Toss came up heads that Night, doubled if tails (see toss.ts). */
+/** A Night's tithe: waived if Glim's Toss came up heads that Night, doubled if tails (see toss.ts). A Last Call won
+ *  after the heads is still owed: it was not on the tithe the coin waived. */
 export function titheFor(run: RunState, night: number): number {
   const t = baseTithe(run, night);
   const call = run.toss?.calls[night];
-  return call === 'heads' ? 0 : call === 'tails' ? 2 * t : t;
+  return call === 'heads' ? run.wager?.owed?.[night] ?? 0 : call === 'tails' ? 2 * t : t;
 }
 
 export function price(run: RunState, base: number): number {

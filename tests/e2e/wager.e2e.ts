@@ -556,3 +556,63 @@ describe("Glim's wagers: the stake wagers", () => {
     expect(await page.locator('.trinket.wg-gone').count()).toBe(1);
   }, 120_000);
 });
+
+describe("Glim's wagers: the words stay inside the card and the slip", () => {
+  for (const [width, height] of [[1366, 835], [1000, 611], [1920, 1080], [390, 844]] as const) {
+    it(`${width}x${height}`, async () => {
+      const page = await dusk();
+      await page.setViewportSize({ width, height });
+      await page.evaluate(() => document.fonts.ready);
+      await page.waitForTimeout(500);
+      for (const [id, state, was, now] of [['lastCall', 'won', 0, 9], ['lastCall', 'won', 13, 22], ['coldHands', 'lost', 125, 128], ['callYourShot', 'won', 0, 0], ['overTheLine', 'lost', 16, 19]] as const) {
+        const over = await page.evaluate(async ([id, state, was, now]) => {
+          const d = (window as unknown as { __dttm: Dttm }).__dttm, r = d.S.run;
+          const cur = { id, night: 2, hour: 0, state, base: 500, need: 128600, stake: 9, was, now };
+          Object.assign(r, { phase: 'reward', wager: { cur, tithe: {} }, reward: { lines: [], total: 3, tithe: 0, wager: cur } });
+          d.render();
+          await new Promise((f) => setTimeout(f, 700));
+          const box = (q: string) => document.querySelector(q)!.getBoundingClientRect();
+          const text = (q: string) => { const g = document.createRange(); g.selectNodeContents(document.querySelector(q)!); return g.getBoundingClientRect(); };
+          const out: string[] = [];
+          for (const q of ['.wg-big', '.wg-lbl']) if (text(`.wg-card ${q}`).right > box('.wg-card .wg-words').right + 1) out.push(`the card's ${q}`);
+          const words = text('.wg-slip .wg-st'), paper = box('.wg-slip .wg-paper');
+          if (words.top < paper.top + 1 || words.bottom > paper.bottom - 1 || words.right > box('.wg-slip .wg-paper b').left) out.push('the slip');
+          return out;
+        }, [id, state, was, now] as const);
+        expect(over, `${id} ${was} to ${now}`).toEqual([]);
+      }
+      await page.context().close();
+    }, 120_000);
+  }
+});
+
+describe("Last Call after tails on Glim's Toss", () => {
+  for (const [width, height] of [[1280, 800], [390, 844], [844, 390]] as const) {
+    it(`the offer, the slip and its description say the doubled price (${width}x${height})`, async () => {
+      const page = await dusk();
+      await page.setViewportSize({ width, height });
+      await page.evaluate(() => document.fonts.ready);
+      const got = await page.evaluate(async () => {
+        const d = (window as unknown as { __dttm: Dttm }).__dttm, r = d.S.run;
+        const cur: Record<string, unknown> = { id: 'lastCall', night: 2, hour: 2, state: 'offer', base: 500, need: 128600, pay: 0, stake: 9 };
+        Object.assign(r, { phase: 'play', hour: 2, bossId: 'carousel', talliesLeft: 0, toss: { nights: [2], calls: { 2: 'tails' } }, wager: { cur, tithe: {}, lastCall: true } });
+        const draw = async () => { d.render(); await new Promise((f) => setTimeout(f, 1500)); };
+        const text = (q: string) => document.querySelector(q)?.textContent ?? '';
+        const right = (q: string) => document.querySelector(q)!.getBoundingClientRect().right;
+        await draw();
+        const before = Number(text('.tithe-cell b').replace('$', '')), offer = text('.wg-offer .wg-term .win');
+        cur.state = 'taken'; r.talliesLeft = 1;
+        await draw();
+        const fits = right('.wg-slip .wg-st') <= document.querySelector('.wg-slip .wg-paper b')!.getBoundingClientRect().left && right('.wg-slip .wg-paper b') <= right('.wg-slip');
+        return { before, offer, slip: text('.wg-slip .wg-paper b'), fits };
+      });
+      expect(got.offer).toContain(`+$18 ($${got.before} → $${got.before + 18})`);
+      expect(got.slip).toBe('Tithe +$18');
+      expect(got.fits).toBe(true);
+      await page.hover('.wg-slip');
+      await page.waitForFunction(() => (document.body.textContent ?? '').includes('tonight’s tithe +$18'), null, { timeout: 5000 });
+      if (process.env.LC_SHOT) await page.screenshot({ path: `${process.env.LC_SHOT}/lc-${width}.png` });
+      await page.context().close();
+    }, 60_000);
+  }
+});

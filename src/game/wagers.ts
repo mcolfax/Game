@@ -198,7 +198,7 @@ export const WAGERS: readonly WagerDef[] = [
   },
   {
     // Not posted by the seed (ok is never true): offered by lastCallOffer when a round is about to end the run.
-    id: 'lastCall', name: 'Last Call', when: 'during', odds: 'long', slip: '{need}+',
+    id: 'lastCall', name: 'Last Call', when: 'during', odds: 'long', slip: '', // (its line is the round's debt, on the scale just below the slip)
     bet: 'You’re out of Tallies and {round} is {base} short. One more Tally, with the debt marked up to <b class="wg-need">{need}</b>. Pay it and the run goes on.',
     judge: (run) => (run.score >= run.target ? 'won' : null),
     ok: () => false,
@@ -299,6 +299,11 @@ export function wagerPay(def: WagerDef, post: WagerPost | null | undefined, run:
 /** What a lost wager puts on tonight's tithe: $3. */
 export function wagerStake(post?: WagerPost | null): number {
   return post?.item ? 0 : post?.stake ?? WAGER_STAKE; // a stake wager costs its item, not money
+}
+
+/** What a wager's stake adds to tonight's tithe as it will be charged: double once Glim's Toss has come up tails (titheFor). */
+export function wagerCost(run: RunState | null | undefined, post: WagerPost): number {
+  return wagerStake(post) * (run?.toss?.calls[post.night] === 'tails' ? 2 : 1);
 }
 
 /** Rounds Glim posts in: Dusk and Midnight (Night 1 only now and then: GLIM_NIGHT_ONE), outside the Reckoning, and
@@ -577,6 +582,8 @@ function decide(run: RunState, c: WagerPost, v: 'won' | 'lost') {
   if (c.id === 'lastCall' ? v === 'won' : v === 'lost' && !def.stakes) {
     c.was = titheFor(run, run.night);
     run.wager!.tithe[run.night] = wagerTithe(run, run.night) + wagerStake(c);
+    // Glim's Toss already waived tonight's tithe: Last Call's price comes after the coin, so it is owed all the same.
+    if (c.id === 'lastCall' && run.toss?.calls[run.night] === 'heads') (run.wager!.owed ??= {})[run.night] = wagerStake(c);
     c.now = titheFor(run, run.night);
   }
   if (v === 'won') run.wager!.won = (run.wager!.won ?? 0) + 1;

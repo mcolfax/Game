@@ -68,7 +68,7 @@
   .screen.play .panel.left > .skip-btn { width: 100%; min-width: 0; font-size: var(--t13); line-height: 1.15; }
 
   /* Glim's slip at half the width: the wager's name over what it asks and pays. */
-  .screen.play .panel.left > .wg-slip { height: 40px; align-self: center; }
+  .screen.play .panel.left > .wg-slip { --slip: 40px; align-self: center; }
   .screen.play .wg-paper { display: grid; grid-template-columns: auto minmax(0, 1fr) auto auto; align-content: center; gap: 1px 5px; padding: 0 6px 0 4px; letter-spacing: 0; line-height: 1.15; }
   .screen.play .wg-paper .wg-st { display: contents; }
   .screen.play .wg-paper .wg-ico { grid-row: 1 / 3; width: 18px; height: 18px; margin-left: 2px; }
