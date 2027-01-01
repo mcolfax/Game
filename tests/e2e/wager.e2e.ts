@@ -616,3 +616,20 @@ describe("Last Call after tails on Glim's Toss", () => {
     }, 60_000);
   }
 });
+
+describe("The Tithe counter's note", () => {
+  it('says what Glim’s wagers add as it will be charged, whatever the Toss did', async () => {
+    const page = await dusk();
+    const note = (call: string | null, tithe: number, owed?: number) => page.evaluate(([call, tithe, owed]) => {
+      const d = (window as unknown as { __dttm: Dttm }).__dttm, r = d.S.run;
+      Object.assign(r, { hour: 2, toss: call ? { nights: [2], calls: { 2: call } } : undefined, wager: { cur: null, tithe: { 2: tithe }, ...(owed ? { owed: { 2: owed } } : {}) } });
+      d.render();
+      return /Glim’s wagers tonight: \+\$\d+/.exec(document.querySelector<HTMLElement>('.tithe-cell')!.title)?.[0] ?? '';
+    }, [call, tithe, owed] as const);
+    expect(await note(null, 9)).toBe('Glim’s wagers tonight: +$9');
+    expect(await note('tails', 9)).toBe('Glim’s wagers tonight: +$18');
+    expect(await note('heads', 12, 9)).toBe('Glim’s wagers tonight: +$9'); // a $3 loss waived, a Last Call owed
+    expect(await note('heads', 3)).toBe('');
+    await page.context().close();
+  }, 120_000);
+});
