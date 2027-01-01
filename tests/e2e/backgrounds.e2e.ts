@@ -253,6 +253,11 @@ describe('pixel backdrops', () => {
       const page = await playPage({ init });
       // Eight tiles: a full Loom would Tally by itself.
       for (let k = 0; k < 8; k++) { await page.click('[data-act="hand"]'); await page.click('[data-act="cell"]:not(.filled)'); }
+      // The top row always scores: a dealt hand that weaves nothing ends its Tally in about 1.5 s, before the look below.
+      await page.evaluate(() => {
+        const r = (window as any).__dttm.S.run;
+        for (let i = 0; i < 3; i++) r.grid[i] = { ...r.grid[i], suit: 'moon', rank: 9, spirit: undefined };
+      });
       if (scene) await meet(page, scene); // (no entrance: the round has begun)
       if (init.startsWith(GPU)) await page.waitForFunction(() => document.documentElement.classList.contains('painted'));
       await page.waitForTimeout(500);
